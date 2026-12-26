@@ -1,0 +1,46 @@
+AdbFlow 阶段 0：本机只读盘点脱敏证据
+访问日期：2026-12-26（Asia/Shanghai，UTC+08:00）
+
+边界说明
+- 实际执行的 ADB 命令只有 Get-Command adb（主机命令发现）、adb version、adb devices -l。
+- 没有执行任何带 serial、-s、ANDROID_SERIAL 或其他目标设备命令；没有启动/重启 ADB 服务或其他改变状态的命令。
+- 可见 serial 在写入前替换为 [REDACTED_SERIAL]；未把未脱敏原文写到本文件、报告、日志或临时文件。
+- 主机名属于个人标识，未写入；主机记录为“本地 Windows worker（机器名脱敏）”。
+- 本机与仓库中未发现 AdbFlow 授权样机名单。可见不等于授权。
+
+工具发现与 ADB 版本
+时间：2026-12-26T19:30:20.9768094+08:00
+命令：PowerShell Get-Command adb；adb version
+主机：本地 Windows worker（机器名脱敏）；PowerShell 7.7.1；ADB 自报 Windows 10.0.19045
+退出码：adb version = 0
+Get-Command 输出：
+  Name        : adb.exe
+  Source      : C:\Program Files\Adb\platform-tools\adb.exe
+  Version     : 0.0.0.0
+  CommandType : Application
+说明：Get-Command 的 0.0.0.0 是文件版本字段，不应当作 ADB 版本。
+adb version 输出：
+  Android Debug Bridge version 1.0.41
+  Version 37.0.3-16887417
+  Installed as C:\Program Files\Adb\platform-tools\adb.exe
+  Running on Windows 10.0.19045
+
+可见设备清单
+时间：2026-12-26T19:18:57.3105902+08:00
+命令：adb devices -l
+退出码：0
+脱敏输出：
+  List of devices attached
+  [REDACTED_SERIAL]   device product:CMF model:comtek_premium device:rk_pad_premium transport_id:1092
+直接可得字段：state=device；product=CMF；model=comtek_premium；device=rk_pad_premium；transport_id=1092。
+不可由该输出确认：Android 版本/API、OEM/制造商、构建指纹、GMS、Wi-Fi 能力、Shell 身份或权限。未对这些字段做目标机查询。
+
+授权判定
+任务、仓库和环境没有给出获准 serial，也没有授权有效期、允许操作或明确的“非 TimePrice”记录。
+因此：授权样机数量为 0；零目标机查询；依赖真机的 Android/OEM/Wi-Fi/Google 能力均未实测，不能写“已支持”或“已通过”。
+
+隔离基线
+仓库：C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-phase0
+分支：Xiaowei/adbflow-phase0
+HEAD：ae1a4a30d1c886d9e677f539ace6fee41b174d05（main 同点）
+基线状态：干净；仓内当时只有 README.md、.gitignore；未找到仓库内或向上适用的 AGENTS.md。

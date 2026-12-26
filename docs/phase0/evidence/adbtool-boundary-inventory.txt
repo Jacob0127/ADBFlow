@@ -1,0 +1,36 @@
+AdbFlow 阶段 0：adbtool 边界清点脱敏证据
+访问日期：2026-12-26（Asia/Shanghai）
+边界：仅只读 checkpoint、文档与边界必需入口符号；未修改、未构建、未运行测试、未调用 adbtool，未读取 TimePrice 仓库或凭据。
+
+仓库：D:/ideaCode/adbtool
+检查结果：branch=main；HEAD=e589513e66958a6a396cb7ceebe7f93f113f8016；git status --porcelain 为空。
+提交摘要：e589513e66958a6a396cb7ceebe7f93f113f8016，2026-12-24T21:54:56+08:00，“增加 SSH 主机指纹变化确认流程”。
+清点范围：README.md、ai_adb.py、team_client.py、team_link.py、team_service.py/team_server.py 等符号级清点；未做全仓源码审计。
+
+边界事实与行号
+README.md
+- L5-L18：项目将 Windows 上 Android 设备的 ADB 管理端口经 SSH direct-tcpip 转发到 Linux 服务器上的 127.0.0.1 端口。
+- L32-L45：AdbForwardTeam.exe/AdbForwardAdmin.exe、team_server.py、team_service.py、ai_adb.py、team_config.py、team_link.py、team_update.py 的职责。
+- L105-L134：客户端显示服务器分配端口和 ADB 命令；ai_adb.py 是可传入 adb 参数的命令助手。
+- L136-L153：Windows 客户端配置/日志与凭据加密的既有边界。AdbFlow 不读取这些内部数据。
+
+team_client.py
+- L564：class MainWindow(QMainWindow) 是普通成员客户端主界面。
+- L2184-L2209：check_devices/on_session_devices 更新本机在线设备摘要；ready 文本最终赋给 Worker.serial。
+- L2270-L2316：render 将端口租约的 device_serial 显示在表中，并放置连接/接管操作。
+- L2319-L2346：send_for/connect_port 通过客户端 Worker 命令队列发起服务器端转发租约操作。
+- 结论线索：将来只有用户明确选中一个实际 serial 后，才适合在 MainWindow 的显式操作入口调用 AdbFlow 公共接口；当前租赁行并非 AdbFlow 的设备交接契约。
+
+team_link.py
+- L654-L678：devices(adb="adb") 直接与 127.0.0.1:5037 通信；服务未启动时 L665 会运行 adb start-server。它是 adbtool 内部设备摘要实现，不可被 AdbFlow 复用或当作稳定公共 API。
+
+ai_adb.py
+- L282-L297：build_parser 是透传 adb 参数的助手参数面。
+- L300-L366：main 先探测隧道与版本，L344 组装 adb -H 127.0.0.1 -P <port> ...，L364 调用 subprocess.call。
+- 结论：这是命令包装器，不是 AdbFlow 核心状态机或稳定 JSON API。
+
+阶段 0 结论
+- AdbFlow 保持独立核心与唯一状态真相源；首版不依赖 adbtool。
+- adbtool 以后若由用户启用薄入口，应只调用 AdbFlow 的已发布公共 API/版本化 JSON，并把用户明确选定的 serial/传输交界面传达给 AdbFlow；不读取 AdbFlow 内部配置/数据库，不复制 Wi-Fi/Google 状态机。
+- adbtool 当前展示的是经 SSH 转发端口访问的租约设备；AdbFlow 首版基线是主机本地 USB ADB。未来交接是否包含显式转发端点必须先有独立公开契约与授权验证，不能复用 team_link.devices 或直接把端口当本地设备。
+- adbtool 的 admin、server、更新器和内部配置均不纳入 AdbFlow 接口面；不扩为通用 RPA。
