@@ -420,6 +420,6 @@ reason_code 与退出码是两个轴：DEVICE_LOCKED 和 GOOGLE_RISK_CONTROL 同
 
 ## 11. 交付状态与自检
 
-本报告与证据是阶段 0 文档，不是阶段 1 产品通过报告。未写生产实现、未安装依赖、未改 main、未 push。main 仍在 ae1a4a30d1c886d9e677f539ace6fee41b174d05；工作仅位于 Orca 隔离分支 Xiaowei/adbflow-phase0。adbtool 在检查前后 HEAD=e589513e66958a6a396cb7ceebe7f93f113f8016、main、干净，未构建/测试/修改。TimePrice 仓库、凭据与相关设备均未访问或查询。
+本报告与证据是阶段 0 文档，不是阶段 1 产品通过报告。未写生产实现、未安装依赖、未改 main、未 push。main 仍在 ae1a4a30d1c886d9e677f539ace6fee41b174d05；阶段 0 文档已在 Orca 隔离分支 Xiaowei/adbflow-phase0 本地提交，首个文档提交为 a02b645382f5a00a48e0ef5e56f90c26e3fe9568，其后只补充本交付状态说明；最终 HEAD 由协调者交付回报记录，避免在提交内容里自引用哈希造成循环。两次提交均未 push。adbtool 在检查前后 HEAD=e589513e66958a6a396cb7ceebe7f93f113f8016、main、干净，未构建/测试/修改。TimePrice 仓库、凭据与相关设备均未访问或查询。
 
 证据、正文和脚本参数不含 Wi-Fi 密码、Google 密码、OTP、token、真实邮箱/账号或未掩码 serial；不含 SSID/BSSID/MAC/IP。报告中的示例请求 ID、lab-a、network_ref 均为合成标签。没有运行会改变主机 ADB 服务/设备、Wi-Fi、Google 状态或截图的命令。
