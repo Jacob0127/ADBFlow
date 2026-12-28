@@ -76,6 +76,8 @@ G1 覆盖包括：唯一契约与嵌套 schema、所有非法/多项/空/位置/
 
 原始工具 envelope 保存在 [`evidence/production-inventory.json`](evidence/production-inventory.json)，主机版本/pin 摘要见 [`evidence/adb-host-readonly.md`](evidence/adb-host-readonly.md)。本次 0 台与此前阶段 0 的可见事实不冲突：设备连接状态可随时间变化，不能由历史在线推断本次授权。
 
+后续 G2 首轮只读窗口（2026-12-28 17:00 +08:00）的冻结生产 inventory 再次得到空清单，固定受信主机复核也为 0 台；按门禁零授权登记、零目标调用、零写入，单独记录于 [`g2-readonly-report.md`](g2-readonly-report.md) 与 `evidence/g2-*.json`。该阻塞不改变上面 G1 已核实事实，也未修改冻结候选或认证矩阵。
+
 ## 支持与 NOT_RUN 矩阵
 
 | 范围 | G1 假件 | 真机结果 | 当前可宣称 |
