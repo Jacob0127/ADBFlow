@@ -7,7 +7,7 @@
 | 范围 | Item101 / BL-02：P0 pending、Option A 恢复、纯本地 dispose、UUID/路径、锁清理边界 |
 | 权威输入 | 仓库内 `src/adbflow/contract_v2.json`，contract_id `adbflow-phase1-v2-hardened`，schema `2.0` |
 | QA 契约基准 | `06cac8ad454021634fa3f6f2b854328540dbd572` 的 QA plan v1.3 接受 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 为契约审阅基准；状态 `QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING` |
-| 审阅整改 | 对应 tp-android-lead 对 `00287e58`/`8cb13cb6`/`5a5cbd9f` 的完整增量复审及最终告警：补齐固定句柄相对目录枚举、list_safe TOCTOU 与嵌套回滚失败后的 durable facts 对账；本报告随修复提交更新，不改变权威契约、QA 分支或发布门 |
+| 审阅整改 | 对应 tp-android-lead 对 `00287e58`/`8cb13cb6`/`5a5cbd9f`/`0739dcaf` 的完整增量复审及最终告警：补齐固定句柄相对目录枚举、list_safe TOCTOU、嵌套回滚失败与 active/history 回读不确定时的 durable facts 对账；本报告随修复提交更新，不改变权威契约、QA 分支或发布门 |
 | 当前产品边界 | QA 契约基准已接受，产品 G1/G2 与新 integrated H0 仍未签；未执行真机、生产 ADB、网络、凭据、认证或 API37 生产路径；不宣称产品 PASS、QA 签收或真机放行 |
 
 ## 1. 只读契约与审阅结果
@@ -22,7 +22,7 @@
 | 要求 | 实现位置 | 关键行为 |
 |---|---|---|
 | 运行时唯一权威 | `contracts.py`、`cli.py` | 运行时加载 `contract_v2.json`；严格输出契约规定的 20 个 envelope 字段（含 `contract_id`、`pending_intent_id`），原因、状态、退出码与 allowed verified 均从 v2 派生。 |
-| write-ahead pending / arm facts | `workflow.py`、`intents.py`、`state.py` | arm 在最终锁内授权复检后、Popen 之前同步原子落盘；记录为 schema 精确 14 字段、phase=armed、write=false、verified=null、scope=NONE，并保存脱敏 `original_device`。替换后确认失败由 `ArmCommitFailure` 保留本次生成 ID，不执行 Popen；已确认 armed 时在仍持有的锁内补偿 aborted history。归档 rename 后任一 post-assert、fsync 或 rollback 确认异常会尝试相对 rename-back；嵌套回滚也失败时，`IntentStore` 在锁内重新读取 durable active 与 aborted history 后才构造 `ArmCommitFailure`：active 可读则 `pending_effect=ARMED_RETAINED`/pending=1，只有合法 aborted history 且 active 缺失则 `NONE`/archived=true/pending=0，两者均不可确认则保持 commit_uncertain 且不声称 active。若尝试重建 active，必须再次读回验证成功。`IntentStore.archive` 不吞底层异常；替换前失败才报无 durable pending，任何失败路径均零 Popen。 |
+| write-ahead pending / arm facts | `workflow.py`、`intents.py`、`state.py` | arm 在最终锁内授权复检后、Popen 之前同步原子落盘；记录为 schema 精确 14 字段、phase=armed、write=false、verified=null、scope=NONE，并保存脱敏 `original_device`。替换后确认失败由 `ArmCommitFailure` 保留本次生成 ID，不执行 Popen；已确认 armed 时在锁内补偿 aborted history。归档 rename 后的 post-assert/fsync/rollback 异常先尝试相对 rename-back；嵌套失败或 active/history 回读抛错时，不得把“读不到”当作不存在。锁内经 durable readback：(a) active 可读，`ARMED_RETAINED`/pending=1；(b) 两类回读均成功且仅 aborted history 可读，`NONE`/archived=true/pending=0；(c) 任一确认回读不确定，利用已确认 history 或 intended 记录重建可恢复 active 并再读，成功读回才报 `ARMED_RETAINED`/pending=1；再次读失败仍保守报告 retained/UUID/device/commit_uncertain，解除故障后 lookup 返回同一 active。若 history 已存在且仅 active 回读失败，恢复后 active+history 可同时存在但不会虚构 archived-only。`IntentStore.archive` 不吞异常，所有路径零 Popen。 |
 | Popen 后不可逆事实 | `workflow.py`、`transport.py` | `initiated=true` 返回即固定本次 write=true；随后 mark_dispatched 只做持久化。mark、事实提交、归档、重命名、顺序化、取消、超时和内部异常均不能回滚事实。 |
 | Popen 后 marker 零例外 | `workflow.py` | stdout/stderr 的 permission、Connection failed、SUCCESS、空输出或混合文本不参与判决。只有同次两个完整可信 post 观测可给终态；原始文本未绑定时不会成为认证 permission/rejection receipt。 |
 | Popen 前拒绝证据 | `workflow.py`、`intents.py` | 只有 transport 明确给出命令/对象绑定的 `authenticated_receipt=command_bound_rejection` 且 initiated=false 才以 rejected 归档；通用文本或 rc0 只走 aborted。 |
@@ -42,13 +42,13 @@
 
 | 缺陷/审计 ID | 主要断言 |
 |---|---|
-| `CR-P0-01`、`B4-*`、`QA-P0-POSTDISPATCH-BOOKKEEPING-01` | `DispatchBoundaryTests`：写前 armed 可在 fake ADB handler 内读到；arm 单点 rename 后/post-assert/fsync 后异常均零 Popen，完整补偿确认时 aborted ID/device/pending=0；补偿自身单点异常回滚成功时 active pending=1。嵌套注入覆盖 rename 后 + 回滚 replace 前失败、回滚 post-confirm 失败、回滚 fsync 失败，以及 post-assert/fsync 后 + 回滚 replace 失败；每例断言 `ArmCommitFailure.pending_effect/archived_aborted/pending_retained/commit_uncertain`、envelope ID/count/state_commit_failed、下一次 pending lookup、durable active/history/device/verified 一致且 zero Popen。还覆盖 mark_dispatched、verified fact commit、archive、lock release、内部观测与序列化故障。 |
+| `CR-P0-01`、`B4-*`、`QA-P0-POSTDISPATCH-BOOKKEEPING-01` | `DispatchBoundaryTests`：写前 armed 可在 fake ADB handler 内读到；arm 单点 rename 后/post-assert/fsync 后异常均零 Popen，完整补偿确认时 aborted ID/device/pending=0；补偿自身单点异常回滚成功时 active pending=1。嵌套注入覆盖 rename 后 + 回滚 replace 前失败、回滚 post-confirm 失败、回滚 fsync 失败，以及 post-assert/fsync 后 + 回滚 replace 失败。回滚已落 active 后分别注入 `_raw_active`、`_archived` 与成功正控；history-only 后分别注入 active/history/双回读失败与成功正控。每例断言 `ArmCommitFailure.pending_effect/archived_aborted/pending_retained/commit_uncertain`、envelope ID/count/state_commit_failed、解除注入后的下一次 lookup、durable active/history/device/verified 一致且 zero Popen；**readback 不确定从不输出 pending_effect=NONE/count0**。 |
 | `B2`、`QA-ARCH-B2-CROSS-TARGET-01` | `OptionARecoveryTests` 与 `LiveIntentCapabilityTests`：持久 JSON 无 target/秘密；exact target 内存 capability；重启后另一目标稳定满足仍 PENDING/null；armed 未知且同目标新满足仍 PENDING；只有已持久 verified=true 可无设备调用 finalize；不同 canonical device 不互档。 |
 | `M1`、`CR-M1-*`、`QA-P0-EARLY-REJECT-MARKER-01` | `DispatchBoundaryTests`：Popen 后 permission、Connection failed、SUCCESS、空、混合文本配不可信终态均 OUTCOME_UNKNOWN/write=true/pending/verified=null；文本不能覆盖可信 positive；混合 post 观测为 unknown；Popen 前认证 receipt 与通用文本归档 token 分流。 |
 | `M2`、`QA-CONTRACT-M2-REASON-01` | `LocalDispositionTests`：offline、expired、revoked、active、unreachable 五态显式处置均 PASS/0/null；零 transport/verify 调用；auth 文件逐字节不变；嵌套 audit 保持原 write/device/verified；崩溃对账与 journal 失败分流。 |
 | `QA-P0-PENDING-ID-PATH-01`、`B4-009/010` | `PendingSchemaAndLiveCapabilityTests`、`LocalDispositionTests`、`PathAndLockFailureTests`、`CanonicalRootIdentityTests`：非规范生成 UUID/坏路径拒绝；确定性 OS-syscall-window 探针覆盖锁打开、删除、临时创建、已有目标替换、archive rename 及 auth/intents 目录枚举。`list_safe` 正常正控返回原记录；最后 precheck 后切换 junction 明确抛 `StateSecurityError("link or reparse")` 且不返回空列表，错误不泄露路径/serial，原树与 foreign snapshot 不变且无锁/temp 残留。 |
 
-测试文件为 `tests/test_bl02_pending_recovery.py`（35 项）与 `tests/test_bl02_root_identity.py`（10 项）。旧测试仅更新了 v2 已改变的名称或期望。mutation 工具的 anchor 随新的 handle-relative lock 与 Popen 分支更新，仍杀死 exit0-as-PASS、缺失 OS lock、sentinel 泄漏三个 mutant。
+测试文件为 `tests/test_bl02_pending_recovery.py`（37 项）与 `tests/test_bl02_root_identity.py`（10 项）。旧测试仅更新了 v2 已改变的名称或期望。mutation 工具的 anchor 随新的 handle-relative lock 与 Popen 分支更新，仍杀死 exit0-as-PASS、缺失 OS lock、sentinel 泄漏三个 mutant。
 
 ## 4. 离线证据
 
@@ -61,11 +61,11 @@
 
 | 命令（均设置 `PYTHONPATH=src`） | rc | 结果 | 耗时 |
 |---|---:|---|---:|
-| `tools/validate_contract_v2.py --self-test` 与 `tools/render_contract_v2_doc.py --check` | 0 / 0 | 23/23 注入被拒；两份 Markdown 一致 | 1.114 s |
-| `-m unittest tests.test_bl02_pending_recovery -q` | 0 | 35 tests，OK | 18.830 s（含启动 19.205 s） |
-| `-m unittest tests.test_bl02_root_identity -q` | 0 | 10 tests，OK | 2.536 s（含启动 2.983 s） |
-| `-m unittest discover -s tests -p 'test_*.py' -q` | 0 | 130 tests，OK | 43.523 s（含启动 43.977 s） |
-| `tools/mutation_checks.py` | 0 | 3/3 mutants KILLED | 3.832 s |
+| `tools/validate_contract_v2.py --self-test` 与 `tools/render_contract_v2_doc.py --check` | 0 / 0 | 23/23 注入被拒；两份 Markdown 一致 | 1.126 s |
+| `-m unittest tests.test_bl02_pending_recovery -q` | 0 | 37 tests，OK | 20.623 s（含启动 21.041 s） |
+| `-m unittest tests.test_bl02_root_identity -q` | 0 | 10 tests，OK | 2.638 s（含启动 3.040 s） |
+| `-m unittest discover -s tests -p 'test_*.py' -q` | 0 | 132 tests，OK | 45.007 s（含启动 45.453 s） |
+| `tools/mutation_checks.py` | 0 | 3/3 mutants KILLED | 3.199 s |
 | `git diff --check` 与权威文件 `git diff --quiet` | 0 / 0 | 无空白错误；权威契约/schema/生成文档/校验器零 diff | — |
 
 ## 5. 与 BL-03 的最小耦合和合并注意
@@ -79,6 +79,7 @@
 - 接口对账四：BL-03 `6835b6e7` 已允许 `wifi.connect INTERNAL_ERROR + 合法 archived UUID + pending_effect=NONE + pending_count=0` 的完整补偿对账；其 validator 允许合法 archived compensation 但不亲自核 aborted history。最终集成必须由 BL-02 durable readback 先确认 history 确为 aborted 且 active 不存在，才输出 archived=ID/pending=0；对未确认/active retained 情形显式传 `pending_effect=ARMED_RETAINED` 并核对 active=1 与下一次 lookup，不能依赖宽泛 archived_compensation 条件或报 pending_count=0。两者均不可确认则保持 `commit_uncertain=true`，不得虚构 active/history/PASS。
 - 其他热点：`contracts.py/runtime_contract.py`（BL-03 统一 v2 出站校验）、`transport.py`（保留 BL-02 的 `authenticated_receipt` 仅由适配器声明，绝不由文本推断）、`workflow.py`（BL-01 三态与 BL-03 epoch/CAS 交错）、`cli.py`（BL-04 protected-SSID）。`redaction.py` 在 5a 仍是 `REDACTED_SHA256_12`/fallback `REDACTED_KEY`，集成必须合入 BL-03 的严格 `REDACTED_MAP_16`，不能把旧格式作为独立保留口径。`parsers.py` 的手工集成须合并 BL-03 intermediate truth 与 BL-01 `93bc920e8d4ab6687794eeec49b03c6ec505fc1d` tokenizer，不能整文件覆盖任一方。
 - 推荐顺序是：先取 BL-03 `6835b6e7` 的共享 runtime validator/auth epoch/fence 核心并保留其对合法 archived compensation 的 row，再合入 BL-01 `93bc920` parser，最后由 BL-02 `5a5cbd9f`+本轮 anchor/NT 相对枚举/嵌套 readback/journal/one-shot 接管 arm、pending、恢复与处置；每一阶段显式传 `pending_effect=ARMED_RETAINED` 或核验 archived history，禁止整文件自动覆盖或宽泛 guessed archived。
+- M7 的每安装密钥/HTTP/凭据治理归 BL-03 与 Owner Item132，不在 BL-02 实现或声明；M6 的根身份最终叠加、全部状态入口与 HANDLE/dir-fd/ACL/fence 组合仍须在最终整合对象上由独立 QA 复验，本分支的成功补偿与 readback 单测不等于最终集成签收。
 
 ## 6. 未决与发布边界
 

@@ -457,32 +457,74 @@ class IntentStore:
         active, historical, active_uncertain, history_uncertain = (
             self._read_arm_failure_state(key, intended)
         )
-        if active is not None or historical is not None:
+        if active is not None:
             return self._failure_from_readback(
                 intended,
                 active,
                 historical,
                 commit_uncertain=True,
             )
-        if not active_uncertain and not history_uncertain:
-            # Last-resort recovery: recreate the original armed record, then
-            # report only what a fresh durable read confirms.
+        if active_uncertain or history_uncertain:
+            # A failed confirmation read never proves absence. Recreate the
+            # recoverable active from confirmed history or intended facts,
+            # then accept only a fresh durable active readback.
+            recover = historical if historical is not None else intended
             try:
                 self._state.atomic_json(
-                    "intents", self._filename(key), copy.deepcopy(intended)
+                    "intents", self._filename(key), copy.deepcopy(recover)
                 )
             except Exception:
                 pass
             active, historical, active_uncertain, history_uncertain = (
                 self._read_arm_failure_state(key, intended)
             )
-            if active is not None or historical is not None:
+            if active is not None:
                 return self._failure_from_readback(
                     intended,
                     active,
                     historical,
                     commit_uncertain=True,
                 )
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=intended["intent_id"],
+                pending_retained=True,
+                archived_aborted=historical is not None,
+                original_device=recover["original_device"],
+                commit_uncertain=True,
+            )
+        if historical is not None:
+            return self._failure_from_readback(
+                intended,
+                None,
+                historical,
+                commit_uncertain=True,
+            )
+        try:
+            self._state.atomic_json(
+                "intents", self._filename(key), copy.deepcopy(intended)
+            )
+        except Exception:
+            pass
+        active, historical, active_uncertain, history_uncertain = (
+            self._read_arm_failure_state(key, intended)
+        )
+        if active is not None:
+            return self._failure_from_readback(
+                intended,
+                active,
+                historical,
+                commit_uncertain=True,
+            )
+        if active_uncertain or history_uncertain:
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=intended["intent_id"],
+                pending_retained=True,
+                archived_aborted=False,
+                original_device=intended["original_device"],
+                commit_uncertain=True,
+            )
         return self._failure_from_readback(
             intended,
             None,

@@ -615,6 +615,224 @@ class DispatchBoundaryTests(unittest.TestCase):
                 self.assertEqual(h.transport.mutation_calls(), [])
                 h.close()
 
+    def test_rollback_success_then_readback_failure_never_reports_pending_none(self) -> None:
+        for point in ("raw_active_read_failure", "history_read_failure", "readback_success"):
+            with self.subTest(point=point):
+                h = self.make()
+                _prepare_apply(h)
+                key = canonical_device_key(SERIAL)
+                pending_name = f"{key}.json"
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(
+                    ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+                    _mutation_receipt(),
+                )
+                captured = {}
+                real_reconcile = h.service.intents._reconcile_arm_failure
+
+                def reconcile_with_readback_fault(device_key: str, intended: dict[str, object]):
+                    if point == "raw_active_read_failure":
+                        with mock.patch.object(
+                            h.service.intents,
+                            "_raw_active",
+                            side_effect=StateSecurityError("injected raw_active readback"),
+                        ):
+                            failure = real_reconcile(device_key, intended)
+                    elif point == "history_read_failure":
+                        with mock.patch.object(
+                            h.service.intents,
+                            "_archived",
+                            side_effect=StateSecurityError("injected history readback"),
+                        ):
+                            failure = real_reconcile(device_key, intended)
+                    else:
+                        failure = real_reconcile(device_key, intended)
+                    captured["failure"] = failure
+                    return failure
+
+                fired = {"arm": False, "compensation": False}
+
+                def after_replace(directory: str, name: str) -> None:
+                    if directory == "intents" and name == pending_name and not fired["arm"]:
+                        fired["arm"] = True
+                        raise StateSecurityError("injected arm confirmation failure")
+                    if (
+                        directory == "intent-history"
+                        and name.endswith(".aborted.json")
+                        and not fired["compensation"]
+                    ):
+                        fired["compensation"] = True
+                        raise StateSecurityError("injected compensation after rename")
+
+                with mock.patch.object(
+                    h.service.intents,
+                    "_reconcile_arm_failure",
+                    side_effect=reconcile_with_readback_fault,
+                ):
+                    with mock.patch(
+                        "adbflow.state._after_state_replace_os",
+                        side_effect=after_replace,
+                    ):
+                        outcome = h.service.execute(
+                            Request(
+                                "wifi.connect",
+                                "apply",
+                                serial=SERIAL,
+                                security="open",
+                                target_ssid=SSID,
+                            )
+                        )
+                failure = captured["failure"]
+                self.assertEqual(failure.pending_effect, "ARMED_RETAINED")
+                self.assertIs(failure.pending_retained, True)
+                self.assertIs(failure.archived_aborted, False)
+                self.assertTrue(failure.commit_uncertain)
+                self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+                self.assertTrue(outcome.observations["state_commit_failed"])
+                self.assertEqual(outcome.observations["pending_intent_count"], 1)
+                self.assertEqual(outcome.pending_intent_id, failure.intended_intent_id)
+                pending = h.service.intents.pending(key)
+                self.assertIsNotNone(pending)
+                self.assertEqual(pending["intent_id"], outcome.pending_intent_id)
+                self.assertEqual(pending["phase"], "armed")
+                self.assertIs(pending["write_dispatched"], False)
+                self.assertIsNone(pending["verified"])
+                self.assertEqual(pending["original_device"], outcome.device)
+                self.assertEqual(list(h.root.directory("intent-history").iterdir()), [])
+                self.assertEqual(h.transport.mutation_calls(), [])
+                h.close()
+
+    def test_history_only_readback_failures_restore_recoverable_active_consistently(self) -> None:
+        for point in (
+            "active_read_failure",
+            "history_read_failure",
+            "both_read_failures",
+            "readback_success_control",
+        ):
+            with self.subTest(point=point):
+                h = self.make()
+                _prepare_apply(h)
+                key = canonical_device_key(SERIAL)
+                pending_name = f"{key}.json"
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(
+                    ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+                    _mutation_receipt(),
+                )
+                captured = {}
+                real_reconcile = h.service.intents._reconcile_arm_failure
+
+                def reconcile_with_fault(device_key: str, intended: dict[str, object]):
+                    if point == "active_read_failure":
+                        with mock.patch.object(
+                            h.service.intents,
+                            "_raw_active",
+                            side_effect=StateSecurityError("injected active readback"),
+                        ):
+                            failure = real_reconcile(device_key, intended)
+                    elif point == "history_read_failure":
+                        with mock.patch.object(
+                            h.service.intents,
+                            "_archived",
+                            side_effect=StateSecurityError("injected history readback"),
+                        ):
+                            failure = real_reconcile(device_key, intended)
+                    elif point == "both_read_failures":
+                        with mock.patch.object(
+                            h.service.intents,
+                            "_raw_active",
+                            side_effect=StateSecurityError("injected active readback"),
+                        ):
+                            with mock.patch.object(
+                                h.service.intents,
+                                "_archived",
+                                side_effect=StateSecurityError("injected history readback"),
+                            ):
+                                failure = real_reconcile(device_key, intended)
+                    else:
+                        failure = real_reconcile(device_key, intended)
+                    captured["failure"] = failure
+                    return failure
+
+                fired = {"arm": False, "compensation": False}
+
+                def after_replace(directory: str, name: str) -> None:
+                    if directory == "intents" and name == pending_name and not fired["arm"]:
+                        fired["arm"] = True
+                        raise StateSecurityError("injected arm confirmation failure")
+                    if (
+                        directory == "intent-history"
+                        and name.endswith(".aborted.json")
+                        and not fired["compensation"]
+                    ):
+                        fired["compensation"] = True
+                        raise StateSecurityError("injected compensation after rename")
+
+                real_replace_os = h.root._replace_view_os
+                archive_calls = {"count": 0}
+
+                def fail_rollback_replace(*args: object, **kwargs: object):
+                    if kwargs.get("replace") is False:
+                        archive_calls["count"] += 1
+                        if archive_calls["count"] == 2:
+                            raise StateSecurityError("injected rollback replace")
+                    return real_replace_os(*args, **kwargs)
+
+                with mock.patch.object(
+                    h.service.intents,
+                    "_reconcile_arm_failure",
+                    side_effect=reconcile_with_fault,
+                ):
+                    with mock.patch(
+                        "adbflow.state._after_state_replace_os",
+                        side_effect=after_replace,
+                    ):
+                        with mock.patch.object(
+                            h.root,
+                            "_replace_view_os",
+                            side_effect=fail_rollback_replace,
+                        ):
+                            outcome = h.service.execute(
+                                Request(
+                                    "wifi.connect",
+                                    "apply",
+                                    serial=SERIAL,
+                                    security="open",
+                                    target_ssid=SSID,
+                                )
+                            )
+                failure = captured["failure"]
+                history = h.root.directory("intent-history") / (
+                    f"{outcome.pending_intent_id}.aborted.json"
+                )
+                self.assertTrue(history.is_file())
+                self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+                self.assertTrue(outcome.observations["state_commit_failed"])
+                self.assertEqual(outcome.pending_intent_id, failure.intended_intent_id)
+                self.assertEqual(h.transport.mutation_calls(), [])
+                if point == "readback_success_control":
+                    self.assertEqual(failure.pending_effect, "NONE")
+                    self.assertIs(failure.pending_retained, False)
+                    self.assertIs(failure.archived_aborted, True)
+                    self.assertTrue(failure.commit_uncertain)
+                    self.assertEqual(outcome.observations["pending_intent_count"], 0)
+                    self.assertIsNone(h.service.intents.pending(key))
+                else:
+                    self.assertEqual(failure.pending_effect, "ARMED_RETAINED")
+                    self.assertIs(failure.pending_retained, True)
+                    self.assertTrue(failure.commit_uncertain)
+                    self.assertEqual(outcome.observations["pending_intent_count"], 1)
+                    pending = h.service.intents.pending(key)
+                    self.assertIsNotNone(pending)
+                    self.assertEqual(pending["intent_id"], outcome.pending_intent_id)
+                    self.assertEqual(pending["phase"], "armed")
+                    self.assertIs(pending["write_dispatched"], False)
+                    self.assertIsNone(pending["verified"])
+                    self.assertEqual(pending["original_device"], outcome.device)
+                h.close()
+
     def test_arm_pre_replace_failure_reports_no_durable_pending(self) -> None:
         h = self.make()
         _prepare_apply(h)
