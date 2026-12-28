@@ -1,0 +1,1 @@
+AdbFlow contract/envelope verifier: FAIL on candidate 1df61a00bd4b; self-tests 13/13; matrix cases 44/73; assertions 734/782; known failures 29; traceability gaps 2; runner exit 1. Offline synthetic inputs only.

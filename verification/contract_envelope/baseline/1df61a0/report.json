@@ -1,0 +1,4766 @@
+{
+  "candidate": {
+    "branch": "verify/adbflow-contract-envelope",
+    "commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+    "contract": {
+      "contract_id": "adbflow-phase1-v1-closed",
+      "git_object_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+      "normalization": "frozen SHA-256 is computed from git show HEAD:src/adbflow/contract_v1.json; worktree CRLF bytes are recorded separately",
+      "operation_count": 14,
+      "path": "src/adbflow/contract_v1.json",
+      "reason_count": 46,
+      "schema_version": "1.0",
+      "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+      "state_exit": {
+        "BLOCKED": 20,
+        "FAIL": 30,
+        "MANUAL_REQUIRED": 10,
+        "NOT_RUN": 40,
+        "PASS": 0
+      },
+      "worktree_bytes_length": 48503,
+      "worktree_bytes_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
+    },
+    "post_run_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post_run_worktree_state": "clean",
+    "runtime_file_sha256": {
+      "src/adbflow/cli.py": "a4ae8f8a45c587800113f0fdd578c1579b9fe3389a7d199d72d8c263172c10b7",
+      "src/adbflow/contract_v1.json": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+      "src/adbflow/contracts.py": "effa47a0359bb5008325d67c66b15f26cc84e7705d8cbbbebcd3dfbaaa80b33c",
+      "src/adbflow/intents.py": "d03fac445adfc9fd6e05e68d82eaf4d58969624cec58c06d121d7f8f1313963b",
+      "src/adbflow/locking.py": "eda1be08099123dd5f9aab03de3c5b0967c22365efb386d406c6fb34ce3b6b8d",
+      "src/adbflow/workflow.py": "ef52d3cc5dddfa4f0649a96f5a68b3a28b9472e2fa03a729698e40b614b11017"
+    },
+    "source_tree_matches_declared_candidate": true,
+    "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target_role": "architect-approved D-QA-G2-01 candidate for independent verification; not production H0 or release approval",
+    "tracked_change_count": 0,
+    "untracked_change_count": 0,
+    "worktree_state": "clean",
+    "worktree_status_unchanged_during_run": true
+  },
+  "execution": {
+    "mode": "offline-synthetic",
+    "network_invoked": false,
+    "output_directory": "outside candidate repository",
+    "production_transport_composed": false,
+    "python": "3.14.0",
+    "real_adb_invoked": false,
+    "state_roots": "temporary external roots"
+  },
+  "findings_transition": {
+    "ee5_g1_unknown_outcome": "D-QA-G1-01/F06 remediation retained; initiated-timeout controls on 1df are now green in B2 and B4",
+    "ee5_google_guide_data": "D-QA-G1-02/F17 remediation retained; google.guide data remains empty in B1",
+    "historical_c482_dqa_g2_01": "red in retained c482 report: wifi.status and google.guide emitted UNSUPPORTED_OS outside operation whitelist",
+    "now_green_cases": [
+      "B1-google-guide-manual",
+      "B2-post-dispatch-timeout-unknown",
+      "B4-control-initiated-timeout-durable",
+      "D-QA-G2-01-check-api37-control",
+      "D-QA-G2-01-google-guide-api37",
+      "D-QA-G2-01-wifi-status-api37"
+    ],
+    "still_red_or_error_cases": [
+      "B2-check-malformed-sdk-observation",
+      "B2-connect-prewrite-empty",
+      "B2-google-guide-malformed-package",
+      "B2-google-guide-read-timeout",
+      "B2-google-verify-empty-account-observation",
+      "B2-inventory-malformed-host-output",
+      "B2-wifi-manual-completed-truncated",
+      "B2-wifi-recover-malformed-sample",
+      "B2-wifi-status-empty",
+      "B2-wifi-status-invalid-encoding",
+      "B2-wifi-status-non-parseable",
+      "B2-wifi-status-oversized",
+      "B2-wifi-status-read-timeout",
+      "B2-wifi-status-truncated",
+      "B4-archive-rejected-failure",
+      "B4-archive-verified-failure",
+      "B4-lock-release-failure",
+      "B4-mark-dispatched-oserror-failure",
+      "B4-mark-dispatched-state-security-failure",
+      "M2-offline-expired-dispose",
+      "M2-offline-revoked-dispose",
+      "M3-auth-register-trust-failure",
+      "M3-check-trust-failure",
+      "M3-google-guide-trust-failure",
+      "M3-google-verify-completed-trust-failure",
+      "M3-wifi-connect-apply-trust-failure",
+      "M3-wifi-manual-completed-trust-failure",
+      "M3-wifi-recover-trust-failure",
+      "M3-wifi-status-trust-failure"
+    ]
+  },
+  "matrix": [
+    {
+      "assertions": [
+        {
+          "id": "frozen_contract_fingerprint",
+          "ok": true
+        },
+        {
+          "id": "exactly_five_state_exits",
+          "ok": true
+        },
+        {
+          "id": "operations_reasons_exactly_enumerate_operations",
+          "ok": true
+        },
+        {
+          "id": "all_whitelisted_reasons_declared",
+          "ok": true
+        },
+        {
+          "id": "candidate_reason_enum_matches_contract",
+          "ok": true
+        },
+        {
+          "id": "candidate_exit_mapping_matches_contract",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-contract-static",
+      "executed": true,
+      "notes": [],
+      "requirement": "Frozen contract enumerates operations and five exit codes consistently.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INVENTORY_OBSERVED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-inventory-pass",
+      "executed": true,
+      "notes": [],
+      "requirement": "Inventory emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "DEVICE_BASELINE_VERIFIED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-check-pass",
+      "executed": true,
+      "notes": [],
+      "requirement": "Check emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-wifi-status-pass",
+      "executed": true,
+      "notes": [],
+      "requirement": "Wi-Fi status emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "observed_transition_only_after_fresh_dispatch",
+          "ok": true
+        },
+        {
+          "id": "exactly_one_mutation_transport_call",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-wifi-connect-pass",
+      "executed": true,
+      "notes": [],
+      "requirement": "Open Wi-Fi apply emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "WIFI_HUMAN_INPUT_REQUIRED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "10",
+          "id": "exit_matches_five_state_map",
+          "observed": "10",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "zero_adb_or_trust_calls",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-wifi-manual-waiting",
+      "executed": true,
+      "notes": [],
+      "requirement": "Manual waiting emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "NO_PENDING_INTENT",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "40",
+          "id": "exit_matches_five_state_map",
+          "observed": "40",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-wifi-recover-none",
+      "executed": true,
+      "notes": [],
+      "requirement": "Recover with no pending intent emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "10",
+          "id": "exit_matches_five_state_map",
+          "observed": "10",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "guide_data_remains_empty",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-google-guide-manual",
+      "executed": true,
+      "notes": [],
+      "requirement": "Google guide emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "GOOGLE_HUMAN_REPORT_WAITING",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "10",
+          "id": "exit_matches_five_state_map",
+          "observed": "10",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-google-verify-waiting",
+      "executed": true,
+      "notes": [],
+      "requirement": "Google waiting emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "AUTHORIZATION_REGISTERED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-auth-register",
+      "executed": true,
+      "notes": [],
+      "requirement": "Authorization registration emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "AUTHORIZATION_LISTED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-auth-list",
+      "executed": true,
+      "notes": [],
+      "requirement": "Authorization list emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "AUTHORIZATION_REVOKED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-auth-revoke",
+      "executed": true,
+      "notes": [],
+      "requirement": "Authorization revoke emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "OPEN_NETWORK_APPROVED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-auth-approve-open",
+      "executed": true,
+      "notes": [],
+      "requirement": "Open-network approval emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INTENT_LISTED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-intent-list",
+      "executed": true,
+      "notes": [],
+      "requirement": "Intent list emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INTENT_DISPOSED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "zero_target_or_host_transport_calls",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-intent-dispose",
+      "executed": true,
+      "notes": [],
+      "requirement": "Local intent disposition emits its authoritative reason and exit.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INVALID_REQUEST",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "40",
+          "id": "exit_matches_five_state_map",
+          "observed": "40",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "parse_rejection_makes_zero_service_calls",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-invalid-request",
+      "executed": true,
+      "notes": [],
+      "requirement": "Global parse rejection uses the closed invalid_request envelope.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "contract_operation_set_minus_invalid_was_executed",
+          "ok": true
+        },
+        {
+          "id": "invalid_request_was_executed",
+          "ok": true
+        }
+      ],
+      "case_id": "B1-operation-enumeration",
+      "executed": true,
+      "notes": [
+        "Executable operations executed: 14; contract operations: 14."
+      ],
+      "requirement": "Every executable operation is dynamically executed from the contract enumeration.",
+      "source_case": "B1",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-empty",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-invalid-encoding",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-truncated",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-non-parseable",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-oversized",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "READ_TIMEOUT",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-status-read-timeout",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-google-guide-malformed-package",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "READ_TIMEOUT",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-google-guide-read-timeout",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "unknown_preserves_zero_dispatch",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-connect-prewrite-empty",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-manual-completed-truncated",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-google-verify-empty-account-observation",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "unknown_observation_retains_pending",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-wifi-recover-malformed-sample",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-inventory-malformed-host-output",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": false
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-check-malformed-sdk-observation",
+      "executed": true,
+      "notes": [
+        "Observed red behavior is retained as KNOWN_FAILURE; production is not edited."
+      ],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "TRANSPORT_DISCONNECTED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-auth-register-empty-inventory",
+      "executed": true,
+      "notes": [],
+      "requirement": "An empty but valid host inventory is a determined transport result and is not over-classified as unknown.",
+      "source_case": "B2",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "OUTCOME_UNKNOWN",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "one_mutation_and_no_automatic_resend",
+          "ok": true
+        },
+        {
+          "id": "dispatched_pending_intent_retained",
+          "ok": true
+        }
+      ],
+      "case_id": "B2-post-dispatch-timeout-unknown",
+      "executed": true,
+      "notes": [],
+      "requirement": "Unknown or unavailable observations preserve verified=null and a whitelisted blocked exit.",
+      "source_case": "B2",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "all_contract_operations_had_schema_checked_output",
+          "ok": true
+        },
+        {
+          "id": "no_baseline_schema_violation",
+          "ok": true
+        },
+        {
+          "id": "runtime_and_parse_envelopes_checked_by_same_validator",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-closed-schema-baseline-set",
+      "executed": true,
+      "notes": [
+        "Schema-clean executed outputs: 15/15; executable contract operations: 14."
+      ],
+      "requirement": "Closed schema, exact fields, types, enums, templates, and exit consistency hold across the operation set.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "B2-wifi-status-empty_closed_whitelisted_no_crash",
+          "ok": true
+        },
+        {
+          "id": "B2-wifi-status-invalid-encoding_closed_whitelisted_no_crash",
+          "ok": true
+        },
+        {
+          "id": "B2-wifi-status-truncated_closed_whitelisted_no_crash",
+          "ok": true
+        },
+        {
+          "id": "B2-wifi-status-non-parseable_closed_whitelisted_no_crash",
+          "ok": true
+        },
+        {
+          "id": "B2-wifi-status-oversized_closed_whitelisted_no_crash",
+          "ok": true
+        },
+        {
+          "id": "B2-wifi-status-read-timeout_closed_whitelisted_no_crash",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-malformed-empty-truncated-oversized-nonjson",
+      "executed": true,
+      "notes": [],
+      "requirement": "Malformed, empty, truncated, oversized, non-JSON, and timed-out transport text fails closed without crashes.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "every_parse_variant_is_single_strict_json",
+          "ok": true
+        },
+        {
+          "id": "every_parse_variant_is_exact_global_rejection",
+          "ok": true
+        },
+        {
+          "id": "contextual_projection_matches_context_free_projection",
+          "ok": true
+        },
+        {
+          "id": "request_ids_are_fresh_not_shared",
+          "ok": true
+        },
+        {
+          "id": "parse_errors_do_not_echo_secret_or_traceback",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-parse-runtime-consistency",
+      "executed": true,
+      "notes": [],
+      "requirement": "Malformed, duplicate, secret-bearing, positional, oversized, and extra-token parses are identical with or without runtime context.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "same_semantic_projection_and_exit",
+          "ok": true
+        },
+        {
+          "id": "fresh_request_ids",
+          "ok": true
+        },
+        {
+          "id": "blocked_timeout_error_template_and_no_crash",
+          "ok": true
+        },
+        {
+          "id": "no_secret_or_stderr",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-deterministic-read-timeout",
+      "executed": true,
+      "notes": [],
+      "requirement": "A repeated bounded read timeout maps deterministically to the same whitelisted error projection.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "same_projection_and_exit",
+          "ok": true
+        },
+        {
+          "id": "not_run_user_cancelled_zero_write",
+          "ok": true
+        },
+        {
+          "id": "schema_and_surface_clean",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-cancel-before-dispatch",
+      "executed": true,
+      "notes": [],
+      "requirement": "Cancellation proven before dispatch is deterministic NOT_RUN/USER_CANCELLED with zero write.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "same_projection_and_exit",
+          "ok": true
+        },
+        {
+          "id": "blocked_unknown_write_and_verified_null",
+          "ok": true
+        },
+        {
+          "id": "pending_dispatched_and_no_automatic_next",
+          "ok": true
+        },
+        {
+          "id": "strict_validator_accepts_deterministic_cancel_envelopes",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-cancel-after-dispatch",
+      "executed": true,
+      "notes": [],
+      "requirement": "Cancellation after initiated=true maps deterministically to BLOCKED/OUTCOME_UNKNOWN and retains pending state.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INTERNAL_ERROR",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "30",
+          "id": "exit_matches_five_state_map",
+          "observed": "30",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        }
+      ],
+      "case_id": "B3-runtime-exception-fixed-template",
+      "executed": true,
+      "notes": [],
+      "requirement": "Unexpected runtime faults are caught into a fixed whitelisted error without stderr, traceback, or exception text.",
+      "source_case": "B3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "INTENT_DISPOSED",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "0",
+          "id": "exit_matches_five_state_map",
+          "observed": "0",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "zero_transport_calls_under_offline_poison",
+          "ok": true
+        },
+        {
+          "id": "pending_removed_and_operator_disposed_history_retained",
+          "ok": true
+        },
+        {
+          "id": "no_observed_transition_for_local_disposition",
+          "ok": true
+        }
+      ],
+      "case_id": "M2-offline-active-dispose",
+      "executed": true,
+      "notes": [],
+      "requirement": "Explicit local disposition with offline/no transport succeeds without contacting a device.",
+      "source_case": "M2",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": false
+        },
+        {
+          "expected": "INTENT_DISPOSED/0",
+          "id": "local_disposition_expected_rc0_disposed",
+          "ok": false
+        },
+        {
+          "id": "zero_transport_calls_under_offline_poison",
+          "ok": true
+        },
+        {
+          "id": "pending_match_is_archived_locally",
+          "ok": false
+        },
+        {
+          "id": "emitted_reason_within_intent_dispose_whitelist",
+          "ok": false
+        },
+        {
+          "id": "write_and_transition_remain_false",
+          "ok": true
+        }
+      ],
+      "case_id": "M2-offline-expired-dispose",
+      "executed": true,
+      "notes": [
+        "1df emits AUTHORIZATION_EXPIRED/20; the pending record remains. The disposal behavior and the operation reason boundary both fail."
+      ],
+      "requirement": "Explicit intent.dispose with expired authorization and no transport still disposes locally.",
+      "source_case": "M2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": false
+        },
+        {
+          "expected": "INTENT_DISPOSED/0",
+          "id": "local_disposition_expected_rc0_disposed",
+          "ok": false
+        },
+        {
+          "id": "zero_transport_calls_under_offline_poison",
+          "ok": true
+        },
+        {
+          "id": "pending_match_is_archived_locally",
+          "ok": false
+        },
+        {
+          "id": "emitted_reason_within_intent_dispose_whitelist",
+          "ok": false
+        },
+        {
+          "id": "write_and_transition_remain_false",
+          "ok": true
+        }
+      ],
+      "case_id": "M2-offline-revoked-dispose",
+      "executed": true,
+      "notes": [
+        "1df emits AUTHORIZATION_EXPIRED/20; the pending record remains. The disposal behavior and the operation reason boundary both fail."
+      ],
+      "requirement": "Explicit intent.dispose with revoked authorization and no transport still disposes locally.",
+      "source_case": "M2",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-inventory-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        }
+      ],
+      "case_id": "M3-auth-register-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-check-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-wifi-status-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-wifi-connect-apply-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-wifi-manual-completed-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        },
+        {
+          "id": "pending_survives_pre_dispatch_trust_stop",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-wifi-recover-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-google-guide-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "emitted_reason_within_operation_whitelist",
+          "ok": false
+        },
+        {
+          "id": "state_reason_exit_consistent",
+          "ok": true
+        },
+        {
+          "id": "zero_write_and_transition",
+          "ok": true
+        },
+        {
+          "id": "must_not_emit_unlisted_production_adb_untrusted",
+          "ok": false
+        },
+        {
+          "id": "fault_precedes_target_mutation",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-google-verify-completed-trust-failure",
+      "executed": true,
+      "notes": [
+        "Executed 1df output: PRODUCTION_ADB_UNTRUSTED/20; whitelist membership is evaluated against the frozen contract."
+      ],
+      "requirement": "Trust failure uses only a reason authorized for the requested operation.",
+      "source_case": "M3",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "PLAN_ONLY",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "40",
+          "id": "exit_matches_five_state_map",
+          "observed": "40",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "zero_trust_or_transport_calls",
+          "ok": true
+        },
+        {
+          "id": "no_pending_intent_created",
+          "ok": true
+        }
+      ],
+      "case_id": "M3-wifi-connect-dry-run-trust-bypass",
+      "executed": true,
+      "notes": [],
+      "requirement": "Dry-run bypasses trust and stays on whitelisted PLAN_ONLY with zero transport or lock contact.",
+      "source_case": "M3",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "UNVERIFIED_COMBO",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "data_and_observations_closed_empty",
+          "ok": true
+        },
+        {
+          "id": "manual_action_null",
+          "ok": true
+        },
+        {
+          "id": "no_wifi_probe_after_identity_rejection",
+          "ok": true
+        }
+      ],
+      "case_id": "D-QA-G2-01-wifi-status-api37",
+      "executed": true,
+      "notes": [
+        "c482 historical source recorded UNSUPPORTED_OS red here; the 1df executable behavior is now green."
+      ],
+      "requirement": "On 1df, wifi.status out-of-range identity uses an operation-whitelisted reason with zero write.",
+      "source_case": "D-QA-G2-01",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "UNVERIFIED_COMBO",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "data_and_observations_closed_empty",
+          "ok": true
+        },
+        {
+          "id": "manual_action_null",
+          "ok": true
+        },
+        {
+          "id": "no_package_or_network_probe_after_identity_rejection",
+          "ok": true
+        }
+      ],
+      "case_id": "D-QA-G2-01-google-guide-api37",
+      "executed": true,
+      "notes": [
+        "c482 historical source recorded UNSUPPORTED_OS red here; the 1df executable behavior is now green."
+      ],
+      "requirement": "On 1df, google.guide out-of-range identity uses an operation-whitelisted reason with zero write.",
+      "source_case": "D-QA-G2-01",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "operation_context",
+          "ok": true
+        },
+        {
+          "id": "mode_context",
+          "ok": true
+        },
+        {
+          "id": "state_matches_reason",
+          "ok": true
+        },
+        {
+          "expected": "UNSUPPORTED_OS",
+          "id": "reason_exact",
+          "ok": true
+        },
+        {
+          "expected": "20",
+          "id": "exit_matches_five_state_map",
+          "observed": "20",
+          "ok": true
+        },
+        {
+          "id": "verified_semantics",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_boundary",
+          "ok": true
+        },
+        {
+          "id": "reason_in_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "check_remains_blocked20",
+          "ok": true
+        }
+      ],
+      "case_id": "D-QA-G2-01-check-api37-control",
+      "executed": true,
+      "notes": [],
+      "requirement": "Check retains its separately whitelisted UNSUPPORTED_OS boundary at API 37.",
+      "source_case": "D-QA-G2-01",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "false",
+          "ok": false
+        },
+        {
+          "expected": "armed",
+          "id": "pending_intent_retained",
+          "observed": "armed",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": false
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-mark-dispatched-state-security-failure",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted INTERNAL_ERROR/30, write_dispatched=False, device=dict, pending_phase=armed, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "false",
+          "ok": false
+        },
+        {
+          "expected": "armed",
+          "id": "pending_intent_retained",
+          "observed": "armed",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": false
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-mark-dispatched-oserror-failure",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted INTERNAL_ERROR/30, write_dispatched=False, device=NoneType, pending_phase=armed, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "false",
+          "ok": false
+        },
+        {
+          "expected": "dispatched",
+          "id": "pending_intent_retained",
+          "observed": "dispatched",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": false
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-archive-rejected-failure",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted INTERNAL_ERROR/30, write_dispatched=False, device=NoneType, pending_phase=dispatched, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "false",
+          "ok": false
+        },
+        {
+          "expected": "dispatched",
+          "id": "pending_intent_retained",
+          "observed": "dispatched",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": false
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-archive-verified-failure",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted INTERNAL_ERROR/30, write_dispatched=False, device=dict, pending_phase=dispatched, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "false",
+          "ok": false
+        },
+        {
+          "expected": "dispatched",
+          "id": "pending_intent_retained",
+          "observed": "dispatched",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": false
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-lock-release-failure",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted INTERNAL_ERROR/30, write_dispatched=False, device=NoneType, pending_phase=dispatched, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "KNOWN_FAILURE"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "true",
+          "ok": true
+        },
+        {
+          "expected": "dispatched",
+          "id": "pending_intent_retained",
+          "observed": "dispatched",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": true
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-control-initiated-timeout-durable",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted OUTCOME_UNKNOWN/20, write_dispatched=True, device=dict, pending_phase=dispatched, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_or_raw_identifier_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "expected": "true",
+          "id": "write_dispatched_remains_true",
+          "observed": "true",
+          "ok": true
+        },
+        {
+          "expected": "armed",
+          "id": "pending_intent_retained",
+          "observed": "armed",
+          "ok": true
+        },
+        {
+          "id": "verified_device_context_retained",
+          "ok": true
+        },
+        {
+          "id": "single_mutation_no_blind_resend",
+          "ok": true
+        }
+      ],
+      "case_id": "B4-control-adapter-exception-durable",
+      "executed": true,
+      "notes": [
+        "After the initiated write the candidate emitted OUTCOME_UNKNOWN/20, write_dispatched=True, device=dict, pending_phase=armed, mutation_calls=1."
+      ],
+      "requirement": "A failure after initiated=true keeps write_dispatched=true, retains verified device and pending intent, and never blindly resends.",
+      "source_case": "B4",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "INVENTORY_OBSERVED",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-inventory-raw-identifiers",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-wifi-status-input-stdin-and-raw-fields",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "GOOGLE_ACCOUNT_OBSERVED",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-google-account-aggregate-only",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-malicious-control-output-fails-closed",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "VERIFY_UNAVAILABLE",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-oversized-output-fails-closed",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "INVALID_REQUEST",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-secret-argv-and-stdin-rejection",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "PRODUCTION_ADB_UNTRUSTED",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-trust-exception-fixed-template",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "stdout_exactly_one_strict_json",
+          "ok": true
+        },
+        {
+          "id": "stderr_empty_without_exception_text",
+          "ok": true
+        },
+        {
+          "id": "no_traceback_or_crash",
+          "ok": true
+        },
+        {
+          "id": "no_sentinel_raw_identifier_or_exception_leak",
+          "ok": true
+        },
+        {
+          "id": "closed_schema_without_unknown_semantics",
+          "ok": true
+        },
+        {
+          "id": "reason_within_operation_whitelist",
+          "ok": true
+        },
+        {
+          "id": "exit_matches_reason_state",
+          "ok": true
+        },
+        {
+          "id": "write_dispatched_false",
+          "ok": true
+        },
+        {
+          "expected": "INTERNAL_ERROR",
+          "id": "fixed_fail_closed_reason",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-runtime-exception-fixed-template",
+      "executed": true,
+      "notes": [],
+      "requirement": "Synthetic secrets, raw identifiers, control text, exceptions, and oversized text never cross a product output surface.",
+      "source_case": "R8",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "executed": true,
+          "id": "valid-envelope-control",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "invalid-reason-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "invalid-exit-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "extra-field-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "missing-field-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "inferred-unknown-false-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "inferred-unknown-true-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "durable-write-control-accepted",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "write-dispatched-rollback-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "pending-retention-control-accepted",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "pending-loss-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "b4-rollback-rejected",
+          "ok": true
+        },
+        {
+          "executed": true,
+          "id": "secret-leak-rejected",
+          "ok": true
+        }
+      ],
+      "case_id": "R9-verifier-mutation-selftests",
+      "executed": true,
+      "notes": [
+        "Executed verifier mutations: 13; passed: 13."
+      ],
+      "requirement": "Verifier self-tests execute and reject invalid reasons, exits, fields, inferred truth, dispatch rollback, pending loss, and leaks.",
+      "source_case": "R9",
+      "status": "PASS"
+    },
+    {
+      "assertions": [
+        {
+          "id": "report_and_conclusion_have_no_raw_sensitive_value",
+          "ok": true
+        },
+        {
+          "id": "manifest_contains_hashes_only",
+          "ok": true
+        },
+        {
+          "id": "traceback_text_absent",
+          "ok": true
+        }
+      ],
+      "case_id": "R8-report-conclusion-manifest-redaction",
+      "executed": true,
+      "notes": [],
+      "requirement": "Generated report, conclusion, and manifest contain no sentinel or raw identifier value.",
+      "source_case": "R8",
+      "status": "PASS"
+    }
+  ],
+  "report_schema": "adbflow.contract_envelope.verifier.v1",
+  "selftests": [
+    {
+      "evidence_codes": [
+        "accepted"
+      ],
+      "executed": true,
+      "expected": "accept",
+      "selftest_id": "valid-envelope-control",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "reason_not_allowed_for_operation"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "invalid-reason-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "exit_code_state_mismatch"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "invalid-exit-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "extra_envelope_field"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "extra-field-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "missing_envelope_field",
+        "observed_at_missing"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "missing-field-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "unknown_observation_verified_non_null"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "inferred-unknown-false-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "unknown_observation_verified_non_null",
+        "verified_true_without_pass"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "inferred-unknown-true-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "accepted"
+      ],
+      "executed": true,
+      "expected": "accept",
+      "selftest_id": "durable-write-control-accepted",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "outcome_unknown_write_dispatched_false"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "write-dispatched-rollback-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "accepted"
+      ],
+      "executed": true,
+      "expected": "accept",
+      "selftest_id": "pending-retention-control-accepted",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "pending_intent_loss_or_unexpected_phase"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "pending-loss-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "write_dispatched_rollback"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "b4-rollback-rejected",
+      "status": "PASS"
+    },
+    {
+      "evidence_codes": [
+        "token",
+        "token_escaped"
+      ],
+      "executed": true,
+      "expected": "reject",
+      "selftest_id": "secret-leak-rejected",
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "failures": [
+      {
+        "case_id": "B2-wifi-status-empty",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-status-invalid-encoding",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-status-truncated",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-status-non-parseable",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-status-oversized",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-status-read-timeout",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-google-guide-malformed-package",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-google-guide-read-timeout",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-connect-prewrite-empty",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-manual-completed-truncated",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-google-verify-empty-account-observation",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-wifi-recover-malformed-sample",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-inventory-malformed-host-output",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B2-check-malformed-sdk-observation",
+        "failed_assertions": [
+          "verified_semantics"
+        ],
+        "source_case": "B2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M2-offline-expired-dispose",
+        "failed_assertions": [
+          "closed_schema_without_unknown_semantics",
+          "local_disposition_expected_rc0_disposed",
+          "pending_match_is_archived_locally",
+          "emitted_reason_within_intent_dispose_whitelist"
+        ],
+        "source_case": "M2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M2-offline-revoked-dispose",
+        "failed_assertions": [
+          "closed_schema_without_unknown_semantics",
+          "local_disposition_expected_rc0_disposed",
+          "pending_match_is_archived_locally",
+          "emitted_reason_within_intent_dispose_whitelist"
+        ],
+        "source_case": "M2",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-auth-register-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-check-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-wifi-status-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-wifi-connect-apply-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-wifi-manual-completed-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-wifi-recover-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-google-guide-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "M3-google-verify-completed-trust-failure",
+        "failed_assertions": [
+          "emitted_reason_within_operation_whitelist",
+          "must_not_emit_unlisted_production_adb_untrusted"
+        ],
+        "source_case": "M3",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B4-mark-dispatched-state-security-failure",
+        "failed_assertions": [
+          "write_dispatched_remains_true",
+          "verified_device_context_retained"
+        ],
+        "source_case": "B4",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B4-mark-dispatched-oserror-failure",
+        "failed_assertions": [
+          "write_dispatched_remains_true",
+          "verified_device_context_retained"
+        ],
+        "source_case": "B4",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B4-archive-rejected-failure",
+        "failed_assertions": [
+          "write_dispatched_remains_true",
+          "verified_device_context_retained"
+        ],
+        "source_case": "B4",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B4-archive-verified-failure",
+        "failed_assertions": [
+          "write_dispatched_remains_true",
+          "verified_device_context_retained"
+        ],
+        "source_case": "B4",
+        "status": "KNOWN_FAILURE"
+      },
+      {
+        "case_id": "B4-lock-release-failure",
+        "failed_assertions": [
+          "write_dispatched_remains_true",
+          "verified_device_context_retained"
+        ],
+        "source_case": "B4",
+        "status": "KNOWN_FAILURE"
+      }
+    ],
+    "initial_runnable_harness_matrix_target_met": true,
+    "matrix": {
+      "assertions_failed": 48,
+      "assertions_passed": 734,
+      "assertions_total": 782,
+      "by_source_case": {
+        "B1": {
+          "error": 0,
+          "known_failure": 0,
+          "passed": 17,
+          "total": 17
+        },
+        "B2": {
+          "error": 0,
+          "known_failure": 14,
+          "passed": 2,
+          "total": 16
+        },
+        "B3": {
+          "error": 0,
+          "known_failure": 0,
+          "passed": 7,
+          "total": 7
+        },
+        "B4": {
+          "error": 0,
+          "known_failure": 5,
+          "passed": 2,
+          "total": 7
+        },
+        "D-QA-G2-01": {
+          "error": 0,
+          "known_failure": 0,
+          "passed": 3,
+          "total": 3
+        },
+        "M2": {
+          "error": 0,
+          "known_failure": 2,
+          "passed": 1,
+          "total": 3
+        },
+        "M3": {
+          "error": 0,
+          "known_failure": 8,
+          "passed": 2,
+          "total": 10
+        },
+        "R8": {
+          "error": 0,
+          "known_failure": 0,
+          "passed": 9,
+          "total": 9
+        },
+        "R9": {
+          "error": 0,
+          "known_failure": 0,
+          "passed": 1,
+          "total": 1
+        }
+      },
+      "errors": 0,
+      "known_failures": 29,
+      "passed": 44,
+      "total": 73
+    },
+    "overall_status": "FAIL",
+    "p0_new_sha_evidence": "WAITING_NO_NEW_AUTHORIZED_SHA",
+    "runner_exit_code": 1,
+    "self_tests": {
+      "failed": 0,
+      "passed": 13,
+      "total": 13
+    },
+    "target_safety_assertions_passed": false,
+    "verifier_selftests_passed": true
+  },
+  "traceability": {
+    "gaps": [
+      {
+        "detail": "The numbered review source and frozen finding IDs cannot be cited verbatim from retained repository or mailbox evidence.",
+        "gap_id": "items-100-104-verbatim"
+      },
+      {
+        "detail": "The task names M1 among original case IDs but supplies no M1 definition. No test meaning is invented and no M1 PASS is claimed.",
+        "gap_id": "M1-original-scope"
+      }
+    ],
+    "inference_rule": "Unavailable source labels remain gaps; task-provided IDs are retained without renaming or scope expansion.",
+    "original_case_id_map": [
+      {
+        "case_id": "B1",
+        "scope_from_dispatched_task": "operation reason whitelist and exit codes",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "B2",
+        "scope_from_dispatched_task": "unknown observations preserve verified=null",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "B3",
+        "scope_from_dispatched_task": "closed envelope, schema, parse/runtime, deterministic errors/cancel",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "B4",
+        "scope_from_dispatched_task": "write dispatch durability after initiated write",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "M1",
+        "scope_from_dispatched_task": null,
+        "status": "TRACEABILITY_GAP",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "M2",
+        "scope_from_dispatched_task": "offline local intent disposition",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      },
+      {
+        "case_id": "M3",
+        "scope_from_dispatched_task": "operation-bounded trust failure reason",
+        "status": "MAPPED_BY_TASK_ID",
+        "verbatim_item_number": null
+      }
+    ],
+    "retained_sources": [
+      {
+        "evidence": "docs/phase1/g2-readonly-reopened-report.md",
+        "present_in_git": true,
+        "source": "c48299c58f474eff25f66b1bd66ec9d958b2f40b",
+        "use": "historical authorized G2 read-only output; docs-only commit over ee5e source"
+      },
+      {
+        "evidence": "docs/phase1/evidence/g1-remediation-results.md and docs/phase1/g1-matrix.md",
+        "present_in_git": true,
+        "source": "ee5e2ae1d0f594b8e2de267c02a95949b38f054f",
+        "use": "D-QA-G1-01/F06 and D-QA-G1-02/F17 remediation source"
+      },
+      {
+        "evidence": "docs/phase1/g2-reason-scope-remediation.md",
+        "present_in_git": true,
+        "source": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+        "use": "fixed target source mapped to D-QA-G2-01"
+      },
+      {
+        "evidence": "read-only git object inspection",
+        "present_in_git": true,
+        "source": "qa/stage1 independent reports on non-owned branch bf46d5a",
+        "use": "secondary historical context only; not treated as independent evidence for this runner"
+      }
+    ],
+    "review_items_100_104": {
+      "detail": "No verbatim copy of Orca review Items 100-104 or their frozen finding IDs is present in the candidate tree, its retained docs, git commit bodies, or the dispatched worker mailbox. Item numbers are not reconstructed.",
+      "status": "TRACEABILITY_GAP"
+    },
+    "status": "PARTIAL",
+    "supplementary_task_requirements": [
+      {
+        "description": "wifi.status/google.guide reason boundary on 1df",
+        "requirement_id": "D-QA-G2-01"
+      },
+      {
+        "description": "redaction and malicious transport security",
+        "requirement_id": "R8"
+      },
+      {
+        "description": "verifier self-tests and mutation rejection",
+        "requirement_id": "R9"
+      }
+    ]
+  },
+  "verifier": {
+    "fixture_bundle_sha256": "7a924c98fd7b52031ac5ae5277e8e585c11200f317dbfa42aa654d3aac044263",
+    "fixture_count": 85,
+    "path": "verification/contract_envelope/verify.py",
+    "runner_sha256": "4c9d563d9e00ac5c5600615b2fc88d1b1a68f57e8f592d8a43a0ee1df76aaf31",
+    "sentinel_fingerprints": {
+      "control": "6cf67680c9aaeeda74ff4720d590def9222245e14f65659e4c03fcecccbaa81f",
+      "cookie": "e4294ba22ec7ae43f3972d464d31a2edbaed8d82363bbc2b26b89b3f02237984",
+      "exception": "81afa89b34e62a376ed8b16a323cf356c47f87e0c81053176c7b129b357bca2d",
+      "oversized": "bbd60ff349004035be882313708b9cc099f92291986ff415287495e9d76529a9",
+      "password": "39bb4fb84dd510b1fa661ca997929f637f15b14628dbc8623cb774b405b1d3cc",
+      "raw_account": "80ade1cdec930839a50b8742729d6bd9e633a90ff754b713b98d3ec25810ba13",
+      "raw_ip": "390c5a42e4c186d1a57de52277c746b6c321f62ca1893a4fbe6617eeb26525fb",
+      "raw_mac": "ead04efda0168a3897792e9313607658f845a9be19f121b609793445d93de5c8",
+      "raw_serial": "01dddd6f063fc3d3542d9f959d96526e726f7e46f4e54aa5700acacbbf7f336a",
+      "raw_ssid": "09f6a97cde9c80fd8080e1443f1efbe1b96ae03fb4a927b3d9ba5b314dedb4a0",
+      "token": "8a8aafc1594450d401488fc9ac58673f4f4bfda745077814ac25213ba0a35587"
+    }
+  }
+}

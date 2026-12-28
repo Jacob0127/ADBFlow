@@ -1,0 +1,11 @@
+{
+  "candidate_commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "conclusion_sha256": "3a6949f7c20df3e8bad3cb425a6d5a55133f825c73c7747b2bcef2017182041f",
+  "contract_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+  "fixture_bundle_sha256": "7a924c98fd7b52031ac5ae5277e8e585c11200f317dbfa42aa654d3aac044263",
+  "manifest_schema": "adbflow.contract_envelope.manifest.v1",
+  "matrix_case_count": 73,
+  "report_sha256": "5768c8c938b2520df77ef0d9c75df888f0b20bc40b5d48eaa7db1743f1bd71d8",
+  "runner_sha256": "4c9d563d9e00ac5c5600615b2fc88d1b1a68f57e8f592d8a43a0ee1df76aaf31",
+  "selftest_count": 13
+}
