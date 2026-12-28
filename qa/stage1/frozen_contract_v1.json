@@ -1,0 +1,1611 @@
+{
+  "schema_version": "1.0",
+  "contract_id": "adbflow-phase1-v1-closed",
+  "authority": "Architect conditional-approval ruling msg_725e1179ec50; this file is the single normative runtime contract.",
+  "state_exit": {
+    "PASS": 0,
+    "MANUAL_REQUIRED": 10,
+    "BLOCKED": 20,
+    "FAIL": 30,
+    "NOT_RUN": 40
+  },
+  "modes": [
+    "read_only",
+    "dry_run",
+    "apply",
+    "manual_report",
+    "local_read_only",
+    "local_mutation"
+  ],
+  "operations": {
+    "inventory": {
+      "cli": [
+        "inventory"
+      ],
+      "modes": [
+        "read_only"
+      ],
+      "options": {}
+    },
+    "check": {
+      "cli": [
+        "check"
+      ],
+      "modes": [
+        "read_only"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false
+        }
+      }
+    },
+    "wifi.status": {
+      "cli": [
+        "wifi",
+        "status"
+      ],
+      "modes": [
+        "read_only"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "ssid-stdin": {
+          "type": "ssid-stdin",
+          "required": true
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false
+        }
+      }
+    },
+    "wifi.connect": {
+      "cli": [
+        "wifi",
+        "connect"
+      ],
+      "modes": [
+        "dry_run",
+        "apply"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "security": {
+          "type": "security",
+          "required": true
+        },
+        "mode": {
+          "type": "mode",
+          "required": false,
+          "default": "dry_run"
+        },
+        "ssid-stdin": {
+          "type": "ssid-stdin",
+          "required": false,
+          "allowed_modes": [
+            "apply"
+          ],
+          "required_when": {
+            "security": [
+              "open"
+            ]
+          },
+          "forbidden_when": [
+            {
+              "mode": "dry_run"
+            },
+            {
+              "security": [
+                "wpa2",
+                "wpa3"
+              ]
+            }
+          ]
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false,
+          "forbidden_when": {
+            "mode": [
+              "dry_run"
+            ]
+          }
+        }
+      }
+    },
+    "wifi.manual": {
+      "cli": [
+        "wifi",
+        "manual"
+      ],
+      "modes": [
+        "manual_report"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "security": {
+          "type": "security",
+          "required": true,
+          "enum": [
+            "wpa2",
+            "wpa3"
+          ]
+        },
+        "human-report": {
+          "type": "wifi-human-report",
+          "required": false,
+          "default": "waiting"
+        },
+        "ssid-stdin": {
+          "type": "ssid-stdin",
+          "required": false,
+          "required_when": {
+            "human-report": [
+              "completed"
+            ]
+          },
+          "forbidden_when": [
+            {
+              "human-report": [
+                "waiting",
+                "cancelled",
+                "abnormal"
+              ]
+            }
+          ]
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false,
+          "forbidden_when": [
+            {
+              "human-report": [
+                "waiting",
+                "cancelled",
+                "abnormal"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "wifi.recover": {
+      "cli": [
+        "wifi",
+        "recover"
+      ],
+      "modes": [
+        "read_only"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "ssid-stdin": {
+          "type": "ssid-stdin",
+          "required": true
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false
+        }
+      }
+    },
+    "google.guide": {
+      "cli": [
+        "google",
+        "guide"
+      ],
+      "modes": [
+        "read_only"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false
+        }
+      }
+    },
+    "google.verify": {
+      "cli": [
+        "google",
+        "verify"
+      ],
+      "modes": [
+        "manual_report"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "human-report": {
+          "type": "google-human-report",
+          "required": true
+        },
+        "lock-wait-ms": {
+          "type": "lock-wait-ms",
+          "required": false
+        }
+      }
+    },
+    "auth.register": {
+      "cli": [
+        "auth",
+        "register"
+      ],
+      "modes": [
+        "local_mutation"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "alias": {
+          "type": "alias",
+          "required": true
+        },
+        "ttl-minutes": {
+          "type": "ttl-minutes",
+          "required": true
+        },
+        "purpose": {
+          "type": "purpose",
+          "required": true
+        },
+        "actions": {
+          "type": "actions",
+          "required": true
+        }
+      }
+    },
+    "auth.list": {
+      "cli": [
+        "auth",
+        "list"
+      ],
+      "modes": [
+        "local_read_only"
+      ],
+      "options": {}
+    },
+    "auth.revoke": {
+      "cli": [
+        "auth",
+        "revoke"
+      ],
+      "modes": [
+        "local_mutation"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        }
+      }
+    },
+    "auth.approve-open": {
+      "cli": [
+        "auth",
+        "approve-open"
+      ],
+      "modes": [
+        "local_mutation"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "ssid-stdin": {
+          "type": "ssid-stdin",
+          "required": true
+        },
+        "approval-ref": {
+          "type": "approval-ref",
+          "required": true
+        }
+      }
+    },
+    "intent.list": {
+      "cli": [
+        "intent",
+        "list"
+      ],
+      "modes": [
+        "local_read_only"
+      ],
+      "options": {}
+    },
+    "intent.dispose": {
+      "cli": [
+        "intent",
+        "dispose"
+      ],
+      "modes": [
+        "local_mutation"
+      ],
+      "options": {
+        "serial": {
+          "type": "serial",
+          "required": true
+        },
+        "intent-id": {
+          "type": "intent-id",
+          "required": true
+        },
+        "confirm-local-disposition": {
+          "type": "confirm-local-disposition",
+          "required": true
+        }
+      }
+    }
+  },
+  "reasons": {
+    "INVENTORY_OBSERVED": {
+      "state": "PASS",
+      "message": "The host inventory was observed through the pinned ADB client."
+    },
+    "DEVICE_BASELINE_VERIFIED": {
+      "state": "PASS",
+      "message": "The explicitly requested device matched its authorization and a certified release combination."
+    },
+    "WIFI_ASSOCIATION_AND_IP_OBSERVED": {
+      "state": "PASS",
+      "message": "The target SSID association and a usable IP remained stable in trusted read-only observations."
+    },
+    "ALREADY_SATISFIED": {
+      "state": "PASS",
+      "message": "The target was already associated with a usable IP before any write dispatch."
+    },
+    "GOOGLE_ACCOUNT_OBSERVED": {
+      "state": "PASS",
+      "message": "A current Google account type count was observed after the human confirmation; no account was added by this tool."
+    },
+    "AUTHORIZATION_REGISTERED": {
+      "state": "PASS",
+      "message": "Local authorization metadata was registered for an exact currently connected USB device."
+    },
+    "AUTHORIZATION_LISTED": {
+      "state": "PASS",
+      "message": "Sanitized local authorization metadata was listed."
+    },
+    "AUTHORIZATION_REVOKED": {
+      "state": "PASS",
+      "message": "Local authorization was revoked for the exact device."
+    },
+    "OPEN_NETWORK_APPROVED": {
+      "state": "PASS",
+      "message": "An opaque local open-network approval was bound to the supplied target without storing its SSID."
+    },
+    "INTENT_VERIFIED_SATISFIED": {
+      "state": "PASS",
+      "message": "Trusted read-only state satisfied the pending write intent; the intent may be archived."
+    },
+    "INTENT_DISPOSED": {
+      "state": "PASS",
+      "message": "A pending intent was archived by an explicit local operator disposition without sending a write."
+    },
+    "INTENT_LISTED": {
+      "state": "PASS",
+      "message": "Pending intent metadata without secrets was listed."
+    },
+    "WIFI_HUMAN_INPUT_REQUIRED": {
+      "state": "MANUAL_REQUIRED",
+      "message": "Protected Wi-Fi remains a human phone-settings checkpoint; AdbFlow accepts no credential."
+    },
+    "GOOGLE_HUMAN_GUIDANCE_REQUIRED": {
+      "state": "MANUAL_REQUIRED",
+      "message": "The Google account step is a static human checkpoint; AdbFlow opened no screen and handled no credential."
+    },
+    "GOOGLE_HUMAN_REPORT_WAITING": {
+      "state": "MANUAL_REQUIRED",
+      "message": "The human reported the Google step is still in progress; no target probe followed."
+    },
+    "UNVERIFIED_COMBO": {
+      "state": "BLOCKED",
+      "message": "This API and OEM combination is not in the frozen certified release matrix."
+    },
+    "UNSUPPORTED_OS": {
+      "state": "BLOCKED",
+      "message": "The observed API level is outside the candidate range API 30 through 36."
+    },
+    "DEVICE_UNAUTHORIZED": {
+      "state": "BLOCKED",
+      "message": "No current local authorization matches the exact device serial and requested action."
+    },
+    "AUTHORIZATION_EXPIRED": {
+      "state": "BLOCKED",
+      "message": "The local authorization for the exact device is expired or revoked."
+    },
+    "PERMISSION_DENIED": {
+      "state": "BLOCKED",
+      "message": "The device shell identity or command interface lacks a required permission."
+    },
+    "DEVICE_LOCKED": {
+      "state": "BLOCKED",
+      "message": "Another AdbFlow process or operation owns the canonical device lock."
+    },
+    "TRANSPORT_DISCONNECTED": {
+      "state": "BLOCKED",
+      "message": "The explicit ADB target transport is absent, offline, or disconnected."
+    },
+    "PRODUCTION_ADB_UNTRUSTED": {
+      "state": "BLOCKED",
+      "message": "The fixed production ADB path, file hash, or supported version did not match the frozen pin."
+    },
+    "READ_TIMEOUT": {
+      "state": "BLOCKED",
+      "message": "A bounded read-only ADB observation timed out; no write was dispatched by this operation."
+    },
+    "VERIFY_UNAVAILABLE": {
+      "state": "BLOCKED",
+      "message": "Trusted read-only state could not be obtained from the bounded output."
+    },
+    "STATE_CONFLICT": {
+      "state": "BLOCKED",
+      "message": "Current Wi-Fi, VPN, proxy, portal, or human-reported state conflicts with automatic continuation."
+    },
+    "WIFI_DISABLED": {
+      "state": "BLOCKED",
+      "message": "Wi-Fi is disabled; AdbFlow does not toggle it."
+    },
+    "GMS_UNAVAILABLE": {
+      "state": "BLOCKED",
+      "message": "A required Google package was not observed."
+    },
+    "NETWORK_UNAVAILABLE": {
+      "state": "BLOCKED",
+      "message": "A usable current network connection was not observed."
+    },
+    "GOOGLE_RISK_CONTROL": {
+      "state": "BLOCKED",
+      "message": "The human reported a challenge or risk-control condition; no probe, retry, or bypass follows."
+    },
+    "CREDENTIAL_CHANNEL_UNAVAILABLE": {
+      "state": "BLOCKED",
+      "message": "Protected Wi-Fi credentials are accepted only in the phone system UI; use wifi manual."
+    },
+    "OUTCOME_UNKNOWN": {
+      "state": "BLOCKED",
+      "message": "A state-change request may have reached ADB, but no trusted final state proved its outcome; automatic resend is forbidden."
+    },
+    "IDENTITY_MISMATCH": {
+      "state": "BLOCKED",
+      "message": "Observed API, manufacturer, model, or product identity conflicts with the authorized exact device."
+    },
+    "PENDING_INTENT": {
+      "state": "BLOCKED",
+      "message": "An unresolved local write intent blocks new writes for this canonical device until read-only proof or explicit local disposition."
+    },
+    "CONNECT_REJECTED": {
+      "state": "FAIL",
+      "message": "The dispatched association request was explicitly rejected or a confirmed receipt did not achieve it."
+    },
+    "VERIFICATION_MISMATCH": {
+      "state": "FAIL",
+      "message": "Trusted final read-only observations conflict with the required state predicate."
+    },
+    "WRONG_ACCOUNT": {
+      "state": "FAIL",
+      "message": "The human explicitly reported that the selected account was wrong; no probe followed."
+    },
+    "ACCOUNT_NOT_OBSERVED": {
+      "state": "FAIL",
+      "message": "Trusted account observation after the human completion report showed no target Google account type."
+    },
+    "INTERNAL_ERROR": {
+      "state": "FAIL",
+      "message": "AdbFlow stopped on an internal invariant or unrecoverable implementation error."
+    },
+    "PLAN_ONLY": {
+      "state": "NOT_RUN",
+      "message": "A dry-run plan was produced with zero ADB calls, zero locks, and zero state writes."
+    },
+    "INVALID_REQUEST": {
+      "state": "NOT_RUN",
+      "message": "The request did not match the closed command, option, type, multiplicity, or value contract."
+    },
+    "USER_CANCELLED": {
+      "state": "NOT_RUN",
+      "message": "Cancellation was observed before a state-change request was handed to ADB."
+    },
+    "WRITE_NOT_DISPATCHED": {
+      "state": "NOT_RUN",
+      "message": "Transport evidence proves the state-change request was never handed to ADB."
+    },
+    "AUTHORIZATION_EXPIRED_BEFORE_WRITE": {
+      "state": "NOT_RUN",
+      "message": "Authorization expired after read-only prechecks and before write dispatch; nothing was dispatched."
+    },
+    "NO_PENDING_INTENT": {
+      "state": "NOT_RUN",
+      "message": "No pending write intent exists for the canonical device."
+    },
+    "HUMAN_REPORT_CANCELLED": {
+      "state": "NOT_RUN",
+      "message": "The human reported cancellation; no target probe or state change followed."
+    }
+  },
+  "operations_reasons": {
+    "inventory": [
+      "INVENTORY_OBSERVED",
+      "TRANSPORT_DISCONNECTED",
+      "PERMISSION_DENIED",
+      "PRODUCTION_ADB_UNTRUSTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "INTERNAL_ERROR"
+    ],
+    "check": [
+      "DEVICE_BASELINE_VERIFIED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "UNSUPPORTED_OS",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "PENDING_INTENT",
+      "USER_CANCELLED",
+      "INTERNAL_ERROR"
+    ],
+    "wifi.status": [
+      "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "WIFI_DISABLED",
+      "STATE_CONFLICT",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "VERIFICATION_MISMATCH",
+      "USER_CANCELLED",
+      "INTERNAL_ERROR"
+    ],
+    "wifi.connect": [
+      "PLAN_ONLY",
+      "CREDENTIAL_CHANNEL_UNAVAILABLE",
+      "ALREADY_SATISFIED",
+      "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "AUTHORIZATION_EXPIRED_BEFORE_WRITE",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "WIFI_DISABLED",
+      "STATE_CONFLICT",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "PENDING_INTENT",
+      "INTENT_VERIFIED_SATISFIED",
+      "OUTCOME_UNKNOWN",
+      "CONNECT_REJECTED",
+      "VERIFICATION_MISMATCH",
+      "USER_CANCELLED",
+      "WRITE_NOT_DISPATCHED",
+      "INTERNAL_ERROR"
+    ],
+    "wifi.manual": [
+      "WIFI_HUMAN_INPUT_REQUIRED",
+      "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+      "HUMAN_REPORT_CANCELLED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "WIFI_DISABLED",
+      "STATE_CONFLICT",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "VERIFICATION_MISMATCH",
+      "INTERNAL_ERROR"
+    ],
+    "wifi.recover": [
+      "INTENT_VERIFIED_SATISFIED",
+      "NO_PENDING_INTENT",
+      "PENDING_INTENT",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "USER_CANCELLED",
+      "INTERNAL_ERROR"
+    ],
+    "google.guide": [
+      "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "GMS_UNAVAILABLE",
+      "NETWORK_UNAVAILABLE",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "PENDING_INTENT",
+      "USER_CANCELLED",
+      "INTERNAL_ERROR"
+    ],
+    "google.verify": [
+      "GOOGLE_ACCOUNT_OBSERVED",
+      "GOOGLE_HUMAN_REPORT_WAITING",
+      "HUMAN_REPORT_CANCELLED",
+      "GOOGLE_RISK_CONTROL",
+      "WRONG_ACCOUNT",
+      "ACCOUNT_NOT_OBSERVED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "PERMISSION_DENIED",
+      "DEVICE_LOCKED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "GMS_UNAVAILABLE",
+      "UNVERIFIED_COMBO",
+      "IDENTITY_MISMATCH",
+      "INTERNAL_ERROR"
+    ],
+    "auth.register": [
+      "AUTHORIZATION_REGISTERED",
+      "TRANSPORT_DISCONNECTED",
+      "READ_TIMEOUT",
+      "VERIFY_UNAVAILABLE",
+      "INTERNAL_ERROR"
+    ],
+    "auth.list": [
+      "AUTHORIZATION_LISTED",
+      "INTERNAL_ERROR"
+    ],
+    "auth.revoke": [
+      "AUTHORIZATION_REVOKED",
+      "DEVICE_UNAUTHORIZED",
+      "INTERNAL_ERROR"
+    ],
+    "auth.approve-open": [
+      "OPEN_NETWORK_APPROVED",
+      "DEVICE_UNAUTHORIZED",
+      "AUTHORIZATION_EXPIRED",
+      "INTERNAL_ERROR"
+    ],
+    "intent.list": [
+      "INTENT_LISTED",
+      "INTERNAL_ERROR"
+    ],
+    "intent.dispose": [
+      "INTENT_DISPOSED",
+      "DEVICE_UNAUTHORIZED",
+      "NO_PENDING_INTENT",
+      "INTERNAL_ERROR"
+    ]
+  },
+  "envelope_fields": {
+    "schema_version": "constant string 1.0",
+    "request_id": "UUID string for this invocation",
+    "operation": "executable operation key, or literal invalid_request only for the global parse-rejection envelope",
+    "mode": "executable mode allowed for operation, or literal invalid_request only for the global parse-rejection envelope",
+    "device": "null for host/local operations or object {alias:string, masked_serial:string, transport:literal usb, model:string|null, identity_verified:boolean}",
+    "state": "one of PASS, MANUAL_REQUIRED, BLOCKED, FAIL, NOT_RUN",
+    "ok": "boolean, true iff state is PASS",
+    "write_dispatched": "boolean; true iff this invocation handed a state-changing request to ADB",
+    "observed_transition": "boolean; true only when trusted before/after observations in this same invocation prove a device-state transition",
+    "verified": "boolean|null; true only for PASS observation predicates; null when observations are uncertain",
+    "verified_scope": "closed string: NONE, HOST_INVENTORY, DEVICE_BASELINE, ASSOCIATION_AND_USABLE_IP, ACCOUNT_PRESENCE_ONLY, AUTHORIZATION_METADATA, LOCAL_INTENT_METADATA, PLAN_ONLY",
+    "reason_code": "one of reasons keys and allowed for operation/state",
+    "error": "null outside BLOCKED/FAIL; otherwise {code:same reason_code, sanitized_message:fixed message from reasons}",
+    "manual_action": "null unless operation is listed in manual_action_allowed_operations; non-null must exactly equal that operation's entry in manual_actions",
+    "next": "null or {action: operation in next_action_allowed_operations, reason_code:string, automatic:false}",
+    "observations": "object containing only declared boolean/integer/opaque-alias observation keys",
+    "data": "object constrained by data_shapes and operation_data; absent optional keys are omitted, never null; arrays may be empty only where empty_allowed=true",
+    "observed_at": "UTC ISO-8601 timestamp from injected clock"
+  },
+  "observation_contract": {
+    "allowed_types": [
+      "boolean",
+      "nonnegative integer",
+      "opaque alias from this tool"
+    ],
+    "allowed_keys": [
+      "wifi_enabled",
+      "airplane_mode_on",
+      "proxy_active",
+      "vpn_active",
+      "portal_suspected",
+      "associated_target",
+      "has_usable_ip",
+      "other_network_associated",
+      "stable_samples",
+      "gms_present",
+      "gsf_present",
+      "vending_present",
+      "google_type_count",
+      "pending_intent_count",
+      "saved_network_count_unknown"
+    ],
+    "forbidden": [
+      "raw serial",
+      "raw SSID",
+      "BSSID",
+      "MAC",
+      "IP address",
+      "account name",
+      "password",
+      "OTP",
+      "token",
+      "Cookie",
+      "raw subprocess output",
+      "raw exception text"
+    ]
+  },
+  "pending_intent_schema": {
+    "schema_version": "1.0",
+    "canonical_device_key": "sha256('adbflow.lock.v1:usb:' + raw serial bytes), hex",
+    "operation": "wifi.connect.open",
+    "intent_id": "UUID",
+    "phase": [
+      "armed",
+      "dispatched"
+    ],
+    "created_at": "UTC timestamp",
+    "forbidden_fields": [
+      "serial",
+      "SSID",
+      "password",
+      "raw output",
+      "account",
+      "cookies",
+      "tokens"
+    ]
+  },
+  "dispatch_rules": {
+    "dry_run": "zero target or host ADB calls, zero locks, zero writes",
+    "intent": "persist atomic secret-free armed intent before ADB dispatch",
+    "not_started": "if transport proves ADB was never handed the write: archive aborted intent and return NOT_RUN",
+    "cancelled_after_dispatch": "leave pending intent, return BLOCKED OUTCOME_UNKNOWN and never resend",
+    "confirmed_exit_zero": "never success by itself; require same-invocation trusted final observation",
+    "read_only_recheck": "at most one extra read attempt for a transient read-only transport failure",
+    "release_lock": "lock release never clears a pending intent",
+    "legacy_changed": "removed; replaced by write_dispatched and observed_transition"
+  },
+  "json_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "request_id",
+      "operation",
+      "mode",
+      "device",
+      "state",
+      "ok",
+      "write_dispatched",
+      "observed_transition",
+      "verified",
+      "verified_scope",
+      "reason_code",
+      "error",
+      "manual_action",
+      "next",
+      "observations",
+      "data",
+      "observed_at"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "1.0"
+      },
+      "request_id": {
+        "type": "string"
+      },
+      "operation": {
+        "enum": [
+          "inventory",
+          "check",
+          "wifi.status",
+          "wifi.connect",
+          "wifi.manual",
+          "wifi.recover",
+          "google.guide",
+          "google.verify",
+          "auth.register",
+          "auth.list",
+          "auth.revoke",
+          "auth.approve-open",
+          "intent.list",
+          "intent.dispose",
+          "invalid_request"
+        ]
+      },
+      "mode": {
+        "enum": [
+          "read_only",
+          "dry_run",
+          "apply",
+          "manual_report",
+          "local_read_only",
+          "local_mutation",
+          "invalid_request"
+        ]
+      },
+      "device": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "alias",
+              "masked_serial",
+              "transport",
+              "model",
+              "identity_verified"
+            ],
+            "properties": {
+              "alias": {
+                "type": "string"
+              },
+              "masked_serial": {
+                "type": "string"
+              },
+              "transport": {
+                "const": "usb"
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "identity_verified": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "state": {
+        "enum": [
+          "PASS",
+          "MANUAL_REQUIRED",
+          "BLOCKED",
+          "FAIL",
+          "NOT_RUN"
+        ]
+      },
+      "ok": {
+        "type": "boolean"
+      },
+      "write_dispatched": {
+        "type": "boolean"
+      },
+      "observed_transition": {
+        "type": "boolean"
+      },
+      "verified": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "verified_scope": {
+        "enum": [
+          "NONE",
+          "HOST_INVENTORY",
+          "DEVICE_BASELINE",
+          "ASSOCIATION_AND_USABLE_IP",
+          "ACCOUNT_PRESENCE_ONLY",
+          "AUTHORIZATION_METADATA",
+          "LOCAL_INTENT_METADATA",
+          "PLAN_ONLY"
+        ]
+      },
+      "reason_code": {
+        "type": "string"
+      },
+      "error": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "sanitized_message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "sanitized_message": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "manual_action": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "checkpoint",
+              "instructions_ref",
+              "resume_command"
+            ],
+            "properties": {
+              "checkpoint": {
+                "type": "string"
+              },
+              "instructions_ref": {
+                "type": "string"
+              },
+              "resume_command": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "next": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "reason_code",
+              "automatic"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "inventory",
+                  "check",
+                  "wifi.status",
+                  "wifi.recover",
+                  "google.guide",
+                  "auth.list",
+                  "intent.list"
+                ]
+              },
+              "reason_code": {
+                "type": "string"
+              },
+              "automatic": {
+                "const": false
+              }
+            }
+          }
+        ]
+      },
+      "observations": {
+        "type": "object"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {},
+          "packages": {},
+          "authorizations": {},
+          "intents": {}
+        }
+      },
+      "observed_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "transition_rules": [
+    "Unknown commands, fields, modes, duplicate/empty options, positional tokens, and password-like options are rejected as NOT_RUN INVALID_REQUEST before any ADB or state call.",
+    "Dry-run is local validation followed directly by NOT_RUN PLAN_ONLY; it never observes or locks a target.",
+    "Read-only authorization is checked before lock. The canonical OS lock is acquired before the first target command.",
+    "A pending intent is checked under lock before any new target write. Only trusted target satisfaction may archive it automatically; otherwise explicit local disposition is required.",
+    "After prechecks and immediately before writing the armed intent, authorization is checked again. Expiry returns NOT_RUN AUTHORIZATION_EXPIRED_BEFORE_WRITE with zero dispatch.",
+    "The armed intent is synchronously persisted, then exactly one mutation transport call may be made. The intent changes to dispatched once transport reports initiated=true.",
+    "A cancelled or timed-out mutation with initiated=true, process death, or output ambiguity leaves the intent pending and returns BLOCKED OUTCOME_UNKNOWN (or PASS only if trusted final state proves satisfaction).",
+    "A known rejection is FAIL only after trusted observation or an explicit trustworthy rejection marker. Exit zero alone is always FAIL VERIFICATION_MISMATCH when final state does not satisfy.",
+    "Manual Wi-Fi and Google never accept credentials or page text. Human reports are enum signals; risk_control and wrong_account perform zero probes.",
+    "Lock files are never aged out or deleted based on PID. OS handle closure releases ownership; intent files survive lock release.",
+    "Every parse-time rejection has the exact global envelope in parse_rejection_envelope; executable operations_reasons never list INVALID_REQUEST.",
+    "wifi.manual report transitions are exact: waiting -> MANUAL_REQUIRED WIFI_HUMAN_INPUT_REQUIRED, cancelled -> NOT_RUN HUMAN_REPORT_CANCELLED, abnormal -> BLOCKED STATE_CONFLICT, all with zero target probe and no SSID. completed requires SSID stdin and performs trusted read-only verification.",
+    "wifi.recover and wifi.connect may write the local state directory while write_dispatched=false: a proven-satisfied pending intent is atomically archived to intent-history; the historical intent does not make observed_transition true.",
+    "A wifi.connect call that finds a pending intent performs no new arm or write: trusted satisfaction archives it and returns PASS INTENT_VERIFIED_SATISFIED; otherwise it returns BLOCKED PENDING_INTENT or VERIFY_UNAVAILABLE and preserves it.",
+    "No global reason is intentionally unreachable: removed reasons are not emitted, including password-rejection attribution and generic unsupported-scope.",
+    "Every parse-time rejection has the exact global envelope in parse_rejection_envelope; executable operations_reasons never list INVALID_REQUEST.",
+    "wifi.manual report transitions are exact: waiting -> MANUAL_REQUIRED WIFI_HUMAN_INPUT_REQUIRED, cancelled -> NOT_RUN HUMAN_REPORT_CANCELLED, abnormal -> BLOCKED STATE_CONFLICT, all with zero target probe and no SSID. completed requires SSID stdin and performs trusted read-only verification.",
+    "wifi.recover and wifi.connect may write the local state directory while write_dispatched=false: a proven-satisfied pending intent is atomically archived to intent-history; the historical intent does not make observed_transition true.",
+    "A wifi.connect call that finds a pending intent performs no new arm or write: trusted satisfaction archives it and returns PASS INTENT_VERIFIED_SATISFIED; otherwise it returns BLOCKED PENDING_INTENT or VERIFY_UNAVAILABLE and preserves it.",
+    "No global reason is intentionally unreachable: removed reasons are not emitted, including password-rejection attribution and generic unsupported-scope."
+  ],
+  "parse_rejection_envelope": {
+    "schema_version": "1.0",
+    "request_id": "fresh UUID4 per invocation",
+    "operation": "invalid_request",
+    "mode": "invalid_request",
+    "device": null,
+    "state": "NOT_RUN",
+    "ok": false,
+    "write_dispatched": false,
+    "observed_transition": false,
+    "verified": false,
+    "verified_scope": "NONE",
+    "reason_code": "INVALID_REQUEST",
+    "error": null,
+    "manual_action": null,
+    "next": null,
+    "observations": {},
+    "data": {},
+    "observed_at": "UTC ISO-8601 timestamp from injected clock"
+  },
+  "option_types": {
+    "serial": {
+      "kind": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "canonical_usb": true
+    },
+    "alias": {
+      "kind": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"
+    },
+    "approval-ref": {
+      "kind": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"
+    },
+    "purpose": {
+      "kind": "enum",
+      "values": [
+        "phase1-readonly",
+        "phase1-open-wifi",
+        "phase1-google-readonly",
+        "phase1-acceptance"
+      ]
+    },
+    "ttl-minutes": {
+      "kind": "integer",
+      "minimum": 1,
+      "maximum": 480
+    },
+    "lock-wait-ms": {
+      "kind": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "intent-id": {
+      "kind": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "security": {
+      "kind": "enum",
+      "values": [
+        "open",
+        "wpa2",
+        "wpa3"
+      ]
+    },
+    "mode": {
+      "kind": "enum",
+      "values": [
+        "dry_run",
+        "apply"
+      ]
+    },
+    "wifi-human-report": {
+      "kind": "enum",
+      "values": [
+        "waiting",
+        "completed",
+        "cancelled",
+        "abnormal"
+      ],
+      "default": "waiting"
+    },
+    "google-human-report": {
+      "kind": "enum",
+      "values": [
+        "waiting",
+        "completed",
+        "cancelled",
+        "risk_control",
+        "wrong_account"
+      ]
+    },
+    "actions": {
+      "kind": "comma-list",
+      "values": [
+        "check",
+        "wifi_status",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "google_guide",
+        "google_verify"
+      ],
+      "separator": ",",
+      "whitespace": "forbidden",
+      "empty_item": "reject",
+      "duplicate": "reject",
+      "minimum_items": 1,
+      "stored_order": "lexicographic_unique"
+    },
+    "ssid-stdin": {
+      "kind": "valueless-switch"
+    },
+    "confirm-local-disposition": {
+      "kind": "valueless-switch"
+    }
+  },
+  "wifi_manual_report_transitions": {
+    "waiting": {
+      "state": "MANUAL_REQUIRED",
+      "reason_code": "WIFI_HUMAN_INPUT_REQUIRED",
+      "target_probe": false,
+      "ssid_stdin": "forbidden"
+    },
+    "cancelled": {
+      "state": "NOT_RUN",
+      "reason_code": "HUMAN_REPORT_CANCELLED",
+      "target_probe": false,
+      "ssid_stdin": "forbidden"
+    },
+    "abnormal": {
+      "state": "BLOCKED",
+      "reason_code": "STATE_CONFLICT",
+      "target_probe": false,
+      "ssid_stdin": "forbidden"
+    },
+    "completed": {
+      "state": "conditional",
+      "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED|VERIFICATION_MISMATCH|VERIFY_UNAVAILABLE|blocked_transport_or_permission",
+      "target_probe": true,
+      "ssid_stdin": "required"
+    }
+  },
+  "google_verify_report_transitions": {
+    "waiting": {
+      "state": "MANUAL_REQUIRED",
+      "reason_code": "GOOGLE_HUMAN_REPORT_WAITING",
+      "target_probe": false
+    },
+    "cancelled": {
+      "state": "NOT_RUN",
+      "reason_code": "HUMAN_REPORT_CANCELLED",
+      "target_probe": false
+    },
+    "risk_control": {
+      "state": "BLOCKED",
+      "reason_code": "GOOGLE_RISK_CONTROL",
+      "target_probe": false
+    },
+    "wrong_account": {
+      "state": "FAIL",
+      "reason_code": "WRONG_ACCOUNT",
+      "target_probe": false
+    },
+    "completed": {
+      "state": "conditional",
+      "reason_code": "GOOGLE_ACCOUNT_OBSERVED|ACCOUNT_NOT_OBSERVED|VERIFY_UNAVAILABLE|blocked_transport_or_permission",
+      "target_probe": true
+    }
+  },
+  "data_shapes": {
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": [
+        "items",
+        "packages",
+        "authorizations",
+        "intents"
+      ],
+      "absent_field": "omit",
+      "null_fields": "forbidden"
+    },
+    "inventory_item": {
+      "additionalProperties": false,
+      "required": [
+        "alias",
+        "masked_serial",
+        "state",
+        "model",
+        "product",
+        "device",
+        "usb_eligible"
+      ],
+      "properties": {
+        "alias": {
+          "type": "opaque_serial_alias"
+        },
+        "masked_serial": {
+          "type": "masked_serial"
+        },
+        "state": {
+          "enum": [
+            "device",
+            "offline",
+            "unauthorized",
+            "no permissions",
+            "authorizing",
+            "recovery",
+            "sideload",
+            "bootloader",
+            "host",
+            "unknown"
+          ]
+        },
+        "model": {
+          "type": "safe_model|null",
+          "null_when": "descriptor absent or rejected by whitelist"
+        },
+        "product": {
+          "type": "safe_model|null"
+        },
+        "device": {
+          "type": "safe_model|null"
+        },
+        "usb_eligible": {
+          "type": "boolean",
+          "true_rule": "state=device and serial matches canonical USB pattern"
+        }
+      }
+    },
+    "packages": {
+      "additionalProperties": false,
+      "optional_keys": [
+        "gms",
+        "gsf",
+        "vending"
+      ],
+      "each": {
+        "additionalProperties": false,
+        "required": [
+          "present",
+          "version",
+          "version_code"
+        ],
+        "properties": {
+          "present": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "safe_version|null",
+            "null_when": "not observed or untrusted whitelist"
+          },
+          "version_code": {
+            "type": "nonnegative_integer|null",
+            "null_when": "not observed"
+          }
+        }
+      }
+    },
+    "authorization": {
+      "additionalProperties": false,
+      "required": [
+        "alias",
+        "masked_serial",
+        "transport",
+        "created_at",
+        "expires_at",
+        "revoked",
+        "purpose",
+        "actions",
+        "not_timeprice",
+        "approved_open_refs"
+      ],
+      "properties": {
+        "alias": {
+          "type": "alias"
+        },
+        "masked_serial": {
+          "type": "masked_serial"
+        },
+        "transport": {
+          "const": "usb"
+        },
+        "created_at": {
+          "type": "utc_iso8601"
+        },
+        "expires_at": {
+          "type": "utc_iso8601"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "purpose": {
+          "enum": [
+            "phase1-readonly",
+            "phase1-open-wifi",
+            "phase1-google-readonly",
+            "phase1-acceptance"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "order": "lexicographic",
+          "items": {
+            "enum": [
+              "check",
+              "wifi_status",
+              "wifi_open_apply",
+              "wifi_protected_verify",
+              "wifi_recover",
+              "google_guide",
+              "google_verify"
+            ]
+          }
+        },
+        "not_timeprice": {
+          "const": true
+        },
+        "approved_open_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "order": "lexicographic",
+          "items": {
+            "type": "approval-ref"
+          }
+        }
+      }
+    },
+    "pending_intent": {
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "canonical_device_key",
+        "operation",
+        "intent_id",
+        "phase",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "canonical_device_key": {
+          "type": "lowercase_sha256_hex"
+        },
+        "operation": {
+          "const": "wifi.connect.open"
+        },
+        "intent_id": {
+          "type": "uuid4_lowercase"
+        },
+        "phase": {
+          "enum": [
+            "armed",
+            "dispatched"
+          ]
+        },
+        "created_at": {
+          "type": "utc_iso8601"
+        }
+      }
+    }
+  },
+  "operation_data": {
+    "inventory": {
+      "items": {
+        "required": true,
+        "array": true,
+        "shape": "inventory_item",
+        "empty_allowed": true
+      }
+    },
+    "check": {
+      "packages": {
+        "required": false,
+        "array": false,
+        "shape": "packages"
+      }
+    },
+    "wifi.status": {},
+    "wifi.connect": {},
+    "wifi.manual": {},
+    "wifi.recover": {},
+    "google.guide": {},
+    "google.verify": {
+      "packages": {
+        "required": false,
+        "array": false,
+        "shape": "packages"
+      }
+    },
+    "auth.register": {
+      "authorizations": {
+        "required": true,
+        "array": true,
+        "shape": "authorization",
+        "length": 1
+      }
+    },
+    "auth.list": {
+      "authorizations": {
+        "required": true,
+        "array": true,
+        "shape": "authorization",
+        "empty_allowed": true
+      }
+    },
+    "auth.revoke": {
+      "authorizations": {
+        "required": true,
+        "array": true,
+        "shape": "authorization",
+        "length": 1
+      }
+    },
+    "auth.approve-open": {
+      "authorizations": {
+        "required": true,
+        "array": true,
+        "shape": "authorization",
+        "length": 1
+      }
+    },
+    "intent.list": {
+      "intents": {
+        "required": true,
+        "array": true,
+        "shape": "pending_intent",
+        "empty_allowed": true
+      }
+    },
+    "intent.dispose": {}
+  },
+  "manual_actions": {
+    "wifi.connect": {
+      "checkpoint": "PHONE_WIFI_SETTINGS",
+      "instructions_ref": "docs/phase1/human-in-loop.md#wifi-protected",
+      "resume_command": "adbflow wifi manual --serial <exact-serial> --security <wpa2|wpa3> --human-report completed --ssid-stdin"
+    },
+    "wifi.manual": {
+      "checkpoint": "PHONE_WIFI_SETTINGS",
+      "instructions_ref": "docs/phase1/human-in-loop.md#wifi-protected",
+      "resume_command": "adbflow wifi manual --serial <exact-serial> --security <wpa2|wpa3> --human-report completed --ssid-stdin"
+    },
+    "google.guide": {
+      "checkpoint": "GOOGLE_ADD_ACCOUNT",
+      "instructions_ref": "docs/phase1/human-in-loop.md#google",
+      "resume_command": "adbflow google verify --serial <exact-serial> --human-report completed"
+    },
+    "google.verify": {
+      "checkpoint": "GOOGLE_ADD_ACCOUNT",
+      "instructions_ref": "docs/phase1/human-in-loop.md#google",
+      "resume_command": "adbflow google verify --serial <exact-serial> --human-report completed"
+    }
+  },
+  "manual_action_allowed_operations": [
+    "wifi.connect",
+    "wifi.manual",
+    "google.guide",
+    "google.verify"
+  ],
+  "next_action_allowed_operations": [
+    "inventory",
+    "check",
+    "wifi.status",
+    "wifi.recover",
+    "google.guide",
+    "auth.list",
+    "intent.list"
+  ],
+  "next_automatic": false,
+  "local_state_writes": {
+    "inventory": [],
+    "check": [],
+    "wifi.status": [],
+    "google.guide": [],
+    "google.verify": [],
+    "wifi.manual": [],
+    "wifi.connect": {
+      "dry_run": [],
+      "apply": [
+        "arm_intent",
+        "mark_intent_dispatched_when_initiated",
+        "archive_aborted_when_not_started",
+        "archive_verified_or_resolved_on_trusted_observation",
+        "archive_verified_when_existing_pending_proven_satisfied"
+      ]
+    },
+    "wifi.recover": [
+      "archive_verified_when_pending_proven_satisfied"
+    ],
+    "auth.register": [
+      "write_authorization"
+    ],
+    "auth.revoke": [
+      "write_authorization"
+    ],
+    "auth.approve-open": [
+      "write_authorization_and_local_approval_key"
+    ],
+    "auth.list": [],
+    "intent.list": [],
+    "intent.dispose": [
+      "archive_operator_disposed_when_matching_pending"
+    ]
+  },
+  "local_write_semantics": {
+    "target_write_dispatched_field": "remains false for wifi.recover and for wifi.connect when it only archives an existing pending intent",
+    "observed_transition_field": "remains false because there is no same-invocation before/after transition; historical pending intent is not a new dispatched write",
+    "history": "atomic rename of the exact pending JSON to intent-history/<intent-id>.<resolution>.json; no new target write",
+    "verified_recover_outcome": {
+      "state": "PASS",
+      "reason_code": "INTENT_VERIFIED_SATISFIED",
+      "verified": true,
+      "verified_scope": "ASSOCIATION_AND_USABLE_IP",
+      "write_dispatched": false,
+      "observed_transition": false
+    },
+    "verified_existing_pending_on_connect": {
+      "state": "PASS",
+      "reason_code": "INTENT_VERIFIED_SATISFIED",
+      "verified": true,
+      "verified_scope": "ASSOCIATION_AND_USABLE_IP",
+      "write_dispatched": false,
+      "observed_transition": false
+    }
+  },
+  "global_parse_reason": {
+    "reason_code": "INVALID_REQUEST",
+    "scope": "all operations and unknown commands",
+    "never_reaches_operation_dispatch": true
+  }
+}

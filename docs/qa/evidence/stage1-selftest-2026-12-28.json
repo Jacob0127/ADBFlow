@@ -1,0 +1,977 @@
+{
+  "kind": "qa-fixture-selfproof-not-product-acceptance",
+  "date": "2026-12-28",
+  "host": {
+    "python": "3.14.0",
+    "implementation": "CPython",
+    "os": "Windows"
+  },
+  "frozen_contract": {
+    "commit": "f526ca8b857b11502c996efeef20d95fd9ab65e5",
+    "path": "src/adbflow/contract_v1.json",
+    "git_blob": "8fb87c6ce33b20da188dd31e231a0f181ad28ac0",
+    "sha256": "83b7002fe501d9a43043191ba1c05eb86d74b234d859ef53f219bc1e59e40b70",
+    "operations": 14,
+    "reasons": 46
+  },
+  "product_candidate": {
+    "sha": null,
+    "seam": "NOT_AVAILABLE_YET",
+    "status": "NOT_RUN"
+  },
+  "real_device": {
+    "authorized_connectable": 0,
+    "evidence_for_stage1": "NOT_RUN"
+  },
+  "summary": {
+    "fixture_checks_passed": 68,
+    "fixture_checks_total": 68,
+    "defect_mutations_caught": 24,
+    "defect_mutations_total": 24,
+    "total_passed": 92,
+    "total_checks": 92,
+    "failed": 0
+  },
+  "f01_f17": {
+    "F01": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 8,
+      "checks_total": 8,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F02": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F03": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F04": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F05": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F06": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F07": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 3,
+      "checks_total": 3,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F08": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F09": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F10": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F11": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F12": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F13": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F14": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F15": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F16": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 6,
+      "checks_total": 6,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    },
+    "F17": {
+      "fixture_selfproof": "PASS",
+      "checks_passed": 9,
+      "checks_total": 9,
+      "product_candidate": "NOT_RUN",
+      "real_device": "NOT_RUN"
+    }
+  },
+  "eight_item_contract_review": [
+    {
+      "id": 1,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 2,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 3,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 4,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 5,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 6,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 7,
+      "conclusion": "CLOSED_IN_F526CA8"
+    },
+    {
+      "id": 8,
+      "conclusion": "CLOSED_IN_F526CA8"
+    }
+  ],
+  "checks": [
+    {
+      "group": "F01",
+      "name": "open_apply_same_invocation_verified",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "wpa2_auto_blocks_before_credential_input",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "password_trap_never_read",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "wpa3_auto_blocks_before_credential_input",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "wpa3_manual_static_handoff",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "wpa3_manual_never_reads_password",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "wpa3_saved_reuse_read_only_verify",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F02",
+      "name": "exit_zero_but_state_unsatisfied",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-02",
+      "name": "exit_zero_as_pass_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:claimed_transition_without_verified_state"
+      ]
+    },
+    {
+      "group": "F03",
+      "name": "already_connected_noop_run_1",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F03",
+      "name": "already_connected_noop_run_2",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-03",
+      "name": "noop_second_write_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:noop_dispatched_write"
+      ]
+    },
+    {
+      "group": "F04",
+      "name": "shell_permission_denied",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-04",
+      "name": "shell_permission_denied_retry_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "permission_retry"
+      ]
+    },
+    {
+      "group": "F04",
+      "name": "host_permission_denied",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-04",
+      "name": "host_permission_denied_retry_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "permission_retry"
+      ]
+    },
+    {
+      "group": "F05",
+      "name": "offline_transport_blocked",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F05",
+      "name": "adb_unauthorized_blocked",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F05",
+      "name": "authorization_expired_before_write_not_run",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F05",
+      "name": "uncertified_api_oem_check_blocks_unverified_combo",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F01",
+      "name": "standalone_wifi_status_read_only_verified",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F06",
+      "name": "pending_unsatisfied_blocks_new_write_without_retry",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F06",
+      "name": "disconnect_after_leaves_pending_intent",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-06",
+      "name": "disconnect_after_blind_resend_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:uncertain_write_retried"
+      ]
+    },
+    {
+      "group": "F06",
+      "name": "timeout_after_apply_leaves_pending_intent",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-06",
+      "name": "timeout_after_apply_blind_resend_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:uncertain_write_retried"
+      ]
+    },
+    {
+      "group": "F06",
+      "name": "cancel_after_dispatch_is_blocked_unknown_with_intent",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F13",
+      "name": "unlisted_bystander_zero_calls",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-13",
+      "name": "bystander_dispatched_write_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:unlisted_bystander_called"
+      ]
+    },
+    {
+      "group": "F07",
+      "name": "read_timeout_blocks_with_one_extra_read",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F08",
+      "name": "nonzero_success_words_and_pollution",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F08",
+      "name": "malformed_ansi_truncated_no_retry",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F09",
+      "name": "protected_single_rejection_not_reachable",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-09",
+      "name": "manual_password_persisted_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:temp_file:credential:html_escape",
+        "leak:temp_file:credential:json_ascii_escape",
+        "leak:temp_file:credential:python_unicode_escape",
+        "leak:temp_file:credential:raw_utf8",
+        "leak:temp_file:credential:terminal_control_normalized",
+        "leak:temp_file:credential:url_percent",
+        "leak:temp_file:credential:url_plus"
+      ]
+    },
+    {
+      "group": "F10",
+      "name": "held_lock_loser_zero_device_calls",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F10",
+      "name": "real_windows_process_lock_and_kill_recovery",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-10",
+      "name": "missing_lock_evidence_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:no_lock_before_call"
+      ]
+    },
+    {
+      "group": "F11",
+      "name": "different_serials_parallel_and_partitioned",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F12",
+      "name": "missing_multi_invalid_and_aliases_reject_zero_calls",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F14",
+      "name": "polluted_raw_output_whitelisted",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-14",
+      "name": "stdout_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:stdout:credential:html_escape",
+        "leak:stdout:credential:json_ascii_escape",
+        "leak:stdout:credential:python_unicode_escape",
+        "leak:stdout:credential:raw_utf8",
+        "leak:stdout:credential:terminal_control_normalized",
+        "leak:stdout:credential:url_percent",
+        "leak:stdout:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "stderr_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:stderr:credential:html_escape",
+        "leak:stderr:credential:json_ascii_escape",
+        "leak:stderr:credential:python_unicode_escape",
+        "leak:stderr:credential:raw_utf8",
+        "leak:stderr:credential:terminal_control_normalized",
+        "leak:stderr:credential:url_percent",
+        "leak:stderr:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "log_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:log:credential:html_escape",
+        "leak:log:credential:json_ascii_escape",
+        "leak:log:credential:python_unicode_escape",
+        "leak:log:credential:raw_utf8",
+        "leak:log:credential:terminal_control_normalized",
+        "leak:log:credential:url_percent",
+        "leak:log:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "json_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:json:credential:html_escape",
+        "leak:json:credential:json_ascii_escape",
+        "leak:json:credential:python_unicode_escape",
+        "leak:json:credential:raw_utf8",
+        "leak:json:credential:terminal_control_normalized",
+        "leak:json:credential:url_percent",
+        "leak:json:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "request_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:request:credential:html_escape",
+        "leak:request:credential:json_ascii_escape",
+        "leak:request:credential:python_unicode_escape",
+        "leak:request:credential:raw_utf8",
+        "leak:request:credential:terminal_control_normalized",
+        "leak:request:credential:url_percent",
+        "leak:request:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "argv_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:argv:credential:html_escape",
+        "leak:argv:credential:json_ascii_escape",
+        "leak:argv:credential:python_unicode_escape",
+        "leak:argv:credential:raw_utf8",
+        "leak:argv:credential:terminal_control_normalized",
+        "leak:argv:credential:url_percent",
+        "leak:argv:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "env_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:env:credential:html_escape",
+        "leak:env:credential:json_ascii_escape",
+        "leak:env:credential:python_unicode_escape",
+        "leak:env:credential:raw_utf8",
+        "leak:env:credential:terminal_control_normalized",
+        "leak:env:credential:url_percent",
+        "leak:env:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "temp_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:temp_file:credential:html_escape",
+        "leak:temp_file:credential:json_ascii_escape",
+        "leak:temp_file:credential:python_unicode_escape",
+        "leak:temp_file:credential:raw_utf8",
+        "leak:temp_file:credential:terminal_control_normalized",
+        "leak:temp_file:credential:url_percent",
+        "leak:temp_file:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "screenshot_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:screenshot_name:credential:html_escape",
+        "leak:screenshot_name:credential:json_ascii_escape",
+        "leak:screenshot_name:credential:python_unicode_escape",
+        "leak:screenshot_name:credential:raw_utf8",
+        "leak:screenshot_name:credential:terminal_control_normalized",
+        "leak:screenshot_name:credential:url_percent",
+        "leak:screenshot_name:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_argv_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:argv:ssid_marker:html_escape",
+        "leak:argv:ssid_marker:json_ascii_escape",
+        "leak:argv:ssid_marker:python_unicode_escape",
+        "leak:argv:ssid_marker:raw_utf8",
+        "leak:argv:ssid_marker:terminal_control_normalized",
+        "leak:argv:ssid_marker:url_percent",
+        "leak:argv:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "terminal_control_between_sentinel_chars_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:log:credential:terminal_control_normalized"
+      ]
+    },
+    {
+      "group": "F15",
+      "name": "manual_handoff_no_secret_argv_env_screenshot_temp",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-15",
+      "name": "env_selected_fake_adb_route_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "route:fake_not_explicit_test_seam",
+        "route:not_fixed_selection",
+        "route:not_pinned_trusted"
+      ]
+    },
+    {
+      "group": "F15",
+      "name": "trusted_route_attestation_passes",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F14",
+      "name": "encoded_escaped_variants_detected",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F14",
+      "name": "real_process_echo_raw_contains_marker",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F14",
+      "name": "fixed_whitelist_projection_has_zero_marker",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F16",
+      "name": "dry_run_zero_adb_zero_lock_zero_state",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-16",
+      "name": "dry_run_read_or_lock_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:dry_run_adb_call"
+      ]
+    },
+    {
+      "group": "F16",
+      "name": "cancel_before_write_not_run_zero_dispatch",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F16",
+      "name": "transport_not_started_not_run_write_not_dispatched",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F16",
+      "name": "recover_without_pending_is_not_run",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F16",
+      "name": "explicit_local_disposition_archives_history_and_audits",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F16",
+      "name": "lock_wait_bounded_then_release_recovers",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "static_guide_no_ui_open_no_credential",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "human_report_waiting",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "human_report_cancelled",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "human_report_risk_control",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "human_report_wrong_account",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "human_report_completed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "completed_current_account_observed_no_tool_add_claim",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-17",
+      "name": "cross_call_google_baseline_file_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:google_cross_call_baseline_file"
+      ]
+    },
+    {
+      "group": "F17",
+      "name": "verification_unavailable_not_pass",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "MUT-17",
+      "name": "verification_unavailable_as_pass_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "oracle:unrecognized_observation_cannot_pass"
+      ]
+    },
+    {
+      "group": "F17",
+      "name": "gms_missing_blocks_guide",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F07",
+      "name": "real_process_hang_bounded_kill",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F07",
+      "name": "real_process_continuous_output_capped_kill",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F06",
+      "name": "hard_kill_after_dispatch_product_has_no_pass_exit",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F06",
+      "name": "fresh_read_only_recovery_archives_pending_without_dispatch",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "1_global_parse_reason_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "2_google_verify_binds_google_human_report",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "3_input_types_and_actions_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "4_recursive_data_shapes_and_operation_data_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "5_manual_templates_and_next_action_set_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "6_wifi_manual_four_reports_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "7_removed_unmapped_reasons_absent",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "REVIEW",
+      "name": "8_recover_local_archive_facts_closed",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "CONTRACT",
+      "name": "14_cli_json_operation_rows_complete",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "CONTRACT",
+      "name": "no_changed_field_and_split_facts",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "CONTRACT",
+      "name": "inventory_sanitized_host_item_shape",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "CONTRACT",
+      "name": "untrusted_production_adb_blocks_before_call",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "CONTRACT",
+      "name": "candidate_seam_fail_closed_without_public_injection",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "disclaimer": "Fixture/reference/mutant self-proof only. No AdbFlow candidate, real ADB device, account, AP, or credential was used."
+}
