@@ -4,11 +4,11 @@
 - QA 分支：`Xiaowei/adbflow-qa-stage1`
 - 起点基线：`81b83c1f993e20f72cc43910bc5c1816d7dfd841`
 - 判定边界：本文中的 F01–F17 “自证 PASS”只证明 QA 自有 fixture、参考模型和失败断言有效；不代表 AdbFlow 产品、真实 Wi-Fi、真实账号或真机通过。
-- 当前产品结论：最新 `1df61a0` 独立 G1 **66/66、SIGN**（含 API29/API37 回归）；随后全部 G1 全绿才执行授权 G2 只读，**9/9 合法**，D-QA-G2-01 已闭合（guide/status 真实返回 UNVERIFIED_COMBO），见[1df G2 记录](stage1-independent-g2-readonly-1df61a0.md)。真机写入/正例/人工资源仍全部 NOT_RUN，G2 发布仍 No-Go。
+- 当前产品结论：`861baff` 为 1df 已签源码的 docs-only 增量；1df 独立 G1 **66/66、SIGN** 保持。API36 独占授权只读复核 **11/11 envelope、6 目标动作全 QA PASS、M3 仅主机清单排除、PASS；无新缺陷**，见[API36 G2 记录](stage1-independent-g2-api36-readonly-861baff.md)。真机写入/正例/人工资源仍全部 NOT_RUN/NOT_AUTHORIZED，G2 发布 No-Go。
 
 ## 1. 唯一冻结契约与完整性
 
-QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约（继承 f526ca8 八项闭合并新增 `ssid_handling`）；最新候选 `1df61a00bd4ba8eb54853603d59335c385a6016a` 的 contract/README/certified/transport/seam 哈希完全相同。QA 仅从 git object 禁用 autocrlf 归档精确 1df 到 gitignored `artifacts/candidate-1df61a0`，用同一 e0 checker 与 G1 runner，未移动规范或读取脏工作树。
+QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约；1df 已签源码与 docs-only 候选 `861baff0ca8d8799e44c9a9ae55ffc9d83cb4106` 的 contract/README/certified/transport/seam 哈希完全相同。QA 仅从 git object 禁用 autocrlf 归档精确 861 到 gitignored `artifacts/candidate-861baff`，沿用同一 e0 checker，未移动规范或读取脏工作树。
 
 | 对象 | 冻结来源 | git blob | 字节数 | 内容 SHA-256 |
 |---|---|---|---:|---|
@@ -16,7 +16,7 @@ QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约
 | 可读索引 | `docs/phase1/contract-v1.md` | `cb4d02f1cdaadcefbe1eb8e5553bfb77ef3569ba` | 31033 | `db633a9b60d56ca84929fad97f2836f12bdfe73c5705b26fae5026e9cf77b9ac` |
 | 同步 README 审计对象 | `README.md` | `6047e57811ec7108bcec6198dfa6b2394bb33f30` | 5213 | `49124ef1529c7f1e2dcc2f9a320e60bd9e13d95d8e164c0401d8c8597bbe8699` |
 
-QA 快照仍为 e0 字节。e0 首次失败、ee5e 修复签收、1df API 越界修复签收与真实只读闭合分别见[e0 历史](stage1-independent-g1-e0adbd6.md)、[ee5 G1](stage1-independent-g1-ee5e2ae.md)、[1df G1](stage1-independent-g1-1df61a0.md)与[1df G2 只读](stage1-independent-g2-readonly-1df61a0.md)。
+QA 快照仍为 e0 字节。历史签收与最新 API36/M3 隔离复核见[861 API36 G2 记录](stage1-independent-g2-api36-readonly-861baff.md)及前序报告。
 
 ### 1.1 八项复核结论
 
@@ -98,7 +98,7 @@ QA 快照仍为 e0 字节。e0 首次失败、ee5e 修复签收、1df API 越界
 
 ### G1：固定实现候选的假 ADB / 隔离夹具门禁
 
-最新 `1df61a0` 由 git archive 精确取得并全量重跑，不继承 ee5 签收。QA 用同一公开 seam/自有 Clock/Transport/process probe：**66/66 通过、fail0、F01–F17 全 PASS，G1 SIGN**；在 54 条基础上新增 API29 3 条与 API37 9 条，覆盖 check、wifi.status、google.guide、dry-run、connect 有无 pending、recover pending、manual completed、verify completed 共 8 个 identity preflight 调用点。开发者新自测仅背景；真实 G2 仅 A 全绿后运行一次授权只读。
+`1df61a0` 由 git archive 精确取得并全量重跑，**66/66、fail0、F01–F17 全 PASS、G1 SIGN**；861baff 相对 1df 无 src/契约/README/矩阵/seam 差异，因此源码层沿用该精确 G1 签收。API29 3/3、API37 9/9 覆盖全部 identity preflight 调用；未用开发者自测替代。
 
 G1 要求：
 
@@ -115,14 +115,14 @@ G1 要求：
 3. 独立真机完成：开放无门户正例（同次稳定关联/IP/受控探针、保存计数、可信生产 ADB）与 NOOP；受保护网络本人手机输入后的只读正例/已保存复用；权限、未授权、冲突、不确定写与恢复；WPA3、每个 API/OEM 与 Google 单独凭本人和样机证据签收。
 4. 零秘密：真实一次性口令/OTP/Cookie/token 不交 QA；合成哨兵在输出、JSON、进程 argv/env、日志、临时/证据、截图零泄漏；无自动凭据持久化。
 5. 人工与风控边界、退出码/reason/schema、支持矩阵和恢复说明公开一致；风控零绕过/零重试，检测不明不假 PASS，不把 MANUAL_REQUIRED/10 算正例。
-6. c482 G2 只读发现 D-QA-G2-01；1df 经离线 API37 回归与第二次有效授权只读均闭合（guide/status→UNVERIFIED_COMBO），1df 只读 9/9 合法。G2 发布仍 No-Go：开放/WPA2/WPA3/Google 正例、AP/GMS/人工资源与 wifi_open_apply 授权均缺失，全部 **NOT_RUN/NOT_AUTHORIZED**；主机 inventory 与只读 BLOCKED 不等于支持 PASS。
+6. c482 D-QA-G2-01 经 1df 离线/真实只读闭合；1df 9/9。API36 窗口 861baff 11/11，check/guide/status 合法 BLOCKED/20 UNVERIFIED_COMBO，manual/wait/recover 合法，目标 masked 唯一、M3 仅主机清单排除。G2 发布仍 No-Go：正例 AP/GMS/账号/人工资源及 wifi_open_apply 授权缺失，全部 NOT_RUN/NOT_AUTHORIZED。
 
 ## 6. 当前资源、阻塞与待验证项
 
 | 项 | 当前事实 | 处置 |
 |---|---|---|
 | 主机 ADB | 独立核对固定路径、pin size/SHA 与版本 37.0.3-16887417 | 主机事实；不是支持 PASS |
-| 真实授权可连接设备 | 授权只读窗口当前 1 台 state=device CMF，alias=cmf-g2 / masked=`[REDACTED_SHA256_875932e52747]`，窗口有效 | 仅运行批准只读；raw serial 只在 runner 内存；窗口已释放 |
+| 真实授权可连接设备 | 最新 API36 窗口：目标 alias=alldocube-g2 / masked=`[REDACTED_SHA256_e2f8e1c0018c]`，state=device iPlay80Mini/T817；M3 masked=`[REDACTED_SHA256_8f9fb3634588]` 仅主机清单可见且排除 | 目标动作仅绑定目标 raw serial；M3 未进 argv/授权/锁/探针；窗口 UTC 14:09:59Z 释放；旧 cmf 窗口已结束 |
 | 产品候选 | c482 G1 源码同 ee5；1df 修 reason scope，独立 G1 66/66 SIGN | 1df 真实只读 9/9、D-QA-G2-01 CLOSED；G2 发布 No-Go 仅因正例资源/授权缺口 |
 | 候选测试 seam | 公开构造/CLI seam 已验证可用 | 先前的接口/CLI runner 与真实只读 runner 分离，无 env/--adb 生产切换 |
 | 开放/WPA2/WPA3 隔离 AP、Google 专用账号/人工窗口 | 未提供；wifi_open_apply 未授权 | 不采集/运行 SSID、口令、OTP/token/Cookie 或正例；这些场景继续 NOT_RUN |
@@ -147,10 +147,12 @@ G1 要求：
 ```powershell
 py -3.14 -m qa.stage1.selftest --evidence docs/qa/evidence/stage1-selftest-2026-12-28.json
 py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-e0adbd6-audit.md
-# 先从 git object 精确提取 ee5e2ae 到 gitignored artifacts/candidate-ee5e2ae（禁用 autocrlf），再运行：
-py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-ee5e2ae --candidate-commit ee5e2ae1d0f594b8e2de267c02a95949b38f054f --evidence docs/qa/evidence/candidate-ee5e2ae-independent-g1.json
+# 先从 git object 精确提取 1df61a0 到 gitignored artifacts/candidate-1df61a0（禁用 autocrlf），再运行：
+py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-1df61a0 --candidate-commit 1df61a00bd4ba8eb54853603d59335c385a6016a --evidence docs/qa/evidence/candidate-1df61a0-independent-g1.json
 ```
 
 实际结果：QA fixture/selftest 退出码 0，fixture **70/70**、坏 mock 捕获 **38/38**、总 **108/108**；最新候选 1df 独立 G1 runner 退出码 0，**66/66**、F01–F17 PASS、API29 3/3、API37 9/9、G1 SIGN。证据见 [fixture](evidence/stage1-selftest-2026-12-28.json)、[1df G1](evidence/candidate-1df61a0-independent-g1.json)，旧 e0/ee5 证据保留为历史；真实 G2 仅授权只读记录见下段。
 
 c482 历史只读为 7/9 合法、2 违约。1df 在 A 全绿后以 `py -3.14 -m qa.stage1.g2_readonly --candidate-root artifacts/candidate-1df61a0 --candidate-commit 1df61a00bd4ba8eb54853603d59335c385a6016a --evidence docs/qa/evidence/stage1-independent-g2-readonly-1df61a0.json` 完成，UTC 10:28:31Z–10:28:37Z，9/9 合法，check=UNSUPPORTED_OS、guide/status=UNVERIFIED_COMBO、waiting 合法；pending 空、inventory 仍单 CMF、锁释放、background0，窗口已释放。无正例 AP/GMS/人工资源，G2 发布仍 No-Go。
+
+API36 独占授权只读以 `py -3.14 -m qa.stage1.g2_api36_readonly --candidate-root artifacts/candidate-861baff --candidate-commit 861baff0ca8d8799e44c9a9ae55ffc9d83cb4106 --evidence docs/qa/evidence/stage1-independent-g2-api36-readonly-861baff.json` 完成：UTC 14:09:50Z–14:09:59Z；11/11 envelope、6 目标 action 全 QA PASS、0 失败；目标 masked 唯一、M3 主机仅清单且排除；check/guide/status=BLOCKED UNVERIFIED_COMBO，manual/Google waiting 合法，recover=NO_PENDING_INTENT；pending 空、目标仍单 device、目标锁 acquire/release、background0、raw target/M3/两个随机 SSID 均 absent。窗口已释放，正例资源仍 NOT_RUN/NOT_AUTHORIZED。

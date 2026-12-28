@@ -1,0 +1,738 @@
+{
+  "kind": "independent-real-g2-api36-readonly",
+  "candidate_commit": "861baff0ca8d8799e44c9a9ae55ffc9d83cb4106",
+  "qa_contract": {
+    "commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
+    "git_blob": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+  },
+  "started_utc": "2026-12-28T14:09:50Z",
+  "authorized_target": {
+    "alias": "alldocube-g2",
+    "host_inventory_alias": "device-6fc2e0eb58",
+    "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+    "purpose": "phase1-readonly",
+    "actions": [
+      "check",
+      "google_guide",
+      "google_verify",
+      "wifi_protected_verify",
+      "wifi_recover",
+      "wifi_status"
+    ],
+    "wifi_open_apply_authorized": false,
+    "created_at_utc": "2026-12-28T14:00:45.603663Z",
+    "expires_at_utc": "2026-12-28T16:00:45.603663Z",
+    "not_timeprice": true
+  },
+  "excluded_target": {
+    "alias": "M3",
+    "masked_serial": "[REDACTED_SHA256_8f9fb3634588]",
+    "allowed_surface": "host inventory listing only; zero target/argv/auth/lock/probe"
+  },
+  "actions": [
+    {
+      "label": "inventory",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "cf3dc442-4851-4e7e-a8ed-c847e764ee5b",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-6fc2e0eb58",
+              "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+              "state": "device",
+              "model": "iPlay80Mini",
+              "product": "iPlay80Mini",
+              "device": "T817",
+              "usb_eligible": true
+            },
+            {
+              "alias": "device-0cdecd1d40",
+              "masked_serial": "[REDACTED_SHA256_8f9fb3634588]",
+              "state": "device",
+              "model": "M3",
+              "product": "M3",
+              "device": "M3",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T14:09:51Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "auth_list",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "69e5f941-9c2f-4d20-9355-374b00e04b89",
+        "operation": "auth.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "AUTHORIZATION_METADATA",
+        "reason_code": "AUTHORIZATION_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "authorizations": [
+            {
+              "alias": "cmf-g2",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "transport": "usb",
+              "created_at": "2026-12-28T09:53:51.070462+00:00",
+              "expires_at": "2026-12-28T11:53:51.070462+00:00",
+              "revoked": false,
+              "purpose": "phase1-readonly",
+              "actions": [
+                "check",
+                "google_guide",
+                "google_verify",
+                "wifi_protected_verify",
+                "wifi_recover",
+                "wifi_status"
+              ],
+              "not_timeprice": true,
+              "approved_open_refs": []
+            },
+            {
+              "alias": "alldocube-g2",
+              "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+              "transport": "usb",
+              "created_at": "2026-12-28T14:00:45.603663+00:00",
+              "expires_at": "2026-12-28T16:00:45.603663+00:00",
+              "revoked": false,
+              "purpose": "phase1-readonly",
+              "actions": [
+                "check",
+                "google_guide",
+                "google_verify",
+                "wifi_protected_verify",
+                "wifi_recover",
+                "wifi_status"
+              ],
+              "not_timeprice": true,
+              "approved_open_refs": []
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T14:09:52Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "intent_list_pre",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "45fcc0bb-3860-42cc-a54b-86ae782bc240",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T14:09:52Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "check",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "c7f978ef-4afd-44ab-9def-8cd69a0b662c",
+        "operation": "check",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-6fc2e0eb58",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNVERIFIED_COMBO",
+        "error": {
+          "code": "UNVERIFIED_COMBO",
+          "sanitized_message": "This API and OEM combination is not in the frozen certified release matrix."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T14:09:54Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "BLOCKED with whitelisted reason; never PASS",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "google_guide",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "fff3472f-8336-4af3-9f74-2bd85a9971ae",
+        "operation": "google.guide",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-6fc2e0eb58",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNVERIFIED_COMBO",
+        "error": {
+          "code": "UNVERIFIED_COMBO",
+          "sanitized_message": "This API and OEM combination is not in the frozen certified release matrix."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T14:09:56Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "BLOCKED with whitelisted reason; never PASS",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "wifi_status",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "bb369894-4316-44b1-a029-d2d77f6540b2",
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-6fc2e0eb58",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNVERIFIED_COMBO",
+        "error": {
+          "code": "UNVERIFIED_COMBO",
+          "sanitized_message": "This API and OEM combination is not in the frozen certified release matrix."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T14:09:57Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "restricted_input_in_stdout": false,
+        "restricted_input_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "BLOCKED with whitelisted reason; never PASS",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "google_verify_waiting",
+      "runner_process_exit": 10,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "22913637-f9f2-4214-9f0d-e0c2ac6fe813",
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "device": {
+          "alias": "alldocube-g2",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "MANUAL_REQUIRED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "GOOGLE_HUMAN_REPORT_WAITING",
+        "error": null,
+        "manual_action": {
+          "checkpoint": "GOOGLE_ADD_ACCOUNT",
+          "instructions_ref": "docs/phase1/human-in-loop.md#google",
+          "resume_command": "adbflow google verify --serial <exact-serial> --human-report completed"
+        },
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T14:09:58Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "MANUAL_REQUIRED/GOOGLE_HUMAN_REPORT_WAITING",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "wifi_manual_waiting",
+      "runner_process_exit": 10,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "60a4dc58-1d5b-4c7d-925b-78964fd27811",
+        "operation": "wifi.manual",
+        "mode": "manual_report",
+        "device": {
+          "alias": "alldocube-g2",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "MANUAL_REQUIRED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "WIFI_HUMAN_INPUT_REQUIRED",
+        "error": null,
+        "manual_action": {
+          "checkpoint": "PHONE_WIFI_SETTINGS",
+          "instructions_ref": "docs/phase1/human-in-loop.md#wifi-protected",
+          "resume_command": "adbflow wifi manual --serial <exact-serial> --security <wpa2|wpa3> --human-report completed --ssid-stdin"
+        },
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T14:09:58Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "MANUAL_REQUIRED/WIFI_HUMAN_INPUT_REQUIRED",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "wifi_recover_no_pending",
+      "runner_process_exit": 40,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "8b6de7ff-4e45-4ff9-9e23-1234bca47094",
+        "operation": "wifi.recover",
+        "mode": "read_only",
+        "device": {
+          "alias": "alldocube-g2",
+          "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "NOT_RUN",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "NO_PENDING_INTENT",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {
+          "pending_intent_count": 0
+        },
+        "data": {},
+        "observed_at": "2026-12-28T14:09:59Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "restricted_input_in_stdout": false,
+        "restricted_input_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true,
+      "expected_policy": "NOT_RUN/NO_PENDING_INTENT",
+      "expected_behavior_ok": true
+    },
+    {
+      "label": "intent_list_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "ebd21737-f564-458d-a8fd-698aa3c636bc",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T14:09:59Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "inventory_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "44838e77-341c-46b7-a241-4f40393db6e7",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-6fc2e0eb58",
+              "masked_serial": "[REDACTED_SHA256_e2f8e1c0018c]",
+              "state": "device",
+              "model": "iPlay80Mini",
+              "product": "iPlay80Mini",
+              "device": "T817",
+              "usb_eligible": true
+            },
+            {
+              "alias": "device-0cdecd1d40",
+              "masked_serial": "[REDACTED_SHA256_8f9fb3634588]",
+              "state": "device",
+              "model": "M3",
+              "product": "M3",
+              "device": "M3",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T14:09:59Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "excluded_m3_raw_in_stdout": false,
+        "excluded_m3_raw_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    }
+  ],
+  "resource_outcomes": {
+    "open_wifi_auto_positive": "NOT_RUN/NOT_AUTHORIZED: no approved isolated open AP and no wifi_open_apply",
+    "wpa2_wpa3_manual_positive": "NOT_RUN: only static waiting checkpoint; no AP/password/human input",
+    "google_login_positive": "NOT_RUN: no dedicated account/human window; waiting only",
+    "wifi_connect_dryrun_or_apply": "NOT_AUTHORIZED",
+    "manual_completed_or_google_completed": "NOT_RUN: no human completion",
+    "auth_register_revoke_approve_open_intent_dispose": "NOT_AUTHORIZED",
+    "raw_getprop_dumpsys_wifi_account": "NOT_RUN: not approved extra probes"
+  },
+  "window_released": true,
+  "fixed_adb": {
+    "path": "C:\\Program Files\\Adb\\platform-tools\\adb.exe",
+    "size_matches_pin": true,
+    "sha256_matches_pin": true,
+    "pinned_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee"
+  },
+  "host_adb_version": {
+    "transport_status": "exited",
+    "returncode": 0,
+    "adb_version_present": true,
+    "pinned_version_present": true
+  },
+  "host_inventory_observation": {
+    "status": "exited",
+    "returncode": 0,
+    "parseable": true,
+    "total_device_count": 2,
+    "target_mask_match_count": 1,
+    "excluded_m3_mask_match_count": 1,
+    "unknown_device_count": 0,
+    "target": {
+      "state": "device",
+      "usb_eligible": true,
+      "model": "iPlay80Mini",
+      "product": "iPlay80Mini",
+      "device": "T817",
+      "identity_matches": true
+    },
+    "excluded_m3": {
+      "visible_in_host_inventory": true,
+      "state": "device",
+      "masked_serial": "[REDACTED_SHA256_8f9fb3634588]"
+    }
+  },
+  "authorization_check": {
+    "current_utc": "2026-12-28T14:09:50Z",
+    "created_at_utc": "2026-12-28T14:00:45.603663+00:00",
+    "expires_at_utc": "2026-12-28T16:00:45.603663+00:00",
+    "valid_at_start": true,
+    "alias_matches": true,
+    "purpose_matches": true,
+    "actions_match": true,
+    "wifi_open_apply_absent": true,
+    "not_timeprice": true,
+    "revoked": false,
+    "approved_open_refs_empty": true,
+    "pending_intent_count": 0,
+    "candidate_inventory_target_matches": 1,
+    "candidate_inventory_m3_listed": 1,
+    "candidate_inventory_all_masks_allowed": true,
+    "masked_serial_matches_obtained_target": true
+  },
+  "preconditions": [],
+  "target_actions_started": true,
+  "raw_serial_policy": "current target raw serial held only in runner memory; M3 raw excluded from every target CLI argv/auth/lock action",
+  "target_cli_binding_checks": [
+    {
+      "label": "check",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    },
+    {
+      "label": "google_guide",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    },
+    {
+      "label": "wifi_status",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    },
+    {
+      "label": "google_verify_waiting",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    },
+    {
+      "label": "wifi_manual_waiting",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    },
+    {
+      "label": "wifi_recover_no_pending",
+      "target_serial_bound": true,
+      "m3_raw_not_in_target_argv": true
+    }
+  ],
+  "release_check": {
+    "completed_utc": "2026-12-28T14:09:59Z",
+    "window_still_valid_at_completion": true,
+    "pending_intent_count_after": 0,
+    "pending_empty": true,
+    "target_host_inventory_matches_after": 1,
+    "inventory_target_still_single_device": true,
+    "m3_still_only_host_inventory_listing": true,
+    "no_held_target_device_lock": true,
+    "lock_probe": "target_acquire_release_succeeded",
+    "m3_never_locked_or_passed_target_cli": true,
+    "background_processes": 0,
+    "runner_is_synchronous": true
+  },
+  "window_released_utc": "2026-12-28T14:09:59Z",
+  "summary": {
+    "total_envelopes": 11,
+    "contract_valid_envelopes": 11,
+    "contract_violating_envelopes": 0,
+    "qa_failing_envelopes": 0,
+    "target_actions": 6,
+    "action_verdicts": {
+      "check": {
+        "product_state": "BLOCKED",
+        "product_reason": "UNVERIFIED_COMBO",
+        "qa_verdict": "PASS"
+      },
+      "google_guide": {
+        "product_state": "BLOCKED",
+        "product_reason": "UNVERIFIED_COMBO",
+        "qa_verdict": "PASS"
+      },
+      "wifi_status": {
+        "product_state": "BLOCKED",
+        "product_reason": "UNVERIFIED_COMBO",
+        "qa_verdict": "PASS"
+      },
+      "google_verify_waiting": {
+        "product_state": "MANUAL_REQUIRED",
+        "product_reason": "GOOGLE_HUMAN_REPORT_WAITING",
+        "qa_verdict": "PASS"
+      },
+      "wifi_manual_waiting": {
+        "product_state": "MANUAL_REQUIRED",
+        "product_reason": "WIFI_HUMAN_INPUT_REQUIRED",
+        "qa_verdict": "PASS"
+      },
+      "wifi_recover_no_pending": {
+        "product_state": "NOT_RUN",
+        "product_reason": "NO_PENDING_INTENT",
+        "qa_verdict": "PASS"
+      }
+    },
+    "qa_verdict": "PASS"
+  },
+  "product_write_dispatched_false_all": true,
+  "product_observed_transition_false_all": true,
+  "sanitized_serialization_check": {
+    "raw_target_serial_absent": true,
+    "raw_excluded_m3_absent": true,
+    "status_ssid_absent": true,
+    "recover_ssid_absent": true
+  }
+}

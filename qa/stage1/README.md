@@ -57,6 +57,11 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
   raw serial only in process memory, gates on cmf-g2 expiry/actions, runs only
   approved read-only actions, validates every envelope with e0 checker and
   confirms pending empty, inventory visible and lock released before returning.
+- `g2_api36_readonly.py`: authorization-gated API36/M3-exclusion runner. It
+  matches only the alldocube-g2 mask from current fixed host inventory, keeps
+  both raw serials in process memory, passes only the target serial to approved
+  read-only CLI actions, never locks/probes M3, and verifies manual waiting,
+  recover-no-pending, e0 envelope closure and window release.
 
 ## Candidate wiring status
 
@@ -69,10 +74,12 @@ at the fake/interface/CLI layer. Earlier e0 failed and ee5 signed evidence remai
 as history. Developer unit tests remain background only and were not rerun as
 QA evidence.
 
-The 1df G1 result is **SIGN**. Only after that full-green offline gate, the
-authorized real-device read-only G2 runner executed at 1df: 9/9 envelopes valid,
-check=UNSUPPORTED_OS, google.guide/wifi.status=UNVERIFIED_COMBO, waiting manual
-result valid; D-QA-G2-01 found at c482 is **CLOSED**. Window release UTC was
-2026-12-28T10:28:37Z. Positive Wi-Fi/Google/manual resources remain NOT_RUN and
-G2 release is still No-Go. See
-`docs/qa/stage1-independent-g2-readonly-1df61a0.md`.
+The 1df G1 result remains **SIGN**; docs-only 861baff has identical runtime,
+contract, README, certified matrix and seams. The separate API36 authorized
+read-only window at 861baff passed 11/11 envelopes and six target actions:
+check/google.guide/wifi.status safely BLOCKED UNVERIFIED_COMBO, Google/manual
+waiting legal, recover NO_PENDING_INTENT legal. Target mask was unique; M3 was
+listed only by host inventory and excluded from all target argv/auth/lock/probe.
+Window release UTC was 2026-12-28T14:09:59Z. Positive resources remain NOT_RUN
+and G2 release is still No-Go. See
+`docs/qa/stage1-independent-g2-api36-readonly-861baff.md`.
