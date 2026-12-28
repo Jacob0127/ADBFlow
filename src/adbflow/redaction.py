@@ -72,6 +72,9 @@ def approval_digest(key: bytes, ssid: str) -> str:
 def safe_model(value: str | None) -> str | None:
     if not value:
         return None
+    lowered = value.lower()
+    if any(marker in lowered for marker in ("serial", "password", "passphrase", "token", "secret")):
+        return "[UNOBSERVED_MODEL]"
     if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}", value):
         return value
     return "[UNOBSERVED_MODEL]"

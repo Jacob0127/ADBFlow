@@ -11,7 +11,7 @@ fixture_path = Path(sys.argv[1])
 adb_args = sys.argv[2:]
 fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
 log_path = Path(fixture["log_path"])
-log_path.write_text(json.dumps({"adb_args": adb_args, "env": dict(os.environ)}, ensure_ascii=True), encoding="ascii")
+log_path.write_text(json.dumps({"adb_args": adb_args, "env": dict(os.environ), "pid": os.getpid()}, ensure_ascii=True), encoding="ascii")
 responses = fixture["responses"]
 selected = None
 for response in responses:

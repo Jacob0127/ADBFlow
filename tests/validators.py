@@ -13,6 +13,8 @@ CONTRACT = json.loads((ROOT / "src/adbflow/contract_v2.json").read_text(encoding
 SCHEMA = json.loads((ROOT / "src/adbflow/contract_v2.schema.json").read_text(encoding="utf-8"))
 ROWS = CONTRACT["exit_catalog"]
 UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
+SAFE_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 MANUAL_REASONS = {
     "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
     "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
@@ -28,6 +30,13 @@ def _time(value: object) -> bool:
         return False
 
 
+def _safe_model(value: object) -> bool:
+    return (
+        isinstance(value, str) and SAFE_MODEL.fullmatch(value) is not None
+        and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
+    )
+
+
 def _device(value: object) -> bool:
     if value is None:
         return True
@@ -37,7 +46,7 @@ def _device(value: object) -> bool:
         and isinstance(value["alias"], str) and re.fullmatch(r"device-[0-9a-f]{10}", value["alias"]) is not None
         and isinstance(value["masked_serial"], str) and re.fullmatch(r"\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]", value["masked_serial"]) is not None
         and value["transport"] == "usb"
-        and (value["model"] is None or isinstance(value["model"], str))
+        and (value["model"] is None or _safe_model(value["model"]))
         and isinstance(value["identity_verified"], bool)
     )
 
@@ -71,9 +80,16 @@ def _pending_record(item: object) -> None:
     assert item["verified_scope"] in CONTRACT["catalog_axes"]["verified_scope"]
     assert item["original_device"] is not None and _device(item["original_device"])
     if item["phase"] == "armed":
-        assert item["write_dispatched"] is False and item["verified"] is None and item["verified_scope"] == "NONE"
+        assert item["write_dispatched"] is False and item["observed_transition"] is False
+        assert item["verified"] is None and item["verified_scope"] == "NONE"
     else:
         assert item["phase"] == "dispatched" and item["write_dispatched"] is True
+    if item["observed_transition"]:
+        assert item["verified"] is True and item["verified_scope"] == "ASSOCIATION_AND_USABLE_IP"
+    if item["verified"] is True:
+        assert item["verified_scope"] == "ASSOCIATION_AND_USABLE_IP"
+    if item["verified"] is None:
+        assert item["verified_scope"] == "NONE"
 
 
 def _data(operation: str, reason: str, value: object) -> None:
@@ -101,12 +117,14 @@ def _data(operation: str, reason: str, value: object) -> None:
                 })
                 assert item["state"] in CONTRACT["data_shapes"]["inventory_item"]["properties"]["state"]["enum"]
                 assert item["usb_eligible"] in (True, False)
+                assert not (item["usb_eligible"] and item["state"] != "device")
+                assert all(item[key] is None or _safe_model(item[key]) for key in ("model", "product", "device"))
         elif name == "packages":
             assert isinstance(entries, dict) and set(entries).issubset({"gms", "gsf", "vending"})
             for entry in entries.values():
                 assert isinstance(entry, dict) and set(entry) == {"present", "version", "version_code"}
                 assert isinstance(entry["present"], bool)
-                assert entry["version"] is None or isinstance(entry["version"], str)
+                assert entry["version"] is None or (isinstance(entry["version"], str) and SAFE_VERSION.fullmatch(entry["version"]) is not None)
                 assert entry["version_code"] is None or (
                     isinstance(entry["version_code"], int) and not isinstance(entry["version_code"], bool)
                     and entry["version_code"] >= 0

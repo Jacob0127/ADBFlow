@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import ctypes
 import os
 import subprocess
 import threading
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Protocol, Sequence
+from typing import Callable, Protocol, Sequence
 
 from .clock import CancelToken, Clock, SystemClock
 from .redaction import valid_serial
@@ -141,6 +142,11 @@ class SubprocessAdbTransport:
         self._leading_args = tuple(leading_args)
         self._required_hash = required_hash
         self._clock = clock or SystemClock()
+        self._popen_admission: Callable[[], None] | None = None
+
+    def set_popen_admission(self, callback: Callable[[], None] | None) -> None:
+        """Install the pre-execution gate used to persist Popen success."""
+        self._popen_admission = callback
 
     def verify_trust(self) -> None:
         if self._required_hash is None:
@@ -208,19 +214,86 @@ class SubprocessAdbTransport:
         if cancel.is_cancelled():
             return TransportResult(ResultStatus.CANCELLED, initiated=False)
         argv = [self._program, *self._leading_args, *adb_args]
+        admission = self._popen_admission
+        popen_kwargs: dict[str, object] = {
+            "stdin": subprocess.DEVNULL,
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.PIPE,
+            "shell": False,
+            "close_fds": True,
+            "env": safe_child_env(),
+        }
+        gate_write: int | None = None
+        gate_read: int | None = None
+        if admission is not None and os.name == "nt":
+            popen_kwargs["creationflags"] = 0x00000004  # CREATE_SUSPENDED
+        elif admission is not None:
+            gate_read, gate_write = os.pipe()
+            def keep_gate_fd() -> None:
+                os.dup2(gate_read, 3)
+            argv = [
+                "/bin/sh", "-c",
+                'IFS= read -r _ <&3 || exit 125; exec "$@"',
+                "adbflow-popen-gate", *argv,
+            ]
+            popen_kwargs["pass_fds"] = (gate_read,)
+            popen_kwargs["preexec_fn"] = keep_gate_fd
         try:
-            proc = subprocess.Popen(
-                argv,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                shell=False,
-                close_fds=True,
-                env=safe_child_env(),
-            )
+            proc = subprocess.Popen(argv, **popen_kwargs)
         except Exception:
             # Exception text may contain arbitrary paths or encoded input and is discarded.
+            if gate_read is not None:
+                os.close(gate_read)
+            if gate_write is not None:
+                os.close(gate_write)
             return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=False)
+        finally:
+            if gate_read is not None:
+                try:
+                    os.close(gate_read)
+                except OSError:
+                    pass
+
+        if admission is not None:
+            admitted = False
+            try:
+                admission()
+                admitted = True
+            except BaseException:
+                admitted = False
+            if not admitted:
+                if gate_write is not None:
+                    try:
+                        os.close(gate_write)
+                    except OSError:
+                        pass
+                else:
+                    self._stop_process(proc)
+                    self._close_streams(proc)
+                return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
+            if gate_write is not None:
+                try:
+                    os.write(gate_write, b"1\n")
+                except OSError:
+                    admitted = False
+                finally:
+                    try:
+                        os.close(gate_write)
+                    except OSError:
+                        pass
+            else:
+                try:
+                    ntdll = ctypes.WinDLL("ntdll")
+                    ntdll.NtResumeProcess.argtypes = (ctypes.c_void_p,)
+                    ntdll.NtResumeProcess.restype = ctypes.c_long
+                    status = ntdll.NtResumeProcess(ctypes.c_void_p(proc._handle))
+                    admitted = status == 0
+                except Exception:
+                    admitted = False
+            if not admitted:
+                self._stop_process(proc)
+                self._close_streams(proc)
+                return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
 
         out_box: dict[str, object] = {}
         err_box: dict[str, object] = {}
@@ -316,6 +389,15 @@ class SubprocessAdbTransport:
             proc.terminate()
         except Exception:
             pass
+
+    @staticmethod
+    def _close_streams(proc: subprocess.Popen[bytes]) -> None:
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None:
+                try:
+                    stream.close()
+                except Exception:
+                    pass
         try:
             proc.kill()
         except Exception:

@@ -158,6 +158,12 @@ class WifiSnapshot:
     current_ssid_known: bool
     observable: bool = True
     intermediate: bool = False
+    evidence_enabled: bool = False
+    evidence_disabled: bool = False
+    evidence_connected: bool = False
+    evidence_disconnected: bool = False
+    evidence_associating: bool = False
+    evidence_scanning: bool = False
 
 
 def _extract_ssids(text: str) -> list[str]:
@@ -204,6 +210,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     lower = text.lower()
     disabled = "wifi is disabled" in lower or "wifi_state_disabled" in lower or "mwifienabled: false" in lower
     enabled = "wifi is enabled" in lower or "wifi_state_enabled" in lower or "mwifienabled: true" in lower
+    enabled_evidence, disabled_evidence = enabled, disabled
     if disabled:
         enabled = False
     if not enabled and not disabled:
@@ -222,7 +229,12 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     associating = re.search(r"\bsupplicant state\s*[:=]\s*associating\b", lower) is not None
     scanning = re.search(r"\bsupplicant state\s*[:=]\s*(?:scanning|authenticating)\b", lower) is not None
     contradictory = sum((connected, disconnected, associating, scanning)) > 1
-    intermediate = bool(enabled and (associating or scanning or contradictory))
+    power_conflict = enabled_evidence and disabled_evidence
+    disabled_with_state = disabled_evidence and any((connected, disconnected, associating, scanning))
+    intermediate = bool(
+        (enabled_evidence or disabled_evidence)
+        and (power_conflict or disabled_with_state or associating or scanning or contradictory)
+    )
     ssids = _extract_ssids(text)
     known = [value for value in ssids if value and value.lower() not in ("<unknown ssid>", "<none>", "unknown", "none")]
     target_match = any(value == target_ssid for value in known)
@@ -232,13 +244,13 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     usable_ip = bool(enabled and _usable_ip(text))
     other = bool(enabled and connected and known and not (target_match and len(known) == 1))
     observable = bool(
-        disabled
-        and not enabled
-        or enabled
-        and not intermediate
+        not intermediate
         and (
-            disconnected
-            or connected and bool(known) and (not target_match or ip_known and usable_ip)
+            disabled and not enabled
+            or enabled and (
+                disconnected
+                or connected and bool(known) and (not target_match or ip_known and usable_ip)
+            )
         )
     )
     return WifiSnapshot(
@@ -249,6 +261,12 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         current_ssid_known=bool(known),
         observable=observable,
         intermediate=intermediate,
+        evidence_enabled=enabled_evidence,
+        evidence_disabled=disabled_evidence,
+        evidence_connected=connected,
+        evidence_disconnected=disconnected,
+        evidence_associating=associating,
+        evidence_scanning=scanning,
     )
 
 

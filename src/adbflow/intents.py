@@ -1,4 +1,4 @@
-"""Schema-v2 secret-free write intents and local history records."""
+"""Schema-v2 intents with recoverable Popen admissions and dispatch facts."""
 
 from __future__ import annotations
 
@@ -22,7 +22,12 @@ _UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 _KEY = re.compile(r"^[0-9a-f]{64}$")
 _OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
 _MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
+_SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
 _RESOLUTIONS = {"aborted", "rejected", "mismatch", "verified"}
+_ADMISSION_FIELDS = {
+    "record_type", "schema_version", "contract_id", "canonical_device_key",
+    "operation", "intent_id", "admitted_at", "original_device",
+}
 
 
 def _valid_time(value: object) -> bool:
@@ -35,6 +40,13 @@ def _valid_time(value: object) -> bool:
     return parsed.tzinfo is not None
 
 
+def _safe_model(value: object) -> bool:
+    return (
+        isinstance(value, str) and _SAFE_MODEL.fullmatch(value) is not None
+        and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
+    )
+
+
 class IntentStore:
     def __init__(self, state: SecureStateRoot) -> None:
         self._state = state
@@ -44,6 +56,18 @@ class IntentStore:
         if _KEY.fullmatch(device_key) is None:
             raise StateSecurityError("device key")
         return f"{device_key}.json"
+
+    @staticmethod
+    def _dispatch_name(device_key: str) -> str:
+        if _KEY.fullmatch(device_key) is None:
+            raise StateSecurityError("device key")
+        return f"{device_key}.dispatch"
+
+    @staticmethod
+    def _admission_name(device_key: str) -> str:
+        if _KEY.fullmatch(device_key) is None:
+            raise StateSecurityError("device key")
+        return f"{device_key}.admission"
 
     @staticmethod
     def _device(device: dict[str, Any] | None) -> dict[str, Any]:
@@ -59,7 +83,7 @@ class IntentStore:
             and isinstance(device.get("alias"), str) and _OPAQUE_ALIAS.fullmatch(device["alias"]) is not None
             and isinstance(device.get("masked_serial"), str) and _MASKED_SERIAL.fullmatch(device["masked_serial"]) is not None
             and device.get("transport") == "usb"
-            and (device.get("model") is None or isinstance(device.get("model"), str))
+            and (device.get("model") is None or _safe_model(device.get("model")))
             and isinstance(device.get("identity_verified"), bool)
         )
 
@@ -107,18 +131,63 @@ class IntentStore:
             return False
         return True
 
-    def pending(self, device_key: str) -> dict[str, Any] | None:
-        record = self._state.read_json("intents", self._filename(device_key))
+    @classmethod
+    def _validate_admission(cls, record: object, key: str) -> dict[str, Any]:
+        if not isinstance(record, dict) or set(record) != _ADMISSION_FIELDS:
+            raise StateSecurityError("admission schema")
+        if (
+            record.get("record_type") != "popen_admission"
+            or record.get("schema_version") != "2.0"
+            or record.get("contract_id") != CONTRACT["contract_id"]
+            or record.get("canonical_device_key") != key
+            or record.get("operation") != "wifi.connect.open"
+            or not isinstance(record.get("intent_id"), str)
+            or _UUID4.fullmatch(record["intent_id"]) is None
+            or not _valid_time(record.get("admitted_at"))
+            or not cls._validate_device(record.get("original_device"))
+        ):
+            raise StateSecurityError("admission schema")
+        return record
+
+    def _read_main(self, key: str) -> dict[str, Any] | None:
+        record = self._state.read_json("intents", self._filename(key))
         if record is None:
             return None
-        if not self._validate(record) or record.get("canonical_device_key") != device_key:
+        if not self._validate(record) or record.get("canonical_device_key") != key:
             raise StateSecurityError("intent schema")
         return record
+
+    def _read_dispatch_sidecar(self, key: str) -> dict[str, Any] | None:
+        record = self._state.read_json("intents", self._dispatch_name(key))
+        if record is None:
+            return None
+        if not self._validate(record) or record.get("canonical_device_key") != key or record["phase"] != "dispatched":
+            raise StateSecurityError("dispatch sidecar schema")
+        return record
+
+    def pending(self, device_key: str) -> dict[str, Any] | None:
+        main = self._read_main(device_key)
+        sidecar = self._read_dispatch_sidecar(device_key)
+        if sidecar is not None:
+            if main is not None and main["intent_id"] != sidecar["intent_id"]:
+                raise StateSecurityError("dispatch sidecar intent mismatch")
+            return sidecar
+        return main
 
     @staticmethod
     def _assert_lock(lock: ExclusiveDeviceLock | None, device_key: str) -> None:
         if lock is not None:
             lock.assert_owned(device_key)
+
+    def _clear_admission(self, device_key: str, intent_id: str | None = None) -> None:
+        name = self._admission_name(device_key)
+        admission = self._state.read_json("intents", name)
+        if admission is None:
+            return
+        checked = self._validate_admission(admission, device_key)
+        if intent_id is not None and checked["intent_id"] != intent_id:
+            return
+        self._state.remove_file("intents", name)
 
     def arm(
         self,
@@ -131,6 +200,7 @@ class IntentStore:
         self._assert_lock(lock, device_key)
         if self.pending(device_key) is not None:
             raise PendingIntentPresent()
+        self._clear_admission(device_key)
         timestamp = now.isoformat()
         record = {
             "record_type": "pending_write_intent",
@@ -154,6 +224,50 @@ class IntentStore:
         self._state.atomic_json("intents", self._filename(device_key), record)
         return record
 
+    def admit_popen(
+        self,
+        record: dict[str, Any],
+        now: datetime,
+        *,
+        lock: ExclusiveDeviceLock,
+    ) -> dict[str, Any]:
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            raise StateSecurityError("intent key")
+        self._assert_lock(lock, key)
+        current = self.pending(key)
+        if (
+            current is None or current["intent_id"] != record.get("intent_id")
+            or current["phase"] != "armed"
+        ):
+            raise StateSecurityError("admission intent changed")
+        admission = {
+            "record_type": "popen_admission",
+            "schema_version": "2.0",
+            "contract_id": CONTRACT["contract_id"],
+            "canonical_device_key": key,
+            "operation": "wifi.connect.open",
+            "intent_id": current["intent_id"],
+            "admitted_at": now.isoformat(),
+            "original_device": current["original_device"],
+        }
+        self._validate_admission(admission, key)
+        self._assert_lock(lock, key)
+        self._state.atomic_json("intents", self._admission_name(key), admission)
+        return admission
+
+    def clear_admission(
+        self,
+        record: dict[str, Any],
+        *,
+        lock: ExclusiveDeviceLock | None = None,
+    ) -> None:
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            raise StateSecurityError("intent key")
+        self._assert_lock(lock, key)
+        self._clear_admission(key, record.get("intent_id"))
+
     def mark_dispatched(
         self,
         record: dict[str, Any],
@@ -166,8 +280,10 @@ class IntentStore:
             raise StateSecurityError("intent key")
         self._assert_lock(lock, key)
         current = self.pending(key)
-        if current is None or current["intent_id"] != record.get("intent_id") or current["phase"] != "armed":
+        if current is None or current["intent_id"] != record.get("intent_id"):
             raise StateSecurityError("intent changed")
+        if current["phase"] == "dispatched":
+            return current
         current["phase"] = "dispatched"
         current["write_dispatched"] = True
         current["updated_at"] = now.isoformat()
@@ -175,7 +291,51 @@ class IntentStore:
             raise StateSecurityError("intent dispatch")
         self._assert_lock(lock, key)
         self._state.atomic_json("intents", self._filename(key), current)
+        try:
+            self._clear_admission(key, current["intent_id"])
+        except StateSecurityError:
+            # Main dispatch fact is already durable; a stale admission is
+            # harmless and never overrides the dispatched main record.
+            pass
         return current
+
+    def recover_dispatched(
+        self,
+        record: dict[str, Any],
+        now: datetime,
+        *,
+        lock: ExclusiveDeviceLock,
+    ) -> dict[str, Any]:
+        """Persist a fallback dispatched fact when the primary update failed."""
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            raise StateSecurityError("intent key")
+        self._assert_lock(lock, key)
+        current = self.pending(key)
+        if current is None or current["intent_id"] != record.get("intent_id"):
+            raise StateSecurityError("dispatch recovery intent changed")
+        if current["phase"] == "dispatched":
+            return current
+        dispatched = dict(current)
+        dispatched["phase"] = "dispatched"
+        dispatched["write_dispatched"] = True
+        dispatched["updated_at"] = now.isoformat()
+        if not self._validate(dispatched):
+            raise StateSecurityError("dispatch recovery schema")
+        self._assert_lock(lock, key)
+        self._state.atomic_json("intents", self._dispatch_name(key), dispatched)
+        # Prefer a consistent primary once possible, but retain the sidecar if
+        # the primary filesystem operation is still faulted.
+        try:
+            self._assert_lock(lock, key)
+            self._state.atomic_json("intents", self._filename(key), dispatched)
+        except Exception:
+            return self._read_dispatch_sidecar(key) or dispatched
+        try:
+            self._state.remove_file("intents", self._dispatch_name(key))
+        except StateSecurityError:
+            pass
+        return self.pending(key) or dispatched
 
     def record_terminal(
         self,
@@ -203,7 +363,10 @@ class IntentStore:
         if not self._validate(current):
             raise StateSecurityError("terminal facts")
         self._assert_lock(lock, key)
-        self._state.atomic_json("intents", self._filename(key), current)
+        sidecar_exists = self._state.read_json("intents", self._dispatch_name(key)) is not None
+        self._state.atomic_json(
+            "intents", self._dispatch_name(key) if sidecar_exists else self._filename(key), current
+        )
         return current
 
     def archive(
@@ -225,8 +388,24 @@ class IntentStore:
         if current["intent_id"] != record.get("intent_id"):
             raise StateSecurityError("intent changed")
         target = f"{current['intent_id']}.{resolution}.json"
-        self._assert_lock(lock, key)
-        self._state.archive("intents", self._filename(key), "intent-history", target)
+        sidecar = self._state.read_json("intents", self._dispatch_name(key))
+        if sidecar is not None:
+            # Remove the stale primary first. A crash then leaves the complete
+            # dispatched sidecar active, never only an armed false record.
+            try:
+                self._state.remove_file("intents", self._filename(key))
+            except StateSecurityError:
+                if self._read_main(key) is not None:
+                    raise
+            self._assert_lock(lock, key)
+            self._state.archive("intents", self._dispatch_name(key), "intent-history", target)
+        else:
+            self._assert_lock(lock, key)
+            self._state.archive("intents", self._filename(key), "intent-history", target)
+        try:
+            self._clear_admission(key, current["intent_id"])
+        except StateSecurityError:
+            pass
 
     def dispose(
         self,
@@ -274,18 +453,32 @@ class IntentStore:
         target = f"{current['intent_id']}.local-disposition-recorded.json"
         self._assert_lock(lock, key)
         self._state.atomic_json("intent-history", target, audit)
-        self._assert_lock(lock, key)
-        self._state.remove_file("intents", self._filename(key))
+        for name in (self._filename(key), self._dispatch_name(key), self._admission_name(key)):
+            if self._state.read_json("intents", name) is None:
+                continue
+            self._assert_lock(lock, key)
+            self._state.remove_file("intents", name)
         return audit
 
     def list_safe(self) -> list[dict[str, Any]]:
         folder = self._state.directory("intents")
-        items: list[dict[str, Any]] = []
-        for path in sorted(folder.iterdir(), key=lambda item: item.name):
-            if path.suffix != ".json" or path.name.startswith("."):
+        keys: set[str] = set()
+        for path in folder.iterdir():
+            if path.name.startswith("."):
                 continue
-            record = self._state.read_json("intents", path.name)
-            if record is None or not self._validate(record):
-                raise StateSecurityError("intent schema")
-            items.append(dict(record))
+            if path.name.endswith(".json"):
+                candidate = path.name[:-5]
+            elif path.name.endswith(".dispatch"):
+                candidate = path.name[:-9]
+            else:
+                continue
+            if _KEY.fullmatch(candidate):
+                keys.add(candidate)
+            else:
+                raise StateSecurityError("intent path")
+        items: list[dict[str, Any]] = []
+        for key in sorted(keys):
+            current = self.pending(key)
+            if current is not None:
+                items.append(dict(current))
         return items

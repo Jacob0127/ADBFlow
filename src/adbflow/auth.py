@@ -13,7 +13,7 @@ from typing import Any
 
 from .contracts import CONTRACT, INPUT_OPTION_TYPES
 from .locking import CanonicalLockManager, ExclusiveDeviceLock, LockInfrastructureError
-from .redaction import approval_digest, canonical_device_key, valid_action, valid_alias
+from .redaction import approval_digest, canonical_device_key, safe_model, valid_action, valid_alias
 from .state import SecureStateRoot, StateSecurityError
 
 
@@ -136,6 +136,8 @@ class AuthorizationStore:
             raise StateSecurityError("authority observation")
         if any(not isinstance(observed.get(name), str) or not observed[name] for name in observed):
             raise StateSecurityError("authority observation")
+        if any(safe_model(observed[name]) != observed[name] for name in observed):
+            raise StateSecurityError("authority observation unsafe model")
         approvals = record.get("approved_open")
         if not isinstance(approvals, list):
             raise StateSecurityError("approval metadata")
@@ -175,20 +177,23 @@ class AuthorizationStore:
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         record = self._state.read_json("auth", f"{key}.json")
         anchor = self._state.read_json("auth", f"{key}.anchor.json")
+        ledger = self._state.read_json("locks", f"{key}.authority.json")
         if record is None:
-            if anchor is not None:
-                self._validate_anchor(anchor, key)
-            return None, anchor
+            if anchor is not None or ledger is not None:
+                raise StateSecurityError("epoch monotonic root orphan")
+            return None, None
         validated = self._validate(record, key)
-        if anchor is None:
-            raise StateSecurityError("epoch anchor missing")
+        if anchor is None or ledger is None:
+            raise StateSecurityError("epoch monotonic root missing")
         checked_anchor = self._validate_anchor(anchor, key)
+        checked_ledger = self._validate_anchor(ledger, key)
         if (
             validated["authority_generation"] != checked_anchor["authority_generation"]
             or validated["revocation_epoch"] != checked_anchor["revocation_high_water"]
             or self._digest(validated) != checked_anchor["authority_record_sha256"]
+            or checked_ledger != checked_anchor
         ):
-            raise StateSecurityError("epoch anchor mismatch")
+            raise StateSecurityError("epoch monotonic root mismatch")
         return validated, checked_anchor
 
     def _load(self, serial: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
@@ -286,12 +291,15 @@ class AuthorizationStore:
         }
         self._state.atomic_json("auth", self._anchor_filename(serial), new_anchor)
         lock.assert_owned(key)
+        self._state.atomic_json("locks", f"{key}.authority.json", new_anchor)
+        lock.assert_owned(key)
         committed, committed_anchor, _ = self._load(serial)
         if (
             committed is None
             or committed_anchor is None
             or committed["authority_generation"] != new_generation
             or committed_anchor["revocation_high_water"] < high_water
+            or self._state.read_json("locks", f"{key}.authority.json") != new_anchor
         ):
             raise LockInfrastructureError("authority confirmation")
 
@@ -313,9 +321,10 @@ class AuthorizationStore:
                 raise
             return data
 
-    def _identity(self, serial: str) -> tuple[str, str]:
-        key = self._mapping_key(create=True)
-        assert key is not None
+    def _identity(self, serial: str, *, allow_create: bool) -> tuple[str, str]:
+        key = self._mapping_key(create=allow_create)
+        if key is None:
+            raise StateSecurityError("installation identity key missing")
         digest = hmac.new(
             key, b"adbflow.install.identity.v2\0" + serial.encode("utf-8"), hashlib.sha256
         ).hexdigest()
@@ -374,7 +383,7 @@ class AuthorizationStore:
         generation = 0 if existing is None and anchor is None else (
             (anchor["authority_generation"] if existing is None else existing["authority_generation"]) + 1
         )
-        opaque_alias, masked = self._identity(serial)
+        opaque_alias, masked = self._identity(serial, allow_create=existing is None and anchor is None)
         record = {
             "schema_version": "2.0",
             "contract_id": CONTRACT["contract_id"],

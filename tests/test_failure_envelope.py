@@ -78,19 +78,24 @@ class FailureEnvelopeTests(unittest.TestCase):
 
     def test_compensated_arm_fault_preserves_valid_archived_aborted_id(self) -> None:
         archived = "22222222-2222-4222-8222-222222222222"
+        device = {
+            "alias": "device-0123456789", "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+            "transport": "usb", "model": None, "identity_verified": False,
+        }
         outcome = Outcome(
             "wifi.connect", "apply", Reason.INTERNAL_ERROR,
             verified=None, verified_scope="NONE", write_dispatched=False,
             observed_transition=False, pending_intent_id=archived,
             observations={"pending_intent_count": 0},
             observed_at=OBSERVED_AT, catalog_id="wifi.connect.arm_failed",
-            pending_effect="NONE",
+            pending_effect="NONE", device=device,
         )
         envelope = outcome.envelope()
         self.assert_final(envelope)
         self.assertEqual(envelope["reason_code"], "INTERNAL_ERROR")
         self.assertEqual(envelope["pending_intent_id"], archived)
         self.assertEqual(envelope["observations"]["pending_intent_count"], 0)
+        self.assertEqual(envelope["device"], device)
 
     def test_cli_lookup_validator_and_serializer_faults_emit_final_valid_bytes(self) -> None:
         h = make_harness()

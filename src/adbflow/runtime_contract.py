@@ -30,6 +30,8 @@ _UUID4 = re.compile(
 )
 _OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
 _MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
+_SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
+_SAFE_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _OBS_TYPES = CONTRACT["observation_contract"]["allowed_keys"]
 _MANUAL_REASONS = {
@@ -98,8 +100,15 @@ def _valid_device(value: Any) -> bool:
         isinstance(value["alias"], str) and _OPAQUE_ALIAS.fullmatch(value["alias"]) is not None
         and isinstance(value["masked_serial"], str) and _MASKED_SERIAL.fullmatch(value["masked_serial"]) is not None
         and value["transport"] == "usb"
-        and (value["model"] is None or isinstance(value["model"], str))
+        and (value["model"] is None or _safe_model(value["model"]))
         and isinstance(value["identity_verified"], bool)
+    )
+
+
+def _safe_model(value: object) -> bool:
+    return (
+        isinstance(value, str) and _SAFE_MODEL.fullmatch(value) is not None
+        and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
     )
 
 
@@ -251,10 +260,12 @@ def _valid_data(operation: str, reason: str, value: Any) -> bool:
                     return False
                 if not isinstance(item["usb_eligible"], bool):
                     return False
+                if item["usb_eligible"] and item["state"] != "device":
+                    return False
                 if (
                     not isinstance(item["alias"], str) or _OPAQUE_ALIAS.fullmatch(item["alias"]) is None
                     or not isinstance(item["masked_serial"], str) or _MASKED_SERIAL.fullmatch(item["masked_serial"]) is None
-                    or any(item[key] is not None and not isinstance(item[key], str) for key in ("model", "product", "device"))
+                    or any(item[key] is not None and not _safe_model(item[key]) for key in ("model", "product", "device"))
                 ):
                     return False
         elif name == "packages":
@@ -263,7 +274,7 @@ def _valid_data(operation: str, reason: str, value: Any) -> bool:
             for entry in entries.values():
                 if not isinstance(entry, dict) or set(entry) != {"present", "version", "version_code"}:
                     return False
-                if not isinstance(entry["present"], bool) or not (entry["version"] is None or isinstance(entry["version"], str)):
+                if not isinstance(entry["present"], bool) or not (entry["version"] is None or (isinstance(entry["version"], str) and _SAFE_VERSION.fullmatch(entry["version"]) is not None)):
                     return False
                 if entry["version_code"] is not None and (isinstance(entry["version_code"], bool) or not isinstance(entry["version_code"], int) or entry["version_code"] < 0):
                     return False

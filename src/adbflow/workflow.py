@@ -786,18 +786,49 @@ class AdbFlowService:
                 failed_id="wifi.connect.start_cancelled_archive_failed",
                 resolution="aborted", device=device,
             )
+        try:
+            self.intents.admit_popen(intent, self.clock.now(), lock=lock)
+        except (StateSecurityError, LockInfrastructureError):
+            outcome = self._out(
+                req, Reason.INTERNAL_ERROR, catalog_id="wifi.connect.start_ownership_lost",
+                device=device, pending_intent_id=pid,
+            )
+            outcome.observations["state_commit_failed"] = True
+            return outcome
         self._diagnostics["write_start_calls"] += 1
         self._diagnostics["transport_calls"] += 1
         self._dispatch_attempted = True
+        admitted = {"value": False}
+        def persist_at_popen() -> None:
+            if admitted["value"]:
+                return
+            self.intents.mark_dispatched(intent, self.clock.now(), lock=lock)
+            admitted["value"] = True
+        setter = getattr(self.transport, "set_popen_admission", None)
+        if callable(setter):
+            setter(persist_at_popen)
         try:
             result = self.transport.run_device(serial, mutation_args, timeout_seconds=_WRITE_TIMEOUT, cancel=self.cancel)
-        except Exception:
-            return self._out(
+        except (Exception, KeyboardInterrupt):
+            recovered = admitted["value"]
+            if not admitted["value"]:
+                try:
+                    self.intents.recover_dispatched(intent, self.clock.now(), lock=lock)
+                    recovered = True
+                except (Exception, KeyboardInterrupt):
+                    pass
+            outcome = self._out(
                 req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.post_internal",
                 device=device, pending_intent_id=pid,
                 observations={"pending_intent_count": 1},
             )
-        if not result.initiated:
+            if not recovered:
+                outcome.observations["state_commit_failed"] = True
+            return outcome
+        finally:
+            if callable(setter):
+                setter(None)
+        if not (result.initiated or admitted["value"]):
             return self._archive_and_outcome(
                 req, lock, intent,
                 reason=Reason.USER_CANCELLED if result.status is ResultStatus.CANCELLED else Reason.WRITE_NOT_DISPATCHED,
@@ -806,25 +837,23 @@ class AdbFlowService:
                 resolution="aborted", device=device,
             )
         # Popen success is now an irreversible invocation fact.
-        try:
-            lock.assert_owned(key)
-            self.intents.mark_dispatched(intent, self.clock.now(), lock=lock)
-        except (LockOwnershipLost, StateSecurityError, LockInfrastructureError):
-            outcome = self._out(
-                req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.fact_commit_failed",
-                device=device, pending_intent_id=pid,
-                observations={"pending_intent_count": 1},
-            )
-            outcome.observations["state_commit_failed"] = True
-            return outcome
-        except Exception:
-            outcome = self._out(
-                req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.fact_commit_failed",
-                device=device, pending_intent_id=pid,
-                observations={"pending_intent_count": 1},
-            )
-            outcome.observations["state_commit_failed"] = True
-            return outcome
+        if not admitted["value"]:
+            try:
+                lock.assert_owned(key)
+                self.intents.mark_dispatched(intent, self.clock.now(), lock=lock)
+                admitted["value"] = True
+            except Exception:
+                try:
+                    self.intents.recover_dispatched(intent, self.clock.now(), lock=lock)
+                except Exception:
+                    pass
+                outcome = self._out(
+                    req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.fact_commit_failed",
+                    device=device, pending_intent_id=pid,
+                    observations={"pending_intent_count": 1},
+                )
+                outcome.observations["state_commit_failed"] = True
+                return outcome
         # Once Popen succeeded, an unreadable epoch cannot be treated as zero
         # or as evidence about the write. Keep the irreversible dispatch fact
         # and stop at OUTCOME_UNKNOWN.
