@@ -1,5 +1,7 @@
 # AdbFlow G2 重新开启窗口：真机只读报告
 
+> 来源说明：本文产品表是 `ee5e2ae/c48299c` 冻结源码在真实窗口内的原始观测。独立 QA 随后指出其中的 `wifi.status`/`google.guide` 输出 `UNSUPPORTED_OS` 不在 e0 两 operation 的允许原因内（G2 只读 No-Go）；实际现场事实与原始证据保留，原因边界修复与离线复验见 [`g2-reason-scope-remediation.md`](g2-reason-scope-remediation.md)。本次修复没有再次执行真机命令，等待新 SHA 后 QA 在窗口内复验。
+
 日期：2026-12-28（Asia/Shanghai）。冻结源候选为独立 QA 已签核的 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f`；本轮只新增脱敏证据/报告，未修改生产源码、统一契约、认证矩阵或 G1 深审证据，未执行任何真机写入。
 
 ## 窗口与受限授权

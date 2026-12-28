@@ -9,7 +9,7 @@ from typing import Any
 from .auth import AuthDecision, AuthStatus, AuthorizationStore
 from .certified import CertifiedMatrix
 from .clock import CancelToken, Clock, SystemClock
-from .contracts import CONTRACT, Outcome, Reason, Request, manual_action
+from .contracts import CONTRACT, Outcome, Reason, Request, manual_action, reason_allowed
 from .intents import IntentStore, PendingIntentPresent
 from .locking import CanonicalLockManager, DeviceLocked
 from .parsers import (
@@ -184,7 +184,7 @@ class AdbFlowService:
             raise ReadFailure(Reason.VERIFY_UNAVAILABLE)
         return parsed
 
-    def _identity(self, serial: str, record: dict[str, Any]) -> Identity:
+    def _identity(self, serial: str, record: dict[str, Any], *, out_of_range_reason: Reason) -> Identity:
         state_result = self._run(serial, ("get-state",), disconnect_nonzero=True)
         if clean_text(state_result.stdout) is None or clean_text(state_result.stdout).strip() != "device":
             raise ReadFailure(Reason.TRANSPORT_DISCONNECTED)
@@ -193,7 +193,7 @@ class AdbFlowService:
             raise ReadFailure(Reason.PERMISSION_DENIED)
         sdk = self._parsed(serial, ("shell", "getprop", "ro.build.version.sdk"), parse_sdk)
         if sdk < 30 or sdk > 36:
-            raise ReadFailure(Reason.UNSUPPORTED_OS)
+            raise ReadFailure(out_of_range_reason)
         release = self._parsed(serial, ("shell", "getprop", "ro.build.version.release"), parse_release)
         manufacturer = self._parsed(serial, ("shell", "getprop", "ro.product.manufacturer"), parse_safe_model)
         brand = self._parsed(serial, ("shell", "getprop", "ro.product.brand"), parse_safe_model)
@@ -207,6 +207,14 @@ class AdbFlowService:
         if not self.certified.certifies(sdk, manufacturer):
             raise ReadFailure(Reason.UNVERIFIED_COMBO)
         return identity
+
+    def _preflight_identity(self, req: Request, serial: str, record: dict[str, Any]) -> Identity:
+        # Only check is contracted to expose UNSUPPORTED_OS. Other operations that reach
+        # identity preflight use their contracted BLOCKED reason and never start a write.
+        out_of_range_reason = Reason.UNSUPPORTED_OS if req.operation == "check" else Reason.UNVERIFIED_COMBO
+        if not reason_allowed(req.operation, out_of_range_reason):
+            raise StateSecurityError("identity reason contract")
+        return self._identity(serial, record, out_of_range_reason=out_of_range_reason)
 
     def _wifi_samples(self, serial: str, target: str, count: int = _STABILITY_SAMPLES) -> Stability:
         samples: list[WifiSnapshot] = []
@@ -293,7 +301,7 @@ class AdbFlowService:
         self._trust()
         with self.locks.acquire(req.serial, req.lock_wait_ms):
             pending = self.intents.pending(canonical_device_key(req.serial))
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             return self._out(
                 req, Reason.DEVICE_BASELINE_VERIFIED,
                 device=self._device(req.serial, record, identity, True), verified=True,
@@ -306,7 +314,7 @@ class AdbFlowService:
         _, record = self._auth(req.serial, "wifi_status")
         self._trust()
         with self.locks.acquire(req.serial, req.lock_wait_ms):
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             stability = self._wifi_samples(req.serial, req.target_ssid)
             observations = {
                 "wifi_enabled": stability.last.wifi_enabled,
@@ -349,7 +357,7 @@ class AdbFlowService:
         with self.locks.acquire(req.serial, req.lock_wait_ms):
             pending = self.intents.pending(key)
             if pending is not None:
-                identity = self._identity(req.serial, record)
+                identity = self._preflight_identity(req, req.serial, record)
                 stability = self._wifi_samples(req.serial, req.target_ssid)
                 device = self._device(req.serial, record, identity, True)
                 if stability.stable_target:
@@ -357,7 +365,7 @@ class AdbFlowService:
                     return self._out(req, Reason.INTENT_VERIFIED_SATISFIED, device=device, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP", observations={"pending_intent_count": 0, "stable_samples": len(stability.samples)})
                 return self._out(req, Reason.PENDING_INTENT, device=device, observations={"pending_intent_count": 1, "stable_samples": len(stability.samples)})
 
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             help_support = self._wifi_help(req.serial)
             if not help_support.status or not help_support.connect_open:
                 raise ReadFailure(Reason.VERIFY_UNAVAILABLE)
@@ -459,7 +467,7 @@ class AdbFlowService:
         assert req.target_ssid is not None
         self._trust()
         with self.locks.acquire(req.serial, req.lock_wait_ms):
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             final_device = self._device(req.serial, record, identity, True)
             stability = self._wifi_samples(req.serial, req.target_ssid)
             obs = {"wifi_enabled": stability.last.wifi_enabled, "associated_target": stability.last.associated_target, "has_usable_ip": stability.last.has_usable_ip, "stable_samples": len(stability.samples)}
@@ -476,7 +484,7 @@ class AdbFlowService:
             pending = self.intents.pending(key)
             if pending is None:
                 return self._out(req, Reason.NO_PENDING_INTENT, device=self._device(req.serial, record), observations={"pending_intent_count": 0})
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             final_device = self._device(req.serial, record, identity, True)
             stability = self._wifi_samples(req.serial, req.target_ssid)
             if stability.stable_target:
@@ -489,7 +497,7 @@ class AdbFlowService:
         _, record = self._auth(req.serial, "google_guide")
         self._trust()
         with self.locks.acquire(req.serial, req.lock_wait_ms):
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             packages, all_present = self._packages(req.serial)
             if not all_present:
                 return self._out(req, Reason.GMS_UNAVAILABLE, device=self._device(req.serial, record, identity, True), observations={"gms_present": packages["gms"]["present"], "gsf_present": packages["gsf"]["present"], "vending_present": packages["vending"]["present"]})
@@ -515,7 +523,7 @@ class AdbFlowService:
             return self._out(req, Reason.WRONG_ACCOUNT, device=device)
         self._trust()
         with self.locks.acquire(req.serial, req.lock_wait_ms):
-            identity = self._identity(req.serial, record)
+            identity = self._preflight_identity(req, req.serial, record)
             final_device = self._device(req.serial, record, identity, True)
             packages, all_present = self._packages(req.serial)
             if not all_present:

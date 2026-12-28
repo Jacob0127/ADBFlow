@@ -30,6 +30,7 @@
 | SSID 自身面零原始值；仅开放 apply 的底层 connect-network argv 例外 | `test_contract_cli.ContractTests.test_raw_ssid_has_zero_own_surfaces_and_one_lower_adb_exception`; `test_workflow...test_f01_open_apply_closes_loop_with_verified_transition`; `test_subprocess_secret...test_real_pipeline_check_has_structured_argv_bounded_stderr_and_zero_sentinel` |
 | 写前授权失效、初始过期、撤销 | `test_workflow...test_authorization_expiry_after_precheck_is_not_run_before_dispatch`; `test_intents_auth...test_initial_authorization_expiry_blocks_before_target_and_revoke_takes_effect` |
 | 写前安全冲突 | `test_workflow...test_disabled_airplane_other_vpn_proxy_portal_are_blocked_without_write` |
+| API 越界原因按 operation 封闭（真实 G2 QA No-Go） | `test_state_machines.OutOfRangeIdentityScopeTests.test_api37_out_of_range_identity_reason_is_operation_bounded` |
 | pending 无秘密 schema、recover/已有 pending 自动归档 | `test_intents_auth.IntentTests` 九项 |
 | ACL 当前用户、防 junction/reparse、固定状态根 | `test_state_security.StateRootSecurityTests` 四项 |
 | 真实有界子进程/hash pin/环境清除 | `test_subprocess_secret.RealSubprocessBoundaryTests` 四项；`SecretSurfaceTests` 四项 |

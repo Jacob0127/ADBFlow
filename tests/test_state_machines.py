@@ -4,6 +4,7 @@ import json
 import unittest
 
 from adbflow.contracts import CONTRACT, Request
+from adbflow.redaction import canonical_device_key
 from adbflow.transport import ResultStatus
 
 from tests.helpers import SERIAL, SSID, conflict_responses, make_harness, ok, result, wifi_status_text
@@ -167,6 +168,58 @@ class ReliabilityTests(WorkflowBase):
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
         self.assert_outcome(outcome, "FAIL", 30, "CONNECT_REJECTED")
         self.assertEqual(len(h.transport.mutation_calls()), 1)
+
+
+class OutOfRangeIdentityScopeTests(WorkflowBase):
+    def test_api37_out_of_range_identity_reason_is_operation_bounded(self) -> None:
+        h = self.make()
+        h.transport.always(("shell", "getprop", "ro.build.version.sdk"), ok("37\n"))
+
+        check = h.service.execute(Request("check", "read_only", serial=SERIAL))
+        self.assert_outcome(check, "BLOCKED", 20, "UNSUPPORTED_OS")
+        self.assertFalse(check.write_dispatched)
+        self.assertFalse(check.observed_transition)
+        self.assertEqual(check.data, {})
+
+        status = h.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID))
+        self.assert_outcome(status, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assertFalse(status.write_dispatched)
+        self.assertFalse(status.observed_transition)
+        self.assertEqual(status.data, {})
+        self.assertEqual(status.observations, {})
+
+        guide = h.service.execute(Request("google.guide", "read_only", serial=SERIAL))
+        self.assert_outcome(guide, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assertFalse(guide.write_dispatched)
+        self.assertFalse(guide.observed_transition)
+        self.assertEqual(guide.data, {})
+        self.assertEqual(guide.observations, {})
+
+        # Audit the other identity-preflight entry points with the same API37 boundary.
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        other_cases = (
+            ("wifi.connect", Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID)),
+            ("wifi.manual", Request("wifi.manual", "manual_report", serial=SERIAL, security="wpa2", human_report="completed", target_ssid=SSID)),
+            ("google.verify", Request("google.verify", "manual_report", serial=SERIAL, human_report="completed")),
+        )
+        for name, request in other_cases:
+            with self.subTest(operation=name):
+                outcome = h.service.execute(request)
+                self.assert_outcome(outcome, "BLOCKED", 20, "UNVERIFIED_COMBO")
+                self.assertFalse(outcome.write_dispatched)
+                self.assertFalse(outcome.observed_transition)
+                self.assertEqual(outcome.data, {})
+                self.assertEqual(outcome.observations, {})
+                self.assertNotIn(SSID, json.dumps(outcome.envelope()))
+                self.assertNotIn(SERIAL, json.dumps(outcome.envelope()))
+
+        pending = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
+        recover = h.service.execute(Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID))
+        self.assert_outcome(recover, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assertFalse(recover.write_dispatched)
+        self.assertFalse(recover.observed_transition)
+        self.assertEqual(h.service.intents.pending(canonical_device_key(SERIAL))["intent_id"], pending["intent_id"])
+        self.assertEqual(h.transport.mutation_calls(), [])
 
 
 class HumanAndGoogleTests(WorkflowBase):
