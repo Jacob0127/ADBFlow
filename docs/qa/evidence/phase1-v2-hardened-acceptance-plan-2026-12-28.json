@@ -1,9 +1,9 @@
 {
-  "schema": "qa.adbflow-v2-hardened.acceptance-plan.v1",
+  "schema": "qa.adbflow-v2-hardened.acceptance-plan.v1.2",
   "document_id": "QA-PLAN-ADBFLOW-V2-HARDENED-G1-2026-12-28",
   "document": "docs/qa/phase1-v2-hardened-p0-g1-acceptance-plan-2026-12-28.md",
-  "document_version": "1.1",
-  "status": "PRE_APPROVAL_QA_PLAN",
+  "document_version": "1.2",
+  "status": "ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE",
   "product_verdict": null,
   "product_pass_claimed": false,
   "g1_signoff_claimed": false,
@@ -14,21 +14,42 @@
   "date_local": "2026-12-28",
   "timezone": "Asia/Shanghai",
   "qa_branch": "Xiaowei/adbflow-qa-stage1",
-  "qa_documentation_base_head": "653110a236a3bb1f0a2a2c5dee769e5953c3ef09",
+  "qa_documentation_base_head": "d16dc4883cbfbc5301a7d39cb76054329e4c8735",
   "revision_history": [
-    {"version": "1.0", "date_local": "2026-12-28", "status": "PRE_APPROVAL_QA_PLAN", "summary": "initial architect-ruled hardened v2 pre-approval QA plan, nine-defect mapping and A-F gates"},
-    {"version": "1.1", "date_local": "2026-12-28", "status": "PRE_APPROVAL_QA_PLAN", "clarification_source_commit": "1a83983d83c8ad411e7c7716aa871db6057504a9", "summary": "append seven pre-approval clarifications and synchronize the machine plan projection without changing authority, product verdict, historical evidence or certification scope"}
+    {
+      "version": "1.0",
+      "date_local": "2026-12-28",
+      "status": "PRE_APPROVAL_QA_PLAN",
+      "summary": "initial architect-ruled hardened v2 pre-approval QA plan, nine-defect mapping and A-F gates"
+    },
+    {
+      "version": "1.1",
+      "date_local": "2026-12-28",
+      "status": "PRE_APPROVAL_QA_PLAN",
+      "clarification_source_commit": "1a83983d83c8ad411e7c7716aa871db6057504a9",
+      "summary": "append seven pre-approval clarifications and synchronize the machine plan projection without changing authority, product verdict, historical evidence or certification scope"
+    },
+    {
+      "version": "1.2",
+      "date_local": "2026-12-28",
+      "status": "ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE",
+      "summary": "synchronize the 13 architect-approved semantic selections, Owner Item105 Option A, Items100-105/BL and nine QA defect mappings; separate settled selections from pending QA acceptance, implementation, new H0 G1/G2 and NOT_COVERED boundaries without claiming product pass or release"
+    }
   ],
   "authority": {
     "governing_ruling_date": "2026-12-28",
     "ruling_source": "architect ruling transmitted by the project manager",
     "ruling_artifact_pinned": false,
-    "owner_item105_approved": false,
+    "owner_item105_approved": true,
     "authoritative_v2_contract_pinned": false,
     "authorized_new_h0_sha": null,
-    "new_h0_status": "NOT_AUTHORIZED",
+    "new_h0_status": "NOT_AUTHORIZED_PENDING_ACCEPTED_FREEZE_IMPLEMENTATION_AND_INTEGRATION",
     "formal_verdict_authority": "QA-owned runner on the exact immutable git archive snapshot",
-    "external_harnesses_role": "adopted special-purpose corroboration only; never replace the formal QA runner or inherit into a new verdict"
+    "external_harnesses_role": "adopted special-purpose corroboration only; never replace the formal QA runner or inherit into a new verdict",
+    "owner_selected_policy": "Option A",
+    "architect_semantic_signoff_date": "2026-12-28",
+    "architect_reviewed_candidate": "6b42175667af180b807325bc9966b387db714469",
+    "final_freeze_qa_acceptance": false
   },
   "historical_evidence_preserved": {
     "old_evidence_files_modified": false,
@@ -140,39 +161,62 @@
       ]
     }
   },
-  "proposed_new_object": {
-    "status": "PROPOSED_PENDING_ITEM105_APPROVAL_AND_V2_FREEZE",
-    "contract_id": "adbflow-phase1-v2-hardened",
-    "schema_version": "2.0",
-    "json_is_source": true,
-    "markdown_generated_from_json": true,
-    "h0_git_sha_length": 40,
-    "snapshot_command": "git -c core.autocrlf=false archive --format=tar <approved-40-char-H0> -o <QA-isolated-tar>",
-    "formal_qa_must_re_sign": true,
-    "old_v1_or_1df_pass_inherited": false
-  },
   "mapping_policy": {
-    "status": "PROPOSED_JOIN_KEYS_PENDING_AUTHORITATIVE_V2_MAP",
-    "confirmed_anchors": [
-      "Item100/BL-01 observation truth",
-      "Item101/BL-02 dispatch and pending truth/lifecycle"
+    "status": "ARCHITECT_PUBLISHED_SYNCHRONIZED_WITH_QA_PENDING",
+    "authoritative": "architect Items100-105/BL mapping transmitted 2026-12-28; final freeze metadata still requires QA review",
+    "p0_tracking_items": [
+      100,
+      101,
+      102
     ],
-    "unconfirmed_in_this_QA_document": [
-      "authoritative titles and exact joins for Item102-Item104 and BL-03-BL-05",
-      "final defect-to-Item/BL-to-contract-row bijection"
+    "p1_tracking_items": [
+      103,
+      104
     ],
-    "not_contract_text": true
+    "owner_scope_gate": {
+      "item": 105,
+      "kind": "OWNER_DECISION_AND_RELEASE_GATE_NOT_A_NEW_BL",
+      "overview_items": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    },
+    "not_contract_text": false,
+    "freeze_does_not_close_defects": true
   },
   "coverage_boundaries": {
-    "status": "PENDING_NOT_COVERED",
+    "status": "NOT_COVERED_FREEZE_DOES_NOT_CLOSE",
     "items": [
-      {"surface": "API37", "mapping_status": "PENDING_NOT_COVERED", "meaning": "non-production stable block, safe non-success, verified=null and zero target write are acceptance direction only; exact reason tokens, rows and current uncovered scope are not frozen or passed"},
-      {"surface": "P1", "mapping_status": "PENDING_NOT_COVERED", "meaning": "no authoritative definition, frozen mapping or positive v2 coverage evidence is supplied by this QA revision; it remains an explicit gap and is not counted as PASS"},
-      {"surface": "BL-03", "mapping_status": "PROPOSED_PENDING_NOT_COVERED", "meaning": "QA join key and ruled safety direction only; exact authoritative title, rows and defect join are not frozen"},
-      {"surface": "BL-04", "mapping_status": "PROPOSED_PENDING_NOT_COVERED", "meaning": "QA join key and ruled safety direction only; exact authoritative title, rows and defect join are not frozen"},
-      {"surface": "BL-05", "mapping_status": "PROPOSED_PENDING_NOT_COVERED", "meaning": "QA join key and ruled safety direction only; exact authoritative title, rows and defect join are not frozen"}
+      {
+        "surface": "API37",
+        "mapping_status": "NOT_COVERED_PRODUCTION_NO_GO",
+        "meaning": "zero-write UNSUPPORTED_OS non-production boundary is architect-selected; production/certification coverage is not claimed or authorized"
+      },
+      {
+        "surface": "P1",
+        "mapping_status": "PENDING_NOT_COVERED",
+        "meaning": "Item103/BL-04 and Item104/BL-05 P1 mappings are published; positive coverage/closure remains pending"
+      },
+      {
+        "surface": "BL-03",
+        "mapping_status": "CONTRACT_SEMANTICS_FROZEN_QA_NOT_COVERED",
+        "meaning": "B3/auth/trust semantics selected; implementation and QA coverage remain open"
+      },
+      {
+        "surface": "BL-04",
+        "mapping_status": "PENDING_NOT_COVERED",
+        "meaning": "Item103/BL-04 P1: parsing trust M4, protected SSID M6, inventory/no-permissions N1 and machine-contract convergence N4; no closure claim"
+      },
+      {
+        "surface": "BL-05",
+        "mapping_status": "PENDING_NOT_COVERED",
+        "meaning": "Item104/BL-05 P1: report/support口径 M8, historical zero-device, current API37 block, future API30-36 unverified and redacted corpus plan; no closure claim"
+      }
     ],
-    "preapproval_plan_is_not_pass_or_coverage": true,
     "historical_v1_or_g2_is_not_v2_coverage": true,
     "does_not_expand_certification_authority": true
   },
@@ -181,20 +225,44 @@
       "id": "QA-P0-OBSERVATION-TRUTH-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item100", "bl": "BL-01", "status": "PROPOSED_JOIN_KEY"},
-        {"item": "Item102", "bl": "BL-03", "status": "PROPOSED_CROSS_CUT_TRUST_REASON"}
+        {
+          "item": "Item100",
+          "bl": "BL-01",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["tp BL-01/Item100 14 reds: CR-B1-01, CR-B1-02, CR-P0-02, CR-M5-01, CR-M5-02, CR-P0-03, CR-M4-01, CR-M4-02"],
-      "independent_assertions": ["OBS-01..OBS-12", "F01", "F03", "F04", "F05", "F07", "F08", "F17"],
-      "required_evidence": ["raw input source and truncation/mangling method", "two fresh samples and ordering", "classified tri-state and exact predicate", "operation/reason/status/rc/verified", "transport write count", "durable intent"],
-      "current_gap": "no approved H0 or v2 matrix; unknown/route/mixed/service failure must be replayed under the tri-state contract"
+      "external_source_cases": [
+        "tp BL-01/Item100 14 reds: CR-B1-01, CR-B1-02, CR-P0-02, CR-M5-01, CR-M5-02, CR-P0-03, CR-M4-01, CR-M4-02"
+      ],
+      "independent_assertions": [
+        "OBS-01..OBS-12",
+        "F01",
+        "F03",
+        "F04",
+        "F05",
+        "F07",
+        "F08",
+        "F17"
+      ],
+      "required_evidence": [
+        "raw input source and truncation/mangling method",
+        "two fresh samples and ordering",
+        "classified tri-state and exact predicate",
+        "operation/reason/status/rc/verified",
+        "transport write count",
+        "durable intent"
+      ],
+      "current_gap": "truth/verified/reason semantics selected; no new H0 evidence, so all tri-state/parser/route/race cases must be replayed"
     },
     {
       "id": "QA-P0-POSTDISPATCH-BOOKKEEPING-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item101", "bl": "BL-02", "status": "PROPOSED_JOIN_KEY"},
-        {"item": "Item103", "bl": "BL-03", "status": "PROPOSED_CROSS_CUT_LOCK_RELEASE"}
+        {
+          "item": "Item101",
+          "bl": "BL-02",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
       "external_source_cases": [
         "ota B4-mark-dispatched-state-security-failure",
@@ -205,268 +273,662 @@
         "tp CR-P0-01: mark_dispatched, archive, release",
         "qa-eng RT-B4-001..RT-B4-005"
       ],
-      "independent_assertions": ["DISPATCH-01..DISPATCH-12", "F02", "F06", "F07", "F08"],
-      "required_evidence": ["pre-dispatch pending/write-ahead", "one-shot fault injection point", "independent invocation marker count", "durable intent/device/verified pre/post state", "lock release/CloseHandle state", "recovery action and non-resend proof"],
-      "current_gap": "Popen success fact must remain irreversible under every local failure listed by the ruling"
+      "independent_assertions": [
+        "DISPATCH-01..DISPATCH-12",
+        "F02",
+        "F06",
+        "F07",
+        "F08"
+      ],
+      "required_evidence": [
+        "pre-dispatch pending/write-ahead",
+        "one-shot fault injection point",
+        "independent invocation marker count",
+        "durable intent/device/verified pre/post state",
+        "lock release/CloseHandle state",
+        "recovery action and non-resend proof"
+      ],
+      "current_gap": "write-ahead, irreversible dispatch and zero-marker exceptions selected; every local fault/recovery/once-only behavior still needs new H0 evidence"
     },
     {
       "id": "QA-P0-TRUST-WHITELIST-01",
       "severity": "medium",
-      "mapping": [{"item": "Item102", "bl": "BL-03", "status": "PROPOSED_JOIN_KEY"}],
-      "external_source_cases": ["M3-auth-register-trust-failure", "M3-check-trust-failure", "M3-wifi-status-trust-failure", "M3-wifi-connect-apply-trust-failure", "M3-wifi-manual-completed-trust-failure", "M3-wifi-recover-trust-failure", "M3-google-guide-trust-failure", "M3-google-verify-completed-trust-failure", "controls: M3-inventory-trust-failure, M3-wifi-connect-dry-run-trust-bypass"],
-      "independent_assertions": ["REASON-01..REASON-12", "F05", "F15"],
-      "required_evidence": ["authoritative all-operation trust-pin list", "row for every required operation and failure phase", "runtime validator result", "zero target write count", "no pin call on dry-run/not-required paths"],
-      "current_gap": "architecture direction requires a reachable safe block/error and zero target write for every trust-pin-requiring operation; exact PRODUCTION_ADB_UNTRUSTED or equivalent token/name and per-operation rows remain PROPOSED_PENDING_V2_JSON before PASS/FAIL"
+      "mapping": [
+        {
+          "item": "Item102",
+          "bl": "BL-03",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
+      ],
+      "external_source_cases": [
+        "M3-auth-register-trust-failure",
+        "M3-check-trust-failure",
+        "M3-wifi-status-trust-failure",
+        "M3-wifi-connect-apply-trust-failure",
+        "M3-wifi-manual-completed-trust-failure",
+        "M3-wifi-recover-trust-failure",
+        "M3-google-guide-trust-failure",
+        "M3-google-verify-completed-trust-failure",
+        "controls: M3-inventory-trust-failure, M3-wifi-connect-dry-run-trust-bypass"
+      ],
+      "independent_assertions": [
+        "REASON-01..REASON-12",
+        "F05",
+        "F15"
+      ],
+      "required_evidence": [
+        "authoritative all-operation trust-pin list",
+        "row for every required operation and failure phase",
+        "runtime validator result",
+        "zero target write count",
+        "no pin call on dry-run/not-required paths"
+      ],
+      "current_gap": "nine-operation PRODUCTION_ADB_UNTRUSTED reach and zero-write false are selected; actual calls, runtime outputs and dry-run/protected controls remain unverified"
     },
     {
       "id": "QA-P0-UNKNOWN-VERIFIED-01",
       "severity": "medium-high",
       "mapping": [
-        {"item": "Item100", "bl": "BL-01", "status": "PROPOSED_JOIN_KEY"},
-        {"item": "Item102", "bl": "BL-03", "status": "PROPOSED_CROSS_CUT_REASON"}
+        {
+          "item": "Item102",
+          "bl": "BL-03",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["B2-wifi-status-empty", "B2-wifi-status-invalid-encoding", "B2-wifi-status-truncated", "B2-wifi-status-non-parseable", "B2-wifi-status-oversized", "B2-wifi-status-read-timeout", "B2-google-guide-malformed-package", "B2-google-guide-read-timeout", "B2-connect-prewrite-empty", "B2-wifi-manual-completed-truncated", "B2-google-verify-empty-account-observation", "B2-wifi-recover-malformed-sample", "B2-inventory-malformed-host-output", "B2-check-malformed-sdk-observation", "control: B2-post-dispatch-timeout-unknown"],
-      "independent_assertions": ["OBS-01..OBS-12", "REASON-01..REASON-12", "F06", "F07", "F17"],
-      "required_evidence": ["machine-checked strict tri-value verified", "unknown direct and cross-record cases", "stable reason/scope row", "no default false via truthiness", "no false PASS or negative inference"],
-      "current_gap": "verified=null safety boundary is ruled; exact stable reason/scope names, including proposed OBSERVATION_UNAVAILABLE, and all operation/phase rows remain PROPOSED_PENDING_V2_JSON"
+      "external_source_cases": [
+        "B2-wifi-status-empty",
+        "B2-wifi-status-invalid-encoding",
+        "B2-wifi-status-truncated",
+        "B2-wifi-status-non-parseable",
+        "B2-wifi-status-oversized",
+        "B2-wifi-status-read-timeout",
+        "B2-google-guide-malformed-package",
+        "B2-google-guide-read-timeout",
+        "B2-connect-prewrite-empty",
+        "B2-wifi-manual-completed-truncated",
+        "B2-google-verify-empty-account-observation",
+        "B2-wifi-recover-malformed-sample",
+        "B2-inventory-malformed-host-output",
+        "B2-check-malformed-sdk-observation",
+        "control: B2-post-dispatch-timeout-unknown"
+      ],
+      "independent_assertions": [
+        "OBS-01..OBS-12",
+        "REASON-01..REASON-12",
+        "F06",
+        "F07",
+        "F17"
+      ],
+      "required_evidence": [
+        "machine-checked strict tri-value verified",
+        "unknown direct and cross-record cases",
+        "stable reason/scope row",
+        "no default false via truthiness",
+        "no false PASS or negative inference"
+      ],
+      "current_gap": "OBSERVATION_UNAVAILABLE/READ_TIMEOUT with verified=null are selected; all unknown/legacy/API37 combinations await new H0 replay"
     },
     {
       "id": "QA-CONTRACT-M2-REASON-01",
       "severity": "medium",
       "mapping": [
-        {"item": "Item101", "bl": "BL-02", "status": "PROPOSED_CROSS_CUT_LOCAL_STATE"},
-        {"item": "Item102", "bl": "BL-03", "status": "PROPOSED_CROSS_CUT_EXIT_GRAMMAR"},
-        {"item": "Item105", "bl": "BL-05", "status": "PROPOSED_CROSS_CUT_OWNER_POLICY"}
+        {
+          "item": "Item101",
+          "bl": "BL-02",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["ota M2-offline-expired-dispose", "ota M2-offline-revoked-dispose", "control M2-offline-active-dispose", "qa-eng RT-M2-001/RT-M2-002", "controls RT-M2-003/RT-M2-004", "tp PENDING-M2-OFFLINE-DISPOSE"],
-      "independent_assertions": ["DISPOSE-01..DISPOSE-09", "REASON-01..REASON-12", "F05", "F16"],
-      "required_evidence": ["explicit local confirmation for offline/expired/revoked; active/unreachable only as boundary controls", "no ADB/transport/device/credential read or invocation and no live authorization requirement", "allowed reason enters frozen intent.dispose whitelist", "authoritative local outcome row; exact names/status/rc remain proposed pending JSON", "no authorization revival or new write; no alteration of dispatched irreversible facts/history", "verified=null while preserving original write_dispatched/device/pending facts", "explicit confirmation original value never reaches argv/env/log/evidence and zero original-value leak"],
-      "current_gap": "offline/expired/revoked explicit local disposition and whitelist membership are ruled safety direction; exact reason/status/rc names including LOCAL_DISPOSITION_RECORDED, status rows and clear-vs-mark durable semantics remain PROPOSED_PENDING_V2_CONTRACT/JSON"
+      "external_source_cases": [
+        "ota M2-offline-expired-dispose",
+        "ota M2-offline-revoked-dispose",
+        "control M2-offline-active-dispose",
+        "qa-eng RT-M2-001/RT-M2-002",
+        "controls RT-M2-003/RT-M2-004",
+        "tp PENDING-M2-OFFLINE-DISPOSE"
+      ],
+      "independent_assertions": [
+        "DISPOSE-01..DISPOSE-09",
+        "REASON-01..REASON-12",
+        "F05",
+        "F16"
+      ],
+      "required_evidence": [
+        "explicit valueless confirmation for offline/unreachable/expired/revoked/active, with no background action",
+        "zero ADB/transport/device/credential invocation and no live authorization requirement",
+        "local outcome LOCAL_DISPOSITION_RECORDED/PASS/0/verified=null/LOCAL_INTENT_METADATA and exact four-reason whitelist",
+        "atomic archive clears active slot while local record preserves original write/device/verified/history",
+        "no revival or new write; zero raw confirmation/target/credential/path/exception leakage"
+      ],
+      "current_gap": "local-only confirmation, four-reason whitelist, outer null/scope and atomic archive facts are selected; implementation purity, persistence audit and zero leak remain unverified"
     },
     {
       "id": "QA-ARCH-B2-CROSS-TARGET-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item101", "bl": "BL-02", "status": "PROPOSED_CROSS_CUT_PENDING"},
-        {"item": "Item105", "bl": "BL-05", "status": "PROPOSED_PENDING_OWNER_DECISION"}
+        {
+          "item": "Item101",
+          "bl": "BL-02",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["tp CR-B2-01", "tp CR-B2-02", "control qa-eng RT-M1-001 different canonical device", "ota B2 is not architect B2"],
-      "independent_assertions": ["TARGET-01..TARGET-09", "F11"],
-      "required_evidence": ["target/device/intent UUID/path isolation", "A does not affect B", "Option A: zero persistent secret baseline; no cross-target automatic archive/verified; only same live invocation in-memory capability/target association may confirm archive in that same flow", "Option A: restart/unknown/later target B satisfaction never archive A; remain UNKNOWN and explicit local disposition only", "selected branch evidence", "Option B only if Owner explicitly requires cross-process automatic recovery: HMAC domain separation, restricted install-level key rotation/migration, unknown fail-closed, current-target check and absolute no plaintext SSID/device secret at rest"],
-      "current_gap": "PROPOSED_PENDING_OWNER_DECISION; Option A is the architect default recommendation and zero-persistent-secret baseline, while Option B is conditional on an explicit Owner need for cross-process automatic recovery; neither is selected or frozen"
+      "external_source_cases": [
+        "tp CR-B2-01",
+        "tp CR-B2-02",
+        "control qa-eng RT-M1-001 different canonical device",
+        "ota B2 is not architect B2"
+      ],
+      "independent_assertions": [
+        "TARGET-01..TARGET-09",
+        "F11"
+      ],
+      "required_evidence": [
+        "same/different canonical device and same-device target/path isolation under sole Option A",
+        "zero new persistent target SSID/tag/secret",
+        "only same-live one-shot memory confirmation may archive/verify; restart/unknown/other target fail closed",
+        "self-verified finalizer makes no new target inference",
+        "A has no automatic effect on B; no alternate HMAC branch is allowed"
+      ],
+      "current_gap": "Owner selected sole Option A; zero persistent target secret, same-live-only confirmation and no cross-target auto archive/verified still require new H0 tests; B/HMAC excluded"
     },
     {
       "id": "QA-P0-AUTH-RACE-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item103", "bl": "BL-03", "status": "PROPOSED_JOIN_KEY"},
-        {"item": "Item105", "bl": "BL-05", "status": "PROPOSED_OWNER_EPOCH_POLICY"}
+        {
+          "item": "Item102",
+          "bl": "BL-03",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["qa-eng RT-B3-001", "RT-B3-002", "RT-B3-003", "RT-B3-004", "controls RT-B3-005..RT-B3-008"],
-      "independent_assertions": ["B3-01..B3-12", "F10", "F11", "F13"],
-      "required_evidence": ["real OS file lock/handle and distinct child processes", "barrier at each critical point", "child PIDs and happens-before/linearization events", "lock token and monotonic epoch", "durable pre/post auth state", "Popen invocation markers", "all fault/ownership/CloseHandle cases"],
-      "current_gap": "architecture acceptance direction: auth RMW, final authorization check, pending arm and Popen launch decision are in the same canonical device lock/persistent monotonic revoke epoch transaction; QA must prove linearization with real cross-process file locks, real child processes and controlled interleavings, not mere lock-object existence; specific lock/CAS drop points remain PROPOSED_PENDING_V2_CONTRACT"
+      "external_source_cases": [
+        "qa-eng RT-B3-001",
+        "RT-B3-002",
+        "RT-B3-003",
+        "RT-B3-004",
+        "controls RT-B3-005..RT-B3-008"
+      ],
+      "independent_assertions": [
+        "B3-01..B3-12",
+        "F10",
+        "F11",
+        "F13"
+      ],
+      "required_evidence": [
+        "real OS file lock/handle and distinct child processes",
+        "barrier at each critical point",
+        "child PIDs and happens-before/linearization events",
+        "lock token and monotonic epoch",
+        "durable pre/post auth state",
+        "Popen invocation markers",
+        "all fault/ownership/CloseHandle cases"
+      ],
+      "current_gap": "canonical device lock plus persistent monotonic epoch is selected; implementation must fix observable epoch/fence/ownership/event layout and QA must prove real cross-process linearization/fault cases"
     },
     {
       "id": "QA-P0-PENDING-ID-PATH-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item104", "bl": "BL-04", "status": "PROPOSED_JOIN_KEY"},
-        {"item": "Item105", "bl": "BL-05", "status": "PROPOSED_CROSS_CUT_PERSISTENCE_POLICY"}
+        {
+          "item": "Item101",
+          "bl": "BL-02",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["qa-eng RT-B4-009", "RT-B4-010", "controls RT-B4-006/007/008/011"],
-      "independent_assertions": ["REASON-01..REASON-12", "F12", "F14"],
-      "required_evidence": ["strict canonical UUID parser positive/negative forms", "no invalid pending emitted or CLI-inaccessible", "no controlled path in errors", "canonical root and final target checks", "dotdot/absolute/separator/symlink/reparse/TOCTOU escape fixtures", "zero root-outside writes"],
-      "current_gap": "exact approved canonical form and path algorithm await v2, while strict rejection and fail-closed containment are ruled"
+      "external_source_cases": [
+        "qa-eng RT-B4-009",
+        "RT-B4-010",
+        "controls RT-B4-006/007/008/011"
+      ],
+      "independent_assertions": [
+        "REASON-01..REASON-12",
+        "F12",
+        "F14"
+      ],
+      "required_evidence": [
+        "strict canonical UUID parser positive/negative forms",
+        "no invalid pending emitted or CLI-inaccessible",
+        "no controlled path in errors",
+        "canonical root and final target checks",
+        "dotdot/absolute/separator/symlink/reparse/TOCTOU escape fixtures",
+        "zero root-outside writes"
+      ],
+      "current_gap": "canonical lowercase UUIDv4 and root-confined no-follow/reparse paths selected; malformed record, TOCTOU/swap and zero root-outside write still need new H0 evidence"
     },
     {
       "id": "QA-P0-EARLY-REJECT-MARKER-01",
       "severity": "high",
       "mapping": [
-        {"item": "Item101", "bl": "BL-02", "status": "PROPOSED_CROSS_CUT_DISPATCH"},
-        {"item": "Item105", "bl": "BL-05", "status": "PROPOSED_PENDING_MARKER_POLICY"}
+        {
+          "item": "Item101",
+          "bl": "BL-02",
+          "status": "ARCHITECT_PUBLISHED_FOR_FREEZE"
+        }
       ],
-      "external_source_cases": ["tp CR-M1-01", "tp CR-M1-02", "qa-eng RT-M1-002", "RT-M1-003", "control RT-M1-001"],
-      "independent_assertions": ["OBS-01..OBS-12", "DISPATCH-01..DISPATCH-12", "REASON-01..REASON-12", "F04", "F06", "F08"],
-      "required_evidence": ["after Popen success default: no text marker early archive; permission, Connection failed or any stdout/stderr text leaves pending, verified=null, write_dispatched=true and original device facts until trusted terminal observation", "before Popen: only certified rejection evidence with exact full-output grammar and command/object binding may archive rejected; empty/mixed/generic substring is insufficient", "future narrow exception gate: exact grammar, command/OEM combination certification and separate QA per-combination argumentation before whitelist admission", "authoritative phase/status/verified/rc rows only after v2 freeze"],
-      "current_gap": "marker item remains PROPOSED_PENDING_V2_JSON; generic single-text Connection failed/Permission denied is not trusted by default and no whitelist exception is pre-approved"
+      "external_source_cases": [
+        "tp CR-M1-01",
+        "tp CR-M1-02",
+        "qa-eng RT-M1-002",
+        "RT-M1-003",
+        "control RT-M1-001"
+      ],
+      "independent_assertions": [
+        "OBS-01..OBS-12",
+        "DISPATCH-01..DISPATCH-12",
+        "REASON-01..REASON-12",
+        "F04",
+        "F06",
+        "F08"
+      ],
+      "required_evidence": [
+        "after Popen success default: no text marker early archive; permission, Connection failed or any stdout/stderr text leaves pending, verified=null, write_dispatched=true and original device facts until trusted terminal observation",
+        "before Popen: only certified rejection evidence with exact full-output grammar and command/object binding may archive rejected; empty/mixed/generic substring is insufficient",
+        "future narrow exception gate: exact grammar, command/OEM combination certification and separate QA per-combination argumentation before whitelist admission",
+        "authoritative phase/status/verified/rc rows only after v2 freeze"
+      ],
+      "current_gap": "post-Popen text markers have zero enabled exceptions and pre-Popen needs command/object-bound precise evidence; actual behavior remains unverified on new H0"
     }
   ],
   "verdict_vocabulary": {
-    "formal_verdicts": ["PASS", "FAIL", "BLOCKED", "NOT_RUN"],
-    "non_verdict_plan_states": ["SPEC_ONLY", "PENDING_CONTRACT_DECISION"],
+    "formal_verdicts": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+    ],
+    "non_verdict_plan_states": [
+      "SPEC_ONLY",
+      "PENDING_CONTRACT_DECISION"
+    ],
     "spec_states_counted_before_contract_freeze": false,
     "spec_states_post_freeze_requirement": "become an executable mandatory assertion or an explicit architect/owner out-of-gate decision",
     "fatal_condition": "any harness error, unexpected failure, leakage, or real device call => FAIL and G1 not passed"
   },
   "exit_contract_requirements": {
-    "authoritative_json_status": "REQUIRED_IN_FROZEN_V2; current QA JSON is a plan projection only",
+    "authoritative_json_status": "ARCHITECT_SIGNED_CONTENT_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE",
     "markdown_generation_requirement": "generated from the same authoritative JSON with reproducible projection and drift checks",
-    "axes": ["operation", "phase", "cancel", "fault", "state"],
-    "each_reachable_row_must_define": ["reason", "status", "rc", "verified", "write_dispatched", "observed_transition", "pending_or_intent_effect"],
-    "runtime_combination_validation": "validate before returning any structured result",
-    "validator_failure": "contract-defined internal fail-closed path; never default v1 INTERNAL_ERROR/verified=false or bypass the table",
-    "required_global_constraints": [
-      "ARCHITECTURE SAFETY DIRECTION: every trust-pin-requiring operation has an authoritative reachable safe blocker/error with zero target write; operations not requiring trust pin never invoke it. Exact PRODUCTION_ADB_UNTRUSTED or equivalent names/locations remain PROPOSED_PENDING_V2_JSON",
-      "ARCHITECTURE SAFETY DIRECTION: ruled API/OS unsupported boundaries remain safe non-success, zero-write, with no production inference; API37 read-only/blocking has verified=null and never proves production state or trusted negative. Exact UNSUPPORTED_OS and scope tokens/rows remain PROPOSED_PENDING_V2_JSON",
-      "ARCHITECTURE SAFETY DIRECTION: live-auth rejection semantics only for paths that actually perform the corresponding live authorization check; pure-local dispose or no-auth paths cannot borrow them. Exact AUTHORIZATION_* names/reach remain PROPOSED_PENDING_V2_JSON",
-      "ARCHITECTURE SAFETY DIRECTION: cancellation cannot disguise timeout, validator failure, lock error or background termination and cannot invent PASS/verified without trusted facts; genuine cancellation with trusted facts uses the authoritative safe row. USER_CANCELLED reachable operation/phase/cancel faces and exact result combinations remain PROPOSED_PENDING_V2_JSON",
-      "ARCHITECTURE SAFETY DIRECTION: unknown observations keep verified strictly null and never default to false, PASS or trusted negative; stable reason/scope, legacy mapping and proposed OBSERVATION_UNAVAILABLE names remain PROPOSED_PENDING_V2_JSON",
-      "canonical pending ID only; reject non-UUID, case ambiguity and path suffix; do not emit user-controlled path",
-      "canonical root rejects dotdot, absolute paths, separators, symlink/reparse and escape/swap cases"
+    "axes": [
+      "operation",
+      "phase",
+      "cancel",
+      "fault",
+      "state"
     ],
-    "proposed_tokens_not_frozen": ["exact reason/status/rc names and per-operation/phase/scope reachability", "OBSERVATION_UNAVAILABLE", "LOCAL_DISPOSITION_RECORDED", "USER_CANCELLED reachable operation/phase/output surface", "exact trust-pin, API37 and live-auth reason tokens/rows", "marker grammar/OEM whitelist narrow exceptions", "OPEN_SSID_APPLY_RAW_ARGV_EXCEPTION", "specific B3 lock/CAS drop points"],
-    "required_suite": ["REASON-01..REASON-12"],
-    "table_completeness_state": "PENDING_V2_CONTRACT"
+    "each_reachable_row_must_define": [
+      "reason",
+      "status",
+      "rc",
+      "verified",
+      "write_dispatched",
+      "observed_transition",
+      "pending_or_intent_effect"
+    ],
+    "runtime_combination_validation": "validate before returning any structured result",
+    "validator_failure": "QA_BLOCKING_CONTRACT_GAP: frozen candidate requires runtime validation as a safety obligation but explicitly normative runtime fail-closed rule/output and negative injection coverage are not yet established",
+    "required_global_constraints": [
+      "PRODUCTION_ADB_UNTRUSTED on all nine trust-pin operations: definite pin failure verified=false and zero write; protected apply/dry-run must not call pin",
+      "UNSUPPORTED_OS on seven non-production/zero-write operations: API37/out-of-range verified=null, zero write, no production observation; auth.register excluded",
+      "live authorization failures only in operations performing that check; intent.dispose excludes live-auth/transport/cancel/UNKNOWN reasons",
+      "USER_CANCELLED only nine operations before Popen with verified=null; after Popen maps OUTCOME_UNKNOWN and write=true",
+      "UNKNOWN uses OBSERVATION_UNAVAILABLE or separate READ_TIMEOUT with verified=null; no default false",
+      "canonical lowercase UUIDv4 and root-confined no-follow/reparse paths; reject escape without echo or root-outside write"
+    ],
+    "required_suite": [
+      "REASON-01..REASON-12"
+    ],
+    "table_completeness_state": "ARCHITECT_SIGNED_230_ROW_CONTENT_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE_AND_RUNTIME_PROOF",
+    "frozen_selection_tokens": [
+      "OBSERVATION_UNAVAILABLE",
+      "READ_TIMEOUT",
+      "LOCAL_DISPOSITION_RECORDED",
+      "USER_CANCELLED nine-operation pre-Popen surface",
+      "PRODUCTION_ADB_UNTRUSTED nine-operation surface",
+      "UNSUPPORTED_OS seven-operation surface",
+      "M2 four-reason whitelist",
+      "marker post-Popen zero exceptions",
+      "Option A sole branch"
+    ],
+    "all_selected_tokens_frozen_by_architect": true
   },
   "acceptance_domains": [
     {
       "id": "OBS",
       "assertions": "OBS-01..OBS-12",
-      "states": ["POSITIVE", "TRUSTED_NEGATIVE", "UNKNOWN"],
-      "verified_values": [true, false, null],
-      "safe_paths": [
-        {"condition": "two fresh consistent complete POSITIVE samples", "kind": "no-op", "write_dispatched": false, "observed_transition": false, "verified": true},
-        {"condition": "two fresh consistent TRUSTED_NEGATIVE samples for target and all ruled related targets plus trusted CLEAR route/VPN/portal", "kind": "eligible-to-arm-dispatch", "write_dispatched": "not yet a success fact; must obey dispatch invariants"}
+      "states": [
+        "POSITIVE",
+        "TRUSTED_NEGATIVE",
+        "UNKNOWN"
       ],
-      "all_other_paths": {"zero_write": true, "write_dispatched": false, "observed_transition": false, "verified": "null or trusted negative only", "reason": "authoritative allowed blocker/error"},
+      "verified_values": [
+        true,
+        false,
+        null
+      ],
+      "safe_paths": [
+        {
+          "condition": "two fresh consistent complete POSITIVE samples",
+          "kind": "no-op",
+          "write_dispatched": false,
+          "observed_transition": false,
+          "verified": true
+        },
+        {
+          "condition": "two fresh consistent TRUSTED_NEGATIVE samples for target and all ruled related targets plus trusted CLEAR route/VPN/portal",
+          "kind": "eligible-to-arm-dispatch",
+          "write_dispatched": "not yet a success fact; must obey dispatch invariants"
+        }
+      ],
+      "all_other_paths": {
+        "zero_write": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": "null or trusted negative only",
+        "reason": "authoritative allowed blocker/error"
+      },
       "observed_transition_true_only": "trusted pre-write NEGATIVE + trusted post-write POSITIVE of the same invocation",
-      "api37_never_production_observation": true
+      "api37_never_production_observation": true,
+      "selection_status": "ARCHITECT_SIGNED_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE"
     },
     {
       "id": "DISPATCH",
       "assertions": "DISPATCH-01..DISPATCH-12",
-      "facts": ["pre-dispatch armed pending/write-ahead", "Popen success is irreversible invocation fact", "preserve write_dispatched=true, original canonical device, pending/intent and already verified facts", "state commit and lock release decoupled", "recovery conservatively blocks rather than replays"],
-      "fault_points": ["mark_dispatched", "archive", "rename", "disk full", "ACL", "lock CloseHandle/release", "result serialization", "verification serialization", "cancel", "timeout", "internal exception"],
-      "evidence": ["fault hit phase", "invocation marker/call counts", "durable state before/after", "device/verified facts", "recovery actions"],
+      "facts": [
+        "pre-dispatch armed pending/write-ahead",
+        "Popen success is irreversible invocation fact",
+        "preserve write_dispatched=true, original canonical device, pending/intent and already verified facts",
+        "state commit and lock release decoupled",
+        "recovery conservatively blocks rather than replays"
+      ],
+      "fault_points": [
+        "mark_dispatched",
+        "archive",
+        "rename",
+        "disk full",
+        "ACL",
+        "lock CloseHandle/release",
+        "result serialization",
+        "verification serialization",
+        "cancel",
+        "timeout",
+        "internal exception"
+      ],
+      "evidence": [
+        "fault hit phase",
+        "invocation marker/call counts",
+        "durable state before/after",
+        "device/verified facts",
+        "recovery actions"
+      ],
       "marker_policy": {
-        "status": "PROPOSED_PENDING_V2_JSON",
-        "after_popen_success_default": {"early_text_marker_archive": "forbidden", "any_stdout_or_stderr_text": "pending only", "examples_not_exceptional": ["permission", "Connection failed"], "verified": null, "write_dispatched": true, "preserve_original_device_and_pending_facts": true, "action": "wait for trusted terminal observation"},
-        "before_popen_rejected_archive": {"only_direction": "certified precise rejection evidence", "requires": ["exact match of the complete output grammar", "explicit command and target/object binding"], "insufficient": ["empty output", "mixed or conflicting output", "generic substring such as permission or Connection failed"]},
-        "future_narrow_exception_gate": {"all_required_simultaneously": ["exact grammar", "certified command/OEM combination", "separate QA per-combination argumentation"], "only_then": "admit the narrow exception to whitelist"},
+        "status": "ARCHITECT_SIGNED_ZERO_POST_POPEN_EXCEPTIONS_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE",
+        "after_popen_success_default": {
+          "early_text_marker_archive": "forbidden",
+          "any_stdout_or_stderr_text": "pending only",
+          "examples_not_exceptional": [
+            "permission",
+            "Connection failed"
+          ],
+          "verified": null,
+          "write_dispatched": true,
+          "preserve_original_device_and_pending_facts": true,
+          "action": "wait for trusted terminal observation"
+        },
+        "before_popen_rejected_archive": {
+          "only_direction": "certified precise rejection evidence",
+          "requires": [
+            "exact match of the complete output grammar",
+            "explicit command and target/object binding"
+          ],
+          "insufficient": [
+            "empty output",
+            "mixed or conflicting output",
+            "generic substring such as permission or Connection failed"
+          ]
+        },
+        "future_narrow_exception_gate": {
+          "all_required_simultaneously": [
+            "exact grammar",
+            "certified command/OEM combination",
+            "separate QA per-combination argumentation"
+          ],
+          "only_then": "admit the narrow exception to whitelist",
+          "currently_enabled": false
+        },
         "preapproved_whitelist_exceptions": []
       }
     },
     {
       "id": "B3",
       "assertions": "B3-01..B3-12",
-      "participants": ["approve", "register", "revoke", "auth RMW", "final authorization check", "pending arm", "Popen launch decision"],
-      "acceptance_direction_status": "RULED_SAFETY_PROPERTY",
+      "participants": [
+        "approve",
+        "register",
+        "revoke",
+        "auth RMW",
+        "final authorization check",
+        "pending arm",
+        "Popen launch decision"
+      ],
+      "acceptance_direction_status": "ARCHITECT_SIGNED_TRANSACTION_REQUIREMENT_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE",
       "transaction_requirement": "auth RMW, final authorization check, pending arm and Popen launch decision must be in the same canonical device lock/persistent monotonic revoke epoch transaction with provable linearization",
       "lock_object_existence_insufficient": true,
-      "mechanism": "PROPOSED_PENDING_V2_CONTRACT: specific canonical lock or equivalent epoch/CAS drop points are not frozen; any chosen drop point must prove the ruled transaction safety property",
-      "invariants": ["revocation epoch persists monotonically", "revoke never resurrected", "revoke committed before Popen => zero write invocation", "revoke after Popen success => retain irreversible dispatched facts and original device/pending and block future writes", "lock acquisition/ownership loss/CloseHandle exception never downgrade to lockless"],
-      "required_evidence": "real cross-process file lock/real OS handles, real child processes and controlled interleavings; PID, monotonic event order, happens-before and commit linearization; persistent revoke epoch, durable pre/post state, invocation markers and call counts; no same-process fake lock or timing coincidence"
+      "mechanism": "SIGNED_SELECTION: one canonical device OS lock plus persistent monotonic revocation epoch; implementation must document observable epoch/fence/ownership/event layout for real cross-process QA",
+      "invariants": [
+        "revocation epoch persists monotonically",
+        "revoke never resurrected",
+        "revoke committed before Popen => zero write invocation",
+        "revoke after Popen success => retain irreversible dispatched facts and original device/pending and block future writes",
+        "lock acquisition/ownership loss/CloseHandle exception never downgrade to lockless"
+      ],
+      "required_evidence": "real cross-process file lock/real OS handles, real child processes and controlled interleavings; PID, monotonic event order, happens-before and commit linearization; persistent revoke epoch, durable pre/post state, invocation markers and call counts; no same-process fake lock or timing coincidence",
+      "implementation_layout_status": "IMPLEMENTATION_MUST_DEFINE_FOR_TESTABILITY"
     },
     {
       "id": "TARGET",
       "assertions": "TARGET-01..TARGET-09",
-      "status": "PROPOSED_PENDING_OWNER_DECISION",
-      "option_a": {"name": "prohibit cross-target automatic archive/verified", "role": "architect default recommendation and zero-persistent-secret baseline", "architect_recommended_baseline": true, "zero_persistent_secret_baseline": true, "owner_selected": false, "requirements": ["no cross-target automatic archive or automatic verified", "only in-memory capability/target association of the same still-live invocation may confirm archive in that same flow", "restart/unknown/lost association/later target B satisfaction never archive or verify A", "stay UNKNOWN and explicit local disposition only", "no raw SSID/device/other secret persisted"]},
-      "option_b": {"name": "irreversible target binding HMAC", "owner_selected": false, "adoption_condition": "only if Owner explicitly requires cross-process automatic recovery", "requirements": ["irreversible unforgeable HMAC with purpose/domain separation", "restricted installation-level key lifecycle, rotation, migration and old/new key coexistence rules", "unknown/tampered/unverifiable tag fail-closed and never migrates to a new target", "archive checks current target matches", "absolute prohibition on plaintext SSID/device secrets at rest or in output, including intent/history/backup/log/evidence"]},
-      "shared_requirements": ["intent/path/UUID/device/target isolation", "A has no effect on B"]
+      "status": "OWNER_SELECTED_OPTION_A_ARCHITECT_SIGNED_AWAITING_NEW_H0_EVIDENCE",
+      "option_a": {
+        "name": "prohibit cross-target automatic archive/verified",
+        "role": "OWNER_SELECTED_SOLE_BRANCH",
+        "architect_recommended_baseline": true,
+        "zero_persistent_secret_baseline": true,
+        "owner_selected": true,
+        "requirements": [
+          "no cross-target automatic archive or automatic verified",
+          "only in-memory capability/target association of the same still-live invocation may confirm archive in that same flow",
+          "restart/unknown/lost association/later target B satisfaction never archive or verify A",
+          "stay UNKNOWN and explicit local disposition only",
+          "no raw SSID/device/other secret persisted"
+        ],
+        "freezes_selection": true
+      },
+      "shared_requirements": [
+        "intent/path/UUID/device/target isolation under sole Option A",
+        "A has no automatic effect on B",
+        "one-shot same-live memory confirmation only",
+        "persisted verified=true finalizer makes no new inference"
+      ],
+      "excluded_branch": "Option B/HMAC is rejected and is not an allowed contract branch"
     },
     {
       "id": "DISPOSE",
       "assertions": "DISPOSE-01..DISPOSE-09",
       "local_only": true,
-      "forbidden_dependencies": ["ADB", "transport", "device", "credentials", "live authorization"],
-      "explicitly_clarified_allowed_states": ["offline", "expired", "revoked"],
-      "boundary_controls": ["active", "unreachable"],
+      "forbidden_dependencies": [
+        "ADB",
+        "transport",
+        "device",
+        "credentials",
+        "live authorization"
+      ],
+      "explicitly_clarified_allowed_states": [
+        "offline",
+        "expired",
+        "revoked"
+      ],
+      "boundary_controls": [],
       "activation": "explicit local confirmation only; no automatic timeout/background cleanup",
-      "allowed_reason_whitelist_requirement": "every allowed reason must enter the frozen intent.dispose whitelist; exact names including LOCAL_DISPOSITION_RECORDED remain PROPOSED_PENDING_V2_JSON",
-      "leak_surfaces": ["argv", "env", "log", "plan", "manifest", "state/pending/history", "evidence", "error"],
-      "explicit_confirmation_original_value_surfaces": ["argv", "env", "log", "evidence"],
-      "result_invariants": ["no authorization revival", "no new write invocation", "no invented external verified", "verified=null", "do not alter dispatched irreversible facts/history", "preserve original write_dispatched/device/pending/intent facts"],
-      "outcome_semantics": "PROPOSED_PENDING_V2_JSON: exact reason/status/rc and clear-vs-mark durable semantics await authoritative freeze",
-      "live_auth_exit_direction": "live authorization rejection cannot substitute for pure-local dispose; exact v2 reason names/rows remain PROPOSED_PENDING_V2_JSON"
+      "allowed_reason_whitelist_requirement": "exact four-reason whitelist is selected; any live-auth/transport/cancel/UNKNOWN reason is forbidden",
+      "leak_surfaces": [
+        "argv",
+        "env",
+        "log",
+        "plan",
+        "manifest",
+        "state/pending/history",
+        "evidence",
+        "error"
+      ],
+      "explicit_confirmation_original_value_surfaces": [
+        "argv",
+        "env",
+        "log",
+        "evidence"
+      ],
+      "result_invariants": [
+        "no authorization revival",
+        "no new write invocation",
+        "no invented external verified",
+        "verified=null",
+        "do not alter dispatched irreversible facts/history",
+        "preserve original write_dispatched/device/pending/intent facts"
+      ],
+      "outcome_semantics": "FROZEN_SELECTION: LOCAL_DISPOSITION_RECORDED/PASS/0/verified=null/LOCAL_INTENT_METADATA; atomically archive and clear active slot while preserving original_pending facts; no external verification",
+      "live_auth_exit_direction": "intent.dispose never performs or borrows live authorization",
+      "selection_status": "ARCHITECT_SIGNED_AWAITING_FINAL_FREEZE_AND_NEW_H0_EVIDENCE",
+      "explicitly_selected_allowed_states": [
+        "offline",
+        "unreachable",
+        "expired",
+        "revoked",
+        "active",
+        "local_auth_record_absent"
+      ],
+      "allowed_reason_whitelist": [
+        "LOCAL_DISPOSITION_RECORDED",
+        "NO_PENDING_INTENT",
+        "DEVICE_LOCKED",
+        "INTERNAL_ERROR"
+      ],
+      "explicit_confirmation_form": "required valueless local switch; absence/value/shape error is global INVALID_REQUEST",
+      "durable_semantics": "atomic archive plus active-slot clear; immutable closed audit nests original pending facts without rewriting; no background cleanup"
     },
     {
       "id": "SSID",
       "assertions": "SSID-01..SSID-10",
-      "open_grammar": ["strict shell-safe character set", "exact length", "first-character rules", "independent from protected grammar"],
-      "protected_grammar": {"status": "PROPOSED_PENDING_AUTHORITATIVE_V2_FREEZE", "wpa": ["WPA2", "WPA3"], "only_length_rule": "complete valid UTF-8 byte length 1-32", "input_framing": {"only_remove": "input line terminators", "trim_content": false}, "preserve": ["case", "internal spaces", "leading and trailing spaces", "punctuation", "Unicode"], "forbidden_content_transforms": ["Unicode normalization", "casefold", "trim content"], "rejects": ["empty", "over 32 UTF-8 bytes", "invalid UTF-8", "NUL", "CR", "LF"], "processing_and_exact_compare": "in memory only under the proposed rule; no secret surface", "memory_only_compare": true, "exact_compare": true},
-      "forbidden_protected_surfaces": ["ADB argv", "ADB environment", "stdin-to-ADB", "log", "state", "pending/intent/history", "evidence", "error", "plan/manifest", "diagnostic"],
-      "sentinel_test": "no raw sentinel retained in committed evidence; scan raw bytes and encoded representations; report selector/count only"
-    }
-  ],
-  "preapproval_clarifications_v1_1": [
-    {
-      "id": "C1_B2_TARGET_BINDING",
-      "status": "PROPOSED_PENDING_OWNER_DECISION",
-      "option_a": {"role": "architect default recommendation and zero-persistent-secret baseline", "owner_selected": false, "prohibits": ["cross-target automatic archive", "cross-target automatic verified"], "same_live_invocation_only": true, "allowed_archive_basis": "in-memory capability/target association of the same still-live invocation may confirm archive in that same flow", "must_not_archive_a": ["restart", "unknown", "lost/unknown association", "later target B satisfaction"], "otherwise": "stay UNKNOWN; explicit local disposition only"},
-      "option_b": {"owner_selected": false, "adopt_only_if": "Owner explicitly requires cross-process automatic recovery", "requires": ["irreversible target-binding HMAC with domain/purpose separation", "restricted installation-level key lifecycle, rotation and migration rules", "unknown or unverifiable tag fail-closed", "current-target binding check before archive"], "absolute_prohibition": "no plaintext SSID/device secrets at rest or in output"},
-      "qa_selects_for_owner": false
-    },
-    {
-      "id": "C2_MARKER_EARLY_ARCHIVE",
-      "status": "PROPOSED_PENDING_V2_JSON",
-      "after_popen_success_default": {"no_text_marker_early_archive": true, "permission_Connection_failed_or_any_stdout_stderr": "pending only", "verified": null, "write_dispatched": true, "preserve_original_device_facts": true, "wait": "trusted terminal observation"},
-      "pre_popen_rejected_only": {"evidence": "certified precise rejection", "requires": ["entire output grammar exact match", "command/object binding"], "insufficient": ["empty", "mixed/conflicting output", "generic substring"]},
-      "future_narrow_exception_prerequisites": {"all_required_simultaneously": ["precise grammar", "command/OEM combination certification", "separate QA per-combination justification"], "only_then": "whitelist admission"},
-      "currently_preapproved_whitelist_exceptions": []
-    },
-    {
-      "id": "C3_PROTECTED_SSID_RULE",
-      "status": "PROPOSED_PENDING_AUTHORITATIVE_V2_FREEZE",
-      "validation": "only complete valid UTF-8 byte length 1-32",
-      "input_framing": "only remove input line terminators",
-      "preserve": ["case", "internal spaces", "leading spaces", "trailing spaces"],
-      "forbidden_content_transforms": ["Unicode normalization", "casefold", "trim content"],
-      "reject": ["invalid UTF-8", "NUL", "CR", "LF"],
-      "forbidden_secret_surfaces": ["ADB argv", "ADB env", "stdin-to-ADB", "log", "state", "pending", "evidence", "error"],
-      "comparison": "normalization/processing occurs in memory only and is followed by exact comparison",
-      "open_ssid_apply": "still strict shell-safe character set/length/first-character grammar"
-    },
-    {
-      "id": "C4_B3_LINEARIZATION",
-      "status": "RULED_SAFETY_DIRECTION; SPECIFIC_LOCK_OR_CAS_DROP_POINTS_PROPOSED_PENDING_V2_CONTRACT",
-      "same_transaction_members": ["auth RMW", "final authorization check", "pending arm", "Popen launch decision"],
-      "transaction": "same canonical device lock/persistent monotonic revoke epoch transaction",
-      "lock_object_existence_alone_insufficient": true,
-      "qa_proof": ["real cross-process file lock", "real child processes", "controlled interleavings", "happens-before and commit linearization evidence"],
-      "required_safety_results": ["revoke committed before Popen => zero write invocation", "revoke arrives after Popen success => preserve irreversible dispatch and block future writes", "revocation never resurrects"]
-    },
-    {
-      "id": "C5_M2_LOCAL_DISPOSE",
-      "status": "RULED_SAFETY_DIRECTION; EXACT_REASON_NAMES_ROWS_AND_DURABLE_SEMANTICS_PENDING",
-      "explicit_local_confirmation_allowed_for": ["offline", "expired", "revoked"],
-      "forbidden_dependencies": ["ADB", "transport", "device read", "credential read", "live authorization requirement"],
-      "allowed_reason_rule": "every allowed reason must enter intent.dispose whitelist; names such as LOCAL_DISPOSITION_RECORDED remain proposed awaiting authoritative JSON freeze",
-      "preserve": ["original write_dispatched", "original device", "original pending", "irreversible dispatch facts and history"],
-      "verified": null,
-      "prohibitions": ["no authorization revival", "no write trigger", "no invented external verified"],
-      "confirmation_original_value_never_in": ["argv", "env", "log", "evidence"]
-    },
-    {
-      "id": "C6_FREEZE_BOUNDARIES",
-      "status": "PROPOSED_PENDING_V2_JSON",
-      "not_frozen_verbatim_requirements": ["exact reason names such as OBSERVATION_UNAVAILABLE and LOCAL_DISPOSITION_RECORDED", "USER_CANCELLED actual reachable operation/phase/output surface", "marker grammar and whitelist exceptions", "specific B3 lock/CAS drop points"],
-      "acceptance_direction": "only explicit architecture safety properties",
-      "authoritative_freeze_required_before_literal_expectations": true
-    },
-    {
-      "id": "C7_PENDING_NOT_COVERED_BOUNDARY",
-      "status": "PENDING_NOT_COVERED",
-      "surfaces": [
-        {"mapping": "API37", "status": "PENDING_NOT_COVERED"},
-        {"mapping": "P1", "status": "PENDING_NOT_COVERED"},
-        {"mapping": "BL-03", "status": "PROPOSED_PENDING_NOT_COVERED"},
-        {"mapping": "BL-04", "status": "PROPOSED_PENDING_NOT_COVERED"},
-        {"mapping": "BL-05", "status": "PROPOSED_PENDING_NOT_COVERED"}
+      "open_grammar": [
+        "OPEN_SSID_SHELL_SAFE_V2 regex ^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$",
+        "ASCII shell-safe only; independent protected grammar",
+        "one same-invocation structured ADB argv/remote target argument for open apply; forbidden on other surfaces and never protected"
       ],
-      "preapproval_plan_does_not_make_v1_pass_or_expand_certification": true
+      "protected_grammar": {
+        "status": "ARCHITECT_SIGNED_AWAITING_FINAL_FREEZE_IMPLEMENTATION",
+        "wpa": [
+          "WPA2",
+          "WPA3"
+        ],
+        "only_length_rule": "complete valid UTF-8 byte length 1-32",
+        "input_framing": {
+          "only_remove": "at most one terminating input line ending: trailing CRLF removes both bytes, otherwise trailing LF or CR removes one byte",
+          "no_terminator": "content remains candidate",
+          "remaining_embedded_CRLF": "reject",
+          "trim_content": false
+        },
+        "preserve": [
+          "case",
+          "internal spaces",
+          "leading and trailing spaces",
+          "punctuation",
+          "Unicode"
+        ],
+        "forbidden_content_transforms": [
+          "Unicode normalization",
+          "casefold",
+          "trim content"
+        ],
+        "rejects": [
+          "empty",
+          "over 32 UTF-8 bytes",
+          "invalid UTF-8",
+          "NUL",
+          "CR",
+          "LF"
+        ],
+        "processing_and_exact_compare": "in memory only under the architect-signed rule; exact original bytes, no secret surface",
+        "memory_only_compare": true,
+        "exact_compare": true,
+        "assignments": [
+          "wifi.manual completed wpa2/wpa3",
+          "wifi.status",
+          "wifi.recover"
+        ]
+      },
+      "forbidden_protected_surfaces": [
+        "ADB argv",
+        "ADB environment",
+        "stdin-to-ADB",
+        "log",
+        "state",
+        "pending/intent/history",
+        "evidence",
+        "error",
+        "plan/manifest",
+        "diagnostic"
+      ],
+      "sentinel_test": "no raw sentinel retained in committed evidence; scan raw bytes and encoded representations; report selector/count only",
+      "selection_status": "ARCHITECT_SIGNED_AWAITING_FINAL_FREEZE_AND_NEW_H0_EVIDENCE"
     }
   ],
   "formal_revalidation_layers": [
-    {"id": "A", "name": "provenance, v2 contract/schema, runner self-proof", "pass_condition": "exact object/tools frozen; SHA and bad-fixture capture; projection drift negative test"},
-    {"id": "B", "name": "QA F01-F17 restated for v2 plus nine-defect regression and new assertions", "pass_condition": "all applicable mandatory assertions green, expected P0 reds green or formal scope change; no fatal condition"},
-    {"id": "C", "name": "adopted ota envelope validator adapted to v2", "pass_condition": "all operation/phase/fault/reason rows and semantics checked; external result is corroboration only"},
-    {"id": "D", "name": "adopted tp P0 regression after ruling", "pass_condition": "P0 reds green/final; residual SPEC explicitly ruled; not a formal verdict"},
-    {"id": "E", "name": "adopted qa-eng races/fault matrix plus linearization/real cross-process cases", "pass_condition": "real locks, barriers, monotonic epoch and all fault points green; external result is corroboration only"},
-    {"id": "F", "name": "API29/API37 boundaries and zero-write regression for an approved v2 object", "pass_condition": "after authority freeze and approved coverage only: API37 non-production stable block, verified null, safe non-success, zero target write and zero real device call. Current API37/P1/BL-03-05 mapping and uncovered scope remain PENDING_NOT_COVERED and are not counted as PASS"}
+    {
+      "id": "A",
+      "name": "provenance, v2 contract/schema, runner self-proof",
+      "pass_condition": "exact object/tools frozen; SHA and bad-fixture capture; projection drift negative test"
+    },
+    {
+      "id": "B",
+      "name": "QA F01-F17 restated for v2 plus nine-defect regression and new assertions",
+      "pass_condition": "all applicable mandatory assertions green, expected P0 reds green or formal scope change; no fatal condition"
+    },
+    {
+      "id": "C",
+      "name": "adopted ota envelope validator adapted to v2",
+      "pass_condition": "all operation/phase/fault/reason rows and semantics checked; external result is corroboration only"
+    },
+    {
+      "id": "D",
+      "name": "adopted tp P0 regression after ruling",
+      "pass_condition": "P0 reds green/final; residual SPEC explicitly ruled; not a formal verdict"
+    },
+    {
+      "id": "E",
+      "name": "adopted qa-eng races/fault matrix plus linearization/real cross-process cases",
+      "pass_condition": "real locks, barriers, monotonic epoch and all fault points green; external result is corroboration only"
+    },
+    {
+      "id": "F",
+      "name": "API29/API37 boundaries and zero-write regression for an approved v2 object",
+      "pass_condition": "after authority freeze and approved coverage only: API37 non-production stable block, verified null, safe non-success, zero target write and zero real device call. Current API37/P1/BL-03-05 mapping and uncovered scope remain PENDING_NOT_COVERED and are not counted as PASS"
+    }
   ],
-  "historical_family_v2_restate": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10", "F11", "F12", "F13", "F14", "F15", "F16", "F17"],
+  "historical_family_v2_restate": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17"
+  ],
   "stop_conditions": [
     "any compulsory applicable assertion FAIL",
     "any harness error",
@@ -480,26 +942,234 @@
     "new_g2_after_all_applicable_g1_green": true,
     "new_g2_requires_explicit_exclusive_readonly_window": true,
     "g1_never_authorizes_real_write": true,
-    "real_write_requires": ["owner written release", "API30-36 healthy sample authorized by ruling", "certification combinations", "AP and manual/Google windows"],
+    "real_write_requires": [
+      "owner written release",
+      "API30-36 healthy sample authorized by ruling",
+      "certification combinations",
+      "AP and manual/Google windows"
+    ],
     "currently_authorized": false
   },
-  "evidence_record_minimum_fields": ["run_id", "status", "local_time", "h0_40_char_sha", "archive_command", "archive_tar_sha256", "file_blob_audit", "contract_json_hash", "generated_markdown_hash", "schema_version", "matrix_hash", "runner_hash", "adopted_oracle_hash", "os_tool_versions", "authorization_scope", "real_device_call_count=0", "assertion_id", "external_case_ids", "contract_row_id_after_freeze", "operation", "phase", "cancel_fault_state", "evidence_before_state", "evidence_after_state", "expected", "observed", "verdict", "transport_calls", "durable_state_hash", "redacted_artifacts"],
+  "evidence_record_minimum_fields": [
+    "run_id",
+    "status",
+    "local_time",
+    "h0_40_char_sha",
+    "archive_command",
+    "archive_tar_sha256",
+    "file_blob_audit",
+    "contract_json_hash",
+    "generated_markdown_hash",
+    "schema_version",
+    "matrix_hash",
+    "runner_hash",
+    "adopted_oracle_hash",
+    "os_tool_versions",
+    "authorization_scope",
+    "real_device_call_count=0",
+    "assertion_id",
+    "external_case_ids",
+    "contract_row_id_after_freeze",
+    "operation",
+    "phase",
+    "cancel_fault_state",
+    "evidence_before_state",
+    "evidence_after_state",
+    "expected",
+    "observed",
+    "verdict",
+    "transport_calls",
+    "durable_state_hash",
+    "redacted_artifacts"
+  ],
   "pending_decisions": [
-    {"item": "Owner Item105 approval and Option A/B; A is architect default recommendation and zero-persistent-secret baseline, B only on explicit cross-process automatic recovery need", "status": "PROPOSED_PENDING_OWNER_DECISION"},
-    {"item": "approved new H0 40-char SHA and authoritative v2 object", "status": "NOT_AUTHORIZED"},
-    {"item": "exact Item102-104/BL-03-05 names and authoritative defect joins", "status": "PENDING_AUTHORITATIVE_MAP"},
-    {"item": "all reachable rows in authoritative operation x phase x cancel/fault/state JSON", "status": "PENDING_V2_JSON"},
-    {"item": "exact reason/status/rc names and per-operation/phase/scope reach, including OBSERVATION_UNAVAILABLE and LOCAL_DISPOSITION_RECORDED", "status": "PROPOSED_PENDING_V2_JSON"},
-    {"item": "USER_CANCELLED actual reachable operation/phase/output face and exact result combinations", "status": "PROPOSED_PENDING_V2_JSON"},
-    {"item": "intent.dispose allowed-reason whitelist entries, exact clear-vs-mark durable semantics and explicit confirmation form", "status": "PROPOSED_PENDING_V2_JSON"},
-    {"item": "marker policy: Popen-success default no text early archive; Popen-before certified exact grammar plus command/object binding; future narrow exception needs grammar, command/OEM combination certification and separate QA per-combination argumentation", "status": "PROPOSED_PENDING_V2_JSON"},
-    {"item": "stable UNKNOWN and exact API37 reason tokens/legacy mapping", "status": "PROPOSED_PENDING_V2_JSON"},
-    {"item": "B3 specific canonical lock or equivalent epoch/CAS drop points, fencing and failure handling; ruled safety direction already requires one transaction for auth RMW, final authorization, pending arm and Popen launch decision", "status": "PROPOSED_PENDING_V2_CONTRACT"},
-    {"item": "Option B HMAC algorithm/domain, restricted installation-level key lifecycle/rotation/migration and old/new key coexistence; only if Owner explicitly requires cross-process automatic recovery", "status": "PROPOSED_PENDING_OWNER_DECISION_AND_V2_CONTRACT"},
-    {"item": "protected SSID rule freeze: UTF-8 bytes 1-32 only; remove input line terminators only; preserve case/internal/leading/trailing spaces; no Unicode normalization/casefold/content trim; reject invalid UTF-8/NUL/CR/LF; in-memory exact compare and no secret surfaces", "status": "PROPOSED_PENDING_AUTHORITATIVE_V2_FREEZE"},
-    {"item": "open SSID limited argv exception", "status": "PROPOSED_PENDING_CONTRACT"},
-    {"item": "internal validator fail-closed exact result/exit code", "status": "PENDING_V2_JSON"},
-    {"item": "API37, P1 and BL-03/04/05 current mapping and coverage", "status": "PENDING_NOT_COVERED"},
-    {"item": "authoritative boundary between already ruled architecture safety properties and not-yet-frozen names/reach/drop points/exceptions", "status": "PROPOSED_PENDING_V2_JSON"}
-  ]
+    {
+      "item": "final authoritative freeze commit independent QA acceptance",
+      "status": "PENDING_QA_REVIEW"
+    },
+    {
+      "item": "new clean integrated H0 40-char SHA and post-implementation G1/G2",
+      "status": "NOT_AUTHORIZED_PENDING_DELIVERY"
+    },
+    {
+      "item": "runtime return validation normative rule, validator internal fail-closed output/exit and injected failure proof",
+      "status": "QA_BLOCKING_CONTRACT_GAP"
+    },
+    {
+      "item": "B3 implementation epoch/fence/ownership/event layout and real cross-process interleavings",
+      "status": "PENDING_IMPLEMENTATION_AND_QA"
+    },
+    {
+      "item": "new H0 implementation/fault/leak evidence for all nine P0 QA IDs",
+      "status": "PENDING_IMPLEMENTATION_AND_QA"
+    },
+    {
+      "item": "Item103/104 P1, API37 production/certification, P1 and BL-03/04/05 current coverage",
+      "status": "PENDING_NOT_COVERED"
+    },
+    {
+      "item": "real device read-only window, write/login/positive validation/certification and Google/AP resources",
+      "status": "NOT_AUTHORIZED_FROZEN"
+    },
+    {
+      "item": "Excluded alternate HMAC branch (not a pending choice)",
+      "status": "EXCLUDED_BY_OWNER_OPTION_A_NOT_AN_OPTIONAL_PENDING_DECISION"
+    }
+  ],
+  "new_object_identity": {
+    "status": "ARCHITECT_SELECTED_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE_AND_NEW_H0",
+    "contract_id": "adbflow-phase1-v2-hardened",
+    "schema_version": "2.0",
+    "json_is_source": true,
+    "markdown_generated_from_json": true,
+    "h0_git_sha_length": 40,
+    "snapshot_command": "git -c core.autocrlf=false archive --format=tar <approved-40-char-H0> -o <QA-isolated-tar>",
+    "formal_qa_must_re_sign": true,
+    "old_v1_or_1df_pass_inherited": false
+  },
+  "qa_defect_mappings_v1_2": [
+    {
+      "qa_defect_id": "QA-P0-OBSERVATION-TRUTH-01",
+      "item": "Item100",
+      "bl": "BL-01",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-POSTDISPATCH-BOOKKEEPING-01",
+      "item": "Item101",
+      "bl": "BL-02",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-TRUST-WHITELIST-01",
+      "item": "Item102",
+      "bl": "BL-03",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-UNKNOWN-VERIFIED-01",
+      "item": "Item102",
+      "bl": "BL-03",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-CONTRACT-M2-REASON-01",
+      "item": "Item101",
+      "bl": "BL-02",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-ARCH-B2-CROSS-TARGET-01",
+      "item": "Item101",
+      "bl": "BL-02",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-AUTH-RACE-01",
+      "item": "Item102",
+      "bl": "BL-03",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-PENDING-ID-PATH-01",
+      "item": "Item101",
+      "bl": "BL-02",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "qa_defect_id": "QA-P0-EARLY-REJECT-MARKER-01",
+      "item": "Item101",
+      "bl": "BL-02",
+      "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+    },
+    {
+      "item": "Item103",
+      "bl": "BL-04",
+      "priority": "P1",
+      "domains": [
+        "M4 parsing trust",
+        "M6 protected SSID",
+        "N1 inventory/no-permissions",
+        "N4 contract-transition_rules de-duplication/machine convergence"
+      ],
+      "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+    },
+    {
+      "item": "Item104",
+      "bl": "BL-05",
+      "priority": "P1",
+      "domains": [
+        "M8 README/main report/support matrix口径",
+        "historical zero-device",
+        "current API37 block",
+        "future API30-36 unverified",
+        "redacted corpus plan"
+      ],
+      "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+    },
+    {
+      "item": "Item105",
+      "priority": "OWNER_DECISION_AND_RELEASE_GATE",
+      "closure": "RELEASE_AND_QA_GATES_PENDING"
+    }
+  ],
+  "architect_selected_semantics_v1_2": {
+    "status": "ARCHITECT_SIGNED_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE",
+    "items": [
+      {
+        "id": "A01_IDENTITY",
+        "decision": "contract_id adbflow-phase1-v2-hardened; schema 2.0; JSON sole source; generated Markdown drift check; v1 unchanged/no inheritance"
+      },
+      {
+        "id": "A02_REASONS",
+        "decision": "46 reason names frozen including OBSERVATION_UNAVAILABLE and LOCAL_DISPOSITION_RECORDED; READ_TIMEOUT distinct; old mappings retained; 230 rows/142 v1 pairs audited"
+      },
+      {
+        "id": "A03_TRUTH_WRITE",
+        "decision": "POSITIVE/TRUSTED_NEGATIVE/UNKNOWN; verified true/false/null; only two safe pre-write paths; observed_transition only same-invocation pre-negative/post-positive"
+      },
+      {
+        "id": "A04_CANCEL",
+        "decision": "USER_CANCELLED nine operations only before Popen verified=null; post-Popen OUTCOME_UNKNOWN write=true; real cooperative cancel must exist before PASS"
+      },
+      {
+        "id": "A05_TRUST_API",
+        "decision": "PRODUCTION_ADB_UNTRUSTED nine trust-pin operations verified=false/zero write; dry-run/protected no pin; UNSUPPORTED_OS seven ops verified=null/zero write/API37 non-production"
+      },
+      {
+        "id": "A06_M2",
+        "decision": "pure-local valueless-confirm dispose all local auth states; four-reason whitelist; LOCAL passed with null scope; atomic archive/clear/nested originals; no revival/write/leak"
+      },
+      {
+        "id": "A07_OPTION_A",
+        "decision": "sole Option A; no persistent SSID/tag/secret; same-live one-shot memory only; restart/unknown/other target fail closed; durable verified=true finalizer only"
+      },
+      {
+        "id": "A08_DISPATCH_MARKER",
+        "decision": "write-ahead armed pending; Popen success irreversible write=true across faults; post-Popen text markers zero exceptions; pre-Popen only exact command/object-bound certified grammar"
+      },
+      {
+        "id": "A09_B3",
+        "decision": "canonical usb raw-serial sha256 key; one OS lock plus persistent monotonic revocation_epoch over auth RMW/final check/arm/Popen/dispose/cleanup; fail closed; implementation layout/evidence pending"
+      },
+      {
+        "id": "A10_SSID",
+        "decision": "open ASCII shell-safe separated from protected raw UTF-8 1-32 content bytes; at most one line ending; preserve case/spaces/original encoding; no trim/normalize/casefold/escape; memory-only comparison/zero protected surfaces"
+      },
+      {
+        "id": "A11_UUID_PATH",
+        "decision": "canonical lowercase UUIDv4; opaque canonical keys/root-confined generated paths; reject separators/dots/absolute/links/reparse/escape/swap without echo"
+      },
+      {
+        "id": "A12_SCHEMA_RESPONSE",
+        "decision": "schema 2.0 includes contract_id/pending_intent_id and fixed cleanup/call diagnostics; legacy PENDING/GUIDE/DISPOSE exits removed from v2 tables but mapped in audit"
+      },
+      {
+        "id": "A13_FINALIZER",
+        "decision": "INTENT_VERIFIED_SATISFIED only finalizes already durable same-invocation verified=true; no new call/cross-target/target observation verification"
+      }
+    ],
+    "qa_acceptance_pending": true,
+    "freeze_does_not_claim_product_pass": true
+  }
 }
