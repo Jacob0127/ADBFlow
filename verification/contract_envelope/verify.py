@@ -2440,7 +2440,6 @@ def assemble_report(
         "report_schema": RUNNER_SCHEMA,
         "candidate": {
             "commit": git_before["commit"],
-            "worktree_head": git_before["worktree_head"],
             "source_tree_matches_declared_candidate": True,
             "branch": git_before["branch"],
             "worktree_state": git_before["worktree_state"],

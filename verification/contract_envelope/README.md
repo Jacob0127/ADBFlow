@@ -33,10 +33,10 @@ candidate tree is rejected before any report is written.
 
 --candidate-sha names the immutable candidate being evaluated. It is needed
 for the fixed baseline because this owned branch has local verifier-only
-commits after 1df. The runner records both candidate_commit and worktree_head
-and refuses to run if src, tests, or pyproject.toml differs from the declared
-candidate commit. On a separate candidate worktree at its real HEAD, the
-option can be omitted and defaults to HEAD.
+commits after 1df. The runner records candidate_commit and refuses to run if
+src, tests, or pyproject.toml differs from the declared candidate commit. On a
+separate candidate worktree at its real HEAD, the option can be omitted and
+defaults to HEAD.
 
 The runner writes only three artifacts below --out:
 
