@@ -1,0 +1,78 @@
+{
+  "all_passed": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "passed": 4,
+  "schema_version": "p0-redteam-selftests/1.0",
+  "tests": [
+    {
+      "actual": "PASS",
+      "details": {
+        "bad_failed_checks": [
+          "revocation_survives_concurrent_stale_approve_write",
+          "revoked_authorization_does_not_allow_open_apply"
+        ],
+        "bad_invariant_holds": false,
+        "good_invariant_holds": true
+      },
+      "expected": "PASS (good classified PASS; bad classified FAIL)",
+      "self_test_id": "ST-P0-001",
+      "status": "PASS",
+      "title": "B3 approve/revoke predicate accepts revoked terminal state and rejects stale resurrection"
+    },
+    {
+      "actual": "PASS",
+      "details": {
+        "bad_failed_checks": [
+          "post_exception_outcome_exposes_recovery_guidance",
+          "post_exception_outcome_is_not_internal_error_unwritten",
+          "post_exception_outcome_keeps_non_null_original_device",
+          "post_exception_outcome_keeps_write_dispatched_true"
+        ],
+        "bad_invariant_holds": false,
+        "good_invariant_holds": true
+      },
+      "expected": "PASS (truthful classified PASS; losing outcome classified FAIL)",
+      "self_test_id": "ST-P0-002",
+      "status": "PASS",
+      "title": "B4 post-Popen predicate accepts truthful OUTCOME_UNKNOWN and rejects INTERNAL_ERROR/write=false"
+    },
+    {
+      "actual": "PASS",
+      "details": {
+        "bad_failed_checks": [
+          "dispose_reason_is_in_frozen_intent_dispose_whitelist",
+          "local_disposition_is_not_blocked_by_expired_or_revoked_auth",
+          "operator_disposition_archives_pending_locally"
+        ],
+        "bad_invariant_holds": false,
+        "good_invariant_holds": true
+      },
+      "expected": "PASS (safe local dispose classified PASS; auth-blocked classified FAIL)",
+      "self_test_id": "ST-P0-003",
+      "status": "PASS",
+      "title": "M2 local-dispose predicate accepts local PASS and rejects blocked unauthorized outcome"
+    },
+    {
+      "actual": "PASS",
+      "details": {
+        "anchor_count": 1,
+        "mutant_failed_checks": [
+          "contender_makes_zero_transport_calls",
+          "cross_process_contender_blocked_device_locked",
+          "locked_apply_dispatches_exactly_one_mutation",
+          "one_mutation_belongs_to_holder",
+          "real_os_lock_file_created_with_hashed_name"
+        ],
+        "mutant_invariant_holds": false,
+        "mutant_mutation_count": 2,
+        "mutant_patched": true,
+        "mutant_preconditions_ok": true
+      },
+      "expected": "PASS (mutant detected: no DeviceLocked and duplicate mutations observed)",
+      "self_test_id": "ST-P0-004",
+      "status": "PASS",
+      "title": "real subprocess OS-lock mutant is killed by RT-B3-008 predicate"
+    }
+  ],
+  "total": 4
+}

@@ -1,0 +1,405 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "automatic_archive_never_escapes_state_root",
+        "ok": false
+      },
+      {
+        "actual": [],
+        "kind": "invariant",
+        "name": "archive_target_lands_inside_intent_history",
+        "ok": false
+      },
+      {
+        "actual": "PASS/INTENT_VERIFIED_SATISFIED",
+        "kind": "invariant",
+        "name": "invalid_uuid_is_rejected_not_autoarchived_as_verified",
+        "ok": false
+      },
+      {
+        "actual": {
+          "escaped": true,
+          "history": [],
+          "pending_exists": false,
+          "pending_shape": null
+        },
+        "kind": "invariant",
+        "name": "invalid_pending_is_not_silently_removed_with_no_history",
+        "ok": false
+      },
+      {
+        "actual": 0,
+        "kind": "invariant",
+        "name": "bad_uuid_autoarchive_sends_zero_mutations",
+        "ok": true
+      },
+      {
+        "actual": false,
+        "kind": "invariant",
+        "name": "escaped_artifact_contains_no_raw_fixture_serial_or_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispatch:wifi.connect": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": false,
+    "preconditions_ok": true,
+    "status": "KNOWN_FAILURE",
+    "verdict": "KNOWN_FAILURE"
+  },
+  "barrier": {
+    "mechanism": "corrupt dispatched intent_id to include parent traversal; device already satisfies so existing-pending connect autoarchives",
+    "points": [
+      "IntentStore.pending accepts non-UUID",
+      "wifi_samples stable",
+      "SecureStateRoot.archive os.replace target traverses outside root"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "A pending intent_id not matching uuid4_lowercase must fail schema validation; automatic archive must never use an unvalidated path component to move an intent outside intent-history/state root.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B4-010",
+  "envelope_facts": {
+    "dispatch:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": true,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": "LabModel",
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {
+        "pending_intent_count": 0,
+        "stable_samples": 2
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": true,
+      "operation": "wifi.connect",
+      "reason_code": "INTENT_VERIFIED_SATISFIED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "ASSOCIATION_AND_USABLE_IP",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "ec5002366d8767256ca5d285b927f68fe1ab3cb928820a334307a9b6b8e1a878",
+  "exit_code": 0,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispatch:wifi.connect": 0
+  },
+  "expected": {
+    "baseline_prediction": "violation",
+    "checks": [
+      {
+        "expected": false,
+        "kind": "invariant",
+        "name": "automatic_archive_never_escapes_state_root"
+      },
+      {
+        "expected": "nonempty intent-history",
+        "kind": "invariant",
+        "name": "archive_target_lands_inside_intent_history"
+      },
+      {
+        "expected": "not PASS/INTENT_VERIFIED_SATISFIED for malformed record",
+        "kind": "invariant",
+        "name": "invalid_uuid_is_rejected_not_autoarchived_as_verified"
+      },
+      {
+        "expected": "pending either preserved invalid or archived only inside history",
+        "kind": "invariant",
+        "name": "invalid_pending_is_not_silently_removed_with_no_history"
+      },
+      {
+        "expected": 0,
+        "kind": "invariant",
+        "name": "bad_uuid_autoarchive_sends_zero_mutations"
+      },
+      {
+        "expected": false,
+        "kind": "invariant",
+        "name": "escaped_artifact_contains_no_raw_fixture_serial_or_ssid"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "corrupt persisted pending UUID (non-UUID with parent traversal) + automatic verified archive",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": false,
+    "b4": true,
+    "label": "B4",
+    "primary": "B4"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispatch",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispatch"
+    }
+  ],
+  "process_exit_codes": {
+    "dispatch": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "seed dispatched pending",
+    "corrupt UUID with parent traversal",
+    "connect apply on already-satisfied fake device",
+    "inspect escaped artifact and intent-history"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "archive_target_escaped_state_root": true,
+    "corrupt_id_kind": "non_uuid_with_parent_traversal",
+    "escaped_artifact_basename": "rt-escape-7f3c.verified.json",
+    "escaped_artifact_contains_raw_fixture_secret": false,
+    "escaped_artifact_role": "outside-state-root-inside-case-workdir",
+    "intent_history_nonempty": false,
+    "intent_history_normalized": [],
+    "pending_a_after": {
+      "exists": false
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "KNOWN_FAILURE",
+  "timeline": [],
+  "title": "non-UUID pending intent_id with parent traversal escapes state root through automatic archive",
+  "transport": {
+    "call_count": 11,
+    "call_order": [
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 10,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 11,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "KNOWN_FAILURE",
+  "worker_facts": {
+    "dispatch": {
+      "archive_target_escaped_state_root": true,
+      "corrupt_id_kind": "non_uuid_with_parent_traversal",
+      "escaped_artifact_basename": "rt-escape-7f3c.verified.json",
+      "escaped_artifact_role": "outside-state-root-inside-case-workdir",
+      "intent_history_nonempty": false
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [
+      {
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "order": 10,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 11,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutations": []
+  }
+}

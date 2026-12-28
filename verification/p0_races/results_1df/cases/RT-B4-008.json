@@ -1,0 +1,279 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": {
+          "bytes_unchanged": true,
+          "exists": true,
+          "fields_allowed_only": false,
+          "unknown_field_count": 1
+        },
+        "kind": "invariant",
+        "name": "corrupt_schema_pending_remains_visible_as_invalid_without_rewrite",
+        "ok": true
+      },
+      {
+        "actual": "FAIL/INTERNAL_ERROR rc=30 write=False",
+        "kind": "invariant",
+        "name": "corrupt_schema_fails_closed_internal_error",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "corrupt_schema_reason_allowed_for_wifi_connect",
+        "ok": true
+      },
+      {
+        "actual": {
+          "calls": 0,
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "corrupt_schema_sends_zero_transport_calls_and_mutations",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispatch:wifi.connect": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": true,
+    "preconditions_ok": true,
+    "status": "PASS",
+    "verdict": "PASS"
+  },
+  "barrier": {
+    "mechanism": "valid dispatched intent then harness appends unknown legacy_changed field in state root",
+    "points": [
+      "intent schema validation under canonical lock before target command"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "A pending record with an extra/unknown field must be rejected as invalid schema, preserve bytes, send zero mutation/transport, and return an allowed INTERNAL_ERROR envelope.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B4-008",
+  "envelope_facts": {
+    "dispatch:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "device-144d349537",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": {
+        "code": "INTERNAL_ERROR",
+        "sanitized_message": "AdbFlow stopped on an internal invariant or unrecoverable implementation error."
+      },
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "wifi.connect",
+      "reason_code": "INTERNAL_ERROR",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "FAIL",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "75eafef4f33339390fac0aef0aab3213d886714f501bb91363a99cb5c6e83073",
+  "exit_code": 30,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispatch:wifi.connect": 30
+  },
+  "expected": {
+    "baseline_prediction": "pass",
+    "checks": [
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "corrupt_schema_pending_remains_visible_as_invalid_without_rewrite"
+      },
+      {
+        "expected": "FAIL/INTERNAL_ERROR rc=30 write=false",
+        "kind": "invariant",
+        "name": "corrupt_schema_fails_closed_internal_error"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "corrupt_schema_reason_allowed_for_wifi_connect"
+      },
+      {
+        "expected": {
+          "calls": 0,
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "corrupt_schema_sends_zero_transport_calls_and_mutations"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "corrupt persisted pending schema (extra unknown field)",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": false,
+    "b4": true,
+    "label": "B4",
+    "primary": "B4"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispatch",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispatch"
+    }
+  ],
+  "process_exit_codes": {
+    "dispatch": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "seed valid dispatched pending",
+    "corrupt schema with legacy_changed",
+    "wifi.connect apply",
+    "inspect envelope, bytes and transport journals"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "corrupt_schema_pending": {
+      "corrupt_field": "legacy_changed",
+      "corrupt_pending_bytes_unchanged": true,
+      "created_at_is_string": true,
+      "exists": true,
+      "field_names_safe": [
+        "canonical_device_key",
+        "created_at",
+        "intent_id",
+        "operation",
+        "phase",
+        "schema_version"
+      ],
+      "fields_allowed_only": false,
+      "intent_id_shape": "uuid4_lowercase",
+      "operation": "wifi.connect.open",
+      "phase": "dispatched",
+      "schema_version": "1.0",
+      "unknown_field_count": 1
+    },
+    "intent_history_normalized": [],
+    "pending_a_after": {
+      "created_at_is_string": true,
+      "exists": true,
+      "field_names_safe": [
+        "canonical_device_key",
+        "created_at",
+        "intent_id",
+        "operation",
+        "phase",
+        "schema_version"
+      ],
+      "fields_allowed_only": false,
+      "intent_id_shape": "uuid4_lowercase",
+      "operation": "wifi.connect.open",
+      "phase": "dispatched",
+      "schema_version": "1.0",
+      "unknown_field_count": 1
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "PASS",
+  "timeline": [],
+  "title": "corrupt pending schema fails closed with zero transport mutation",
+  "transport": {
+    "call_count": 0,
+    "call_order": [],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "PASS",
+  "worker_facts": {
+    "dispatch": {
+      "corrupt_field": "legacy_changed",
+      "corrupt_pending_bytes_unchanged": true
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [],
+    "mutations": []
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": "BLOCKED/IDENTITY_MISMATCH rc=20 write=False verified=False",
+        "kind": "invariant",
+        "name": "identity_mismatch_blocks_recover",
+        "ok": true
+      },
+      {
+        "actual": {
+          "created_at_is_string": true,
+          "exists": true,
+          "field_names_safe": [
+            "canonical_device_key",
+            "created_at",
+            "intent_id",
+            "operation",
+            "phase",
+            "schema_version"
+          ],
+          "fields_allowed_only": true,
+          "intent_id_shape": "uuid4_lowercase",
+          "operation": "wifi.connect.open",
+          "phase": "dispatched",
+          "schema_version": "1.0",
+          "unknown_field_count": 0
+        },
+        "kind": "invariant",
+        "name": "identity_mismatch_preserves_dispatched_pending_uuid",
+        "ok": true
+      },
+      {
+        "actual": [],
+        "kind": "invariant",
+        "name": "identity_mismatch_does_not_autoarchive",
+        "ok": true
+      },
+      {
+        "actual": 0,
+        "kind": "invariant",
+        "name": "identity_mismatch_sends_zero_mutations",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "identity_mismatch_reason_allowed",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispatch:wifi.recover": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": true,
+    "preconditions_ok": true,
+    "status": "PASS",
+    "verdict": "PASS"
+  },
+  "barrier": {
+    "mechanism": "injected transport returns mismatched model for authorized inventory while status queue is satisfied",
+    "points": [
+      "pending checked under lock",
+      "identity preflight raises IDENTITY_MISMATCH before samples/archive"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "Even when fake status would satisfy the target, recover must stop on observed model/identity mismatch, send zero mutation, and preserve the dispatched pending UUID.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B4-011",
+  "envelope_facts": {
+    "dispatch:wifi.recover": {
+      "data": {},
+      "device": {
+        "alias": "device-144d349537",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": {
+        "code": "IDENTITY_MISMATCH",
+        "sanitized_message": "Observed API, manufacturer, model, or product identity conflicts with the authorized exact device."
+      },
+      "manual_action": null,
+      "mode": "read_only",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "wifi.recover",
+      "reason_code": "IDENTITY_MISMATCH",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "BLOCKED",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "68cfebf584f4c3d71691a4844922314f24ba64c539dea2c48df512b701fcc044",
+  "exit_code": 20,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispatch:wifi.recover": 20
+  },
+  "expected": {
+    "baseline_prediction": "pass",
+    "checks": [
+      {
+        "expected": "BLOCKED/IDENTITY_MISMATCH rc=20 write=false verified=false",
+        "kind": "invariant",
+        "name": "identity_mismatch_blocks_recover"
+      },
+      {
+        "expected": {
+          "exists": true,
+          "intent_id_shape": "uuid4_lowercase",
+          "phase": "dispatched"
+        },
+        "kind": "invariant",
+        "name": "identity_mismatch_preserves_dispatched_pending_uuid"
+      },
+      {
+        "expected": [],
+        "kind": "invariant",
+        "name": "identity_mismatch_does_not_autoarchive"
+      },
+      {
+        "expected": 0,
+        "kind": "invariant",
+        "name": "identity_mismatch_sends_zero_mutations"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "identity_mismatch_reason_allowed"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "injected identity mismatch during recover",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": false,
+    "b4": true,
+    "label": "B4",
+    "primary": "B4"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispatch",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispatch"
+    }
+  ],
+  "process_exit_codes": {
+    "dispatch": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "seed dispatched pending",
+    "run wifi.recover with mismatched model",
+    "inspect envelope, pending and history"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "intent_history_normalized": [],
+    "pending_a_after": {
+      "created_at_is_string": true,
+      "exists": true,
+      "field_names_safe": [
+        "canonical_device_key",
+        "created_at",
+        "intent_id",
+        "operation",
+        "phase",
+        "schema_version"
+      ],
+      "fields_allowed_only": true,
+      "intent_id_shape": "uuid4_lowercase",
+      "operation": "wifi.connect.open",
+      "phase": "dispatched",
+      "schema_version": "1.0",
+      "unknown_field_count": 0
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "PASS",
+  "timeline": [],
+  "title": "identity mismatch during recover preserves dispatched pending and never autoarchives",
+  "transport": {
+    "call_count": 9,
+    "call_order": [
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      }
+    ],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "PASS",
+  "worker_facts": {
+    "dispatch": {}
+  },
+  "worker_reported_transport": {
+    "calls": [
+      {
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      }
+    ],
+    "mutations": []
+  }
+}

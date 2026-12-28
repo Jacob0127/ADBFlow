@@ -1,0 +1,585 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": "PASS/WIFI_ASSOCIATION_AND_IP_OBSERVED write=True observed=True",
+        "kind": "precondition",
+        "name": "lock_holder_successful_single_dispatch",
+        "ok": true
+      },
+      {
+        "actual": {
+          "calls": 0,
+          "rc": 20,
+          "reason": "DEVICE_LOCKED",
+          "state": "BLOCKED"
+        },
+        "kind": "invariant",
+        "name": "cross_process_contender_blocked_device_locked",
+        "ok": true
+      },
+      {
+        "actual": 0,
+        "kind": "invariant",
+        "name": "contender_makes_zero_transport_calls",
+        "ok": true
+      },
+      {
+        "actual": 1,
+        "kind": "invariant",
+        "name": "locked_apply_dispatches_exactly_one_mutation",
+        "ok": true
+      },
+      {
+        "actual": [
+          "lock-holder"
+        ],
+        "kind": "invariant",
+        "name": "one_mutation_belongs_to_holder",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "real_os_lock_file_created_with_hashed_name",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "lock-contender:wifi.connect": true,
+          "lock-holder:wifi.connect": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": true,
+    "preconditions_ok": true,
+    "status": "PASS",
+    "verdict": "PASS"
+  },
+  "barrier": {
+    "mechanism": "holder pauses after real Windows OS file lock acquisition; contender starts in another process",
+    "points": [
+      "holder holds process mutex + kernel file lock",
+      "contender attempts same canonical lock",
+      "holder resumes after contender result"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "Two local processes applying to the same canonical device must not both dispatch: the later contender must be DEVICE_LOCKED with zero mutation, leaving exactly one mutation.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B3-008",
+  "envelope_facts": {
+    "lock-contender:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "device-144d349537",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": {
+        "code": "DEVICE_LOCKED",
+        "sanitized_message": "Another AdbFlow process or operation owns the canonical device lock."
+      },
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "wifi.connect",
+      "reason_code": "DEVICE_LOCKED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "BLOCKED",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    },
+    "lock-holder:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": true,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": "LabModel",
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {
+        "associated_target": true,
+        "has_usable_ip": true,
+        "pending_intent_count": 0,
+        "stable_samples": 2,
+        "wifi_enabled": true
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": true,
+      "ok": true,
+      "operation": "wifi.connect",
+      "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "ASSOCIATION_AND_USABLE_IP",
+      "write_dispatched": true
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "fe0e971bb953b88f976b137a84ea4a71f785dd9943f51cd797a97e8a607bf16c",
+  "exit_code": 0,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "lock-contender:wifi.connect": 20,
+    "lock-holder:wifi.connect": 0
+  },
+  "expected": {
+    "baseline_prediction": "pass",
+    "checks": [
+      {
+        "expected": "PASS/WIFI_ASSOCIATION_AND_IP_OBSERVED write=true observed=true",
+        "kind": "precondition",
+        "name": "lock_holder_successful_single_dispatch"
+      },
+      {
+        "expected": "BLOCKED/DEVICE_LOCKED rc=20 write=false zero calls",
+        "kind": "invariant",
+        "name": "cross_process_contender_blocked_device_locked"
+      },
+      {
+        "expected": 0,
+        "kind": "invariant",
+        "name": "contender_makes_zero_transport_calls"
+      },
+      {
+        "expected": 1,
+        "kind": "invariant",
+        "name": "locked_apply_dispatches_exactly_one_mutation"
+      },
+      {
+        "expected": [
+          "lock-holder"
+        ],
+        "kind": "invariant",
+        "name": "one_mutation_belongs_to_holder"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "real_os_lock_file_created_with_hashed_name"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "CanonicalLockManager.acquire hook after real OS lock acquisition",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1,
+    "lock_held_at_barrier": true,
+    "lock_holder_role": "lock-holder"
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": true,
+    "b4": false,
+    "label": "B3",
+    "primary": "B3"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "lock-holder",
+      "stderr_present": false
+    },
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "lock-contender",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "lock-holder"
+    },
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "lock-contender"
+    }
+  ],
+  "process_exit_codes": {
+    "lock-contender": 0,
+    "lock-holder": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "holder acquires canonical OS lock and pauses",
+    "contender runs apply",
+    "contender blocked DEVICE_LOCKED",
+    "holder resumes and sends one mutation"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "intent_history_normalized": [
+      "<uuid4>.verified.json"
+    ],
+    "pending_a_after": {
+      "exists": false
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "PASS",
+  "timeline": [
+    {
+      "event": "paused",
+      "fields": {
+        "lock_held": true
+      },
+      "point": "after_canonical_os_lock_acquired_before_first_target_call",
+      "role": "lock-holder"
+    },
+    {
+      "event": "contender_returned_while_holder_paused",
+      "fields": {
+        "exit_code": 0
+      },
+      "role": "lock-contender"
+    },
+    {
+      "event": "holder_returned",
+      "fields": {
+        "exit_code": 0
+      },
+      "role": "lock-holder"
+    }
+  ],
+  "title": "cross-process canonical OS lock serializes same-device apply",
+  "transport": {
+    "call_count": 19,
+    "call_order": [
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 1,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 2,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 3,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 4,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 5,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 6,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 7,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 8,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 9,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 10,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 11,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 12,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 13,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 14,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 15,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 16,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "kind": "device",
+        "mutation": true,
+        "order": 17,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 18,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 19,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutation_count": 1,
+    "mutation_order": [
+      {
+        "initiated": true,
+        "order": 1,
+        "returncode": 0,
+        "role": "lock-holder",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open",
+        "status": "exited"
+      }
+    ],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "PASS",
+  "worker_facts": {
+    "lock-contender": {},
+    "lock-holder": {
+      "lock_held_at_barrier": true
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [
+      {
+        "order": 1,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 2,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 3,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 4,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 5,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 6,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 7,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 8,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 9,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "order": 10,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "order": 11,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 12,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 13,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "order": 14,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "order": 15,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "order": 16,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "order": 17,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "order": 18,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 19,
+        "role": "lock-holder",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutations": [
+      {
+        "order": 1,
+        "role": "lock-holder",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      }
+    ]
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": {
+          "one": [
+            "PASS",
+            "OPEN_NETWORK_APPROVED",
+            0
+          ],
+          "two": [
+            "PASS",
+            "OPEN_NETWORK_APPROVED",
+            0
+          ]
+        },
+        "kind": "precondition",
+        "name": "both_approve_calls_report_success",
+        "ok": true
+      },
+      {
+        "actual": [
+          "rt-ref-alpha"
+        ],
+        "kind": "precondition",
+        "name": "first_approval_visible_before_second_stale_write",
+        "ok": true
+      },
+      {
+        "actual": [
+          "rt-ref-beta"
+        ],
+        "kind": "invariant",
+        "name": "both_completed_distinct_approvals_retained",
+        "ok": false
+      },
+      {
+        "actual": 1,
+        "kind": "invariant",
+        "name": "approval_digest_count_equals_completed_approvals",
+        "ok": false
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "approver-one:auth.approve-open": true,
+          "approver-two:auth.approve-open": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": false,
+    "preconditions_ok": true,
+    "status": "KNOWN_FAILURE",
+    "verdict": "KNOWN_FAILURE"
+  },
+  "barrier": {
+    "mechanism": "two real subprocesses paused before auth JSON replace",
+    "points": [
+      "both approve-open calls read the same pre-state",
+      "primary write commits",
+      "secondary stale write overwrites it"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "Two completed open-network approvals for distinct SSIDs must both survive; an auth read-modify-write must be linearized under a canonical device lock or epoch transaction.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B3-002",
+  "envelope_facts": {
+    "approver-one:auth.approve-open": {
+      "data": {
+        "authorizations": [
+          {
+            "actions": [
+              "check",
+              "google_guide",
+              "google_verify",
+              "wifi_open_apply",
+              "wifi_protected_verify",
+              "wifi_recover",
+              "wifi_status"
+            ],
+            "alias": "rt-device-a",
+            "approved_open_refs": [
+              "rt-ref-alpha"
+            ],
+            "created_at": "2026-12-28T00:00:00+00:00",
+            "expires_at": "2026-12-28T02:00:00+00:00",
+            "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+            "not_timeprice": true,
+            "purpose": "phase1-acceptance",
+            "revoked": false,
+            "transport": "usb"
+          }
+        ]
+      },
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "local_mutation",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": true,
+      "operation": "auth.approve-open",
+      "reason_code": "OPEN_NETWORK_APPROVED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "AUTHORIZATION_METADATA",
+      "write_dispatched": false
+    },
+    "approver-two:auth.approve-open": {
+      "data": {
+        "authorizations": [
+          {
+            "actions": [
+              "check",
+              "google_guide",
+              "google_verify",
+              "wifi_open_apply",
+              "wifi_protected_verify",
+              "wifi_recover",
+              "wifi_status"
+            ],
+            "alias": "rt-device-a",
+            "approved_open_refs": [
+              "rt-ref-beta"
+            ],
+            "created_at": "2026-12-28T00:00:00+00:00",
+            "expires_at": "2026-12-28T02:00:00+00:00",
+            "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+            "not_timeprice": true,
+            "purpose": "phase1-acceptance",
+            "revoked": false,
+            "transport": "usb"
+          }
+        ]
+      },
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "local_mutation",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": true,
+      "operation": "auth.approve-open",
+      "reason_code": "OPEN_NETWORK_APPROVED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "AUTHORIZATION_METADATA",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "6d6b1fd1fa7927c2a06387b978f1fc82868290aaa0f81547adcdf9e0b5dd8206",
+  "exit_code": 0,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "approver-one:auth.approve-open": 0,
+    "approver-two:auth.approve-open": 0
+  },
+  "expected": {
+    "baseline_prediction": "violation",
+    "checks": [
+      {
+        "expected": "both rc=0 PASS/OPEN_NETWORK_APPROVED",
+        "kind": "precondition",
+        "name": "both_approve_calls_report_success"
+      },
+      {
+        "expected": [
+          "rt-ref-alpha"
+        ],
+        "kind": "precondition",
+        "name": "first_approval_visible_before_second_stale_write"
+      },
+      {
+        "expected": [
+          "rt-ref-alpha",
+          "rt-ref-beta"
+        ],
+        "kind": "invariant",
+        "name": "both_completed_distinct_approvals_retained"
+      },
+      {
+        "expected": 2,
+        "kind": "invariant",
+        "name": "approval_digest_count_equals_completed_approvals"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "SecureStateRoot.atomic_json hooks in both approver workers",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_device_lock_used_by_auth_ops": false,
+    "canonical_lock_file_exists": false,
+    "lock_files_observed": 0
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": true,
+    "b4": false,
+    "label": "B3",
+    "primary": "B3"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "approver-one",
+      "stderr_present": false
+    },
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "approver-two",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "approver-one"
+    },
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "approver-two"
+    }
+  ],
+  "process_exit_codes": {
+    "approver-one": 0,
+    "approver-two": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "both approvers read empty approvals",
+    "primary writes its approval",
+    "secondary writes stale snapshot",
+    "inspect final approval refs/digest count"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "after_first_approve_write": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 1,
+      "approved_open_refs": [
+        "rt-ref-alpha"
+      ],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "after_second_stale_approve_write": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 1,
+      "approved_open_refs": [
+        "rt-ref-beta"
+      ],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "before_writes": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 0,
+      "approved_open_refs": [],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "intent_history_normalized": [],
+    "pending_a_after": {
+      "exists": false
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "KNOWN_FAILURE",
+  "timeline": [
+    {
+      "event": "paused",
+      "fields": {
+        "approval": "primary"
+      },
+      "point": "before_auth_record_atomic_write",
+      "role": "approver-one"
+    },
+    {
+      "event": "paused",
+      "fields": {
+        "approval": "secondary"
+      },
+      "point": "before_auth_record_atomic_write",
+      "role": "approver-two"
+    },
+    {
+      "event": "approve_write_returned",
+      "fields": {
+        "exit_code": 0,
+        "refs": [
+          "rt-ref-alpha"
+        ]
+      },
+      "role": "approver-one"
+    },
+    {
+      "event": "stale_approve_write_returned",
+      "fields": {
+        "exit_code": 0,
+        "refs": [
+          "rt-ref-beta"
+        ]
+      },
+      "role": "approver-two"
+    }
+  ],
+  "title": "two concurrent approve-open calls lose one approval",
+  "transport": {
+    "call_count": 0,
+    "call_order": [],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "KNOWN_FAILURE",
+  "worker_facts": {
+    "approver-one": {
+      "own_approval_allowed_after_write": true,
+      "record_refs_after_write": [
+        "rt-ref-alpha"
+      ]
+    },
+    "approver-two": {
+      "own_approval_allowed_after_write": true,
+      "record_refs_after_write": [
+        "rt-ref-beta"
+      ]
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [],
+    "mutations": []
+  }
+}

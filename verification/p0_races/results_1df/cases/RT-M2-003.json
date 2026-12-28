@@ -1,0 +1,301 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": "PASS/INTENT_DISPOSED rc=0 write=False observed=False",
+        "kind": "invariant",
+        "name": "offline_dispose_is_local_safe_pass",
+        "ok": true
+      },
+      {
+        "actual": {
+          "history": [
+            "<uuid4>.operator-disposed.json"
+          ],
+          "pending_exists": false
+        },
+        "kind": "invariant",
+        "name": "offline_dispose_archives_operator_disposed",
+        "ok": true
+      },
+      {
+        "actual": {
+          "calls": 0,
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "offline_dispose_makes_zero_transport_calls",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "offline_dispose_reason_is_allowed",
+        "ok": true
+      },
+      {
+        "actual": {
+          "observed": false,
+          "scope": "LOCAL_INTENT_METADATA",
+          "verified": true
+        },
+        "kind": "invariant",
+        "name": "offline_dispose_does_not_claim_device_association_verified",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "offline_dispose_acquires_canonical_local_lock",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispose-offline:intent.dispose": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": true,
+    "preconditions_ok": true,
+    "status": "PASS",
+    "verdict": "PASS"
+  },
+  "barrier": {
+    "mechanism": "injected transport has no handlers so any attempted call fails; dispose should never call it",
+    "points": [
+      "auth check local",
+      "lock acquired",
+      "operator-disposed archive",
+      "no transport"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "With active local authorization but an offline target transport, intent.dispose must remain local: zero transport calls, operator-disposed archive, allowed PASS reason, and no false device-association verification claim.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-M2-003",
+  "envelope_facts": {
+    "dispose-offline:intent.dispose": {
+      "data": {},
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "local_mutation",
+      "next": null,
+      "observations": {
+        "pending_intent_count": 0
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": true,
+      "operation": "intent.dispose",
+      "reason_code": "INTENT_DISPOSED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "LOCAL_INTENT_METADATA",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "39b37fab5a619f93ec28e3a5164fe1e5d503e96a14fed948409efcd4f4c30e54",
+  "exit_code": 0,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispose-offline:intent.dispose": 0
+  },
+  "expected": {
+    "baseline_prediction": "pass",
+    "checks": [
+      {
+        "expected": "PASS/INTENT_DISPOSED rc=0 write=false observed=false",
+        "kind": "invariant",
+        "name": "offline_dispose_is_local_safe_pass"
+      },
+      {
+        "expected": {
+          "history": "<uuid4>.operator-disposed.json",
+          "pending_exists": false
+        },
+        "kind": "invariant",
+        "name": "offline_dispose_archives_operator_disposed"
+      },
+      {
+        "expected": {
+          "calls": 0,
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "offline_dispose_makes_zero_transport_calls"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "offline_dispose_reason_is_allowed"
+      },
+      {
+        "expected": "verified false or LOCAL_INTENT_METADATA/NONE scope, observed_transition=false",
+        "kind": "invariant",
+        "name": "offline_dispose_does_not_claim_device_association_verified"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "offline_dispose_acquires_canonical_local_lock"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "offline injected transport that would fail if touched",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [
+      "M2"
+    ],
+    "b3": false,
+    "b4": false,
+    "label": "ADJACENT-M2 (offline local disposition)",
+    "primary": null
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispose-offline",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispose-offline"
+    }
+  ],
+  "process_exit_codes": {
+    "dispose-offline": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "seed pending",
+    "run intent.dispose with offline-only injected transport",
+    "inspect envelope, archive, lock and zero calls"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "authorization_after": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 0,
+      "approved_open_refs": [],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "intent_history_normalized": [
+      "<uuid4>.operator-disposed.json"
+    ],
+    "mode": "offline",
+    "pending_a_after": {
+      "exists": false
+    },
+    "pending_bytes_unchanged": false,
+    "pending_existed_before": true,
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "PASS",
+  "timeline": [],
+  "title": "offline device still allows zero-transport local intent.dispose",
+  "transport": {
+    "call_count": 0,
+    "call_order": [],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "PASS",
+  "worker_facts": {
+    "dispose-offline": {
+      "mode": "offline",
+      "pending_bytes_unchanged": false,
+      "pending_existed_before": true
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [],
+    "mutations": []
+  }
+}

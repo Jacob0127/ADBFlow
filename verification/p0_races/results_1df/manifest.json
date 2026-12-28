@@ -1,0 +1,124 @@
+{
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "files": [
+    {
+      "path": "cases/RT-B3-001.json",
+      "sha256": "012bcb1de11b2bdab4b4f3a595bff270db2af6556b3d7586f0385a28c5cfde60"
+    },
+    {
+      "path": "cases/RT-B3-002.json",
+      "sha256": "0fbc9ae175003824a29ef9e998c5651d93c6c137418cd8c5f3805c1ba22bd726"
+    },
+    {
+      "path": "cases/RT-B3-003.json",
+      "sha256": "ad6c7b023d3bd388330fb0a1c288f93657875352a2ee51209308117c3ddcf469"
+    },
+    {
+      "path": "cases/RT-B3-004.json",
+      "sha256": "dd54180f18c0492ccff77fcb30ce8a2deb91607454f55cb08dc81d159411149c"
+    },
+    {
+      "path": "cases/RT-B3-005.json",
+      "sha256": "c2302eec9cefcdfcf7ca0ceb285a6e6cb4b03ae83209cbe2f322bf2d1c5e6cde"
+    },
+    {
+      "path": "cases/RT-B3-006.json",
+      "sha256": "614191eab949360653eeb09ad016c2b61b67dcc596e384cd32d98f9f88d4311f"
+    },
+    {
+      "path": "cases/RT-B3-007.json",
+      "sha256": "668772ad1f0ce8d59635b3f781f8d6a34b956696c0008d8cf5b5c24baf728bc7"
+    },
+    {
+      "path": "cases/RT-B3-008.json",
+      "sha256": "5ea1b8869689c695d987a9fbf0e8150fc8160e5e7a1bba0e17b72d9009985e5f"
+    },
+    {
+      "path": "cases/RT-B4-001.json",
+      "sha256": "6dc806fa04df82f702d0a6ea175a628df16e0c13000c63a502ed11f49a185159"
+    },
+    {
+      "path": "cases/RT-B4-002.json",
+      "sha256": "eea7b8eeb5a1d81c90cb421c93589e833b9fbd20f5c98f347f512f8be05aca17"
+    },
+    {
+      "path": "cases/RT-B4-003.json",
+      "sha256": "bd97badfb369210e8a363ea1e20453fc3d3547d29be479614b7fa11f790e7706"
+    },
+    {
+      "path": "cases/RT-B4-004.json",
+      "sha256": "c0cbdda1e016fb67b0fff942afc4bbfe6cbdc41578e32fbed8e8798bbb2c9a98"
+    },
+    {
+      "path": "cases/RT-B4-005.json",
+      "sha256": "a3cd30ed6bf6c107bb523a58b61ccd3434a481fa6e64385a479008e4a3fcbdb4"
+    },
+    {
+      "path": "cases/RT-B4-006.json",
+      "sha256": "814326c9af4f17b4f20bc9495ca77da806ccac7027c901d39aff01f01a6186d1"
+    },
+    {
+      "path": "cases/RT-B4-007.json",
+      "sha256": "757d7d1f3c1822df276bffa2c92e7d6e769163364b9870aaf9beb059592e5073"
+    },
+    {
+      "path": "cases/RT-B4-008.json",
+      "sha256": "002d4396d1a06ead5d098c4e11908ea45dea3e96951bc32d97c7436027783d0c"
+    },
+    {
+      "path": "cases/RT-B4-009.json",
+      "sha256": "f787af6dea4644f816ac6c973c8cff804863ee9c022336f8ac3db66292d52196"
+    },
+    {
+      "path": "cases/RT-B4-010.json",
+      "sha256": "d51887df11507f72197f4d099af66ecaf93f32bd79ffe347d08eccb9e8b57a3b"
+    },
+    {
+      "path": "cases/RT-B4-011.json",
+      "sha256": "e2301dfa375fea2427f682bb7b00eb8b08bd17a697b67f22aa89cf25efaf1328"
+    },
+    {
+      "path": "cases/RT-M1-001.json",
+      "sha256": "f867272517b7ae6a5bdc32754b6f279f6f8a891b48e04dee82355b4262cacad4"
+    },
+    {
+      "path": "cases/RT-M1-002.json",
+      "sha256": "15d51c2e35807ca3d548bfd78344a0a788568b06f414db2d4790b519833e684a"
+    },
+    {
+      "path": "cases/RT-M1-003.json",
+      "sha256": "379bd8dba98592014e2434d3c273ce60873ac4570fc7ed927320a0d823dd6cef"
+    },
+    {
+      "path": "cases/RT-M2-001.json",
+      "sha256": "3973527ebebd852123695d085a1c87d3858c606dd4df2a5390ca148917bdc88a"
+    },
+    {
+      "path": "cases/RT-M2-002.json",
+      "sha256": "7eab7978c0dbfbf7f369b2153754246b0c7a051ec0acca0b188f846e86bb53a6"
+    },
+    {
+      "path": "cases/RT-M2-003.json",
+      "sha256": "6713fe7e381ba39c7d33ec7ccd425f3801d86b6031466e1e4bf909ea400b575a"
+    },
+    {
+      "path": "cases/RT-M2-004.json",
+      "sha256": "7a03b2914cc0a3a194e0d817ba277d06f2de8ef9284007cfb37b7be682fb4d41"
+    },
+    {
+      "path": "report.md",
+      "sha256": "a6f8033896969d08dcb2e6c5b63bd5055f01db31af424ec100281dd2952630ed"
+    },
+    {
+      "path": "self_tests.json",
+      "sha256": "ddacaead87ea938eafb88bddf55f1a937473b9f9d48faa1f1238c57d2a4ba71c"
+    },
+    {
+      "path": "summary.json",
+      "sha256": "6dd08af9a01e6f07f99e3dc43947a47e2b709a3dff53206763cd2ab7d5cf0bf5"
+    }
+  ],
+  "note": "manifest.json itself is intentionally not listed; all other generated redacted artifacts are listed",
+  "run_exit_code": 1,
+  "schema_version": "p0-redteam-manifest/1.0"
+}

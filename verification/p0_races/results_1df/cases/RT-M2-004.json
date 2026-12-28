@@ -1,0 +1,301 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": "NOT_RUN/NO_PENDING_INTENT rc=40 write=False",
+        "kind": "invariant",
+        "name": "wrong_uuid_refused_with_no_pending_reason",
+        "ok": true
+      },
+      {
+        "actual": {
+          "bytes_unchanged": true,
+          "created_at_is_string": true,
+          "exists": true,
+          "field_names_safe": [
+            "canonical_device_key",
+            "created_at",
+            "intent_id",
+            "operation",
+            "phase",
+            "schema_version"
+          ],
+          "fields_allowed_only": true,
+          "intent_id_shape": "uuid4_lowercase",
+          "operation": "wifi.connect.open",
+          "phase": "dispatched",
+          "schema_version": "1.0",
+          "unknown_field_count": 0
+        },
+        "kind": "invariant",
+        "name": "wrong_uuid_leaves_pending_bytes_and_uuid_shape_intact",
+        "ok": true
+      },
+      {
+        "actual": {
+          "calls": 0,
+          "history": [],
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "wrong_uuid_creates_no_history_and_zero_transport",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "invariant",
+        "name": "wrong_uuid_reason_allowed",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispose-wrong-id:intent.dispose": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": true,
+    "preconditions_ok": true,
+    "status": "PASS",
+    "verdict": "PASS"
+  },
+  "barrier": {
+    "mechanism": "matching auth, lock, pending UUID comparison rejects a different UUID4",
+    "points": [
+      "pending checked under lock",
+      "NO_PENDING_INTENT before archive"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "A confirmed local disposition with a different valid UUID must not remove or rewrite the existing pending intent; it must return NO_PENDING_INTENT with zero transport.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-M2-004",
+  "envelope_facts": {
+    "dispose-wrong-id:intent.dispose": {
+      "data": {},
+      "device": {
+        "alias": "device-144d349537",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "local_mutation",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "intent.dispose",
+      "reason_code": "NO_PENDING_INTENT",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "NOT_RUN",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "862a347e255118ed3f76fb67c0dfb7fd04f4be890125ba960eb71fba85ebadb7",
+  "exit_code": 40,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispose-wrong-id:intent.dispose": 40
+  },
+  "expected": {
+    "baseline_prediction": "pass",
+    "checks": [
+      {
+        "expected": "NOT_RUN/NO_PENDING_INTENT rc=40 write=false",
+        "kind": "invariant",
+        "name": "wrong_uuid_refused_with_no_pending_reason"
+      },
+      {
+        "expected": {
+          "bytes_unchanged": true,
+          "exists": true,
+          "intent_id_shape": "uuid4_lowercase",
+          "phase": "dispatched"
+        },
+        "kind": "invariant",
+        "name": "wrong_uuid_leaves_pending_bytes_and_uuid_shape_intact"
+      },
+      {
+        "expected": {
+          "calls": 0,
+          "history": [],
+          "mutations": 0
+        },
+        "kind": "invariant",
+        "name": "wrong_uuid_creates_no_history_and_zero_transport"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "wrong_uuid_reason_allowed"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "non-matching valid UUID passed to fixture worker (not printed in evidence)",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [
+      "M2"
+    ],
+    "b3": false,
+    "b4": false,
+    "label": "ADJACENT-M2 (wrong-id safe local refusal)",
+    "primary": null
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispose-wrong-id",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispose-wrong-id"
+    }
+  ],
+  "process_exit_codes": {
+    "dispose-wrong-id": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "seed dispatched pending",
+    "intent.dispose with another valid UUID",
+    "inspect pending bytes, envelope and journals"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "authorization_after": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 0,
+      "approved_open_refs": [],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "intent_history_normalized": [],
+    "mode": "wrong-id",
+    "pending_a_after": {
+      "created_at_is_string": true,
+      "exists": true,
+      "field_names_safe": [
+        "canonical_device_key",
+        "created_at",
+        "intent_id",
+        "operation",
+        "phase",
+        "schema_version"
+      ],
+      "fields_allowed_only": true,
+      "intent_id_shape": "uuid4_lowercase",
+      "operation": "wifi.connect.open",
+      "phase": "dispatched",
+      "schema_version": "1.0",
+      "unknown_field_count": 0
+    },
+    "pending_bytes_unchanged": true,
+    "pending_existed_before": true,
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "PASS",
+  "timeline": [],
+  "title": "wrong valid intent UUID preserves pending, uncertainty and zero transport",
+  "transport": {
+    "call_count": 0,
+    "call_order": [],
+    "mutation_count": 0,
+    "mutation_order": [],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "PASS",
+  "worker_facts": {
+    "dispose-wrong-id": {
+      "mode": "wrong-id",
+      "pending_bytes_unchanged": true,
+      "pending_existed_before": true
+    }
+  },
+  "worker_reported_transport": {
+    "calls": [],
+    "mutations": []
+  }
+}

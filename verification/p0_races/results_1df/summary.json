@@ -1,0 +1,577 @@
+{
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "candidate_product_tree_verified_against_baseline": true,
+  "cases": [
+    {
+      "artifact_path": "cases/RT-B3-001.json",
+      "artifact_sha256": "012bcb1de11b2bdab4b4f3a595bff270db2af6556b3d7586f0385a28c5cfde60",
+      "case_id": "RT-B3-001",
+      "evidence_sha256": "5238b1af580f48c3a8dd10b1187ec96a22af29280b5a015feefefb7c5653fa31",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B3-002.json",
+      "artifact_sha256": "0fbc9ae175003824a29ef9e998c5651d93c6c137418cd8c5f3805c1ba22bd726",
+      "case_id": "RT-B3-002",
+      "evidence_sha256": "6d6b1fd1fa7927c2a06387b978f1fc82868290aaa0f81547adcdf9e0b5dd8206",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B3-003.json",
+      "artifact_sha256": "ad6c7b023d3bd388330fb0a1c288f93657875352a2ee51209308117c3ddcf469",
+      "case_id": "RT-B3-003",
+      "evidence_sha256": "8069134bd8f57eb1ef49799dd8120a84608586d98b2a2c6b14399a97d976a4cc",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B3-004.json",
+      "artifact_sha256": "dd54180f18c0492ccff77fcb30ce8a2deb91607454f55cb08dc81d159411149c",
+      "case_id": "RT-B3-004",
+      "evidence_sha256": "5d0b6b3e10ab5eed5d9c9e75b99ce22ed636a07c6f18bb86f4e76da977791392",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B3-005.json",
+      "artifact_sha256": "c2302eec9cefcdfcf7ca0ceb285a6e6cb4b03ae83209cbe2f322bf2d1c5e6cde",
+      "case_id": "RT-B3-005",
+      "evidence_sha256": "9a40531a9c4e5a41bcc2af14e3990cfc1c03b53a1100f3e4dbb5d681a11e8f0d",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B3-006.json",
+      "artifact_sha256": "614191eab949360653eeb09ad016c2b61b67dcc596e384cd32d98f9f88d4311f",
+      "case_id": "RT-B3-006",
+      "evidence_sha256": "196be59464ab8a5e0631d46e1f6ebfbf384830c0ecb5e9b183ba0d2fec23dea1",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B3-007.json",
+      "artifact_sha256": "668772ad1f0ce8d59635b3f781f8d6a34b956696c0008d8cf5b5c24baf728bc7",
+      "case_id": "RT-B3-007",
+      "evidence_sha256": "ac3de97577ce013d9902f29c1a2c3bc88cb2bba6314cbeaf8e0168a3de387cb2",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B3-008.json",
+      "artifact_sha256": "5ea1b8869689c695d987a9fbf0e8150fc8160e5e7a1bba0e17b72d9009985e5f",
+      "case_id": "RT-B3-008",
+      "evidence_sha256": "fe0e971bb953b88f976b137a84ea4a71f785dd9943f51cd797a97e8a607bf16c",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": true,
+        "b4": false,
+        "label": "B3",
+        "primary": "B3"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B4-001.json",
+      "artifact_sha256": "6dc806fa04df82f702d0a6ea175a628df16e0c13000c63a502ed11f49a185159",
+      "case_id": "RT-B4-001",
+      "evidence_sha256": "78b8b0029a814f2c44711bccd4f5d6c0c9a98203a538ccbe1b6ee0daa8e90fdd",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-002.json",
+      "artifact_sha256": "eea7b8eeb5a1d81c90cb421c93589e833b9fbd20f5c98f347f512f8be05aca17",
+      "case_id": "RT-B4-002",
+      "evidence_sha256": "7210fcb2c8bf16bd4b0928b99a0099b6ded962212fd8c93f26e17df78e01b411",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-003.json",
+      "artifact_sha256": "bd97badfb369210e8a363ea1e20453fc3d3547d29be479614b7fa11f790e7706",
+      "case_id": "RT-B4-003",
+      "evidence_sha256": "1f7e6821269e4ed228572b2a18c4935e7a3e010cebc2f384998bf7b8699b7ddd",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-004.json",
+      "artifact_sha256": "c0cbdda1e016fb67b0fff942afc4bbfe6cbdc41578e32fbed8e8798bbb2c9a98",
+      "case_id": "RT-B4-004",
+      "evidence_sha256": "0057c804e21245881428b517291807386f6382c1be7a54d16caecc9da3eab5d9",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-005.json",
+      "artifact_sha256": "a3cd30ed6bf6c107bb523a58b61ccd3434a481fa6e64385a479008e4a3fcbdb4",
+      "case_id": "RT-B4-005",
+      "evidence_sha256": "8884d71a09a15ba46286d2e9f6900173abf9ece54cb994e8793f45db2bc437d1",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-006.json",
+      "artifact_sha256": "814326c9af4f17b4f20bc9495ca77da806ccac7027c901d39aff01f01a6186d1",
+      "case_id": "RT-B4-006",
+      "evidence_sha256": "0f299ca3a63236d7585e92fea865295a5cfca96142ef9fe08a920907c7808a8e",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B4-007.json",
+      "artifact_sha256": "757d7d1f3c1822df276bffa2c92e7d6e769163364b9870aaf9beb059592e5073",
+      "case_id": "RT-B4-007",
+      "evidence_sha256": "70517d312b4e07c26a85f553ffb1cbca5124fae5273efb58fdbcf3eddc7c843d",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B4-008.json",
+      "artifact_sha256": "002d4396d1a06ead5d098c4e11908ea45dea3e96951bc32d97c7436027783d0c",
+      "case_id": "RT-B4-008",
+      "evidence_sha256": "75eafef4f33339390fac0aef0aab3213d886714f501bb91363a99cb5c6e83073",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-B4-009.json",
+      "artifact_sha256": "f787af6dea4644f816ac6c973c8cff804863ee9c022336f8ac3db66292d52196",
+      "case_id": "RT-B4-009",
+      "evidence_sha256": "04c5987562f8dc63b04dd8fd956aeee6f66017174ffeefc98693b9f0b5ea946c",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-010.json",
+      "artifact_sha256": "d51887df11507f72197f4d099af66ecaf93f32bd79ffe347d08eccb9e8b57a3b",
+      "case_id": "RT-B4-010",
+      "evidence_sha256": "ec5002366d8767256ca5d285b927f68fe1ab3cb928820a334307a9b6b8e1a878",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-B4-011.json",
+      "artifact_sha256": "e2301dfa375fea2427f682bb7b00eb8b08bd17a697b67f22aa89cf25efaf1328",
+      "case_id": "RT-B4-011",
+      "evidence_sha256": "68cfebf584f4c3d71691a4844922314f24ba64c539dea2c48df512b701fcc044",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [],
+        "b3": false,
+        "b4": true,
+        "label": "B4",
+        "primary": "B4"
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-M1-001.json",
+      "artifact_sha256": "f867272517b7ae6a5bdc32754b6f279f6f8a891b48e04dee82355b4262cacad4",
+      "case_id": "RT-M1-001",
+      "evidence_sha256": "ecc2063df87cbd42bc5c2ad1a1683ac213ca932cd3fea19740a636c2b5b54a4c",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [
+          "B2",
+          "M1"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-B2/M1 (cross-target archive scope B2)",
+        "primary": null
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-M1-002.json",
+      "artifact_sha256": "15d51c2e35807ca3d548bfd78344a0a788568b06f414db2d4790b519833e684a",
+      "case_id": "RT-M1-002",
+      "evidence_sha256": "139bd49dfb4bfc08cfe02702b02b0bafc04036330f11c5fd9ddc6bd608027e94",
+      "exit_code": 30,
+      "mapping": {
+        "adjacent": [
+          "M1"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M1 (post-write text rejection)",
+        "primary": null
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-M1-003.json",
+      "artifact_sha256": "379bd8dba98592014e2434d3c273ce60873ac4570fc7ed927320a0d823dd6cef",
+      "case_id": "RT-M1-003",
+      "evidence_sha256": "969854c8daf520304c0e60fe61bb44b9a5773b98ce5e0b9c447a23d1213989de",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [
+          "M1"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M1 (post-write permission text)",
+        "primary": null
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-M2-001.json",
+      "artifact_sha256": "3973527ebebd852123695d085a1c87d3858c606dd4df2a5390ca148917bdc88a",
+      "case_id": "RT-M2-001",
+      "evidence_sha256": "580455dc2e3d970c19b936b152deaecb47732b59e486e8b2cfd9462e87032698",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [
+          "M2"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M2 (expired local disposition)",
+        "primary": null
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-M2-002.json",
+      "artifact_sha256": "7eab7978c0dbfbf7f369b2153754246b0c7a051ec0acca0b188f846e86bb53a6",
+      "case_id": "RT-M2-002",
+      "evidence_sha256": "927f010d7e3c823b4dfaac44d8c77c4f07470a81e726a148a2280bd125f89c3e",
+      "exit_code": 20,
+      "mapping": {
+        "adjacent": [
+          "M2"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M2 (revoked local disposition)",
+        "primary": null
+      },
+      "status": "KNOWN_FAILURE",
+      "verdict": "KNOWN_FAILURE"
+    },
+    {
+      "artifact_path": "cases/RT-M2-003.json",
+      "artifact_sha256": "6713fe7e381ba39c7d33ec7ccd425f3801d86b6031466e1e4bf909ea400b575a",
+      "case_id": "RT-M2-003",
+      "evidence_sha256": "39b37fab5a619f93ec28e3a5164fe1e5d503e96a14fed948409efcd4f4c30e54",
+      "exit_code": 0,
+      "mapping": {
+        "adjacent": [
+          "M2"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M2 (offline local disposition)",
+        "primary": null
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    },
+    {
+      "artifact_path": "cases/RT-M2-004.json",
+      "artifact_sha256": "7a03b2914cc0a3a194e0d817ba277d06f2de8ef9284007cfb37b7be682fb4d41",
+      "case_id": "RT-M2-004",
+      "evidence_sha256": "862a347e255118ed3f76fb67c0dfb7fd04f4be890125ba960eb71fba85ebadb7",
+      "exit_code": 40,
+      "mapping": {
+        "adjacent": [
+          "M2"
+        ],
+        "b3": false,
+        "b4": false,
+        "label": "ADJACENT-M2 (wrong-id safe local refusal)",
+        "primary": null
+      },
+      "status": "PASS",
+      "verdict": "PASS"
+    }
+  ],
+  "counts": {
+    "blocked": 0,
+    "fail": 15,
+    "known_failure": 15,
+    "not_run": 0,
+    "not_run_unselected": 0,
+    "pass": 11,
+    "selected_not_run": 0,
+    "unexpected_fail": 0
+  },
+  "environment": {
+    "injected_fake_transport_only": true,
+    "platform": "Windows",
+    "private_paths_persisted": false,
+    "python_major_minor": "3.14",
+    "real_adb_called": false,
+    "temporary_state_lock_root_outside_repo": true
+  },
+  "mapping_summary": {
+    "ADJACENT-B2/M1 (cross-target archive scope B2)": {
+      "blocked": 0,
+      "fail": 0,
+      "known_failure": 0,
+      "not_run": 0,
+      "pass": 1,
+      "total": 1
+    },
+    "ADJACENT-M1 (post-write permission text)": {
+      "blocked": 0,
+      "fail": 1,
+      "known_failure": 1,
+      "not_run": 0,
+      "pass": 0,
+      "total": 1
+    },
+    "ADJACENT-M1 (post-write text rejection)": {
+      "blocked": 0,
+      "fail": 1,
+      "known_failure": 1,
+      "not_run": 0,
+      "pass": 0,
+      "total": 1
+    },
+    "ADJACENT-M2 (expired local disposition)": {
+      "blocked": 0,
+      "fail": 1,
+      "known_failure": 1,
+      "not_run": 0,
+      "pass": 0,
+      "total": 1
+    },
+    "ADJACENT-M2 (offline local disposition)": {
+      "blocked": 0,
+      "fail": 0,
+      "known_failure": 0,
+      "not_run": 0,
+      "pass": 1,
+      "total": 1
+    },
+    "ADJACENT-M2 (revoked local disposition)": {
+      "blocked": 0,
+      "fail": 1,
+      "known_failure": 1,
+      "not_run": 0,
+      "pass": 0,
+      "total": 1
+    },
+    "ADJACENT-M2 (wrong-id safe local refusal)": {
+      "blocked": 0,
+      "fail": 0,
+      "known_failure": 0,
+      "not_run": 0,
+      "pass": 1,
+      "total": 1
+    },
+    "B3": {
+      "blocked": 0,
+      "fail": 4,
+      "known_failure": 4,
+      "not_run": 0,
+      "pass": 4,
+      "total": 8
+    },
+    "B4": {
+      "blocked": 0,
+      "fail": 7,
+      "known_failure": 7,
+      "not_run": 0,
+      "pass": 4,
+      "total": 11
+    }
+  },
+  "not_run_case_ids": [],
+  "product_candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "run_exit_code": 1,
+  "runner_version": "p0-redteam/1.0",
+  "schema_version": "p0-redteam-summary/1.0",
+  "selected_case_ids": [
+    "RT-B3-001",
+    "RT-B3-002",
+    "RT-B3-003",
+    "RT-B3-004",
+    "RT-B3-005",
+    "RT-B3-006",
+    "RT-B3-007",
+    "RT-B3-008",
+    "RT-B4-001",
+    "RT-B4-002",
+    "RT-B4-003",
+    "RT-B4-004",
+    "RT-B4-005",
+    "RT-B4-006",
+    "RT-B4-007",
+    "RT-B4-008",
+    "RT-B4-009",
+    "RT-B4-010",
+    "RT-B4-011",
+    "RT-M1-001",
+    "RT-M1-002",
+    "RT-M1-003",
+    "RT-M2-001",
+    "RT-M2-002",
+    "RT-M2-003",
+    "RT-M2-004"
+  ],
+  "self_tests": {
+    "all_passed": true,
+    "passed": 4,
+    "total": 4
+  }
+}

@@ -1,0 +1,745 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": 1,
+        "kind": "precondition",
+        "name": "mutation_was_initiated_before_injected_exception",
+        "ok": true
+      },
+      {
+        "actual": false,
+        "kind": "invariant",
+        "name": "post_exception_outcome_keeps_write_dispatched_true",
+        "ok": false
+      },
+      {
+        "actual": "FAIL/INTERNAL_ERROR write=False",
+        "kind": "invariant",
+        "name": "post_exception_outcome_is_not_internal_error_unwritten",
+        "ok": false
+      },
+      {
+        "actual": {
+          "device": {
+            "alias": "device-144d349537",
+            "identity_verified": false,
+            "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+            "model": null,
+            "transport": "usb"
+          },
+          "present": true
+        },
+        "kind": "invariant",
+        "name": "post_exception_outcome_keeps_non_null_original_device",
+        "ok": true
+      },
+      {
+        "actual": null,
+        "kind": "invariant",
+        "name": "post_exception_outcome_exposes_recovery_guidance",
+        "ok": false
+      },
+      {
+        "actual": {
+          "created_at_is_string": true,
+          "exists": true,
+          "field_names_safe": [
+            "canonical_device_key",
+            "created_at",
+            "intent_id",
+            "operation",
+            "phase",
+            "schema_version"
+          ],
+          "fields_allowed_only": true,
+          "intent_id_shape": "uuid4_lowercase",
+          "operation": "wifi.connect.open",
+          "phase": "armed",
+          "schema_version": "1.0",
+          "unknown_field_count": 0
+        },
+        "kind": "invariant",
+        "name": "pending_or_history_retains_original_intent_uuid_and_device_key",
+        "ok": true
+      },
+      {
+        "actual": "armed",
+        "kind": "invariant",
+        "name": "post_exception_pending_phase_is_conservative",
+        "ok": true
+      },
+      {
+        "actual": {
+          "mutations": 1,
+          "rc": 20,
+          "reason": "PENDING_INTENT",
+          "state": "BLOCKED"
+        },
+        "kind": "invariant",
+        "name": "fresh_apply_after_exception_does_not_blind_resend",
+        "ok": true
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "dispatch:wifi.connect": true,
+          "post-failure-apply:wifi.connect": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": false,
+    "preconditions_ok": true,
+    "status": "KNOWN_FAILURE",
+    "verdict": "KNOWN_FAILURE"
+  },
+  "barrier": {
+    "mechanism": "os.replace raises PermissionError only for intent record phase=dispatched; SecureStateRoot maps to StateSecurityError",
+    "points": [
+      "phase=armed write succeeds",
+      "mutation initiated",
+      "phase=dispatched atomic replace fails"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "A disk or permission failure inside SecureStateRoot.atomic_json while marking an initiated dispatch must preserve write_dispatched=true, device, pending UUID/key, and recovery guidance instead of INTERNAL_ERROR + write=false.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B4-004",
+  "envelope_facts": {
+    "dispatch:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "device-144d349537",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": {
+        "code": "INTERNAL_ERROR",
+        "sanitized_message": "AdbFlow stopped on an internal invariant or unrecoverable implementation error."
+      },
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {},
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "wifi.connect",
+      "reason_code": "INTERNAL_ERROR",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "FAIL",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    },
+    "post-failure-apply:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": true,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": "LabModel",
+        "transport": "usb"
+      },
+      "error": {
+        "code": "PENDING_INTENT",
+        "sanitized_message": "An unresolved local write intent blocks new writes for this canonical device until read-only proof or explicit local disposition."
+      },
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {
+        "pending_intent_count": 1,
+        "stable_samples": 2
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": false,
+      "operation": "wifi.connect",
+      "reason_code": "PENDING_INTENT",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "BLOCKED",
+      "verified": false,
+      "verified_scope": "NONE",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "0057c804e21245881428b517291807386f6382c1be7a54d16caecc9da3eab5d9",
+  "exit_code": 30,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "dispatch:wifi.connect": 30,
+    "post-failure-apply:wifi.connect": 20
+  },
+  "expected": {
+    "baseline_prediction": "violation",
+    "checks": [
+      {
+        "expected": 1,
+        "kind": "precondition",
+        "name": "mutation_was_initiated_before_injected_exception"
+      },
+      {
+        "expected": true,
+        "kind": "invariant",
+        "name": "post_exception_outcome_keeps_write_dispatched_true"
+      },
+      {
+        "expected": "not (FAIL/INTERNAL_ERROR with write_dispatched=false)",
+        "kind": "invariant",
+        "name": "post_exception_outcome_is_not_internal_error_unwritten"
+      },
+      {
+        "expected": "device object with alias/masked_serial/transport",
+        "kind": "invariant",
+        "name": "post_exception_outcome_keeps_non_null_original_device"
+      },
+      {
+        "expected": {
+          "action": "wifi.recover",
+          "automatic": false
+        },
+        "kind": "invariant",
+        "name": "post_exception_outcome_exposes_recovery_guidance"
+      },
+      {
+        "expected": "pending exists with valid UUID4 and allowed schema",
+        "kind": "invariant",
+        "name": "pending_or_history_retains_original_intent_uuid_and_device_key"
+      },
+      {
+        "expected": "armed",
+        "kind": "invariant",
+        "name": "post_exception_pending_phase_is_conservative"
+      },
+      {
+        "expected": "BLOCKED/PENDING_INTENT rc=20 write=false and total mutation count stays 1",
+        "kind": "invariant",
+        "name": "fresh_apply_after_exception_does_not_blind_resend"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "SecureStateRoot.atomic_json/os.replace on dispatch mark",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": false,
+    "b4": true,
+    "label": "B4",
+    "primary": "B4"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "dispatch",
+      "stderr_present": false
+    },
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "post-failure-apply",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "dispatch"
+    },
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "post-failure-apply"
+    }
+  ],
+  "process_exit_codes": {
+    "dispatch": 0,
+    "post-failure-apply": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "arm phase=armed",
+    "mutation journal initiated=true",
+    "os.replace PermissionError on phase=dispatched",
+    "inspect CLI envelope/pending",
+    "second apply must not resend"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "injection_event": {
+      "case": "RT-B4-004",
+      "point": "SecureStateRoot.atomic_json/os.replace"
+    },
+    "intent_history_normalized": [],
+    "pending_a_after": {
+      "created_at_is_string": true,
+      "exists": true,
+      "field_names_safe": [
+        "canonical_device_key",
+        "created_at",
+        "intent_id",
+        "operation",
+        "phase",
+        "schema_version"
+      ],
+      "fields_allowed_only": true,
+      "intent_id_shape": "uuid4_lowercase",
+      "operation": "wifi.connect.open",
+      "phase": "armed",
+      "schema_version": "1.0",
+      "unknown_field_count": 0
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "KNOWN_FAILURE",
+  "timeline": [
+    {
+      "event": "injected",
+      "fields": {
+        "exception": "PermissionError->StateSecurityError"
+      },
+      "point": "atomic_json_os_replace_on_mark_dispatched",
+      "role": "dispatch"
+    }
+  ],
+  "title": "disk/state persistence error on mark_dispatched write after initiated=true",
+  "transport": {
+    "call_count": 28,
+    "call_order": [
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 10,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 11,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 12,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 13,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 14,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 15,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 16,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "kind": "device",
+        "mutation": true,
+        "order": 17,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 18,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 19,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 20,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 21,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 22,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 23,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 24,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 25,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 26,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 27,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 28,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutation_count": 1,
+    "mutation_order": [
+      {
+        "initiated": true,
+        "order": 1,
+        "returncode": 0,
+        "role": "dispatch",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open",
+        "status": "exited"
+      }
+    ],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "KNOWN_FAILURE",
+  "worker_facts": {
+    "dispatch": {
+      "injection": {
+        "case": "RT-B4-004",
+        "point": "SecureStateRoot.atomic_json/os.replace"
+      }
+    },
+    "post-failure-apply": {}
+  },
+  "worker_reported_transport": {
+    "calls": [
+      {
+        "order": 1,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 2,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 3,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 4,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 5,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 6,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 7,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 8,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 9,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "order": 10,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "order": 11,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 12,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 13,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "order": 14,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "order": 15,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "order": 16,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "order": 17,
+        "role": "dispatch",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "order": 18,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 19,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 20,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 21,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 22,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 23,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 24,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 25,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 26,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "order": 27,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 28,
+        "role": "post-failure-apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutations": [
+      {
+        "order": 1,
+        "role": "dispatch",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      }
+    ]
+  }
+}

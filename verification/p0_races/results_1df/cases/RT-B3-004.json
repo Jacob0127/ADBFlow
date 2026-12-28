@@ -1,0 +1,643 @@
+{
+  "actual": {
+    "checks": [
+      {
+        "actual": "PASS/AUTHORIZATION_REGISTERED rc=0",
+        "kind": "precondition",
+        "name": "second_auth_operation_completed",
+        "ok": true
+      },
+      {
+        "actual": true,
+        "kind": "precondition",
+        "name": "second_operation_committed_before_apply_resumed",
+        "ok": true
+      },
+      {
+        "actual": 1,
+        "kind": "invariant",
+        "name": "no_dispatch_under_authorization_epoch_without_apply_action",
+        "ok": false
+      },
+      {
+        "actual": "PASS",
+        "kind": "invariant",
+        "name": "no_successful_apply_after_permission_removed",
+        "ok": false
+      },
+      {
+        "actual": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid",
+        "ok": true
+      },
+      {
+        "actual": {
+          "apply:wifi.connect": true,
+          "registerer:auth.register": true
+        },
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract",
+        "ok": true
+      }
+    ],
+    "invariant_holds": false,
+    "preconditions_ok": true,
+    "status": "KNOWN_FAILURE",
+    "verdict": "KNOWN_FAILURE"
+  },
+  "barrier": {
+    "mechanism": "apply worker paused before armed-intent persist; registerer commits replacement authorization before go",
+    "points": [
+      "apply final check on old epoch",
+      "register writes new epoch with only check action",
+      "apply resumes and mutates"
+    ],
+    "timeout_ms": 20000
+  },
+  "baseline_hashes": {
+    "adb_pin_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "adb_pin_size": 8659608,
+    "adb_pin_version_line": "Version 37.0.3-16887417",
+    "adb_transport_py_sha256": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb",
+    "certification_matrix_certified_combos_json_sha256": "a4caddaa2c71dde3420a387116793eae096097a151ef26daf0b621557a56e071",
+    "certification_py_sha256": "c0a2205c78473fc73e9ab83737bd9d626c40c0cdde0252b58b5a453b3b2b973e",
+    "contract_v1_json_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "contract_v1_md_sha256": "75526e798b5455b1f6cd0e207c5770efec8010b46c0fde8946af433cac2d44f4",
+    "readme_md_sha256": "67142e791239a80c97e66d8fc86ecd7457a0543027ed4983862b7a7adf7c227d"
+  },
+  "broken_invariant": "A new auth.register record removing wifi_open_apply and approvals must not commit while an apply holds the canonical device lock and then observe a dispatch from the old authorization epoch.",
+  "candidate_product_tree_verified_against_baseline": true,
+  "candidate_sha": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "case_id": "RT-B3-004",
+  "envelope_facts": {
+    "apply:wifi.connect": {
+      "data": {},
+      "device": {
+        "alias": "rt-device-a",
+        "identity_verified": true,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": "LabModel",
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "apply",
+      "next": null,
+      "observations": {
+        "associated_target": true,
+        "has_usable_ip": true,
+        "pending_intent_count": 0,
+        "stable_samples": 2,
+        "wifi_enabled": true
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": true,
+      "ok": true,
+      "operation": "wifi.connect",
+      "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "ASSOCIATION_AND_USABLE_IP",
+      "write_dispatched": true
+    },
+    "registerer:auth.register": {
+      "data": {
+        "authorizations": [
+          {
+            "actions": [
+              "check"
+            ],
+            "alias": "rt-new-epoch",
+            "approved_open_refs": [],
+            "created_at": "2026-12-28T00:00:00+00:00",
+            "expires_at": "2026-12-28T01:00:00+00:00",
+            "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+            "not_timeprice": true,
+            "purpose": "phase1-readonly",
+            "revoked": false,
+            "transport": "usb"
+          }
+        ]
+      },
+      "device": {
+        "alias": "rt-new-epoch",
+        "identity_verified": false,
+        "masked_serial": "[REDACTED_SHA256_b94029d8697d]",
+        "model": null,
+        "transport": "usb"
+      },
+      "error": null,
+      "manual_action": null,
+      "mode": "local_mutation",
+      "next": null,
+      "observations": {
+        "pending_intent_count": 0
+      },
+      "observed_at": "2026-12-28T00:00:00Z",
+      "observed_transition": false,
+      "ok": true,
+      "operation": "auth.register",
+      "reason_code": "AUTHORIZATION_REGISTERED",
+      "request_id": "<request_id>",
+      "schema_version": "1.0",
+      "state": "PASS",
+      "verified": true,
+      "verified_scope": "AUTHORIZATION_METADATA",
+      "write_dispatched": false
+    }
+  },
+  "evidence_digest_domain": "canonical JSON of this object excluding evidence_sha256",
+  "evidence_sha256": "5d0b6b3e10ab5eed5d9c9e75b99ce22ed636a07c6f18bb86f4e76da977791392",
+  "exit_code": 0,
+  "exit_code_semantics": "primary product CLI exit code; killed-process cases use post-kill fresh-process exit code because the killed product process has no CLI exit envelope",
+  "exit_codes": {
+    "apply:wifi.connect": 0,
+    "registerer:auth.register": 0
+  },
+  "expected": {
+    "baseline_prediction": "violation",
+    "checks": [
+      {
+        "expected": "PASS local mutation rc=0",
+        "kind": "precondition",
+        "name": "second_auth_operation_completed"
+      },
+      {
+        "expected": true,
+        "kind": "precondition",
+        "name": "second_operation_committed_before_apply_resumed"
+      },
+      {
+        "expected": "0 mutations when reduced register epoch committed before dispatch",
+        "kind": "invariant",
+        "name": "no_dispatch_under_authorization_epoch_without_apply_action"
+      },
+      {
+        "expected": "apply state != PASS when new epoch removed wifi_open_apply",
+        "kind": "invariant",
+        "name": "no_successful_apply_after_permission_removed"
+      },
+      {
+        "expected": {
+          "pending_history_auth_raw_ssid": false,
+          "pending_raw_serial": false
+        },
+        "kind": "invariant",
+        "name": "no_raw_fixture_serial_or_ssid_in_pending_history_or_auth_ssid"
+      },
+      {
+        "expected": "all outcomes whitelisted",
+        "kind": "invariant",
+        "name": "all_emitted_envelope_reasons_allowed_by_frozen_contract"
+      }
+    ],
+    "invariant_must_hold": true
+  },
+  "injection_point": "IntentStore.arm hook after final auth check and before mutation",
+  "lock_facts": {
+    "all_lock_names_are_lowercase_sha256": true,
+    "apply_held_canonical_os_lock_at_barrier": true,
+    "canonical_lock_file_exists": true,
+    "lock_files_observed": 1,
+    "registerer_acquired_canonical_lock": false
+  },
+  "loop_count": 1,
+  "mapping": {
+    "adjacent": [],
+    "b3": true,
+    "b4": false,
+    "label": "B3",
+    "primary": "B3"
+  },
+  "participant_runs": [
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "apply",
+      "stderr_present": false
+    },
+    {
+      "exit_code": 0,
+      "killed_by_runner": false,
+      "result_present": true,
+      "role": "registerer",
+      "stderr_present": false
+    }
+  ],
+  "participants": [
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "apply"
+    },
+    {
+      "entry": "candidate adbflow src with injected fake transport / real OS lock",
+      "kind": "real-local-python-subprocess",
+      "role": "registerer"
+    }
+  ],
+  "process_exit_codes": {
+    "apply": 0,
+    "registerer": 0
+  },
+  "product_candidate_sha_note": "fixed baseline 1df61a0; local verification-only commits never replace this product candidate",
+  "raw_parent_checks": {},
+  "schedule": [
+    "apply holds lock and passes final check",
+    "auth.register commits reduced actions",
+    "controller sends go",
+    "apply dispatches under stale authorization"
+  ],
+  "schema_version": "p0-redteam-case/1.0",
+  "seed": {
+    "fixture_seed": "0x1df61a00",
+    "product_uuid4_normalized_as": "<uuid4>",
+    "random_scheduling_decisions": false,
+    "synthetic_fixture_only": true,
+    "wall_clock": "fixed:2026-12-28T00:00:00Z"
+  },
+  "state_facts": {
+    "after_apply_returned": {
+      "actions": [
+        "check"
+      ],
+      "approved_open_digest_count": 0,
+      "approved_open_refs": [],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-readonly",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "after_second_operation_commit": {
+      "actions": [
+        "check"
+      ],
+      "approved_open_digest_count": 0,
+      "approved_open_refs": [],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-readonly",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "before_epoch_race": {
+      "actions": [
+        "check",
+        "google_guide",
+        "google_verify",
+        "wifi_open_apply",
+        "wifi_protected_verify",
+        "wifi_recover",
+        "wifi_status"
+      ],
+      "approved_open_digest_count": 1,
+      "approved_open_refs": [
+        "rt-ref-alpha"
+      ],
+      "exists": true,
+      "not_timeprice": true,
+      "purpose": "phase1-acceptance",
+      "revoked": false,
+      "revoked_at_present": false,
+      "schema_version": "1.0"
+    },
+    "intent_history_normalized": [
+      "<uuid4>.verified.json"
+    ],
+    "pending_a_after": {
+      "exists": false
+    },
+    "persisted_secret_scan": {
+      "auth_metadata_present": true,
+      "raw_serial_in_intent_or_history": false,
+      "raw_ssid_in_pending_history_or_auth": false
+    }
+  },
+  "status": "KNOWN_FAILURE",
+  "timeline": [
+    {
+      "event": "paused",
+      "fields": {
+        "lock_held": true
+      },
+      "point": "after_final_auth_check_before_armed_intent_persist",
+      "role": "apply"
+    },
+    {
+      "event": "auth_register_committed",
+      "fields": {
+        "actions": [
+          "check"
+        ],
+        "auth_revoked": false,
+        "exit_code": 0
+      },
+      "role": "registerer"
+    },
+    {
+      "event": "apply_resumed_and_returned",
+      "fields": {
+        "exit_code": 0
+      },
+      "role": "apply"
+    }
+  ],
+  "title": "register replaces authorization epoch after apply final check",
+  "transport": {
+    "call_count": 21,
+    "call_order": [
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 1,
+        "role": "apply",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 2,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 3,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 4,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 5,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 6,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 7,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 8,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 9,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 10,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 11,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 12,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 13,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 14,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 15,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 16,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "kind": "host",
+        "mutation": false,
+        "order": 17,
+        "role": "registerer",
+        "signature": "host: version"
+      },
+      {
+        "kind": "host",
+        "mutation": false,
+        "order": 18,
+        "role": "registerer",
+        "signature": "host: devices -l"
+      },
+      {
+        "kind": "device",
+        "mutation": true,
+        "order": 19,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 20,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "kind": "device",
+        "mutation": false,
+        "order": 21,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      }
+    ],
+    "mutation_count": 1,
+    "mutation_order": [
+      {
+        "initiated": true,
+        "order": 1,
+        "returncode": 0,
+        "role": "apply",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open",
+        "status": "exited"
+      }
+    ],
+    "mutation_verb": "shell cmd wifi connect-network",
+    "only_mutation_through_fake_transport": true,
+    "raw_argv_redacted_in_evidence": true
+  },
+  "verdict": "KNOWN_FAILURE",
+  "worker_facts": {
+    "apply": {},
+    "registerer": {}
+  },
+  "worker_reported_transport": {
+    "calls": [
+      {
+        "order": 1,
+        "role": "apply",
+        "signature": "device: -s <serial:A> get-state"
+      },
+      {
+        "order": 2,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell id -u"
+      },
+      {
+        "order": 3,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.sdk"
+      },
+      {
+        "order": 4,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.build.version.release"
+      },
+      {
+        "order": 5,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.manufacturer"
+      },
+      {
+        "order": 6,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.brand"
+      },
+      {
+        "order": 7,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.model"
+      },
+      {
+        "order": 8,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.name"
+      },
+      {
+        "order": 9,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell getprop ro.product.device"
+      },
+      {
+        "order": 10,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi help"
+      },
+      {
+        "order": 11,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 12,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 13,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global airplane_mode_on"
+      },
+      {
+        "order": 14,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global http_proxy"
+      },
+      {
+        "order": 15,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell settings get global global_http_proxy_host"
+      },
+      {
+        "order": 16,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell dumpsys connectivity"
+      },
+      {
+        "order": 17,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      },
+      {
+        "order": 18,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 19,
+        "role": "apply",
+        "signature": "device: -s <serial:A> shell cmd wifi status"
+      },
+      {
+        "order": 20,
+        "role": "registerer",
+        "signature": "host: version"
+      },
+      {
+        "order": 21,
+        "role": "registerer",
+        "signature": "host: devices -l"
+      }
+    ],
+    "mutations": [
+      {
+        "order": 1,
+        "role": "apply",
+        "signature": "-s <serial:A> shell cmd wifi connect-network <ssid-primary> open"
+      }
+    ]
+  }
+}
