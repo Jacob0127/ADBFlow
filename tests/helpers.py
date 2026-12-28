@@ -112,13 +112,13 @@ class FakeTransport(AdbTransport):
         return [call for call in self.device_calls if "connect-network" in call]
 
 
-def identity_responses(transport: FakeTransport, *, sdk: str = "34", manufacturer: str = "LabOEM", model: str = "LabModel", product: str = "LabProduct", device: str = "labdev", uid: str = "2000") -> None:
+def identity_responses(transport: FakeTransport, *, sdk: str = "34", manufacturer: str = "LabOEM", brand: str = "Lab", model: str = "LabModel", product: str = "LabProduct", device: str = "labdev", uid: str = "2000") -> None:
     transport.always("get-state", ok("device\n"))
     transport.always(("shell", "id", "-u"), ok(uid + "\n"))
     transport.always(("shell", "getprop", "ro.build.version.sdk"), ok(sdk + "\n"))
     transport.always(("shell", "getprop", "ro.build.version.release"), ok("14\n"))
     transport.always(("shell", "getprop", "ro.product.manufacturer"), ok(manufacturer + "\n"))
-    transport.always(("shell", "getprop", "ro.product.brand"), ok("Lab\n"))
+    transport.always(("shell", "getprop", "ro.product.brand"), ok(brand + "\n"))
     transport.always(("shell", "getprop", "ro.product.model"), ok(model + "\n"))
     transport.always(("shell", "getprop", "ro.product.name"), ok(product + "\n"))
     transport.always(("shell", "getprop", "ro.product.device"), ok(device + "\n"))
