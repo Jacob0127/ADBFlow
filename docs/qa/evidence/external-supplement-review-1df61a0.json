@@ -1,0 +1,164 @@
+{
+  "schema": "qa.external-supplement-review.v1",
+  "date_local": "2026-12-28",
+  "qa_branch": "Xiaowei/adbflow-qa-stage1",
+  "qa_pre_report_head": "bf46d5abf9307a4a453c1af4a8409c425a04e4aa",
+  "candidate_commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "frozen_contract_commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
+  "contract_object_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+  "real_device_or_network_used": false,
+  "production_or_contract_modified": false,
+  "original_g1_g2_modified": false,
+  "external_evidence": {
+    "ota_cli_eng": {
+      "commit": "ea2e55f647637536e9d142c2d44fe28c3d3d462b",
+      "ancestry": ["1df61a00bd4ba8eb54853603d59335c385a6016a", "95e5b2a92441a4d85ebaba98690c1f81a5faed1c", "6d0ce7f0034b9153e467f2b53472117978b8b38a", "993053ebc2b24763ef3e271ca3e0a2e06a83b856", "ea2e55f647637536e9d142c2d44fe28c3d3d462b"],
+      "delta_scope": "5 added files under verification/contract_envelope only; candidate src/tests/pyproject equal 1df",
+      "snapshot_tar_sha256": "44d93f32895ac7f0047d1a4eb038e20e32589061d599143a07a27f489917f337",
+      "snapshot_files_all_blob_exact": true,
+      "evidence_sha256": {
+        "verification/contract_envelope/README.md": "560dbb07509b2742632772d834817f2992ebec5e78b5033aa666fbec83d3fa63",
+        "verification/contract_envelope/verify.py": "4c9d563d9e00ac5c5600615b2fc88d1b1a68f57e8f592d8a43a0ee1df76aaf31",
+        "verification/contract_envelope/baseline/1df61a0/report.json": "5768c8c938b2520df77ef0d9c75df888f0b20bc40b5d48eaa7db1743f1bd71d8",
+        "verification/contract_envelope/baseline/1df61a0/manifest.json": "0dccbdd785b4b5d37635d7377f5c821752afcb003dc430adb1ff11c02eee3dec",
+        "verification/contract_envelope/baseline/1df61a0/conclusion.txt": "3a6949f7c20df3e8bad3cb425a6d5a55133f825c73c7747b2bcef2017182041f"
+      },
+      "manifest_self_consistent": true,
+      "rerun": {
+        "baseline_rc": 1,
+        "baseline_elapsed_ms": 9883.896,
+        "report_sha256": "5768c8c938b2520df77ef0d9c75df888f0b20bc40b5d48eaa7db1743f1bd71d8",
+        "manifest_sha256": "0dccbdd785b4b5d37635d7377f5c821752afcb003dc430adb1ff11c02eee3dec",
+        "conclusion_sha256": "3a6949f7c20df3e8bad3cb425a6d5a55133f825c73c7747b2bcef2017182041f",
+        "report_byte_identical_to_delivery": true,
+        "selftest_rc": 0,
+        "selftest_elapsed_ms": 840.031,
+        "selftest_passed": 13,
+        "selftest_total": 13,
+        "selftest_json_sha256": "47251b35bcfbe8c6e55c79c0b73a942d54d4340be06b3ee151e2c4772cc3512d"
+      },
+      "counts": {
+        "matrix_passed": 44,
+        "matrix_total": 73,
+        "known_failure": 29,
+        "errors": 0,
+        "assertions_passed": 734,
+        "assertions_total": 782,
+        "families": {"B1": [17, 0, 0], "B2": [2, 14, 0], "B3": [7, 0, 0], "B4": [2, 5, 0], "M2": [1, 2, 0], "M3": [2, 8, 0], "D-QA-G2-01": [3, 0, 0], "R8": [9, 0, 0], "R9": [1, 0, 0]}
+      },
+      "dynamic_audit": {
+        "baseline_rc": 1,
+        "report_hash_still_exact": true,
+        "subprocess_total": 384,
+        "subprocess_executables": {"icacls.exe": 365, "git": 18, "whoami.exe": 1, "adb": 0, "python_child": 0},
+        "socket_or_os_system_events": 0,
+        "write_open_events": 632,
+        "writes_outside_external_temp_or_qa_output": 0,
+        "audit_log_sha256": "e36bc7480e3732238c6adc4a13f4692231047e2dd92df76c66e0a35715e8ca25"
+      },
+      "adoption": "supplementary_with_namespace_and_M2_policy_corrections",
+      "namespace_note": "ota B2 is the verifier family for unknown observations, not architect B2 original-target/pending binding"
+    },
+    "tp_android_eng": {
+      "evidence_head": "183781780aaacb52b2c62e8239abca120317845c",
+      "harness_tests_parent": "b8dd88c77519d376796ff92213f84110d1d78ace",
+      "direct_parent_of_evidence_head": "b8dd88c77519d376796ff92213f84110d1d78ace",
+      "ancestry": ["1df61a00bd4ba8eb54853603d59335c385a6016a", "b8dd88c77519d376796ff92213f84110d1d78ace", "183781780aaacb52b2c62e8239abca120317845c"],
+      "delta_scope": "14 files under tests only; b8dd adds harness/tests and changes optional test helper brand; 183 adds 3 evidence files",
+      "snapshot_tar_sha256": "a8583576dc19a4f126119ce7f896407f0838c77ab93890ecb0f39e47ac354bc7",
+      "snapshot_files_checked": 79,
+      "snapshot_blob_mismatches": 0,
+      "separate_manifest_present": false,
+      "evidence_sha256": {
+        "tests/evidence/p0-regression-1df61a0.json": "6fc6ebf1cde55373dcf1d6642aa33f21568480e7c4a1abd3b45562ddc56ad43c",
+        "tests/evidence/p0-regression-1df61a0.md": "8122f422aa2851aeb7ad48162c42138671f5e9b9872dcc6d7059f75d91ba65f4",
+        "tests/evidence/p0-baseline-1df61a0-report.md": "0ac5fcff42240d77d5ad9e1c0e4d6eca0e82d7610c8b54372ab14936aac60c6f",
+        "tests/p0_regression_runner.py": "8b3cda6383270589109490c114461969dda1fc4a301d5648294d6527515f7737"
+      },
+      "rerun": {
+        "harness_rc": 0,
+        "harness_elapsed_ms": 3072.647,
+        "harness_tests": 8,
+        "harness_unittest_seconds": 2.630,
+        "dedicated_runner_rc": 0,
+        "dedicated_runner_elapsed_ms": 38213.066,
+        "runner_json_sha256": "dcdd89b16361f387bf7ef9165a7c856f5f1a6b80fa06c06c3664f5d4752dee87",
+        "runner_markdown_sha256": "5743e29e49322de453c0392b708bc8762ad8697a122dc94c327a7116a464f14d",
+        "original_85_rc": 0,
+        "original_85_elapsed_ms": 12652.597,
+        "original_85_tests": 85,
+        "discovery_rc": 1,
+        "discovery_elapsed_ms": 24079.336,
+        "discovery_tests": 116,
+        "discovery_failures": 21,
+        "discovery_errors": 0
+      },
+      "counts": {
+        "harness_passed": 8,
+        "harness_total": 8,
+        "controls_passed": 3,
+        "controls_total": 3,
+        "baseline_red_observed": 21,
+        "baseline_red_total": 21,
+        "unexpected_or_error": 0,
+        "pending_spec_only": 5,
+        "executed_cases": 32
+      },
+      "rerun_outcome_identity_with_delivery": "32 of 32 outcome and worker rc values identical; byte hashes differ only in generated timestamp, durations, oracle evidence commit label",
+      "adoption": "supplementary_red_regression_evidence",
+      "spec_only": ["PENDING-B2-OPTION-OPAQUE-BINDING", "PENDING-B2-OPTION-PROHIBIT-ARCHIVE", "PENDING-M2-OFFLINE-DISPOSE", "PENDING-M3-UNCERTAIN-VERIFIED-NULL", "PENDING-M6-PROTECTED-UTF8-SSID"]
+    },
+    "qa_eng": {
+      "commit": "a944cf2a546fd0f34d35a354d2c264fad2f84c94",
+      "direct_parent": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+      "delta_scope": "38 added files only under verification/p0_races; rest of product tree unchanged",
+      "snapshot_tar_sha256": "b1c23e0150fe5ac4be276e1bfe2c8d12f96da37a0c4bf97b359a59e83b577f28",
+      "snapshot_files_checked": 104,
+      "snapshot_blob_mismatches": 0,
+      "evidence_sha256": {
+        "verification/p0_races/run_redteam.py": "59d7513d7d144042ad1eb3e71c7cf88bf170793c6e2094043b3a36cfe12d9a6a",
+        "verification/p0_races/runbook.md": "55f784d9ea3ff30765f3a4af247368cd124271d3307be1d348c9e1306612a133",
+        "verification/p0_races/results_1df/report.md": "a6f8033896969d08dcb2e6c5b63bd5055f01db31af424ec100281dd2952630ed",
+        "verification/p0_races/results_1df/summary.json": "6dd08af9a01e6f07f99e3dc43947a47e2b709a3dff53206763cd2ab7d5cf0bf5",
+        "verification/p0_races/results_1df/manifest.json": "3bc77dcf3b0d7f0d5f8ad67302a232f1ff91d2b4cd665b6cbc0b1f310224ac15",
+        "verification/p0_races/results_1df/self_tests.json": "ddacaead87ea938eafb88bddf55f1a937473b9f9d48faa1f1238c57d2a4ba71c"
+      },
+      "manifest_files": 29,
+      "manifest_mismatches": 0,
+      "rerun": {
+        "selftest_rc": 0,
+        "selftest_elapsed_ms": 1177.650,
+        "selftest_passed": 4,
+        "selftest_total": 4,
+        "selftest_json_sha256": "77ad2cef1cebc4953f2896e966392b0d634ce62cbe5dcadb78b98e13d513cc95",
+        "full_rc": 1,
+        "full_elapsed_ms": 20653.310,
+        "summary_sha256": "6dd08af9a01e6f07f99e3dc43947a47e2b709a3dff53206763cd2ab7d5cf0bf5",
+        "manifest_sha256": "3bc77dcf3b0d7f0d5f8ad67302a232f1ff91d2b4cd665b6cbc0b1f310224ac15",
+        "report_sha256": "a6f8033896969d08dcb2e6c5b63bd5055f01db31af424ec100281dd2952630ed",
+        "all_29_artifact_hashes_identical_to_delivery": true
+      },
+      "counts": {"pass": 11, "known_failure": 15, "unexpected_fail": 0, "blocked": 0, "not_run": 0, "selftests_passed": 4, "selftests_total": 4},
+      "adoption": "supplementary_with_B3_and_M1_contract_scope_caveat"
+    }
+  },
+  "qa_defect_register": {
+    "QA-P0-OBSERVATION-TRUTH-01": {"severity": "high", "nature": "confirmed observation predicate/fail-closed safety defect", "sources": ["tp BL-01 14 red"]},
+    "QA-P0-POSTDISPATCH-BOOKKEEPING-01": {"severity": "high", "nature": "confirmed explicit post-initiated fact invariant violation", "sources": ["ota B4 five", "tp B4 three", "qa-eng RT-B4-001..005"]},
+    "QA-P0-TRUST-WHITELIST-01": {"severity": "medium", "nature": "confirmed frozen operation reason whitelist violation; fail-closed zero-write", "sources": ["ota M3 eight"]},
+    "QA-P0-UNKNOWN-VERIFIED-01": {"severity": "medium-high", "nature": "confirmed verified=null machine-contract violation", "sources": ["ota unknown family fourteen"]},
+    "QA-CONTRACT-M2-REASON-01": {"severity": "medium", "nature": "confirmed unlisted dispose reason; mandatory offline/expired success policy not frozen", "sources": ["ota M2 two", "qa-eng RT-M2-001/002", "tp SPEC_ONLY"]},
+    "QA-ARCH-B2-CROSS-TARGET-01": {"severity": "high", "nature": "confirmed architect B2 original-target defect; remediation A/B pending contract decision", "sources": ["tp CR-B2-01/02"]},
+    "QA-P0-AUTH-RACE-01": {"severity": "high", "nature": "confirmed concurrency lost update/revoke TOCTOU; serialization contract hardening not finalized", "sources": ["qa-eng RT-B3-001..004"]},
+    "QA-P0-PENDING-ID-PATH-01": {"severity": "high", "nature": "confirmed pending uuid schema violation and local archive path escape", "sources": ["qa-eng RT-B4-009/010"]},
+    "QA-P0-EARLY-REJECT-MARKER-01": {"severity": "high", "nature": "mixed receipt early archive confirmed; single raw-text trust boundary pending clarification", "sources": ["tp CR-M1-01/02", "qa-eng RT-M1-002/003"]}
+  },
+  "signing_impact": {
+    "historical_g1_original_matrix": "66/66 PASS retained as narrow executed-scope result",
+    "historical_real_g2_read_only": "9/9 PASS and D-QA-G2-01 CLOSED retained only for executed authorized read-only envelopes",
+    "full_contract_or_release_interpretation": "not supported; suspend broad SIGN interpretation and keep release NO-GO",
+    "external_pass_counts_promoted_to_qa_pass": 0,
+    "spec_only_counted_as_pass_or_fail": false,
+    "new_authorized_h0_formal_rerun": "required after lead/architect/PM contract disposition and fixes"
+  }
+}
