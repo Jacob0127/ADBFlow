@@ -46,7 +46,7 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
 - `candidate_adapter.py`: fail-closed wiring gate for a future frozen candidate.
   It requires the coordinator's SHA and a documented public test composition
   seam. Ambient PATH/cwd/env/--adb selection is rejected.
-- `candidate_g1.py`: independent runner for the immutable e0adbd6 archive. It
+- `candidate_g1.py`: independent runner used for immutable e0 and final ee5e2ae archives. It
   implements QA-owned Clock/Transport and invokes candidate public
   `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seams. It
   never imports developer tests/helpers or production adb.
@@ -55,12 +55,14 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
 
 ## Candidate wiring status
 
-Final immutable candidate e0adbd6 was extracted from the git object database
+Final immutable candidate ee5e2ae was extracted from the git object database
 with `git -c core.autocrlf=false archive` into gitignored
-`artifacts/candidate-e0adbd6`. QA used the candidate's public explicit
+`artifacts/candidate-ee5e2ae`. QA used the candidate's public explicit
 constructor/CLI seams with QA-owned transport/clock/process probe. Independent
-result: 49/52 checks, F06/F17 FAIL, **G1 DO_NOT_SIGN**. Developer-reported 82
-unit tests remain background only and were not rerun as QA evidence.
+result: **54/54 checks, F01-F17 PASS, G1 SIGN** at the fake/interface/CLI layer.
+The earlier e0 result (49/52, DO_NOT_SIGN) and evidence remain as history.
+Developer-reported 84 unit tests remain background only and were not rerun as
+QA evidence.
 
 The real-device/G2 layer remains **NOT_RUN**. No real adb, device, authorization,
 lock, connection, write, AP, or account command was executed.

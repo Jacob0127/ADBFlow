@@ -24,12 +24,12 @@
     "evidence_for_stage1": "NOT_RUN"
   },
   "summary": {
-    "fixture_checks_passed": 69,
-    "fixture_checks_total": 69,
+    "fixture_checks_passed": 70,
+    "fixture_checks_total": 70,
     "defect_mutations_caught": 38,
     "defect_mutations_total": 38,
-    "total_passed": 107,
-    "total_checks": 107,
+    "total_passed": 108,
+    "total_checks": 108,
     "failed": 0
   },
   "f01_f17": {
@@ -147,8 +147,8 @@
     },
     "F17": {
       "fixture_selfproof": "PASS",
-      "checks_passed": 9,
-      "checks_total": 9,
+      "checks_passed": 10,
+      "checks_total": 10,
       "product_candidate": "NOT_RUN",
       "real_device": "NOT_RUN"
     }
@@ -1074,6 +1074,13 @@
     {
       "group": "F17",
       "name": "gms_missing_blocks_guide",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F17",
+      "name": "network_unavailable_guide_zero_data_and_ui",
       "kind": "fixture_selfproof",
       "passed": true,
       "details": []

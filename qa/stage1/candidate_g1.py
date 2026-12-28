@@ -333,6 +333,8 @@ class QaCandidateTransport:
             state.current_ssid = ssid
             state.has_usable_ip = True
             return self._result(status.OUTPUT_LIMIT, True)
+        if behavior == "output_limit_unobservable":
+            return self._result(status.OUTPUT_LIMIT, True)
         if behavior == "cancel_after":
             state.current_ssid = ssid
             state.has_usable_ip = True
@@ -662,6 +664,11 @@ def run_cases(runner: G1Runner) -> None:
             p.append("timeout_intent_not_persisted_dispatched")
         if len(session.transport.mutation_calls()) != 1:
             p.append("timeout_retried_write")
+        unknown_next = {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}
+        if inv.payload.get("next") != unknown_next:
+            p.append("outcome_unknown_next_not_read_only_recover")
+        lock_probe = session.service.locks.acquire(serial)
+        lock_probe.release()
         add("F06", "write_timeout_after_dispatch_blocks_unknown_and_keeps_intent", p, inv,
             {"state": "BLOCKED", "reason_code": "OUTCOME_UNKNOWN", "write_dispatched": True, "observed_transition": False, "verified": None},
             {"pending_intent_count": len(pending), "mutation_calls": len(session.transport.mutation_calls())})
@@ -683,8 +690,14 @@ def run_cases(runner: G1Runner) -> None:
         inv = session.cli(OPEN_ARGV, stdin_text=ssid + "\n")
         p = runner.standard_problems(session, inv, state="BLOCKED", reason="OUTCOME_UNKNOWN", write=True, observed=False, verified=None, scope="NONE")
         pending = list((session.workspace.state_dir / "intents").glob("*.json"))
-        if len(pending) != 1:
+        if len(pending) != 1 or json.loads(pending[0].read_text()).get("phase") != "dispatched":
             p.append("disconnect_pending_intent_missing")
+        if inv.payload.get("next") != {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}:
+            p.append("disconnect_unknown_next_not_read_only_recover")
+        if len(session.transport.mutation_calls()) != 1:
+            p.append("disconnect_retried_write")
+        lock_probe = session.service.locks.acquire(serial)
+        lock_probe.release()
         add("F06", "disconnect_after_initiated_stays_blocked_unknown", p, inv,
             {"state": "BLOCKED", "reason_code": "OUTCOME_UNKNOWN", "write_dispatched": True, "observed_transition": False, "verified": None},
             {"pending_intent_count": len(pending), "mutation_calls": len(session.transport.mutation_calls())})
@@ -695,8 +708,29 @@ def run_cases(runner: G1Runner) -> None:
         p = runner.standard_problems(session, inv, state="BLOCKED", reason="OUTCOME_UNKNOWN", write=True, observed=False, verified=None, scope="NONE")
         if not list((session.workspace.state_dir / "intents").glob("*.json")):
             p.append("cancel_after_dispatch_intent_missing")
+        if inv.payload.get("next") != {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}:
+            p.append("cancel_unknown_next_not_read_only_recover")
+        if len(session.transport.mutation_calls()) != 1:
+            p.append("cancel_after_dispatch_retried")
         add("F06", "cancel_after_dispatch_keeps_pending_unknown", p, inv,
             {"state": "BLOCKED", "reason_code": "OUTCOME_UNKNOWN", "write_dispatched": True})
+
+    with CandidateSession(runtime, qa, "e0-f06-output-limit", serial, device=QaDevice(alias="qa-a", connect_behavior="output_limit_unobservable")) as session:
+        session.authorize(approve_ssid=ssid)
+        inv = session.cli(OPEN_ARGV, stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="OUTCOME_UNKNOWN", write=True, observed=False, verified=None, scope="NONE")
+        pending = list((session.workspace.state_dir / "intents").glob("*.json"))
+        if len(pending) != 1 or json.loads(pending[0].read_text()).get("phase") != "dispatched":
+            p.append("output_limit_pending_intent_missing")
+        if inv.payload.get("next") != {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}:
+            p.append("output_limit_unknown_next_not_read_only_recover")
+        if len(session.transport.mutation_calls()) != 1:
+            p.append("output_limit_retried_write")
+        lock_probe = session.service.locks.acquire(serial)
+        lock_probe.release()
+        add("F06", "dispatched_output_limit_without_trusted_terminal_state_is_unknown", p, inv,
+            {"state": "BLOCKED", "reason_code": "OUTCOME_UNKNOWN", "write_dispatched": True, "observed_transition": False, "verified": None},
+            {"pending_intent_count": len(pending), "mutation_calls": len(session.transport.mutation_calls())})
 
     with CandidateSession(runtime, qa, "e0-f07-read-timeout", serial, device=QaDevice(alias="qa-a", status_timeout=True)) as session:
         session.authorize()
@@ -1069,6 +1103,18 @@ def run_cases(runner: G1Runner) -> None:
         add("F17", "gms_missing_blocks_google_guide", p, inv,
             {"state": "BLOCKED", "reason_code": "GMS_UNAVAILABLE"})
 
+    with CandidateSession(runtime, qa, "e0-f17-network-unavailable", serial, device=QaDevice(alias="qa-a", wifi_enabled=False)) as session:
+        session.authorize()
+        inv = session.cli(["google", "guide", "--serial", serial])
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="NETWORK_UNAVAILABLE", write=False, observed=False, verified=False, scope="NONE")
+        if inv.payload.get("data") != {}:
+            p.append("network_unavailable_data_not_empty")
+        if session.transport.mutation_calls() or any(c.args[:2] == ("shell", "am") for c in session.transport.calls):
+            p.append("network_unavailable_wrote_or_opened_ui")
+        add("F17", "network_unavailable_guide_data_empty_zero_ui_or_write", p, inv,
+            {"state": "BLOCKED", "reason_code": "NETWORK_UNAVAILABLE", "data": {}},
+            {"data_keys": sorted(inv.payload.get("data", {}).keys())})
+
 
 def wait_marker(path: Path, timeout_s: float = 5.0) -> bool:
     deadline = time.monotonic() + timeout_s
@@ -1254,7 +1300,8 @@ def worker_main(kind: str, args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-e0adbd6"))
+    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-ee5e2ae"))
+    parser.add_argument("--candidate-commit", default="ee5e2ae1d0f594b8e2de267c02a95949b38f054f")
     parser.add_argument("--evidence", type=Path, default=None)
     parser.add_argument("--worker", choices=["lock-hold", "intent-dispatch"], default=None)
     parser.add_argument("--state-dir", type=Path)
@@ -1286,8 +1333,8 @@ def main(argv: list[str] | None = None) -> int:
     evidence = {
         "kind": "independent-candidate-g1",
         "candidate": {
-            "commit": FROZEN_COMMIT, "extraction": "git -c core.autocrlf=false archive --format=tar",
-            "source_root": "artifacts/candidate-e0adbd6 (gitignored exact immutable-tree extraction)",
+            "commit": args.candidate_commit, "extraction": "git -c core.autocrlf=false archive --format=tar",
+            "source_root": str(args.candidate_root) + " (gitignored exact immutable-tree extraction)",
         },
         "contract": {"commit": qa_contract.commit, "git_blob": qa_contract.git_blob, "sha256": qa_contract.sha256},
         "host": {"python": platform.python_version(), "os": platform.system()},
@@ -1306,7 +1353,7 @@ def main(argv: list[str] | None = None) -> int:
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
         args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Independent candidate G1: {evidence['g1_signing_opinion']}")
-    print(f"candidate: {FROZEN_COMMIT}; checks: {passed}/{total}; failed: {total-passed}")
+    print(f"candidate: {args.candidate_commit}; checks: {passed}/{total}; failed: {total-passed}")
     print("F01-F17: " + " ".join(f"{fid}={groups[fid]['verdict']}" for fid in groups))
     for check in runner.checks:
         if not check["passed"]:

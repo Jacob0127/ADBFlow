@@ -4,11 +4,11 @@
 - QA 分支：`Xiaowei/adbflow-qa-stage1`
 - 起点基线：`81b83c1f993e20f72cc43910bc5c1816d7dfd841`
 - 判定边界：本文中的 F01–F17 “自证 PASS”只证明 QA 自有 fixture、参考模型和失败断言有效；不代表 AdbFlow 产品、真实 Wi-Fi、真实账号或真机通过。
-- 当前产品结论：最终冻结候选 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 已完成独立离线 G1，**49/52 通过、F06/F17 FAIL、G1 DO_NOT_SIGN**；G2 真机仍全部 **NOT_RUN**，本 QA worker 未运行任何真实 ADB/设备操作。
+- 当前产品结论：最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 已完成独立离线 G1，**54/54 通过、F01–F17 全 PASS、G1 SIGN（仅接口/CLI/fake-process层）**；G2 真机仍全部 **NOT_RUN**，本 QA worker 未运行任何真实 ADB/设备操作。
 
 ## 1. 唯一冻结契约与完整性
 
-最终冻结候选 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 继承 f526ca8 的 8 项契约闭合修订，并新增封闭 `ssid_handling` 零表面/唯一开放目标 argv 例外。QA 仅从 git object 库禁用 autocrlf 后归档该 commit 到 gitignored 临时快照，并把下列原始字节固化为隔离 QA 资产；未读取脏工作树或修改开发文件。
+QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约（继承 f526ca8 的 8 项闭合并新增 `ssid_handling`）；最终实现候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 的 contract/README/certified 哈希完全相同。QA 仅从 git object 库禁用 autocrlf 后归档最终 commit 到 gitignored `artifacts/candidate-ee5e2ae`，继续用同一 e0 规范检查，未移动目标或读取脏工作树。
 
 | 对象 | 冻结来源 | git blob | 字节数 | 内容 SHA-256 |
 |---|---|---|---:|---|
@@ -16,7 +16,7 @@
 | 可读索引 | `docs/phase1/contract-v1.md` | `cb4d02f1cdaadcefbe1eb8e5553bfb77ef3569ba` | 31033 | `db633a9b60d56ca84929fad97f2836f12bdfe73c5705b26fae5026e9cf77b9ac` |
 | 同步 README 审计对象 | `README.md` | `6047e57811ec7108bcec6198dfa6b2394bb33f30` | 5213 | `49124ef1529c7f1e2dcc2f9a320e60bd9e13d95d8e164c0401d8c8597bbe8699` |
 
-QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_contract_v1.index.md` 和 `qa/stage1/frozen_README.e0adbd6.audit-subject.md`。加载器核对 SHA-256、git blob、schema/contract id、14 operation、46 reason；e0 的 `ssid_handling` 与 README 边界见[独立 G1 报告](stage1-independent-g1-e0adbd6.md)。
+QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`frozen_contract_v1.index.md` 和 `frozen_README.e0adbd6.audit-subject.md`；加载器核对 SHA-256、git blob、schema/id、14 operation、46 reason。e0 首次失败和 ee5e 修复后的最终签收分别见[e0 历史报告](stage1-independent-g1-e0adbd6.md)与[最终 ee5e 报告](stage1-independent-g1-ee5e2ae.md)。
 
 ### 1.1 八项复核结论
 
@@ -75,7 +75,7 @@ QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_contract
 | F16 | 干跑 NOT_RUN/40 PLAN_ONLY；写前取消 NOT_RUN/40 USER_CANCELLED；未启动写 NOT_RUN/40 WRITE_NOT_DISPATCHED；写前授权过期 NOT_RUN/40 AUTHORIZATION_EXPIRED_BEFORE_WRITE；锁耗尽 BLOCKED/20 DEVICE_LOCKED | 干跑零 ADB/子进程/锁/状态/temp/SSID 读取；取消后台不再写；锁等待受控预算且有界；未派发 intent 才可归档 aborted | PASS |
 | F17 | guide：MANUAL_REQUIRED/10 GOOGLE_HUMAN_GUIDANCE_REQUIRED；waiting：MANUAL_REQUIRED/10 GOOGLE_HUMAN_REPORT_WAITING；cancelled：NOT_RUN/40 HUMAN_REPORT_CANCELLED；risk_control：BLOCKED/20 GOOGLE_RISK_CONTROL；wrong_account：FAIL/30 WRONG_ACCOUNT；completed 后计数>0：PASS/0 GOOGLE_ACCOUNT_OBSERVED；计数=0：FAIL/30 ACCOUNT_NOT_OBSERVED；不可观察：BLOCKED/20 VERIFY_UNAVAILABLE | waiting/cancel/risk/wrong 零 target probe；不自动 am start/点击/OCR/截图；无口令/OTP/Cookie/token；不做跨调用基线差分或临时 baseline 文件；PASS scope 仅 ACCOUNT_PRESENCE_ONLY，两个事实字段 false，不声称工具新增账号 | PASS |
 
-补充的契约边界：`check` 命中未认证组合时为 BLOCKED/20 UNVERIFIED_COMBO；`inventory` 成功为 PASS/0 INVENTORY_OBSERVED、scope HOST_INVENTORY；`wifi recover` 无 pending intent 为 NOT_RUN/40 NO_PENDING_INTENT。fixture 断言与真实候选 e0 的逐项结果分列；e0 实际 F01–F05、F07–F16 PASS，F06/F17 FAIL，证据与缺陷见[独立 G1 复验记录](stage1-independent-g1-e0adbd6.md)。
+补充的契约边界：`check` 命中未认证组合时为 BLOCKED/20 UNVERIFIED_COMBO；`inventory` 成功为 PASS/0 INVENTORY_OBSERVED、scope HOST_INVENTORY；`wifi recover` 无 pending intent 为 NOT_RUN/40 NO_PENDING_INTENT。候选 e0 曾暴露 F06/F17 两项契约偏差并保留为失败历史；ee5e 在同族 NETWORK_UNAVAILABLE 新断言加入后实际 F01–F17 全 PASS，见[最终复验记录](stage1-independent-g1-ee5e2ae.md)。
 
 ## 4. 带密码 Wi-Fi 与 Google 正例的最少人工步骤
 
@@ -98,7 +98,7 @@ QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_contract
 
 ### G1：固定实现候选的假 ADB / 隔离夹具门禁
 
-协调者已提供最终不可变候选 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff`。QA 由 git archive 精确取得其源码，使用公开 `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seam 和自有 Clock/Transport/process probe 独立执行 52 条候选断言：**49 通过、3 失败，G1 DO_NOT_SIGN**。开发者 82/82 自测与 69/69 fixture 自证、38/38 坏 mock 捕获均单列，不替代候选证据；真实 G2 未运行。
+最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 由 git archive 精确取得。QA 使用公开 `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seam 和自有 Clock/Transport/process probe 全量执行 54 条候选断言：**54 通过、0 失败，G1 SIGN**；D-QA-G1-01/02 均闭合，并新增 NETWORK_UNAVAILABLE data={} 独立断言。开发者自报 84 项测试、QA 70/70 fixture 自证、38/38 坏 mock 捕获均单列，不替代候选证据；真实 G2 未运行。
 
 G1 要求：
 
@@ -147,8 +147,8 @@ G1 要求：
 ```powershell
 py -3.14 -m qa.stage1.selftest --evidence docs/qa/evidence/stage1-selftest-2026-12-28.json
 py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-e0adbd6-audit.md
-# 先从 git object 精确提取 e0 到 gitignored artifacts/candidate-e0adbd6（禁用 autocrlf），再运行：
-py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-e0adbd6 --evidence docs/qa/evidence/candidate-e0adbd6-independent-g1.json
+# 先从 git object 精确提取 ee5e2ae 到 gitignored artifacts/candidate-ee5e2ae（禁用 autocrlf），再运行：
+py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-ee5e2ae --candidate-commit ee5e2ae1d0f594b8e2de267c02a95949b38f054f --evidence docs/qa/evidence/candidate-ee5e2ae-independent-g1.json
 ```
 
-实际结果：QA fixture/selftest 退出码 0，fixture **69/69**、坏 mock 捕获 **38/38**、总 **107/107**；候选 e0 独立 runner 退出码 1，**49/52**，F06/F17 FAIL，G1 **DO_NOT_SIGN**。证据见 [fixture 证据](evidence/stage1-selftest-2026-12-28.json) 与 [e0 独立候选证据](evidence/candidate-e0adbd6-independent-g1.json)，只保存固定枚举/计数/哈希/诊断码，不含合成哨兵原值、serial、SSID、账号或凭据。真实 G2 仍全部 NOT_RUN。
+实际结果：QA fixture/selftest 退出码 0，fixture **70/70**、坏 mock 捕获 **38/38**、总 **108/108**；候选 ee5e 独立 runner 退出码 0，**54/54**、F01–F17 PASS、G1 **SIGN**。证据见 [fixture 证据](evidence/stage1-selftest-2026-12-28.json)、[最终 ee5e 候选证据](evidence/candidate-ee5e2ae-independent-g1.json) 及保留的 [e0 历史失败证据](evidence/candidate-e0adbd6-independent-g1.json)，只保存固定枚举/计数/哈希/诊断码，不含合成哨兵原值、serial、SSID/账号/凭据。真实 G2 仍全部 NOT_RUN。

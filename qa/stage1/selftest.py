@@ -897,6 +897,15 @@ def run_suite() -> ProofSuite:
                         observed=False, verified=False, scope="NONE",
                         extra=[] if len(env["transport"].calls) == 1 else ["gms_missing_not_bounded_read"])
 
+    with fixture_env("f17-network-unavailable", serial, FakeDeviceState(alias="qa-device-a", network_available=False)) as env:
+        obs = env["candidate"].google_guide(serial)
+        extra = []
+        expect(extra, obs.payload.get("data") == {}, "network_unavailable_data_not_empty")
+        expect(extra, not env["transport"].mutation_calls() and not env["transport"].ui_calls(), "network_unavailable_wrote_or_opened_ui")
+        check_reference(suite, "F17", "network_unavailable_guide_zero_data_and_ui", obs, env, s,
+                        state="BLOCKED", reason="NETWORK_UNAVAILABLE", write=False,
+                        observed=False, verified=False, scope="NONE", extra=extra)
+
     # F07 process level: real hung/spewing fake-adb child is killed and bounded.
     with IsolatedWorkspace("f07-process") as ws:
         world = FakeDeviceWorld({serial: FakeDeviceState(alias="qa-device-a")})
