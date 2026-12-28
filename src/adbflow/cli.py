@@ -12,7 +12,8 @@ from datetime import datetime
 from typing import Any, TextIO
 
 from .clock import Clock, SystemClock
-from .contracts import CONTRACT, Outcome, Reason, Request, exit_code
+from .contracts import CONTRACT, INPUT_OPTION_TYPES, Outcome, Reason, Request, exit_code
+from .runtime_contract import fixed_diagnostics, validate_envelope_dict
 from .redaction import masked_serial, opaque_alias, valid_open_ssid, valid_serial
 
 
@@ -21,7 +22,7 @@ class RequestError(Exception):
 
 
 def _option_type(name: str, spec: dict[str, Any]) -> dict[str, Any]:
-    base = CONTRACT["option_types"][spec["type"]]
+    base = INPUT_OPTION_TYPES[spec["type"]]
     if "enum" in spec:
         base = dict(base)
         base["values"] = spec["enum"]
@@ -48,7 +49,7 @@ def _parse_scalar(value: str, spec: dict[str, Any]) -> object:
     if kind == "comma-list":
         if not value or any(ch.isspace() for ch in value):
             raise RequestError()
-        values = value.split(CONTRACT["option_types"][spec["type"]]["separator"])
+        values = value.split(INPUT_OPTION_TYPES[spec["type"]]["separator"])
         if any(not item for item in values) or len(set(values)) != len(values):
             raise RequestError()
         allowed = _option_type("", spec)["values"]
@@ -177,8 +178,9 @@ def rejection_outcome(clock: Clock) -> Outcome:
         device=None,
         write_dispatched=False,
         observed_transition=False,
-        verified=False,
+        verified=None,
         verified_scope="NONE",
+        observations=fixed_diagnostics(),
         observed_at=clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
 
@@ -196,13 +198,15 @@ def dry_run_outcome(request: Request, clock: Clock) -> Outcome:
             "model": None,
             "identity_verified": False,
         },
-        verified=False,
+        verified=None,
         verified_scope="PLAN_ONLY",
+        observations=fixed_diagnostics(),
         observed_at=clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
 
 
 def serialize_envelope(envelope: dict[str, Any]) -> str:
+    validate_envelope_dict(envelope)
     return json.dumps(envelope, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
 
 
@@ -252,8 +256,9 @@ def run_cli(
                     device=None,
                     write_dispatched=False,
                     observed_transition=False,
-                    verified=False,
+                    verified=None,
                     verified_scope="NONE",
+                    observations=fixed_diagnostics(state_commit_failed=True),
                     observed_at=runtime.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
                 )
     envelope = outcome.envelope()

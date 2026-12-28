@@ -22,6 +22,10 @@ PINNED_ADB_VERSION_LINE = "Version 37.0.3-16887417"
 HOST_OUTPUT_LIMIT = 256 * 1024
 DEVICE_OUTPUT_LIMIT = 2 * 1024 * 1024
 _PERMISSION_MARKERS = (b"permission denial", b"securityexception", b"requires android.permission")
+_ANOMALOUS_STDERR_MARKERS = (
+    b"error", b"exception", b"failed", b"failure", b"timeout", b"denied",
+    b"invalid", b"unavailable", b"corrupt", b"panic", b"fatal",
+)
 
 
 class AdbTrustError(Exception):
@@ -45,6 +49,7 @@ class TransportResult:
     stdout: bytes = b""
     permission_denied: bool = False
     stderr_present: bool = False
+    stderr_anomalous: bool = False
 
     @property
     def exited_ok(self) -> bool:
@@ -199,6 +204,9 @@ class SubprocessAdbTransport:
             self.verify_trust()
         except AdbTrustError:
             return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=False)
+        # Sample cooperative cancellation at the actual Popen boundary.
+        if cancel.is_cancelled():
+            return TransportResult(ResultStatus.CANCELLED, initiated=False)
         argv = [self._program, *self._leading_args, *adb_args]
         try:
             proc = subprocess.Popen(
@@ -248,20 +256,24 @@ class SubprocessAdbTransport:
         overflow = bool(out_box.get("overflow", False))
         permission = bool(out_box.get("permission", False) or err_box.get("permission", False))
         stderr_present = bool(err_box.get("present", False))
+        stderr_anomalous = bool(err_box.get("anomalous", False))
         if interrupted is not None:
             return TransportResult(
                 interrupted, initiated=True, stdout=b"",
                 permission_denied=permission, stderr_present=stderr_present,
+                stderr_anomalous=stderr_anomalous,
             )
         if overflow:
             return TransportResult(
                 ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=proc.returncode,
                 stdout=b"", permission_denied=permission, stderr_present=stderr_present,
+                stderr_anomalous=stderr_anomalous,
             )
         return TransportResult(
             ResultStatus.EXITED, initiated=True, returncode=proc.returncode,
             stdout=bytes(out_box.get("data", b"")), permission_denied=permission,
             stderr_present=stderr_present,
+            stderr_anomalous=stderr_anomalous,
         )
 
     @staticmethod
@@ -270,6 +282,7 @@ class SubprocessAdbTransport:
         overflow = False
         present = False
         permission = False
+        anomalous = False
         rolling = bytearray()
         try:
             while True:
@@ -280,6 +293,8 @@ class SubprocessAdbTransport:
                 combined = (bytes(rolling[-48:]) + chunk).lower()
                 if any(marker in combined for marker in _PERMISSION_MARKERS):
                     permission = True
+                if not collect and any(marker in combined for marker in _ANOMALOUS_STDERR_MARKERS):
+                    anomalous = True
                 rolling = bytearray(chunk[-64:])
                 if collect:
                     if len(data) + len(chunk) > limit:
@@ -293,7 +308,7 @@ class SubprocessAdbTransport:
                 pipe.close()  # type: ignore[attr-defined]
             except Exception:
                 pass
-        box.update(data=bytes(data), overflow=overflow, present=present, permission=permission)
+        box.update(data=bytes(data), overflow=overflow, present=present, permission=permission, anomalous=anomalous)
 
     @staticmethod
     def _stop_process(proc: subprocess.Popen[bytes]) -> None:

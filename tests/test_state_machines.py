@@ -101,7 +101,8 @@ class ReliabilityTests(WorkflowBase):
                 self.assertIsNone(outcome.verified)
                 self.assertEqual(outcome.verified_scope, "NONE")
                 self.assertEqual(outcome.next_step, {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False})
-                self.assertEqual(outcome.observations, {"pending_intent_count": 1})
+                for key, value in {"pending_intent_count": 1}.items():
+                    self.assertEqual(outcome.observations[key], value)
                 self.assertEqual(len(h.service.intents.list_safe()), 1)
                 self.assertEqual(len(h.transport.mutation_calls()), 1)
                 h.close()
@@ -135,11 +136,11 @@ class ReliabilityTests(WorkflowBase):
         self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
         self.assertTrue(outcome.write_dispatched)
 
-    def test_f08_nonzero_is_determined_rejection_only_after_final_read(self) -> None:
+    def test_f08_nonzero_without_authenticated_receipt_is_not_rejection(self) -> None:
         h = self.prepared_apply()
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), result(ResultStatus.EXITED, initiated=True, returncode=1, stdout=b""))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "FAIL", 30, "CONNECT_REJECTED")
+        self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
         self.assertTrue(outcome.write_dispatched)
         self.assertEqual(len(h.transport.mutation_calls()), 1)
 
@@ -147,10 +148,11 @@ class ReliabilityTests(WorkflowBase):
         h = self.make()
         h.transport.always("get-state", result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("check", "read_only", serial=SERIAL))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(outcome.verified)
         self.assertEqual(h.transport.mutation_calls(), [])
 
-    def test_output_limit_after_write_may_pass_only_with_trusted_final_state(self) -> None:
+    def test_output_limit_after_write_remains_outcome_unknown(self) -> None:
         h = self.make()
         h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
         conflict_responses(h.transport)
@@ -158,15 +160,16 @@ class ReliabilityTests(WorkflowBase):
             h.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "PASS", 0, "WIFI_ASSOCIATION_AND_IP_OBSERVED")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OUTCOME_UNKNOWN")
+        self.assertIsNone(outcome.verified)
         self.assertTrue(outcome.write_dispatched)
-        self.assertTrue(outcome.observed_transition)
+        self.assertFalse(outcome.observed_transition)
 
-    def test_explicit_connection_failed_is_fail_rejected_without_resend(self) -> None:
+    def test_explicit_connection_failed_marker_is_not_an_authenticated_receipt(self) -> None:
         h = self.prepared_apply()
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection failed\n"))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "FAIL", 30, "CONNECT_REJECTED")
+        self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
         self.assertEqual(len(h.transport.mutation_calls()), 1)
 
 
@@ -182,18 +185,22 @@ class OutOfRangeIdentityScopeTests(WorkflowBase):
         self.assertEqual(check.data, {})
 
         status = h.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID))
-        self.assert_outcome(status, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assert_outcome(status, "BLOCKED", 20, "UNSUPPORTED_OS")
+        self.assertIsNone(status.verified)
         self.assertFalse(status.write_dispatched)
         self.assertFalse(status.observed_transition)
         self.assertEqual(status.data, {})
-        self.assertEqual(status.observations, {})
+        for key in ("state_commit_failed", "lock_release_failed", "lock_ownership_lost", "transport_calls", "device_read_calls", "write_start_calls"):
+            self.assertIn(key, status.observations)
+        self.assertNotIn("wifi_enabled", status.observations)
 
         guide = h.service.execute(Request("google.guide", "read_only", serial=SERIAL))
-        self.assert_outcome(guide, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assert_outcome(guide, "BLOCKED", 20, "UNSUPPORTED_OS")
+        self.assertIsNone(guide.verified)
         self.assertFalse(guide.write_dispatched)
         self.assertFalse(guide.observed_transition)
         self.assertEqual(guide.data, {})
-        self.assertEqual(guide.observations, {})
+        self.assertNotIn("wifi_enabled", guide.observations)
 
         # Audit the other identity-preflight entry points with the same API37 boundary.
         h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
@@ -205,17 +212,20 @@ class OutOfRangeIdentityScopeTests(WorkflowBase):
         for name, request in other_cases:
             with self.subTest(operation=name):
                 outcome = h.service.execute(request)
-                self.assert_outcome(outcome, "BLOCKED", 20, "UNVERIFIED_COMBO")
+                self.assert_outcome(outcome, "BLOCKED", 20, "UNSUPPORTED_OS")
+                self.assertIsNone(outcome.verified)
                 self.assertFalse(outcome.write_dispatched)
                 self.assertFalse(outcome.observed_transition)
                 self.assertEqual(outcome.data, {})
-                self.assertEqual(outcome.observations, {})
+                self.assertIn("transport_calls", outcome.observations)
+                self.assertNotIn("wifi_enabled", outcome.observations)
                 self.assertNotIn(SSID, json.dumps(outcome.envelope()))
                 self.assertNotIn(SERIAL, json.dumps(outcome.envelope()))
 
         pending = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
         recover = h.service.execute(Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID))
-        self.assert_outcome(recover, "BLOCKED", 20, "UNVERIFIED_COMBO")
+        self.assert_outcome(recover, "BLOCKED", 20, "UNSUPPORTED_OS")
+        self.assertIsNone(recover.verified)
         self.assertFalse(recover.write_dispatched)
         self.assertFalse(recover.observed_transition)
         self.assertEqual(h.service.intents.pending(canonical_device_key(SERIAL))["intent_id"], pending["intent_id"])
@@ -238,11 +248,11 @@ class HumanAndGoogleTests(WorkflowBase):
             if report == "waiting":
                 self.assertEqual(outcome.manual_action, CONTRACT["manual_actions"]["wifi.manual"])
 
-    def test_f09_wrong_password_report_is_only_observed_mismatch_not_auth_attribution(self) -> None:
+    def test_f09_wrong_password_report_is_only_observed_conflict_not_auth_attribution(self) -> None:
         h = self.make()
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text("lab-other-network", ip="10.4.4.4")))
         outcome = h.service.execute(Request("wifi.manual", "manual_report", serial=SERIAL, security="wpa2", human_report="completed", target_ssid=SSID))
-        self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
+        self.assert_outcome(outcome, "BLOCKED", 20, "STATE_CONFLICT")
         self.assertNotEqual(outcome.reason.value, "AUTH_REJECTED")
         self.assertEqual(h.transport.mutation_calls(), [])
 
@@ -306,7 +316,7 @@ class HumanAndGoogleTests(WorkflowBase):
         outcome = h.service.execute(Request("google.verify", "manual_report", serial=SERIAL, human_report="completed"))
         self.assert_outcome(outcome, "PASS", 0, "GOOGLE_ACCOUNT_OBSERVED")
         self.assertEqual(outcome.verified_scope, "ACCOUNT_PRESENCE_ONLY")
-        self.assertEqual(outcome.observations, {"google_type_count": 1})
+        self.assertEqual(outcome.observations["google_type_count"], 1)
         self.assertFalse(outcome.write_dispatched)
         self.assertFalse(outcome.observed_transition)
         account_calls = [call for call in h.transport.device_calls if "account" in call]
@@ -327,7 +337,8 @@ class HumanAndGoogleTests(WorkflowBase):
         h = self.install_google(account=None)
         h.transport.always(("shell", "dumpsys", "account", "--checkin"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("google.verify", "manual_report", serial=SERIAL, human_report="completed"))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(outcome.verified)
 
 
 if __name__ == "__main__":

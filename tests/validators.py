@@ -1,106 +1,167 @@
+"""Independent test oracle built directly from the frozen v2 JSON/schema."""
+
 from __future__ import annotations
 
+import json
 import re
-from typing import Any
-
-from adbflow.contracts import CONTRACT
-
-
-SCOPES = set(CONTRACT["json_schema"]["properties"]["verified_scope"]["enum"])
+from datetime import datetime
+from pathlib import Path
 
 
-def validate_envelope(envelope: dict[str, Any]) -> None:
-    assert set(envelope) == set(CONTRACT["envelope_fields"])
-    assert "changed" not in envelope
-    assert envelope["schema_version"] == "1.0"
-    assert isinstance(envelope["request_id"], str) and envelope["request_id"]
-    operation, mode = envelope["operation"], envelope["mode"]
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACT = json.loads((ROOT / "src/adbflow/contract_v2.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((ROOT / "src/adbflow/contract_v2.schema.json").read_text(encoding="utf-8"))
+ROWS = CONTRACT["exit_catalog"]
+UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+MANUAL_REASONS = {
+    "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+    "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
+}
+
+
+def _time(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).tzinfo is not None
+    except ValueError:
+        return False
+
+
+def _device(value: object) -> bool:
+    if value is None:
+        return True
+    return (
+        isinstance(value, dict)
+        and set(value) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
+        and isinstance(value["alias"], str) and bool(value["alias"])
+        and isinstance(value["masked_serial"], str) and bool(value["masked_serial"])
+        and value["transport"] == "usb"
+        and (value["model"] is None or isinstance(value["model"], str))
+        and isinstance(value["identity_verified"], bool)
+    )
+
+
+def _observations(value: object) -> None:
+    assert isinstance(value, dict)
+    allowed = CONTRACT["observation_contract"]["allowed_keys"]
+    assert set(value).issubset(allowed)
+    for key, item in value.items():
+        kinds = allowed[key]
+        if item is None:
+            assert "null" in kinds, key
+        elif isinstance(item, bool):
+            assert "boolean" in kinds and "integer" not in kinds, key
+        elif isinstance(item, int):
+            assert "nonnegative_integer" in kinds and item >= 0, key
+        else:
+            raise AssertionError(key)
+
+
+def _data(operation: str, reason: str, value: object) -> None:
+    assert isinstance(value, dict)
+    assert set(value).issubset(set(CONTRACT["data_shapes"]["object"]["properties"]))
+    assert all(item is not None for item in value.values())
+    for root, spec in CONTRACT["operation_data"].get(operation, {}).items():
+        if spec.get("required") and reason in spec["present_on_reason_codes"]:
+            assert root in value
+            if spec.get("array"):
+                assert isinstance(value[root], list)
+                if "length" in spec:
+                    assert len(value[root]) == spec["length"]
+                if not spec.get("empty_allowed", True):
+                    assert value[root]
+    for name, entries in value.items():
+        if name == "items":
+            assert isinstance(entries, list)
+            required = set(CONTRACT["data_shapes"]["inventory_item"]["required"])
+            for item in entries:
+                assert isinstance(item, dict) and set(item) == required
+                assert item["usb_eligible"] in (True, False)
+        elif name == "packages":
+            assert isinstance(entries, dict) and set(entries).issubset({"gms", "gsf", "vending"})
+            for entry in entries.values():
+                assert isinstance(entry, dict) and set(entry) == {"present", "version", "version_code"}
+        elif name == "authorizations":
+            assert isinstance(entries, list)
+            required = set(CONTRACT["data_shapes"]["authorization"]["required"])
+            for item in entries:
+                assert isinstance(item, dict) and set(item) == required
+                assert item["purpose"] in ("phase1-readonly", "phase1-open-wifi", "phase1-google-readonly", "phase1-acceptance")
+        elif name == "intents":
+            assert isinstance(entries, list)
+            required = set(CONTRACT["pending_intent_schema"]["required"])
+            for item in entries:
+                assert isinstance(item, dict) and set(item) == required
+                assert item["schema_version"] == "2.0"
+        elif name == "dispositions":
+            assert isinstance(entries, list)
+            required = set(CONTRACT["local_disposition_audit_schema"]["required"])
+            for item in entries:
+                assert isinstance(item, dict) and set(item) == required
+                assert item["schema_version"] == "2.0"
+                assert item["resolution"] == "LOCAL_DISPOSITION_RECORDED"
+                assert item["local_disposition"]["verified"] is None
+
+
+def validate_envelope(envelope: dict[str, object]) -> None:
+    # Use the independently frozen structural schema's exact key set/constants.
+    assert isinstance(envelope, dict)
+    assert set(envelope) == set(SCHEMA["required"])
+    assert envelope["schema_version"] == SCHEMA["properties"]["schema_version"]["const"] == "2.0"
+    assert envelope["contract_id"] == SCHEMA["properties"]["contract_id"]["const"] == CONTRACT["contract_id"]
+    assert isinstance(envelope["request_id"], str) and UUID4.fullmatch(envelope["request_id"])
+    operation, mode, state = envelope["operation"], envelope["mode"], envelope["state"]
     if operation == "invalid_request":
         assert mode == "invalid_request"
-        assert envelope["reason_code"] == "INVALID_REQUEST"
-        assert envelope["state"] == "NOT_RUN"
     else:
         assert operation in CONTRACT["operations"]
         assert mode in CONTRACT["operations"][operation]["modes"]
-        assert envelope["reason_code"] in CONTRACT["operations_reasons"][operation]
-        assert CONTRACT["reasons"][envelope["reason_code"]]["state"] == envelope["state"]
-    assert envelope["state"] in CONTRACT["state_exit"]
-    assert envelope["ok"] is (envelope["state"] == "PASS")
-    assert type(envelope["write_dispatched"]) is bool
-    assert type(envelope["observed_transition"]) is bool
-    assert envelope["verified"] is None or type(envelope["verified"]) is bool
-    if envelope["verified"] is True:
-        assert envelope["state"] == "PASS"
-    assert envelope["verified_scope"] in SCOPES
-    assert isinstance(envelope["observed_at"], str)
-    device = envelope["device"]
-    if device is not None:
-        assert set(device) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
-        assert device["transport"] == "usb"
-        assert isinstance(device["alias"], str) and isinstance(device["masked_serial"], str)
-        assert device["model"] is None or isinstance(device["model"], str)
-        assert type(device["identity_verified"]) is bool
-    state = envelope["state"]
-    error = envelope["error"]
+    reason = envelope["reason_code"]
+    assert reason in CONTRACT["reason_definitions"]
+    definition = CONTRACT["reason_definitions"][reason]
+    assert state == definition["state"]
+    assert CONTRACT["state_exit"][state] == definition["exit_code"]
+    assert isinstance(envelope["ok"], bool) and envelope["ok"] is (state == "PASS")
+    assert _device(envelope["device"])
+    assert isinstance(envelope["write_dispatched"], bool)
+    assert isinstance(envelope["observed_transition"], bool)
+    assert envelope["verified"] in (True, False, None)
+    assert envelope["verified_scope"] in CONTRACT["catalog_axes"]["verified_scope"]
     if state in ("BLOCKED", "FAIL"):
-        assert set(error) == {"code", "sanitized_message"}
-        assert error["code"] == envelope["reason_code"]
-        assert error["sanitized_message"] == CONTRACT["reasons"][error["code"]]["message"]
+        assert envelope["error"] == {"code": reason, "sanitized_message": definition["message"]}
     else:
-        assert error is None
+        assert envelope["error"] is None
     manual = envelope["manual_action"]
-    if manual is not None:
-        assert operation in CONTRACT["manual_action_allowed_operations"]
+    if reason in MANUAL_REASONS:
         assert manual == CONTRACT["manual_actions"][operation]
-    following = envelope["next"]
-    if following is not None:
-        assert set(following) == {"action", "reason_code", "automatic"}
-        assert following["action"] in CONTRACT["next_action_allowed_operations"]
-        assert isinstance(following["reason_code"], str)
-        assert following["automatic"] is False
-    observations = envelope["observations"]
-    assert isinstance(observations, dict)
-    allowed = set(CONTRACT["observation_contract"]["allowed_keys"])
-    assert set(observations) <= allowed
-    for value in observations.values():
-        assert isinstance(value, bool) or (type(value) is int and value >= 0)
-    data = envelope["data"]
-    assert isinstance(data, dict)
-    assert set(data) <= {"items", "packages", "authorizations", "intents"}
-    if operation != "invalid_request":
-        operation_data = CONTRACT["operation_data"][operation]
-        assert set(data) <= set(operation_data), (operation, set(data), set(operation_data))
-        for key, rule in operation_data.items():
-            if rule.get("required") and envelope["state"] == "PASS":
-                assert key in data, (operation, key, "required")
-            if key in data and rule.get("array"):
-                assert isinstance(data[key], list), (operation, key, "array")
-                if not rule.get("empty_allowed", False):
-                    assert data[key], (operation, key, "empty forbidden")
-                if "length" in rule:
-                    assert len(data[key]) == rule["length"], (operation, key, rule["length"])
-    if "items" in data:
-        for item in data["items"]:
-            assert set(item) == {"alias", "masked_serial", "state", "model", "product", "device", "usb_eligible"}
-            assert type(item["usb_eligible"]) is bool
-    if "packages" in data:
-        assert set(data["packages"]) <= {"gms", "gsf", "vending"}
-        for item in data["packages"].values():
-            assert set(item) == {"present", "version", "version_code"}
-            assert type(item["present"]) is bool
-            assert item["version"] is None or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", item["version"])
-            assert item["version_code"] is None or (type(item["version_code"]) is int and item["version_code"] >= 0)
-    if "authorizations" in data:
-        keys = set(CONTRACT["data_shapes"]["authorization"]["required"])
-        for item in data["authorizations"]:
-            assert set(item) == keys
-            assert item["transport"] == "usb"
-            assert item["not_timeprice"] is True
-            assert item["actions"] == sorted(set(item["actions"]))
-            assert item["approved_open_refs"] == sorted(set(item["approved_open_refs"]))
-    if "intents" in data:
-        for item in data["intents"]:
-            assert set(item) == set(CONTRACT["data_shapes"]["pending_intent"]["required"])
-            assert item["schema_version"] == "1.0" and item["operation"] == "wifi.connect.open"
-            assert re.fullmatch(r"[0-9a-f]{64}", item["canonical_device_key"])
-            assert re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", item["intent_id"])
+    else:
+        assert manual is None
+    next_step = envelope["next"]
+    if next_step is not None:
+        assert set(next_step) == {"action", "reason_code", "automatic"}
+        assert next_step["action"] in CONTRACT["next_action_allowed_operations"]
+        assert next_step["reason_code"] == reason
+        assert next_step["automatic"] is False
+    _observations(envelope["observations"])
+    _data(operation, reason, envelope["data"])
+    assert envelope["observed_at"] is None or _time(envelope["observed_at"])
+
+    candidates = [
+        row for row in ROWS if (
+            row["operation"] == operation and row["reason_code"] == reason
+            and row["status"] == state and row["exit_code"] == definition["exit_code"]
+            and row["verified"] is envelope["verified"]
+            and row["verified_scope"] == envelope["verified_scope"]
+            and row["write_dispatched"] is envelope["write_dispatched"]
+            and row["observed_transition"] is envelope["observed_transition"]
+        )
+    ]
+    assert candidates, ("no exact v2 row", operation, reason, state, envelope["verified"])
+    pending = envelope["pending_intent_id"]
+    assert pending is None or isinstance(pending, str) and UUID4.fullmatch(pending)
+    effects = {row["pending_effect"] for row in candidates}
+    if effects == {"NONE"}:
+        assert pending is None
+    elif "NONE" not in effects:
+        assert pending is not None

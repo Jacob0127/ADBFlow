@@ -1,0 +1,652 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest import mock
+
+from adbflow.auth import AuthStatus
+from adbflow.clock import SystemClock
+from adbflow.contracts import CONTRACT, Outcome, Reason, Request
+from adbflow.intents import IntentStore
+from adbflow.locking import LockOwnershipLost
+from adbflow.parsers import parse_inventory
+from adbflow.redaction import canonical_device_key
+from adbflow.runtime_contract import fixed_diagnostics, validate_envelope_dict
+from adbflow.state import SecureStateRoot, StateSecurityError
+from adbflow.transport import AdbTrustError, ResultStatus, TransportResult
+
+from tests.helpers import (
+    SERIAL, SSID, make_harness, conflict_responses, ok, result, wifi_status_text,
+)
+
+
+HOST_VERSION = "Android Debug Bridge version 1.0.41\nVersion 37.0.3-16887417\n"
+
+
+def workspace_env() -> dict[str, str]:
+    env = os.environ.copy()
+    source = Path(__file__).resolve().parents[1] / "src"
+    env["PYTHONPATH"] = str(source) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    return env
+
+
+WORKER = r"""
+import sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+from adbflow.auth import AuthorizationStore
+from adbflow.locking import CanonicalLockManager
+from adbflow.state import SecureStateRoot
+
+root = SecureStateRoot(Path(sys.argv[1]))
+serial, mode, gate, marker, hold = sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], float(sys.argv[6])
+store = AuthorizationStore(root)
+if gate:
+    while not Path(gate).exists():
+        time.sleep(0.005)
+if marker:
+    Path(marker).write_text("ready", encoding="ascii")
+now = datetime.now(timezone.utc)
+if mode == "revoke_hold":
+    manager = CanonicalLockManager(root)
+    with manager.acquire(serial, 5000) as lock:
+        if marker:
+            Path(marker).write_text("holding", encoding="ascii")
+        value = store.revoke_locked(lock, serial, now)
+        print("RESULT " + ("ok" if value is not None else "none"), flush=True)
+        time.sleep(hold)
+elif mode == "revoke_wait":
+    manager = CanonicalLockManager(root)
+    with manager.acquire(serial, 5000) as lock:
+        value = store.revoke_locked(lock, serial, now)
+        print("RESULT " + ("ok" if value is not None else "none"), flush=True)
+elif mode == "register":
+    manager = CanonicalLockManager(root)
+    with manager.acquire(serial, 5000) as lock:
+        store.register_locked(lock, serial=serial, alias="race-a", ttl_minutes=30, purpose="phase1-open-wifi",
+                              actions=["check", "wifi_open_apply"],
+                              observed_inventory={"model": "model-a", "product": "product-a", "device": "device-a"}, now=now)
+        print("RESULT ok", flush=True)
+elif mode == "approve_wait":
+    manager = CanonicalLockManager(root)
+    with manager.acquire(serial, 5000) as lock:
+        value = store.approve_open_locked(lock, serial, "lab-open-network", "race-approved", now)
+        print("RESULT " + ("ok" if value is not None else "none"), flush=True)
+"""
+
+
+class SpawnedWorker:
+    def __init__(self, test: unittest.TestCase, root: Path, mode: str, *, gate: Path | None = None,
+                 marker: Path | None = None, hold: float = 0.0) -> None:
+        self.process = subprocess.Popen(
+            [sys.executable, "-c", WORKER, str(root), SERIAL, mode, str(gate or ""), str(marker or ""), str(hold)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, env=workspace_env(),
+        )
+        test.addCleanup(self._stop)
+
+    def _stop(self) -> None:
+        if self.process.poll() is None:
+            self.process.kill()
+        self.process.wait(timeout=5)
+        for stream in (self.process.stdout, self.process.stderr):
+            if stream:
+                stream.close()
+
+    def result(self) -> str:
+        assert self.process.stdout is not None
+        line = self.process.stdout.readline().strip()
+        if not line:
+            error = self.process.stderr.read() if self.process.stderr else ""
+            raise AssertionError(error[-1000:])
+        return line.removeprefix("RESULT ")
+
+
+class V2EnvelopeAndTrustTests(unittest.TestCase):
+    def test_envelope_validator_fails_closed_and_preserves_fixed_diagnostics(self) -> None:
+        illegal = Outcome("inventory", "read_only", Reason.DEVICE_UNAUTHORIZED)
+        envelope = illegal.envelope()
+        validate_envelope_dict(envelope)
+        self.assertEqual(envelope["schema_version"], "2.0")
+        self.assertEqual(envelope["contract_id"], "adbflow-phase1-v2-hardened")
+        self.assertEqual(envelope["reason_code"], "INTERNAL_ERROR")
+        self.assertIsNone(envelope["verified"])
+        self.assertEqual(envelope["observations"], fixed_diagnostics(state_commit_failed=True))
+
+        bad_data = Outcome(
+            "inventory", "read_only", Reason.INVENTORY_OBSERVED,
+            verified=True, verified_scope="HOST_INVENTORY", data={"items": []},
+            observations={"transport_calls": float("nan")},
+        )
+        recovered = bad_data.envelope()
+        self.assertEqual(recovered["reason_code"], "INVENTORY_OBSERVED")
+        self.assertEqual(recovered["observations"], {})
+        self.assertEqual(recovered["data"], {"items": []})
+        validate_envelope_dict(recovered)
+        with self.assertRaises(Exception):
+            validate_envelope_dict(dict(recovered, verified=False))
+        old = CONTRACT["v1_preservation_and_mapping"]["reason_mapping"]
+        self.assertEqual(old["VERIFY_UNAVAILABLE"]["v2_reason_code"], "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(old["VERIFY_UNAVAILABLE"]["v2_verified"])
+        self.assertEqual(old["INTENT_DISPOSED"]["v2_reason_code"], "LOCAL_DISPOSITION_RECORDED")
+        self.assertIsNone(old["INTENT_DISPOSED"]["v2_verified"])
+
+    def test_trust_pin_failure_is_reachable_for_all_nine_operations_without_write(self) -> None:
+        cases = [
+            ("inventory", Request("inventory", "read_only")),
+            ("check", Request("check", "read_only", serial=SERIAL)),
+            ("auth.register", Request("auth.register", "local_mutation", serial=SERIAL, alias="lab-a", ttl_minutes=30, purpose="phase1-acceptance", actions=("check",))),
+            ("wifi.status", Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID)),
+            ("wifi.connect", Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID)),
+            ("wifi.manual", Request("wifi.manual", "manual_report", serial=SERIAL, security="wpa2", human_report="completed", target_ssid=SSID)),
+            ("wifi.recover", Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID)),
+            ("google.guide", Request("google.guide", "read_only", serial=SERIAL)),
+            ("google.verify", Request("google.verify", "manual_report", serial=SERIAL, human_report="completed")),
+        ]
+        for operation, request in cases:
+            with self.subTest(operation=operation):
+                h = make_harness(register_serial=None if operation in ("inventory", "auth.register") else SERIAL)
+                self.addCleanup(h.close)
+                if operation == "wifi.connect":
+                    h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+                h.transport.verify_trust_error = AdbTrustError("pin")
+                outcome = h.service.execute(request)
+                env = outcome.envelope()
+                self.assertEqual(env["reason_code"], "PRODUCTION_ADB_UNTRUSTED")
+                self.assertFalse(env["verified"])
+                self.assertFalse(env["write_dispatched"])
+                self.assertEqual(env["verified_scope"], "NONE")
+                self.assertEqual(h.transport.mutation_calls(), [])
+
+    def test_protected_apply_and_dry_run_do_not_call_pin(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        protected = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="wpa3"))
+        self.assertEqual(protected.envelope()["reason_code"], "CREDENTIAL_CHANNEL_UNAVAILABLE")
+        self.assertEqual(h.transport.verify_count, 0)
+        dry = h.cli(["wifi", "connect", "--serial", SERIAL, "--security", "open"])[1]
+        self.assertEqual(dry["reason_code"], "PLAN_ONLY")
+        self.assertIsNone(dry["verified"])
+        self.assertEqual(h.transport.verify_count, 0)
+
+    def test_usb_eligibility_requires_host_physical_evidence_not_serial_shape(self) -> None:
+        no_evidence = b"List of devices attached\nSYNTHETIC-SERIAL-01\tdevice model:LabModel\n"
+        self.assertFalse(parse_inventory(no_evidence)[0].usb_eligible)
+        ambiguous = b"List of devices attached\nSYNTHETIC-SERIAL-01\tdevice usb:1-2 usb:2-1\n"
+        self.assertFalse(parse_inventory(ambiguous)[0].usb_eligible)
+        h = make_harness(register_serial=None)
+        self.addCleanup(h.close)
+        h.transport.always("version", ok(HOST_VERSION))
+        h.transport.always("devices -l", ok(no_evidence.decode("ascii")))
+        outcome = h.service.execute(Request(
+            "auth.register", "local_mutation", serial=SERIAL, alias="lab-a",
+            ttl_minutes=30, purpose="phase1-acceptance", actions=("check",),
+        ))
+        self.assertEqual(outcome.envelope()["reason_code"], "TRANSPORT_DISCONNECTED")
+        self.assertFalse(outcome.envelope()["verified"])
+        self.assertEqual(list(h.root.directory("auth").glob("*.json")), [])
+
+    def test_anomalous_stderr_is_unknown_and_never_dispatched(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.transport.on("get-state", TransportResult(
+            ResultStatus.EXITED, True, returncode=0, stdout=b"device\n",
+            stderr_present=True, stderr_anomalous=True,
+        ))
+        outcome = h.service.execute(Request("check", "read_only", serial=SERIAL))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(h.transport.mutation_calls(), [])
+
+    def test_cancel_is_reachable_pre_popen_and_post_popen_is_unknown(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.cancel.cancel()
+        cancelled = h.service.execute(Request("check", "read_only", serial=SERIAL))
+        env = cancelled.envelope()
+        self.assertEqual(env["reason_code"], "USER_CANCELLED")
+        self.assertIsNone(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(h.transport.device_calls, [])
+
+        h2 = make_harness()
+        self.addCleanup(h2.close)
+        h2.store.approve_open(SERIAL, SSID, "lab-approved", h2.clock.now())
+        conflict_responses(h2.transport)
+        h2.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        original_arm = h2.service.intents.arm
+        def arm_then_cancel(*args, **kwargs):
+            record = original_arm(*args, **kwargs)
+            h2.cancel.cancel()
+            return record
+        with mock.patch.object(h2.service.intents, "arm", side_effect=arm_then_cancel):
+            pre = h2.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+        self.assertEqual(pre.envelope()["reason_code"], "USER_CANCELLED")
+        self.assertIsNone(pre.envelope()["verified"])
+        self.assertFalse(pre.envelope()["write_dispatched"])
+        self.assertEqual(h2.transport.mutation_calls(), [])
+        self.assertEqual(h2.service.intents.list_safe(), [])
+        self.assertEqual(len(list(h2.root.directory("intent-history").glob("*.aborted.json"))), 1)
+
+        h3 = make_harness()
+        self.addCleanup(h3.close)
+        h3.store.approve_open(SERIAL, SSID, "lab-approved", h3.clock.now())
+        conflict_responses(h3.transport)
+        h3.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h3.transport.on(
+            ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+            lambda _s, _a, _c: h3.cancel.cancel() or result(ResultStatus.CANCELLED, initiated=True),
+        )
+        post = h3.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+        env = post.envelope()
+        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        pending = h3.service.intents.list_safe()
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0]["phase"], "dispatched")
+
+    def test_cancel_token_does_not_add_reasons_to_local_only_operations(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.cancel.cancel()
+        self.assertEqual(h.service.execute(Request("auth.list", "local_read_only")).reason, Reason.AUTHORIZATION_LISTED)
+        self.assertEqual(h.service.execute(Request("intent.list", "local_read_only")).reason, Reason.INTENT_LISTED)
+        revoked = h.service.execute(Request("auth.revoke", "local_mutation", serial=SERIAL))
+        self.assertEqual(revoked.reason, Reason.AUTHORIZATION_REVOKED)
+        record = IntentStore(h.root).arm(canonical_device_key(SERIAL), h.clock.now())
+        disposed = h.service.execute(Request(
+            "intent.dispose", "local_mutation", serial=SERIAL,
+            intent_id=record["intent_id"], confirm_local_disposition=True,
+        ))
+        self.assertEqual(disposed.reason, Reason.LOCAL_DISPOSITION_RECORDED)
+        self.assertIsNone(disposed.verified)
+
+
+class B3CrossProcessAndFaultTests(unittest.TestCase):
+    def test_real_cross_process_revokes_commit_epoch_exactly_once(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        gate = Path(h.temp.name) / "go"
+        workers = [
+            SpawnedWorker(self, Path(h.temp.name), "revoke_wait", gate=gate)
+            for _ in range(4)
+        ]
+        gate.write_text("go", encoding="ascii")
+        results = [worker.result() for worker in workers]
+        self.assertEqual(results.count("ok"), 1)
+        self.assertEqual(results.count("none"), 3)
+        final = h.store.raw_lookup(SERIAL)
+        self.assertIsNotNone(final)
+        self.assertEqual(final["revocation_epoch"], 1)
+        self.assertEqual(final["authority_generation"], 1)
+
+    def test_real_cross_process_approve_and_revoke_preserve_epoch_and_revocation(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        gate = Path(h.temp.name) / "race-go"
+        approver = SpawnedWorker(self, Path(h.temp.name), "approve_wait", gate=gate)
+        revoker = SpawnedWorker(self, Path(h.temp.name), "revoke_wait", gate=gate)
+        gate.write_text("go", encoding="ascii")
+        approver.result()
+        revoker.result()
+        final = h.store.raw_lookup(SERIAL)
+        self.assertIsNotNone(final)
+        self.assertEqual(final["revocation_epoch"], 1)
+        self.assertIsNotNone(final["revoked_at"])
+        self.assertGreaterEqual(final["authority_generation"], 1)
+        decision = h.store.decision(SERIAL, "wifi_open_apply", datetime.now(timezone.utc))
+        self.assertIs(decision.status, AuthStatus.EXPIRED)
+
+    def test_revoke_before_popen_waits_for_real_lock_and_blocks_all_writes(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.service.locks._clock = SystemClock()
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        marker = Path(h.temp.name) / "holding"
+        worker = SpawnedWorker(self, Path(h.temp.name), "revoke_hold", marker=marker, hold=0.35)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and (
+            not marker.exists() or marker.read_text(encoding="ascii") != "holding"
+        ):
+            time.sleep(0.01)
+        self.assertEqual(marker.read_text(encoding="ascii"), "holding")
+        outcome = h.service.execute(Request(
+            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+            lock_wait_ms=2000,
+        ))
+        self.assertEqual(worker.result(), "ok")
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "AUTHORIZATION_EXPIRED")
+        self.assertFalse(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(h.transport.mutation_calls(), [])
+        self.assertEqual(h.store.raw_lookup(SERIAL)["revocation_epoch"], 1)
+
+    def test_revoke_after_fake_popen_is_blocked_then_preserves_dispatch_fact(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        entered, release = threading.Event(), threading.Event()
+        def paused_popen(_serial, _args, _cancel):
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test coordination timeout")
+            return result(ResultStatus.EXITED, initiated=True, returncode=0, stdout=b"Connection initiated\n")
+        h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), paused_popen)
+        holder: list[object] = []
+        errors: list[BaseException] = []
+        def apply() -> None:
+            try:
+                holder.append(h.service.execute(Request(
+                    "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+                )))
+            except BaseException as exc:
+                errors.append(exc)
+        thread = threading.Thread(target=apply, daemon=True)
+        thread.start()
+        self.assertTrue(entered.wait(5))
+        marker = Path(h.temp.name) / "revoke-ready"
+        worker = SpawnedWorker(self, Path(h.temp.name), "revoke_wait", marker=marker)
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not marker.exists():
+            time.sleep(0.01)
+        self.assertTrue(marker.exists())
+        time.sleep(0.15)
+        self.assertIsNone(worker.process.poll())
+        release.set()
+        thread.join(timeout=10)
+        self.assertFalse(errors)
+        self.assertEqual(len(holder), 1)
+        outcome = holder[0]
+        env = outcome.envelope()
+        self.assertTrue(env["write_dispatched"])
+        self.assertFalse(env["observed_transition"])
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+        self.assertEqual(worker.result(), "ok")
+        self.assertEqual(h.store.raw_lookup(SERIAL)["revocation_epoch"], 1)
+        before = len(h.transport.mutation_calls())
+        blocked = h.service.execute(Request(
+            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+        ))
+        self.assertEqual(blocked.envelope()["reason_code"], "AUTHORIZATION_EXPIRED")
+        self.assertFalse(blocked.envelope()["write_dispatched"])
+        self.assertEqual(len(h.transport.mutation_calls()), before)
+
+    def test_final_popen_start_recheck_consumes_committed_epoch_without_write(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        original_arm = h.service.intents.arm
+        key = canonical_device_key(SERIAL)
+        auth_path = h.root.directory("auth") / f"{key}.json"
+        def arm_then_commit_revocation(*args, **kwargs):
+            record = original_arm(*args, **kwargs)
+            current = json.loads(auth_path.read_text(encoding="ascii"))
+            current["revocation_epoch"] += 1
+            current["revoked_at"] = h.clock.now().isoformat()
+            current["authority_generation"] += 1
+            auth_path.write_text(json.dumps(current, separators=(",", ":")), encoding="ascii")
+            return record
+        with mock.patch.object(h.service.intents, "arm", side_effect=arm_then_commit_revocation):
+            outcome = h.service.execute(Request(
+                "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+            ))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "AUTHORIZATION_EXPIRED_BEFORE_WRITE")
+        self.assertFalse(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(h.transport.mutation_calls(), [])
+        self.assertEqual(h.service.intents.list_safe(), [])
+
+    def test_corrupt_epoch_fails_closed_and_dispatch_commit_fault_stays_irreversible(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        key = canonical_device_key(SERIAL)
+        auth_path = h.root.directory("auth") / f"{key}.json"
+        current = json.loads(auth_path.read_text(encoding="ascii"))
+        current["revocation_epoch"] = -1
+        auth_path.write_text(json.dumps(current), encoding="ascii")
+        failed = h.service.execute(Request("check", "read_only", serial=SERIAL))
+        self.assertEqual(failed.envelope()["reason_code"], "INTERNAL_ERROR")
+        self.assertIsNone(failed.envelope()["verified"])
+        self.assertEqual(h.transport.calls, [])
+
+        h2 = make_harness()
+        self.addCleanup(h2.close)
+        h2.store.approve_open(SERIAL, SSID, "lab-approved", h2.clock.now())
+        conflict_responses(h2.transport)
+        h2.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h2.transport.on(
+            ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+            ok("Connection initiated\n"),
+        )
+        with mock.patch.object(h2.service.intents, "mark_dispatched", side_effect=StateSecurityError("commit")):
+            outcome = h2.service.execute(Request(
+                "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+            ))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        self.assertTrue(env["observations"]["state_commit_failed"])
+        pending = h2.service.intents.pending(key)
+        self.assertEqual(pending["phase"], "armed")
+        next_attempt = h2.service.execute(Request(
+            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+        ))
+        self.assertEqual(next_attempt.envelope()["reason_code"], "PENDING_INTENT")
+        self.assertEqual(len(h2.transport.mutation_calls()), 1)
+
+    def test_real_cross_process_register_and_revoke_preserve_monotonic_epoch(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        gate = Path(h.temp.name) / "register-race"
+        registrar = SpawnedWorker(self, Path(h.temp.name), "register", gate=gate)
+        revoker = SpawnedWorker(self, Path(h.temp.name), "revoke_wait", gate=gate)
+        gate.write_text("go", encoding="ascii")
+        self.assertEqual(registrar.result(), "ok")
+        self.assertEqual(revoker.result(), "ok")
+        final = h.store.raw_lookup(SERIAL)
+        self.assertIsNotNone(final)
+        self.assertEqual(final["revocation_epoch"], 1)
+        self.assertEqual(final["authority_generation"], 2)
+
+    def test_positive_fact_and_archive_faults_retain_verified_true(self) -> None:
+        for fault in ("fact", "archive"):
+            with self.subTest(fault=fault):
+                h = make_harness()
+                self.addCleanup(h.close)
+                h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+                conflict_responses(h.transport)
+                for text in (
+                    wifi_status_text(), wifi_status_text(),
+                    wifi_status_text(SSID, ip="10.2.3.4"), wifi_status_text(SSID, ip="10.2.3.4"),
+                ):
+                    h.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
+                h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection initiated\n"))
+                target = "record_terminal" if fault == "fact" else "archive"
+                with mock.patch.object(h.service.intents, target, side_effect=StateSecurityError(fault)):
+                    outcome = h.service.execute(Request(
+                        "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+                    ))
+                env = outcome.envelope()
+                self.assertEqual(env["reason_code"], "WIFI_ASSOCIATION_AND_IP_OBSERVED")
+                self.assertTrue(env["verified"])
+                self.assertTrue(env["observed_transition"])
+                self.assertTrue(env["write_dispatched"])
+                self.assertTrue(env["observations"]["state_commit_failed"])
+                pending = h.service.intents.pending(canonical_device_key(SERIAL))
+                self.assertEqual(pending["phase"], "dispatched")
+                if fault == "fact":
+                    self.assertIsNone(pending["verified"])
+                else:
+                    self.assertTrue(pending["verified"])
+                    recovered = h.service.execute(Request(
+                        "wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID,
+                    ))
+                    self.assertEqual(recovered.envelope()["reason_code"], "INTENT_VERIFIED_SATISFIED")
+                    self.assertIsNone(h.service.intents.pending(canonical_device_key(SERIAL)))
+
+    def test_ownership_loss_before_popen_blocks_write_with_armed_pending(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        held: list[object] = []
+        original_acquire = h.service.locks.acquire
+        def capture(*args, **kwargs):
+            lock = original_acquire(*args, **kwargs)
+            held.append(lock)
+            return lock
+        original_arm = h.service.intents.arm
+        def arm_then_lose(*args, **kwargs):
+            record = original_arm(*args, **kwargs)
+            held[0]._fence = ""
+            return record
+        with mock.patch.object(h.service.locks, "acquire", side_effect=capture), \
+             mock.patch.object(h.service.intents, "arm", side_effect=arm_then_lose):
+            outcome = h.service.execute(Request(
+                "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+            ))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "INTERNAL_ERROR")
+        self.assertIsNone(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(h.transport.mutation_calls(), [])
+        self.assertEqual(len(h.service.intents.list_safe()), 1)
+        self.assertEqual(h.service.intents.list_safe()[0]["phase"], "armed")
+
+    def test_ownership_loss_after_popen_is_unknown_and_keeps_armed_dispatch_fact(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        held: list[object] = []
+        original_acquire = h.service.locks.acquire
+        def capture(*args, **kwargs):
+            lock = original_acquire(*args, **kwargs)
+            held.append(lock)
+            return lock
+        def lose_after_start(_serial, _args, _cancel):
+            held[0]._fence = ""
+            return ok("Connection initiated\n")
+        h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), lose_after_start)
+        with mock.patch.object(h.service.locks, "acquire", side_effect=capture):
+            outcome = h.service.execute(Request(
+                "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+            ))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        self.assertTrue(env["observations"]["state_commit_failed"])
+        pending = h.service.intents.pending(canonical_device_key(SERIAL))
+        self.assertEqual(pending["phase"], "armed")
+
+    def test_release_failure_does_not_rewrite_result_and_blocks_future_work(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="10.2.3.4")))
+        held: list[object] = []
+        original_acquire = h.service.locks.acquire
+        def capture(*args, **kwargs):
+            lock = original_acquire(*args, **kwargs)
+            held.append(lock)
+            return lock
+        try:
+            with mock.patch.object(h.service.locks, "acquire", side_effect=capture), \
+                 mock.patch.object(h.service.locks._os_lock, "release", side_effect=RuntimeError("release")):
+                outcome = h.service.execute(Request(
+                    "wifi.status", "read_only", serial=SERIAL, target_ssid=SSID,
+                ))
+            env = outcome.envelope()
+            self.assertEqual(env["reason_code"], "WIFI_ASSOCIATION_AND_IP_OBSERVED")
+            self.assertTrue(env["verified"])
+            self.assertTrue(env["observations"]["lock_release_failed"])
+            self.assertTrue(env["observations"]["lock_ownership_lost"])
+            before = len(h.transport.calls)
+            blocked = h.service.execute(Request(
+                "wifi.status", "read_only", serial=SERIAL, target_ssid=SSID,
+            ))
+            self.assertEqual(blocked.envelope()["reason_code"], "INTERNAL_ERROR")
+            self.assertIsNone(blocked.envelope()["verified"])
+            self.assertEqual(len(h.transport.calls), before)
+        finally:
+            if held:
+                h.service.locks._os_lock.release(held[0]._os_handle)
+
+    def test_local_dispose_does_not_resurrect_or_change_revocation_epoch(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        key = canonical_device_key(SERIAL)
+        record = IntentStore(h.root).arm(key, h.clock.now())
+        revoked = h.service.execute(Request("auth.revoke", "local_mutation", serial=SERIAL))
+        self.assertEqual(revoked.reason, Reason.AUTHORIZATION_REVOKED)
+        before = h.store.raw_lookup(SERIAL)
+        self.assertEqual(before["revocation_epoch"], 1)
+        transport_calls = len(h.transport.calls)
+        disposed = h.service.execute(Request(
+            "intent.dispose", "local_mutation", serial=SERIAL,
+            intent_id=record["intent_id"], confirm_local_disposition=True,
+        ))
+        env = disposed.envelope()
+        self.assertEqual(env["reason_code"], "LOCAL_DISPOSITION_RECORDED")
+        self.assertIsNone(env["verified"])
+        self.assertFalse(env["write_dispatched"])
+        self.assertEqual(len(h.transport.calls), transport_calls)
+        after = h.store.raw_lookup(SERIAL)
+        self.assertEqual(after["revocation_epoch"], before["revocation_epoch"])
+        self.assertEqual(after["authority_generation"], before["authority_generation"])
+        self.assertIsNotNone(after["revoked_at"])
+
+    def test_corrupt_epoch_after_popen_is_unknown_with_dispatch_preserved(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        key = canonical_device_key(SERIAL)
+        auth_path = h.root.directory("auth") / f"{key}.json"
+        def corrupt_after_start(_serial, _args, _cancel):
+            current = json.loads(auth_path.read_text(encoding="ascii"))
+            current["revocation_epoch"] = "unknown"
+            auth_path.write_text(json.dumps(current), encoding="ascii")
+            return ok("Connection initiated\n")
+        h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), corrupt_after_start)
+        outcome = h.service.execute(Request(
+            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+        ))
+        env = outcome.envelope()
+        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        pending = h.service.intents.pending(key)
+        self.assertEqual(pending["phase"], "dispatched")
+        self.assertTrue(pending["write_dispatched"])
+
+    def test_explicit_dacl_detection_does_not_rewrite_existing_ace(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="adbflow-acl-")
+        self.addCleanup(temp.cleanup)
+        path = Path(temp.name)
+        SecureStateRoot(path)
+        with mock.patch("adbflow.state.subprocess.run", side_effect=AssertionError("ACL rewrite")):
+            SecureStateRoot(path)

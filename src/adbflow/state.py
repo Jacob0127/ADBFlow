@@ -8,6 +8,7 @@ import re
 import secrets
 import subprocess
 import sys
+import ctypes
 from pathlib import Path
 from typing import Any
 
@@ -51,8 +52,70 @@ def _windows_sid() -> str:
     return _SID_CACHE
 
 
+def _windows_dacl_is_strict(path: Path, sid: str) -> bool:
+    """Read the DACL without rewriting an already explicit current-user ACL."""
+    if os.name != "nt":
+        return False
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    advapi.GetNamedSecurityInfoW.argtypes = (
+        ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32,
+        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
+    )
+    advapi.GetNamedSecurityInfoW.restype = ctypes.c_uint32
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.argtypes = (
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32,
+        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_uint32),
+    )
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.restype = ctypes.c_int
+    kernel32.LocalFree.argtypes = (ctypes.c_void_p,)
+    kernel32.LocalFree.restype = ctypes.c_void_p
+    descriptor = ctypes.c_void_p()
+    dacl = ctypes.c_void_p()
+    try:
+        error = advapi.GetNamedSecurityInfoW(
+            str(path), 1, 4, None, None, ctypes.byref(dacl), None,
+            ctypes.byref(descriptor),
+        )
+        if error != 0 or not descriptor.value:
+            return False
+        text_ptr = ctypes.c_void_p()
+        text_len = ctypes.c_uint32()
+        if not advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+            descriptor, 1, 4, ctypes.byref(text_ptr), ctypes.byref(text_len),
+        ):
+            return False
+        try:
+            sddl = ctypes.wstring_at(text_ptr.value, text_len.value)
+        finally:
+            kernel32.LocalFree(text_ptr)
+        if not sddl.startswith("D:"):
+            return False
+        control, sep, aces = sddl[2:].partition("(")
+        if not sep or "P" not in control:
+            return False
+        acl_entries = re.findall(r"\(([^()]*)\)", "(" + aces)
+        for entry in acl_entries:
+            ace_type, flags, rights, _object, _inherit, ace_sid = entry.split(";")
+            if (
+                ace_type == "A"
+                and "OI" in flags and "CI" in flags
+                and rights in ("FA", "GA", "0x1f01ff")
+                and ace_sid == sid
+            ):
+                return True
+        return False
+    finally:
+        if descriptor.value:
+            kernel32.LocalFree(descriptor)
+
+
 def _restrict_acl(path: Path) -> None:
     if os.name == "nt":
+        if _windows_dacl_is_strict(path, _windows_sid()):
+            return
         icacls = Path(r"C:\Windows\System32\icacls.exe")
         try:
             completed = subprocess.run(
@@ -65,6 +128,11 @@ def _restrict_acl(path: Path) -> None:
         if completed.returncode != 0:
             raise StateSecurityError("acl")
     else:
+        try:
+            if os.stat(path).st_mode & 0o077 == 0:
+                return
+        except OSError as exc:
+            raise StateSecurityError("acl") from exc
         try:
             os.chmod(path, 0o700)
         except OSError as exc:
@@ -239,6 +307,28 @@ class SecureStateRoot:
             return target
         except Exception as exc:
             raise StateSecurityError("archive") from exc
+
+    def remove_file(self, directory: str, name: str) -> None:
+        """Remove only a validated regular file below an allowed state directory."""
+        if re.fullmatch(r"[A-Za-z0-9_.-]{1,160}", name) is None:
+            raise StateSecurityError("filename")
+        folder = self.directory(directory)
+        path = folder / name
+        self._assert_file(path)
+        try:
+            if _is_linklike(path):
+                raise StateSecurityError("link or reparse")
+            os.unlink(path)
+            if os.name != "nt":
+                dfd = os.open(folder, os.O_RDONLY)
+                try:
+                    os.fsync(dfd)
+                finally:
+                    os.close(dfd)
+        except StateSecurityError:
+            raise
+        except Exception as exc:
+            raise StateSecurityError("remove") from exc
 
 
 def default_state_root() -> Path:

@@ -56,6 +56,16 @@ class InventoryDevice:
         }
 
 
+def _usb_candidate(serial: str) -> bool:
+    lower = serial.lower()
+    if not valid_serial(serial) or re.fullmatch(r"emulator-\d+", lower):
+        return False
+    return (
+        not any(marker in lower for marker in ("_adb-tls", "._adb", "mdns", "_tcp", "emulator"))
+        and ":" not in serial
+    )
+
+
 def parse_inventory(raw: bytes) -> list[InventoryDevice] | None:
     text = clean_text(raw)
     if text is None:
@@ -76,17 +86,32 @@ def parse_inventory(raw: bytes) -> list[InventoryDevice] | None:
         if state not in _INVENTORY_STATES:
             state = "unknown"
         descriptors: dict[str, str] = {}
+        descriptor_ambiguous = False
+        usb_evidence: list[str] = []
         for token in tokens[2:]:
             key, sep, value = token.partition(":")
-            if sep and key in ("model", "product", "device"):
-                descriptors[key] = safe_model(value) or ""
+            if sep and key in ("model", "product", "device", "usb"):
+                if key == "usb":
+                    usb_evidence.append(value)
+                    continue
+                normalized = safe_model(value) or ""
+                if key in descriptors and descriptors[key] != normalized:
+                    descriptor_ambiguous = True
+                descriptors[key] = normalized
+        usb_values_valid = (
+            len(usb_evidence) == 1
+            and re.fullmatch(r"[0-9A-Za-z.-]{1,64}", usb_evidence[0]) is not None
+        )
+        model = None if descriptor_ambiguous else descriptors.get("model") or None
+        product = None if descriptor_ambiguous else descriptors.get("product") or None
+        device = None if descriptor_ambiguous else descriptors.get("device") or None
         devices.append(InventoryDevice(
             raw_serial=serial,
             state=state,
-            model=descriptors.get("model") or None,
-            product=descriptors.get("product") or None,
-            device=descriptors.get("device") or None,
-            usb_eligible=state == "device" and valid_serial(serial),
+            model=model,
+            product=product,
+            device=device,
+            usb_eligible=state == "device" and _usb_candidate(serial) and usb_values_valid,
         ))
         if len(devices) > 256:
             return None
@@ -131,13 +156,14 @@ class WifiSnapshot:
     has_usable_ip: bool
     other_network_associated: bool
     current_ssid_known: bool
+    observable: bool = True
 
 
 def _extract_ssids(text: str) -> list[str]:
     found: list[str] = []
-    for match in re.finditer(r'SSID:\s*"([^"\n]*)"', text):
+    for match in re.finditer(r'(?<![A-Za-z])SSID:\s*"([^"\n]*)"', text):
         found.append(match.group(1))
-    for match in re.finditer(r"SSID:\s*([^,\n]+)", text):
+    for match in re.finditer(r"(?<![A-Za-z])SSID:\s*([^,\n]+)", text):
         value = match.group(1).strip().strip('"')
         if value not in found:
             found.append(value)
@@ -188,18 +214,35 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         or re.search(r"\bstate\s*[:=]\s*connected\b", lower) is not None
         or "is connected to" in lower
     )
+    disconnected = (
+        re.search(r"\bsupplicant state\s*[:=]\s*(?:disconnected|inactive|scanning)\b", lower) is not None
+        or re.search(r"\bstate\s*[:=]\s*(?:disconnected|inactive)\b", lower) is not None
+    )
+    associating = re.search(r"\bsupplicant state\s*[:=]\s*associating\b", lower) is not None
     ssids = _extract_ssids(text)
     known = [value for value in ssids if value and value.lower() not in ("<unknown ssid>", "<none>", "unknown", "none")]
     target_match = any(value == target_ssid for value in known)
-    associated = bool(enabled and connected and target_match)
+    associated = bool(enabled and (connected or associating) and target_match)
     # A connected state without a trustworthy current SSID is not safe to auto-switch.
-    other = bool(enabled and connected and not (target_match and len(known) == 1))
+    ip_known = re.search(r"\bip(?:_address| address)?\s*[:=/]", lower) is not None
+    other = bool(enabled and connected and known and not (target_match and len(known) == 1))
+    observable = bool(
+        disabled
+        and not enabled
+        or enabled
+        and (
+            disconnected
+            or associating and bool(known)
+            or connected and bool(known) and (not target_match or ip_known)
+        )
+    )
     return WifiSnapshot(
         wifi_enabled=bool(enabled),
         associated_target=associated,
         has_usable_ip=bool(enabled and _usable_ip(text)),
         other_network_associated=other,
         current_ssid_known=bool(known),
+        observable=observable,
     )
 
 
@@ -222,6 +265,8 @@ def parse_proxy_setting(raw: bytes) -> bool | None:
     stripped = text.strip()
     if stripped in ("", "null", ":0", "0"):
         return False
+    if re.search(r"error|exception|denied|unavailable|invalid|unknown", stripped, re.I):
+        return None
     if len(stripped) <= 512 and "\n" not in stripped:
         return True
     return None
@@ -231,6 +276,8 @@ def parse_proxy_setting(raw: bytes) -> bool | None:
 class ConflictObservation:
     vpn_active: bool
     portal_suspected: bool
+    airplane_mode_on: bool = False
+    proxy_active: bool = False
 
 
 def parse_connectivity_conflicts(raw: bytes) -> ConflictObservation | None:
@@ -238,6 +285,11 @@ def parse_connectivity_conflicts(raw: bytes) -> ConflictObservation | None:
     if text is None or not text.strip():
         return None
     lower = text.lower()
+    if re.search(r"error|exception|denied|timeout|unavailable|unknown|truncated", lower):
+        return None
+    recognized = re.search(r"networkagentinfo|transports?\s*[:=]|\bwifi\b|\bmobile\b|\bvpn\b|portal|captive_portal|type\s*:", lower) is not None
+    if not recognized:
+        return None
     vpn = bool(re.search(r"transports:\s*vpn|type:\s*vpn|\bvpn\s*network", lower))
     portal = "captive_portal" in lower or "captive portal" in lower
     return ConflictObservation(vpn_active=vpn, portal_suspected=portal)
@@ -265,13 +317,17 @@ def parse_package_presence(raw: bytes) -> set[str] | None:
     if text is None:
         return None
     found: set[str] = set()
+    recognized = False
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("package:"):
+            recognized = True
             name = stripped[len("package:"):]
             if name in _PACKAGES:
                 found.add(name)
     if re.search(r"permission denial|securityexception", text, re.I):
+        return None
+    if text.strip() and not recognized:
         return None
     return found
 
