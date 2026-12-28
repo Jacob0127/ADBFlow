@@ -7,10 +7,10 @@
     "os": "Windows"
   },
   "frozen_contract": {
-    "commit": "f526ca8b857b11502c996efeef20d95fd9ab65e5",
+    "commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
     "path": "src/adbflow/contract_v1.json",
-    "git_blob": "8fb87c6ce33b20da188dd31e231a0f181ad28ac0",
-    "sha256": "83b7002fe501d9a43043191ba1c05eb86d74b234d859ef53f219bc1e59e40b70",
+    "git_blob": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
     "operations": 14,
     "reasons": 46
   },

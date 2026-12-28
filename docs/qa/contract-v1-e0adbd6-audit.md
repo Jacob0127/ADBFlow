@@ -1,7 +1,7 @@
 # AdbFlow 阶段 1 冻结契约机器审计附录
 
-- 唯一机器来源：`src/adbflow/contract_v1.json`@`f526ca8b857b11502c996efeef20d95fd9ab65e5`
-- git blob：`8fb87c6ce33b20da188dd31e231a0f181ad28ac0`；SHA-256：`83b7002fe501d9a43043191ba1c05eb86d74b234d859ef53f219bc1e59e40b70`
+- 唯一机器来源：`src/adbflow/contract_v1.json`@`e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff`
+- git blob：`a3486ef9c1443b40993713e0331bde953f830c3f`；SHA-256：`3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`
 - contract_id：`adbflow-phase1-v1-closed`；schema：`1.0`
 - 本附录由 QA 脚本直接渲染冻结 JSON；不是产品验收结果。
 
@@ -266,3 +266,11 @@ google.verify 报告转移：
   }
 }
 ```
+
+## SSID 零表面与唯一 ADB 目标 argv 例外
+
+- AdbFlow 自身零原始 SSID 表面：cli_argv、environment、stdout、stderr、logs、json、state、evidence、temporary_files、disk。
+- 输入：At most once per invocation from echo-free stdin or TTY; retained only in process memory for that invocation; never persisted or reused across calls.
+- 唯一例外：{"operations": ["wifi.connect"], "modes": ["apply"], "security": ["open"], "consumer": "Only the structured ADB subprocess argv and the remote shell/cmd target argument for cmd wifi connect-network <ssid> open may contain the raw SSID in that same invocation.", "forbidden_copy": "AdbFlow must not copy that value into any other subprocess argv, environment, log, result, state, temporary file, evidence, or later invocation."}
+- WPA2：No raw SSID or credential is sent to adb by AdbFlow; the operator uses phone system UI and only readonly verification is performed after an explicit report.
+- WPA3：Same as wpa2.

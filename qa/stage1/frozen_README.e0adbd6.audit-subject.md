@@ -4,7 +4,7 @@ AdbFlow 是独立、按需启动的 Android 设备准备工作流 CLI。首版�
 
 ## 当前阶段与安全基线
 
-阶段 1 正在冻结契约并执行 G1 假件门禁。Android 11–16 / API 30–36 只是候选池；仓内获认证组合表为空，任何真实 API/OEM 组合在 G2 另行批准前都返回 `BLOCKED/20 UNVERIFIED_COMBO`，不宣称支持。
+阶段 1 的唯一封闭契约已冻结，G1 纯假件/临时夹具门禁已通过；G2 真机矩阵尚未获另行授权和执行。Android 11–16 / API 30–36 只是候选池；仓内获认证组合表为空，任何真实 API/OEM 组合在 G2 完成并把证据加入冻结矩阵前都返回 `BLOCKED/20 UNVERIFIED_COMBO`，不宣称支持。
 
 - Wi-Fi 自动写入只适用于本人事先批准的隔离、无门户开放 AP。口令网络（WPA2/WPA3）只由本人在手机系统 Wi‑Fi 界面输入一次；AdbFlow 不接收、保存或传递任何口令，只负责静态指引和明确人工报告后的只读验证。
 - Google 只给静态人工步骤和独立的只读账号存在性观察。它不自动打开 Activity、不点击、不 OCR、不截图，也不接收账号、密码、OTP、2FA、恢复码、Cookie 或 token；不声称某账号是工具新增的。
@@ -38,7 +38,7 @@ CLI 唯一映射：
 | `intent list` | `intent.list` | `local_read_only` |
 | `intent dispose --serial … --intent-id … --confirm-local-disposition` | `intent.dispose` | `local_mutation` |
 
-未知命令、字段、模式、缺省/重复/空选项、位置参数以及任何 password/passphrase/OTP/token 入口均在任何 ADB 或状态调用前机器一致地返回 `NOT_RUN/40 INVALID_REQUEST`。SSID 每次经无回显 stdin/TTY 输入，不进入 CLI argv、输出或磁盘；只有开放网络底层 `adb ... cmd wifi connect-network <ssid> open` 目标参数是任务规定的唯一例外，且 SSID 限制为可直接结构化传递的短字符集。
+未知命令、字段、模式、缺省/重复/空选项、位置参数以及任何 password/passphrase/OTP/token 入口均在任何 ADB 或状态调用前机器一致地返回 `NOT_RUN/40 INVALID_REQUEST`。原始 SSID 在 AdbFlow 自身的 CLI argv、环境、stdout/stderr、日志、JSON、状态、证据、临时文件和磁盘中均为零值；每次调用至多从无回显 stdin/TTY 读入一次，只在当次进程内存中比较或使用，不跨调用保存。唯一例外是同次无口令开放网络 apply 为底层结构化 ADB 子进程与远端 `cmd wifi connect-network <ssid> open` 目标参数提供的 SSID；工具不得把它复制到其他 argv、环境、日志或落盘面。WPA2/WPA3 自动路径不向 ADB 传递原始 SSID 或任何口令。
 
 ## 运行
 
@@ -49,6 +49,6 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 python -m adbflow inventory
 ```
 
-可选本地构建后的入口为 `adbflow`；阶段交付不安装第三方依赖或下载工具。真机只读/G2 矩阵只有在 G1 全绿、冻结候选 SHA 上报并取得另行 G2 授权后执行。人工与恢复说明见 `docs/phase1/` 报告。
+可选本地构建后的控制台入口为 `adbflow`。阶段交付未下载工具或新增运行时依赖。G1 复验使用标准库 `unittest`，命令为 `py -3 -m unittest discover -s tests -p 'test_*.py' -q`（先设置 `PYTHONPATH=src`）。完整矩阵、真机证据和人工边界见 [`docs/phase1/main-report.md`](docs/phase1/main-report.md) 与 [`docs/phase1/human-in-loop.md`](docs/phase1/human-in-loop.md)。
 
 阶段 0 文档保留在 `docs/phase0/`；阶段 1 的凭据、人工在环和入口边界以架构裁决及本仓冻结契约为准。

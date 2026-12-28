@@ -76,6 +76,12 @@ def render(contract: Any) -> str:
         "```", "", "google.verify 报告转移：", "", "```json",
         json.dumps(data["google_verify_report_transitions"], ensure_ascii=False, indent=2),
         "```", "",
+        "## SSID 零表面与唯一 ADB 目标 argv 例外", "",
+        "- AdbFlow 自身零原始 SSID 表面：" + "、".join(data["ssid_handling"]["own_surfaces_zero_raw_ssid"]) + "。",
+        "- 输入：" + data["ssid_handling"]["input_channel"],
+        "- 唯一例外：" + json.dumps(data["ssid_handling"]["unique_exception"], ensure_ascii=False),
+        "- WPA2：" + data["ssid_handling"]["protected_security"]["wpa2"],
+        "- WPA3：" + data["ssid_handling"]["protected_security"]["wpa3"],
     ])
     return "\n".join(lines)
 

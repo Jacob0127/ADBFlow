@@ -117,11 +117,13 @@
         "lock-wait-ms": {
           "type": "lock-wait-ms",
           "required": false,
-          "forbidden_when": {
-            "mode": [
-              "dry_run"
-            ]
-          }
+          "forbidden_when": [
+            {
+              "mode": [
+                "dry_run"
+              ]
+            }
+          ]
         }
       }
     },
@@ -1607,5 +1609,37 @@
     "reason_code": "INVALID_REQUEST",
     "scope": "all operations and unknown commands",
     "never_reaches_operation_dispatch": true
+  },
+  "ssid_handling": {
+    "own_surfaces_zero_raw_ssid": [
+      "cli_argv",
+      "environment",
+      "stdout",
+      "stderr",
+      "logs",
+      "json",
+      "state",
+      "evidence",
+      "temporary_files",
+      "disk"
+    ],
+    "input_channel": "At most once per invocation from echo-free stdin or TTY; retained only in process memory for that invocation; never persisted or reused across calls.",
+    "unique_exception": {
+      "operations": [
+        "wifi.connect"
+      ],
+      "modes": [
+        "apply"
+      ],
+      "security": [
+        "open"
+      ],
+      "consumer": "Only the structured ADB subprocess argv and the remote shell/cmd target argument for cmd wifi connect-network <ssid> open may contain the raw SSID in that same invocation.",
+      "forbidden_copy": "AdbFlow must not copy that value into any other subprocess argv, environment, log, result, state, temporary file, evidence, or later invocation."
+    },
+    "protected_security": {
+      "wpa2": "No raw SSID or credential is sent to adb by AdbFlow; the operator uses phone system UI and only readonly verification is performed after an explicit report.",
+      "wpa3": "Same as wpa2."
+    }
   }
 }

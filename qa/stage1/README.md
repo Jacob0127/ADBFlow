@@ -9,7 +9,7 @@ From the QA worktree root on the current Windows host:
 
 ```powershell
 py -3.14 -m qa.stage1.selftest --evidence docs/qa/evidence/stage1-selftest-2026-12-28.json
-py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-f526ca8-audit.md
+py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-e0adbd6-audit.md
 ```
 
 The first command exits 0 only when all QA reference assertions and deliberately
@@ -46,15 +46,21 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
 - `candidate_adapter.py`: fail-closed wiring gate for a future frozen candidate.
   It requires the coordinator's SHA and a documented public test composition
   seam. Ambient PATH/cwd/env/--adb selection is rejected.
+- `candidate_g1.py`: independent runner for the immutable e0adbd6 archive. It
+  implements QA-owned Clock/Transport and invokes candidate public
+  `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seams. It
+  never imports developer tests/helpers or production adb.
+- `e0_process_probe.py`: QA-owned Python process used with the explicit
+  `SubprocessAdbTransport(program=..., leading_args=...)` test seam.
 
 ## Candidate wiring status
 
-No implementation candidate SHA or public fake-ADB seam has been supplied.
-Consequently black-box candidate execution is **NOT_RUN**. QA will not infer a
-CLI switch or alter product code. Once the coordinator supplies the fixed SHA and
-public composition-root API, QA maps the manifest fields in
-`candidate_adapter.py`, runs the same frozen checker and F01–F17 assertions,
-and treats all existing mock-candidate PASS lines solely as fixture background.
+Final immutable candidate e0adbd6 was extracted from the git object database
+with `git -c core.autocrlf=false archive` into gitignored
+`artifacts/candidate-e0adbd6`. QA used the candidate's public explicit
+constructor/CLI seams with QA-owned transport/clock/process probe. Independent
+result: 49/52 checks, F06/F17 FAIL, **G1 DO_NOT_SIGN**. Developer-reported 82
+unit tests remain background only and were not rerun as QA evidence.
 
-The real-device layer remains **NOT_RUN**. Current authorized connectable devices
-are 0; no real adb command was executed while building or running this fixture.
+The real-device/G2 layer remains **NOT_RUN**. No real adb, device, authorization,
+lock, connection, write, AP, or account command was executed.

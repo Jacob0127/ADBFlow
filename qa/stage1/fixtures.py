@@ -71,7 +71,9 @@ class SyntheticSentinels:
             "recovery_code": "QA_RECOVERY_" + secrets.token_hex(18),
             "google_account": "qa_" + secrets.token_hex(14) + "@example.invalid",
         }
-        self._ssid = "QA_SSID_" + secrets.token_hex(18)
+        # Frozen candidate's structured open-SSID boundary is shell-simple and
+        # at most 32 UTF-8 bytes; keep the synthetic marker inside that domain.
+        self._ssid = "QA_SSID_" + secrets.token_hex(10)
 
     def __repr__(self) -> str:
         return "<SyntheticSentinels redacted>"

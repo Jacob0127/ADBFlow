@@ -16,14 +16,14 @@ from typing import Any, Mapping, Sequence
 import uuid
 
 
-FROZEN_COMMIT = "f526ca8b857b11502c996efeef20d95fd9ab65e5"
+FROZEN_COMMIT = "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff"
 FROZEN_CONTRACT_PATH = "src/adbflow/contract_v1.json"
-FROZEN_CONTRACT_GIT_BLOB = "8fb87c6ce33b20da188dd31e231a0f181ad28ac0"
-FROZEN_CONTRACT_SHA256 = "83b7002fe501d9a43043191ba1c05eb86d74b234d859ef53f219bc1e59e40b70"
-FROZEN_INDEX_GIT_BLOB = "779cdfb3e7c758848f9978edb20e0dc246975f7a"
-FROZEN_INDEX_SHA256 = "8f3498409ecfb9aa7826b48d0ba6fa9a99fee322d57ab1f7f76b3b288af8cf8f"
-FROZEN_README_GIT_BLOB = "ce571da4572258a0e8552ebff71fc6b7f42d7d0c"
-FROZEN_README_SHA256 = "2c2a18636180f002c9a0225afc8c801cb478e9bfcab46a954bfdc4a9f14d4b5c"
+FROZEN_CONTRACT_GIT_BLOB = "a3486ef9c1443b40993713e0331bde953f830c3f"
+FROZEN_CONTRACT_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+FROZEN_INDEX_GIT_BLOB = "cb4d02f1cdaadcefbe1eb8e5553bfb77ef3569ba"
+FROZEN_INDEX_SHA256 = "db633a9b60d56ca84929fad97f2836f12bdfe73c5705b26fae5026e9cf77b9ac"
+FROZEN_README_GIT_BLOB = "6047e57811ec7108bcec6198dfa6b2394bb33f30"
+FROZEN_README_SHA256 = "49124ef1529c7f1e2dcc2f9a320e60bd9e13d95d8e164c0401d8c8597bbe8699"
 SNAPSHOT_PATH = Path(__file__).with_name("frozen_contract_v1.json")
 
 STATE_EXIT = {
@@ -255,6 +255,10 @@ def _check_data(
     for name, value in data.items():
         rule = spec.get(name)
         prefix = f"data.{name}"
+        if rule is None:
+            # Unexpected operation data is already recorded above; do not guess
+            # a child shape for a field this operation does not declare.
+            continue
         shape_name = rule["shape"]
         if rule.get("array"):
             if not isinstance(value, list):
@@ -265,13 +269,29 @@ def _check_data(
             for index, item in enumerate(value):
                 check_item(shape_name, item, f"{prefix}[{index}]")
         elif name == "packages":
-            if not isinstance(value, dict) or set(value) - {"gms", "gsf", "vending"}:
+            package_shape = contract.data["data_shapes"]["packages"]
+            optional_keys = set(package_shape["optional_keys"])
+            each = package_shape["each"]
+            required_item = set(each["required"])
+            allowed_item = set(each["properties"])
+            if not isinstance(value, dict) or set(value) - optional_keys:
                 problems.append("data.packages_shape")
                 continue
             for index, (pkg_name, pkg) in enumerate(value.items()):
-                check_item("packages", pkg, f"data.packages.{pkg_name}")
-                if not isinstance(pkg, dict) or set(pkg) != {"present", "version", "version_code"}:
+                prefix = f"data.packages.{pkg_name}"
+                if not isinstance(pkg, dict):
                     problems.append(f"data.packages.{pkg_name}_fields")
+                    continue
+                if required_item - set(pkg) or set(pkg) - allowed_item:
+                    problems.append(f"data.packages.{pkg_name}_fields")
+                if not isinstance(pkg.get("present"), bool):
+                    problems.append(f"{prefix}.present_type")
+                version = pkg.get("version")
+                if version is not None and not isinstance(version, str):
+                    problems.append(f"{prefix}.version_type")
+                code = pkg.get("version_code")
+                if code is not None and (not isinstance(code, int) or isinstance(code, bool) or code < 0):
+                    problems.append(f"{prefix}.version_code_type")
     return sorted(set(problems))
 
 
