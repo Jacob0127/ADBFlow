@@ -2,6 +2,8 @@
 
 本文件是契约中 `manual_action.instructions_ref` 指向的固定静态说明。它不包含账号、网络标识、口令、验证码、恢复码、Cookie 或页面文本，也不要求把这些内容发到聊天或报告。AdbFlow 不接收、读取、保存或转交任何认证秘密，不截图、录屏、OCR 或操作无障碍/剪贴板。
 
+原始 SSID 在 AdbFlow 自身的 CLI argv、环境、stdout/stderr、日志、JSON、状态、证据、临时文件和磁盘中均不得出现。每次调用至多从受限、无回显 stdin/TTY 读取一次并仅留在当次内存；不跨调用持久化。唯一例外是同次用户显式开放 apply 为底层结构化 ADB 子进程及远端 `cmd wifi connect-network <ssid> open` 目标参数提供 SSID；不得复制到其他子进程 argv、环境、日志或落盘面。WPA2/WPA3 路径不向 ADB 发送原始 SSID 或口令。
+
 <a id="wifi-protected"></a>
 ## Wi-Fi protected（WPA2/WPA3）
 

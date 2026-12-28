@@ -57,6 +57,12 @@ class ConnectStateMachineTests(WorkflowBase):
         self.assertNotIn("10.2.3.4", json.dumps(env))
         self.assertEqual(h.transport.mutation_calls()[-1][0:2], ("-s", SERIAL))
         self.assertEqual(h.service.intents.list_safe(), [])
+        all_calls_with_ssid = [call for call in h.transport.device_calls if SSID in call]
+        self.assertEqual(all_calls_with_ssid, h.transport.mutation_calls())
+        self.assertEqual(len(all_calls_with_ssid), 1)
+        for path in Path(h.temp.name).rglob("*"):
+            if path.is_file():
+                self.assertNotIn(SSID, path.read_bytes().decode("latin-1"))
 
     def test_f02_exit_zero_and_initiated_text_are_not_success_by_themselves(self) -> None:
         h = self.make()

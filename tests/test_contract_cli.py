@@ -57,6 +57,14 @@ class ContractTests(unittest.TestCase):
         self.assertIn("wifi.status", CONTRACT["next_action_allowed_operations"])
         self.assertNotIn("wifi.connect", CONTRACT["next_action_allowed_operations"])
 
+    def test_raw_ssid_has_zero_own_surfaces_and_one_lower_adb_exception(self) -> None:
+        rule = CONTRACT["ssid_handling"]
+        self.assertEqual(set(rule["own_surfaces_zero_raw_ssid"]), {"cli_argv", "environment", "stdout", "stderr", "logs", "json", "state", "evidence", "temporary_files", "disk"})
+        self.assertEqual(rule["unique_exception"]["operations"], ["wifi.connect"])
+        self.assertEqual(rule["unique_exception"]["modes"], ["apply"])
+        self.assertEqual(rule["unique_exception"]["security"], ["open"])
+        self.assertIn("cmd wifi connect-network", rule["unique_exception"]["consumer"])
+
 
 class ParserTests(unittest.TestCase):
     def test_inventory_never_returns_raw_serial_in_safe_view(self) -> None:

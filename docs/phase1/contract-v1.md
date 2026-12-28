@@ -47,6 +47,14 @@
 - `actions` 是单个逗号分隔 token，禁止空白、空项和重复，至少一项；存储时按字典序排列。`purpose` 为封闭四值集合。
 - SSID 每次经无回显 stdin/TTY 输入内存：wifi status、开放 apply、manual completed、wifi recover 必须带开关；connect dry_run、受保护 connect apply、manual waiting/cancelled/abnormal 禁止带。
 
+## SSID 零落盘边界与唯一底层例外
+
+AdbFlow 自身的 CLI argv、环境、stdout/stderr、日志、JSON、状态、证据、临时文件和任何磁盘面均不得含原始 SSID。每次 invocation 至多从无回显 stdin/TTY 读取一次，只在该进程内存中用于当次比较或开放连接；不跨调用持久化、不成为 resume 输入。
+
+唯一例外：无口令开放网络 `wifi.connect` + `apply` 的同次调用，只为底层结构化 ADB 子进程及远端 shell/cmd 的 `cmd wifi connect-network <ssid> open` 目标参数提供该 SSID。AdbFlow 不得复制到任何其他子进程 argv、环境、日志、结果、状态、临时文件、证据或后续调用。WPA2/WPA3 自动路径不向 adb 发送原始 SSID 或口令，仅在本人手机系统 UI 输入并明确报告后作只读关联/IP 验证。
+
+机器规范：`{"own_surfaces_zero_raw_ssid":["cli_argv","environment","stdout","stderr","logs","json","state","evidence","temporary_files","disk"],"input_channel":"At most once per invocation from echo-free stdin or TTY; retained only in process memory for that invocation; never persisted or reused across calls.","unique_exception":{"operations":["wifi.connect"],"modes":["apply"],"security":["open"],"consumer":"Only the structured ADB subprocess argv and the remote shell/cmd target argument for cmd wifi connect-network <ssid> open may contain the raw SSID in that same invocation.","forbidden_copy":"AdbFlow must not copy that value into any other subprocess argv, environment, log, result, state, temporary file, evidence, or later invocation."},"protected_security":{"wpa2":"No raw SSID or credential is sent to adb by AdbFlow; the operator uses phone system UI and only readonly verification is performed after an explicit report.","wpa3":"Same as wpa2."}}`
+
 ## 五状态与退出码
 
 | state | exit | ok | 语义 |

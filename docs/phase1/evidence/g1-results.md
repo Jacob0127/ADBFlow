@@ -1,11 +1,11 @@
 # 阶段 1 G1 实跑结果
 
-执行时间：2026-12-28 16:45–16:48 +08:00。工作目录 `C:\Users\admin38\orca\workspaces\AdbFlow\adbflow-phase1`；shell PowerShell；`PYTHONPATH` 为本仓 `src`；Python 3.14.0 Windows。
+执行时间：2026-12-28 16:45–16:53 +08:00。工作目录 `C:\Users\admin38\orca\workspaces\AdbFlow\adbflow-phase1`；shell PowerShell；`PYTHONPATH` 为本仓 `src`；Python 3.14.0 Windows。
 
 | 命令 | rc | 结果 |
 |---|---:|---|
 | `py -3 -m compileall -q src tests tools` | 0 | 全部语法/字节码检查通过，无输出 |
-| `py -3 -m unittest discover -s tests -p 'test_*.py' -q` | 0 | 最终复跑 `Ran 81 tests in 16.279s`；`OK`；skip=0；含 `test_mutations` 内三个真实变异子进程 |
+| `py -3 -m unittest discover -s tests -p 'test_*.py' -q` | 0 | SSID 口径最终复跑 `Ran 82 tests in 12.360s`；`OK`；skip=0；含 `test_mutations` 内三个真实变异子进程 |
 | `py -3 tools/mutation_checks.py` | 0 | `exit0_is_pass: KILLED rc=1`、`missing_os_lock: KILLED rc=1`、`sentinel_leak: KILLED rc=1` |
 | `py -3 -m adbflow nonsense` | 40 | 严格单 JSON：`operation=invalid_request, mode=invalid_request, state=NOT_RUN, reason_code=INVALID_REQUEST`，零 ADB |
 | `py -3 -m adbflow wifi connect --serial SYNTHETIC-EDGE-SERIAL --security open` | 40 | 严格单 JSON：`operation=wifi.connect, mode=dry_run, state=NOT_RUN, reason_code=PLAN_ONLY, write_dispatched=false, observed_transition=false`，无目标调用/状态写 |

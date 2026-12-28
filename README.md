@@ -38,7 +38,7 @@ CLI 唯一映射：
 | `intent list` | `intent.list` | `local_read_only` |
 | `intent dispose --serial … --intent-id … --confirm-local-disposition` | `intent.dispose` | `local_mutation` |
 
-未知命令、字段、模式、缺省/重复/空选项、位置参数以及任何 password/passphrase/OTP/token 入口均在任何 ADB 或状态调用前机器一致地返回 `NOT_RUN/40 INVALID_REQUEST`。SSID 每次经无回显 stdin/TTY 输入，不进入 CLI argv、输出或磁盘；只有开放网络底层 `adb ... cmd wifi connect-network <ssid> open` 目标参数是任务规定的唯一例外，且 SSID 限制为可直接结构化传递的短字符集。
+未知命令、字段、模式、缺省/重复/空选项、位置参数以及任何 password/passphrase/OTP/token 入口均在任何 ADB 或状态调用前机器一致地返回 `NOT_RUN/40 INVALID_REQUEST`。原始 SSID 在 AdbFlow 自身的 CLI argv、环境、stdout/stderr、日志、JSON、状态、证据、临时文件和磁盘中均为零值；每次调用至多从无回显 stdin/TTY 读入一次，只在当次进程内存中比较或使用，不跨调用保存。唯一例外是同次无口令开放网络 apply 为底层结构化 ADB 子进程与远端 `cmd wifi connect-network <ssid> open` 目标参数提供的 SSID；工具不得把它复制到其他 argv、环境、日志或落盘面。WPA2/WPA3 自动路径不向 ADB 传递原始 SSID 或任何口令。
 
 ## 运行
 

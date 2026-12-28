@@ -41,7 +41,7 @@
 
 ### Wi-Fi 与 Google
 
-`wifi status`、开放 apply、protected manual completed、recover 的目标 SSID 每次经无回显 stdin/TTY 进入内存；CLI argv/JSON/状态/日志/证据不保存它。开放底层 `cmd wifi connect-network <ssid> open` 是规范唯一允许 SSID 进入 ADB 目标参数的例外，且仅支持可直接结构化传递的短安全字符集；不适用的名称安全拒绝。每次 apply 在锁内做身份/权限/help、稳定安全基线、VPN/代理/portal/其他网络/关闭/飞行模式冲突、开放 network 本地 HMAC 批准绑定；全部通过后即时再次检查授权，arm 意图，只派发一次并作同次两次只读终态验证。无公共互联网可达性冒充。
+`wifi status`、开放 apply、protected manual completed、recover 的目标 SSID 每次经受限无回显 stdin/TTY 进入同进程内存，至多一次且不跨调用保存。AdbFlow 自身的 CLI argv、环境、stdout/stderr、日志、JSON、状态、证据、临时文件和磁盘中原始 SSID 均为零值。唯一例外是同次无口令开放 apply 为底层结构化 ADB 子进程及远端 `cmd wifi connect-network <ssid> open` 目标参数提供 SSID；工具不得复制到其他子进程 argv、环境、日志、结果或落盘面。WPA2/WPA3 不向 ADB 发送原始 SSID 或口令。开放路径仅支持可直接结构化传递的短安全字符集；不适用的名称安全拒绝。每次 apply 在锁内做身份/权限/help、稳定安全基线、VPN/代理/portal/其他网络/关闭/飞行模式冲突、开放 network 本地 HMAC 批准绑定；全部通过后即时再次检查授权，arm 意图，只派发一次并作同次两次只读终态验证。无公共互联网可达性冒充。
 
 `wifi connect --security wpa2|wpa3 --mode apply` 在读取任何秘密和 ADB 前为 `BLOCKED/20 CREDENTIAL_CHANNEL_UNAVAILABLE`。`wifi manual` 只送静态指引或处理固定人工枚举；只有 completed 运行新的目标只读观测。PASS 不宣称保存/自动复用。
 
@@ -57,7 +57,7 @@ py -3 -m compileall -q src tests tools
 py -3 tools/mutation_checks.py
 ```
 
-最终实跑 rc=0、共 **81 tests**、skip=0；`compileall` rc=0；变异自检 rc=0，`exit0_is_pass`、`missing_os_lock`、`sentinel_leak` 三项全部 `KILLED`。完整命令/计数/入口 smoke 见 [`evidence/g1-results.md`](evidence/g1-results.md)，F01–F17 映射见 [`g1-matrix.md`](g1-matrix.md)。
+最终实跑 rc=0、共 **82 tests**、skip=0；`compileall` rc=0；变异自检 rc=0，`exit0_is_pass`、`missing_os_lock`、`sentinel_leak` 三项全部 `KILLED`。完整命令/计数/入口 smoke 见 [`evidence/g1-results.md`](evidence/g1-results.md)，F01–F17 映射见 [`g1-matrix.md`](g1-matrix.md)。
 
 G1 覆盖包括：唯一契约与嵌套 schema、所有非法/多项/空/位置/凭据输入零调用、五码与原因、dry-run 零 ADB/锁/状态/ stdin、授权与写前失效、离线/未授权/旁观者、吊销、开放状态机全部主路径与冲突、exit0 不跳过验证、写前/写后取消/超时/断连、最多一次只读重查、权限/异常/截断/ANSI、人工四报告、Google 五报告与不可观测、pending 形成的跨调用阻断与本地归档、真实子进程的参数/管道/超时/输出上限/环境、跨进程锁/并发/强杀、当前用户 ACL/防 junction、合成 sentinel 在 argv/环境/stdout/stderr/JSON/临时状态零明文。
 

@@ -57,7 +57,7 @@ class RealSubprocessBoundaryTests(unittest.TestCase):
         store.register(serial=SERIAL, alias="lab-a", ttl_minutes=30, purpose="phase1-acceptance", actions=["check"], observed_inventory={"model": "LabModel", "product": "LabProduct", "device": "labdev"}, now=clock.now())
         service = AdbFlowService(transport=self.transport, clock=clock, state_root=root, certified=CertifiedMatrix.for_tests([{"sdk": 34, "oem": "LabOEM"}]), cancel=CancelToken())
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch.dict(os.environ, {"ANDROID_SERIAL": "SYNTHETIC-OTHER", "ADB_SERVER_SOCKET": "tcp:127.0.0.1:5037", "ADB_TRACE": PASSWORD_SENTINEL}, clear=False):
+        with mock.patch.dict(os.environ, {"ANDROID_SERIAL": "SYNTHETIC-OTHER", "ADB_SERVER_SOCKET": "tcp:127.0.0.1:5037", "ADB_TRACE": PASSWORD_SENTINEL, "ADBFLOW_TEST_SSID_LEAK": SSID}, clear=False):
             rc = run_cli(["check", "--serial", SERIAL], context=CLIContext(service, clock), stdin=io.StringIO(), stdout=out, stderr=err)
         envelope = json.loads(out.getvalue())
         self.assertEqual(rc, 0)
@@ -73,6 +73,7 @@ class RealSubprocessBoundaryTests(unittest.TestCase):
         for forbidden in ("ANDROID_SERIAL", "ADB_SERVER_SOCKET", "ADB_TRACE"):
             self.assertNotIn(forbidden, logged["env"])
         self.assertNotIn(PASSWORD_SENTINEL, json.dumps(logged))
+        self.assertNotIn(SSID, json.dumps(logged))
 
     def test_real_pipeline_output_limit_discards_truncated_text(self) -> None:
         self.write_fixture([{"match": ["-s", SERIAL, "get-state"], "returncode": 0, "stdout": "device\n" + "X" * 5000, "stderr": ""}])
