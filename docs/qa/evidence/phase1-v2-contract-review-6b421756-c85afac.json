@@ -1,0 +1,336 @@
+{
+  "schema": "qa.adbflow.v2-contract-review.v1",
+  "review_id": "QA-V2-CONTRACT-REVIEW-6B421756-C85AFAC",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "qa_branch": "Xiaowei/adbflow-qa-stage1",
+  "qa_plan_sync_commit": "ba90c08b7f01bb67af0fd56b79b243ec2be5ae37",
+  "qa_plan_parent_head": "d16dc4883cbfbc5301a7d39cb76054329e4c8735",
+  "status": "HOLD_C85_FINAL_AUTHORITY_NOT_ACCEPTED",
+  "product_verdict": null,
+  "product_pass_claimed": false,
+  "g1_signoff_claimed": false,
+  "g2_signoff_claimed": false,
+  "real_device_touched": false,
+  "adb_network_credentials_not_invoked": true,
+  "candidate_6b421756": {
+    "head": "6b42175667af180b807325bc9966b387db714469",
+    "tree": "b504e050fe691d041e953b8d365a028f7ad93bb5",
+    "parent": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+    "archive_tar_sha256": "1004972cbbdddcc011a4904fddc7f7b50e282317b4c8ef2c5119be2c90857fe5",
+    "archive_bytes": 1085440,
+    "snapshot_files": 72,
+    "git_blob_matches": 72,
+    "diff": "six added contract/schema/tools/generated-doc files only; no production module, tests, v1 or historical evidence changed",
+    "v1_git_blob_sha1": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "v1_sha256_canonical_archive": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+    "claimed_v1_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38",
+    "file_sha256": {
+      "contract_json": "dccd033d4a93a5e3aa1c5af9b08917ccf7ac0de7ef10b62d8d0382dbd57faf25",
+      "schema": "bf05ff749f7b1cd6b56e8af772e8c3fed4b908817f268f22061ad1d8dd6093c6",
+      "contract_md": "e661bbeea6490a2e27860380699a66bfdb1b109335b72a27c42b2c91a6bbaf2e",
+      "candidate_review_md": "09233404d995d578bce60454817a5b89c175b7d261e8fca260880794ca39135a",
+      "validator": "4209080f4b170d1b99772bde3de5429c06d9c22b4d4b7e21929025d876a5e786",
+      "renderer": "70026260668aa1adb6d549025bc367f6b1778cc902c48eac2b6f341b46b9b17a"
+    },
+    "tests": {
+      "render_check": {
+        "rc": 0,
+        "ms": 220.1136
+      },
+      "generate": {
+        "rc": 0,
+        "ms": 200.8051,
+        "hashes_unchanged": true
+      },
+      "validator_cli": {
+        "rc": 1,
+        "ms": 334.2225,
+        "reason": "contract_v1.json bytes changed",
+        "validation_or_selftest_counts_emitted": 0
+      },
+      "direct_internal_selftest": {
+        "rc": 0,
+        "ms": 882.9399,
+        "count": 23,
+        "passed": 23,
+        "note": "baseline v1 failure precedes mutations, so 21 run rejections are not attributable"
+      }
+    }
+  },
+  "authoritative_freeze_c85afac": {
+    "head": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
+    "tree": "64058234b548c07df628f5a315eab5bfff69401f",
+    "parent": "6b42175667af180b807325bc9966b387db714469",
+    "archive_tar_sha256": "2df8105faf9b28195a4feaa5fbba3dd5dbd39710622384b0259b387f31117ce0",
+    "archive_bytes": 1116160,
+    "snapshot_files": 72,
+    "git_blob_matches": 72,
+    "diff_stat": {
+      "files": 6,
+      "insertions": 405,
+      "deletions": 75
+    },
+    "file_sha256": {
+      "contract_json": "4bfbac50b521ce156e08b23f6962b09097646af344f468d7816251518b288c79",
+      "schema": "999addf04b83c91f007bbe0546af269d7b9e04df65e719b0f99b6b5177d2685a",
+      "contract_md": "ac4726ed4dbd8c59313dcabcbdce17d9e441d542069078cc352748b72a4fa8bf",
+      "review_md": "6fc242725ac7643c8ff4dafc95b3e5b146223ed71ebe70bfeb5fc0e950a0c117",
+      "validator": "175929048151622a8489f06eedc7392dbba6a749b6158346d353377ed6acea1f",
+      "renderer": "9857509a08d8a464cb8ee7777b290d1edf57baade0cde52a9c8873e933332dd1",
+      "v1": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+    },
+    "tests": {
+      "render_check": {
+        "rc": 0,
+        "ms": 501.8458
+      },
+      "generate": {
+        "rc": 0,
+        "ms": 228.2,
+        "hashes_unchanged": true
+      },
+      "validator_cli": {
+        "rc": 1,
+        "ms": 722.4849,
+        "reason": "contract_v1.json bytes changed",
+        "validation_or_selftest_counts_emitted": 0
+      },
+      "direct_internal_self_test": {
+        "rc": 0,
+        "ms": 1020.2,
+        "count": 23,
+        "passed": 23,
+        "note": "same baseline failure makes 21 mutation rejections non-attributable"
+      }
+    }
+  },
+  "semantic_comparison": {
+    "declared_oracle": "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22",
+    "candidate_projection": "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22",
+    "freeze_projection": "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22",
+    "projection_values_equal": true,
+    "differing_keys": [],
+    "schema_semantic_core_equal": true,
+    "contract_added_metadata": [
+      "architect_signoff",
+      "item_mappings",
+      "not_covered"
+    ],
+    "contract_changed_existing": [
+      "status",
+      "authority",
+      "governance_boundaries"
+    ]
+  },
+  "content_counts": {
+    "reasons": 46,
+    "rows": 230,
+    "unique_signatures": 230,
+    "v1_pairs": 142,
+    "v1_reason_mapping": 46,
+    "public_operations": 14,
+    "marker_enabled_exceptions": [],
+    "option_a": {
+      "cross_target_automatic_archive": false,
+      "cross_target_automatic_verified": false,
+      "persist_new_secret": false,
+      "persist_target_dependent_tag": false,
+      "persist_target_ssid": false,
+      "policy_id": "OPTION_A_NO_PERSISTENT_TARGET_BINDING",
+      "sole_allowed_branch": true
+    }
+  },
+  "schema_probe": {
+    "draft_evaluator_matches": 6,
+    "total": 15,
+    "invalid_but_accepted": [
+      "dispatch_true_but_write_start_calls_zero",
+      "dry_run_claims_pin_failure",
+      "error_code_not_reason",
+      "error_message_from_other_reason",
+      "invalid_request_executable_mode",
+      "pending_bad_timestamp",
+      "pending_dispatched_verified_false_with_plan_scope",
+      "pending_dispatched_verified_true_without_transition",
+      "row_scope_wrong_for_mismatch"
+    ],
+    "valid_but_rejected": [],
+    "native_powershell_test_json": {
+      "dispatch_true_but_write_start_calls_zero": true,
+      "dry_run_claims_pin_failure": true,
+      "error_code_not_reason": true,
+      "error_message_from_other_reason": true,
+      "invalid_request_control": true,
+      "invalid_request_executable_mode": true,
+      "inventory_positive_control": true,
+      "post_dispatch_mismatch_control": true,
+      "row_scope_wrong_for_mismatch": true,
+      "pending_armed_but_dispatched": false,
+      "pending_bad_timestamp": true,
+      "pending_dispatched_verified_false_with_plan_scope": true,
+      "pending_dispatched_verified_true_without_transition": true,
+      "pending_extra_target_secret_field": false
+    }
+  },
+  "freeze_metadata_observed": {
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "final_authority": true,
+    "authoritative_runtime_contract": true,
+    "owner_decision": {
+      "item": "Item105",
+      "decision": "批准P0保守方案",
+      "selected_pending_policy": "Option A",
+      "zero_new_persistent_secret": true,
+      "recorded_date": "2026-12-28"
+    },
+    "release_gates": {
+      "contract_semantic_freeze": "APPROVED_FROZEN_AUTHORITATIVE",
+      "this_freeze_commit_release_confirmation": "PENDING_ARCHITECT_AND_INDEPENDENT_QA",
+      "independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "real_device_write": "FROZEN_NOT_AUTHORIZED",
+      "real_device_login": "FROZEN_NOT_AUTHORIZED",
+      "positive_validation": "FROZEN_NOT_AUTHORIZED",
+      "certification": "FROZEN_NOT_AUTHORIZED",
+      "api37_production": "FROZEN_NOT_AUTHORIZED",
+      "production_implementation_start": "PENDING_SEPARATE_RELEASE_CONFIRMATION_AND_AUTHORIZATION"
+    },
+    "item_mapping_priorities": {
+      "P0": {
+        "tracking_items": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105
+        ],
+        "contract_mapping": "APPROVED_FROZEN",
+        "implementation_and_qa_closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      },
+      "P1": {
+        "tracking_items": [
+          100,
+          101,
+          102,
+          103,
+          104,
+          105
+        ],
+        "contract_mapping": "APPROVED_FROZEN",
+        "implementation_and_qa_closure": "PENDING_NOT_COVERED_NOT_CLOSED_BY_CONTRACT_FREEZE"
+      }
+    },
+    "item_contract_items": [
+      {
+        "item": "Item100",
+        "contract_areas": [
+          "truth_model",
+          "verified semantics",
+          "two safe pre-write paths",
+          "UNKNOWN/OBSERVATION_UNAVAILABLE"
+        ],
+        "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      },
+      {
+        "item": "Item101",
+        "contract_areas": [
+          "dispatch irreversibility",
+          "pending Option A",
+          "M2 local disposition",
+          "UUID/path confinement",
+          "Popen marker boundary"
+        ],
+        "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      },
+      {
+        "item": "Item102",
+        "contract_areas": [
+          "reason trust whitelist",
+          "verified tri-state",
+          "B3 authorization/revocation linearization"
+        ],
+        "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      },
+      {
+        "item": "Item103",
+        "contract_areas": [
+          "cross-process lock/epoch enforcement and fault closure"
+        ],
+        "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+      },
+      {
+        "item": "Item104",
+        "contract_areas": [
+          "catalog/envelope/schema validation and documentation closure"
+        ],
+        "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+      },
+      {
+        "item": "Item105",
+        "contract_areas": [
+          "Owner approved policy decisions",
+          "architect frozen mapping",
+          "remaining not-covered and release gates"
+        ],
+        "closure": "RELEASE_AND_QA_GATES_PENDING"
+      }
+    ],
+    "qa_defect_ids_in_mappings": [],
+    "not_covered": {
+      "status": "PENDING_NOT_COVERED_DOES_NOT_CLOSE_ON_FREEZE",
+      "freeze_does_not_close_not_covered_or_pending": true,
+      "independent_qa_signoff": {
+        "status": "PENDING",
+        "signed": false,
+        "claimed_product_pass": false
+      },
+      "surfaces": [
+        {
+          "id": "P1",
+          "status": "PENDING_NOT_COVERED",
+          "meaning": "P1 mapping is preserved for Items100-105 tracking; no positive P1 coverage or closure is claimed."
+        },
+        {
+          "id": "BL-03",
+          "status": "CONTRACT_SEMANTICS_FROZEN_QA_COVERAGE_PENDING_NOT_COVERED",
+          "meaning": "B3/auth/trust semantics are approved; implementation and independent QA coverage remain open."
+        },
+        {
+          "id": "BL-04",
+          "status": "PENDING_NOT_COVERED",
+          "meaning": "The contract freeze does not claim implementation or QA closure."
+        },
+        {
+          "id": "BL-05",
+          "status": "PENDING_NOT_COVERED",
+          "meaning": "The contract freeze does not claim implementation or QA closure."
+        },
+        {
+          "id": "API37_PRODUCTION_AND_CERTIFICATION",
+          "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED",
+          "meaning": "Only the approved zero-write UNSUPPORTED_OS boundary is frozen; API37 production/certification coverage is not claimed or authorized."
+        },
+        {
+          "id": "REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION",
+          "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED",
+          "meaning": "No real-device write, login, positive validation or certification authority is granted."
+        },
+        {
+          "id": "V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE",
+          "status": "PENDING_NOT_COVERED",
+          "meaning": "v1 history and the development H0 do not become v2 product PASS or certification acceptance."
+        }
+      ],
+      "pending_cases_remain_pending": true,
+      "release_no_go_until_required_gates": true
+    }
+  },
+  "verdict": {
+    "six_b_semantics": "architect-approved; contract content semantically matches 13 decisions but canonical execution/result-validation gaps remain",
+    "c85": "HOLD; not accepted as final authoritative QA baseline",
+    "production_repair": "not authorized to start from c85",
+    "new_h0_g1_g2": "not authorized/pending delivery",
+    "real_device": "frozen"
+  }
+}
