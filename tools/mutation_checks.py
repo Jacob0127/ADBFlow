@@ -39,7 +39,7 @@ def main() -> int:
     unsafe = '            if result.returncode == 0:\n                return self._out(req, Reason.WIFI_ASSOCIATION_AND_IP_OBSERVED, device=device, pending_intent_id=intent_id, write_dispatched=True, observed_transition=True, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP")\n            if result.status is not ResultStatus.EXITED:'
     checks = [
         run_mutant("exit0_is_pass", "workflow.py", current, unsafe, "tests.test_workflow.ConnectStateMachineTests.test_f02_exit_zero_and_initiated_text_are_not_success_by_themselves"),
-        run_mutant("missing_os_lock", "locking.py", "handle = self._os_lock.try_acquire(path)", "handle = _OsHandle(None)", "tests.test_locks.CanonicalLockTests.test_f10_cross_process_contention_and_kill_release"),
+        run_mutant("missing_os_lock", "locking.py", "raw_handle, created = self._state.open_lock_handle(key)", "raw_handle, created = 0, False", "tests.test_locks.CanonicalLockTests.test_f10_cross_process_contention_and_kill_release"),
         run_mutant(
             "sentinel_leak", "cli.py",
             'return json.dumps(envelope, ensure_ascii=True, allow_nan=False, separators=(",", ":"))',

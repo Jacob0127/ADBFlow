@@ -90,24 +90,165 @@ if os.name == "nt":
     _KERNEL32.CloseHandle.argtypes = (ctypes.c_void_p,)
     _KERNEL32.CloseHandle.restype = ctypes.c_int
 
+    class _UnicodeString(ctypes.Structure):
+        _fields_ = [
+            ("Length", wintypes.USHORT),
+            ("MaximumLength", wintypes.USHORT),
+            ("Buffer", wintypes.LPWSTR),
+        ]
 
-def _windows_open_handle(path: Path, *, write: bool, create_new: bool) -> int | None:
-    access = _GENERIC_READ | (_GENERIC_WRITE if write or create_new else 0)
-    disposition = _CREATE_NEW if create_new else _OPEN_EXISTING
-    flags = _FILE_ATTRIBUTE_NORMAL
-    if not create_new:
-        flags |= _OPEN_REPARSE_POINT
-    handle = _KERNEL32.CreateFileW(
-        str(path), access, _SHARE_ALL, None, disposition, flags, None
+    class _ObjectAttributes(ctypes.Structure):
+        _fields_ = [
+            ("Length", wintypes.ULONG),
+            ("RootDirectory", wintypes.HANDLE),
+            ("ObjectName", ctypes.POINTER(_UnicodeString)),
+            ("Attributes", wintypes.ULONG),
+            ("SecurityDescriptor", ctypes.c_void_p),
+            ("SecurityQualityOfService", ctypes.c_void_p),
+        ]
+
+    class _IoStatusBlock(ctypes.Structure):
+        _fields_ = [
+            ("StatusOrPointer", ctypes.c_void_p),
+            ("Information", ctypes.c_size_t),
+        ]
+
+    class _FileRenameInformation(ctypes.Structure):
+        _fields_ = [
+            ("ReplaceIfExists", wintypes.BOOLEAN),
+            ("RootDirectory", wintypes.HANDLE),
+            ("FileNameLength", wintypes.ULONG),
+            ("FileName", ctypes.c_wchar * 1),
+        ]
+
+    _NTDLL = ctypes.WinDLL("ntdll", use_last_error=True)
+    _NTDLL.NtCreateFile.argtypes = (
+        ctypes.POINTER(wintypes.HANDLE),
+        wintypes.ULONG,
+        ctypes.POINTER(_ObjectAttributes),
+        ctypes.POINTER(_IoStatusBlock),
+        ctypes.c_void_p,
+        wintypes.ULONG,
+        wintypes.ULONG,
+        wintypes.ULONG,
+        wintypes.ULONG,
+        ctypes.c_void_p,
+        wintypes.ULONG,
     )
-    if handle is None or handle == _INVALID_HANDLE:
-        error = ctypes.get_last_error()
-        if not create_new and error in (2, 3):
-            return None
-        if create_new and error == 183:
-            raise StateSecurityError("target exists")
-        raise StateSecurityError("file open") from OSError(error, "CreateFileW")
-    return int(handle)
+    _NTDLL.NtCreateFile.restype = ctypes.c_int32
+    _NTDLL.NtSetInformationFile.argtypes = (
+        wintypes.HANDLE,
+        ctypes.POINTER(_IoStatusBlock),
+        ctypes.c_void_p,
+        wintypes.ULONG,
+        wintypes.ULONG,
+    )
+    _NTDLL.NtSetInformationFile.restype = ctypes.c_int32
+    _NTDLL.NtClose.argtypes = (wintypes.HANDLE,)
+    _NTDLL.NtClose.restype = ctypes.c_int32
+
+    _NT_SUCCESS = 0
+    _NT_OBJECT_NAME_COLLISION = ctypes.c_int32(0xC0000035).value
+    _NT_OBJECT_NAME_NOT_FOUND = ctypes.c_int32(0xC0000034).value
+    _NT_SHARING_VIOLATION = ctypes.c_int32(0xC0000043).value
+    _NT_ACCESS_DENIED = ctypes.c_int32(0xC0000022).value
+    _NT_DELETE_PENDING = ctypes.c_int32(0xC0000056).value
+    _NT_SYNCHRONOUS_IO_NONALERT = 0x00000020
+    _NT_FILE_OPEN_REPARSE_POINT = 0x00200000
+    _NT_FILE_OPEN = 1
+    _NT_FILE_CREATE = 2
+    _NT_FILE_OPEN_IF = 3
+    _NT_FILE_CREATED = 2
+    _NT_FILE_OPENED = 1
+    _NT_FILE_RENAME_INFORMATION = 10
+    _NT_FILE_DISPOSITION_INFORMATION = 13
+    _NT_DELETE = 0x00010000
+    _NT_SYNCHRONIZE = 0x00100000
+    _NT_FILE_READ_ATTRIBUTES = 0x00000080
+
+    def _nt_object(root_handle: int, name: str):
+        buffer = ctypes.create_unicode_buffer(name)
+        unicode_name = _UnicodeString(
+            len(name) * 2,
+            (len(name) + 1) * 2,
+            ctypes.cast(buffer, wintypes.LPWSTR),
+        )
+        attributes = _ObjectAttributes()
+        attributes.Length = ctypes.sizeof(_ObjectAttributes)
+        attributes.RootDirectory = ctypes.c_void_p(root_handle)
+        attributes.ObjectName = ctypes.pointer(unicode_name)
+        attributes.Attributes = 0x00000040  # OBJ_CASE_INSENSITIVE
+        return attributes, unicode_name, buffer
+
+    def _nt_create_relative(
+        root_handle: int,
+        name: str,
+        *,
+        access: int,
+        share: int,
+        disposition: int,
+        create_file: bool,
+    ) -> tuple[int | None, int, int]:
+        attributes, unicode_name, buffer = _nt_object(root_handle, name)
+        io_status = _IoStatusBlock()
+        handle = wintypes.HANDLE()
+        status = _NTDLL.NtCreateFile(
+            ctypes.byref(handle),
+            access,
+            ctypes.byref(attributes),
+            ctypes.byref(io_status),
+            None,
+            _FILE_ATTRIBUTE_NORMAL if create_file else 0,
+            share,
+            disposition,
+            _NT_SYNCHRONOUS_IO_NONALERT | _NT_FILE_OPEN_REPARSE_POINT,
+            None,
+            0,
+        )
+        # Keep the Python objects alive through the native call.
+        _keepalive = (attributes, unicode_name, buffer, io_status)
+        del _keepalive
+        if status < 0:
+            return None, int(status), int(io_status.Information)
+        return int(handle.value), int(status), int(io_status.Information)
+
+    def _windows_close_native(handle: int) -> None:
+        _NTDLL.NtClose(ctypes.c_void_p(handle))
+
+    def _windows_probe_relative(root_handle: int, name: str) -> _WindowsEntryStat | None:
+        handle, status, _information = _nt_create_relative(
+            root_handle,
+            name,
+            access=_NT_FILE_READ_ATTRIBUTES | _NT_SYNCHRONIZE,
+            share=_SHARE_ALL,
+            disposition=_NT_FILE_OPEN,
+            create_file=False,
+        )
+        if handle is None:
+            if status == _NT_OBJECT_NAME_NOT_FOUND:
+                return None
+            raise StateSecurityError("file presence") from OSError(status, "NtCreateFile")
+        try:
+            information = _windows_handle_information(handle)
+        except StateSecurityError:
+            _windows_close_native(handle)
+            raise
+        attributes = int(information.dwFileAttributes)
+        size = (int(information.nFileSizeHigh) << 32) | int(information.nFileSizeLow)
+        _windows_close_native(handle)
+        mode = (
+            stat.S_IFLNK
+            if attributes & _REPARSE_ATTRIBUTE
+            else stat.S_IFDIR
+            if attributes & _DIRECTORY_ATTRIBUTE
+            else stat.S_IFREG
+        )
+        return _WindowsEntryStat(
+            st_mode=mode,
+            st_file_attributes=attributes,
+            st_size=size,
+            st_ino=_windows_identity(information).inode,
+        )
 
 
 def _windows_handle_information(handle: int) -> _ByHandleFileInformation:
@@ -232,6 +373,40 @@ class _FolderView:
     path: Path
     directory: str
     dir_fd: int | None
+    native_handle: int | None
+
+
+@dataclass(frozen=True)
+class _WindowsEntryStat:
+    st_mode: int
+    st_file_attributes: int
+    st_size: int
+    st_ino: int
+
+
+def _before_lock_os_open(_device_key: str) -> None:
+    """Deterministic test seam after the final lock-directory precheck."""
+
+
+def _before_delete_os_unlink(_directory: str, _name: str) -> None:
+    """Deterministic test seam after the final delete precheck."""
+
+
+def _before_state_replace_os(
+    _source_directory: str,
+    _source_name: str,
+    _target_directory: str,
+    _target_name: str,
+) -> None:
+    """Deterministic test seam after the final rename precheck."""
+
+
+def _after_state_replace_os(_target_directory: str, _target_name: str) -> None:
+    """Deterministic test seam after the native rename/replace syscall."""
+
+
+def _before_state_temp_open(_directory: str, _name: str) -> None:
+    """Deterministic test seam after the final temp-create precheck."""
 
 
 def _is_linklike(path: Path) -> bool:
@@ -447,7 +622,10 @@ class SecureStateRoot:
             if observed != self._anchors[name].identity:
                 os.close(descriptor)
                 raise StateSecurityError("directory identity changed")
-        view = _FolderView(folder, name, descriptor)
+        native_handle = (
+            self._anchors[name]._native if os.name == "nt" else None
+        )
+        view = _FolderView(folder, name, descriptor, native_handle)
         try:
             yield view
         finally:
@@ -477,7 +655,11 @@ class SecureStateRoot:
     def _entry_stat(self, view: _FolderView, name: str) -> os.stat_result | None:
         relative_name = self._relative_name(name)
         try:
-            if view.dir_fd is not None:
+            if view.native_handle is not None:
+                info = _windows_probe_relative(view.native_handle, relative_name)
+                if info is None:
+                    return None
+            elif view.dir_fd is not None:
                 info = os.stat(
                     relative_name, dir_fd=view.dir_fd, follow_symlinks=False
                 )
@@ -550,11 +732,27 @@ class SecureStateRoot:
     ) -> int | None:
         relative_name = self._relative_name(name)
         if os.name == "nt":
-            handle = _windows_open_handle(
-                view.path / relative_name, write=write, create_new=create_new
+            if view.native_handle is None:
+                raise StateSecurityError("directory handle missing")
+            access_mask = (
+                _GENERIC_READ
+                | (_GENERIC_WRITE if write or create_new else 0)
+                | _NT_SYNCHRONIZE
+            )
+            handle, status, _information = _nt_create_relative(
+                view.native_handle,
+                relative_name,
+                access=access_mask,
+                share=_SHARE_ALL,
+                disposition=_NT_FILE_CREATE if create_new else _NT_FILE_OPEN,
+                create_file=create_new,
             )
             if handle is None:
-                return None
+                if not create_new and status == _NT_OBJECT_NAME_NOT_FOUND:
+                    return None
+                if status == _NT_OBJECT_NAME_COLLISION:
+                    raise StateSecurityError("target exists")
+                raise StateSecurityError("file open")
             try:
                 information = _windows_handle_information(handle)
                 attributes = int(information.dwFileAttributes)
@@ -567,10 +765,10 @@ class SecureStateRoot:
                 ) | getattr(os, "O_BINARY", 0)
                 return msvcrt.open_osfhandle(handle, access)
             except StateSecurityError:
-                _windows_close_handle(handle)
+                _windows_close_native(handle)
                 raise
             except Exception as exc:
-                _windows_close_handle(handle)
+                _windows_close_native(handle)
                 raise StateSecurityError("file open") from exc
         actual_flags = (
             flags
@@ -609,15 +807,95 @@ class SecureStateRoot:
     ) -> None:
         self._verify_directory(source_view.directory)
         self._verify_directory(target_view.directory)
+        self._relative_name(source_name)
+        self._relative_name(target_name)
+        _before_state_replace_os(
+            source_view.directory,
+            source_name,
+            target_view.directory,
+            target_name,
+        )
+        self._replace_view_os(
+            source_view,
+            source_name,
+            target_view,
+            target_name,
+            replace=replace,
+        )
+        _after_state_replace_os(target_view.directory, target_name)
+
+    def _replace_view_os(
+        self,
+        source_view: _FolderView,
+        source_name: str,
+        target_view: _FolderView,
+        target_name: str,
+        *,
+        replace: bool,
+    ) -> None:
         source_relative = self._relative_name(source_name)
         target_relative = self._relative_name(target_name)
         try:
             if os.name == "nt":
-                operation = os.replace if replace else os.rename
-                operation(
-                    source_view.path / source_relative,
-                    target_view.path / target_relative,
+                if (
+                    source_view.native_handle is None
+                    or target_view.native_handle is None
+                ):
+                    raise StateSecurityError("directory handle missing")
+                source_handle, status, _information = _nt_create_relative(
+                    source_view.native_handle,
+                    source_relative,
+                    access=_NT_DELETE | _NT_FILE_READ_ATTRIBUTES | _NT_SYNCHRONIZE,
+                    share=_SHARE_ALL,
+                    disposition=_NT_FILE_OPEN,
+                    create_file=False,
                 )
+                if source_handle is None:
+                    raise StateSecurityError("replace" if replace else "archive")
+                try:
+                    information = _windows_handle_information(source_handle)
+                    attributes = int(information.dwFileAttributes)
+                    if (
+                        attributes & _REPARSE_ATTRIBUTE
+                        or attributes & _DIRECTORY_ATTRIBUTE
+                    ):
+                        raise StateSecurityError("unsafe file")
+                    name_bytes = len(target_relative) * 2
+                    rename_size = (
+                        _FileRenameInformation.FileName.offset + name_bytes
+                    )
+                    storage = ctypes.create_string_buffer(rename_size + 2)
+                    rename = ctypes.cast(
+                        storage, ctypes.POINTER(_FileRenameInformation)
+                    ).contents
+                    rename.ReplaceIfExists = 1 if replace else 0
+                    rename.RootDirectory = ctypes.c_void_p(
+                        target_view.native_handle
+                    )
+                    rename.FileNameLength = name_bytes
+                    target_buffer = ctypes.create_unicode_buffer(target_relative)
+                    ctypes.memmove(
+                        ctypes.addressof(storage)
+                        + _FileRenameInformation.FileName.offset,
+                        target_buffer,
+                        name_bytes,
+                    )
+                    io_status = _IoStatusBlock()
+                    status = _NTDLL.NtSetInformationFile(
+                        ctypes.c_void_p(source_handle),
+                        ctypes.byref(io_status),
+                        ctypes.byref(storage),
+                        rename_size,
+                        _NT_FILE_RENAME_INFORMATION,
+                    )
+                    if status < 0:
+                        if status == _NT_OBJECT_NAME_COLLISION:
+                            raise StateSecurityError("target exists")
+                        raise StateSecurityError(
+                            "replace" if replace else "archive"
+                        )
+                finally:
+                    _windows_close_native(source_handle)
             else:
                 operation = os.replace if replace else os.rename
                 operation(
@@ -636,11 +914,47 @@ class SecureStateRoot:
     @staticmethod
     def _unlink_view(view: _FolderView, name: str) -> None:
         relative_name = SecureStateRoot._relative_name(name)
+        if os.name == "nt":
+            if view.native_handle is None:
+                raise StateSecurityError("directory handle missing")
+            handle, _status, _information = _nt_create_relative(
+                view.native_handle,
+                relative_name,
+                access=_NT_DELETE | _NT_FILE_READ_ATTRIBUTES | _NT_SYNCHRONIZE,
+                share=_SHARE_ALL,
+                disposition=_NT_FILE_OPEN,
+                create_file=False,
+            )
+            if handle is None:
+                raise StateSecurityError("file removal")
+            try:
+                information = _windows_handle_information(handle)
+                attributes = int(information.dwFileAttributes)
+                if (
+                    attributes & _REPARSE_ATTRIBUTE
+                    or attributes & _DIRECTORY_ATTRIBUTE
+                ):
+                    raise StateSecurityError("unsafe file")
+                delete_flag = wintypes.BOOLEAN(1)
+                io_status = _IoStatusBlock()
+                status = _NTDLL.NtSetInformationFile(
+                    ctypes.c_void_p(handle),
+                    ctypes.byref(io_status),
+                    ctypes.byref(delete_flag),
+                    ctypes.sizeof(delete_flag),
+                    _NT_FILE_DISPOSITION_INFORMATION,
+                )
+                if status < 0:
+                    raise StateSecurityError("file removal")
+            finally:
+                _windows_close_native(handle)
+            return
         try:
-            if view.dir_fd is not None:
-                os.unlink(relative_name, dir_fd=view.dir_fd)
-            else:
-                os.unlink(view.path / relative_name)
+            if view.dir_fd is None:
+                raise StateSecurityError("directory handle missing")
+            os.unlink(relative_name, dir_fd=view.dir_fd)
+        except StateSecurityError:
+            raise
         except OSError as exc:
             raise StateSecurityError("file removal") from exc
 
@@ -673,6 +987,78 @@ class SecureStateRoot:
         except Exception as exc:
             raise StateSecurityError("json serialization") from exc
 
+    def _read_entry_bytes(
+        self, view: _FolderView, name: str, max_bytes: int
+    ) -> bytes | None:
+        if self._entry_stat(view, name) is None:
+            return None
+        self._assert_regular(view, name)
+        descriptor = self._open_entry_fd(
+            view, name, flags=os.O_RDONLY, write=False
+        )
+        if descriptor is None:
+            return None
+        try:
+            with os.fdopen(descriptor, "rb", closefd=True) as stream:
+                data = stream.read(max_bytes + 1)
+        except Exception as exc:
+            raise StateSecurityError("file read") from exc
+        if len(data) > max_bytes:
+            raise StateSecurityError("file size")
+        return data
+
+    def _restore_entry_bytes(
+        self, view: _FolderView, name: str, prior: bytes | None
+    ) -> None:
+        if prior is None:
+            if self._entry_stat(view, name) is not None:
+                self._assert_regular(view, name)
+                self._unlink_view(view, name)
+            return
+        descriptor: int | None = None
+        try:
+            if self._entry_stat(view, name) is None:
+                descriptor = self._open_entry_fd(
+                    view,
+                    name,
+                    flags=os.O_WRONLY | os.O_CREAT,
+                    create_new=True,
+                    write=True,
+                )
+            else:
+                self._assert_regular(view, name)
+                descriptor = self._open_entry_fd(
+                    view,
+                    name,
+                    flags=os.O_WRONLY,
+                    create_new=False,
+                    write=True,
+                )
+            if descriptor is None:
+                raise StateSecurityError("rollback open")
+            os.ftruncate(descriptor, 0)
+            with os.fdopen(descriptor, "wb", closefd=True) as stream:
+                descriptor = None
+                stream.write(prior)
+                stream.flush()
+                os.fsync(stream.fileno())
+            self._assert_regular(view, name)
+            self._fsync_directory(view.path, dir_fd=view.dir_fd)
+        except StateSecurityError:
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+            raise
+        except Exception as exc:
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+            raise StateSecurityError("rollback write") from exc
+
     def atomic_json(self, directory: str, name: str, value: dict[str, Any]) -> Path:
         if not isinstance(value, dict):
             raise StateSecurityError("json type")
@@ -680,10 +1066,16 @@ class SecureStateRoot:
         payload = self._json_bytes(value)
         with self._folder_view(directory) as view:
             existing = self._entry_stat(view, name)
+            prior = (
+                self._read_entry_bytes(view, name, 131072)
+                if existing is not None
+                else None
+            )
             if existing is not None:
                 self._assert_file(target)
             temp_name = f".{name}.{secrets.token_hex(8)}.tmp"
             self._assert_absent_view(view, temp_name)
+            _before_state_temp_open(directory, name)
             descriptor: int | None = None
             try:
                 descriptor = self._open_entry_fd(
@@ -706,6 +1098,15 @@ class SecureStateRoot:
                 self._replace_view(
                     view, temp_name, view, name, replace=True
                 )
+                try:
+                    self._verify_root_chain()
+                    self._verify_directory(directory)
+                except StateSecurityError as identity_failure:
+                    try:
+                        self._restore_entry_bytes(view, name, prior)
+                    except StateSecurityError as rollback_failure:
+                        raise rollback_failure from identity_failure
+                    raise
                 self._assert_file(target)
                 self._fsync_directory(view.path, dir_fd=view.dir_fd)
                 return target
@@ -770,6 +1171,7 @@ class SecureStateRoot:
             self._assert_absent_view(view, name)
             temp_name = f".{name}.{secrets.token_hex(8)}.tmp"
             self._assert_absent_view(view, temp_name)
+            _before_state_temp_open(directory, name)
             descriptor: int | None = None
             try:
                 descriptor = self._open_entry_fd(
@@ -786,10 +1188,20 @@ class SecureStateRoot:
                     stream.flush()
                     os.fsync(stream.fileno())
                 self._assert_regular(view, temp_name)
+                self._verify_path(target)
                 self._assert_absent_view(view, name)
                 self._replace_view(
                     view, temp_name, view, name, replace=False
                 )
+                try:
+                    self._verify_root_chain()
+                    self._verify_directory(directory)
+                except StateSecurityError as identity_failure:
+                    try:
+                        self._restore_entry_bytes(view, name, None)
+                    except StateSecurityError as rollback_failure:
+                        raise rollback_failure from identity_failure
+                    raise
                 self._assert_file(target)
                 self._fsync_directory(view.path, dir_fd=view.dir_fd)
                 return target
@@ -854,24 +1266,46 @@ class SecureStateRoot:
                 self._assert_absent_view(target_view, target_name)
                 self._verify_path(source)
                 self._verify_path(target)
-                self._replace_view(
-                    source_view,
-                    name,
-                    target_view,
-                    target_name,
-                    replace=False,
-                )
-                self._assert_file(target)
-                if self._entry_stat(source_view, name) is not None:
-                    raise StateSecurityError("archive source remains")
-                self._fsync_directory(
-                    source_view.path, dir_fd=source_view.dir_fd
-                )
-                if source_directory != target_directory:
-                    self._fsync_directory(
-                        target_view.path, dir_fd=target_view.dir_fd
+                try:
+                    self._replace_view(
+                        source_view,
+                        name,
+                        target_view,
+                        target_name,
+                        replace=False,
                     )
-                return target
+                    self._verify_root_chain()
+                    self._verify_directory(source_directory)
+                    self._verify_directory(target_directory)
+                    self._assert_file(target)
+                    if self._entry_stat(source_view, name) is not None:
+                        raise StateSecurityError("archive source remains")
+                    self._fsync_directory(
+                        source_view.path, dir_fd=source_view.dir_fd
+                    )
+                    if source_directory != target_directory:
+                        self._fsync_directory(
+                            target_view.path, dir_fd=target_view.dir_fd
+                        )
+                    return target
+                except Exception as archive_failure:
+                    if (
+                        self._entry_stat(source_view, name) is None
+                        and self._entry_stat(target_view, target_name) is not None
+                    ):
+                        try:
+                            self._replace_view_os(
+                                target_view,
+                                target_name,
+                                source_view,
+                                name,
+                                replace=False,
+                            )
+                        except Exception as rollback_failure:
+                            raise StateSecurityError("archive rollback") from rollback_failure
+                    if isinstance(archive_failure, StateSecurityError):
+                        raise
+                    raise StateSecurityError("archive") from archive_failure
 
     def remove_file(
         self, directory: str, name: str, *, expected: bytes | None = None
@@ -881,24 +1315,125 @@ class SecureStateRoot:
             self._assert_regular(view, name)
             if expected is not None:
                 self._verify_path(path)
-                descriptor = self._open_entry_fd(
-                    view, name, flags=os.O_RDONLY, write=False
+                current = self._read_entry_bytes(
+                    view, name, max(len(expected) + 1, 4096)
                 )
-                if descriptor is None:
-                    raise StateSecurityError("unsafe file")
-                try:
-                    with os.fdopen(descriptor, "rb", closefd=True) as stream:
-                        current = stream.read(max(len(expected), 4096) + 1)
-                except Exception as exc:
-                    raise StateSecurityError("file removal") from exc
                 if current != expected:
                     raise StateSecurityError("file changed")
+                backup = expected
+            else:
+                backup = self._read_entry_bytes(view, name, 131072)
+                if backup is None:
+                    raise StateSecurityError("file removal")
             self._verify_path(path)
             self._assert_regular(view, name)
+            _before_delete_os_unlink(directory, name)
             self._unlink_view(view, name)
+            try:
+                self._verify_root_chain()
+                self._verify_directory(directory)
+            except StateSecurityError as identity_failure:
+                try:
+                    self._restore_entry_bytes(view, name, backup)
+                except StateSecurityError as rollback_failure:
+                    raise rollback_failure from identity_failure
+                raise
             if self._entry_stat(view, name) is not None:
                 raise StateSecurityError("file remains")
             self._fsync_directory(view.path, dir_fd=view.dir_fd)
+
+    def open_lock_handle(self, device_key: str) -> tuple[int | None, bool]:
+        """Open/create the canonical lock relative to the pinned lock directory."""
+        if not isinstance(device_key, str) or re.fullmatch(_KEY, device_key) is None:
+            raise StateSecurityError("lock key")
+        self._verify_directory("locks")
+        name = f"{device_key}.lock"
+        _before_lock_os_open(device_key)
+        anchor = self._anchors["locks"]
+        if os.name == "nt":
+            handle, status, information = _nt_create_relative(
+                anchor._native,
+                name,
+                access=_GENERIC_READ | _GENERIC_WRITE | _NT_SYNCHRONIZE,
+                share=0,
+                disposition=_NT_FILE_OPEN_IF,
+                create_file=True,
+            )
+            if handle is None:
+                if status in (
+                    _NT_SHARING_VIOLATION,
+                    _NT_ACCESS_DENIED,
+                    _NT_DELETE_PENDING,
+                ):
+                    return None, False
+                raise StateSecurityError("lock open")
+            try:
+                file_information = _windows_handle_information(handle)
+                attributes = int(file_information.dwFileAttributes)
+                if (
+                    attributes & _REPARSE_ATTRIBUTE
+                    or attributes & _DIRECTORY_ATTRIBUTE
+                ):
+                    raise StateSecurityError("link or reparse")
+            except Exception:
+                _windows_close_native(handle)
+                raise
+            return handle, information == _NT_FILE_CREATED
+        try:
+            while True:
+                try:
+                    descriptor = os.open(
+                        name,
+                        os.O_RDWR
+                        | os.O_CREAT
+                        | os.O_EXCL
+                        | getattr(os, "O_NOFOLLOW", 0),
+                        0o600,
+                        dir_fd=anchor.relative_fd,
+                    )
+                    created = True
+                    break
+                except FileExistsError:
+                    try:
+                        descriptor = os.open(
+                            name,
+                            os.O_RDWR | getattr(os, "O_NOFOLLOW", 0),
+                            dir_fd=anchor.relative_fd,
+                        )
+                        created = False
+                        break
+                    except FileNotFoundError:
+                        continue
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                os.close(descriptor)
+                raise StateSecurityError("unsafe file")
+            return descriptor, created
+        except StateSecurityError:
+            raise
+        except OSError as exc:
+            raise StateSecurityError("lock open") from exc
+
+    def remove_created_lock_file(self, device_key: str) -> None:
+        """Relative cleanup after a rejected pinned lock acquisition."""
+        if not isinstance(device_key, str) or re.fullmatch(_KEY, device_key) is None:
+            raise StateSecurityError("lock key")
+        name = f"{device_key}.lock"
+        anchor = self._anchors["locks"]
+        if os.name == "nt":
+            view = _FolderView(
+                self.root / "locks", "locks", None, anchor._native
+            )
+        else:
+            view = _FolderView(
+                self.root / "locks", "locks", anchor.relative_fd, None
+            )
+        info = self._entry_stat(view, name)
+        if info is None:
+            return
+        self._assert_regular(view, name)
+        self._unlink_view(view, name)
+        if self._entry_stat(view, name) is not None:
+            raise StateSecurityError("file remains")
 
 
 def default_state_root() -> Path:

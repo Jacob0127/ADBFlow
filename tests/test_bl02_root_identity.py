@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from uuid import uuid4
 
 from adbflow.locking import CanonicalLockManager
@@ -52,6 +53,229 @@ def _snapshot(tree: Path) -> dict[str, tuple[str, bytes]]:
 
 
 class CanonicalRootIdentityTests(unittest.TestCase):
+    @staticmethod
+    def _redirect_directory(root: Path, original: Path, foreign: Path, moved: Path) -> None:
+        foreign.mkdir(parents=True, exist_ok=True)
+        os.rename(original, moved)
+        _make_directory_link(original, foreign)
+
+    def test_lock_open_race_after_final_precheck_restores_both_trees(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="adbflow-lock-race-") as temp:
+            base = Path(temp)
+            state = SecureStateRoot(base / "state")
+            original = base / "state" / "locks"
+            moved = base / "state" / "locks-moved"
+            foreign = base / "foreign" / "locks"
+            swap_window = {"hit": False}
+            try:
+                foreign.mkdir(parents=True)
+                (original / "original.keep").write_bytes(b"original")
+                (foreign / "foreign.keep").write_bytes(b"foreign")
+                original_before = _snapshot(original)
+                foreign_before = _snapshot(foreign)
+                key = canonical_device_key(SERIAL)
+
+                def swap_after_precheck(_device_key: str) -> None:
+                    swap_window["hit"] = True
+                    self._redirect_directory(base, original, foreign, moved)
+
+                with mock.patch(
+                    "adbflow.state._before_lock_os_open",
+                    side_effect=swap_after_precheck,
+                ):
+                    with self.assertRaises(StateSecurityError):
+                        CanonicalLockManager(state).acquire(SERIAL)
+                self.assertTrue(swap_window["hit"])
+                self.assertEqual(_snapshot(moved), original_before)
+                self.assertEqual(_snapshot(foreign), foreign_before)
+                self.assertFalse((moved / f"{key}.lock").exists())
+                self.assertFalse((foreign / f"{key}.lock").exists())
+            finally:
+                state.close()
+                _remove_directory_link(original)
+
+    def test_delete_race_after_final_precheck_restores_source_and_foreign(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="adbflow-delete-race-") as temp:
+            base = Path(temp)
+            state = SecureStateRoot(base / "state")
+            original = base / "state" / "intents"
+            moved = base / "state" / "intents-moved"
+            foreign = base / "foreign" / "intents"
+            name = f"{canonical_device_key(SERIAL)}.json"
+            swap_window = {"hit": False}
+            try:
+                state.atomic_json("intents", name, {"tree": "original"})
+                expected = (original / name).read_bytes()
+                foreign.mkdir(parents=True)
+                (foreign / name).write_bytes(b"foreign-untouched")
+                (foreign / "foreign.keep").write_bytes(b"foreign")
+                original_before = _snapshot(original)
+                foreign_before = _snapshot(foreign)
+
+                def swap_after_precheck(directory: str, target_name: str) -> None:
+                    if directory == "intents" and target_name == name:
+                        swap_window["hit"] = True
+                        self._redirect_directory(base, original, foreign, moved)
+
+                with mock.patch(
+                    "adbflow.state._before_delete_os_unlink",
+                    side_effect=swap_after_precheck,
+                ):
+                    with self.assertRaises(StateSecurityError):
+                        state.remove_file("intents", name, expected=expected)
+                self.assertTrue(swap_window["hit"])
+                self.assertEqual(_snapshot(moved), original_before)
+                self.assertEqual(_snapshot(foreign), foreign_before)
+                self.assertTrue((moved / name).is_file())
+                self.assertEqual((foreign / name).read_bytes(), b"foreign-untouched")
+            finally:
+                state.close()
+                _remove_directory_link(original)
+
+    def test_auth_pending_history_temp_create_races_leave_no_residue(self) -> None:
+        cases = (
+            ("auth", "bytes", f"{canonical_device_key(SERIAL)}.json"),
+            ("intents", "json", f"{canonical_device_key(SERIAL)}.json"),
+            ("intent-history", "bytes", f"{uuid4()}.verified.json"),
+        )
+        for directory, kind, name in cases:
+            with self.subTest(directory=directory):
+                with tempfile.TemporaryDirectory(prefix="adbflow-write-race-") as temp:
+                    base = Path(temp)
+                    state = SecureStateRoot(base / "state")
+                    original = base / "state" / directory
+                    moved = base / "state" / f"{directory}-moved"
+                    foreign = base / "foreign" / directory
+                    swap_window = {"hit": False}
+                    try:
+                        if directory == "intents":
+                            state.atomic_json(directory, name, {"tree": "original"})
+                        foreign.mkdir(parents=True)
+                        (original / "original.keep").write_bytes(b"original")
+                        (foreign / name).write_bytes(b"foreign-untouched")
+                        (foreign / "foreign.keep").write_bytes(b"foreign")
+                        original_before = _snapshot(original)
+                        foreign_before = _snapshot(foreign)
+
+                        def swap_after_precheck(d: str, _n: str) -> None:
+                            if d == directory:
+                                swap_window["hit"] = True
+                                self._redirect_directory(base, original, foreign, moved)
+
+                        with mock.patch(
+                            "adbflow.state._before_state_temp_open",
+                            side_effect=swap_after_precheck,
+                        ):
+                            with self.assertRaises(StateSecurityError):
+                                if kind == "json":
+                                    state.atomic_json(directory, name, {"tree": "new"})
+                                else:
+                                    state.atomic_bytes_new(directory, name, b"new-bytes")
+                        self.assertTrue(swap_window["hit"])
+                        self.assertEqual(_snapshot(moved), original_before)
+                        self.assertEqual(_snapshot(foreign), foreign_before)
+                        self.assertFalse(any(path.name.endswith(".tmp") for path in moved.iterdir()))
+                        self.assertFalse(any(path.name.endswith(".tmp") for path in foreign.iterdir()))
+                    finally:
+                        state.close()
+                        _remove_directory_link(original)
+
+    def test_history_archive_rename_race_rolls_back_source_and_leaves_foreign(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="adbflow-archive-race-") as temp:
+            base = Path(temp)
+            state = SecureStateRoot(base / "state")
+            key = canonical_device_key(SERIAL)
+            source_name = f"{key}.json"
+            target_name = f"{uuid4()}.verified.json"
+            original_target_dir = base / "state" / "intent-history"
+            moved_target_dir = base / "state" / "intent-history-moved"
+            foreign = base / "foreign" / "intent-history"
+            swap_window = {"hit": False}
+            try:
+                state.atomic_bytes_new("intents", source_name, b"original-source")
+                foreign.mkdir(parents=True)
+                (original_target_dir / "original.keep").write_bytes(b"history")
+                (foreign / target_name).write_bytes(b"foreign-untouched")
+                source_before = _snapshot(base / "state" / "intents")
+                history_before = _snapshot(original_target_dir)
+                foreign_before = _snapshot(foreign)
+
+                def swap_before_rename(
+                    source_directory: str,
+                    _source_name: str,
+                    target_directory: str,
+                    _target_name: str,
+                ) -> None:
+                    if source_directory == "intents" and target_directory == "intent-history":
+                        swap_window["hit"] = True
+                        self._redirect_directory(base, original_target_dir, foreign, moved_target_dir)
+
+                with mock.patch(
+                    "adbflow.state._before_state_replace_os",
+                    side_effect=swap_before_rename,
+                ):
+                    with self.assertRaises(StateSecurityError):
+                        state.archive("intents", source_name, "intent-history", target_name)
+                self.assertTrue(swap_window["hit"])
+                self.assertEqual(_snapshot(base / "state" / "intents"), source_before)
+                self.assertEqual(_snapshot(moved_target_dir), history_before)
+                self.assertEqual(_snapshot(foreign), foreign_before)
+                self.assertFalse((moved_target_dir / target_name).exists())
+            finally:
+                state.close()
+                _remove_directory_link(original_target_dir)
+
+    def test_replace_race_using_pinned_handles_rolls_back_target_bytes(self) -> None:
+        for directory, kind in (("intents", "json-existing"), ("intent-history", "bytes-new")):
+            with self.subTest(directory=directory):
+                with tempfile.TemporaryDirectory(prefix="adbflow-replace-race-") as temp:
+                    base = Path(temp)
+                    state = SecureStateRoot(base / "state")
+                    original = base / "state" / directory
+                    moved = base / "state" / f"{directory}-moved"
+                    foreign = base / "foreign" / directory
+                    name = (
+                        f"{canonical_device_key(SERIAL)}.json"
+                        if directory == "intents"
+                        else f"{uuid4()}.verified.json"
+                    )
+                    swap_window = {"hit": False}
+                    try:
+                        if kind == "json-existing":
+                            state.atomic_json(directory, name, {"tree": "original"})
+                        foreign.mkdir(parents=True)
+                        (original / "original.keep").write_bytes(b"original")
+                        (foreign / name).write_bytes(b"foreign-untouched")
+                        original_before = _snapshot(original)
+                        foreign_before = _snapshot(foreign)
+
+                        def swap_before_rename(
+                            source_directory: str,
+                            _source_name: str,
+                            target_directory: str,
+                            _target_name: str,
+                        ) -> None:
+                            if source_directory == directory and target_directory == directory:
+                                swap_window["hit"] = True
+                                self._redirect_directory(base, original, foreign, moved)
+
+                        with mock.patch(
+                            "adbflow.state._before_state_replace_os",
+                            side_effect=swap_before_rename,
+                        ):
+                            with self.assertRaises(StateSecurityError):
+                                if kind == "json-existing":
+                                    state.atomic_json(directory, name, {"tree": "new"})
+                                else:
+                                    state.atomic_bytes_new(directory, name, b"new-bytes")
+                        self.assertTrue(swap_window["hit"])
+                        self.assertEqual(_snapshot(moved), original_before)
+                        self.assertEqual(_snapshot(foreign), foreign_before)
+                        self.assertFalse(any(p.name.endswith(".tmp") for p in moved.iterdir()))
+                    finally:
+                        state.close()
+                        _remove_directory_link(original)
+
     def test_parent_replaced_by_junction_rejects_every_state_family(self) -> None:
         with tempfile.TemporaryDirectory(prefix="adbflow-root-parent-") as temp:
             base = Path(temp)

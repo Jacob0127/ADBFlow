@@ -383,21 +383,6 @@ class IntentStore:
                 retained = True
             else:
                 retained = after is not None
-            if not retained:
-                try:
-                    historical = self._archived(
-                        intended["intent_id"], "aborted", key
-                    )
-                except Exception:
-                    historical = None
-                if historical is not None:
-                    return ArmCommitFailure(
-                        intended,
-                        pending_intent_id=intended["intent_id"],
-                        pending_retained=False,
-                        archived_aborted=True,
-                        original_device=intended["original_device"],
-                    )
             return ArmCommitFailure(
                 intended,
                 pending_intent_id=(
@@ -548,15 +533,9 @@ class IntentStore:
         ):
             raise StateSecurityError("mismatch fact missing")
         target = self._history_filename(record["intent_id"], resolution)
-        try:
-            self._state.archive(
-                "intents", self._filename(key), "intent-history", target
-            )
-        except StateSecurityError:
-            if self._raw_active(key) is not None or self._archived(
-                record["intent_id"], resolution, key
-            ) is None:
-                raise
+        self._state.archive(
+            "intents", self._filename(key), "intent-history", target
+        )
 
     def dispose(self, record: dict[str, Any], now: datetime) -> dict[str, Any]:
         if not self._validate(record):

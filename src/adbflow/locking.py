@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import ctypes
 import os
-import stat
 import threading
 from dataclasses import dataclass
-from pathlib import Path
 
 from .clock import Clock, SystemClock
 from .redaction import canonical_device_key
@@ -37,26 +35,12 @@ class _OsHandle:
 
 
 class _WindowsFileLock:
-    def try_acquire(self, path: Path) -> _OsHandle | None:
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel32.CreateFileW.argtypes = (
-            ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
-            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
-        )
-        kernel32.CreateFileW.restype = ctypes.c_void_p
-        kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
-        kernel32.CloseHandle.restype = ctypes.c_int
-        handle = kernel32.CreateFileW(
-            str(path), 0x80000000 | 0x40000000, 0,
-            None, 4, 0x80 | 0x00200000, None,
-        )
-        invalid = ctypes.c_void_p(-1).value
-        if handle is None or handle == invalid:
-            error = ctypes.get_last_error()
-            if error in (5, 32, 33):
-                return None
-            raise LockInfrastructureError("os lock")
-        return _OsHandle(int(handle))
+    def acquire_handle(self, handle: _OsHandle) -> bool:
+        # Windows share-mode exclusion is acquired atomically by NtCreateFile
+        # relative to the pinned locks directory handle.
+        if handle.value is None:
+            return True
+        return True
 
     def release(self, handle: _OsHandle) -> None:
         if handle.value is None:
@@ -69,24 +53,18 @@ class _WindowsFileLock:
 
 
 class _PosixFileLock:
-    def try_acquire(self, path: Path) -> _OsHandle | None:
+    def acquire_handle(self, handle: _OsHandle) -> bool:
+        if handle.value is None:
+            return True
         import fcntl
-        descriptor = os.open(
-            path,
-            os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0),
-            0o600,
-        )
+        descriptor = handle.value
         try:
-            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-                raise LockInfrastructureError("lock object type")
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            os.close(descriptor)
-            return None
+            return False
         except Exception as exc:
-            os.close(descriptor)
             raise LockInfrastructureError("os lock") from exc
-        return _OsHandle(descriptor)
+        return True
 
     def release(self, handle: _OsHandle) -> None:
         if handle.value is None:
@@ -157,26 +135,44 @@ class CanonicalLockManager:
         deadline = self._clock.monotonic() + wait_ms / 1000.0
         while True:
             if local.acquire(blocking=False):
-                handle: _OsHandle | None = None
+                keep_local = False
                 try:
-                    path = self._state.lock_path(key)
-                    handle = self._os_lock.try_acquire(path)
-                except Exception:
-                    local.release()
-                    raise
-                if handle is not None:
-                    try:
-                        self._state.lock_path(key)
-                    except Exception:
-                        try:
+                    self._state.lock_path(key)
+                    raw_handle, created = self._state.open_lock_handle(key)
+                    if raw_handle is None:
+                        local.release()
+                    else:
+                        handle = _OsHandle(raw_handle)
+                        acquired = raw_handle is not None and self._os_lock.acquire_handle(handle)
+                        if not acquired:
                             self._os_lock.release(handle)
-                        except Exception:
-                            pass
-                        else:
                             local.release()
-                        raise
-                    return ExclusiveDeviceLock(self, key, local, handle)
-                local.release()
+                        else:
+                            try:
+                                self._state.lock_path(key)
+                            except Exception as post_failure:
+                                try:
+                                    self._os_lock.release(handle)
+                                except Exception as cleanup_error:
+                                    keep_local = True
+                                    raise LockInfrastructureError(
+                                        "cleanup ownership uncertain"
+                                    ) from cleanup_error
+                                if created:
+                                    try:
+                                        self._state.remove_created_lock_file(key)
+                                    except Exception as cleanup_error:
+                                        keep_local = True
+                                        raise LockInfrastructureError(
+                                            "cleanup ownership uncertain"
+                                        ) from cleanup_error
+                                local.release()
+                                raise post_failure
+                            return ExclusiveDeviceLock(self, key, local, handle)
+                except Exception:
+                    if local.locked() and not keep_local:
+                        local.release()
+                    raise
             if self._clock.monotonic() >= deadline:
                 raise DeviceLocked()
             self._clock.sleep(min(0.02, max(0.0, deadline - self._clock.monotonic())))
