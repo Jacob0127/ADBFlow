@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from adbflow.contracts import CONTRACT
+from adbflow.contracts import CONTRACT, V2_CONTRACT, reason_allowed, reason_message, reason_state
 
 
 SCOPES = set(CONTRACT["json_schema"]["properties"]["verified_scope"]["enum"])
@@ -22,8 +22,8 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
     else:
         assert operation in CONTRACT["operations"]
         assert mode in CONTRACT["operations"][operation]["modes"]
-        assert envelope["reason_code"] in CONTRACT["operations_reasons"][operation]
-        assert CONTRACT["reasons"][envelope["reason_code"]]["state"] == envelope["state"]
+        assert reason_allowed(operation, envelope["reason_code"])
+        assert reason_state(envelope["reason_code"]).value == envelope["state"]
     assert envelope["state"] in CONTRACT["state_exit"]
     assert envelope["ok"] is (envelope["state"] == "PASS")
     assert type(envelope["write_dispatched"]) is bool
@@ -45,7 +45,7 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
     if state in ("BLOCKED", "FAIL"):
         assert set(error) == {"code", "sanitized_message"}
         assert error["code"] == envelope["reason_code"]
-        assert error["sanitized_message"] == CONTRACT["reasons"][error["code"]]["message"]
+        assert error["sanitized_message"] == reason_message(error["code"])
     else:
         assert error is None
     manual = envelope["manual_action"]
@@ -61,9 +61,14 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
     observations = envelope["observations"]
     assert isinstance(observations, dict)
     allowed = set(CONTRACT["observation_contract"]["allowed_keys"])
+    allowed.update(V2_CONTRACT["observation_contract"]["allowed_keys"])
     assert set(observations) <= allowed
-    for value in observations.values():
-        assert isinstance(value, bool) or (type(value) is int and value >= 0)
+    for key, value in observations.items():
+        types = V2_CONTRACT["observation_contract"]["allowed_keys"].get(key, [])
+        if value is None:
+            assert "null" in types, (key, value, types)
+        else:
+            assert type(value) is bool or (type(value) is int and value >= 0), (key, value)
     data = envelope["data"]
     assert isinstance(data, dict)
     assert set(data) <= {"items", "packages", "authorizations", "intents"}

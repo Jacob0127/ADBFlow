@@ -60,8 +60,11 @@ class RealSubprocessBoundaryTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"ANDROID_SERIAL": "SYNTHETIC-OTHER", "ADB_SERVER_SOCKET": "tcp:127.0.0.1:5037", "ADB_TRACE": PASSWORD_SENTINEL, "ADBFLOW_TEST_SSID_LEAK": SSID}, clear=False):
             rc = run_cli(["check", "--serial", SERIAL], context=CLIContext(service, clock), stdin=io.StringIO(), stdout=out, stderr=err)
         envelope = json.loads(out.getvalue())
-        self.assertEqual(rc, 0)
-        self.assertEqual(envelope["reason_code"], "DEVICE_BASELINE_VERIFIED")
+        self.assertEqual(rc, 20)
+        self.assertEqual(envelope["reason_code"], "OBSERVATION_UNAVAILABLE")
+        self.assertEqual(envelope["state"], "BLOCKED")
+        self.assertIsNone(envelope["verified"])
+        self.assertFalse(envelope["write_dispatched"])
         self.assertEqual(envelope["operation"], "check")
         self.assertEqual(err.getvalue(), "")
         self.assertEqual(len(out.getvalue().strip().splitlines()), 1)
@@ -134,7 +137,7 @@ class SecretSurfaceTests(unittest.TestCase):
         raw = ("LabOEM " + PASSWORD_SENTINEL + " " + TOKEN_SENTINEL + "\n").encode("utf-8")
         h.transport.always(("shell", "getprop", "ro.product.manufacturer"), ok(raw))
         rc, env, stdout, stderr = h.cli(["check", "--serial", SERIAL])
-        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "VERIFY_UNAVAILABLE"))
+        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "OBSERVATION_UNAVAILABLE"))
         self.assertNotIn(PASSWORD_SENTINEL, stdout + stderr)
         self.assertNotIn(TOKEN_SENTINEL, stdout + stderr)
         for path in Path(h.temp.name).rglob("*"):

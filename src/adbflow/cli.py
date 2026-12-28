@@ -177,7 +177,7 @@ def rejection_outcome(clock: Clock) -> Outcome:
         device=None,
         write_dispatched=False,
         observed_transition=False,
-        verified=False,
+        verified=None,
         verified_scope="NONE",
         observed_at=clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
@@ -196,7 +196,7 @@ def dry_run_outcome(request: Request, clock: Clock) -> Outcome:
             "model": None,
             "identity_verified": False,
         },
-        verified=False,
+        verified=None,
         verified_scope="PLAN_ONLY",
         observed_at=clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
@@ -252,7 +252,7 @@ def run_cli(
                     device=None,
                     write_dispatched=False,
                     observed_transition=False,
-                    verified=False,
+                    verified=None,
                     verified_scope="NONE",
                     observed_at=runtime.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
                 )

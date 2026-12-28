@@ -15,6 +15,13 @@ CONTRACT: dict[str, Any] = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 if CONTRACT.get("schema_version") != "1.0":
     raise RuntimeError("unexpected contract version")
 
+# BL-01 needs the frozen v2 observation reasons without taking ownership of the
+# BL-03 global envelope/runtime-whitelist migration.
+V2_CONTRACT_PATH = Path(__file__).with_name("contract_v2.json")
+V2_CONTRACT: dict[str, Any] = json.loads(V2_CONTRACT_PATH.read_text(encoding="utf-8"))
+if V2_CONTRACT.get("schema_version") != "2.0":
+    raise RuntimeError("unexpected v2 contract version")
+
 
 class WorkflowState(str, Enum):
     PASS = "PASS"
@@ -29,13 +36,23 @@ EXIT_CODES: dict[WorkflowState, int] = {
 }
 MODES = frozenset(CONTRACT["modes"])
 OPERATIONS = frozenset(CONTRACT["operations"])
-Reason = Enum("Reason", {name: name for name in CONTRACT["reasons"]})
+_REASON_NAMES = set(CONTRACT["reasons"]) | set(V2_CONTRACT["reason_definitions"])
+Reason = Enum("Reason", {name: name for name in sorted(_REASON_NAMES)})
 REASON_NAMES = frozenset(reason.value for reason in Reason)
 
 
 def reason_state(reason: Reason | str) -> WorkflowState:
     code = reason.value if isinstance(reason, Reason) else reason
-    return WorkflowState(CONTRACT["reasons"][code]["state"])
+    if code in CONTRACT["reasons"]:
+        return WorkflowState(CONTRACT["reasons"][code]["state"])
+    return WorkflowState(V2_CONTRACT["reason_definitions"][code]["state"])
+
+
+def reason_message(reason: Reason | str) -> str:
+    code = reason.value if isinstance(reason, Reason) else reason
+    if code in CONTRACT["reasons"]:
+        return CONTRACT["reasons"][code]["message"]
+    return V2_CONTRACT["reason_definitions"][code]["message"]
 
 
 def exit_code(reason: Reason | str) -> int:
@@ -44,7 +61,20 @@ def exit_code(reason: Reason | str) -> int:
 
 def reason_allowed(operation: str, reason: Reason | str) -> bool:
     code = reason.value if isinstance(reason, Reason) else reason
-    return code in CONTRACT["operations_reasons"][operation]
+    if code in CONTRACT["reasons"]:
+        return code in CONTRACT["operations_reasons"][operation]
+    return any(
+        row["operation"] == operation and row["reason_code"] == code
+        for row in V2_CONTRACT["exit_catalog"]
+    )
+
+
+def v2_allowed_verified(reason: Reason | str) -> tuple[bool | None, ...]:
+    code = reason.value if isinstance(reason, Reason) else reason
+    definition = V2_CONTRACT["reason_definitions"].get(code)
+    if definition is None:
+        return (None,)
+    return tuple(definition["allowed_verified"])
 
 
 @dataclass(frozen=True)
@@ -74,7 +104,7 @@ class Outcome:
     device: dict[str, Any] | None = None
     write_dispatched: bool = False
     observed_transition: bool = False
-    verified: bool | None = False
+    verified: bool | None = None
     verified_scope: str = "NONE"
     manual_action: dict[str, str] | None = None
     next_step: dict[str, Any] | None = None
@@ -90,7 +120,7 @@ class Outcome:
         if state in (WorkflowState.BLOCKED, WorkflowState.FAIL):
             error = {
                 "code": code,
-                "sanitized_message": CONTRACT["reasons"][code]["message"],
+                "sanitized_message": reason_message(code),
             }
         return {
             "schema_version": "1.0",

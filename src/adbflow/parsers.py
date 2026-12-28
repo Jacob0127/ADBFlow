@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 import re
 from dataclasses import dataclass
+from enum import Enum
 from typing import Any
 
 from .redaction import masked_serial, opaque_alias, safe_model, safe_version, valid_serial
@@ -17,6 +18,34 @@ _INVENTORY_STATES = {
     "recovery", "sideload", "bootloader", "host", "unknown",
 }
 _PACKAGES = ("com.google.android.gms", "com.google.android.gsf", "com.android.vending")
+
+
+class ObservationTruth(Enum):
+    """Closed three-state observation value; booleans are never a default."""
+
+    POSITIVE = "POSITIVE"
+    TRUSTED_NEGATIVE = "TRUSTED_NEGATIVE"
+    UNKNOWN = "UNKNOWN"
+
+    def __bool__(self) -> bool:
+        raise TypeError("observation truth requires an explicit mapping")
+
+    def to_optional_bool(self) -> bool | None:
+        """Explicit compatibility adapter for an old bool|null surface."""
+        if self is ObservationTruth.POSITIVE:
+            return True
+        if self is ObservationTruth.TRUSTED_NEGATIVE:
+            return False
+        return None
+
+    @classmethod
+    def from_optional_bool(cls, value: bool | None) -> "ObservationTruth":
+        """Old false maps only to a trusted negative; None remains UNKNOWN."""
+        if value is True:
+            return cls.POSITIVE
+        if value is False:
+            return cls.TRUSTED_NEGATIVE
+        return cls.UNKNOWN
 _GOOGLE_ACCOUNT_TYPES = ("com.google", "com.google.android.gms.auth.login.GoogleLogin")
 
 
@@ -126,153 +155,314 @@ def parse_safe_model(raw: bytes) -> str | None:
 
 @dataclass(frozen=True)
 class WifiSnapshot:
-    wifi_enabled: bool
-    associated_target: bool
-    has_usable_ip: bool
-    other_network_associated: bool
-    current_ssid_known: bool
+    wifi_enabled: ObservationTruth
+    associated_target: ObservationTruth
+    has_usable_ip: ObservationTruth
+    other_network_associated: ObservationTruth
+    current_ssid_known: ObservationTruth
+    observation_kind: "WifiObservationKind"
 
 
-def _extract_ssids(text: str) -> list[str]:
-    found: list[str] = []
-    for match in re.finditer(r'SSID:\s*"([^"\n]*)"', text):
-        found.append(match.group(1))
-    for match in re.finditer(r"SSID:\s*([^,\n]+)", text):
-        value = match.group(1).strip().strip('"')
-        if value not in found:
-            found.append(value)
-    for match in re.finditer(r'(?:Wi-?Fi is connected to|connected to)\s+"([^"\n]+)"', text, re.I):
-        if match.group(1) not in found:
-            found.append(match.group(1))
-    return found
+class WifiObservationKind(str, Enum):
+    TARGET_POSITIVE = "TARGET_POSITIVE"
+    SAFE_NEGATIVE = "SAFE_NEGATIVE"
+    DISABLED = "DISABLED"
+    CONFLICT = "CONFLICT"
+    UNKNOWN = "UNKNOWN"
 
 
-def _usable_ip(text: str) -> bool:
-    candidates: list[str] = []
+_WIFI_ON_PATTERNS = (
+    r"^\s*(?:wi-fi|wifi)\s+is\s+enabled\s*$",
+    r"^\s*(?:m?wifi[ _-]?enabled|wifi state)\s*[:=]\s*(?:true|1|enabled)\s*$",
+    r"^\s*m?wifi[ _-]?state\s*[:=]\s*(?:wifi_state_enabled|enabled)\s*$",
+)
+_WIFI_OFF_PATTERNS = (
+    r"^\s*(?:wi-fi|wifi)\s+is\s+disabled\s*$",
+    r"^\s*(?:m?wifi[ _-]?enabled|wifi state)\s*[:=]\s*(?:false|0|disabled)\s*$",
+    r"^\s*m?wifi[ _-]?state\s*[:=]\s*(?:wifi_state_disabled|disabled)\s*$",
+)
+_NON_CONNECTED_STATES = frozenset({"DISCONNECTED", "INACTIVE"})
+_UNKNOWN_SSIDS = frozenset({"", "<unknown ssid>", "<none>", "unknown", "none"})
+
+
+def _matches_line_patterns(text: str, patterns: tuple[str, ...]) -> bool:
+    return any(re.search(pattern, text, re.I | re.M) is not None for pattern in patterns)
+
+
+def _current_wifi_records(text: str) -> list[str]:
+    records: list[str] = []
     for line in text.splitlines():
-        lowered = line.lower()
-        if "ip" not in lowered:
-            continue
-        for match in re.finditer(r"(?:^|[\s:=/])(\d{1,3}(?:\.\d{1,3}){3})(?:[\s/,]|$)", line):
-            candidates.append(match.group(1))
-        for match in re.finditer(r"(?:^|[\s:=/])([0-9a-fA-F:]{2,39})(?:[\s/,]|$)", line):
-            token = match.group(1)
-            if ":" in token:
-                candidates.append(token)
-    for candidate in candidates:
-        try:
-            address = ipaddress.ip_address(candidate)
-        except ValueError:
-            continue
-        if address.is_unspecified or address.is_loopback or address.is_link_local or address.is_multicast:
-            continue
-        return True
-    return False
+        match = re.match(r"^\s*(?:mWifiInfo|WifiInfo)\s*:\s*(.*)$", line, re.I)
+        if match is not None:
+            records.append(match.group(1))
+    return records
+
+
+def _parse_current_ip(value: str) -> tuple[ObservationTruth, str | None]:
+    token = value.strip()
+    if token.startswith("/"):
+        token = token[1:]
+    if not token or len(token) > 96 or any(ch.isspace() for ch in token):
+        return ObservationTruth.UNKNOWN, None
+    token = token.split("%", 1)[0]
+    try:
+        if "/" in token:
+            interface = ipaddress.ip_interface(token)
+            address = interface.ip
+            if isinstance(interface, ipaddress.IPv4Interface) and interface.network.prefixlen < 31:
+                if address in (interface.network.network_address, interface.network.broadcast_address):
+                    return ObservationTruth.UNKNOWN, None
+        else:
+            address = ipaddress.ip_address(token)
+    except ValueError:
+        return ObservationTruth.UNKNOWN, None
+    normalized = str(address)
+    if address.is_unspecified:
+        return ObservationTruth.TRUSTED_NEGATIVE, normalized
+    if address.is_loopback or address.is_link_local or address.is_multicast or address.is_reserved:
+        return ObservationTruth.UNKNOWN, None
+    if isinstance(address, ipaddress.IPv4Address):
+        bits = int(address)
+        inverse = bits ^ 0xFFFFFFFF
+        if bits == 0xFFFFFFFF or (bits != 0 and inverse != 0xFFFFFFFF and (inverse & (inverse + 1)) == 0):
+            return ObservationTruth.UNKNOWN, None
+    return ObservationTruth.POSITIVE, normalized
+
+
+def _route_state(record: str, ip_state: ObservationTruth, ip_address: str | None) -> ObservationTruth:
+    routes = re.findall(r"\b(?:Route|Routes|RouteInfo)\s*[:=]\s*([^,;\r\n]+)", record, re.I)
+    if not routes:
+        return ObservationTruth.TRUSTED_NEGATIVE
+    if len(routes) != 1:
+        return ObservationTruth.UNKNOWN
+    route_state, route_address = _parse_current_ip(routes[0])
+    if route_state is ObservationTruth.UNKNOWN or route_address is None:
+        return ObservationTruth.UNKNOWN
+    if ip_state is ObservationTruth.UNKNOWN or ip_address is None:
+        return ObservationTruth.TRUSTED_NEGATIVE if route_state is ObservationTruth.TRUSTED_NEGATIVE else ObservationTruth.UNKNOWN
+    return ObservationTruth.TRUSTED_NEGATIVE if route_address == ip_address else ObservationTruth.UNKNOWN
+
+
+def _unknown_wifi(enabled: ObservationTruth = ObservationTruth.UNKNOWN) -> WifiSnapshot:
+    unknown = ObservationTruth.UNKNOWN
+    return WifiSnapshot(enabled, unknown, unknown, unknown, unknown, WifiObservationKind.UNKNOWN)
 
 
 def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     text = clean_text(raw)
-    if text is None:
+    if text is None or not text.strip():
         return None
-    lower = text.lower()
-    disabled = "wifi is disabled" in lower or "wifi_state_disabled" in lower or "mwifienabled: false" in lower
-    enabled = "wifi is enabled" in lower or "wifi_state_enabled" in lower or "mwifienabled: true" in lower
+    enabled = _matches_line_patterns(text, _WIFI_ON_PATTERNS)
+    disabled = _matches_line_patterns(text, _WIFI_OFF_PATTERNS)
+    if enabled and disabled:
+        return _unknown_wifi()
     if disabled:
-        enabled = False
-    if not enabled and not disabled:
-        return None
-    connected = (
-        "supplicant state: completed" in lower
-        or "supplicant state=completed" in lower
-        or "connected/connected" in lower
-        or re.search(r"\bstate\s*[:=]\s*connected\b", lower) is not None
-        or "is connected to" in lower
-    )
-    ssids = _extract_ssids(text)
-    known = [value for value in ssids if value and value.lower() not in ("<unknown ssid>", "<none>", "unknown", "none")]
-    target_match = any(value == target_ssid for value in known)
-    associated = bool(enabled and connected and target_match)
-    # A connected state without a trustworthy current SSID is not safe to auto-switch.
-    other = bool(enabled and connected and not (target_match and len(known) == 1))
-    return WifiSnapshot(
-        wifi_enabled=bool(enabled),
-        associated_target=associated,
-        has_usable_ip=bool(enabled and _usable_ip(text)),
-        other_network_associated=other,
-        current_ssid_known=bool(known),
-    )
+        if re.search(r"\bSupplicant state\s*:\s*COMPLETED\b", text, re.I):
+            return _unknown_wifi()
+        return WifiSnapshot(
+            wifi_enabled=ObservationTruth.TRUSTED_NEGATIVE,
+            associated_target=ObservationTruth.TRUSTED_NEGATIVE,
+            has_usable_ip=ObservationTruth.TRUSTED_NEGATIVE,
+            other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
+            current_ssid_known=ObservationTruth.TRUSTED_NEGATIVE,
+            observation_kind=WifiObservationKind.DISABLED,
+        )
+    if not enabled:
+        return _unknown_wifi()
+    records = _current_wifi_records(text)
+    if len(records) != 1:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    record = records[0]
+    ssid_matches = re.findall(r'\bSSID\s*:\s*(?:"([^"\r\n]*)"|([^,\r\n]+?))(?=\s*,\s*[A-Za-z]|\s*$)', record, re.I)
+    states = re.findall(r"\bSupplicant state\s*:\s*([A-Za-z_-]+)", record, re.I)
+    ips = re.findall(r"\bIP\s*:\s*([^,\r\n]+)", record, re.I)
+    if len(ssid_matches) != 1 or len(states) != 1 or len(ips) != 1:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    raw_ssid = ssid_matches[0][0] if ssid_matches[0][0] else ssid_matches[0][1].strip()
+    unknown_ssid = raw_ssid.lower() in _UNKNOWN_SSIDS
+    ssid_state = ObservationTruth.TRUSTED_NEGATIVE if unknown_ssid else ObservationTruth.POSITIVE
+    supplicant = states[0].upper()
+    ip_state, ip_address = _parse_current_ip(ips[0])
+    route_state = _route_state(record, ip_state, ip_address)
+    if route_state is ObservationTruth.UNKNOWN:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    if supplicant in _NON_CONNECTED_STATES:
+        if ip_state is ObservationTruth.POSITIVE:
+            return _unknown_wifi(ObservationTruth.POSITIVE)
+        if ip_state is ObservationTruth.TRUSTED_NEGATIVE:
+            return WifiSnapshot(
+                wifi_enabled=ObservationTruth.POSITIVE,
+                associated_target=ObservationTruth.TRUSTED_NEGATIVE,
+                has_usable_ip=ObservationTruth.TRUSTED_NEGATIVE,
+                other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
+                current_ssid_known=ssid_state,
+                observation_kind=WifiObservationKind.SAFE_NEGATIVE,
+            )
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    if supplicant != "COMPLETED" or unknown_ssid:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    if raw_ssid != target_ssid:
+        return WifiSnapshot(
+            wifi_enabled=ObservationTruth.POSITIVE,
+            associated_target=ObservationTruth.TRUSTED_NEGATIVE,
+            has_usable_ip=ip_state,
+            other_network_associated=ObservationTruth.POSITIVE,
+            current_ssid_known=ObservationTruth.POSITIVE,
+            observation_kind=WifiObservationKind.CONFLICT,
+        )
+    if ip_state is ObservationTruth.POSITIVE:
+        return WifiSnapshot(
+            wifi_enabled=ObservationTruth.POSITIVE,
+            associated_target=ObservationTruth.POSITIVE,
+            has_usable_ip=ObservationTruth.POSITIVE,
+            other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
+            current_ssid_known=ObservationTruth.POSITIVE,
+            observation_kind=WifiObservationKind.TARGET_POSITIVE,
+        )
+    if ip_state is ObservationTruth.TRUSTED_NEGATIVE:
+        return WifiSnapshot(
+            wifi_enabled=ObservationTruth.POSITIVE,
+            associated_target=ObservationTruth.POSITIVE,
+            has_usable_ip=ObservationTruth.TRUSTED_NEGATIVE,
+            other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
+            current_ssid_known=ObservationTruth.POSITIVE,
+            observation_kind=WifiObservationKind.CONFLICT,
+        )
+    return _unknown_wifi(ObservationTruth.POSITIVE)
 
 
-def parse_airplane(raw: bytes) -> bool | None:
+def parse_airplane(raw: bytes) -> ObservationTruth:
     text = clean_text(raw)
     if text is None:
-        return None
-    stripped = text.strip()
-    if stripped == "1":
-        return True
-    if stripped == "0":
-        return False
-    return None
+        return ObservationTruth.UNKNOWN
+    value = text.strip()
+    if value == "1":
+        return ObservationTruth.POSITIVE
+    if value == "0":
+        return ObservationTruth.TRUSTED_NEGATIVE
+    return ObservationTruth.UNKNOWN
 
 
-def parse_proxy_setting(raw: bytes) -> bool | None:
+def parse_proxy_setting(raw: bytes) -> ObservationTruth:
     text = clean_text(raw)
     if text is None:
-        return None
-    stripped = text.strip()
-    if stripped in ("", "null", ":0", "0"):
-        return False
-    if len(stripped) <= 512 and "\n" not in stripped:
-        return True
-    return None
+        return ObservationTruth.UNKNOWN
+    value = text.strip()
+    if value in ("null", ":0", "0"):
+        return ObservationTruth.TRUSTED_NEGATIVE
+    if not value or len(value) > 512 or "\n" in value or "\r" in value:
+        return ObservationTruth.UNKNOWN
+    if re.fullmatch(r"(?:[A-Za-z0-9][A-Za-z0-9.-]*|\[[0-9A-Fa-f:]+\]):\d{1,5}", value):
+        port = int(value.rsplit(":", 1)[1])
+        return ObservationTruth.POSITIVE if 1 <= port <= 65535 else ObservationTruth.UNKNOWN
+    if re.fullmatch(r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]{1,500}", value):
+        return ObservationTruth.POSITIVE
+    if value in ("localhost", "proxy.local") or ("." in value and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}", value)):
+        return ObservationTruth.POSITIVE
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return ObservationTruth.UNKNOWN
+    return ObservationTruth.POSITIVE
 
 
 @dataclass(frozen=True)
 class ConflictObservation:
-    vpn_active: bool
-    portal_suspected: bool
+    vpn_active: ObservationTruth
+    portal_suspected: ObservationTruth
+
+
+_KNOWN_TRANSPORTS = frozenset({"wifi", "cellular", "ethernet", "vpn", "bluetooth", "wifi_aware", "lowpan"})
 
 
 def parse_connectivity_conflicts(raw: bytes) -> ConflictObservation | None:
     text = clean_text(raw)
     if text is None or not text.strip():
         return None
-    lower = text.lower()
-    vpn = bool(re.search(r"transports:\s*vpn|type:\s*vpn|\bvpn\s*network", lower))
-    portal = "captive_portal" in lower or "captive portal" in lower
-    return ConflictObservation(vpn_active=vpn, portal_suspected=portal)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    vpn_active = False
+    portal_suspected = False
+    recognized_records = 0
+    recognized_transport = False
+    unrecognized = False
+    for line in lines:
+        if re.fullmatch(r"CAPTIVE[_ ]PORTAL(?:\s+NETWORK)?", line, re.I):
+            portal_suspected = True
+            continue
+        if re.fullmatch(r"VPN\s+NETWORK", line, re.I):
+            vpn_active = True
+            continue
+        record = re.fullmatch(r"NetworkAgentInfo(?:\s+\S+)?\s+transports\s*:\s*([A-Za-z0-9_ +,|\-]+)", line, re.I)
+        if record is None:
+            if re.search(r"\btype\s*:\s*VPN\b", line, re.I):
+                vpn_active = True
+                continue
+            unrecognized = True
+            continue
+        transports = [token for token in re.split(r"[\s,|+\-]+", record.group(1).lower()) if token]
+        if not transports or any(token not in _KNOWN_TRANSPORTS for token in transports):
+            unrecognized = True
+            continue
+        recognized_transport = True
+        recognized_records += 1
+        if "vpn" in transports:
+            vpn_active = True
+    if vpn_active or portal_suspected:
+        vpn_state = ObservationTruth.POSITIVE if vpn_active else ObservationTruth.UNKNOWN
+        portal_state = ObservationTruth.POSITIVE if portal_suspected else ObservationTruth.UNKNOWN
+        if not unrecognized and (vpn_active or recognized_transport):
+            portal_state = ObservationTruth.POSITIVE if portal_suspected else ObservationTruth.TRUSTED_NEGATIVE
+        return ConflictObservation(vpn_active=vpn_state, portal_suspected=portal_state)
+    if unrecognized or recognized_records == 0:
+        return ConflictObservation(ObservationTruth.UNKNOWN, ObservationTruth.UNKNOWN)
+    return ConflictObservation(ObservationTruth.TRUSTED_NEGATIVE, ObservationTruth.TRUSTED_NEGATIVE)
 
 
 @dataclass(frozen=True)
 class WifiHelpSupport:
-    status: bool
-    connect_open: bool
+    status: ObservationTruth
+    connect_open: ObservationTruth
 
 
 def parse_wifi_help(raw: bytes) -> WifiHelpSupport | None:
     text = clean_text(raw)
-    if text is None:
+    if text is None or not text.strip():
         return None
     lower = text.lower()
-    has_connect = "connect-network" in lower
-    open_supported = has_connect and re.search(r"connect-network[^\n]*(?:\bopen\b)", lower) is not None
-    status_supported = re.search(r"(?:^|\n)\s*status(?:\s|$)", lower) is not None
-    return WifiHelpSupport(status=status_supported, connect_open=open_supported)
+    lines = [line.strip() for line in lower.splitlines() if line.strip()]
+    grammar_lines = [line for line in lines if line == "status" or "connect-network" in line]
+    if not grammar_lines:
+        return None
+    has_status = any(line == "status" or line.startswith("status ") for line in lines)
+    has_connect = any("connect-network" in line for line in lines)
+    open_supported = has_connect and any(
+        re.match(r"connect-network\b", line) is not None and re.search(r"\bopen\b", line) is not None
+        for line in lines
+    )
+    return WifiHelpSupport(
+        status=ObservationTruth.POSITIVE if has_status else ObservationTruth.TRUSTED_NEGATIVE,
+        connect_open=ObservationTruth.POSITIVE if open_supported else ObservationTruth.TRUSTED_NEGATIVE,
+    )
 
 
 def parse_package_presence(raw: bytes) -> set[str] | None:
     text = clean_text(raw)
     if text is None:
         return None
+    if re.search(r"permission denial|securityexception|requires android\.permission", text, re.I):
+        return None
+    if not text.strip():
+        return set()
     found: set[str] = set()
     for line in text.splitlines():
         stripped = line.strip()
-        if stripped.startswith("package:"):
-            name = stripped[len("package:"):]
-            if name in _PACKAGES:
-                found.add(name)
-    if re.search(r"permission denial|securityexception", text, re.I):
-        return None
+        if not stripped:
+            continue
+        match = re.fullmatch(r"package:([A-Za-z][A-Za-z0-9_.]{1,254})", stripped)
+        if match is None:
+            return None
+        if match.group(1) in _PACKAGES:
+            found.add(match.group(1))
     return found
 
 
@@ -289,7 +479,7 @@ def parse_package_versions(raw: bytes) -> tuple[str | None, int | None] | None:
 
 @dataclass(frozen=True)
 class AccountObservation:
-    observable: bool
+    observable: ObservationTruth
     google_type_count: int
 
 
@@ -327,5 +517,5 @@ def parse_google_account_checkin(raw: bytes) -> AccountObservation | None:
             generic_valid = True
     if not generic_valid:
         return None
-    return AccountObservation(observable=True, google_type_count=sum(counts.values()))
+    return AccountObservation(observable=ObservationTruth.POSITIVE, google_type_count=sum(counts.values()))
 

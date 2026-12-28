@@ -147,7 +147,7 @@ class ReliabilityTests(WorkflowBase):
         h = self.make()
         h.transport.always("get-state", result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("check", "read_only", serial=SERIAL))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
         self.assertEqual(h.transport.mutation_calls(), [])
 
     def test_output_limit_after_write_may_pass_only_with_trusted_final_state(self) -> None:
@@ -242,7 +242,7 @@ class HumanAndGoogleTests(WorkflowBase):
         h = self.make()
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text("lab-other-network", ip="10.4.4.4")))
         outcome = h.service.execute(Request("wifi.manual", "manual_report", serial=SERIAL, security="wpa2", human_report="completed", target_ssid=SSID))
-        self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
+        self.assert_outcome(outcome, "BLOCKED", 20, "STATE_CONFLICT")
         self.assertNotEqual(outcome.reason.value, "AUTH_REJECTED")
         self.assertEqual(h.transport.mutation_calls(), [])
 
@@ -327,7 +327,7 @@ class HumanAndGoogleTests(WorkflowBase):
         h = self.install_google(account=None)
         h.transport.always(("shell", "dumpsys", "account", "--checkin"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("google.verify", "manual_report", serial=SERIAL, human_report="completed"))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
 
 
 if __name__ == "__main__":

@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 import unittest
 
-from adbflow.contracts import CONTRACT, REASON_NAMES, Reason, exit_code, reason_state
+from adbflow.contracts import CONTRACT, REASON_NAMES, V2_CONTRACT, Reason, exit_code, reason_state
 from adbflow.parsers import (
-    parse_google_account_checkin, parse_inventory, parse_package_presence, parse_wifi_status,
+    ObservationTruth, parse_google_account_checkin, parse_inventory, parse_package_presence, parse_wifi_status,
 )
 
 
@@ -21,7 +21,7 @@ class ContractTests(unittest.TestCase):
                 self.assertIn(state, CONTRACT["state_exit"])
         used = {reason for reasons in CONTRACT["operations_reasons"].values() for reason in reasons}
         used.add("INVALID_REQUEST")
-        self.assertEqual(REASON_NAMES, used)
+        self.assertEqual(REASON_NAMES, used | frozenset(V2_CONTRACT["reason_definitions"]))
         self.assertNotIn("UNSUPPORTED_SCOPE", CONTRACT["reasons"])
         self.assertNotIn("AUTH_REJECTED", CONTRACT["reasons"])
         self.assertEqual(CONTRACT["parse_rejection_envelope"]["reason_code"], "INVALID_REQUEST")
@@ -80,15 +80,15 @@ class ParserTests(unittest.TestCase):
         raw = b'Wifi is enabled\nWifiInfo: SSID: "lab-open-network", BSSID: 02:00:00:00:00:01, IP: /10.1.2.3, Supplicant state: COMPLETED\n'
         parsed = parse_wifi_status(raw, "lab-open-network")
         self.assertIsNotNone(parsed)
-        self.assertTrue(parsed.associated_target)
-        self.assertTrue(parsed.has_usable_ip)
+        self.assertIs(parsed.associated_target, ObservationTruth.POSITIVE)
+        self.assertIs(parsed.has_usable_ip, ObservationTruth.POSITIVE)
         self.assertNotIn("lab-open-network", repr(parsed))
         self.assertNotIn("10.1.2.3", repr(parsed))
 
     def test_account_checkin_discards_other_types(self) -> None:
         raw = b"Accounts: 3\ncom.google: 1\ncom.example.personal: 2\n"
         parsed = parse_google_account_checkin(raw)
-        self.assertTrue(parsed.observable)
+        self.assertIs(parsed.observable, ObservationTruth.POSITIVE)
         self.assertEqual(parsed.google_type_count, 1)
         self.assertNotIn("personal", repr(parsed))
         normal = b"Accounts: 1\nAccount {name=person@example.test, type=com.google}\n"

@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from adbflow.contracts import CONTRACT, Request, exit_code, reason_state
+from adbflow.contracts import CONTRACT, Request, exit_code, reason_allowed, reason_message, reason_state
 from adbflow.transport import ResultStatus
 
 from tests.helpers import (
@@ -27,10 +27,10 @@ class WorkflowBase(unittest.TestCase):
         self.assertEqual(envelope["reason_code"], reason)
         self.assertEqual(envelope["ok"], state == "PASS")
         self.assertEqual(reason_state(outcome.reason).value, state)
-        self.assertIn(reason, CONTRACT["operations_reasons"][outcome.operation])
+        self.assertTrue(reason_allowed(outcome.operation, reason))
         if state in ("BLOCKED", "FAIL"):
             self.assertEqual(envelope["error"]["code"], reason)
-            self.assertEqual(envelope["error"]["sanitized_message"], CONTRACT["reasons"][reason]["message"])
+            self.assertEqual(envelope["error"]["sanitized_message"], reason_message(reason))
         else:
             self.assertIsNone(envelope["error"])
 
@@ -128,6 +128,7 @@ class ConnectStateMachineTests(WorkflowBase):
         self.assertEqual(rc, 40)
         self.assertEqual(env["reason_code"], "PLAN_ONLY")
         self.assertEqual(env["state"], "NOT_RUN")
+        self.assertIsNone(env["verified"])
         self.assertFalse(env["write_dispatched"])
         self.assertEqual(h.transport.calls, [])
         self.assertEqual(before, after)
