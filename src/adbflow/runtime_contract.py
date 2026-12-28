@@ -83,13 +83,23 @@ def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
         state = object.__getattribute__(outcome, "__dict__")
     except BaseException as exc:
         raise ContractViolation("outcome fields") from exc
-    if (
-        type(state) is not dict
-        or set(state) != _OUTCOME_FIELDS
-        or any(type(key) is not str for key in state)
-    ):
+    materialized = _materialize_exact_dict(state)
+    if materialized is None or set(materialized) != _OUTCOME_FIELDS:
         raise ContractViolation("outcome fields")
-    return state
+    return materialized
+
+
+def _materialize_exact_dict(value: Any) -> dict[str, Any] | None:
+    """Copy only exact dict with exact str keys, without key comparison callbacks."""
+    if type(value) is not dict:
+        return None
+    pairs = list(dict.items(value))
+    if any(type(key) is not str for key, _item in pairs):
+        return None
+    materialized: dict[str, Any] = {}
+    for key, item in pairs:
+        dict.__setitem__(materialized, key, item)
+    return materialized
 
 
 def _exact_json_tree(value: Any) -> bool:
@@ -554,8 +564,9 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
             candidate = object.__getattribute__(outcome, "__dict__")
         except BaseException:
             candidate = None
-        if type(candidate) is dict:
-            source = candidate
+        materialized = _materialize_exact_dict(candidate)
+        if materialized is not None:
+            source = materialized
     operation = dict.get(source, "operation")
     mode = dict.get(source, "mode")
     if (

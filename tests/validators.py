@@ -42,6 +42,18 @@ def _exact_json_tree(value: object) -> bool:
     return False
 
 
+def _materialize_exact_dict(value: object) -> dict[str, object] | None:
+    if type(value) is not dict:
+        return None
+    pairs = list(dict.items(value))
+    if any(type(key) is not str for key, _item in pairs):
+        return None
+    materialized: dict[str, object] = {}
+    for key, item in pairs:
+        dict.__setitem__(materialized, key, item)
+    return materialized
+
+
 def _real_reason_enum(value: object) -> bool:
     # Runtime type identity is not metadata: a same-named Enum created by an
     # attacker can copy module/name/member spellings but not this class object.
@@ -298,8 +310,8 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
         state_fields = object.__getattribute__(outcome, "__dict__")
     except BaseException as exc:
         raise AssertionError("raw Outcome instance fields") from exc
-    assert type(state_fields) is dict and set(state_fields) == OUTCOME_FIELDS
-    assert all(type(key) is str for key in state_fields)
+    state_fields = _materialize_exact_dict(state_fields)
+    assert state_fields is not None and set(state_fields) == OUTCOME_FIELDS
     catalog_id = state_fields["catalog_id"]
     assert catalog_id is None or type(catalog_id) is str
     operation = state_fields["operation"]

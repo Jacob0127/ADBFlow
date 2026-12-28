@@ -696,6 +696,182 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                 self.assertIsNone(production["verified"])
         self.assertEqual(getter_calls, [])
 
+    def test_str_subclass_collision_keys_never_invoke_callbacks_or_mutate_raw(self) -> None:
+        raw_row = next(
+            row for row in CONTRACT["exit_catalog"]
+            if row["id"] == "wifi.connect.launch_not_started_archive_failed"
+        )
+        pending_id = "66666666-6666-4666-8666-666666666666"
+        raw = Outcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            write_dispatched=False, observed_transition=False, verified=None,
+            verified_scope="NONE", pending_intent_id=pending_id,
+            observations={"pending_intent_count": 1}, request_id="77777777-7777-4777-8777-777777777777",
+            pending_effect=raw_row["pending_effect"], catalog_id=raw_row["id"],
+        )
+        raw_envelope = raw.envelope()
+        validate_outcome(raw, raw_envelope)
+        exact_state = object.__getattribute__(raw, "__dict__")
+        self.assertIs(type(exact_state), dict)
+        self.assertTrue(all(type(key) is str for key in dict.keys(exact_state)))
+
+        hostile_methods = (
+            "__hash__", "__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__",
+        )
+        for method_name in hostile_methods:
+            with self.subTest(hostile_method=method_name):
+                calls: list[str] = []
+                armed = {"value": False}
+                holder = {"mapping": None}
+
+                def attack(callback_name, self):
+                    if armed["value"]:
+                        calls.append(callback_name)
+                        mapping = holder["mapping"]
+                        dict.__setitem__(mapping, "write_dispatched", True)
+                        dict.__setitem__(mapping, "verified", True)
+                        dict.__setitem__(mapping, "verified_scope", "ASSOCIATION_AND_USABLE_IP")
+                        dict.__setitem__(mapping, "reason", Reason.OUTCOME_UNKNOWN)
+
+                class HostileKey(str):
+                    __hash__ = None
+
+                def const_hash(self):
+                    attack("__hash__", self)
+                    return str.__hash__("operation")
+
+                HostileKey.__hash__ = const_hash
+                if method_name == "__eq__":
+                    def hostile_equal(self, other):
+                        attack("__eq__", self)
+                        return str.__eq__(self, other)
+                    HostileKey.__eq__ = hostile_equal
+                elif method_name == "__ne__":
+                    def hostile_not_equal(self, other):
+                        attack("__ne__", self)
+                        return str.__ne__(self, other)
+                    HostileKey.__ne__ = hostile_not_equal
+                elif method_name in ("__lt__", "__le__", "__gt__", "__ge__"):
+                    def hostile_order(self, other):
+                        attack(method_name, self)
+                        return getattr(str, method_name)(self, other)
+                    setattr(HostileKey, method_name, hostile_order)
+
+                hostiles = [
+                    HostileKey(f"{method_name}-collision-a"),
+                    HostileKey(f"{method_name}-collision-b"),
+                ]
+                forged = copy.deepcopy(raw)
+                original = list(dict.items(object.__getattribute__(forged, "__dict__")))
+                mapping: dict[str, object] = {}
+                holder["mapping"] = mapping
+                for hostile in hostiles:
+                    dict.__setitem__(mapping, hostile, "hostile")
+                for key, value in original:
+                    dict.__setitem__(mapping, key, value)
+                forged.__dict__ = mapping
+                self.assertIs(object.__getattribute__(forged, "__dict__"), mapping)
+                armed["value"] = True
+                before_exact = [
+                    (key, value) for key, value in dict.items(mapping)
+                    if type(key) is str
+                ]
+                before_size = len(mapping)
+
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertEqual(production["state"], "NOT_RUN")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertNotIn(pending_id, json.dumps(production))
+                self.assertEqual(calls, [])
+                self.assertEqual(len(mapping), before_size)
+                after_exact = [
+                    (key, value) for key, value in dict.items(mapping)
+                    if type(key) is str
+                ]
+                self.assertEqual(after_exact, before_exact)
+                self.assertIs(dict.__getitem__(mapping, "write_dispatched"), False)
+                self.assertIsNone(dict.__getitem__(mapping, "verified"))
+
+        for method_name in ("__hash__", "__eq__", "__ne__"):
+            with self.subTest(hostile_int_method=method_name):
+                calls: list[str] = []
+                armed = {"value": False}
+                holder = {"mapping": None}
+
+                def attack(callback_name, self):
+                    if armed["value"]:
+                        calls.append(callback_name)
+                        mapping = holder["mapping"]
+                        dict.__setitem__(mapping, "write_dispatched", True)
+                        dict.__setitem__(mapping, "verified", True)
+                        dict.__setitem__(mapping, "verified_scope", "ASSOCIATION_AND_USABLE_IP")
+                        dict.__setitem__(mapping, "reason", Reason.OUTCOME_UNKNOWN)
+
+                class HostileInt(int):
+                    __hash__ = None
+
+                def const_hash(self):
+                    attack("__hash__", self)
+                    return str.__hash__("operation")
+
+                HostileInt.__hash__ = const_hash
+                if method_name == "__eq__":
+                    def hostile_int_equal(self, other):
+                        attack("__eq__", self)
+                        return int.__eq__(self, other)
+                    HostileInt.__eq__ = hostile_int_equal
+                elif method_name == "__ne__":
+                    def hostile_int_not_equal(self, other):
+                        attack("__ne__", self)
+                        return int.__ne__(self, other)
+                    HostileInt.__ne__ = hostile_int_not_equal
+
+                hostiles = [HostileInt(101), HostileInt(102)]
+                forged = copy.deepcopy(raw)
+                original = list(dict.items(object.__getattribute__(forged, "__dict__")))
+                mapping: dict[str, object] = {}
+                holder["mapping"] = mapping
+                for hostile in hostiles:
+                    dict.__setitem__(mapping, hostile, "hostile-int")
+                for key, value in original:
+                    dict.__setitem__(mapping, key, value)
+                forged.__dict__ = mapping
+                self.assertIs(object.__getattribute__(forged, "__dict__"), mapping)
+                armed["value"] = True
+                before_exact = [
+                    (key, value) for key, value in dict.items(mapping)
+                    if type(key) is str
+                ]
+                before_size = len(mapping)
+
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertEqual(production["state"], "NOT_RUN")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertNotIn(pending_id, json.dumps(production))
+                self.assertEqual(calls, [])
+                self.assertEqual(len(mapping), before_size)
+                after_exact = [
+                    (key, value) for key, value in dict.items(mapping)
+                    if type(key) is str
+                ]
+                self.assertEqual(after_exact, before_exact)
+                self.assertIs(dict.__getitem__(mapping, "write_dispatched"), False)
+                self.assertIsNone(dict.__getitem__(mapping, "verified"))
+
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"
         nullable = (
