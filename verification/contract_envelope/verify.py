@@ -505,6 +505,7 @@ def inspect_cli_output(raw_out: str, raw_err: str, rc: int, contract: dict[str, 
 class CandidateRuntime:
     def __init__(self, repo: Path) -> None:
         self.repo = repo.resolve()
+        self.candidate_commit: str | None = None
         self.src = self.repo / "src"
         if not self.src.is_dir():
             raise RuntimeError("candidate-src-missing")
@@ -939,7 +940,8 @@ def _expectation_assertions(
 def run_contract_and_whitelist_cases(matrix: Matrix, rt: CandidateRuntime) -> None:
     c = rt.CONTRACT
     frozen_contract_sha = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
-    contract_sha = sha256_bytes(_git_bytes(rt.repo, "show", "HEAD:src/adbflow/contract_v1.json"))
+    contract_object = f"{rt.candidate_commit or 'HEAD'}:src/adbflow/contract_v1.json"
+    contract_sha = sha256_bytes(_git_bytes(rt.repo, "show", contract_object))
     expected_exit = {"PASS": 0, "MANUAL_REQUIRED": 10, "BLOCKED": 20, "FAIL": 30, "NOT_RUN": 40}
     ops = set(c["operations"])
     reason_names = set(c["reasons"])
@@ -2249,8 +2251,16 @@ def _git_bytes(repo: Path, *args: str) -> bytes:
     return completed.stdout
 
 
-def observe_git_state(repo: Path) -> dict[str, Any]:
-    commit = _git_bytes(repo, "rev-parse", "HEAD").decode("ascii").strip()
+def observe_git_state(repo: Path, candidate_sha: str | None = None) -> dict[str, Any]:
+    worktree_head = _git_bytes(repo, "rev-parse", "HEAD").decode("ascii").strip()
+    requested = candidate_sha or worktree_head
+    commit = _git_bytes(repo, "rev-parse", requested + "^{commit}").decode("ascii").strip()
+    # Local verifier-only commits move HEAD while preserving the evaluated source.
+    source_changes = _git_bytes(
+        repo, "diff", "--name-only", commit, "--", "src", "tests", "pyproject.toml",
+    )
+    if source_changes.strip():
+        raise RuntimeError("declared-candidate-source-mismatch")
     branch = _git_bytes(repo, "branch", "--show-current").decode("utf-8", errors="strict").strip()
     status_raw = _git_bytes(repo, "status", "--porcelain=v1", "--untracked-files=all")
     entries = [line for line in status_raw.decode("utf-8", errors="strict").splitlines() if line]
@@ -2258,6 +2268,7 @@ def observe_git_state(repo: Path) -> dict[str, Any]:
     untracked = sum(line.startswith("??") for line in entries)
     return {
         "commit": commit,
+        "worktree_head": worktree_head,
         "branch": branch or "(detached)",
         "worktree_state": "clean" if not entries else "dirty",
         "tracked_change_count": tracked,
@@ -2373,7 +2384,8 @@ def assemble_report(
     fixtures = sorted(matrix.fixtures, key=lambda x: (x["case_id"], x["input_sha256"]))
     fixture_bundle_sha = sha256_text(canonical_json(fixtures))
     runner_sha = sha256_bytes(Path(__file__).read_bytes())
-    contract_git_bytes = _git_bytes(rt.repo, "show", "HEAD:src/adbflow/contract_v1.json")
+    contract_object = f"{git_before['commit']}:src/adbflow/contract_v1.json"
+    contract_git_bytes = _git_bytes(rt.repo, "show", contract_object)
     contract_git_sha = sha256_bytes(contract_git_bytes)
     contract_worktree_sha = sha256_bytes(rt.contract_bytes)
     counts = _status_counts(matrix.cases)
@@ -2428,6 +2440,8 @@ def assemble_report(
         "report_schema": RUNNER_SCHEMA,
         "candidate": {
             "commit": git_before["commit"],
+            "worktree_head": git_before["worktree_head"],
+            "source_tree_matches_declared_candidate": True,
             "branch": git_before["branch"],
             "worktree_state": git_before["worktree_state"],
             "tracked_change_count": git_before["tracked_change_count"],
@@ -2559,19 +2573,20 @@ def run_matrix_and_tests(rt: CandidateRuntime) -> tuple[Matrix, list[dict[str, A
     return matrix, selftests
 
 
-def run_verification(repo: Path, out: Path) -> tuple[int, bytes, bytes]:
+def run_verification(repo: Path, out: Path, candidate_sha: str | None = None) -> tuple[int, bytes, bytes]:
     repo = repo.resolve()
     out = out.resolve()
     if not repo.is_dir():
         raise RuntimeError("repo-missing")
     if out == repo or out.is_relative_to(repo):
         raise RuntimeError("output-inside-candidate-repo")
-    git_before = observe_git_state(repo)
+    git_before = observe_git_state(repo, candidate_sha)
     rt = CandidateRuntime(repo)
+    rt.candidate_commit = git_before["commit"]
     matrix, selftests = run_matrix_and_tests(rt)
 
     # First assemble a draft report for an actual artifact redaction scan.
-    git_mid = observe_git_state(repo)
+    git_mid = observe_git_state(repo, candidate_sha)
     draft = assemble_report(rt, git_before, git_mid, matrix, selftests)
     draft_bytes, draft_conclusion = _artifact_bytes(draft)
     draft_text = draft_bytes.decode("utf-8") + draft_conclusion.decode("utf-8")
@@ -2594,7 +2609,7 @@ def run_verification(repo: Path, out: Path) -> tuple[int, bytes, bytes]:
         ],
         notes=(["Synthetic leak categories detected; raw text was not written."] if draft_leaks else []),
     )
-    git_after = observe_git_state(repo)
+    git_after = observe_git_state(repo, candidate_sha)
     report = assemble_report(rt, git_before, git_after, matrix, selftests)
     report_bytes, conclusion_bytes = _artifact_bytes(report)
     manifest_bytes = _manifest_bytes(report, report_bytes, conclusion_bytes)
@@ -2629,9 +2644,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Independent offline AdbFlow contract/envelope verifier")
     parser.add_argument("--repo", required=True, type=Path, help="candidate worktree")
     parser.add_argument("--out", required=True, type=Path, help="output directory outside candidate repository")
+    parser.add_argument(
+        "--candidate-sha", default=None,
+        help="candidate git commit to evaluate when local verifier-only commits moved HEAD",
+    )
     args = parser.parse_args(argv)
     try:
-        rc, report_bytes, conclusion = run_verification(args.repo, args.out)
+        rc, report_bytes, conclusion = run_verification(args.repo, args.out, args.candidate_sha)
     except Exception as exc:
         rc, report_bytes, conclusion = _sanitized_failure(type(exc).__name__)
     sys.stdout.buffer.write(report_bytes)

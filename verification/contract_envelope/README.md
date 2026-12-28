@@ -17,8 +17,9 @@ Run from the root of this owned worktree. The output directory must resolve
 outside the candidate worktree; the runner refuses an in-repository --out.
 
     $candidate = (Resolve-Path .).Path
+    $candidateSha = "1df61a00bd4ba8eb54853603d59335c385a6016a"
     $evidenceOut = Join-Path $env:TEMP ("adbflow-contract-envelope-" + [guid]::NewGuid().ToString("N"))
-    py -3.14 verification/contract_envelope/verify.py --repo $candidate --out $evidenceOut
+    py -3.14 verification/contract_envelope/verify.py --repo $candidate --out $evidenceOut --candidate-sha $candidateSha
     $runnerRc = $LASTEXITCODE
     Get-Content (Join-Path $evidenceOut "conclusion.txt")
     Get-FileHash (Join-Path $evidenceOut "report.json"), (Join-Path $evidenceOut "manifest.json") -Algorithm SHA256
@@ -29,6 +30,13 @@ On the fixed 1df baseline, the expected process result is runner_rc=1: all
 behavior. A run on a later authorized SHA exits 0 only when every verifier
 self-test and every target safety assertion passes. An output inside the
 candidate tree is rejected before any report is written.
+
+--candidate-sha names the immutable candidate being evaluated. It is needed
+for the fixed baseline because this owned branch has local verifier-only
+commits after 1df. The runner records both candidate_commit and worktree_head
+and refuses to run if src, tests, or pyproject.toml differs from the declared
+candidate commit. On a separate candidate worktree at its real HEAD, the
+option can be omitted and defaults to HEAD.
 
 The runner writes only three artifacts below --out:
 
@@ -123,4 +131,5 @@ normalization is visible rather than confused with contract drift.
 
 P0-new-SHA evidence remains waiting until a new authorized SHA is supplied.
 Re-run the same command with --repo pointing to that fixed worktree and a
-fresh external --out; do not edit production to obtain a green run.
+fresh external --out and --candidate-sha naming that fixed SHA; do not edit
+production to obtain a green run.
