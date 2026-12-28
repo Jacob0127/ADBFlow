@@ -4,7 +4,7 @@ AdbFlow 是独立、按需启动的 Android 设备准备工作流 CLI。首版�
 
 ## 当前阶段与安全基线
 
-阶段 1 正在冻结契约并执行 G1 假件门禁。Android 11–16 / API 30–36 只是候选池；仓内获认证组合表为空，任何真实 API/OEM 组合在 G2 另行批准前都返回 `BLOCKED/20 UNVERIFIED_COMBO`，不宣称支持。
+阶段 1 的唯一封闭契约已冻结，G1 纯假件/临时夹具门禁已通过；G2 真机矩阵尚未获另行授权和执行。Android 11–16 / API 30–36 只是候选池；仓内获认证组合表为空，任何真实 API/OEM 组合在 G2 完成并把证据加入冻结矩阵前都返回 `BLOCKED/20 UNVERIFIED_COMBO`，不宣称支持。
 
 - Wi-Fi 自动写入只适用于本人事先批准的隔离、无门户开放 AP。口令网络（WPA2/WPA3）只由本人在手机系统 Wi‑Fi 界面输入一次；AdbFlow 不接收、保存或传递任何口令，只负责静态指引和明确人工报告后的只读验证。
 - Google 只给静态人工步骤和独立的只读账号存在性观察。它不自动打开 Activity、不点击、不 OCR、不截图，也不接收账号、密码、OTP、2FA、恢复码、Cookie 或 token；不声称某账号是工具新增的。
@@ -49,6 +49,6 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 python -m adbflow inventory
 ```
 
-可选本地构建后的入口为 `adbflow`；阶段交付不安装第三方依赖或下载工具。真机只读/G2 矩阵只有在 G1 全绿、冻结候选 SHA 上报并取得另行 G2 授权后执行。人工与恢复说明见 `docs/phase1/` 报告。
+可选本地构建后的控制台入口为 `adbflow`。阶段交付未下载工具或新增运行时依赖。G1 复验使用标准库 `unittest`，命令为 `py -3 -m unittest discover -s tests -p 'test_*.py' -q`（先设置 `PYTHONPATH=src`）。完整矩阵、真机证据和人工边界见 [`docs/phase1/main-report.md`](docs/phase1/main-report.md) 与 [`docs/phase1/human-in-loop.md`](docs/phase1/human-in-loop.md)。
 
 阶段 0 文档保留在 `docs/phase0/`；阶段 1 的凭据、人工在环和入口边界以架构裁决及本仓冻结契约为准。
