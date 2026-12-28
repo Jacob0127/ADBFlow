@@ -248,12 +248,18 @@ class SubprocessAdbTransport:
             popen_kwargs["preexec_fn"] = keep_gate_fd
         try:
             proc = subprocess.Popen(argv, **popen_kwargs)
-        except Exception:
+        except BaseException:
             # Exception text may contain arbitrary paths or encoded input and is discarded.
             if gate_read is not None:
-                os.close(gate_read)
+                try:
+                    os.close(gate_read)
+                except BaseException:
+                    pass
             if gate_write is not None:
-                os.close(gate_write)
+                try:
+                    os.close(gate_write)
+                except BaseException:
+                    pass
             return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=False)
         finally:
             if gate_read is not None:
@@ -273,23 +279,27 @@ class SubprocessAdbTransport:
                 if gate_write is not None:
                     try:
                         os.close(gate_write)
-                    except OSError:
+                    except BaseException:
                         pass
-                else:
-                    self._stop_process(proc)
-                    self._close_streams(proc)
+                self._discard_unresumed(proc)
                 return TransportResult(ResultStatus.NOT_STARTED, initiated=False, admission_failed=True)
             resumed = False
+            partial_gate_write = False
             if gate_write is not None:
+                gate_written = 0
                 try:
-                    resumed = os.write(gate_write, b"1\n") == 3
-                except OSError:
-                    resumed = False
+                    count = os.write(gate_write, b"1\n")
+                    if type(count) is int:
+                        gate_written = count
+                except BaseException:
+                    gate_written = 0
                 finally:
                     try:
                         os.close(gate_write)
-                    except OSError:
+                    except BaseException:
                         pass
+                resumed = gate_written == 3
+                partial_gate_write = 0 < gate_written < 3
             else:
                 try:
                     ntdll = ctypes.WinDLL("ntdll")
@@ -297,13 +307,15 @@ class SubprocessAdbTransport:
                     ntdll.NtResumeProcess.restype = ctypes.c_long
                     status = ntdll.NtResumeProcess(ctypes.c_void_p(proc._handle))
                     resumed = status == 0
-                except Exception:
+                except BaseException:
                     resumed = False
             if not resumed:
-                self._stop_process(proc)
-                self._close_streams(proc)
-                if gate_write is not None:
-                    # A short POSIX pipe write can leave execution ambiguous.
+                self._discard_unresumed(proc)
+                if partial_gate_write:
+                    # Bytes reached the gate pipe, so execution can no longer
+                    # be excluded without observing the child. Keep this
+                    # ambiguous path conservative; zero-byte failures remain
+                    # pre-dispatch below.
                     return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
                 return TransportResult(
                     ResultStatus.NOT_STARTED, initiated=False, resume_failed=True,
@@ -408,7 +420,7 @@ class SubprocessAdbTransport:
     def _stop_process(proc: subprocess.Popen[bytes]) -> None:
         try:
             proc.terminate()
-        except Exception:
+        except BaseException:
             pass
 
     @staticmethod
@@ -417,15 +429,27 @@ class SubprocessAdbTransport:
             if stream is not None:
                 try:
                     stream.close()
-                except Exception:
+                except BaseException:
                     pass
         try:
             proc.kill()
-        except Exception:
+        except BaseException:
             pass
         try:
             proc.wait(timeout=1.0)
-        except Exception:
+        except BaseException:
+            pass
+
+    @classmethod
+    def _discard_unresumed(cls, proc: subprocess.Popen[bytes]) -> None:
+        """Best-effort cleanup that cannot be bypassed by a pre-resume BaseException."""
+        try:
+            cls._stop_process(proc)
+        except BaseException:
+            pass
+        try:
+            cls._close_streams(proc)
+        except BaseException:
             pass
 
 

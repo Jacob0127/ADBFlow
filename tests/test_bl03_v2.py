@@ -1032,7 +1032,7 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
         self.assertEqual(h.transport.mutation_calls(), [])
         self.assertEqual(h.service.intents.list_safe(), [])
 
-    def test_corrupt_epoch_fails_closed_and_dispatch_commit_fault_stays_irreversible(self) -> None:
+    def test_corrupt_epoch_fails_closed_and_recovered_dispatch_keeps_terminal_result(self) -> None:
         h = make_harness()
         self.addCleanup(h.close)
         key = canonical_device_key(SERIAL)
@@ -1059,20 +1059,18 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
                 "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
             ))
         env = outcome.envelope()
-        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
         self.assertTrue(env["write_dispatched"])
-        self.assertIsNone(env["verified"])
+        self.assertIs(env["verified"], False)
         self.assertTrue(env["observations"]["state_commit_failed"])
-        pending = h2.service.intents.pending(key)
-        self.assertEqual(pending["phase"], "dispatched")
-        self.assertTrue(pending["write_dispatched"])
-        self.assertEqual(pending["intent_id"], env["pending_intent_id"])
-        self.assertEqual(pending["original_device"], env["device"])
-        self.assertIsNone(pending["verified"])
-        next_attempt = h2.service.execute(Request(
-            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
-        ))
-        self.assertEqual(next_attempt.envelope()["reason_code"], "PENDING_INTENT")
+        self.assertIsNone(h2.service.intents.pending(key))
+        history = h2.root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        stored = json.loads(history.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertTrue(stored["write_dispatched"])
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
+        self.assertIs(stored["verified"], False)
         self.assertEqual(len(h2.transport.mutation_calls()), 1)
 
     def test_real_cross_process_register_and_revoke_preserve_monotonic_epoch(self) -> None:

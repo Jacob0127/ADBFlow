@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+from enum import Enum, EnumType
 import re
 from datetime import datetime
 from pathlib import Path
@@ -29,8 +30,32 @@ MANUAL_REASONS = {
 }
 
 
+def _exact_json_tree(value: object) -> bool:
+    kind = type(value)
+    if value is None or kind in (bool, int, str):
+        return True
+    if kind is list:
+        return all(_exact_json_tree(item) for item in value)
+    if kind is dict:
+        return all(type(key) is str and _exact_json_tree(item) for key, item in value.items())
+    return False
+
+
+def _real_reason_enum(value: object) -> bool:
+    cls = type(value)
+    return (
+        type(cls) is EnumType
+        and issubclass(cls, Enum)
+        and cls.__module__ == "adbflow.contracts"
+        and cls.__name__ == "Reason"
+        and cls.__qualname__ == "Reason"
+        and set(cls.__members__) == set(CONTRACT["reason_definitions"])
+        and type(value.value) is str
+    )
+
+
 def _time(value: object) -> bool:
-    if not isinstance(value, str):
+    if type(value) is not str:
         return False
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).tzinfo is not None
@@ -40,7 +65,7 @@ def _time(value: object) -> bool:
 
 def _safe_model(value: object) -> bool:
     return (
-        isinstance(value, str) and SAFE_MODEL.fullmatch(value) is not None
+        type(value) is str and SAFE_MODEL.fullmatch(value) is not None
         and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
     )
 
@@ -49,27 +74,27 @@ def _device(value: object) -> bool:
     if value is None:
         return True
     return (
-        isinstance(value, dict)
+        type(value) is dict and _exact_json_tree(value)
         and set(value) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
-        and isinstance(value["alias"], str) and re.fullmatch(r"device-[0-9a-f]{10}", value["alias"]) is not None
-        and isinstance(value["masked_serial"], str) and re.fullmatch(r"\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]", value["masked_serial"]) is not None
+        and type(value["alias"]) is str and re.fullmatch(r"device-[0-9a-f]{10}", value["alias"]) is not None
+        and type(value["masked_serial"]) is str and re.fullmatch(r"\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]", value["masked_serial"]) is not None
         and value["transport"] == "usb"
         and (value["model"] is None or _safe_model(value["model"]))
-        and isinstance(value["identity_verified"], bool)
+        and type(value["identity_verified"]) is bool
     )
 
 
 def _observations(value: object) -> None:
-    assert isinstance(value, dict)
+    assert type(value) is dict and _exact_json_tree(value)
     allowed = CONTRACT["observation_contract"]["allowed_keys"]
     assert set(value).issubset(allowed)
     for key, item in value.items():
         kinds = allowed[key]
         if item is None:
             assert "null" in kinds, key
-        elif isinstance(item, bool):
+        elif type(item) is bool:
             assert "boolean" in kinds and "integer" not in kinds, key
-        elif isinstance(item, int):
+        elif type(item) is int:
             assert "nonnegative_integer" in kinds and item >= 0, key
         else:
             raise AssertionError(key)
@@ -105,7 +130,7 @@ def _pending_record(item: object) -> None:
 
 
 def _data(operation: str, reason: str, value: object) -> None:
-    assert isinstance(value, dict)
+    assert type(value) is dict and _exact_json_tree(value)
     assert set(value).issubset(set(CONTRACT["data_shapes"]["object"]["properties"]))
     assert all(item is not None for item in value.values())
     for root, spec in CONTRACT["operation_data"].get(operation, {}).items():
@@ -210,11 +235,11 @@ def _data(operation: str, reason: str, value: object) -> None:
 
 def validate_envelope(envelope: dict[str, object]) -> None:
     # Use the independently frozen structural schema's exact key set/constants.
-    assert isinstance(envelope, dict)
+    assert type(envelope) is dict and _exact_json_tree(envelope)
     assert set(envelope) == set(SCHEMA["required"])
     assert envelope["schema_version"] == SCHEMA["properties"]["schema_version"]["const"] == "2.0"
     assert envelope["contract_id"] == SCHEMA["properties"]["contract_id"]["const"] == CONTRACT["contract_id"]
-    assert isinstance(envelope["request_id"], str) and UUID4.fullmatch(envelope["request_id"])
+    assert type(envelope["request_id"]) is str and UUID4.fullmatch(envelope["request_id"])
     operation, mode, state = envelope["operation"], envelope["mode"], envelope["state"]
     if operation == "invalid_request":
         assert mode == "invalid_request"
@@ -280,15 +305,33 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
         raise AssertionError("raw Outcome instance fields") from exc
     assert isinstance(state_fields, dict) and set(state_fields) == OUTCOME_FIELDS
     catalog_id = state_fields["catalog_id"]
-    assert catalog_id is None or isinstance(catalog_id, str)
+    assert catalog_id is None or type(catalog_id) is str
     operation = state_fields["operation"]
     reason_obj = state_fields["reason"]
     mode = state_fields["mode"]
     pending_effect = state_fields["pending_effect"]
-    assert isinstance(operation, str)
-    assert hasattr(reason_obj, "value") and isinstance(reason_obj.value, str)
-    assert isinstance(mode, str)
-    assert pending_effect is None or isinstance(pending_effect, str)
+    assert type(operation) is str
+    assert _real_reason_enum(reason_obj)
+    assert type(mode) is str
+    assert pending_effect is None or type(pending_effect) is str
+    assert type(state_fields["verified_scope"]) is str
+    assert type(state_fields["write_dispatched"]) is bool
+    assert type(state_fields["observed_transition"]) is bool
+    assert state_fields["verified"] is None or type(state_fields["verified"]) is bool
+    assert state_fields["device"] is None or _device(state_fields["device"])
+    assert (
+        state_fields["manual_action"] is None
+        or (type(state_fields["manual_action"]) is dict and _exact_json_tree(state_fields["manual_action"]))
+    )
+    assert (
+        state_fields["next_step"] is None
+        or (type(state_fields["next_step"]) is dict and _exact_json_tree(state_fields["next_step"]))
+    )
+    assert state_fields["pending_intent_id"] is None or type(state_fields["pending_intent_id"]) is str
+    assert _exact_json_tree(state_fields["observations"])
+    assert _exact_json_tree(state_fields["data"])
+    assert type(state_fields["request_id"]) is str
+    assert state_fields["observed_at"] is None or type(state_fields["observed_at"]) is str
     if catalog_id is not None:
         row = next((item for item in ROWS if item["id"] == catalog_id), None)
         assert row is not None, ("missing raw catalog id", catalog_id)

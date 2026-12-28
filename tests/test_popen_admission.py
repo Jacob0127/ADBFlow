@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import ctypes
+import io
 import os
 import signal
 import subprocess
@@ -360,6 +361,172 @@ class PopenAdmissionTests(unittest.TestCase):
         self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
         self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
         self.assertEqual(connect_history(log), [])
+
+    def test_nt_resume_pre_execution_base_exceptions_never_claim_dispatch(self) -> None:
+        if os.name != "nt":
+            self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
+        exceptions = (
+            KeyboardInterrupt(), SystemExit(), GeneratorExit(), BaseException("base"),
+            RuntimeError("runtime"), OSError("os"), Exception("exception"),
+        )
+        for injected in exceptions:
+            with self.subTest(exception=type(injected).__name__):
+                temp = tempfile.TemporaryDirectory(prefix="popen-resume-exception-")
+                self.addCleanup(temp.cleanup)
+                service, transport, root, log = make_real_service(Path(temp.name))
+                key = canonical_device_key(SERIAL)
+                ntdll = mock.MagicMock()
+                ntdll.NtResumeProcess.side_effect = injected
+                with mock.patch("adbflow.transport.ctypes.WinDLL", return_value=ntdll), \
+                     mock.patch.object(service.intents, "mark_dispatched") as mark, \
+                     mock.patch.object(service.intents, "recover_dispatched") as recover, \
+                     mock.patch.object(service.intents, "record_resume_success") as resumed:
+                    outcome = service.execute(apply_request())
+                ntdll.NtResumeProcess.assert_called_once()
+                mark.assert_not_called()
+                recover.assert_not_called()
+                resumed.assert_not_called()
+                env = outcome.envelope()
+                validate_envelope(env)
+                self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+                self.assertFalse(env["write_dispatched"])
+                self.assertIsNone(env["verified"])
+                self.assertTrue(env["observations"]["state_commit_failed"])
+                pending = IntentStore(root).pending(key)
+                self.assertEqual(pending["phase"], "armed")
+                self.assertFalse(pending["write_dispatched"])
+                self.assertIsNone(pending["verified"])
+                self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+                self.assertEqual(pending["original_device"], env["device"])
+                raw = json.loads((root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+                self.assertEqual(raw, pending)
+                admission = json.loads((root.directory("intents") / f"{key}.admission").read_text(encoding="ascii"))
+                self.assertEqual(admission["resume_state"], "admitted")
+                self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
+                self.assertEqual(list(root.directory("intent-history").glob("*.json")), [])
+                self.assertEqual(connect_history(log), [])
+                listed = service.execute(Request("intent.list", "local_read_only"))
+                self.assertEqual(listed.envelope()["reason_code"], "INTENT_LISTED")
+                self.assertEqual(listed.envelope()["data"]["intents"], [pending])
+                after = service.execute(apply_request())
+                self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
+                self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
+                self.assertEqual(connect_history(log), [])
+
+    def test_workflow_propagated_pre_dispatch_base_exceptions_do_not_recover(self) -> None:
+        for injected in (KeyboardInterrupt(), SystemExit(), BaseException("pre-dispatch")):
+            with self.subTest(exception=type(injected).__name__):
+                temp = tempfile.TemporaryDirectory(prefix="popen-workflow-exception-")
+                self.addCleanup(temp.cleanup)
+                service, transport, root, log = make_real_service(Path(temp.name))
+                key = canonical_device_key(SERIAL)
+                original_run = transport.run_device
+
+                def fail_connect(serial, args, **kwargs):
+                    if "connect-network" in args:
+                        raise injected
+                    return original_run(serial, args, **kwargs)
+
+                with mock.patch.object(transport, "run_device", side_effect=fail_connect), \
+                     mock.patch.object(service.intents, "mark_dispatched") as mark, \
+                     mock.patch.object(service.intents, "recover_dispatched") as recover:
+                    outcome = service.execute(apply_request())
+                mark.assert_not_called()
+                recover.assert_not_called()
+                env = outcome.envelope()
+                validate_envelope(env)
+                self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+                self.assertFalse(env["write_dispatched"])
+                self.assertIsNone(env["verified"])
+                self.assertTrue(env["observations"]["state_commit_failed"])
+                pending = IntentStore(root).pending(key)
+                self.assertEqual(pending["phase"], "armed")
+                self.assertFalse(pending["write_dispatched"])
+                self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+                self.assertEqual(pending["original_device"], env["device"])
+                self.assertEqual(connect_history(log), [])
+
+    def test_posix_gate_zero_partial_and_full_write_boundaries_are_consistent(self) -> None:
+        for mode in ("zero", "partial", "full"):
+            with self.subTest(mode=mode):
+                temp = tempfile.TemporaryDirectory(prefix=f"posix-gate-{mode}-")
+                self.addCleanup(temp.cleanup)
+                service, transport, root, log = make_real_service(Path(temp.name))
+                key = canonical_device_key(SERIAL)
+                original_run = transport.run_device
+                proc = mock.MagicMock()
+                proc.stdout = io.BytesIO(b"Connection initiated\n")
+                proc.stderr = io.BytesIO(b"")
+                proc.poll.return_value = 0
+                proc.returncode = 0
+
+                def write_gate(descriptor, payload):
+                    self.assertEqual(payload, b"1\n")
+                    if mode == "zero":
+                        raise BrokenPipeError("zero bytes written")
+                    if mode == "partial":
+                        return 1
+                    with open(str(log) + ".history", "a", encoding="ascii") as history:
+                        history.write(json.dumps({
+                            "adb_args": ["adbflow-popen-gate", "-s", SERIAL, "shell", "cmd", "wifi", "connect-network", SSID, "open"],
+                        }) + "\n")
+                    return 3
+
+                def posix_run(serial, args, **kwargs):
+                    if "connect-network" not in args:
+                        return original_run(serial, args, **kwargs)
+                    with mock.patch("adbflow.transport.os.name", "posix"), \
+                         mock.patch("adbflow.transport.subprocess.Popen", return_value=proc), \
+                         mock.patch("adbflow.transport.os.write", side_effect=write_gate):
+                        return original_run(serial, args, **kwargs)
+
+                with mock.patch.object(transport, "run_device", side_effect=posix_run):
+                    outcome = service.execute(apply_request())
+                env = outcome.envelope()
+                validate_envelope(env)
+                pending = IntentStore(root).pending(key)
+                if mode == "zero":
+                    self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+                    self.assertFalse(env["write_dispatched"])
+                    self.assertIsNone(env["verified"])
+                    self.assertTrue(env["observations"]["state_commit_failed"])
+                    self.assertEqual(pending["phase"], "armed")
+                    self.assertFalse(pending["write_dispatched"])
+                    self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+                    self.assertEqual(pending["original_device"], env["device"])
+                    raw = json.loads((root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+                    self.assertEqual(raw, pending)
+                    admission = json.loads((root.directory("intents") / f"{key}.admission").read_text(encoding="ascii"))
+                    self.assertEqual(admission["resume_state"], "admitted")
+                    self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
+                    self.assertEqual(connect_history(log), [])
+                    listed = service.execute(Request("intent.list", "local_read_only"))
+                    self.assertEqual(listed.envelope()["data"]["intents"], [pending])
+                    after = service.execute(apply_request())
+                    self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
+                    self.assertEqual(connect_history(log), [])
+                elif mode == "partial":
+                    self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+                    self.assertEqual(env["state"], "BLOCKED")
+                    self.assertTrue(env["write_dispatched"])
+                    self.assertIsNone(env["verified"])
+                    self.assertEqual(pending["phase"], "dispatched")
+                    self.assertTrue(pending["write_dispatched"])
+                    self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+                    self.assertEqual(pending["original_device"], env["device"])
+                    self.assertEqual(connect_history(log), [])
+                else:
+                    self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+                    self.assertTrue(env["write_dispatched"])
+                    self.assertIs(env["verified"], False)
+                    self.assertEqual(len(connect_history(log)), 1)
+                    stored = json.loads((
+                        root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+                    ).read_text(encoding="ascii"))
+                    self.assertEqual(stored["phase"], "dispatched")
+                    self.assertIs(stored["write_dispatched"], True)
+                    self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+                    self.assertEqual(stored["original_device"], env["device"])
 
     def test_nt_resume_success_is_the_boundary_that_enables_dispatch_commit(self) -> None:
         if os.name != "nt":

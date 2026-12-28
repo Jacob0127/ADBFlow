@@ -70,6 +70,14 @@ class FakeTransport(AdbTransport):
         self.default_handlers: dict[str, TransportResult | Handler] = {}
         self.verify_trust_error: Exception | None = None
         self.verify_count = 0
+        self._popen_admission: Callable[[], None] | None = None
+        self._popen_resume_commit: Callable[[], None] | None = None
+
+    def set_popen_admission(self, callback: Callable[[], None] | None) -> None:
+        self._popen_admission = callback
+
+    def set_popen_resume_commit(self, callback: Callable[[], None] | None) -> None:
+        self._popen_resume_commit = callback
 
     def verify_trust(self) -> None:
         self.verify_count += 1
@@ -106,7 +114,28 @@ class FakeTransport(AdbTransport):
         full = ("-s", serial, *args)
         self.device_calls.append(full)
         self.calls.append(full)
-        return self._execute(key, serial, tuple(args), cancel)
+        gated = "connect-network" in args and self._popen_admission is not None
+        try:
+            result = self._execute(key, serial, tuple(args), cancel)
+        except BaseException:
+            if gated:
+                # The simulated mutation handler runs after its Popen boundary;
+                # an exception here is a post-resume adapter fault.
+                self._popen_admission()
+                if self._popen_resume_commit is not None:
+                    try:
+                        self._popen_resume_commit()
+                    except BaseException:
+                        pass
+            raise
+        if gated and result.initiated:
+            self._popen_admission()
+            if self._popen_resume_commit is not None:
+                try:
+                    self._popen_resume_commit()
+                except BaseException:
+                    pass
+        return result
 
     def mutation_calls(self) -> list[tuple[str, ...]]:
         return [call for call in self.device_calls if "connect-network" in call]

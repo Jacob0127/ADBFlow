@@ -4,6 +4,8 @@ import copy
 import io
 import json
 import unittest
+from enum import Enum
+from types import SimpleNamespace
 from pathlib import Path
 
 from adbflow.contracts import Outcome, Reason, Request
@@ -452,10 +454,113 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
         self.assertIsNone(production["verified"])
 
+    def test_outcome_reason_and_json_types_require_exact_identity(self) -> None:
+        original, envelope = self.inventory_outcome()
+        self.assertIs(type(original.reason), Reason)
+        validate_outcome(original, envelope)
+
+        class ValueOnly:
+            def __init__(self, value):
+                self.value = value
+
+        class FakeReason(str):
+            @property
+            def value(self):
+                return str(self)
+
+        class ForeignEnum(Enum):
+            INVENTORY_OBSERVED = Reason.INVENTORY_OBSERVED.value
+
+        class MixedEnum(str, Enum):
+            INVENTORY_OBSERVED = Reason.INVENTORY_OBSERVED.value
+
+        class StrSubclass(str):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        class DictSubclass(dict):
+            pass
+
+        reason_like = (
+            SimpleNamespace(value=Reason.INVENTORY_OBSERVED.value),
+            ValueOnly(Reason.INVENTORY_OBSERVED.value),
+            FakeReason(Reason.INVENTORY_OBSERVED.value),
+            ForeignEnum.INVENTORY_OBSERVED,
+            MixedEnum.INVENTORY_OBSERVED,
+            Reason.INVENTORY_OBSERVED.value,
+        )
+        for value in reason_like:
+            with self.subTest(reason_like=type(value).__name__, value=value):
+                forged = copy.deepcopy(original)
+                forged.reason = value
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, envelope)
+                production = forged.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(production["verified"])
+                self.assertTrue(production["observations"]["state_commit_failed"])
+
+        scalar_attacks = (
+            ("operation", StrSubclass(original.operation)),
+            ("mode", StrSubclass(original.mode)),
+            ("verified_scope", StrSubclass(original.verified_scope)),
+            ("request_id", StrSubclass(original.request_id)),
+            ("observed_at", StrSubclass(original.observed_at)),
+            ("catalog_id", StrSubclass(original.catalog_id)),
+        )
+        for attribute, value in scalar_attacks:
+            with self.subTest(scalar=attribute):
+                forged = copy.deepcopy(original)
+                setattr(forged, attribute, value)
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, envelope)
+                production = forged.envelope()
+                validate_envelope(production)
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
+                self.assertTrue(production["observations"]["state_commit_failed"])
+
+        mixed = copy.deepcopy(original)
+        mixed.operation = Reason.INVENTORY_OBSERVED
+        with self.assertRaises(AssertionError):
+            validate_outcome(mixed, envelope)
+        mixed_production = mixed.envelope()
+        validate_envelope(mixed_production)
+        self.assertEqual(mixed_production["reason_code"], "INVALID_REQUEST")
+        self.assertTrue(mixed_production["observations"]["state_commit_failed"])
+
+        forged_int = copy.deepcopy(original)
+        forged_int.observations["transport_calls"] = IntSubclass(forged_int.observations["transport_calls"])
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_int, envelope)
+        production_int = forged_int.envelope()
+        validate_envelope(production_int)
+        # Optional diagnostics with a non-exact integer are rejected from the
+        # raw value and dropped, never normalized or projected.
+        self.assertEqual(production_int["reason_code"], "INVENTORY_OBSERVED")
+        self.assertEqual(production_int["observations"], {})
+
+        forged_map = copy.deepcopy(original)
+        forged_map.observations = DictSubclass(forged_map.observations)
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_map, envelope)
+        production_map = forged_map.envelope()
+        validate_envelope(production_map)
+        self.assertEqual(production_map["reason_code"], "INTERNAL_ERROR")
+        self.assertTrue(production_map["observations"]["state_commit_failed"])
+
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"
         nullable = (
             "device", "verified", "manual_action", "next_step", "pending_intent_id",
+            "observed_at", "pending_effect", "catalog_id",
+        )
+        all_fields = (
+            "operation", "mode", "reason", "device", "write_dispatched",
+            "observed_transition", "verified", "verified_scope", "manual_action",
+            "next_step", "pending_intent_id", "observations", "data", "request_id",
             "observed_at", "pending_effect", "catalog_id",
         )
 
@@ -484,7 +589,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
             "observed_at", "pending_effect", "catalog_id",
         })
 
-        for field in nullable:
+        for field in all_fields:
             with self.subTest(missing=field):
                 forged = explicit_none_outcome()
                 delattr(forged, field)
@@ -492,7 +597,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                     validate_outcome(forged, legal_envelope)
                 production = forged.envelope()
                 validate_envelope(production)
-                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
                 self.assertTrue(production["observations"]["state_commit_failed"])
 
         combined = explicit_none_outcome()
@@ -509,6 +614,20 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
             validate_envelope(production)
             self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
             self.assertTrue(production["observations"]["state_commit_failed"])
+
+        for field in (
+            "operation", "mode", "reason", "write_dispatched", "observed_transition",
+            "verified_scope", "observations", "data", "request_id",
+        ):
+            with self.subTest(nonnullable_explicit_none=field):
+                forged = explicit_none_outcome()
+                setattr(forged, field, None)
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, legal_envelope)
+                production = forged.envelope()
+                validate_envelope(production)
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
+                self.assertTrue(production["observations"]["state_commit_failed"])
 
 
 if __name__ == "__main__":

@@ -883,34 +883,40 @@ class AdbFlowService:
                     return
                 recover_and_confirm()
         setter = getattr(self.transport, "set_popen_admission", None)
-        if callable(setter):
-            setter(confirm_resume_admission)
         commit_setter = getattr(self.transport, "set_popen_resume_commit", None)
-        if callable(commit_setter):
-            commit_setter(commit_after_resume)
         try:
+            if callable(setter):
+                setter(confirm_resume_admission)
+            if callable(commit_setter):
+                commit_setter(commit_after_resume)
             result = self.transport.run_device(serial, mutation_args, timeout_seconds=_WRITE_TIMEOUT, cancel=self.cancel)
-        except (Exception, KeyboardInterrupt):
-            recovered = admitted["value"]
-            if not admitted["value"]:
-                try:
-                    self.intents.recover_dispatched(intent, self.clock.now(), lock=lock)
-                    recovered = True
-                except (Exception, KeyboardInterrupt):
-                    pass
-            outcome = self._out(
-                req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.post_internal",
+        except BaseException:
+            # Only durable evidence of actual resume/dispatch can turn a
+            # propagated exception into a post-dispatch result. Pre-resume
+            # exceptions must not promote armed state or claim write=true.
+            if dispatched_durably_confirmed():
+                return self._out(
+                    req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.post_internal",
+                    device=device, pending_intent_id=pid,
+                    observations={"pending_intent_count": 1},
+                )
+            return self._out(
+                req, Reason.WRITE_NOT_DISPATCHED,
+                catalog_id="wifi.connect.launch_not_started_archive_failed",
                 device=device, pending_intent_id=pid,
-                observations={"pending_intent_count": 1},
+                observations={"pending_intent_count": 1, "state_commit_failed": True},
             )
-            if not recovered:
-                outcome.observations["state_commit_failed"] = True
-            return outcome
         finally:
             if callable(setter):
-                setter(None)
+                try:
+                    setter(None)
+                except BaseException:
+                    pass
             if callable(commit_setter):
-                commit_setter(None)
+                try:
+                    commit_setter(None)
+                except BaseException:
+                    pass
         if not (result.initiated or admitted["value"]):
             if result.admission_failed or result.resume_failed:
                 return self._out(

@@ -77,19 +77,53 @@ def _json_copy(value: Any) -> Any:
 
 def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
     """Return the instance's closed field map, never dataclass class defaults."""
-    if not isinstance(outcome, Outcome):
+    if type(outcome) is not Outcome:
         raise ContractViolation("outcome type")
     try:
         state = vars(outcome)
     except TypeError as exc:
         raise ContractViolation("outcome fields") from exc
-    if not isinstance(state, dict) or set(state) != _OUTCOME_FIELDS:
+    if type(state) is not dict or set(state) != _OUTCOME_FIELDS:
         raise ContractViolation("outcome fields")
     return state
 
 
+def _exact_json_tree(value: Any) -> bool:
+    """Accept only exact JSON scalar/list/dict built-ins, never subclasses."""
+    kind = type(value)
+    if value is None or kind in (bool, int, str):
+        return True
+    if kind is list:
+        return all(_exact_json_tree(item) for item in value)
+    if kind is dict:
+        return all(type(key) is str and _exact_json_tree(item) for key, item in value.items())
+    return False
+
+
+def _outcome_types_valid(state: dict[str, Any]) -> bool:
+    return (
+        type(state["operation"]) is str
+        and type(state["mode"]) is str
+        and type(state["reason"]) is Reason
+        and (state["device"] is None or _exact_json_tree(state["device"]))
+        and type(state["write_dispatched"]) is bool
+        and type(state["observed_transition"]) is bool
+        and (state["verified"] is None or type(state["verified"]) is bool)
+        and type(state["verified_scope"]) is str
+        and (state["manual_action"] is None or _exact_json_tree(state["manual_action"]))
+        and (state["next_step"] is None or _exact_json_tree(state["next_step"]))
+        and (state["pending_intent_id"] is None or type(state["pending_intent_id"]) is str)
+        and type(state["observations"]) is dict
+        and type(state["data"]) is dict
+        and type(state["request_id"]) is str
+        and (state["observed_at"] is None or type(state["observed_at"]) is str)
+        and (state["pending_effect"] is None or type(state["pending_effect"]) is str)
+        and (state["catalog_id"] is None or type(state["catalog_id"]) is str)
+    )
+
+
 def _valid_uuid(value: object) -> bool:
-    return isinstance(value, str) and _UUID4.fullmatch(value) is not None
+    return type(value) is str and _UUID4.fullmatch(value) is not None
 
 
 def is_canonical_uuid4(value: object) -> bool:
@@ -97,7 +131,7 @@ def is_canonical_uuid4(value: object) -> bool:
 
 
 def _valid_time(value: object) -> bool:
-    if not isinstance(value, str) or not value:
+    if type(value) is not str or not value:
         return False
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -109,22 +143,22 @@ def _valid_time(value: object) -> bool:
 def _valid_device(value: Any) -> bool:
     if value is None:
         return True
-    if not isinstance(value, dict) or set(value) != {
+    if type(value) is not dict or set(value) != {
         "alias", "masked_serial", "transport", "model", "identity_verified"
     }:
         return False
     return (
-        isinstance(value["alias"], str) and _OPAQUE_ALIAS.fullmatch(value["alias"]) is not None
-        and isinstance(value["masked_serial"], str) and _MASKED_SERIAL.fullmatch(value["masked_serial"]) is not None
-        and value["transport"] == "usb"
+        type(value["alias"]) is str and _OPAQUE_ALIAS.fullmatch(value["alias"]) is not None
+        and type(value["masked_serial"]) is str and _MASKED_SERIAL.fullmatch(value["masked_serial"]) is not None
+        and type(value["transport"]) is str and value["transport"] == "usb"
         and (value["model"] is None or _safe_model(value["model"]))
-        and isinstance(value["identity_verified"], bool)
+        and type(value["identity_verified"]) is bool
     )
 
 
 def _safe_model(value: object) -> bool:
     return (
-        isinstance(value, str) and _SAFE_MODEL.fullmatch(value) is not None
+        type(value) is str and _SAFE_MODEL.fullmatch(value) is not None
         and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
     )
 
@@ -132,18 +166,18 @@ def _safe_model(value: object) -> bool:
 def _valid_observation_value(value: Any, types: list[str]) -> bool:
     if value is None:
         return "null" in types
-    if isinstance(value, bool):
+    if type(value) is bool:
         return "boolean" in types and "integer" not in types
-    if isinstance(value, int):
+    if type(value) is int:
         return "nonnegative_integer" in types and value >= 0
     return False
 
 
 def _valid_observations(value: Any) -> bool:
-    if not isinstance(value, dict):
+    if type(value) is not dict:
         return False
     for key, item in value.items():
-        if key not in _OBS_TYPES or not _valid_observation_value(item, _OBS_TYPES[key]):
+        if type(key) is not str or key not in _OBS_TYPES or not _valid_observation_value(item, _OBS_TYPES[key]):
             return False
     return True
 
@@ -328,6 +362,8 @@ def _valid_data(operation: str, reason: str, value: Any) -> bool:
 
 def _row_matches(outcome: Outcome, row: dict[str, Any]) -> bool:
     state = _outcome_fields(outcome)
+    if not _outcome_types_valid(state):
+        return False
     reason = state["reason"].value
     if state["operation"] != row["operation"] or reason != row["reason_code"]:
         return False
@@ -349,6 +385,8 @@ def _row_matches(outcome: Outcome, row: dict[str, Any]) -> bool:
 
 def _select_row(outcome: Outcome) -> dict[str, Any]:
     state = _outcome_fields(outcome)
+    if not _outcome_types_valid(state):
+        raise ContractViolation("outcome field types")
     catalog_id = state["catalog_id"]
     operation = state["operation"]
     reason = state["reason"]
@@ -374,7 +412,7 @@ def _select_row(outcome: Outcome) -> dict[str, Any]:
 def _manual_ok(operation: str, reason: str, manual: Any) -> bool:
     if manual is None:
         return reason not in _MANUAL_REASONS
-    if reason not in _MANUAL_REASONS or not isinstance(manual, dict):
+    if reason not in _MANUAL_REASONS or not _exact_json_tree(manual) or type(manual) is not dict:
         return False
     return manual == CONTRACT["manual_actions"][operation]
 
@@ -383,11 +421,12 @@ def _next_ok(next_step: Any, reason: str) -> bool:
     if next_step is None:
         return True
     return (
-        isinstance(next_step, dict)
+        type(next_step) is dict
         and set(next_step) == {"action", "reason_code", "automatic"}
+        and type(next_step.get("action")) is str
         and next_step.get("action") in CONTRACT["next_action_allowed_operations"]
-        and next_step.get("reason_code") == reason
-        and next_step.get("automatic") is False
+        and type(next_step.get("reason_code")) is str and next_step.get("reason_code") == reason
+        and type(next_step.get("automatic")) is bool and next_step.get("automatic") is False
     )
 
 
@@ -423,7 +462,7 @@ def _envelope(outcome: Outcome, row: dict[str, Any], *, observations: dict[str, 
 
 def validate_envelope_dict(envelope: Any) -> None:
     """Validate a materialized envelope; raises ContractViolation on any mismatch."""
-    if not isinstance(envelope, dict):
+    if type(envelope) is not dict or not _exact_json_tree(envelope):
         raise ContractViolation("envelope type")
     required = set(CONTRACT["envelope_fields"])
     if set(envelope) != required:
@@ -513,7 +552,12 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
         source = {}
     operation = source.get("operation")
     mode = source.get("mode")
-    if operation not in CONTRACT["operations"] or mode not in CONTRACT["operations"][operation]["modes"]:
+    if (
+        type(operation) is not str
+        or type(mode) is not str
+        or operation not in CONTRACT["operations"]
+        or mode not in CONTRACT["operations"][operation]["modes"]
+    ):
         row = ROWS["global.closed_cli_rejection"]
         operation, mode = "invalid_request", "invalid_request"
     elif (
@@ -574,14 +618,16 @@ def validated_envelope(outcome: Outcome) -> dict[str, Any]:
         observations: dict[str, Any] = {}
         data: dict[str, Any] = {}
         try:
-            copied = _json_copy(state["observations"])
-            if _valid_observations(copied):
+            raw = state["observations"]
+            if _exact_json_tree(raw) and _valid_observations(raw):
+                copied = _json_copy(raw)
                 observations = copied
         except (TypeError, ValueError, OverflowError):
             pass
         try:
-            copied = _json_copy(state["data"])
-            if _valid_data(operation, row["reason_code"], copied):
+            raw = state["data"]
+            if _exact_json_tree(raw) and _valid_data(operation, row["reason_code"], raw):
+                copied = _json_copy(raw)
                 data = copied
         except (TypeError, ValueError, OverflowError):
             pass
