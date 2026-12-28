@@ -499,6 +499,10 @@ def _before_directory_enumerate_os(_directory: str) -> None:
     """Deterministic test seam after the final directory precheck."""
 
 
+def _after_state_rollback_os(_directory: str, _name: str) -> None:
+    """Deterministic test seam after a compensating rename-back syscall."""
+
+
 def _is_linklike(path: Path) -> bool:
     try:
         info = os.lstat(path)
@@ -1449,6 +1453,20 @@ class SecureStateRoot:
                                 name,
                                 replace=False,
                             )
+                            _after_state_rollback_os(source_directory, name)
+                            self._verify_root_chain()
+                            self._verify_directory(source_directory)
+                            self._verify_directory(target_directory)
+                            self._assert_regular(source_view, name)
+                            if self._entry_stat(target_view, target_name) is not None:
+                                raise StateSecurityError("archive rollback target remains")
+                            self._fsync_directory(
+                                source_view.path, dir_fd=source_view.dir_fd
+                            )
+                            if source_directory != target_directory:
+                                self._fsync_directory(
+                                    target_view.path, dir_fd=target_view.dir_fd
+                                )
                         except Exception as rollback_failure:
                             raise StateSecurityError("archive rollback") from rollback_failure
                     if isinstance(archive_failure, StateSecurityError):

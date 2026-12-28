@@ -483,6 +483,138 @@ class DispatchBoundaryTests(unittest.TestCase):
                 self.assertEqual(h.transport.mutation_calls(), [])
                 h.close()
 
+    def test_nested_compensation_rollback_faults_are_reconciled_from_durable_state(self) -> None:
+        cases = (
+            ("rename_after__rollback_replace_before", "rename_after", "rollback_replace_before"),
+            ("rename_after__rollback_post_confirm", "rename_after", "rollback_post_confirm"),
+            ("rename_after__rollback_fsync", "rename_after", "rollback_fsync"),
+            ("post_assert__rollback_replace_before", "post_assert", "rollback_replace_before"),
+            ("fsync_after__rollback_replace_before", "fsync_after", "rollback_replace_before"),
+        )
+        for label, forward_fault, rollback_fault in cases:
+            with self.subTest(case=label):
+                h = self.make()
+                _prepare_apply(h)
+                key = canonical_device_key(SERIAL)
+                pending_name = f"{key}.json"
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(
+                    ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+                    _mutation_receipt(),
+                )
+                captured = {}
+                real_reconcile = h.service.intents._reconcile_arm_failure
+
+                def spy_reconcile(device_key: str, intended: dict[str, object]):
+                    failure = real_reconcile(device_key, intended)
+                    captured["failure"] = failure
+                    return failure
+
+                def after_replace(directory: str, name: str) -> None:
+                    if directory == "intents" and name == pending_name:
+                        raise StateSecurityError("injected arm confirmation failure")
+                    if (
+                        forward_fault == "rename_after"
+                        and directory == "intent-history"
+                        and name.endswith(".aborted.json")
+                    ):
+                        raise StateSecurityError("injected compensation after rename")
+
+                real_replace_os = h.root._replace_view_os
+                archive_calls = {"count": 0}
+
+                def rollback_replace(*args: object, **kwargs: object):
+                    if kwargs.get("replace") is False:
+                        archive_calls["count"] += 1
+                        if rollback_fault == "rollback_replace_before" and archive_calls["count"] == 2:
+                            raise StateSecurityError("injected rollback replace")
+                    return real_replace_os(*args, **kwargs)
+
+                real_assert_file = h.root._assert_file
+                assert_fired = {"value": False}
+
+                def assert_forward_fail(path: Path) -> None:
+                    real_assert_file(path)
+                    if (
+                        forward_fault == "post_assert"
+                        and not assert_fired["value"]
+                        and path.parent.name == "intent-history"
+                        and path.name.endswith(".aborted.json")
+                    ):
+                        assert_fired["value"] = True
+                        raise StateSecurityError("injected compensation post-assert")
+
+                real_fsync = h.root._fsync_directory
+                fsync_calls = {"count": 0}
+
+                def fsync_forward_or_rollback(folder: Path, **kwargs: object) -> None:
+                    fsync_calls["count"] += 1
+                    if rollback_fault == "rollback_fsync" and fsync_calls["count"] == 1:
+                        raise StateSecurityError("injected rollback fsync")
+                    real_fsync(folder, **kwargs)
+                    if forward_fault == "fsync_after" and fsync_calls["count"] == 1:
+                        raise StateSecurityError("injected compensation after fsync")
+
+                def after_rollback(directory: str, name: str) -> None:
+                    if (
+                        rollback_fault == "rollback_post_confirm"
+                        and directory == "intents"
+                        and name == pending_name
+                    ):
+                        raise StateSecurityError("injected rollback confirmation")
+
+                patches = [
+                    mock.patch.object(h.service.intents, "_reconcile_arm_failure", side_effect=spy_reconcile),
+                    mock.patch("adbflow.state._after_state_replace_os", side_effect=after_replace),
+                    mock.patch.object(h.root, "_replace_view_os", side_effect=rollback_replace),
+                    mock.patch("adbflow.state._after_state_rollback_os", side_effect=after_rollback),
+                ]
+                if forward_fault == "post_assert":
+                    patches.append(mock.patch.object(h.root, "_assert_file", side_effect=assert_forward_fail))
+                if forward_fault == "fsync_after" or rollback_fault == "rollback_fsync":
+                    patches.append(mock.patch.object(h.root, "_fsync_directory", side_effect=fsync_forward_or_rollback))
+                for active_patch in patches:
+                    active_patch.start()
+                try:
+                    outcome = h.service.execute(
+                        Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID)
+                    )
+                finally:
+                    for active_patch in reversed(patches):
+                        active_patch.stop()
+                failure = captured["failure"]
+                archived = rollback_fault == "rollback_replace_before"
+                self.assertEqual(failure.pending_effect, "NONE" if archived else "ARMED_RETAINED")
+                self.assertIs(failure.archived_aborted, archived)
+                self.assertIs(failure.pending_retained, not archived)
+                self.assertTrue(failure.commit_uncertain)
+                self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+                self.assertTrue(outcome.observations["state_commit_failed"])
+                self.assertEqual(outcome.observations["pending_intent_count"], 0 if archived else 1)
+                self.assertEqual(outcome.pending_intent_id, failure.intended_intent_id)
+                active = h.service.intents.pending(key)
+                history = h.root.directory("intent-history") / f"{outcome.pending_intent_id}.aborted.json"
+                if archived:
+                    self.assertIsNone(active)
+                    self.assertTrue(history.is_file())
+                    stored = json.loads(history.read_text(encoding="ascii"))
+                    self.assertEqual(stored["phase"], "armed")
+                    self.assertIs(stored["write_dispatched"], False)
+                    self.assertIsNone(stored["verified"])
+                    self.assertEqual(stored["original_device"], outcome.device)
+                else:
+                    self.assertIsNotNone(active)
+                    self.assertEqual(active["intent_id"], outcome.pending_intent_id)
+                    self.assertEqual(active["phase"], "armed")
+                    self.assertIs(active["write_dispatched"], False)
+                    self.assertIsNone(active["verified"])
+                    self.assertEqual(active["original_device"], outcome.device)
+                    self.assertFalse(history.exists())
+                self.assertFalse(any(p.name.endswith(".tmp") for p in h.root.directory("intents").iterdir()))
+                self.assertEqual(h.transport.mutation_calls(), [])
+                h.close()
+
     def test_arm_pre_replace_failure_reports_no_durable_pending(self) -> None:
         h = self.make()
         _prepare_apply(h)

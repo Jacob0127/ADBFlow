@@ -48,6 +48,7 @@ class ArmCommitFailure(StateSecurityError):
         pending_retained: bool,
         archived_aborted: bool,
         original_device: dict[str, Any],
+        commit_uncertain: bool = True,
     ) -> None:
         super().__init__("pending arm commit")
         self.pending_intent_id = pending_intent_id
@@ -55,6 +56,12 @@ class ArmCommitFailure(StateSecurityError):
         self.archived_aborted = archived_aborted
         self.original_device = copy.deepcopy(original_device)
         self.intended_intent_id = record["intent_id"]
+        self.commit_uncertain = commit_uncertain
+
+    @property
+    def pending_effect(self) -> str:
+        """Explicit effect token for integration with BL-03 runtime validation."""
+        return "ARMED_RETAINED" if self.pending_retained else "NONE"
 
 
 def valid_intent_uuid(value: object) -> bool:
@@ -376,32 +383,111 @@ class IntentStore:
         try:
             self.archive(intended, "aborted")
         except Exception:
-            try:
-                after = self._raw_active(key)
-            except Exception:
-                after = None
-                retained = True
-            else:
-                retained = after is not None
-            return ArmCommitFailure(
-                intended,
-                pending_intent_id=(
-                    after["intent_id"] if after is not None else intended["intent_id"]
-                ),
-                pending_retained=True,
-                archived_aborted=False,
-                original_device=(
-                    after["original_device"]
-                    if after is not None
-                    else intended["original_device"]
-                ),
-            )
+            return self._reconcile_arm_failure(key, intended)
         return ArmCommitFailure(
             intended,
             pending_intent_id=intended["intent_id"],
             pending_retained=False,
             archived_aborted=True,
             original_device=intended["original_device"],
+        )
+
+    def _read_arm_failure_state(
+        self, key: str, intended: dict[str, Any]
+    ) -> tuple[
+        dict[str, Any] | None,
+        dict[str, Any] | None,
+        bool,
+        bool,
+    ]:
+        active: dict[str, Any] | None = None
+        historical: dict[str, Any] | None = None
+        active_uncertain = False
+        history_uncertain = False
+        try:
+            active = self._raw_active(key)
+        except Exception:
+            active_uncertain = True
+        try:
+            historical = self._archived(
+                intended["intent_id"], "aborted", key
+            )
+        except Exception:
+            history_uncertain = True
+        return active, historical, active_uncertain, history_uncertain
+
+    @staticmethod
+    def _failure_from_readback(
+        intended: dict[str, Any],
+        active: dict[str, Any] | None,
+        historical: dict[str, Any] | None,
+        *,
+        commit_uncertain: bool,
+    ) -> ArmCommitFailure:
+        if active is not None:
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=active["intent_id"],
+                pending_retained=True,
+                archived_aborted=historical is not None,
+                original_device=active["original_device"],
+                commit_uncertain=commit_uncertain,
+            )
+        if historical is not None:
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=intended["intent_id"],
+                pending_retained=False,
+                archived_aborted=True,
+                original_device=historical["original_device"],
+                commit_uncertain=commit_uncertain,
+            )
+        return ArmCommitFailure(
+            intended,
+            pending_intent_id=intended["intent_id"],
+            pending_retained=False,
+            archived_aborted=False,
+            original_device=intended["original_device"],
+            commit_uncertain=True,
+        )
+
+    def _reconcile_arm_failure(
+        self, key: str, intended: dict[str, Any]
+    ) -> ArmCommitFailure:
+        active, historical, active_uncertain, history_uncertain = (
+            self._read_arm_failure_state(key, intended)
+        )
+        if active is not None or historical is not None:
+            return self._failure_from_readback(
+                intended,
+                active,
+                historical,
+                commit_uncertain=True,
+            )
+        if not active_uncertain and not history_uncertain:
+            # Last-resort recovery: recreate the original armed record, then
+            # report only what a fresh durable read confirms.
+            try:
+                self._state.atomic_json(
+                    "intents", self._filename(key), copy.deepcopy(intended)
+                )
+            except Exception:
+                pass
+            active, historical, active_uncertain, history_uncertain = (
+                self._read_arm_failure_state(key, intended)
+            )
+            if active is not None or historical is not None:
+                return self._failure_from_readback(
+                    intended,
+                    active,
+                    historical,
+                    commit_uncertain=True,
+                )
+        return self._failure_from_readback(
+            intended,
+            None,
+            None,
+            commit_uncertain=True,
         )
 
     def mark_dispatched(
