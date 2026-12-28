@@ -92,6 +92,8 @@ G1 覆盖包括：唯一契约与嵌套 schema、所有非法/多项/空/位置/
 
 设备在 17:53 +08:00 窗口重新可见后，已按新的本次 inventory 脱敏身份登记 `phase1-readonly` 授权并完成产品/原始只读探针：真实设备为 Android 17/API 37，产品三只读操作按冻结契约 BLOCKED `UNSUPPORTED_OS`；Wi‑Fi framework 与 GMS/checkin 服务不可观测。完整事实、矩阵与证据见 [`g2-readonly-reopened-report.md`](g2-readonly-reopened-report.md)。仍无真机写入、无认证矩阵修改；此前不同设备标识的窗口记录继续只作历史。
 
+22:00 +08:00 新接入的范围内 API36 样机窗口只运行冻结产品只读入口，未获 raw 探针授权：`check`、`wifi status`、`google guide` 均为契约允许的 `BLOCKED/20 UNVERIFIED_COMBO`，人工 waiting 为检查点，intent 始终为空，未连接/登录/写入；主机清单中另一台 M3 仅解析排除。当前样机事实、产品 envelopes、资源缺口见 [`g2-api36-readonly-report.md`](g2-api36-readonly-report.md)。认证矩阵和已签 G1 源候选保持未改。
+
 ## 支持与 NOT_RUN 矩阵
 
 | 范围 | G1 假件 | 真机结果 | 当前可宣称 |
