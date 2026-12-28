@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "profile_version": "api37-readonly-v1",
+  "base_commit": "c48299c58f474eff25f66b1bd66ec9d958b2f40b",
+  "reference_role": "frozen-source-semantics-only; not a production implementation change",
+  "adb_pin": {
+    "fixed_windows_path": "C:/Program Files/Adb/platform-tools/adb.exe",
+    "size_bytes": 8659608,
+    "sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee",
+    "version_family": "ADB 1.0.41 / 37.0.3-16887417"
+  },
+  "production_reference_sha256": {
+    "src/adbflow/auth.py": "6f1738bfdbbf6f987b0d2a2a402c3546b6c9ad68c0165d5320693b725d0c65da",
+    "src/adbflow/intents.py": "d03fac445adfc9fd6e05e68d82eaf4d58969624cec58c06d121d7f8f1313963b",
+    "src/adbflow/locking.py": "eda1be08099123dd5f9aab03de3c5b0967c22365efb386d406c6fb34ce3b6b8d",
+    "src/adbflow/parsers.py": "07923116f635f59f9e719db80a51f2ce71e0d6c239b467d30142a385c2521de3",
+    "src/adbflow/redaction.py": "f8f8a937091693fc5af7442eefcd7d2ce8ab155684d49ab60184206be6b1f49f",
+    "src/adbflow/state.py": "03111e28f186b9836a6a7422c9651dead25dbd182e5b7b593db1f531f6ff45cf",
+    "src/adbflow/transport.py": "9a8d35ac557f664702847f4bfae2f70a6e2bd8ae105fca09e5616b4191b3fcdb"
+  }
+}
