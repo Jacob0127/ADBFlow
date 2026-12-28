@@ -67,6 +67,18 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
     data = envelope["data"]
     assert isinstance(data, dict)
     assert set(data) <= {"items", "packages", "authorizations", "intents"}
+    if operation != "invalid_request":
+        operation_data = CONTRACT["operation_data"][operation]
+        assert set(data) <= set(operation_data), (operation, set(data), set(operation_data))
+        for key, rule in operation_data.items():
+            if rule.get("required") and envelope["state"] == "PASS":
+                assert key in data, (operation, key, "required")
+            if key in data and rule.get("array"):
+                assert isinstance(data[key], list), (operation, key, "array")
+                if not rule.get("empty_allowed", False):
+                    assert data[key], (operation, key, "empty forbidden")
+                if "length" in rule:
+                    assert len(data[key]) == rule["length"], (operation, key, rule["length"])
     if "items" in data:
         for item in data["items"]:
             assert set(item) == {"alias", "masked_serial", "state", "model", "product", "device", "usb_eligible"}

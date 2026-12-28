@@ -57,9 +57,15 @@ py -3 -m compileall -q src tests tools
 py -3 tools/mutation_checks.py
 ```
 
-最终实跑 rc=0、共 **82 tests**、skip=0；`compileall` rc=0；变异自检 rc=0，`exit0_is_pass`、`missing_os_lock`、`sentinel_leak` 三项全部 `KILLED`。完整命令/计数/入口 smoke 见 [`evidence/g1-results.md`](evidence/g1-results.md)，F01–F17 映射见 [`g1-matrix.md`](g1-matrix.md)。
+不可变 e0adbd6 基线实跑 rc=0、共 **82 tests**、skip=0，原始结果保留于 [`evidence/g1-results.md`](evidence/g1-results.md)。独立 QA 对 e0adbd6 给出 DO_NOT_SIGN 并指出 D-QA-G1-01/02 两项 Major 后，修复候选最终复跑 rc=0、共 **84 tests**、skip=0；`compileall` rc=0；变异自检 rc=0，`exit0_is_pass`、`missing_os_lock`、`sentinel_leak` 三项全部 `KILLED`。当前结果见 [`evidence/g1-remediation-results.md`](evidence/g1-remediation-results.md)，F01–F17 映射见 [`g1-matrix.md`](g1-matrix.md)。
 
 G1 覆盖包括：唯一契约与嵌套 schema、所有非法/多项/空/位置/凭据输入零调用、五码与原因、dry-run 零 ADB/锁/状态/ stdin、授权与写前失效、离线/未授权/旁观者、吊销、开放状态机全部主路径与冲突、exit0 不跳过验证、写前/写后取消/超时/断连、最多一次只读重查、权限/异常/截断/ANSI、人工四报告、Google 五报告与不可观测、pending 形成的跨调用阻断与本地归档、真实子进程的参数/管道/超时/输出上限/环境、跨进程锁/并发/强杀、当前用户 ACL/防 junction、合成 sentinel 在 argv/环境/stdout/stderr/JSON/临时状态零明文。
+
+### e0 后独立 QA Major 修复与复验
+
+- **D-QA-G1-01（F06）**：`initiated=true` 且已持久化 dispatched intent 后，同次只读终态观测无论因断连、超时、取消、输出上限或不可解析而失败，不再降级为 `VERIFY_UNAVAILABLE`；统一返回 `BLOCKED/20 OUTCOME_UNKNOWN`、`write_dispatched=true`、`observed_transition=false`、`verified=null`、单一 pending intent 和只读 `wifi.recover` next，不重发。写前取消（transport 明确 `initiated=false`）仍为 `NOT_RUN/40 USER_CANCELLED` 并归档 aborted。
+- **D-QA-G1-02（F17）**：`google.guide` 的 `GMS_UNAVAILABLE`、`NETWORK_UNAVAILABLE`、`GOOGLE_HUMAN_GUIDANCE_REQUIRED` 三个分支均删除 `data.packages`，统一 `data={}`；仅在 e0 已允许的 `observations` 白名单保留最小包存在性/网络布尔。测试验证器现在按 `operation_data` 强制每命令 `data` 键集合，防止其他未允许位置回流。
+- 修复只改运行时两个状态机出口及测试/验证器，并追加本复验文档；`contract_v1.json`、README、`certified_combos.json` 与 e0 G1 原始结果不变。G2 真机仍暂停，原阻塞窗口证据保留，不因本次 G1 代码修复而放宽。
 
 ## 真机与资源事实
 

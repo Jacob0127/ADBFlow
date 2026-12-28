@@ -423,10 +423,11 @@ class AdbFlowService:
         uncertain_receipt = result.status is ResultStatus.OUTPUT_LIMIT
         try:
             after = self._wifi_samples(serial, req.target_ssid)
-        except ReadFailure as failure:
-            if uncertain_receipt or failure.reason is Reason.USER_CANCELLED:
-                return self._out(req, Reason.OUTCOME_UNKNOWN, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.OUTCOME_UNKNOWN.value, "automatic": False}, observations={"pending_intent_count": 1})
-            return self._out(req, Reason.VERIFY_UNAVAILABLE, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.VERIFY_UNAVAILABLE.value, "automatic": False}, observations={"pending_intent_count": 1})
+        except ReadFailure:
+            # Once initiated=true, the write may have reached the device. Any failure to obtain
+            # the same-invocation trusted terminal observation leaves the outcome unknown; it
+            # never degrades to VERIFY_UNAVAILABLE and never permits an automatic resend.
+            return self._out(req, Reason.OUTCOME_UNKNOWN, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.OUTCOME_UNKNOWN.value, "automatic": False}, observations={"pending_intent_count": 1})
 
         observations = {
             "wifi_enabled": after.last.wifi_enabled,
@@ -491,13 +492,13 @@ class AdbFlowService:
             identity = self._identity(req.serial, record)
             packages, all_present = self._packages(req.serial)
             if not all_present:
-                return self._out(req, Reason.GMS_UNAVAILABLE, device=self._device(req.serial, record, identity, True), data={"packages": packages}, observations={"gms_present": packages["gms"]["present"], "gsf_present": packages["gsf"]["present"], "vending_present": packages["vending"]["present"]})
+                return self._out(req, Reason.GMS_UNAVAILABLE, device=self._device(req.serial, record, identity, True), observations={"gms_present": packages["gms"]["present"], "gsf_present": packages["gsf"]["present"], "vending_present": packages["vending"]["present"]})
             network = self._wifi_samples(req.serial, "", count=1)
             snapshot = network.last
             obs = {"gms_present": True, "gsf_present": True, "vending_present": True}
             if not snapshot.wifi_enabled or not snapshot.has_usable_ip:
-                return self._out(req, Reason.NETWORK_UNAVAILABLE, device=self._device(req.serial, record, identity, True), data={"packages": packages}, observations=obs)
-            return self._out(req, Reason.GOOGLE_HUMAN_GUIDANCE_REQUIRED, device=self._device(req.serial, record, identity, True), manual_action=self._manual("google.guide"), data={"packages": packages}, observations=obs)
+                return self._out(req, Reason.NETWORK_UNAVAILABLE, device=self._device(req.serial, record, identity, True), observations=obs)
+            return self._out(req, Reason.GOOGLE_HUMAN_GUIDANCE_REQUIRED, device=self._device(req.serial, record, identity, True), manual_action=self._manual("google.guide"), observations=obs)
 
     def _op_google_verify(self, req: Request) -> Outcome:
         assert req.serial is not None and req.human_report is not None

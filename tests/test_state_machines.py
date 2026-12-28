@@ -65,6 +65,45 @@ class ReliabilityTests(WorkflowBase):
         self.assert_outcome(pre, "NOT_RUN", 40, "USER_CANCELLED")
         self.assertFalse(pre.write_dispatched)
         self.assertEqual(h2.transport.calls, [])
+        h3 = self.prepared_apply()
+        h3.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), result(ResultStatus.CANCELLED, initiated=False))
+        unsent = h3.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+        self.assert_outcome(unsent, "NOT_RUN", 40, "USER_CANCELLED")
+        self.assertFalse(unsent.write_dispatched)
+        self.assertFalse(unsent.observed_transition)
+        self.assertEqual(h3.service.intents.list_safe(), [])
+
+    def test_initiated_write_without_trusted_terminal_observation_is_outcome_unknown(self) -> None:
+        cases = {
+            "read_timeout": result(ResultStatus.TIMEOUT, initiated=True),
+            "read_disconnect": result(ResultStatus.NOT_STARTED, initiated=False),
+            "read_cancel": result(ResultStatus.CANCELLED, initiated=False),
+            "read_unobservable": result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0),
+        }
+        for name, post_read in cases.items():
+            with self.subTest(phase=name):
+                h = self.make()
+                h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+                conflict_responses(h.transport)
+                after_dispatch = {"value": False}
+                def status_after_write(_serial, _args, _cancel, response=post_read, marker=after_dispatch):
+                    return response if marker["value"] else ok(wifi_status_text())
+                h.transport.always(("shell", "cmd", "wifi", "status"), status_after_write)
+                def wrote(_serial, _args, _cancel, marker=after_dispatch):
+                    marker["value"] = True
+                    return result(ResultStatus.EXITED, initiated=True, returncode=0, stdout=b"Connection initiated\n")
+                h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), wrote)
+                outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+                self.assert_outcome(outcome, "BLOCKED", 20, "OUTCOME_UNKNOWN")
+                self.assertTrue(outcome.write_dispatched)
+                self.assertFalse(outcome.observed_transition)
+                self.assertIsNone(outcome.verified)
+                self.assertEqual(outcome.verified_scope, "NONE")
+                self.assertEqual(outcome.next_step, {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False})
+                self.assertEqual(outcome.observations, {"pending_intent_count": 1})
+                self.assertEqual(len(h.service.intents.list_safe()), 1)
+                self.assertEqual(len(h.transport.mutation_calls()), 1)
+                h.close()
 
     def test_cancel_after_confirmed_write_receipt_during_verify_is_outcome_unknown(self) -> None:
         h = self.make()
@@ -178,9 +217,22 @@ class HumanAndGoogleTests(WorkflowBase):
         outcome = h.service.execute(Request("google.guide", "read_only", serial=SERIAL))
         self.assert_outcome(outcome, "MANUAL_REQUIRED", 10, "GOOGLE_HUMAN_GUIDANCE_REQUIRED")
         self.assertEqual(outcome.manual_action, CONTRACT["manual_actions"]["google.guide"])
+        self.assertEqual(outcome.data, {})
         self.assertFalse(outcome.write_dispatched)
         forbidden = ("am", "start", "screencap", "input", "uiautomator", "clipboard")
         self.assertTrue(all(not any(token in call for token in forbidden) for call in h.transport.device_calls))
+
+    def test_f17_google_guide_unavailable_branches_have_empty_data(self) -> None:
+        self.assertEqual(CONTRACT["operation_data"]["google.guide"], {})
+        h_missing = self.install_google(packages=False, account=None)
+        missing = h_missing.service.execute(Request("google.guide", "read_only", serial=SERIAL))
+        self.assert_outcome(missing, "BLOCKED", 20, "GMS_UNAVAILABLE")
+        self.assertEqual(missing.data, {})
+        h_network = self.install_google(account=None)
+        h_network.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(enabled=False)))
+        offline = h_network.service.execute(Request("google.guide", "read_only", serial=SERIAL))
+        self.assert_outcome(offline, "BLOCKED", 20, "NETWORK_UNAVAILABLE")
+        self.assertEqual(offline.data, {})
 
     def test_f17_google_verify_reports_risk_cancel_wait_wrong_do_zero_probe(self) -> None:
         h = self.make()
