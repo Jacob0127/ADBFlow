@@ -88,9 +88,11 @@ class AuthorizationStore:
     ) -> dict[str, Any]:
         if not actions or any(not valid_action(action) for action in actions):
             raise StateSecurityError("actions")
-        if any(action not in CONTRACT["option_types"]["actions"]["values"] for action in actions):
+        action_values = CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"]
+        if any(action not in action_values for action in actions):
             raise StateSecurityError("actions")
-        if purpose not in CONTRACT["option_types"]["purpose"]["values"]:
+        purpose_values = CONTRACT["data_shapes"]["authorization"]["properties"]["purpose"]["enum"]
+        if purpose not in purpose_values:
             raise StateSecurityError("purpose")
         record = {
             "schema_version": "1.0",

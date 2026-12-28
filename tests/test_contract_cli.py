@@ -3,29 +3,41 @@ from __future__ import annotations
 import json
 import unittest
 
-from adbflow.contracts import CONTRACT, REASON_NAMES, Reason, exit_code, reason_state
+from adbflow.cli import _GRAMMAR
+from adbflow.contracts import (
+    CONTRACT,
+    OPERATION_REASONS,
+    REASON_NAMES,
+    Reason,
+    exit_code,
+    reason_state,
+)
 from adbflow.parsers import (
-    parse_google_account_checkin, parse_inventory, parse_package_presence, parse_wifi_status,
+    parse_google_account_checkin,
+    parse_inventory,
+    parse_package_presence,
+    parse_wifi_status,
 )
 
 
 class ContractTests(unittest.TestCase):
-    def test_closed_tables_are_consistent(self) -> None:
+    def test_closed_v2_tables_are_consistent(self) -> None:
         self.assertEqual(len(CONTRACT["operations"]), 14)
-        self.assertEqual(set(CONTRACT["operations"]), set(CONTRACT["operations_reasons"]))
-        for operation, reasons in CONTRACT["operations_reasons"].items():
+        self.assertEqual(set(CONTRACT["operations"]), set(OPERATION_REASONS))
+        for operation, reasons in OPERATION_REASONS.items():
             self.assertNotIn("INVALID_REQUEST", reasons)
             for reason in reasons:
-                self.assertIn(reason, CONTRACT["reasons"])
-                state = CONTRACT["reasons"][reason]["state"]
+                self.assertIn(reason, CONTRACT["reason_definitions"])
+                state = CONTRACT["reason_definitions"][reason]["state"]
                 self.assertIn(state, CONTRACT["state_exit"])
-        used = {reason for reasons in CONTRACT["operations_reasons"].values() for reason in reasons}
+        used = {reason for reasons in OPERATION_REASONS.values() for reason in reasons}
         used.add("INVALID_REQUEST")
         self.assertEqual(REASON_NAMES, used)
-        self.assertNotIn("UNSUPPORTED_SCOPE", CONTRACT["reasons"])
-        self.assertNotIn("AUTH_REJECTED", CONTRACT["reasons"])
-        self.assertEqual(CONTRACT["parse_rejection_envelope"]["reason_code"], "INVALID_REQUEST")
-        self.assertEqual(set(CONTRACT["parse_rejection_envelope"]), set(CONTRACT["envelope_fields"]))
+        self.assertNotIn("VERIFY_UNAVAILABLE", REASON_NAMES)
+        self.assertNotIn("INTENT_DISPOSED", REASON_NAMES)
+        self.assertEqual(CONTRACT["global_parse_reason"]["reason_code"], "INVALID_REQUEST")
+        self.assertEqual(CONTRACT["schema_version"], "2.0")
+        self.assertEqual(CONTRACT["contract_id"], "adbflow-phase1-v2-hardened")
 
     def test_exit_mapping_is_five_state_fixed_points(self) -> None:
         expected = {"PASS": 0, "MANUAL_REQUIRED": 10, "BLOCKED": 20, "FAIL": 30, "NOT_RUN": 40}
@@ -35,7 +47,7 @@ class ContractTests(unittest.TestCase):
     def test_every_operation_has_independent_typed_options(self) -> None:
         for operation, spec in CONTRACT["operations"].items():
             for name, option in spec["options"].items():
-                self.assertIn(option["type"], CONTRACT["option_types"], (operation, name))
+                self.assertIn(option["type"], _GRAMMAR, (operation, name))
         self.assertEqual(CONTRACT["operations"]["google.verify"]["options"]["human-report"]["type"], "google-human-report")
         self.assertEqual(CONTRACT["operations"]["wifi.manual"]["options"]["human-report"]["type"], "wifi-human-report")
         self.assertEqual(CONTRACT["operations"]["wifi.manual"]["options"]["ssid-stdin"]["required_when"], {"human-report": ["completed"]})
@@ -43,27 +55,61 @@ class ContractTests(unittest.TestCase):
 
     def test_data_schema_is_closed(self) -> None:
         self.assertFalse(CONTRACT["data_shapes"]["object"]["additionalProperties"])
-        pending = CONTRACT["data_shapes"]["pending_intent"]
+        pending = CONTRACT["pending_intent_schema"]
         self.assertFalse(pending["additionalProperties"])
-        self.assertEqual(pending["required"], ["schema_version", "canonical_device_key", "operation", "intent_id", "phase", "created_at"])
+        self.assertEqual(
+            pending["required"],
+            [
+                "record_type",
+                "schema_version",
+                "contract_id",
+                "canonical_device_key",
+                "operation",
+                "intent_id",
+                "phase",
+                "created_at",
+                "updated_at",
+                "write_dispatched",
+                "observed_transition",
+                "verified",
+                "verified_scope",
+                "original_device",
+            ],
+        )
         self.assertFalse(CONTRACT["data_shapes"]["authorization"]["additionalProperties"])
+        self.assertFalse(CONTRACT["local_disposition_audit_schema"]["additionalProperties"])
 
     def test_manual_and_next_templates_are_closed(self) -> None:
         for template in CONTRACT["manual_actions"].values():
             self.assertEqual(set(template), {"checkpoint", "instructions_ref", "resume_command"})
             self.assertNotIn("password", template["resume_command"].lower())
-        self.assertEqual(CONTRACT["wifi_manual_report_transitions"]["abnormal"]["reason_code"], "STATE_CONFLICT")
-        self.assertEqual(CONTRACT["wifi_manual_report_transitions"]["cancelled"]["reason_code"], "HUMAN_REPORT_CANCELLED")
+        self.assertEqual(set(CONTRACT["manual_actions"]), set(CONTRACT["manual_action_allowed_operations"]))
         self.assertIn("wifi.status", CONTRACT["next_action_allowed_operations"])
         self.assertNotIn("wifi.connect", CONTRACT["next_action_allowed_operations"])
+        self.assertIs(CONTRACT["next_automatic"], False)
 
-    def test_raw_ssid_has_zero_own_surfaces_and_one_lower_adb_exception(self) -> None:
-        rule = CONTRACT["ssid_handling"]
-        self.assertEqual(set(rule["own_surfaces_zero_raw_ssid"]), {"cli_argv", "environment", "stdout", "stderr", "logs", "json", "state", "evidence", "temporary_files", "disk"})
-        self.assertEqual(rule["unique_exception"]["operations"], ["wifi.connect"])
-        self.assertEqual(rule["unique_exception"]["modes"], ["apply"])
-        self.assertEqual(rule["unique_exception"]["security"], ["open"])
-        self.assertIn("cmd wifi connect-network", rule["unique_exception"]["consumer"])
+    def test_ssid_rules_are_v2_and_split_by_assignment(self) -> None:
+        rule = CONTRACT["ssid_validation"]
+        self.assertEqual(rule["single_read_limit"].count("at most one"), 1)
+        open_rule = rule["validators"]["open_ssid_shell_safe"]
+        self.assertEqual(open_rule["regex"], "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
+        self.assertEqual(open_rule["byte_length"]["max"], 32)
+        protected = rule["validators"]["protected_ssid_exact_bytes"]
+        self.assertIn("letter case", protected["preserve_exactly"])
+        self.assertIn("NUL U+0000", protected["reject"])
+        assignments = {
+            (item["operation"], item["branch"]): item["validator"]
+            for item in rule["assignments"]
+        }
+        self.assertEqual(
+            assignments[("wifi.connect", "mode=apply,security=open")],
+            "open_ssid_shell_safe",
+        )
+        self.assertEqual(
+            assignments[("wifi.recover", "memory-only diagnostic comparison without target-based pending verification")],
+            "protected_ssid_exact_bytes",
+        )
+        self.assertIn("wifi.connect dry_run ssid-stdin", rule["forbidden_branches"])
 
 
 class ParserTests(unittest.TestCase):

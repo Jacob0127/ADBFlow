@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import stat
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -70,8 +71,14 @@ class _WindowsFileLock:
 class _PosixFileLock:
     def try_acquire(self, path: Path) -> _OsHandle | None:
         import fcntl
-        descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+        descriptor = os.open(
+            path,
+            os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+        )
         try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise LockInfrastructureError("lock object type")
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             os.close(descriptor)
@@ -99,6 +106,7 @@ class ExclusiveDeviceLock:
         self._process_lock = process_lock
         self._os_handle = os_handle
         self._released = False
+        self._release_attempted = False
 
     @property
     def device_key(self) -> str:
@@ -107,11 +115,27 @@ class ExclusiveDeviceLock:
     def release(self) -> None:
         if self._released:
             return
-        self._released = True
+        if self._release_attempted:
+            raise LockInfrastructureError("cleanup ownership uncertain")
+        self._release_attempted = True
         try:
             self._manager._os_lock.release(self._os_handle)
-        finally:
+        except Exception as exc:
+            # Do not release the process mutex when OS ownership/cleanup is uncertain.
+            raise LockInfrastructureError("cleanup ownership uncertain") from exc
+        try:
             self._process_lock.release()
+        except Exception as exc:
+            raise LockInfrastructureError("process lock cleanup") from exc
+        self._released = True
+
+    def assert_owned(self) -> None:
+        if (
+            self._released
+            or self._release_attempted
+            or not self._process_lock.locked()
+        ):
+            raise LockInfrastructureError("lock ownership lost")
 
     def __enter__(self) -> "ExclusiveDeviceLock":
         return self
@@ -122,6 +146,7 @@ class ExclusiveDeviceLock:
 
 class CanonicalLockManager:
     def __init__(self, state: SecureStateRoot, clock: Clock | None = None) -> None:
+        self._state = state
         self._directory = state.directory("locks")
         self._clock = clock or SystemClock()
         self._os_lock = _WindowsFileLock() if os.name == "nt" else _PosixFileLock()
@@ -129,12 +154,12 @@ class CanonicalLockManager:
     def acquire(self, serial: str, wait_ms: int = 0) -> ExclusiveDeviceLock:
         key = canonical_device_key(serial)
         local = _process_lock(key)
-        path = self._directory / f"{key}.lock"
         deadline = self._clock.monotonic() + wait_ms / 1000.0
         while True:
             if local.acquire(blocking=False):
                 handle: _OsHandle | None = None
                 try:
+                    path = self._state.lock_path(key)
                     handle = self._os_lock.try_acquire(path)
                 except Exception:
                     local.release()

@@ -45,6 +45,9 @@ class TransportResult:
     stdout: bytes = b""
     permission_denied: bool = False
     stderr_present: bool = False
+    # Only an adapter with authenticated whole-output command/object evidence
+    # may populate this. Raw stdout/stderr substring detection never does.
+    authenticated_receipt: str | None = None
 
     @property
     def exited_ok(self) -> bool:

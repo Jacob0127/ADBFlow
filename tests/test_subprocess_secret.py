@@ -134,7 +134,7 @@ class SecretSurfaceTests(unittest.TestCase):
         raw = ("LabOEM " + PASSWORD_SENTINEL + " " + TOKEN_SENTINEL + "\n").encode("utf-8")
         h.transport.always(("shell", "getprop", "ro.product.manufacturer"), ok(raw))
         rc, env, stdout, stderr = h.cli(["check", "--serial", SERIAL])
-        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "VERIFY_UNAVAILABLE"))
+        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "OBSERVATION_UNAVAILABLE"))
         self.assertNotIn(PASSWORD_SENTINEL, stdout + stderr)
         self.assertNotIn(TOKEN_SENTINEL, stdout + stderr)
         for path in Path(h.temp.name).rglob("*"):

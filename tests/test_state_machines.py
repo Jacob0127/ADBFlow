@@ -147,10 +147,10 @@ class ReliabilityTests(WorkflowBase):
         h = self.make()
         h.transport.always("get-state", result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("check", "read_only", serial=SERIAL))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
         self.assertEqual(h.transport.mutation_calls(), [])
 
-    def test_output_limit_after_write_may_pass_only_with_trusted_final_state(self) -> None:
+    def test_output_limit_after_write_stays_unknown_even_with_positive_final_state(self) -> None:
         h = self.make()
         h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
         conflict_responses(h.transport)
@@ -158,15 +158,19 @@ class ReliabilityTests(WorkflowBase):
             h.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "PASS", 0, "WIFI_ASSOCIATION_AND_IP_OBSERVED")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OUTCOME_UNKNOWN")
         self.assertTrue(outcome.write_dispatched)
-        self.assertTrue(outcome.observed_transition)
+        self.assertFalse(outcome.observed_transition)
+        self.assertIsNone(outcome.verified)
+        self.assertEqual(len(h.service.intents.list_safe()), 1)
 
-    def test_explicit_connection_failed_is_fail_rejected_without_resend(self) -> None:
+    def test_connection_failed_text_after_write_is_ignored_by_trusted_negative_terminal(self) -> None:
         h = self.prepared_apply()
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection failed\n"))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "FAIL", 30, "CONNECT_REJECTED")
+        self.assert_outcome(outcome, "FAIL", 30, "VERIFICATION_MISMATCH")
+        self.assertIs(outcome.verified, False)
+        self.assertTrue(outcome.write_dispatched)
         self.assertEqual(len(h.transport.mutation_calls()), 1)
 
 
@@ -327,7 +331,7 @@ class HumanAndGoogleTests(WorkflowBase):
         h = self.install_google(account=None)
         h.transport.always(("shell", "dumpsys", "account", "--checkin"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("google.verify", "manual_report", serial=SERIAL, human_report="completed"))
-        self.assert_outcome(outcome, "BLOCKED", 20, "VERIFY_UNAVAILABLE")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OBSERVATION_UNAVAILABLE")
 
 
 if __name__ == "__main__":
