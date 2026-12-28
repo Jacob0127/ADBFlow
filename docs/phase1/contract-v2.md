@@ -1,12 +1,30 @@
-# AdbFlow v2 hardened 契约候选（生成式可读索引）
+# AdbFlow v2 hardened 权威冻结契约（生成式可读索引）
 
 > 机器唯一权威：[contract_v2.json](../../src/adbflow/contract_v2.json)。结构性 companion：[contract_v2.schema.json](../../src/adbflow/contract_v2.schema.json)。本文由 `tools/render_contract_v2_doc.py` 从契约 JSON 生成；如有差异，以 JSON 为准。
 
-契约标识：`adbflow-phase1-v2-hardened`；schema：`2.0`；状态：`PROPOSED_CANDIDATE_FOR_ARCHITECT_AND_QA_SIGNOFF`。
+契约标识：`adbflow-phase1-v2-hardened`；schema：`2.0`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。
 
-本文件是 Item 105 P0 保守修订的候选成品，供架构师和独立 QA 审阅；它尚不是最终签发权威契约，也不授权生产实现、真机写入、API37 生产/认证或认证矩阵扩展。
+架构师已于 2026-12-28 签核候选 `6b42175667af180b807325bc9966b387db714469` 的 v2 语义，并将本契约状态冻结为 `APPROVED_FROZEN_AUTHORITATIVE`。本文件仍不代表该 freeze commit 已获架构师/QA 发布确认，也不伪造独立 QA 已签，亦不授权生产实现、真机写入、真机登录、正例验证、API37 生产/认证或认证矩阵扩展。
 
-冻结 v1 字节摘要：`ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38`；v1 与历史 1df/证据不继承 PASS。
+冻结 v1 字节摘要：`ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38`；开发基线 H0=`1df61a00bd4ba8eb54853603d59335c385a6016a` 仅为开发基线，不是发布批准；v1 与历史 1df/证据不继承 PASS。
+
+## 架构师签核、Owner 决定与发布门
+
+- 签核角色/日期：`architect` / `2026-12-28`；来源候选：`6b42175667af180b807325bc9966b387db714469`。
+- Owner 决定：`{"item":"Item105","decision":"批准P0保守方案","selected_pending_policy":"Option A","zero_new_persistent_secret":true,"recorded_date":"2026-12-28"}`。
+- 签核计数：`{"reason_names":46,"exit_catalog_rows":230,"v1_operation_reason_mappings":142}`。
+- 已签核语义：
+  - Three-state POSITIVE/TRUSTED_NEGATIVE/UNKNOWN truth, verified true/false/null, and the two safe pre-write paths with dual-evidence observed_transition.
+  - USER_CANCELLED is reachable only in the nine approved operations before Popen success; cancellation after Popen success is OUTCOME_UNKNOWN with the irreversible dispatch fact retained.
+  - PRODUCTION_ADB_UNTRUSTED, UNSUPPORTED_OS/API37, OBSERVATION_UNAVAILABLE and all other frozen reason reachability rows.
+  - M2 intent.dispose is pure local with no transport/live-authorization requirement; LOCAL_DISPOSITION_RECORDED has PASS/0, verified=null, verified_scope=LOCAL_INTENT_METADATA, and preserves original pending facts in immutable redacted history/audit.
+  - Option A is the sole pending-target branch: no persistent target secret/tag, no cross-target automatic archive/verified; only same-live-invocation memory association confirms, except local finalization of an already durable verified=true fact.
+  - After Popen success, text markers have zero early-archive exceptions; pre/post authorization and dispatch facts follow the approved table.
+  - B3 uses the same canonical device lock plus a persistent monotonic revocation_epoch across auth RMW, final authorization check, pending arm, Popen-start decision and local disposition commit, with fail-closed lock ownership/CloseHandle handling.
+  - Open apply shell-safe and protected exact-byte SSID validators remain separate; canonical lowercase UUIDv4, root-confined no-follow/reparse path rules, and schema 2.0 extensions are frozen.
+  - P0/P1 tracking uses Items100-105; NOT_COVERED and pending QA/implementation cases are not closed by this contract freeze.
+- 开发基线：`{"h0":"1df61a00bd4ba8eb54853603d59335c385a6016a","role":"DEVELOPMENT_BASELINE_ONLY_NOT_RELEASE_APPROVAL","release_approved":false,"pass_inherited":false}`。
+- 发布门：`{"contract_semantic_freeze":"APPROVED_FROZEN_AUTHORITATIVE","this_freeze_commit_release_confirmation":"PENDING_ARCHITECT_AND_INDEPENDENT_QA","independent_qa_signoff":"PENDING_NOT_SIGNED","real_device_write":"FROZEN_NOT_AUTHORIZED","real_device_login":"FROZEN_NOT_AUTHORIZED","positive_validation":"FROZEN_NOT_AUTHORIZED","certification":"FROZEN_NOT_AUTHORIZED","api37_production":"FROZEN_NOT_AUTHORIZED","production_implementation_start":"PENDING_SEPARATE_RELEASE_CONFIRMATION_AND_AUTHORIZATION"}`。
 
 ## 状态、verified 与 truth
 
@@ -1169,15 +1187,30 @@ wifi.manual waiting → `MANUAL_REQUIRED/WIFI_HUMAN_INPUT_REQUIRED`；cancelled 
 
 google.verify waiting → `MANUAL_REQUIRED/GOOGLE_HUMAN_REPORT_WAITING`；cancelled → `NOT_RUN/HUMAN_REPORT_CANCELLED`；risk_control → `BLOCKED/GOOGLE_RISK_CONTROL`；wrong_account → `FAIL/WRONG_ACCOUNT`，全部零探测；completed 才做当前账号类型计数观测。
 
-## 治理与未签发边界
+## Item 映射与未覆盖面
 
-- `document_status`：PROPOSED_CANDIDATE_FOR_ARCHITECT_AND_QA_SIGNOFF_NOT_YET_AUTHORITATIVE
-- `candidate_ready_for_review`：true
+- 映射状态：`APPROVED_FROZEN_TRACKING_MAPPING`；Items：`Item100, Item101, Item102, Item103, Item104, Item105`。
+- 策略：P0 and P1 tracking uses Items100-105. This metadata records the approved mapping and does not claim implementation, independent QA signoff, product PASS or closure.
+- `Item100`：truth_model, verified semantics, two safe pre-write paths, UNKNOWN/OBSERVATION_UNAVAILABLE；closure=`NOT_CLOSED_BY_CONTRACT_FREEZE`。
+- `Item101`：dispatch irreversibility, pending Option A, M2 local disposition, UUID/path confinement, Popen marker boundary；closure=`NOT_CLOSED_BY_CONTRACT_FREEZE`。
+- `Item102`：reason trust whitelist, verified tri-state, B3 authorization/revocation linearization；closure=`NOT_CLOSED_BY_CONTRACT_FREEZE`。
+- `Item103`：cross-process lock/epoch enforcement and fault closure；closure=`PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED`。
+- `Item104`：catalog/envelope/schema validation and documentation closure；closure=`PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED`。
+- `Item105`：Owner approved policy decisions, architect frozen mapping, remaining not-covered and release gates；closure=`RELEASE_AND_QA_GATES_PENDING`。
+- 关闭规则：Contract mapping freeze never changes an Item tracking status to implemented, verified, signed off, product PASS or released.
+
+NOT_COVERED/PENDING：{"status":"PENDING_NOT_COVERED_DOES_NOT_CLOSE_ON_FREEZE","freeze_does_not_close_not_covered_or_pending":true,"independent_qa_signoff":{"status":"PENDING","signed":false,"claimed_product_pass":false},"surfaces":[{"id":"P1","status":"PENDING_NOT_COVERED","meaning":"P1 mapping is preserved for Items100-105 tracking; no positive P1 coverage or closure is claimed."},{"id":"BL-03","status":"CONTRACT_SEMANTICS_FROZEN_QA_COVERAGE_PENDING_NOT_COVERED","meaning":"B3/auth/trust semantics are approved; implementation and independent QA coverage remain open."},{"id":"BL-04","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"BL-05","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"API37_PRODUCTION_AND_CERTIFICATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"Only the approved zero-write UNSUPPORTED_OS boundary is frozen; API37 production/certification coverage is not claimed or authorized."},{"id":"REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"No real-device write, login, positive validation or certification authority is granted."},{"id":"V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE","status":"PENDING_NOT_COVERED","meaning":"v1 history and the development H0 do not become v2 product PASS or certification acceptance."}],"pending_cases_remain_pending":true,"release_no_go_until_required_gates":true}
+
+## 治理、QA 与执行冻结边界
+
+- `document_status`：APPROVED_FROZEN_AUTHORITATIVE
 - `authoritative_runtime_replacement`：false
 - `implementation_authorized_by_this_file`：false
 - `formal_decision_required_from`：["architect","independent QA"]
-- `owner_policy_input`：Item 105 approved conservative Option A, verified=null for unknown, M2 local disposition, and P0 contract/schema hardening for implementation; this artifact records the worker's concrete candidate and does not claim final sign-off.
+- `owner_policy_input`：Owner Item 105 approved the conservative P0 plan and selected Option A on 2026-12-28; the architect signed the candidate 6b42175667af180b807325bc9966b387db714469 semantics on 2026-12-28. This frozen contract does not close independent QA or release gates.
 - `historical_v1`：{"schema_version":"1.0","contract_id":"adbflow-phase1-v1-closed","sha256":"ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38","bytes_preserved":true,"inherited_pass":false}
 - `historical_candidates`：["1df61a00bd4ba8eb54853603d59335c385a6016a remains NO-GO at its own scope; no PASS is inherited.","Historical v1 G1 66/66 and read-only G2 9/9 retain only their original runner scope and counts; they do not become v2 coverage or sign-off."]
-- `frozen`：{"real_device_write_authorized":false,"api37_production_or_certification_authorized":false,"certification_expansion_authorized":false,"production_code_or_official_tests_changed":false,"v1_or_historical_evidence_changed":false}
-- `current_certified_matrix`：{"combos":[],"meaning":"DEVICE_BASELINE_VERIFIED is a future-valid catalog exit only after a separately authorized certified matrix exists; this candidate claims no new product PASS."}
+- `frozen`：{"real_device_write_authorized":false,"real_device_login_authorized":false,"positive_validation_authorized":false,"certification_expansion_authorized":false,"api37_production_or_certification_authorized":false,"production_code_or_official_tests_changed":false,"v1_or_historical_evidence_changed":false}
+- `current_certified_matrix`：{"combos":[],"meaning":"DEVICE_BASELINE_VERIFIED remains a catalog exit only after separate release/certification authority; this freeze claims no new product PASS or v2 certification coverage."}
+- `architect_semantic_review_complete`：true
+- `release_confirmation_status`：PENDING_ARCHITECT_AND_INDEPENDENT_QA
