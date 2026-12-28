@@ -228,7 +228,8 @@ def _parse_current_ip(value: str) -> tuple[ObservationTruth, str | None]:
         token = token[1:]
     if not token or len(token) > 96 or any(ch.isspace() for ch in token):
         return ObservationTruth.UNKNOWN, None
-    token = token.split("%", 1)[0]
+    if "%" in token:
+        return ObservationTruth.UNKNOWN, None
     try:
         if "/" in token:
             interface = ipaddress.ip_interface(token)
@@ -253,29 +254,91 @@ def _parse_current_ip(value: str) -> tuple[ObservationTruth, str | None]:
     return ObservationTruth.POSITIVE, normalized
 
 
-_ROUTE_LABEL = re.compile(r"(?<![A-Za-z0-9_])(RouteInfo|Routes|Route)\s*([:=])", re.I)
-_ROUTE_NEXT_FIELD = re.compile(
-    r",\s*(?:SSID|BSSID|MAC|IP|Supplicant\s+state|Gateway|DNS(?:\s+servers)?|NetworkId|RSSI|"
-    r"Link\s+speed|Tx\s+Link\s+speed|Rx\s+Link\s+speed|Frequency|Metered\s+hint|score|"
-    r"NetworkCapabilities|WifiStandard|MaxSupportedTxLinkSpeedMbps)\s*[:=]",
-    re.I,
-)
-_SSID_LABEL = re.compile(r"(?<![A-Za-z0-9_])SSID\s*:", re.I)
-_RECORD_FIELD_REMAINDER = re.compile(r"\s*,\s*[A-Za-z][A-Za-z0-9 _-]{0,40}\s*[:=]")
+_WIFI_FIELD = re.compile(r"^\s*([A-Za-z][A-Za-z0-9 _-]{0,40})\s*[:=](.*)$")
 _AMBIGUOUS_QUOTES = frozenset(
     "'\u0060\u00b4\u2018\u2019\u201a\u201b\u201c\u201d\u201e\u201f\u2039\u203a\u00ab\u00bb\u2032\u2033\u2034\u2035\u2036\u2037\uff02\uff07\u301d\u301e\u301f"
 ) | frozenset("\u300c\u300d\u300e\u300f\u3010\u3011\u3014\u3015\u3016\u3017\u3018\u3019\u301a\u301b\uff62\uff63\uff5f\uff60")
+_ROUTE_FIELDS = frozenset({"route", "routes", "routeinfo"})
+_ROUTE_BLOCKERS = frozenset({"nexthop", "nexthops", "routemetric", "routemetrics", "routeflags"})
 
 
-def _route_state(record: str, ip_state: ObservationTruth, ip_address: str | None) -> ObservationTruth:
-    matches = list(_ROUTE_LABEL.finditer(record))
+@dataclass(frozen=True, repr=False)
+class _WifiField:
+    key: str
+    raw_value: str
+
+
+def _wifi_field(raw: str) -> _WifiField | None:
+    match = _WIFI_FIELD.fullmatch(raw)
+    if match is None:
+        return None
+    return _WifiField(match.group(1).strip().casefold(), match.group(2))
+
+
+def _tokenize_wifi_record(record: str) -> tuple[_WifiField, ...] | None:
+    """Split only on top-level commas; quoted and escaped text stays in its field."""
+    fields: list[_WifiField] = []
+    start = 0
+    in_quotes = False
+    escaped = False
+    for index, character in enumerate(record):
+        if in_quotes:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_quotes = False
+            continue
+        if character == '"':
+            in_quotes = True
+        elif character == ",":
+            parsed = _wifi_field(record[start:index])
+            if parsed is None:
+                return None
+            fields.append(parsed)
+            start = index + 1
+    if in_quotes:
+        return None
+    parsed = _wifi_field(record[start:])
+    if parsed is None:
+        return None
+    fields.append(parsed)
+    return tuple(fields)
+
+
+def _current_ip_field(fields: tuple[_WifiField, ...]) -> tuple[ObservationTruth, str | None]:
+    matches = [field.raw_value for field in fields if field.key == "ip"]
+    if len(matches) != 1:
+        return ObservationTruth.UNKNOWN, None
+    return _parse_current_ip(matches[0])
+
+
+def _supplicant_state(fields: tuple[_WifiField, ...]) -> tuple[bool, str | None]:
+    matches = [field.raw_value for field in fields if field.key == "supplicant state"]
+    if not matches:
+        return False, None
+    if len(matches) != 1:
+        return True, None
+    value = matches[0].strip()
+    if re.fullmatch(r"[A-Za-z_-]{1,32}", value) is None:
+        return True, None
+    return True, value.upper()
+
+
+def _route_state(
+    fields: tuple[_WifiField, ...],
+    ip_state: ObservationTruth,
+    ip_address: str | None,
+) -> ObservationTruth:
+    if any(field.key in _ROUTE_BLOCKERS for field in fields):
+        return ObservationTruth.UNKNOWN
+    matches = [field.raw_value for field in fields if field.key in _ROUTE_FIELDS]
     if not matches:
         return ObservationTruth.TRUSTED_NEGATIVE
     if len(matches) != 1:
         return ObservationTruth.UNKNOWN
-    match = matches[0]
-    next_field = _ROUTE_NEXT_FIELD.search(record, match.end())
-    raw_route = record[match.end(): next_field.start() if next_field is not None else len(record)]
+    raw_route = matches[0]
     if any(separator in raw_route for separator in (",", ";", "|", "\r", "\n")):
         return ObservationTruth.UNKNOWN
     route_state, route_address = _parse_current_ip(raw_route)
@@ -286,35 +349,28 @@ def _route_state(record: str, ip_state: ObservationTruth, ip_address: str | None
     return ObservationTruth.TRUSTED_NEGATIVE if route_address == ip_address else ObservationTruth.UNKNOWN
 
 
-def _valid_record_remainder(remainder: str) -> bool:
-    return not remainder.strip() or _RECORD_FIELD_REMAINDER.match(remainder) is not None
-
-
-def _current_ssid(record: str) -> tuple[ObservationTruth, str | None]:
-    matches = list(_SSID_LABEL.finditer(record))
+def _current_ssid(fields: tuple[_WifiField, ...]) -> tuple[ObservationTruth, str | None]:
+    matches = [field.raw_value for field in fields if field.key == "ssid"]
     if len(matches) != 1:
         return ObservationTruth.UNKNOWN, None
-    tail = record[matches[0].end():]
-    leading = len(tail) - len(tail.lstrip(" \t"))
-    if tail[leading:].startswith('"'):
-        representation = tail[leading:]
-        closing = representation.find('"', 1)
+    raw_value = matches[0]
+    leading = len(raw_value) - len(raw_value.lstrip(" \t"))
+    tail = raw_value[leading:]
+    if tail.startswith('"'):
+        if "\\" in tail:
+            return ObservationTruth.UNKNOWN, None
+        closing = tail.find('"', 1)
         if closing < 0:
             return ObservationTruth.UNKNOWN, None
-        value = representation[1:closing]
-        remainder = representation[closing + 1:]
-        if "\\" in value or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
-            return ObservationTruth.UNKNOWN, None
-        if not _valid_record_remainder(remainder):
+        value = tail[1:closing]
+        trailing = tail[closing + 1:]
+        if trailing.strip() or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
             return ObservationTruth.UNKNOWN, None
         quoted = True
     else:
         if leading > 1:
             return ObservationTruth.UNKNOWN, None
-        representation = tail[1:] if leading == 1 else tail
-        comma = representation.find(",")
-        value = representation if comma < 0 else representation[:comma]
-        remainder = "" if comma < 0 else representation[comma:]
+        value = tail
         if (
             not value
             or value != value.strip()
@@ -322,7 +378,6 @@ def _current_ssid(record: str) -> tuple[ObservationTruth, str | None]:
             or '"' in value
             or any(ch in _AMBIGUOUS_QUOTES for ch in value)
             or any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
-            or not _valid_record_remainder(remainder)
         ):
             return ObservationTruth.UNKNOWN, None
         quoted = False
@@ -359,12 +414,21 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         if records:
             if len(records) != 1:
                 return _unknown_wifi()
-            if _current_ssid(records[0])[0] is ObservationTruth.UNKNOWN:
+            fields = _tokenize_wifi_record(records[0])
+            if fields is None or _current_ssid(fields)[0] is ObservationTruth.UNKNOWN:
                 return _unknown_wifi()
-            if _route_state(records[0], ObservationTruth.UNKNOWN, None) is ObservationTruth.UNKNOWN:
+            has_state, state = _supplicant_state(fields)
+            if has_state and (state is None or state not in _NON_CONNECTED_STATES):
                 return _unknown_wifi()
-        if re.search(r"\bSupplicant state\s*:\s*COMPLETED\b", text, re.I):
-            return _unknown_wifi()
+            ip_fields = [field for field in fields if field.key == "ip"]
+            ip_state = ObservationTruth.UNKNOWN
+            ip_address: str | None = None
+            if ip_fields:
+                ip_state, ip_address = _current_ip_field(fields)
+                if ip_state is not ObservationTruth.TRUSTED_NEGATIVE:
+                    return _unknown_wifi()
+            if _route_state(fields, ip_state, ip_address) is ObservationTruth.UNKNOWN:
+                return _unknown_wifi()
         return WifiSnapshot(
             wifi_enabled=ObservationTruth.TRUSTED_NEGATIVE,
             associated_target=ObservationTruth.TRUSTED_NEGATIVE,
@@ -380,16 +444,17 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     if len(records) != 1:
         return _unknown_wifi(ObservationTruth.POSITIVE)
     record = records[0]
-    states = re.findall(r"\bSupplicant state\s*:\s*([A-Za-z_-]+)", record, re.I)
-    ips = re.findall(r"\bIP\s*:\s*([^,\r\n]+)", record, re.I)
-    if len(states) != 1 or len(ips) != 1:
+    fields = _tokenize_wifi_record(record)
+    if fields is None:
         return _unknown_wifi(ObservationTruth.POSITIVE)
-    ssid_state, raw_ssid = _current_ssid(record)
+    ssid_state, raw_ssid = _current_ssid(fields)
     if ssid_state is ObservationTruth.UNKNOWN:
         return _unknown_wifi(ObservationTruth.POSITIVE)
-    supplicant = states[0].upper()
-    ip_state, ip_address = _parse_current_ip(ips[0])
-    route_state = _route_state(record, ip_state, ip_address)
+    has_state, supplicant = _supplicant_state(fields)
+    if not has_state or supplicant is None:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
+    ip_state, ip_address = _current_ip_field(fields)
+    route_state = _route_state(fields, ip_state, ip_address)
     if route_state is ObservationTruth.UNKNOWN:
         return _unknown_wifi(ObservationTruth.POSITIVE)
     if supplicant in _NON_CONNECTED_STATES:
@@ -626,4 +691,3 @@ def parse_google_account_checkin(raw: bytes) -> AccountObservation | None:
     if not generic_valid:
         return None
     return AccountObservation(observable=ObservationTruth.POSITIVE, google_type_count=sum(counts.values()))
-

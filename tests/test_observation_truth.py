@@ -60,6 +60,72 @@ def pending_id(harness) -> str | None:
     return pending[0]["intent_id"] if pending else None
 
 
+def quoted_field_injection_cases() -> tuple[tuple[str, str], ...]:
+    spoof_target = f"{SSID}, Supplicant state: COMPLETED, IP: /192.0.2.10"
+    fake_ip_target = "IP:192.0.2.10, harmless"
+    fake_state_target = "X,Supplicant state:COMPLETED"
+    return (
+        (
+            fake_ip_target,
+            f'Wifi is enabled\nWifiInfo: SSID: "{fake_ip_target}", Supplicant state: COMPLETED\n',
+        ),
+        (
+            fake_state_target,
+            f'Wifi is enabled\nWifiInfo: SSID: "{fake_state_target}", IP: /192.0.2.10\n',
+        ),
+        (
+            spoof_target,
+            f'Wifi is enabled\nWifiInfo: SSID: "{spoof_target}"\n',
+        ),
+        (
+            SSID,
+            f'Wifi is enabled\nWifiInfo: SSID: "{SSID}", Note: "IP: /192.0.2.10, Supplicant state: COMPLETED, harmless"\n',
+        ),
+        (
+            SSID,
+            f'Wifi is enabled\nWifiInfo: SSID: "{SSID}", Gateway: "IP: /192.0.2.10, Supplicant state: COMPLETED"\n',
+        ),
+        (
+            SSID,
+            f'Wifi is enabled\nWifiInfo: SSID: "{SSID}", BSSID: "02:00:00:00:00:01, Supplicant state: COMPLETED, IP: /192.0.2.10, harmless"\n',
+        ),
+        (
+            SSID,
+            'Wifi is enabled\nWifiInfo: SSID: "lab-open-network\\", Supplicant state: COMPLETED, IP: /192.0.2.10, harmless"\n',
+        ),
+    )
+
+
+def invalid_address_cases() -> tuple[tuple[str, str], ...]:
+    prefix = f'Wifi is enabled\nWifiInfo: SSID: "{SSID}", '
+    return (
+        ("ip_percent_scope", prefix + "IP: /192.0.2.10%wlan0, Supplicant state: COMPLETED\n"),
+        ("ip_trailing_percent", prefix + "IP: /192.0.2.10%, Supplicant state: COMPLETED\n"),
+        ("ip_cidr_percent", prefix + "IP: /192.0.2.10/24%wlan0, Supplicant state: COMPLETED\n"),
+        ("ip_trailing_garbage", prefix + "IP: /192.0.2.10 garbage, Supplicant state: COMPLETED\n"),
+        ("ip_truncated", prefix + "IP: /192.0.2., Supplicant state: COMPLETED\n"),
+        ("ip_quoted_garbage", prefix + 'IP: "/192.0.2.10, trailing", Supplicant state: COMPLETED\n'),
+        ("route_percent_scope", prefix + "IP: /192.0.2.10, Route: /192.0.2.10%wlan0, Supplicant state: COMPLETED\n"),
+        ("route_trailing_percent", prefix + "IP: /192.0.2.10, Routes: /192.0.2.10%, Supplicant state: COMPLETED\n"),
+        ("route_trailing_garbage", prefix + "IP: /192.0.2.10, RouteInfo: /192.0.2.10 garbage, Supplicant state: COMPLETED\n"),
+        ("route_truncated", prefix + "IP: /192.0.2.10, Route: /192.0.2., Supplicant state: COMPLETED\n"),
+        ("route_quoted_garbage", prefix + 'IP: /192.0.2.10, Route: "/192.0.2.10, trailing", Supplicant state: COMPLETED\n'),
+    )
+
+
+def security_guard_cases() -> tuple[tuple[str, str, str], ...]:
+    quoted = quoted_field_injection_cases()
+    addresses = dict(invalid_address_cases())
+    return (
+        ("fake_ip_inside_ssid", quoted[0][0], quoted[0][1]),
+        ("fake_state_inside_ssid", quoted[1][0], quoted[1][1]),
+        ("ip_trailing_percent", SSID, addresses["ip_trailing_percent"]),
+        ("route_trailing_percent", SSID, addresses["route_trailing_percent"]),
+        ("ip_trailing_garbage", SSID, addresses["ip_trailing_garbage"]),
+        ("route_trailing_garbage", SSID, addresses["route_trailing_garbage"]),
+    )
+
+
 class ObservationTruthParserTests(unittest.TestCase):
     def test_truth_adapter_is_explicit_and_unknown_has_no_boolean_default(self) -> None:
         self.assertIs(ObservationTruth.POSITIVE.to_optional_bool(), True)
@@ -195,6 +261,23 @@ class ObservationTruthParserTests(unittest.TestCase):
                 self.assertIs(parsed.observation_kind, WifiObservationKind.UNKNOWN)
                 self.assertIs(parsed.current_ssid_known, ObservationTruth.UNKNOWN)
 
+    def test_quoted_and_escaped_text_is_never_tokenized_as_wifi_fields(self) -> None:
+        for index, (target, raw) in enumerate(quoted_field_injection_cases()):
+            with self.subTest(case=index):
+                parsed = parse_wifi_status(raw.encode("utf-8"), target)
+                self.assertIs(parsed.observation_kind, WifiObservationKind.UNKNOWN)
+                self.assertIs(parsed.associated_target, ObservationTruth.UNKNOWN)
+                self.assertIs(parsed.has_usable_ip, ObservationTruth.UNKNOWN)
+                self.assertIsNot(parsed.associated_target, ObservationTruth.POSITIVE)
+
+    def test_ip_and_route_tokens_reject_percent_trailing_garbage_and_truncation(self) -> None:
+        for name, raw in invalid_address_cases():
+            with self.subTest(case=name):
+                parsed = parse_wifi_status(raw.encode("utf-8"), SSID)
+                self.assertIs(parsed.observation_kind, WifiObservationKind.UNKNOWN)
+                self.assertIs(parsed.has_usable_ip, ObservationTruth.UNKNOWN)
+                self.assertIs(parsed.associated_target, ObservationTruth.UNKNOWN)
+
     def test_dependency_parsers_preserve_unknown_and_recognized_conflicts(self) -> None:
         clear = parse_connectivity_conflicts(b"NetworkAgentInfo transports: WIFI\n")
         self.assertIs(clear.vpn_active, ObservationTruth.TRUSTED_NEGATIVE)
@@ -232,8 +315,11 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
         return harness
 
     def prepare_apply(self):
+        return self.prepare_apply_target(SSID)
+
+    def prepare_apply_target(self, target: str):
         harness = self.make()
-        harness.store.approve_open(SERIAL, SSID, "bl01-approval", harness.clock.now())
+        harness.store.approve_open(SERIAL, target, "bl01-approval", harness.clock.now())
         conflict_responses(harness.transport)
         return harness
 
@@ -493,6 +579,70 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
                 self.assertEqual(pending_id(post), original["id"])
                 self.assertEqual(list(post.root.directory("intent-history").glob("*.json")), [])
 
+    def test_fake_wifi_status_quoted_field_injection_never_passes(self) -> None:
+        for index, (target, raw) in enumerate(quoted_field_injection_cases()):
+            with self.subTest(case=index):
+                harness = self.make()
+                harness.transport.always(("shell", "cmd", "wifi", "status"), ok(raw))
+                outcome = harness.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=target))
+                self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+                self.assertNotEqual(outcome.envelope()["state"], "PASS")
+                self.assertIsNot(outcome.envelope()["verified"], True)
+
+    def test_fake_wifi_status_invalid_ip_or_route_tokens_never_pass(self) -> None:
+        for name, raw in invalid_address_cases():
+            with self.subTest(case=name):
+                harness = self.make()
+                harness.transport.always(("shell", "cmd", "wifi", "status"), ok(raw))
+                outcome = harness.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID))
+                self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+                self.assertNotEqual(outcome.envelope()["state"], "PASS")
+                self.assertIsNot(outcome.envelope()["verified"], True)
+
+    def test_field_injection_and_bad_address_tokens_block_prewrite(self) -> None:
+        for name, target, raw in security_guard_cases():
+            with self.subTest(case=name):
+                harness = self.prepare_apply_target(target)
+                harness.transport.always(("shell", "cmd", "wifi", "status"), ok(raw))
+                outcome = harness.service.execute(
+                    Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=target)
+                )
+                self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+
+    def test_field_injection_and_bad_address_tokens_stay_unknown_postwrite(self) -> None:
+        for name, target, raw in security_guard_cases():
+            with self.subTest(case=name):
+                harness = self.prepare_apply_target(target)
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(None)))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(None)))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(raw))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(raw))
+                original: dict[str, str | None] = {}
+                def mutate(_serial, _args, _cancel):
+                    original["id"] = pending_id(harness)
+                    return ok("Connection initiated\n")
+                harness.transport.on(("shell", "cmd", "wifi", "connect-network", target, "open"), mutate)
+                outcome = harness.service.execute(
+                    Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=target)
+                )
+                envelope = outcome.envelope()
+                validate_envelope(envelope)
+                self.assertEqual(
+                    (envelope["state"], envelope["reason_code"], exit_code(outcome.reason), envelope["verified"]),
+                    ("BLOCKED", "OUTCOME_UNKNOWN", 20, None),
+                )
+                self.assertTrue(envelope["write_dispatched"])
+                self.assertFalse(envelope["observed_transition"])
+                self.assertEqual(outcome.next_step, {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False})
+                observations = envelope["observations"]
+                self.assertEqual(observations["pending_intent_count"], 1)
+                for key in ("wifi_enabled", "associated_target", "has_usable_ip"):
+                    self.assertIsNone(observations[key])
+                self.assertEqual(pending_id(harness), original["id"])
+                self.assertEqual(harness.service.intents.list_safe()[0]["phase"], "dispatched")
+                self.assertEqual(list(harness.root.directory("intent-history").glob("*.json")), [])
+                self.assertEqual(len(harness.transport.mutation_calls()), 1)
+
     def test_escaped_or_pathological_ssid_representation_blocks_status_and_apply(self) -> None:
         malformed = (
             'SSID: "lab-open-network\\057"',
@@ -609,6 +759,8 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
             ("output_limit", result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0)),
             ("launch_error_after_initiation", result(ResultStatus.LAUNCH_ERROR, initiated=True)),
             ("not_started_but_initiated", result(ResultStatus.NOT_STARTED, initiated=True)),
+            ("timeout_after_initiation", result(ResultStatus.TIMEOUT, initiated=True)),
+            ("cancelled_after_initiation", result(ResultStatus.CANCELLED, initiated=True)),
         )
         for name, mutation_result in cases:
             with self.subTest(case=name):
@@ -638,6 +790,21 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
                 self.assertEqual(list(harness.root.directory("intent-history").glob("*.json")), [])
                 wifi_status_calls = [call for call in harness.transport.device_calls if "wifi" in call and "status" in call]
                 self.assertEqual(len(wifi_status_calls), 2)
+
+        control = self.prepare_apply()
+        for text in (wifi_status_text(), wifi_status_text(), wifi_status_text(SSID, ip="192.0.2.10"), wifi_status_text(SSID, ip="192.0.2.10")):
+            control.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
+        control.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection initiated\n"))
+        outcome = control.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+        envelope = outcome.envelope()
+        validate_envelope(envelope)
+        self.assertEqual(
+            (envelope["state"], envelope["reason_code"], envelope["verified"], envelope["write_dispatched"], envelope["observed_transition"]),
+            ("PASS", "WIFI_ASSOCIATION_AND_IP_OBSERVED", True, True, True),
+        )
+        self.assertEqual(control.service.intents.list_safe(), [])
+        self.assertEqual(len(control.transport.mutation_calls()), 1)
+        self.assertEqual(len([call for call in control.transport.device_calls if "wifi" in call and "status" in call]), 4)
 
     def test_observed_transition_needs_same_invocation_negative_then_stable_positive(self) -> None:
         for label, after_texts in (
