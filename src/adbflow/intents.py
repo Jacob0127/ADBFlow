@@ -592,16 +592,12 @@ class IntentStore:
         return copy.deepcopy(existing if existing is not None else audit)
 
     def list_safe(self) -> list[dict[str, Any]]:
-        folder = self._state.directory("intents")
         items: list[dict[str, Any]] = []
-        for path in sorted(folder.iterdir(), key=lambda item: item.name):
-            if path.name.startswith("."):
+        for name in self._state.list_directory("intents"):
+            if name.startswith("."):
                 continue
-            try:
-                self._state._validate_name("intents", path.name)
-            except StateSecurityError:
-                raise
-            key = path.name[:-5]
+            self._state._validate_name("intents", name)
+            key = name[:-5]
             record = self.pending(key)
             if record is not None:
                 items.append(record)

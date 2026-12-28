@@ -125,7 +125,6 @@ class ExclusiveDeviceLock:
 class CanonicalLockManager:
     def __init__(self, state: SecureStateRoot, clock: Clock | None = None) -> None:
         self._state = state
-        self._directory = state.directory("locks")
         self._clock = clock or SystemClock()
         self._os_lock = _WindowsFileLock() if os.name == "nt" else _PosixFileLock()
 

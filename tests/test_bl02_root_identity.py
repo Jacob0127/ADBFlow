@@ -4,10 +4,13 @@ import os
 import subprocess
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 from uuid import uuid4
 
+from adbflow.auth import AuthorizationStore
+from adbflow.intents import IntentStore
 from adbflow.locking import CanonicalLockManager
 from adbflow.redaction import canonical_device_key
 from adbflow.state import SecureStateRoot, StateSecurityError
@@ -176,6 +179,66 @@ class CanonicalRootIdentityTests(unittest.TestCase):
                         self.assertEqual(_snapshot(foreign), foreign_before)
                         self.assertFalse(any(path.name.endswith(".tmp") for path in moved.iterdir()))
                         self.assertFalse(any(path.name.endswith(".tmp") for path in foreign.iterdir()))
+                    finally:
+                        state.close()
+                        _remove_directory_link(original)
+
+    def test_auth_and_intent_list_safe_reject_enumeration_race_with_real_records(self) -> None:
+        for directory in ("auth", "intents"):
+            with self.subTest(directory=directory):
+                with tempfile.TemporaryDirectory(prefix="adbflow-list-race-") as temp:
+                    base = Path(temp)
+                    state = SecureStateRoot(base / "state")
+                    original = base / "state" / directory
+                    moved = base / "state" / f"{directory}-moved"
+                    foreign = base / "foreign" / directory
+                    key = canonical_device_key(SERIAL)
+                    record_name = f"{key}.json"
+                    swap_window = {"hit": False}
+                    try:
+                        if directory == "auth":
+                            state.atomic_json(
+                                "auth",
+                                record_name,
+                                {"serial": SERIAL, "alias": "lab-a"},
+                            )
+                            positive = AuthorizationStore(state).list_safe()
+                            self.assertEqual(len(positive), 1)
+                            self.assertNotIn(SERIAL, str(positive))
+                        else:
+                            store = IntentStore(state)
+                            store.arm(
+                                key,
+                                datetime(2026, 12, 28, 8, 0, tzinfo=timezone.utc),
+                            )
+                            positive = store.list_safe()
+                            self.assertEqual(len(positive), 1)
+                            self.assertEqual(positive[0]["intent_id"], store.pending(key)["intent_id"])
+                        foreign.mkdir(parents=True)
+                        (foreign / record_name).write_bytes(b"foreign-decoy")
+                        original_before = _snapshot(original)
+                        foreign_before = _snapshot(foreign)
+
+                        def swap_after_precheck(target_directory: str) -> None:
+                            if target_directory == directory:
+                                swap_window["hit"] = True
+                                self._redirect_directory(base, original, foreign, moved)
+
+                        with mock.patch(
+                            "adbflow.state._before_directory_enumerate_os",
+                            side_effect=swap_after_precheck,
+                        ):
+                            with self.assertRaises(StateSecurityError) as caught:
+                                if directory == "auth":
+                                    AuthorizationStore(state).list_safe()
+                                else:
+                                    IntentStore(state).list_safe()
+                        self.assertTrue(swap_window["hit"])
+                        self.assertEqual(str(caught.exception), "link or reparse")
+                        self.assertNotIn(str(base), str(caught.exception))
+                        self.assertNotIn(SERIAL, str(caught.exception))
+                        self.assertEqual(_snapshot(moved), original_before)
+                        self.assertEqual(_snapshot(foreign), foreign_before)
                     finally:
                         state.close()
                         _remove_directory_link(original)

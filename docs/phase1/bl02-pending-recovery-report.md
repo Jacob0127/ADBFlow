@@ -7,7 +7,7 @@
 | 范围 | Item101 / BL-02：P0 pending、Option A 恢复、纯本地 dispose、UUID/路径、锁清理边界 |
 | 权威输入 | 仓库内 `src/adbflow/contract_v2.json`，contract_id `adbflow-phase1-v2-hardened`，schema `2.0` |
 | QA 契约基准 | `06cac8ad454021634fa3f6f2b854328540dbd572` 的 QA plan v1.3 接受 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 为契约审阅基准；状态 `QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING` |
-| 审阅整改 | 对应 tp-android-lead 对 `00287e58` 早期固定及随后对 `8cb13cb6` 完整增量复审的两项 Must-fix（含 precheck→实际 OS syscall 竞态与 arm 补偿 commit-uncertain）；本报告随修复提交更新，不改变权威契约、QA 分支或发布门 |
+| 审阅整改 | 对应 tp-android-lead 对 `00287e58`/`8cb13cb6` 的完整增量复审及随后对 `5a5cbd9f` 的最终早期告警：补齐固定句柄相对目录枚举与 list_safe TOCTOU；本报告随修复提交更新，不改变权威契约、QA 分支或发布门 |
 | 当前产品边界 | QA 契约基准已接受，产品 G1/G2 与新 integrated H0 仍未签；未执行真机、生产 ADB、网络、凭据、认证或 API37 生产路径；不宣称产品 PASS、QA 签收或真机放行 |
 
 ## 1. 只读契约与审阅结果
@@ -33,7 +33,7 @@
 | 纯本地 intent.dispose | `intents.py`、`workflow.py` | 不读 auth、不调用 trust/ADB/transport/设备/凭据。先以 O_EXCL 临时文件 fsync 后 rename 形成完整不可变 local-disposition audit，再按精确原字节清 active slot；崩溃留下 active+完整审计时，`pending`/列表幂等对账。 |
 | dispose 结果与审计 | `intents.py` | 顶层 PASS/0、verified=null、scope=LOCAL_INTENT_METADATA、write/transition=false；audit 嵌套原样 original_pending 与 canonical UTF-8 SHA-256，记录零 transport/device/credential/write/auth-check 计数。 |
 | 锁/状态提交分离 | `workflow.py`、`locking.py` | `_run_locked` 在 body 固定 outcome 后才尝试释放。释放/CloseHandle 异常只追加 `lock_release_failed`、`lock_ownership_lost`，不换原因、不改 verified/write/device/pending；OS 清理不确定时保留进程 mutex 并拒绝二次盲释放。 |
-| canonical root 身份 / handle-relative OS primitives | `state.py`、`locking.py` | `SecureStateRoot` 构造时固定根本身及 `auth/locks/intents/intent-history` 四个目录的 OS 文件 ID 并持有相应目录句柄；每次操作前后复核完整祖先链、根路径与根/子目录身份。POSIX 的文件打开、锁创建、临时写、rename/replace、unlink/stat 全部使用固定根/子目录 fd（锁也传锁定目录 fd）。Windows 的锁打开、文件创建/读取、rename/replace、unlink 全部使用持有目录句柄的 `NtCreateFile`/`NtSetInformationFile` 相对、reparse-aware 原语，不再在最后 precheck 后调用绝对 Path 的 CreateFileW、os.replace 或 os.unlink；根/子目录身份句柄仅用于身份与路径链复核。竞态拒绝后的新建 lock/temp/替换/删除按同一固定句柄清理或恢复原字节；错误只含固定模板。 |
+| canonical root 身份 / handle-relative OS primitives | `state.py`、`auth.py`、`intents.py`、`locking.py` | `SecureStateRoot` 固定根与四个状态目录的 OS 文件 ID/句柄并前后复核。POSIX 的文件打开、锁创建、临时写、rename/replace、unlink/stat 与枚举全部使用固定根/子目录 fd（枚举用新 `O_DIRECTORY|O_NOFOLLOW` fd 的 `listdir(fd)`）。Windows 的锁打开、文件创建/读取、rename/replace、unlink 与枚举全部使用持有目录句柄的 `NtCreateFile`/`NtSetInformationFile`/`NtQueryDirectoryFile` 相对 reparse-aware 原语；`AuthorizationStore.list_safe` 与 `IntentStore.list_safe` 不再对绝对 Path 调 `iterdir`，生产代码盘点后无其它状态目录枚举点。枚举前有确定性 hook、枚举后再复核身份；换链明确抛安全错误而不是返回空列表。竞态后的新建 lock/temp/替换/删除按同一固定句柄清理或恢复原字节；错误只含固定模板。 |
 | UUID/路径 | `cli.py`、`state.py`、`intents.py`、`locking.py` | request/pending/user intent-id 仅规范小写 UUIDv4；path 只由 64-hex canonical key、已验证 UUID 和封闭 token 派生。拒绝链接、junction/reparse、根外路径与身份替换；错误不回显可控路径。 |
 
 说明：为保持授权边界，本分支没有把 BL-01 的完整三态观测、BL-03 的 auth epoch RMW、BL-04 的 protected-SSID raw-byte 边界或全 230 行运行时胜出判定一并宣称完成。上述实现只对 BL-02 路径给出对应的最小 v2 运行时投影。
@@ -46,9 +46,9 @@
 | `B2`、`QA-ARCH-B2-CROSS-TARGET-01` | `OptionARecoveryTests` 与 `LiveIntentCapabilityTests`：持久 JSON 无 target/秘密；exact target 内存 capability；重启后另一目标稳定满足仍 PENDING/null；armed 未知且同目标新满足仍 PENDING；只有已持久 verified=true 可无设备调用 finalize；不同 canonical device 不互档。 |
 | `M1`、`CR-M1-*`、`QA-P0-EARLY-REJECT-MARKER-01` | `DispatchBoundaryTests`：Popen 后 permission、Connection failed、SUCCESS、空、混合文本配不可信终态均 OUTCOME_UNKNOWN/write=true/pending/verified=null；文本不能覆盖可信 positive；混合 post 观测为 unknown；Popen 前认证 receipt 与通用文本归档 token 分流。 |
 | `M2`、`QA-CONTRACT-M2-REASON-01` | `LocalDispositionTests`：offline、expired、revoked、active、unreachable 五态显式处置均 PASS/0/null；零 transport/verify 调用；auth 文件逐字节不变；嵌套 audit 保持原 write/device/verified；崩溃对账与 journal 失败分流。 |
-| `QA-P0-PENDING-ID-PATH-01`、`B4-009/010` | `PendingSchemaAndLiveCapabilityTests`、`LocalDispositionTests`、`PathAndLockFailureTests`、`CanonicalRootIdentityTests`：非规范生成 UUID 不落路径；坏 UUID/路径形状在 parse 阶段 INVALID_REQUEST 且零状态/ADB；history/pending/lock reparse 项拒绝。确定性 OS-syscall-window 探针在最后 precheck 后分别替换 locks/intents/auth/intent-history，覆盖锁打开、删除、auth/pending/history 临时创建、已有目标替换与 archive rename；断言拒绝、无锁/temp 残留、原树与 foreign 树文件/字节 snapshot 完全不变。 |
+| `QA-P0-PENDING-ID-PATH-01`、`B4-009/010` | `PendingSchemaAndLiveCapabilityTests`、`LocalDispositionTests`、`PathAndLockFailureTests`、`CanonicalRootIdentityTests`：非规范生成 UUID/坏路径拒绝；确定性 OS-syscall-window 探针覆盖锁打开、删除、临时创建、已有目标替换、archive rename 及 auth/intents 目录枚举。`list_safe` 正常正控返回原记录；最后 precheck 后切换 junction 明确抛 `StateSecurityError("link or reparse")` 且不返回空列表，错误不泄露路径/serial，原树与 foreign snapshot 不变且无锁/temp 残留。 |
 
-测试文件为 `tests/test_bl02_pending_recovery.py`（34 项）与 `tests/test_bl02_root_identity.py`（9 项）。旧测试仅更新了 v2 已改变的名称或期望：`VERIFY_UNAVAILABLE → OBSERVATION_UNAVAILABLE`、截断 post receipt 保持 unknown、Popen 后文本不再早归档、无同次能力时旧 pending 不自动 verified、dispose 使用 `LOCAL_DISPOSITION_RECORDED`。mutation 工具的 anchor 随新的 handle-relative lock 与 Popen 分支更新，仍杀死 exit0-as-PASS、缺失 OS lock、sentinel 泄漏三个 mutant。
+测试文件为 `tests/test_bl02_pending_recovery.py`（34 项）与 `tests/test_bl02_root_identity.py`（10 项）。旧测试仅更新了 v2 已改变的名称或期望。mutation 工具的 anchor 随新的 handle-relative lock 与 Popen 分支更新，仍杀死 exit0-as-PASS、缺失 OS lock、sentinel 泄漏三个 mutant。
 
 ## 4. 离线证据
 
@@ -61,11 +61,11 @@
 
 | 命令（均设置 `PYTHONPATH=src`） | rc | 结果 | 耗时 |
 |---|---:|---|---:|
-| `tools/validate_contract_v2.py --self-test` 与 `tools/render_contract_v2_doc.py --check` | 0 / 0 | 23/23 注入被拒；两份 Markdown 一致 | 1.157 s |
-| `-m unittest tests.test_bl02_pending_recovery -q` | 0 | 34 tests，OK | 19.846 s（含启动 20.375 s） |
-| `-m unittest tests.test_bl02_root_identity -q` | 0 | 9 tests，OK | 3.189 s（含启动 3.566 s） |
-| `-m unittest discover -s tests -p 'test_*.py' -q` | 0 | 128 tests，OK | 41.132 s（含启动 41.537 s） |
-| `tools/mutation_checks.py` | 0 | 3/3 mutants KILLED | 3.465 s |
+| `tools/validate_contract_v2.py --self-test` 与 `tools/render_contract_v2_doc.py --check` | 0 / 0 | 23/23 注入被拒；两份 Markdown 一致 | 1.114 s |
+| `-m unittest tests.test_bl02_pending_recovery -q` | 0 | 34 tests，OK | 17.124 s（含启动 17.540 s） |
+| `-m unittest tests.test_bl02_root_identity -q` | 0 | 10 tests，OK | 2.657 s（含启动 3.044 s） |
+| `-m unittest discover -s tests -p 'test_*.py' -q` | 0 | 129 tests，OK | 42.778 s（含启动 43.180 s） |
+| `tools/mutation_checks.py` | 0 | 3/3 mutants KILLED | 5.036 s |
 | `git diff --check` 与权威文件 `git diff --quiet` | 0 / 0 | 无空白错误；权威契约/schema/生成文档/校验器零 diff | — |
 
 ## 5. 与 BL-03 的最小耦合和合并注意

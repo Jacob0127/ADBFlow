@@ -121,12 +121,11 @@ class AuthorizationStore:
         return True
 
     def list_safe(self) -> list[dict[str, Any]]:
-        folder = self._state.directory("auth")
         result: list[dict[str, Any]] = []
-        for path in sorted(folder.iterdir(), key=lambda item: item.name):
-            if path.suffix != ".json" or path.name.startswith("."):
+        for name in self._state.list_directory("auth"):
+            if not name.endswith(".json") or name.startswith("."):
                 continue
-            record = self._state.read_json("auth", path.name)
+            record = self._state.read_json("auth", name)
             if record is not None and isinstance(record.get("serial"), str):
                 result.append(self.sanitize(record))
         return result

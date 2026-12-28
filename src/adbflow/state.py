@@ -121,6 +121,21 @@ if os.name == "nt":
             ("FileName", ctypes.c_wchar * 1),
         ]
 
+    class _FileDirectoryInformation(ctypes.Structure):
+        _fields_ = [
+            ("NextEntryOffset", wintypes.ULONG),
+            ("FileIndex", wintypes.ULONG),
+            ("CreationTime", ctypes.c_int64),
+            ("LastAccessTime", ctypes.c_int64),
+            ("LastWriteTime", ctypes.c_int64),
+            ("ChangeTime", ctypes.c_int64),
+            ("EndOfFile", ctypes.c_int64),
+            ("AllocationSize", ctypes.c_int64),
+            ("FileAttributes", wintypes.ULONG),
+            ("FileNameLength", wintypes.ULONG),
+            ("FileName", ctypes.c_wchar * 1),
+        ]
+
     _NTDLL = ctypes.WinDLL("ntdll", use_last_error=True)
     _NTDLL.NtCreateFile.argtypes = (
         ctypes.POINTER(wintypes.HANDLE),
@@ -146,6 +161,20 @@ if os.name == "nt":
     _NTDLL.NtSetInformationFile.restype = ctypes.c_int32
     _NTDLL.NtClose.argtypes = (wintypes.HANDLE,)
     _NTDLL.NtClose.restype = ctypes.c_int32
+    _NTDLL.NtQueryDirectoryFile.argtypes = (
+        wintypes.HANDLE,
+        wintypes.HANDLE,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.POINTER(_IoStatusBlock),
+        ctypes.c_void_p,
+        wintypes.ULONG,
+        wintypes.ULONG,
+        wintypes.BOOLEAN,
+        ctypes.POINTER(_UnicodeString),
+        wintypes.BOOLEAN,
+    )
+    _NTDLL.NtQueryDirectoryFile.restype = ctypes.c_int32
 
     _NT_SUCCESS = 0
     _NT_OBJECT_NAME_COLLISION = ctypes.c_int32(0xC0000035).value
@@ -162,9 +191,13 @@ if os.name == "nt":
     _NT_FILE_OPENED = 1
     _NT_FILE_RENAME_INFORMATION = 10
     _NT_FILE_DISPOSITION_INFORMATION = 13
+    _NT_FILE_DIRECTORY_INFORMATION = 1
     _NT_DELETE = 0x00010000
     _NT_SYNCHRONIZE = 0x00100000
     _NT_FILE_READ_ATTRIBUTES = 0x00000080
+    _NT_FILE_LIST_DIRECTORY = 0x00000001
+    _NT_FILE_DIRECTORY_FILE = 0x00000001
+    _NT_NO_MORE_FILES = ctypes.c_int32(0x80000006).value
 
     def _nt_object(root_handle: int, name: str):
         buffer = ctypes.create_unicode_buffer(name)
@@ -188,6 +221,7 @@ if os.name == "nt":
         share: int,
         disposition: int,
         create_file: bool,
+        directory: bool = False,
     ) -> tuple[int | None, int, int]:
         attributes, unicode_name, buffer = _nt_object(root_handle, name)
         io_status = _IoStatusBlock()
@@ -201,7 +235,9 @@ if os.name == "nt":
             _FILE_ATTRIBUTE_NORMAL if create_file else 0,
             share,
             disposition,
-            _NT_SYNCHRONOUS_IO_NONALERT | _NT_FILE_OPEN_REPARSE_POINT,
+            _NT_SYNCHRONOUS_IO_NONALERT
+            | _NT_FILE_OPEN_REPARSE_POINT
+            | (_NT_FILE_DIRECTORY_FILE if directory else 0),
             None,
             0,
         )
@@ -250,6 +286,56 @@ if os.name == "nt":
             st_ino=_windows_identity(information).inode,
         )
 
+    def _windows_query_directory_handle(handle: int) -> list[str]:
+        entries: list[str] = []
+        buffer_size = 64 * 1024
+        storage = ctypes.create_string_buffer(buffer_size)
+        restart_scan = True
+        while True:
+            io_status = _IoStatusBlock()
+            status = _NTDLL.NtQueryDirectoryFile(
+                ctypes.c_void_p(handle),
+                None,
+                None,
+                None,
+                ctypes.byref(io_status),
+                ctypes.byref(storage),
+                buffer_size,
+                _NT_FILE_DIRECTORY_INFORMATION,
+                False,
+                None,
+                restart_scan,
+            )
+            if status == _NT_NO_MORE_FILES:
+                break
+            if status < 0:
+                raise StateSecurityError("directory enumeration") from OSError(
+                    status, "NtQueryDirectoryFile"
+                )
+            restart_scan = False
+            consumed = int(io_status.Information)
+            if consumed <= 0:
+                continue
+            offset = 0
+            while offset < consumed:
+                address = ctypes.addressof(storage) + offset
+                information = ctypes.cast(
+                    address, ctypes.POINTER(_FileDirectoryInformation)
+                ).contents
+                name_bytes = int(information.FileNameLength)
+                if name_bytes:
+                    name = ctypes.wstring_at(
+                        address + _FileDirectoryInformation.FileName.offset,
+                        name_bytes // 2,
+                    )
+                    if name not in (".", "..") and name not in entries:
+                        entries.append(name)
+                next_offset = int(information.NextEntryOffset)
+                if next_offset <= 0:
+                    break
+                offset += next_offset
+        return sorted(entries)
+
 
 def _windows_handle_information(handle: int) -> _ByHandleFileInformation:
     information = _ByHandleFileInformation()
@@ -274,7 +360,7 @@ def _windows_identity(information: _ByHandleFileInformation) -> _Identity:
 def _windows_open_directory(path: Path) -> tuple[int, _Identity]:
     handle = _KERNEL32.CreateFileW(
         str(path),
-        _FILE_READ_ATTRIBUTES,
+        _NT_FILE_LIST_DIRECTORY | _FILE_READ_ATTRIBUTES | _NT_SYNCHRONIZE,
         _SHARE_ALL,
         None,
         _OPEN_EXISTING,
@@ -407,6 +493,10 @@ def _after_state_replace_os(_target_directory: str, _target_name: str) -> None:
 
 def _before_state_temp_open(_directory: str, _name: str) -> None:
     """Deterministic test seam after the final temp-create precheck."""
+
+
+def _before_directory_enumerate_os(_directory: str) -> None:
+    """Deterministic test seam after the final directory precheck."""
 
 
 def _is_linklike(path: Path) -> bool:
@@ -558,6 +648,64 @@ class SecureStateRoot:
 
     def directory(self, name: str) -> Path:
         return self._verify_directory(name)
+
+    def list_directory(self, name: str) -> list[str]:
+        """Enumerate one pinned state directory without absolute-Path iterdir."""
+        self._verify_directory(name)
+        anchor = self._anchors[name]
+        if os.name == "nt":
+            if self._root_anchor is None:
+                raise StateSecurityError("root handle closed")
+            handle, _status, _information = _nt_create_relative(
+                self._root_anchor._native,
+                name,
+                access=_NT_FILE_LIST_DIRECTORY
+                | _NT_FILE_READ_ATTRIBUTES
+                | _NT_SYNCHRONIZE,
+                share=_SHARE_ALL,
+                disposition=_NT_FILE_OPEN,
+                create_file=False,
+                directory=True,
+            )
+            if handle is None:
+                raise StateSecurityError("directory enumeration")
+            try:
+                information = _windows_handle_information(handle)
+                attributes = int(information.dwFileAttributes)
+                if (
+                    attributes & _REPARSE_ATTRIBUTE
+                    or not attributes & _DIRECTORY_ATTRIBUTE
+                    or _windows_identity(information) != anchor.identity
+                ):
+                    raise StateSecurityError("directory identity changed")
+                _before_directory_enumerate_os(name)
+                names = _windows_query_directory_handle(handle)
+            finally:
+                _windows_close_native(handle)
+        else:
+            if self._root_anchor is None:
+                raise StateSecurityError("root handle closed")
+            descriptor, observed = _posix_open_directory(
+                name, dir_fd=self._root_anchor.relative_fd
+            )
+            if observed != anchor.identity:
+                os.close(descriptor)
+                raise StateSecurityError("directory identity changed")
+            try:
+                _before_directory_enumerate_os(name)
+                names = os.listdir(descriptor)
+                after = os.fstat(descriptor)
+                if _Identity(int(after.st_dev), int(after.st_ino)) != anchor.identity:
+                    raise StateSecurityError("directory identity changed")
+            except StateSecurityError:
+                raise
+            except OSError as exc:
+                raise StateSecurityError("directory enumeration") from exc
+            finally:
+                os.close(descriptor)
+        self._verify_root_chain()
+        self._verify_directory(name)
+        return sorted(names)
 
     def _relative_to_root(self, path: Path) -> tuple[str, ...]:
         if not path.is_absolute():
