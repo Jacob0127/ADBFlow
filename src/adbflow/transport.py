@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import ctypes
+import errno
 import os
 import subprocess
 import threading
@@ -23,6 +24,7 @@ PINNED_ADB_VERSION_LINE = "Version 37.0.3-16887417"
 HOST_OUTPUT_LIMIT = 256 * 1024
 DEVICE_OUTPUT_LIMIT = 2 * 1024 * 1024
 _PERMISSION_MARKERS = (b"permission denial", b"securityexception", b"requires android.permission")
+_ORIGINAL_OS_CLOSE = os.close
 _ANOMALOUS_STDERR_MARKERS = (
     b"error", b"exception", b"failed", b"failure", b"timeout", b"denied",
     b"invalid", b"unavailable", b"corrupt", b"panic", b"fatal",
@@ -155,6 +157,21 @@ class SubprocessAdbTransport:
         """Install the post-resume commit for the actual dispatch fact."""
         self._popen_resume_commit = callback
 
+    @staticmethod
+    def _close_gate_fd(descriptor: int) -> tuple[bool, bool]:
+        """Close one gate descriptor even if its first close is interrupted."""
+        try:
+            os.close(descriptor)
+            return True, False
+        except BaseException:
+            try:
+                _ORIGINAL_OS_CLOSE(descriptor)
+                return True, True
+            except OSError as exc:
+                return exc.errno == errno.EBADF, True
+            except BaseException:
+                return False, True
+
     def verify_trust(self) -> None:
         if self._required_hash is None:
             return
@@ -233,6 +250,8 @@ class SubprocessAdbTransport:
         }
         gate_write: int | None = None
         gate_read: int | None = None
+        gate_read_interrupted = False
+        gate_read_closed = True
         if admission is not None and os.name == "nt":
             popen_kwargs["creationflags"] = 0x00000004  # CREATE_SUSPENDED
         elif admission is not None:
@@ -251,22 +270,31 @@ class SubprocessAdbTransport:
         except BaseException:
             # Exception text may contain arbitrary paths or encoded input and is discarded.
             if gate_read is not None:
-                try:
-                    os.close(gate_read)
-                except BaseException:
-                    pass
+                self._close_gate_fd(gate_read)
+                gate_read = None
             if gate_write is not None:
-                try:
-                    os.close(gate_write)
-                except BaseException:
-                    pass
+                self._close_gate_fd(gate_write)
+                gate_write = None
             return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=False)
         finally:
             if gate_read is not None:
-                try:
-                    os.close(gate_read)
-                except OSError:
-                    pass
+                gate_read_closed, gate_read_interrupted = self._close_gate_fd(gate_read)
+
+        if gate_read_interrupted or not gate_read_closed:
+            if gate_write is not None:
+                self._close_gate_fd(gate_write)
+            self._discard_unresumed(proc)
+            return TransportResult(
+                ResultStatus.NOT_STARTED, initiated=False, admission_failed=True,
+            )
+
+        # A cancellation may arrive while Popen is returning. Recheck before
+        # admission, gate write, or NtResumeProcess can resume the child.
+        if admission is not None and cancel.is_cancelled():
+            if gate_write is not None:
+                self._close_gate_fd(gate_write)
+            self._discard_unresumed(proc)
+            return TransportResult(ResultStatus.CANCELLED, initiated=False)
 
         if admission is not None:
             gate_confirmed = False
@@ -277,12 +305,16 @@ class SubprocessAdbTransport:
                 gate_confirmed = False
             if not gate_confirmed:
                 if gate_write is not None:
-                    try:
-                        os.close(gate_write)
-                    except BaseException:
-                        pass
+                    self._close_gate_fd(gate_write)
                 self._discard_unresumed(proc)
                 return TransportResult(ResultStatus.NOT_STARTED, initiated=False, admission_failed=True)
+            # Admission persistence can block. Cancel observed after it returns
+            # still takes priority over opening the gate / resuming the child.
+            if cancel.is_cancelled():
+                if gate_write is not None:
+                    self._close_gate_fd(gate_write)
+                self._discard_unresumed(proc)
+                return TransportResult(ResultStatus.CANCELLED, initiated=False)
             resumed = False
             partial_gate_write = False
             if gate_write is not None:
@@ -294,10 +326,7 @@ class SubprocessAdbTransport:
                 except BaseException:
                     gate_written = 0
                 finally:
-                    try:
-                        os.close(gate_write)
-                    except BaseException:
-                        pass
+                    self._close_gate_fd(gate_write)
                 resumed = gate_written == 3
                 partial_gate_write = 0 < gate_written < 3
             else:

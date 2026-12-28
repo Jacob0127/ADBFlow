@@ -1,13 +1,14 @@
-"""Independent test oracle built directly from the frozen v2 JSON/schema."""
+"""Independent contract oracle from frozen JSON/schema, with exact raw type identity."""
 
 from __future__ import annotations
 
 import json
 import hashlib
-from enum import Enum, EnumType
 import re
 from datetime import datetime
 from pathlib import Path
+
+from adbflow.contracts import Outcome as RawOutcome, Reason as RawReason
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,16 +43,9 @@ def _exact_json_tree(value: object) -> bool:
 
 
 def _real_reason_enum(value: object) -> bool:
-    cls = type(value)
-    return (
-        type(cls) is EnumType
-        and issubclass(cls, Enum)
-        and cls.__module__ == "adbflow.contracts"
-        and cls.__name__ == "Reason"
-        and cls.__qualname__ == "Reason"
-        and set(cls.__members__) == set(CONTRACT["reason_definitions"])
-        and type(value.value) is str
-    )
+    # Runtime type identity is not metadata: a same-named Enum created by an
+    # attacker can copy module/name/member spellings but not this class object.
+    return type(value) is RawReason
 
 
 def _time(value: object) -> bool:
@@ -303,7 +297,9 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
         state_fields = vars(outcome)
     except TypeError as exc:
         raise AssertionError("raw Outcome instance fields") from exc
-    assert isinstance(state_fields, dict) and set(state_fields) == OUTCOME_FIELDS
+    assert type(outcome) is RawOutcome
+    assert type(state_fields) is dict and set(state_fields) == OUTCOME_FIELDS
+    assert all(type(key) is str for key in state_fields)
     catalog_id = state_fields["catalog_id"]
     assert catalog_id is None or type(catalog_id) is str
     operation = state_fields["operation"]

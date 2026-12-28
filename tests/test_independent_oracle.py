@@ -8,9 +8,10 @@ from enum import Enum
 from types import SimpleNamespace
 from pathlib import Path
 
-from adbflow.contracts import Outcome, Reason, Request
+from adbflow.contracts import CONTRACT, Outcome, Reason, Request
 from adbflow.intents import IntentStore
 from adbflow.redaction import canonical_device_key
+from adbflow.runtime_contract import validated_envelope
 from adbflow.state import StateSecurityError
 from tests.helpers import (
     SERIAL, SSID, conflict_responses, identity_responses, make_harness, ok, pending_device,
@@ -474,6 +475,11 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         class MixedEnum(str, Enum):
             INVENTORY_OBSERVED = Reason.INVENTORY_OBSERVED.value
 
+        DynamicSameName = Enum(
+            "Reason", {name: name for name in CONTRACT["reason_definitions"]},
+            module="adbflow.contracts",
+        )
+
         class StrSubclass(str):
             pass
 
@@ -489,6 +495,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
             FakeReason(Reason.INVENTORY_OBSERVED.value),
             ForeignEnum.INVENTORY_OBSERVED,
             MixedEnum.INVENTORY_OBSERVED,
+            DynamicSameName.INVENTORY_OBSERVED,
             Reason.INVENTORY_OBSERVED.value,
         )
         for value in reason_like:
@@ -550,6 +557,29 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         validate_envelope(production_map)
         self.assertEqual(production_map["reason_code"], "INTERNAL_ERROR")
         self.assertTrue(production_map["observations"]["state_commit_failed"])
+
+        raw_surrogates = []
+        raw_surrogates.append(("SimpleNamespace", SimpleNamespace(**copy.deepcopy(vars(original)))))
+        for label, mutate in (
+            ("dict_subclass", lambda value: DictSubclass(value)),
+            ("str_subclass_key", lambda value: {
+                **{key: item for key, item in value.items() if key != "operation"},
+                StrSubclass("operation"): value["operation"],
+            }),
+            ("int_subclass_key", lambda value: {**value, IntSubclass(1): "extra"}),
+        ):
+            forged = copy.deepcopy(original)
+            forged.__dict__ = mutate(copy.deepcopy(vars(forged)))
+            raw_surrogates.append((label, forged))
+
+        for label, surrogate in raw_surrogates:
+            with self.subTest(raw_surrogate=label):
+                with self.assertRaises(AssertionError):
+                    validate_outcome(surrogate, envelope)
+                production = validated_envelope(surrogate)
+                validate_envelope(production)
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
+                self.assertTrue(production["observations"]["state_commit_failed"])
 
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"

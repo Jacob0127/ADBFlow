@@ -83,7 +83,11 @@ def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
         state = vars(outcome)
     except TypeError as exc:
         raise ContractViolation("outcome fields") from exc
-    if type(state) is not dict or set(state) != _OUTCOME_FIELDS:
+    if (
+        type(state) is not dict
+        or set(state) != _OUTCOME_FIELDS
+        or any(type(key) is not str for key in state)
+    ):
         raise ContractViolation("outcome fields")
     return state
 

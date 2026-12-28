@@ -528,6 +528,211 @@ class PopenAdmissionTests(unittest.TestCase):
                     self.assertEqual(stored["intent_id"], env["pending_intent_id"])
                     self.assertEqual(stored["original_device"], env["device"])
 
+    def test_posix_gate_cleanup_closes_fds_and_unresumed_child_on_base_exceptions_and_cancel(self) -> None:
+        cases = (
+            ("normal", None),
+            ("system_exit", SystemExit("close gate read")),
+            ("keyboard", KeyboardInterrupt()),
+            ("base_exception", BaseException("close gate read")),
+            ("cancel_after_confirm", None),
+        )
+        for mode, injected in cases:
+            with self.subTest(mode=mode):
+                temp = tempfile.TemporaryDirectory(prefix=f"posix-cleanup-{mode}-")
+                self.addCleanup(temp.cleanup)
+                service, transport, root, log = make_real_service(Path(temp.name))
+                key = canonical_device_key(SERIAL)
+                original_run = transport.run_device
+                original_pipe = os.pipe
+                original_close = os.close
+                opened: list[int] = []
+                closed: list[int] = []
+                fault_raised = {"value": False}
+                proc = mock.MagicMock()
+                proc.stdout = io.BytesIO(b"Connection initiated\n")
+                proc.stderr = io.BytesIO(b"")
+                proc.poll.return_value = 0
+                proc.returncode = 0
+
+                def record_pipe():
+                    read_fd, write_fd = original_pipe()
+                    opened.extend((read_fd, write_fd))
+                    return read_fd, write_fd
+
+                def fallback_close(descriptor):
+                    original_close(descriptor)
+                    closed.append(descriptor)
+
+                def interposed_close(descriptor):
+                    if descriptor in opened and injected is not None and not fault_raised["value"]:
+                        fault_raised["value"] = True
+                        raise injected
+                    original_close(descriptor)
+                    closed.append(descriptor)
+
+                def write_gate(descriptor, payload):
+                    with open(str(log) + ".history", "a", encoding="ascii") as history:
+                        history.write(json.dumps({
+                            "adb_args": ["adbflow-popen-gate", "-s", SERIAL, "shell", "cmd", "wifi", "connect-network", SSID, "open"],
+                        }) + "\n")
+                    return 3
+
+                def posix_run(serial, args, **kwargs):
+                    if "connect-network" not in args:
+                        return original_run(serial, args, **kwargs)
+                    with mock.patch("adbflow.transport.os.name", "posix"), \
+                         mock.patch("adbflow.transport.os.pipe", side_effect=record_pipe), \
+                         mock.patch("adbflow.transport.os.write", side_effect=write_gate), \
+                         mock.patch("adbflow.transport.os.close", side_effect=interposed_close), \
+                         mock.patch("adbflow.transport._ORIGINAL_OS_CLOSE", side_effect=fallback_close), \
+                         mock.patch("adbflow.transport.subprocess.Popen", return_value=proc):
+                        return original_run(serial, args, **kwargs)
+
+                with mock.patch.object(transport, "run_device", side_effect=posix_run):
+                    if mode == "cancel_after_confirm":
+                        original_confirm = service.intents.resume_admission_confirmed
+
+                        def confirm_then_cancel(record):
+                            confirmed = original_confirm(record)
+                            service.cancel.cancel()
+                            return confirmed
+
+                        with mock.patch.object(
+                            service.intents, "resume_admission_confirmed", side_effect=confirm_then_cancel,
+                        ):
+                            outcome = service.execute(apply_request())
+                    else:
+                        outcome = service.execute(apply_request())
+
+                self.assertEqual(set(closed), set(opened))
+                for descriptor in opened:
+                    with self.assertRaises(OSError):
+                        os.fstat(descriptor)
+                self.assertTrue(proc.stdout.closed)
+                self.assertTrue(proc.stderr.closed)
+                env = outcome.envelope()
+                validate_envelope(env)
+                if mode == "normal":
+                    self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+                    self.assertTrue(env["write_dispatched"])
+                    self.assertIs(env["verified"], False)
+                    self.assertEqual(len(connect_history(log)), 1)
+                    proc.terminate.assert_not_called()
+                elif mode == "cancel_after_confirm":
+                    self.assertEqual(env["reason_code"], "USER_CANCELLED")
+                    self.assertFalse(env["write_dispatched"])
+                    self.assertIsNone(env["verified"])
+                    self.assertIsNone(IntentStore(root).pending(key))
+                    self.assertEqual(connect_history(log), [])
+                    proc.terminate.assert_called()
+                    proc.kill.assert_called()
+                    proc.wait.assert_called()
+                else:
+                    self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+                    self.assertFalse(env["write_dispatched"])
+                    self.assertIsNone(env["verified"])
+                    self.assertTrue(env["observations"]["state_commit_failed"])
+                    pending = IntentStore(root).pending(key)
+                    self.assertEqual(pending["phase"], "armed")
+                    self.assertFalse(pending["write_dispatched"])
+                    self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+                    self.assertEqual(pending["original_device"], env["device"])
+                    self.assertEqual(connect_history(log), [])
+                    proc.terminate.assert_called()
+                    proc.kill.assert_called()
+                    proc.wait.assert_called()
+
+    def test_cancel_after_popen_return_blocks_admission_and_resume(self) -> None:
+        if os.name != "nt":
+            self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
+        temp = tempfile.TemporaryDirectory(prefix="popen-cancel-after-return-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        original_run = transport.run_device
+        original_popen = subprocess.Popen
+        ntdll = mock.MagicMock()
+
+        def popen_then_cancel(*args, **kwargs):
+            proc = original_popen(*args, **kwargs)
+            service.cancel.cancel()
+            return proc
+
+        def run_at_popen_return(serial, args, **kwargs):
+            if "connect-network" not in args:
+                return original_run(serial, args, **kwargs)
+            with mock.patch("adbflow.transport.subprocess.Popen", side_effect=popen_then_cancel), \
+                 mock.patch("adbflow.transport.ctypes.WinDLL", return_value=ntdll):
+                return original_run(serial, args, **kwargs)
+
+        with mock.patch.object(transport, "run_device", side_effect=run_at_popen_return), \
+             mock.patch.object(service.intents, "mark_dispatched") as mark, \
+             mock.patch.object(service.intents, "recover_dispatched") as recover:
+            outcome = service.execute(apply_request())
+        ntdll.NtResumeProcess.assert_not_called()
+        mark.assert_not_called()
+        recover.assert_not_called()
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "USER_CANCELLED")
+        self.assertFalse(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        self.assertIsNone(IntentStore(root).pending(key))
+        aborted = root.directory("intent-history") / f"{env['pending_intent_id']}.aborted.json"
+        stored = json.loads(aborted.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "armed")
+        self.assertFalse(stored["write_dispatched"])
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
+        self.assertEqual(IntentStore(root).list_safe(), [])
+        self.assertEqual(connect_history(log), [])
+        after = service.execute(apply_request())
+        self.assertEqual(after.envelope()["reason_code"], "USER_CANCELLED")
+        self.assertEqual(len(list(root.directory("intent-history").glob("*.json"))), 1)
+        self.assertEqual(connect_history(log), [])
+
+    def test_cancel_during_resume_admission_confirmation_blocks_resume(self) -> None:
+        if os.name != "nt":
+            self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
+        temp = tempfile.TemporaryDirectory(prefix="popen-cancel-after-confirm-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        original_confirm = service.intents.resume_admission_confirmed
+        ntdll = mock.MagicMock()
+
+        def confirm_then_cancel(record):
+            confirmed = original_confirm(record)
+            service.cancel.cancel()
+            return confirmed
+
+        with mock.patch.object(service.intents, "resume_admission_confirmed", side_effect=confirm_then_cancel), \
+             mock.patch("adbflow.transport.ctypes.WinDLL", return_value=ntdll), \
+             mock.patch.object(service.intents, "mark_dispatched") as mark, \
+             mock.patch.object(service.intents, "recover_dispatched") as recover:
+            outcome = service.execute(apply_request())
+        ntdll.NtResumeProcess.assert_not_called()
+        mark.assert_not_called()
+        recover.assert_not_called()
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "USER_CANCELLED")
+        self.assertFalse(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        self.assertIsNone(IntentStore(root).pending(key))
+        aborted = root.directory("intent-history") / f"{env['pending_intent_id']}.aborted.json"
+        stored = json.loads(aborted.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "armed")
+        self.assertFalse(stored["write_dispatched"])
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
+        self.assertEqual(IntentStore(root).list_safe(), [])
+        self.assertEqual(connect_history(log), [])
+        after = service.execute(apply_request())
+        self.assertEqual(after.envelope()["reason_code"], "USER_CANCELLED")
+        self.assertEqual(len(list(root.directory("intent-history").glob("*.json"))), 1)
+        self.assertEqual(connect_history(log), [])
+
     def test_nt_resume_success_is_the_boundary_that_enables_dispatch_commit(self) -> None:
         if os.name != "nt":
             self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
