@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import hashlib
 import re
-from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
@@ -27,6 +26,7 @@ OUTCOME_FIELDS = frozenset({
     "observed_at", "pending_effect", "catalog_id",
 })
 _UNSAFE_CONTAINER = object()
+_MAX_CONTAINER_DEPTH = 64
 MANUAL_REASONS = {
     "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
     "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
@@ -47,39 +47,66 @@ def _exact_json_tree(value: object) -> bool:
 def _materialize_exact_dict(value: object) -> dict[str, object] | None:
     if type(value) is not dict:
         return None
-    pairs = list(dict.items(value))
-    if any(type(key) is not str for key, _item in pairs):
+    keys = list(dict.keys(value))
+    if any(type(key) is not str for key in keys):
         return None
     materialized: dict[str, object] = {}
-    for key, item in pairs:
+    for key, item in dict.items(value):
         dict.__setitem__(materialized, key, item)
     return materialized
 
 
-def _materialize_safe_containers(value: object) -> object:
+def _materialize_safe_containers(
+    value: object, *, _active: set[int] | None = None, _depth: int = 0,
+) -> object:
     kind = type(value)
     if kind is dict:
-        pairs = list(dict.items(value))
-        if any(type(key) is not str for key, _item in pairs):
+        if _depth >= _MAX_CONTAINER_DEPTH:
             return _UNSAFE_CONTAINER
-        materialized: dict[str, object] = {}
-        for key, item in pairs:
-            child = _materialize_safe_containers(item)
-            if child is _UNSAFE_CONTAINER:
-                return _UNSAFE_CONTAINER
-            dict.__setitem__(materialized, key, child)
-        return materialized
+        active = set() if _active is None else _active
+        identity = id(value)
+        if identity in active:
+            return _UNSAFE_CONTAINER
+        keys = list(dict.keys(value))
+        if any(type(key) is not str for key in keys):
+            return _UNSAFE_CONTAINER
+        active.add(identity)
+        try:
+            materialized: dict[str, object] = {}
+            for key, item in dict.items(value):
+                child = _materialize_safe_containers(
+                    item, _active=active, _depth=_depth + 1,
+                )
+                if child is _UNSAFE_CONTAINER:
+                    return _UNSAFE_CONTAINER
+                dict.__setitem__(materialized, key, child)
+            return materialized
+        finally:
+            active.remove(identity)
     if kind is list:
-        materialized_list: list[object] = []
-        for item in value:  # type: ignore[union-attr]
-            child = _materialize_safe_containers(item)
-            if child is _UNSAFE_CONTAINER:
-                return _UNSAFE_CONTAINER
-            materialized_list.append(child)
-        return materialized_list
-    if isinstance(value, Mapping) or isinstance(value, list):
+        if _depth >= _MAX_CONTAINER_DEPTH:
+            return _UNSAFE_CONTAINER
+        active = set() if _active is None else _active
+        identity = id(value)
+        if identity in active:
+            return _UNSAFE_CONTAINER
+        active.add(identity)
+        try:
+            materialized_list: list[object] = []
+            for item in value:  # type: ignore[union-attr]
+                child = _materialize_safe_containers(
+                    item, _active=active, _depth=_depth + 1,
+                )
+                if child is _UNSAFE_CONTAINER:
+                    return _UNSAFE_CONTAINER
+                materialized_list.append(child)
+            return materialized_list
+        finally:
+            active.remove(identity)
+    if value is None or kind in (RawReason, bool, int, str, float):
+        return value
+    if kind not in (dict, list):
         return _UNSAFE_CONTAINER
-    return value
 
 
 def _real_reason_enum(value: object) -> bool:

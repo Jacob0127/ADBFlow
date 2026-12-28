@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import hashlib
 import re
-from collections.abc import Mapping
 from dataclasses import fields as dataclass_fields
 from datetime import datetime
 from typing import Any
@@ -23,6 +22,7 @@ SCHEMA_VERSION = CONTRACT["schema_version"]
 ROWS = {row["id"]: row for row in CONTRACT["exit_catalog"]}
 _OUTCOME_FIELDS = frozenset(field.name for field in dataclass_fields(Outcome))
 _UNSAFE_CONTAINER = object()
+_MAX_CONTAINER_DEPTH = 64
 ROWS_BY_OPERATION_REASON: dict[tuple[str, str], list[dict[str, Any]]] = {}
 for _row in CONTRACT["exit_catalog"]:
     ROWS_BY_OPERATION_REASON.setdefault(
@@ -98,40 +98,70 @@ def _materialize_exact_dict(value: Any) -> dict[str, Any] | None:
     """Copy only exact dict with exact str keys, without key comparison callbacks."""
     if type(value) is not dict:
         return None
-    pairs = list(dict.items(value))
-    if any(type(key) is not str for key, _item in pairs):
+    keys = list(dict.keys(value))
+    if any(type(key) is not str for key in keys):
         return None
     materialized: dict[str, Any] = {}
-    for key, item in pairs:
+    for key, item in dict.items(value):
         dict.__setitem__(materialized, key, item)
     return materialized
 
 
-def _materialize_safe_containers(value: Any) -> Any:
-    """Recursively copy exact dict/list containers only after key prechecks."""
+def _materialize_safe_containers(
+    value: Any,
+    *,
+    _active: set[int] | None = None,
+    _depth: int = 0,
+) -> Any:
+    """Bounded recursive copy of exact dict/list containers; never inspect unknown types."""
     kind = type(value)
     if kind is dict:
-        pairs = list(dict.items(value))
-        if any(type(key) is not str for key, _item in pairs):
+        if _depth >= _MAX_CONTAINER_DEPTH:
             return _UNSAFE_CONTAINER
-        materialized: dict[str, Any] = {}
-        for key, item in pairs:
-            child = _materialize_safe_containers(item)
-            if child is _UNSAFE_CONTAINER:
-                return _UNSAFE_CONTAINER
-            dict.__setitem__(materialized, key, child)
-        return materialized
+        active = set() if _active is None else _active
+        identity = id(value)
+        if identity in active:
+            return _UNSAFE_CONTAINER
+        keys = list(dict.keys(value))
+        if any(type(key) is not str for key in keys):
+            return _UNSAFE_CONTAINER
+        active.add(identity)
+        try:
+            materialized: dict[str, Any] = {}
+            for key, item in dict.items(value):
+                child = _materialize_safe_containers(
+                    item, _active=active, _depth=_depth + 1,
+                )
+                if child is _UNSAFE_CONTAINER:
+                    return _UNSAFE_CONTAINER
+                dict.__setitem__(materialized, key, child)
+            return materialized
+        finally:
+            active.remove(identity)
     if kind is list:
-        materialized_list: list[Any] = []
-        for item in value:
-            child = _materialize_safe_containers(item)
-            if child is _UNSAFE_CONTAINER:
-                return _UNSAFE_CONTAINER
-            materialized_list.append(child)
-        return materialized_list
-    if isinstance(value, Mapping) or isinstance(value, list):
+        if _depth >= _MAX_CONTAINER_DEPTH:
+            return _UNSAFE_CONTAINER
+        active = set() if _active is None else _active
+        identity = id(value)
+        if identity in active:
+            return _UNSAFE_CONTAINER
+        active.add(identity)
+        try:
+            materialized_list: list[Any] = []
+            for item in value:
+                child = _materialize_safe_containers(
+                    item, _active=active, _depth=_depth + 1,
+                )
+                if child is _UNSAFE_CONTAINER:
+                    return _UNSAFE_CONTAINER
+                materialized_list.append(child)
+            return materialized_list
+        finally:
+            active.remove(identity)
+    if value is None or kind in (Reason, bool, int, str, float):
+        return value
+    if kind not in (dict, list):
         return _UNSAFE_CONTAINER
-    return value
 
 
 def _exact_json_tree(value: Any) -> bool:

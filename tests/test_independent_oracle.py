@@ -4,7 +4,7 @@ import copy
 import io
 import json
 import unittest
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import Enum
 from types import SimpleNamespace
 from pathlib import Path
@@ -12,12 +12,15 @@ from pathlib import Path
 from adbflow.contracts import CONTRACT, Outcome, Reason, Request
 from adbflow.intents import IntentStore
 from adbflow.redaction import canonical_device_key
-from adbflow.runtime_contract import validated_envelope
+from adbflow.runtime_contract import (
+    _MAX_CONTAINER_DEPTH, _UNSAFE_CONTAINER, _materialize_safe_containers, validated_envelope,
+)
 from adbflow.state import StateSecurityError
 from tests.helpers import (
     SERIAL, SSID, conflict_responses, identity_responses, make_harness, ok, pending_device,
 )
 from tests.validators import validate_envelope, validate_outcome
+import tests.validators as independent_validators
 
 
 HOST_VERSION = "Android Debug Bridge version 1.0.41\nVersion 37.0.3-16887417\n"
@@ -423,7 +426,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                     validate_outcome(forged, forged_envelope)
                 production = forged.envelope()
                 validate_envelope(production)
-                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
                 self.assertIsNone(production["verified"])
         forged_next = copy.deepcopy(original)
         forged_next.next_step = {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": 0}
@@ -507,7 +510,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                     validate_outcome(forged, envelope)
                 production = forged.envelope()
                 validate_envelope(production)
-                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
                 self.assertIsNone(production["verified"])
                 self.assertTrue(production["observations"]["state_commit_failed"])
 
@@ -545,10 +548,10 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
             validate_outcome(forged_int, envelope)
         production_int = forged_int.envelope()
         validate_envelope(production_int)
-        # Optional diagnostics with a non-exact integer are rejected from the
-        # raw value and dropped, never normalized or projected.
-        self.assertEqual(production_int["reason_code"], "INVENTORY_OBSERVED")
-        self.assertEqual(production_int["observations"], {})
+        # Recursive materialization rejects the non-exact integer before any
+        # normalization and safely degrades the whole raw Outcome.
+        self.assertEqual(production_int["reason_code"], "INVALID_REQUEST")
+        self.assertTrue(production_int["observations"]["state_commit_failed"])
 
         forged_map = copy.deepcopy(original)
         forged_map.observations = DictSubclass(forged_map.observations)
@@ -1111,6 +1114,228 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         self.assertIsNone(production_proxy["device"])
         self.assertIsNone(production_proxy["pending_intent_id"])
         self.assertEqual(proxy_calls, [])
+
+    def test_duck_class_getters_and_registered_abcs_are_never_inspected(self) -> None:
+        raw_row = next(
+            row for row in CONTRACT["exit_catalog"]
+            if row["id"] == "wifi.connect.launch_not_started_archive_failed"
+        )
+        pending_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        raw = Outcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            write_dispatched=False, observed_transition=False, verified=None,
+            verified_scope="NONE", pending_intent_id=pending_id,
+            observations={"pending_intent_count": 1}, request_id="bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb",
+            pending_effect=raw_row["pending_effect"], catalog_id=raw_row["id"],
+        )
+        raw_envelope = raw.envelope()
+        validate_outcome(raw, raw_envelope)
+
+        def top_snapshot(mapping):
+            return tuple(
+                (key, "container" if type(value) in (dict, list) else value)
+                for key, value in dict.items(mapping) if type(key) is str
+            )
+
+        getter_calls: list[str] = []
+        armed = {"value": False}
+        holder = {"top": None}
+
+        class MutatingDuckProxy:
+            @property
+            def __class__(self):
+                getter_calls.append("mutate")
+                if armed["value"]:
+                    top = holder["top"]
+                    dict.__setitem__(top, "write_dispatched", True)
+                    dict.__setitem__(top, "verified", True)
+                    dict.__setitem__(top, "reason", Reason.OUTCOME_UNKNOWN)
+                    dict.__setitem__(top, "pending_intent_id", pending_id)
+                    dict.__setitem__(top, "device", {"alias": "RAW-LEAK"})
+                    dict.__setitem__(top, "data", {"replaced": True})
+                return dict
+
+        class RaisingDuckProxy:
+            @property
+            def __class__(self):
+                getter_calls.append("raise")
+                raise RuntimeError("must not inspect __class__")
+
+        forged_mutate = copy.deepcopy(raw)
+        forged_mutate.data = {"packages": {"gms": MutatingDuckProxy()}}
+        top_mutate = object.__getattribute__(forged_mutate, "__dict__")
+        holder["top"] = top_mutate
+        before_mutate = top_snapshot(top_mutate)
+        armed["value"] = True
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_mutate, raw_envelope)
+        production_mutate = validated_envelope(forged_mutate)
+        validate_envelope(production_mutate)
+        self.assertEqual(production_mutate["reason_code"], "INVALID_REQUEST")
+        self.assertFalse(production_mutate["write_dispatched"])
+        self.assertIsNone(production_mutate["verified"])
+        self.assertIsNone(production_mutate["pending_intent_id"])
+        self.assertIsNone(production_mutate["device"])
+        self.assertEqual(top_snapshot(top_mutate), before_mutate)
+        self.assertNotIn(pending_id, json.dumps(production_mutate))
+        self.assertNotIn("RAW-LEAK", json.dumps(production_mutate))
+        self.assertEqual(getter_calls, [])
+
+        forged_raise = copy.deepcopy(raw)
+        forged_raise.data = {"packages": {"gms": RaisingDuckProxy()}}
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_raise, raw_envelope)
+        production_raise = validated_envelope(forged_raise)
+        validate_envelope(production_raise)
+        self.assertEqual(production_raise["reason_code"], "INVALID_REQUEST")
+        self.assertFalse(production_raise["write_dispatched"])
+        self.assertEqual(getter_calls, [])
+
+        abcs_calls: list[str] = []
+
+        class DeclaredMapping(Mapping):
+            def __getitem__(self, key):
+                abcs_calls.append("declared-mapping/item")
+                raise AssertionError(key)
+
+            def __iter__(self):
+                abcs_calls.append("declared-mapping/iter")
+                raise AssertionError
+
+            def __len__(self):
+                abcs_calls.append("declared-mapping/len")
+                raise AssertionError
+
+        class RegisteredMapping:
+            def __getitem__(self, key):
+                abcs_calls.append("registered-mapping/item")
+                raise AssertionError(key)
+
+            def __iter__(self):
+                abcs_calls.append("registered-mapping/iter")
+                raise AssertionError
+
+            def __len__(self):
+                abcs_calls.append("registered-mapping/len")
+                raise AssertionError
+
+        class DeclaredSequence(Sequence):
+            def __getitem__(self, index):
+                abcs_calls.append("declared-sequence/item")
+                raise AssertionError(index)
+
+            def __len__(self):
+                abcs_calls.append("declared-sequence/len")
+                raise AssertionError
+
+        class RegisteredSequence:
+            def __getitem__(self, index):
+                abcs_calls.append("registered-sequence/item")
+                raise AssertionError(index)
+
+            def __len__(self):
+                abcs_calls.append("registered-sequence/len")
+                raise AssertionError
+
+        Mapping.register(RegisteredMapping)
+        Sequence.register(RegisteredSequence)
+        for proxy in (DeclaredMapping(), RegisteredMapping(), DeclaredSequence(), RegisteredSequence()):
+            with self.subTest(abc_proxy=type(proxy).__name__):
+                forged = copy.deepcopy(raw)
+                forged.data = {"packages": {"gms": proxy}}
+                top = object.__getattribute__(forged, "__dict__")
+                before = top_snapshot(top)
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertEqual(top_snapshot(top), before)
+        self.assertEqual(abcs_calls, [])
+
+    def test_container_cycles_and_depth_limit_fail_deterministically(self) -> None:
+        raw_row = next(
+            row for row in CONTRACT["exit_catalog"]
+            if row["id"] == "wifi.connect.launch_not_started_archive_failed"
+        )
+        pending_id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        raw = Outcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            write_dispatched=False, observed_transition=False, verified=None,
+            verified_scope="NONE", pending_intent_id=pending_id,
+            observations={"pending_intent_count": 1}, request_id="dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+            pending_effect=raw_row["pending_effect"], catalog_id=raw_row["id"],
+        )
+        raw_envelope = raw.envelope()
+        validate_outcome(raw, raw_envelope)
+
+        dict_cycle: dict[str, object] = {}
+        dict.__setitem__(dict_cycle, "self", dict_cycle)
+        list_cycle: list[object] = []
+        list_cycle.append(list_cycle)
+        mutual_dict: dict[str, object] = {}
+        mutual_list: list[object] = []
+        dict.__setitem__(mutual_dict, "list", mutual_list)
+        mutual_list.append(mutual_dict)
+
+        def depth_chain(levels):
+            node = "leaf"
+            for _index in range(levels):
+                node = {"next": node}
+            return node
+
+        cases = (
+            ("dict_self", dict_cycle),
+            ("list_self", list_cycle),
+            ("dict_list_mutual", mutual_dict),
+            ("depth_over", depth_chain(_MAX_CONTAINER_DEPTH)),
+        )
+        for label, invalid_value in cases:
+            with self.subTest(container_case=label):
+                forged = copy.deepcopy(raw)
+                forged.data = invalid_value
+                top = object.__getattribute__(forged, "__dict__")
+                before_keys = tuple(type(key) for key in dict.keys(top))
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertEqual(production["state"], "NOT_RUN")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertNotIn(pending_id, json.dumps(production))
+                self.assertIs(dict.__getitem__(top, "write_dispatched"), False)
+                self.assertIsNone(dict.__getitem__(top, "verified"))
+                self.assertIs(dict.__getitem__(top, "data"), invalid_value)
+                self.assertEqual(tuple(type(key) for key in dict.keys(top)), before_keys)
+
+        boundary = depth_chain(_MAX_CONTAINER_DEPTH - 1)
+        safe_boundary = _materialize_safe_containers(boundary)
+        self.assertIsNot(safe_boundary, _UNSAFE_CONTAINER)
+        self.assertEqual(safe_boundary, boundary)
+        self.assertIsNot(independent_validators._materialize_safe_containers(boundary),
+                         independent_validators._UNSAFE_CONTAINER)
+        boundary_raw = copy.deepcopy(raw)
+        boundary_raw.data = boundary
+        boundary_envelope = validated_envelope(boundary_raw)
+        validate_envelope(boundary_envelope)
+        self.assertEqual(boundary_envelope["reason_code"], "WRITE_NOT_DISPATCHED")
+        self.assertFalse(boundary_envelope["write_dispatched"])
+
+        exact_nested = {"packages": {"gms": {"present": False, "version": None, "version_code": None}}}
+        copied = _materialize_safe_containers(exact_nested)
+        self.assertIsNot(copied, _UNSAFE_CONTAINER)
+        self.assertIsNot(copied, exact_nested)
+        self.assertIsNot(copied["packages"], exact_nested["packages"])
+        self.assertIsNot(copied["packages"]["gms"], exact_nested["packages"]["gms"])
+        self.assertEqual(copied, exact_nested)
 
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"
