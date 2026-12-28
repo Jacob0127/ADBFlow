@@ -1,5 +1,7 @@
 # AdbFlow 阶段 1 G2 首轮只读窗口：BLOCKED 记录
 
+> 本文是 17:00 +08:00 外部设备窗口暂失时的历史记录；17:53 +08:00 后当前设备重新可见的实际 G2 只读结果见 [`g2-readonly-reopened-report.md`](g2-readonly-reopened-report.md)。历史窗口中的旧标识已失效，本文与后续探针均未把它作为目标 serial。
+
 日期：2026-12-28（Asia/Shanghai，UTC+08:00）。冻结候选仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff`；本轮没有修改生产源码、唯一契约、认证矩阵或 G1 证据。结果不是具体设备/API/OEM 的 G2 PASS 或 FAIL，而是授权设备在外部窗口不可见导致的门禁 `BLOCKED`。
 
 ## 实际主机事实
