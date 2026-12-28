@@ -581,6 +581,121 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                 self.assertIn(production["reason_code"], ("INTERNAL_ERROR", "INVALID_REQUEST"))
                 self.assertTrue(production["observations"]["state_commit_failed"])
 
+    def test_failure_envelope_never_trusts_overridable_outcome_mapping_methods(self) -> None:
+        raw_row = next(
+            row for row in CONTRACT["exit_catalog"]
+            if row["id"] == "wifi.connect.launch_not_started_archive_failed"
+        )
+        pending_id = "44444444-4444-4444-8444-444444444444"
+        device = {
+            "alias": "device-0123456789",
+            "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+            "transport": "usb", "model": None, "identity_verified": False,
+        }
+        raw = Outcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            device=device, write_dispatched=False, observed_transition=False,
+            verified=None, verified_scope="NONE", pending_intent_id=pending_id,
+            observations={"pending_intent_count": 1}, request_id="55555555-5555-4555-8555-555555555555",
+            pending_effect=raw_row["pending_effect"], catalog_id=raw_row["id"],
+        )
+        raw_envelope = raw.envelope()
+        validate_outcome(raw, raw_envelope)
+        self.assertEqual(raw_envelope["reason_code"], "WRITE_NOT_DISPATCHED")
+        self.assertFalse(raw_envelope["write_dispatched"])
+        self.assertIs(type(object.__getattribute__(raw, "__dict__")), dict)
+        validate_envelope(raw_envelope)
+
+        faux_values = dict(copy.deepcopy(vars(raw)))
+        faux_values.update({
+            "operation": "wifi.connect", "mode": "apply", "write_dispatched": True,
+            "pending_intent_id": pending_id, "verified_scope": "NONE",
+            "reason": Reason.OUTCOME_UNKNOWN,
+        })
+
+        def mapping_for(method_name):
+            calls: list[str] = []
+
+            class LyingMapping(dict):
+                pass
+
+            def trap(self, *args, **kwargs):
+                calls.append(method_name)
+                if method_name == "get":
+                    return dict.get(faux_values, args[0], args[1] if len(args) > 1 else None)
+                if method_name == "__getitem__":
+                    return faux_values[args[0]]
+                if method_name == "__contains__":
+                    return args[0] in faux_values
+                if method_name == "__iter__":
+                    return iter(faux_values)
+                if method_name == "keys":
+                    return faux_values.keys()
+                if method_name == "items":
+                    return faux_values.items()
+                if method_name == "values":
+                    return faux_values.values()
+                if method_name == "copy":
+                    return dict(faux_values)
+                raise AssertionError(method_name)
+
+            setattr(LyingMapping, method_name, trap)
+            mapping = dict.__new__(LyingMapping)
+            dict.__init__(mapping, copy.deepcopy(vars(raw)))
+            return mapping, calls
+
+        mapping_methods = (
+            "get", "__getitem__", "items", "keys", "values", "__iter__", "copy", "__contains__",
+        )
+        for method_name in mapping_methods:
+            with self.subTest(mapping_method=method_name):
+                liar, calls = mapping_for(method_name)
+                forged = copy.deepcopy(raw)
+                forged.__dict__ = liar
+                self.assertIs(forged.write_dispatched, False)
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertEqual(production["state"], "NOT_RUN")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertNotIn(pending_id, json.dumps(production))
+                self.assertNotIn(device["alias"], json.dumps(production))
+                self.assertEqual(calls, [])
+
+        getter_calls: list[str] = []
+
+        class DictionaryProxy:
+            @property
+            def __dict__(self):
+                getter_calls.append("proxy")
+                return mapping_for("get")[0]
+
+        class GetterOutcome(Outcome):
+            def __getattribute__(self, name):
+                if name == "__dict__":
+                    getter_calls.append("subclass")
+                return super().__getattribute__(name)
+
+        proxies = (DictionaryProxy(), GetterOutcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            write_dispatched=False, verified=None, verified_scope="NONE",
+        ))
+        for proxy in proxies:
+            with self.subTest(proxy=type(proxy).__name__):
+                with self.assertRaises(AssertionError):
+                    validate_outcome(proxy, raw_envelope)
+                production = validated_envelope(proxy)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+        self.assertEqual(getter_calls, [])
+
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"
         nullable = (

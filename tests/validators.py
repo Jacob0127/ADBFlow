@@ -293,11 +293,11 @@ def validate_envelope(envelope: dict[str, object]) -> None:
 def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     """Recompute the exact v2 axes from raw outcome catalog identity/effect."""
     validate_envelope(envelope)
-    try:
-        state_fields = vars(outcome)
-    except TypeError as exc:
-        raise AssertionError("raw Outcome instance fields") from exc
     assert type(outcome) is RawOutcome
+    try:
+        state_fields = object.__getattribute__(outcome, "__dict__")
+    except BaseException as exc:
+        raise AssertionError("raw Outcome instance fields") from exc
     assert type(state_fields) is dict and set(state_fields) == OUTCOME_FIELDS
     assert all(type(key) is str for key in state_fields)
     catalog_id = state_fields["catalog_id"]

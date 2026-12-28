@@ -80,8 +80,8 @@ def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
     if type(outcome) is not Outcome:
         raise ContractViolation("outcome type")
     try:
-        state = vars(outcome)
-    except TypeError as exc:
+        state = object.__getattribute__(outcome, "__dict__")
+    except BaseException as exc:
         raise ContractViolation("outcome fields") from exc
     if (
         type(state) is not dict
@@ -548,14 +548,16 @@ def validate_envelope_dict(envelope: Any) -> None:
 
 
 def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[str, Any]:
-    try:
-        source = vars(outcome)
-    except TypeError:
-        source = {}
-    if not isinstance(source, dict):
-        source = {}
-    operation = source.get("operation")
-    mode = source.get("mode")
+    source: dict[str, Any] = {}
+    if type(outcome) is Outcome:
+        try:
+            candidate = object.__getattribute__(outcome, "__dict__")
+        except BaseException:
+            candidate = None
+        if type(candidate) is dict:
+            source = candidate
+    operation = dict.get(source, "operation")
+    mode = dict.get(source, "mode")
     if (
         type(operation) is not str
         or type(mode) is not str
@@ -565,9 +567,9 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
         row = ROWS["global.closed_cli_rejection"]
         operation, mode = "invalid_request", "invalid_request"
     elif (
-        source.get("write_dispatched") is True
+        dict.get(source, "write_dispatched") is True
         and operation == "wifi.connect"
-        and _valid_uuid(source.get("pending_intent_id"))
+        and _valid_uuid(dict.get(source, "pending_intent_id"))
     ):
         row = ROWS["wifi.connect.post_unknown_lock_release_failed"]
     else:
@@ -579,9 +581,9 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
         operation == "wifi.connect" and row["reason_code"] == "INTERNAL_ERROR"
     )
     pending_id = (
-        source.get("pending_intent_id")
+        dict.get(source, "pending_intent_id")
         if (row["pending_effect"] != "NONE" or compensation_id)
-        and _valid_uuid(source.get("pending_intent_id"))
+        and _valid_uuid(dict.get(source, "pending_intent_id"))
         else None
     )
     manual = None
@@ -593,10 +595,12 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
             operation=operation,
             mode=mode,
             reason=Reason(row["reason_code"]),
-            device=source.get("device") if _valid_device(source.get("device")) else None,
-            request_id=source.get("request_id"),
-            observed_at=(source.get("observed_at")
-                         if source.get("observed_at") is None or _valid_time(source.get("observed_at")) else None),
+            device=(dict.get(source, "device")
+                    if _valid_device(dict.get(source, "device")) else None),
+            request_id=dict.get(source, "request_id"),
+            observed_at=(dict.get(source, "observed_at")
+                         if dict.get(source, "observed_at") is None
+                         or _valid_time(dict.get(source, "observed_at")) else None),
             pending_intent_id=pending_id,
         ),
         row,
