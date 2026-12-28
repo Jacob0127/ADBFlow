@@ -1,0 +1,3293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adbflow-phase1-v2-hardened.envelope",
+  "title": "AdbFlow v2 hardened outcome envelope and record definitions (structural companion)",
+  "description": "Structural validation companion to src/adbflow/contract_v2.json. The contract JSON remains authoritative for the operation/phase/axis/reason/fact matrix and candidate sign-off status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_id",
+    "request_id",
+    "operation",
+    "mode",
+    "device",
+    "state",
+    "ok",
+    "write_dispatched",
+    "observed_transition",
+    "verified",
+    "verified_scope",
+    "reason_code",
+    "error",
+    "manual_action",
+    "next",
+    "observations",
+    "pending_intent_id",
+    "data",
+    "observed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "contract_id": {
+      "const": "adbflow-phase1-v2-hardened"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "operation": {
+      "enum": [
+        "inventory",
+        "check",
+        "wifi.status",
+        "wifi.connect",
+        "wifi.manual",
+        "wifi.recover",
+        "google.guide",
+        "google.verify",
+        "auth.register",
+        "auth.list",
+        "auth.revoke",
+        "auth.approve-open",
+        "intent.list",
+        "intent.dispose",
+        "invalid_request"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "read_only",
+        "dry_run",
+        "apply",
+        "manual_report",
+        "local_read_only",
+        "local_mutation",
+        "invalid_request"
+      ]
+    },
+    "device": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/device_object"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "PASS",
+        "MANUAL_REQUIRED",
+        "BLOCKED",
+        "FAIL",
+        "NOT_RUN"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "write_dispatched": {
+      "type": "boolean"
+    },
+    "observed_transition": {
+      "type": "boolean"
+    },
+    "verified": {
+      "anyOf": [
+        {
+          "const": true
+        },
+        {
+          "const": false
+        },
+        {
+          "const": null
+        }
+      ]
+    },
+    "verified_scope": {
+      "enum": [
+        "NONE",
+        "HOST_INVENTORY",
+        "DEVICE_BASELINE",
+        "ASSOCIATION_AND_USABLE_IP",
+        "ACCOUNT_PRESENCE_ONLY",
+        "AUTHORIZATION_METADATA",
+        "LOCAL_INTENT_METADATA",
+        "PLAN_ONLY"
+      ]
+    },
+    "reason_code": {
+      "enum": [
+        "INVENTORY_OBSERVED",
+        "DEVICE_BASELINE_VERIFIED",
+        "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "ALREADY_SATISFIED",
+        "GOOGLE_ACCOUNT_OBSERVED",
+        "AUTHORIZATION_REGISTERED",
+        "AUTHORIZATION_LISTED",
+        "AUTHORIZATION_REVOKED",
+        "OPEN_NETWORK_APPROVED",
+        "INTENT_VERIFIED_SATISFIED",
+        "INTENT_LISTED",
+        "WIFI_HUMAN_INPUT_REQUIRED",
+        "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+        "GOOGLE_HUMAN_REPORT_WAITING",
+        "UNVERIFIED_COMBO",
+        "UNSUPPORTED_OS",
+        "DEVICE_UNAUTHORIZED",
+        "AUTHORIZATION_EXPIRED",
+        "PERMISSION_DENIED",
+        "DEVICE_LOCKED",
+        "TRANSPORT_DISCONNECTED",
+        "PRODUCTION_ADB_UNTRUSTED",
+        "READ_TIMEOUT",
+        "STATE_CONFLICT",
+        "WIFI_DISABLED",
+        "GMS_UNAVAILABLE",
+        "NETWORK_UNAVAILABLE",
+        "GOOGLE_RISK_CONTROL",
+        "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "OUTCOME_UNKNOWN",
+        "IDENTITY_MISMATCH",
+        "PENDING_INTENT",
+        "CONNECT_REJECTED",
+        "VERIFICATION_MISMATCH",
+        "WRONG_ACCOUNT",
+        "ACCOUNT_NOT_OBSERVED",
+        "INTERNAL_ERROR",
+        "PLAN_ONLY",
+        "INVALID_REQUEST",
+        "USER_CANCELLED",
+        "WRITE_NOT_DISPATCHED",
+        "AUTHORIZATION_EXPIRED_BEFORE_WRITE",
+        "NO_PENDING_INTENT",
+        "HUMAN_REPORT_CANCELLED",
+        "OBSERVATION_UNAVAILABLE",
+        "LOCAL_DISPOSITION_RECORDED"
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "sanitized_message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sanitized_message": {
+              "enum": [
+                "This API and OEM combination is not in the frozen certified release matrix.",
+                "The observed API level is outside the candidate range API 30 through 36; API 37 is a non-production, zero-write boundary.",
+                "No current local authorization matches the exact device serial and requested action.",
+                "The local authorization for the exact device is expired or revoked.",
+                "The device shell identity or command interface lacks a required permission.",
+                "Another AdbFlow process or operation owns the canonical device lock.",
+                "The explicit ADB target transport is absent, offline, or disconnected.",
+                "The fixed production ADB path, file hash, size, version pin, or client trust verification did not match the frozen pin.",
+                "A bounded read-only ADB observation timed out; no write was dispatched by this operation.",
+                "Current Wi-Fi, VPN, proxy, portal, or human-reported state conflicts with automatic continuation.",
+                "Wi-Fi is disabled; AdbFlow does not toggle it.",
+                "A required Google package was not observed.",
+                "A usable current network connection was not observed.",
+                "The human reported a challenge or risk-control condition; no probe, retry, or bypass follows.",
+                "Protected Wi-Fi credentials are accepted only in the phone system UI; use wifi manual.",
+                "Popen success established an irreversible write-dispatched fact, but no trusted same-invocation terminal observation proved the outcome; pending is retained and automatic resend is forbidden.",
+                "Observed API, manufacturer, model, or product identity conflicts with the authorized exact device.",
+                "An unresolved local write intent blocks new writes for this canonical device; restart, unknown association, or another target's state cannot auto-archive it, so only explicit local disposition can resolve it.",
+                "The dispatched association request was explicitly rejected or a confirmed receipt did not achieve it.",
+                "Trusted final read-only observations conflict with the required state predicate.",
+                "The human explicitly reported that the selected account was wrong; no probe followed.",
+                "Trusted account observation after the human completion report showed no target Google account type.",
+                "AdbFlow stopped on an internal invariant or local infrastructure fault without trustworthy target-state verification.",
+                "Required observation was missing, ambiguous, malformed, contradictory, or otherwise insufficient; no target write occurred."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "manual_action": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/manual_action"
+        }
+      ]
+    },
+    "next": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/next_action"
+        }
+      ]
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wifi_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "airplane_mode_on": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proxy_active": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vpn_active": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "portal_suspected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "associated_target": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "has_usable_ip": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "other_network_associated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stable_samples": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gms_present": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gsf_present": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vending_present": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "google_type_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pending_intent_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "saved_network_count_unknown": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state_commit_failed": {
+          "type": "boolean"
+        },
+        "lock_release_failed": {
+          "type": "boolean"
+        },
+        "lock_ownership_lost": {
+          "type": "boolean"
+        },
+        "transport_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "device_read_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "write_start_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "authorization_check_performed": {
+          "type": "boolean"
+        },
+        "local_disposition_confirmed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pending_intent_id": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      ]
+    },
+    "data": {
+      "$ref": "#/$defs/data_root"
+    },
+    "observed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "device_object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alias",
+        "masked_serial",
+        "transport",
+        "model",
+        "identity_verified"
+      ],
+      "properties": {
+        "alias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "masked_serial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transport": {
+          "const": "usb"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "observation_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parser_id",
+        "truth",
+        "verified",
+        "reason_code"
+      ],
+      "properties": {
+        "parser_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "truth": {
+          "enum": [
+            "POSITIVE",
+            "TRUSTED_NEGATIVE",
+            "UNKNOWN"
+          ]
+        },
+        "verified": {
+          "anyOf": [
+            {
+              "const": true
+            },
+            {
+              "const": false
+            },
+            {
+              "const": null
+            }
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,79}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "truth": {
+                "const": "UNKNOWN"
+              }
+            },
+            "required": [
+              "truth"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verified": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pending_intent": {
+      "title": "AdbFlow v2 secret-free active pending write intent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "canonical_device_key",
+        "operation",
+        "intent_id",
+        "phase",
+        "created_at",
+        "updated_at",
+        "write_dispatched",
+        "observed_transition",
+        "verified",
+        "verified_scope",
+        "original_device"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "pending_write_intent"
+        },
+        "schema_version": {
+          "const": "2.0"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened"
+        },
+        "canonical_device_key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "operation": {
+          "const": "wifi.connect.open"
+        },
+        "intent_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "phase": {
+          "enum": [
+            "armed",
+            "dispatched"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "write_dispatched": {
+          "type": "boolean"
+        },
+        "observed_transition": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "verified_scope": {
+          "enum": [
+            "NONE",
+            "HOST_INVENTORY",
+            "DEVICE_BASELINE",
+            "ASSOCIATION_AND_USABLE_IP",
+            "ACCOUNT_PRESENCE_ONLY",
+            "AUTHORIZATION_METADATA",
+            "LOCAL_INTENT_METADATA",
+            "PLAN_ONLY"
+          ]
+        },
+        "original_device": {
+          "$ref": "#/$defs/device_object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "armed"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "write_dispatched": {
+                "const": false
+              },
+              "observed_transition": {
+                "const": false
+              },
+              "verified": {
+                "type": "null"
+              },
+              "verified_scope": {
+                "const": "NONE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "dispatched"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "write_dispatched": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "observed_transition": {
+                "const": true
+              }
+            },
+            "required": [
+              "observed_transition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verified": {
+                "const": true
+              },
+              "verified_scope": {
+                "const": "ASSOCIATION_AND_USABLE_IP"
+              },
+              "write_dispatched": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verified": {
+                "const": true
+              }
+            },
+            "required": [
+              "verified"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verified_scope": {
+                "const": "ASSOCIATION_AND_USABLE_IP"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verified": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "verified"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verified_scope": {
+                "const": "NONE"
+              }
+            }
+          }
+        }
+      ],
+      "x-runtime-invariants": [
+        "write_dispatched changes only false to true after Popen success and never back.",
+        "verified=true and observed_transition=true record an already established same-invocation fact; persistence failure cannot erase the in-memory response fact.",
+        "No SSID, credential, raw serial, target-dependent binding value, or newly persisted secret is a field or nested value.",
+        "A durable armed record recovered without its live invocation capability is unresolved possible-dispatch, never proof of no write."
+      ]
+    },
+    "local_disposition_audit": {
+      "title": "AdbFlow v2 immutable redacted local-disposition history and audit record",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "intent_id",
+        "resolution",
+        "recorded_at",
+        "locally_confirmed",
+        "confirmation_channel",
+        "original_pending",
+        "original_pending_canonical_sha256",
+        "local_disposition"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "local_disposition_audit"
+        },
+        "schema_version": {
+          "const": "2.0"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened"
+        },
+        "intent_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "resolution": {
+          "const": "LOCAL_DISPOSITION_RECORDED"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "locally_confirmed": {
+          "const": true
+        },
+        "confirmation_channel": {
+          "const": "REQUIRED_VALUELESS_LOCAL_SWITCH"
+        },
+        "original_pending": {
+          "$ref": "#/$defs/pending_intent"
+        },
+        "original_pending_canonical_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "local_disposition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason_code",
+            "status",
+            "exit_code",
+            "verified",
+            "verified_scope",
+            "transport_calls",
+            "device_read_calls",
+            "credential_reads",
+            "write_start_calls",
+            "authorization_check_performed",
+            "authorization_revived",
+            "original_write_dispatched",
+            "original_observed_transition",
+            "original_verified"
+          ],
+          "properties": {
+            "reason_code": {
+              "const": "LOCAL_DISPOSITION_RECORDED"
+            },
+            "status": {
+              "const": "PASS"
+            },
+            "exit_code": {
+              "const": 0
+            },
+            "verified": {
+              "type": "null"
+            },
+            "verified_scope": {
+              "const": "LOCAL_INTENT_METADATA"
+            },
+            "transport_calls": {
+              "const": 0
+            },
+            "device_read_calls": {
+              "const": 0
+            },
+            "credential_reads": {
+              "const": 0
+            },
+            "write_start_calls": {
+              "const": 0
+            },
+            "authorization_check_performed": {
+              "const": false
+            },
+            "authorization_revived": {
+              "const": false
+            },
+            "original_write_dispatched": {
+              "type": "boolean"
+            },
+            "original_observed_transition": {
+              "type": "boolean"
+            },
+            "original_verified": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "manual_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkpoint",
+        "instructions_ref",
+        "resume_command"
+      ],
+      "properties": {
+        "checkpoint": {
+          "type": "string"
+        },
+        "instructions_ref": {
+          "type": "string"
+        },
+        "resume_command": {
+          "type": "string"
+        }
+      }
+    },
+    "next_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "reason_code",
+        "automatic"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "inventory",
+            "check",
+            "wifi.status",
+            "wifi.recover",
+            "google.guide",
+            "auth.list",
+            "intent.list"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "automatic": {
+          "const": false
+        }
+      }
+    },
+    "inventory_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alias",
+        "masked_serial",
+        "state",
+        "model",
+        "product",
+        "device",
+        "usb_eligible"
+      ],
+      "properties": {
+        "alias": {
+          "type": "string"
+        },
+        "masked_serial": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "device",
+            "offline",
+            "unauthorized",
+            "no permissions",
+            "authorizing",
+            "recovery",
+            "sideload",
+            "bootloader",
+            "host",
+            "unknown"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "device": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usb_eligible": {
+          "type": "boolean"
+        }
+      }
+    },
+    "package_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "version",
+        "version_code"
+      ],
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gms": {
+          "$ref": "#/$defs/package_entry"
+        },
+        "gsf": {
+          "$ref": "#/$defs/package_entry"
+        },
+        "vending": {
+          "$ref": "#/$defs/package_entry"
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alias",
+        "masked_serial",
+        "transport",
+        "created_at",
+        "expires_at",
+        "revoked",
+        "purpose",
+        "actions",
+        "not_timeprice",
+        "approved_open_refs"
+      ],
+      "properties": {
+        "alias": {
+          "type": "string"
+        },
+        "masked_serial": {
+          "type": "string"
+        },
+        "transport": {
+          "const": "usb"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "purpose": {
+          "enum": [
+            "phase1-readonly",
+            "phase1-open-wifi",
+            "phase1-google-readonly",
+            "phase1-acceptance"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "check",
+              "wifi_status",
+              "wifi_open_apply",
+              "wifi_protected_verify",
+              "wifi_recover",
+              "google_guide",
+              "google_verify"
+            ]
+          }
+        },
+        "not_timeprice": {
+          "const": true
+        },
+        "approved_open_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "data_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inventory_item"
+          }
+        },
+        "packages": {
+          "$ref": "#/$defs/packages"
+        },
+        "authorizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/authorization"
+          }
+        },
+        "intents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pending_intent"
+          }
+        },
+        "dispositions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/local_disposition_audit"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "BLOCKED",
+              "FAIL"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "properties": {
+          "error": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_transition": {
+            "const": true
+          }
+        },
+        "required": [
+          "observed_transition"
+        ]
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "wifi.connect"
+          },
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          },
+          "write_dispatched": {
+            "const": true
+          },
+          "reason_code": {
+            "const": "WIFI_ASSOCIATION_AND_IP_OBSERVED"
+          }
+        },
+        "required": [
+          "operation",
+          "state",
+          "verified",
+          "write_dispatched",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "write_dispatched": {
+            "const": false
+          }
+        },
+        "required": [
+          "write_dispatched"
+        ]
+      },
+      "then": {
+        "properties": {
+          "observed_transition": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "verified": {
+                "const": true
+              }
+            }
+          },
+          {
+            "properties": {
+              "reason_code": {
+                "const": "LOCAL_DISPOSITION_RECORDED"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "verified"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "write_dispatched": {
+            "const": true
+          }
+        },
+        "required": [
+          "write_dispatched"
+        ]
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "wifi.connect"
+          },
+          "mode": {
+            "const": "apply"
+          },
+          "reason_code": {
+            "enum": [
+              "OUTCOME_UNKNOWN",
+              "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+              "PERMISSION_DENIED",
+              "CONNECT_REJECTED",
+              "VERIFICATION_MISMATCH"
+            ]
+          },
+          "pending_intent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "reason_code",
+          "pending_intent_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INVENTORY_OBSERVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "DEVICE_BASELINE_VERIFIED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "WIFI_ASSOCIATION_AND_IP_OBSERVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "ALREADY_SATISFIED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "GOOGLE_ACCOUNT_OBSERVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "AUTHORIZATION_REGISTERED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "AUTHORIZATION_LISTED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "AUTHORIZATION_REVOKED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "OPEN_NETWORK_APPROVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INTENT_VERIFIED_SATISFIED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INTENT_LISTED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "WIFI_HUMAN_INPUT_REQUIRED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "MANUAL_REQUIRED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "GOOGLE_HUMAN_GUIDANCE_REQUIRED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "MANUAL_REQUIRED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "GOOGLE_HUMAN_REPORT_WAITING"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "MANUAL_REQUIRED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "UNVERIFIED_COMBO"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "UNSUPPORTED_OS"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "DEVICE_UNAUTHORIZED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "AUTHORIZATION_EXPIRED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "PERMISSION_DENIED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "DEVICE_LOCKED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "TRANSPORT_DISCONNECTED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "PRODUCTION_ADB_UNTRUSTED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "READ_TIMEOUT"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "STATE_CONFLICT"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "WIFI_DISABLED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "GMS_UNAVAILABLE"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "NETWORK_UNAVAILABLE"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "GOOGLE_RISK_CONTROL"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "CREDENTIAL_CHANNEL_UNAVAILABLE"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "IDENTITY_MISMATCH"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "PENDING_INTENT"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "CONNECT_REJECTED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "FAIL"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "VERIFICATION_MISMATCH"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "FAIL"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "WRONG_ACCOUNT"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "FAIL"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "ACCOUNT_NOT_OBSERVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "FAIL"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INTERNAL_ERROR"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "FAIL"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "PLAN_ONLY"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INVALID_REQUEST"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "USER_CANCELLED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "WRITE_NOT_DISPATCHED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "AUTHORIZATION_EXPIRED_BEFORE_WRITE"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "NO_PENDING_INTENT"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": false
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "HUMAN_REPORT_CANCELLED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "NOT_RUN"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "OBSERVATION_UNAVAILABLE"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "BLOCKED"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "LOCAL_DISPOSITION_RECORDED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "PASS"
+          },
+          "verified": {
+            "const": null
+          }
+        },
+        "required": [
+          "state",
+          "verified"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inventory"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "INTERNAL_ERROR",
+              "INVENTORY_OBSERVED",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "USER_CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "check"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_BASELINE_VERIFIED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "IDENTITY_MISMATCH",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "wifi.status"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "IDENTITY_MISMATCH",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "STATE_CONFLICT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED",
+              "VERIFICATION_MISMATCH",
+              "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+              "WIFI_DISABLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "wifi.connect"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "dry_run",
+              "apply"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "ALREADY_SATISFIED",
+              "AUTHORIZATION_EXPIRED",
+              "AUTHORIZATION_EXPIRED_BEFORE_WRITE",
+              "CONNECT_REJECTED",
+              "CREDENTIAL_CHANNEL_UNAVAILABLE",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "IDENTITY_MISMATCH",
+              "INTENT_VERIFIED_SATISFIED",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "OUTCOME_UNKNOWN",
+              "PENDING_INTENT",
+              "PERMISSION_DENIED",
+              "PLAN_ONLY",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "STATE_CONFLICT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED",
+              "VERIFICATION_MISMATCH",
+              "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+              "WIFI_DISABLED",
+              "WRITE_NOT_DISPATCHED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "wifi.manual"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "manual_report"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "HUMAN_REPORT_CANCELLED",
+              "IDENTITY_MISMATCH",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "STATE_CONFLICT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED",
+              "VERIFICATION_MISMATCH",
+              "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+              "WIFI_DISABLED",
+              "WIFI_HUMAN_INPUT_REQUIRED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "wifi.recover"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "IDENTITY_MISMATCH",
+              "INTENT_VERIFIED_SATISFIED",
+              "INTERNAL_ERROR",
+              "NO_PENDING_INTENT",
+              "OBSERVATION_UNAVAILABLE",
+              "PENDING_INTENT",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "google.guide"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "GMS_UNAVAILABLE",
+              "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+              "IDENTITY_MISMATCH",
+              "INTERNAL_ERROR",
+              "NETWORK_UNAVAILABLE",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "google.verify"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "manual_report"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "ACCOUNT_NOT_OBSERVED",
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "GMS_UNAVAILABLE",
+              "GOOGLE_ACCOUNT_OBSERVED",
+              "GOOGLE_HUMAN_REPORT_WAITING",
+              "GOOGLE_RISK_CONTROL",
+              "HUMAN_REPORT_CANCELLED",
+              "IDENTITY_MISMATCH",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "UNSUPPORTED_OS",
+              "UNVERIFIED_COMBO",
+              "USER_CANCELLED",
+              "WRONG_ACCOUNT"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "auth.register"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_mutation"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_REGISTERED",
+              "DEVICE_LOCKED",
+              "INTERNAL_ERROR",
+              "OBSERVATION_UNAVAILABLE",
+              "PERMISSION_DENIED",
+              "PRODUCTION_ADB_UNTRUSTED",
+              "READ_TIMEOUT",
+              "TRANSPORT_DISCONNECTED",
+              "USER_CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "auth.list"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_LISTED",
+              "INTERNAL_ERROR"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "auth.revoke"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_mutation"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_REVOKED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "INTERNAL_ERROR"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "auth.approve-open"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_mutation"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_EXPIRED",
+              "DEVICE_LOCKED",
+              "DEVICE_UNAUTHORIZED",
+              "INTERNAL_ERROR",
+              "OPEN_NETWORK_APPROVED"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "intent.list"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_read_only"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "INTENT_LISTED",
+              "INTERNAL_ERROR"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "intent.dispose"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "local_mutation"
+            ]
+          },
+          "reason_code": {
+            "enum": [
+              "DEVICE_LOCKED",
+              "INTERNAL_ERROR",
+              "LOCAL_DISPOSITION_RECORDED",
+              "NO_PENDING_INTENT"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reason_code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "const": "INVENTORY_OBSERVED"
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "items"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_REGISTERED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "authorizations"
+            ],
+            "properties": {
+              "authorizations": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_REVOKED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "authorizations"
+            ],
+            "properties": {
+              "authorizations": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "OPEN_NETWORK_APPROVED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "authorizations"
+            ],
+            "properties": {
+              "authorizations": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "AUTHORIZATION_LISTED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "authorizations"
+            ],
+            "properties": {
+              "authorizations": {
+                "minItems": 0,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "INTENT_LISTED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "intents"
+            ],
+            "properties": {
+              "intents": {
+                "minItems": 0,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "LOCAL_DISPOSITION_RECORDED"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "dispositions"
+            ],
+            "properties": {
+              "dispositions": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "x-authority": "Candidate companion only; no runtime replacement or PASS claim before architect/QA sign-off.",
+  "x-candidate-validation": {
+    "contract_file": "src/adbflow/contract_v2.json",
+    "reason_status_verified_mapping_exact": true,
+    "operation_reason_whitelists_exact": true,
+    "unknown_verified_null": true,
+    "pending_schema_has_no_target_binding_fields": true
+  }
+}

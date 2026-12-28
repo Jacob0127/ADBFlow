@@ -1,0 +1,1183 @@
+# AdbFlow v2 hardened 契约候选（生成式可读索引）
+
+> 机器唯一权威：[contract_v2.json](../../src/adbflow/contract_v2.json)。结构性 companion：[contract_v2.schema.json](../../src/adbflow/contract_v2.schema.json)。本文由 `tools/render_contract_v2_doc.py` 从契约 JSON 生成；如有差异，以 JSON 为准。
+
+契约标识：`adbflow-phase1-v2-hardened`；schema：`2.0`；状态：`PROPOSED_CANDIDATE_FOR_ARCHITECT_AND_QA_SIGNOFF`。
+
+本文件是 Item 105 P0 保守修订的候选成品，供架构师和独立 QA 审阅；它尚不是最终签发权威契约，也不授权生产实现、真机写入、API37 生产/认证或认证矩阵扩展。
+
+冻结 v1 字节摘要：`ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38`；v1 与历史 1df/证据不继承 PASS。
+
+## 状态、verified 与 truth
+
+| state | exit | ok | 语义 |
+|---|---:|---|---|
+| `PASS` | 0 | true | 契约定义的完成；目标观测 PASS 通常 verified=true，唯一本地处置 PASS 例外为 verified=null。 |
+| `MANUAL_REQUIRED` | 10 | false | 到达安全人工检查点，非成功或失败；verified=null。 |
+| `BLOCKED` | 20 | false | 外部、授权、能力、未知或未决事实阻止继续；按行给出 verified。 |
+| `FAIL` | 30 | false | 可信否定、确定失败或内部故障；内部故障不捏造设备否定。 |
+| `NOT_RUN` | 40 | false | 证明本次未派发目标写；verified 仍按行，取消与未派发为 null。 |
+
+### Truth 三态
+
+- `POSITIVE`：Complete, trusted, fresh, current-command and current-object-bound evidence confirms the operation's exact observed predicate.
+- `TRUSTED_NEGATIVE`：Evidence of equal quality explicitly proves that exact observed predicate absent or false.
+- `UNKNOWN`：Missing, empty, stderr-only, anomalous-stderr, truncated, oversized, invalid-encoding, unrecognized, contradictory, mixed, timed-out, service-ambiguous, or scope-incomplete evidence; never negative.
+
+### verified 三值
+
+- `true`：Only a trusted POSITIVE observation satisfying the exact operation predicate, or an explicitly catalogued trusted local metadata fact, may set verified=true.
+- `false`：Only a catalogued trusted NEGATIVE or definite failure observation may set verified=false.
+- `null`：UNKNOWN, unavailable, plan, cancellation before dispatch, manual non-verdict, operational non-observation block, internal fault, or pure-local disposition; JSON null is mandatory.
+
+API37：API37 is outside API30-36 production candidate range. It produces only stable zero-write UNSUPPORTED_OS rows with verified=null and cannot be used as a production POSITIVE or TRUSTED_NEGATIVE observation.
+Parser：Parsers expose truth and a stable parser_id/reason; no boolean adapter may collapse UNKNOWN into false, an absent package, disabled proxy, stable target, trusted negative, or write eligibility.
+
+## 写前安全路径与 observed_transition
+
+Target-changing operation wifi.connect apply security=open only; zero ADB writes for every other path.
+
+- `SAFE_NOOP_TWO_POSITIVE`：Two fresh consistent complete POSITIVEs prove target association and a usable current-interface IP.；结果 `ALREADY_SATISFIED`。
+- `SAFE_ELIGIBLE_TWO_NEGATIVE`：Two fresh consistent complete TRUSTED_NEGATIVEs prove neither the target nor any ruled other target is satisfied, all ruled dependencies are trustworthy, and route/VPN/proxy/portal are individually trusted CLEAR; all B3 and policy gates must also pass.；结果 `MAY_ARM_PENDING_THEN_DECIDE_POPEN_START`。
+- 其它路径：{"dispatch_eligibility":false,"device_write_calls":0,"pending_creation":false,"existing_pending":"UNCHANGED","verified":"row-exact; UNKNOWN is always null","reason":"ONLY_A_MATCHING_EXIT_CATALOG_ROW"}
+- `observed_transition=true` 唯一条件：Trusted pre-write TRUSTED_NEGATIVE baseline plus trusted post-Popen TRUSTED_POSITIVE proof, for the same invocation, operation, canonical device, exact target, and complete association-plus-usable-IP predicate.
+- 否则：Always false when no dual proof; never inferred from Popen, write_dispatched, return code zero, one weak text marker, later invocation, other target, API37, or a historical pending record.
+
+## Dispatch 不可逆事实、marker 与 cleanup
+
+### write_ahead
+
+- `before_popen_start`：Synchronously persist a schema-valid pending with phase=armed, write_dispatched=false, verified=null, verified_scope=NONE, and sanitized original_device before the Popen start decision.
+- `durable_record_survives_lock_release`：True
+- `atomic_commit`：fsync payload and replacement before a Popen-start decision may use it; partial/temporary state is never a committed pending.
+
+### popen_success
+
+- `fact`：A successful Popen call commits write_dispatched=true as an irreversible invocation fact; phase becomes dispatched only when that fact is durably persisted.
+- `monotonic`：write_dispatched changes false to true at most once and never moves back on timeout, cancellation, disconnect, error, state-write failure, archive, serialization, lock-release failure, or crash recovery.
+- `commit_failure`：If persisting dispatched loses or cannot confirm the write, the response still keeps write_dispatched=true and OUTCOME_UNKNOWN. The durable armed or dispatched record is retained and recovery blocks replay rather than trusting phase=armed as no-write proof.
+- `recovery_rule`：Any active pending recovered without its same-live invocation capability is unresolved possible-dispatch. Never replay, never erase, never assume verified=false or no-write; explicit local disposition is available, and only an already durable verified=true fact may be finalized without fresh target inference.
+
+### terminal_observation
+
+- `positive`：Only dual evidence may PASS and set observed_transition=true; persist verified=true, observed_transition=true, and the scope before archive. If fact persistence fails, the response retains already-established verified=true; if archive fails after durable fact commit, pending retains that fact.
+- `negative`：Only trusted terminal negative evidence may FAIL CONNECT_REJECTED or VERIFICATION_MISMATCH (or the exact authenticated permission reason). Persist the negative fact before archive; a persistence/archive failure cannot rewrite it as verified=null or erase dispatch.
+- `unknown`：Any absence of trusted terminal evidence returns BLOCKED OUTCOME_UNKNOWN with write_dispatched=true, observed_transition=false, verified=null, and pending retained.
+
+### state_commit_and_lock_release
+
+- `separate`：True
+- `rule`：The outcome commits before lock release is attempted. Release failure, CloseHandle failure, or lost ownership appends only fixed cleanup diagnostics; it cannot roll back or overwrite the committed reason, status, verified, observed_transition, device, pending id, or write fact.
+- `locked_future_safety`：A release failure that leaves ownership uncertain fails closed and may block future work, but it never turns an already completed outcome into success/failure of another kind.
+- `serialization`：Optional diagnostics/data serialization failure drops only optional presentation fields. Core reason/status/verified/write/transition/device/pending facts come from a fixed validated template and are never reconstructed using stale v1 defaults; if no safe core envelope can be emitted, no fake PASS is emitted and durable pending survives.
+
+### Marker 边界
+
+- `pre_popen_rejection`：{"allowed_only_for":"An archive-as-aborted/rejected decision before Popen success when the whole candidate output is exactly matched by a certified rejection grammar and explicitly bound to the issued command and target/object.","insufficient":["empty output","stderr-only text","generic substring","mixed/conflicting output","rc0 without grammar","unauthenticated service text"],"result":"No Popen success fact exists; WRITE_NOT_DISPATCHED or USER_CANCELLED has verified=null and pending is archived aborted only by a successful durable commit."}
+- `after_popen_success`：{"default":"NO_TEXT_MARKER_EARLY_ARCHIVE","examples_with_no_exception":["permission","Permission denied","Connection failed","SecurityException","any other stdout/stderr text"],"result":"RETAIN_PENDING_DISPATCHED_OR_UNKNOWN_FACT","facts":{"write_dispatched":true,"observed_transition":false,"verified":null,"original_device_preserved":true},"next":"WAIT_FOR_TRUSTED_SAME_INVOCATION_TERMINAL_OBSERVATION; never infer rejection, success, or no-dispatch from text."}
+- `certified_post_popen_terminal_negative`：Text may contribute only alongside a separate exact command/object-bound authenticated receipt and a trusted terminal negative observation; it cannot archive early while either piece is absent or contradictory.
+- `enabled_unauthenticated_exceptions`：[]
+- `future_exception_gate`：["exact whole-output grammar","certified command plus OEM combination","independent QA per-combination argument that partial effects cannot be hidden"]
+- `future_exception_status`：DISABLED_NOT_INCLUDED_IN_THIS_CANDIDATE
+
+### 结果提交后的正交故障 overlay
+
+- `REVOKE_COMMITTED_AFTER_POPEN_SUCCESS`：{"id":"REVOKE_COMMITTED_AFTER_POPEN_SUCCESS","applies_to":"Any open-apply invocation after its Popen success fact is committed, whether its primary result is known or still OUTCOME_UNKNOWN.","primary_row_requirement":"Keep the primary row and irreversible write_dispatched=true fact; apply the committed new revocation epoch to every later authorization/write decision.","preserves":["reason_code","status","exit_code","verified","verified_scope","write_dispatched","observed_transition","device","pending_intent_id","pending_effect"],"adds_observations":{},"future_work":"BLOCK_FUTURE_WRITES_AND_NEVER_RESURRECT_REVOKED_AUTHORIZATION","forbidden":"No false write_dispatched rollback and no stale authorization or pending cleanup that erases the established dispatch fact."}
+- `LOCK_RELEASE_OR_CLOSEHANDLE_FAILURE_AFTER_COMMIT`：{"id":"LOCK_RELEASE_OR_CLOSEHANDLE_FAILURE_AFTER_COMMIT","applies_to":"Every committed exit whose operation held the canonical device lock when the result was committed.","primary_row_requirement":"Select and validate the normal primary row before attempting cleanup.","preserves":["reason_code","status","exit_code","verified","verified_scope","write_dispatched","observed_transition","device","pending_intent_id","pending_effect"],"adds_observations":{"lock_release_failed":true,"lock_ownership_lost":true},"future_work":"FAIL_CLOSED_UNTIL_OWNERSHIP_AND_LOCK_CLEANUP_STATE_IS_KNOWN","forbidden":"No INTERNAL_ERROR/PASS/FAIL/OUTCOME_UNKNOWN substitution and no undocumented unlocked retry because cleanup failed."}
+- `OPTIONAL_RESULT_DIAGNOSTIC_SERIALIZATION_FAILURE`：{"id":"OPTIONAL_RESULT_DIAGNOSTIC_SERIALIZATION_FAILURE","applies_to":"Every exit after core reason/status/verified/write/transition/device/pending result facts are fixed and validated.","primary_row_requirement":"Retain the validated primary row; omit optional data/observations that cannot be serialized safely.","preserves":["reason_code","status","exit_code","verified","verified_scope","write_dispatched","observed_transition","device","pending_intent_id","pending_effect"],"adds_observations":{},"forbidden":"No stale v1 verified=false default, raw exception/path text, fake PASS, or rollback of durable pending facts."}
+
+## B3 授权线性化与撤销 epoch
+
+- `rule_id`：B3
+- `candidate_mechanism`：ONE_CANONICAL_DEVICE_LOCK_PLUS_PERSISTED_MONOTONIC_REVOCATION_EPOCH
+- `canonical_device_key`：sha256('adbflow.lock.v1:usb:' + raw serial bytes), lowercase 64-hex
+- `covered_transaction`：["authorization RMW: register, approve-open, revoke","final authorization and epoch check","pending write-ahead arm and reservation","Popen-start decision","local disposition commit"]
+  - authorization RMW: register, approve-open, revoke
+  - final authorization and epoch check
+  - pending write-ahead arm and reservation
+  - Popen-start decision
+  - local disposition commit
+- `epoch`：{"persisted":true,"kind":"nonnegative integer generation stored with the canonical device authority record","monotonic":true,"increase":"A committed revoke increments the epoch exactly once under the same lock. Expiry is evaluated from the committed authorization time under the same lock.","write_rules":"Register/approve/open metadata RMW preserves the observed epoch and cannot reset or lower it; stale writers compare the commit generation before replacement.","unknown_or_corrupt":"Fail closed to INTERNAL_ERROR or OUTCOME_UNKNOWN according to whether Popen success is already known; never fall back to unlocked execution or epoch zero."}
+- `ordering_inside_lock`：["Acquire the one canonical device lock and verify ownership/fence before reading or replacing authority, pending, or disposition state.","Read authorization, expiry, action, target approval as applicable, and persisted revocation epoch from one locked snapshot.","For open apply, persist pending armed, then re-read epoch, authorization expiry/revocation, target approval, and ownership immediately before deciding Popen start.","Only the still-owned transaction may issue a Popen start decision; a committed revoke epoch or expired/revoked authorization prevents it.","Commit state outcome first, then release the OS lock/handle in a separate cleanup phase. Release failure cannot alter committed facts."]
+  - Acquire the one canonical device lock and verify ownership/fence before reading or replacing authority, pending, or disposition state.
+  - Read authorization, expiry, action, target approval as applicable, and persisted revocation epoch from one locked snapshot.
+  - For open apply, persist pending armed, then re-read epoch, authorization expiry/revocation, target approval, and ownership immediately before deciding Popen start.
+  - Only the still-owned transaction may issue a Popen start decision; a committed revoke epoch or expired/revoked authorization prevents it.
+  - Commit state outcome first, then release the OS lock/handle in a separate cleanup phase. Release failure cannot alter committed facts.
+- `revocation_outcomes`：{"committed_before_popen":"Zero Popen/write calls. If no pending was armed, use the row-exact live-auth block; if the defensive final check occurs after arm, archive aborted when commit succeeds (or retain armed on commit failure) and use AUTHORIZATION_EXPIRED_BEFORE_WRITE with write_dispatched=false.","arrives_after_popen_success":"Never erase write_dispatched=true or original pending/device facts. The write outcome remains governed by trusted terminal evidence; the committed revoke blocks future writes and cannot be resurrected by a stale approval.","revocation_never_resurrects":true}
+- `lock_failures`：{"busy_or_wait_exhausted":"DEVICE_LOCKED, verified=null, zero write; wait is bounded by lock-wait-ms.","acquire_infrastructure":"INTERNAL_ERROR, verified=null, fail closed with zero write.","ownership_or_fence_loss_before_popen":"Do not issue Popen; INTERNAL_ERROR with zero write and conservatively retained pending if armed.","ownership_or_fence_loss_after_popen":"OUTCOME_UNKNOWN unless an already established terminal fact exists; retain irreversible dispatch fact and block future writes.","CloseHandle_or_release_exception":"Mark cleanup as failed/ownership unknown, do not retry unlocked work, and preserve the already committed result or unknown write fact."}
+- `linearization_proof_required`：Independent QA must show with real cross-process OS locks/handles and controlled interleavings that every observable approve/register/revoke/final-check/arm/Popen-start/dispose/cleanup interleaving has one valid serialization.
+
+## Option A pending 绑定与 v2 记录
+
+- `policy_id`：OPTION_A_NO_PERSISTENT_TARGET_BINDING
+- `sole_allowed_branch`：true
+- `persist_target_ssid`：false
+- `persist_target_dependent_tag`：false
+- `persist_new_secret`：false
+- `cross_target_automatic_archive`：false
+- `cross_target_automatic_verified`：false
+- `later_target_satisfaction_cannot_confirm_earlier_intent`：true
+- `same_live_invocation_only`：{"association_holder":"ONE_SHOT_PROCESS_MEMORY_CAPABILITY","persisted":false,"reusable_after_return_or_restart":false,"binds":["canonical_device_key","intent_id","operation","target_bytes","invocation_nonce"],"confirmation_basis":"The exact target association exists only in the still-live invocation that armed the intent; trusted same-invocation pre/post evidence may archive that exact intent."}
+- `unresolved_after_restart_unknown_or_other_target`：{"truth":"UNKNOWN","verified":null,"pending":"RETAINED","usual_reason_code":"PENDING_INTENT","resolution":"EXPLICIT_LOCAL_DISPOSITION_ONLY","never_search_other_pending_targets":true}
+- `durable_preverified_exception`：If verified=true was already durably recorded before a crash or archive fault, a later read-only finalizer may move that fact to verified history without consulting a target; this finalizes an existing fact and creates no new verification.
+- `pending_schema_ref`：#/pending_intent_schema
+
+活动 pending 记录是封闭对象，`additionalProperties=false`：
+
+```json
+{
+  "title": "AdbFlow v2 secret-free active pending write intent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "contract_id",
+    "canonical_device_key",
+    "operation",
+    "intent_id",
+    "phase",
+    "created_at",
+    "updated_at",
+    "write_dispatched",
+    "observed_transition",
+    "verified",
+    "verified_scope",
+    "original_device"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "pending_write_intent"
+    },
+    "schema_version": {
+      "const": "2.0"
+    },
+    "contract_id": {
+      "const": "adbflow-phase1-v2-hardened"
+    },
+    "canonical_device_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation": {
+      "const": "wifi.connect.open"
+    },
+    "intent_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "phase": {
+      "enum": [
+        "armed",
+        "dispatched"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "write_dispatched": {
+      "type": "boolean"
+    },
+    "observed_transition": {
+      "type": "boolean"
+    },
+    "verified": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "verified_scope": {
+      "enum": [
+        "NONE",
+        "HOST_INVENTORY",
+        "DEVICE_BASELINE",
+        "ASSOCIATION_AND_USABLE_IP",
+        "ACCOUNT_PRESENCE_ONLY",
+        "AUTHORIZATION_METADATA",
+        "LOCAL_INTENT_METADATA",
+        "PLAN_ONLY"
+      ]
+    },
+    "original_device": {
+      "$ref": "#/$defs/device_object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "armed"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "properties": {
+          "write_dispatched": {
+            "const": false
+          },
+          "observed_transition": {
+            "const": false
+          },
+          "verified": {
+            "type": "null"
+          },
+          "verified_scope": {
+            "const": "NONE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "dispatched"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "properties": {
+          "write_dispatched": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_transition": {
+            "const": true
+          }
+        },
+        "required": [
+          "observed_transition"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verified": {
+            "const": true
+          },
+          "verified_scope": {
+            "const": "ASSOCIATION_AND_USABLE_IP"
+          },
+          "write_dispatched": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verified": {
+            "const": true
+          }
+        },
+        "required": [
+          "verified"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verified_scope": {
+            "const": "ASSOCIATION_AND_USABLE_IP"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verified": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "verified"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verified_scope": {
+            "const": "NONE"
+          }
+        }
+      }
+    }
+  ],
+  "x-runtime-invariants": [
+    "write_dispatched changes only false to true after Popen success and never back.",
+    "verified=true and observed_transition=true record an already established same-invocation fact; persistence failure cannot erase the in-memory response fact.",
+    "No SSID, credential, raw serial, target-dependent binding value, or newly persisted secret is a field or nested value.",
+    "A durable armed record recovered without its live invocation capability is unresolved possible-dispatch, never proof of no write."
+  ]
+}
+```
+
+该 schema 不含目标绑定字段或任何新持久秘密。`armed` 只表示写前记录；`dispatched` 只表示 Popen 成功事实已持久；未知观测保持 `verified=null`，不是 `verified=false`。
+
+## M2 纯本地 disposition
+
+- `operation`：intent.dispose
+- `semantics`：M2_PURE_LOCAL_EXPLICIT_DISPOSITION
+- `requires`：["REQUIRED_VALUELESS_CONFIRM_LOCAL_DISPOSITION_SWITCH","VALID_CANONICAL_LOWERCASE_UUID_V4","CANONICAL_DEVICE_LOCK","CONSISTENT_EPOCH_PIN","MATCHING_ACTIVE_PENDING"]
+- `explicit_confirmation`：Presence of the required valueless switch is the complete confirmation signal; a following value is invalid, no original input is read or retained for this switch, and absence is global INVALID_REQUEST.
+- `forbidden_dependencies`：["ADB","DEVICE_TRANSPORT","TARGET_READ","CREDENTIAL_READ","LIVE_AUTHORIZATION_OK","TIMEOUT_OR_BACKGROUND_DISPOSAL"]
+- `allowed_local_auth_states`：["OFFLINE","EXPIRED","REVOKED","ACTIVE","UNREACHABLE","LOCAL_AUTH_RECORD_ABSENT"]
+- `no_authorization_revival`：true
+- `no_authorization_extension`：true
+- `no_device_write`：true
+- `no_credential_or_target_read`：true
+- `outcome`：{"reason_code":"LOCAL_DISPOSITION_RECORDED","status":"PASS","exit_code":0,"verified":null,"verified_scope":"LOCAL_INTENT_METADATA","write_dispatched":false,"observed_transition":false}
+- `durable_commit`：{"model":"ONE_RECOVERABLE_ATOMIC_LOCAL_TRANSITION_FROM_ACTIVE_PENDING_TO_IMMUTABLE_HISTORY_AUDIT","active_slot_after_commit":"CLEARED","history_filename":"intent-history/<intent-uuid>.local-disposition-recorded.json","original_pending":"Copied as a nested original_pending object without changing original write_dispatched, original_device, phase, provenance, verified, observed_transition, intent id, timestamps, or other pending facts; its canonical UTF-8 JSON digest is recorded.","history_audit":"The outer local_disposition audit is the immutable redacted history record. Its verified is JSON null and records zero transport/device/credential/write calls and no authorization revival.","atomicity":"A durable intent-disposition journal or equivalent recoverable single commit must ensure that recovery observes either the original active pending record or the complete history audit, never silent loss. Temporary names are generated below the canonical root, fsynced, and recovered idempotently before the active slot is cleared.","failure":"Before commit, any fault leaves the original active pending facts intact and returns INTERNAL_ERROR with verified=null and zero current-invocation write. After commit, lock-release or optional-result failures cannot change the committed LOCAL_DISPOSITION_RECORDED outcome.","audit_redaction":"Only fixed confirmation channel metadata, opaque canonical key, already-sanitized original device, original pending facts, timestamps, and zero-effect counters are retained; no raw serial, target string, credential, confirmation value, raw output, or exception text is stored."}
+- `reason_whitelist`：["LOCAL_DISPOSITION_RECORDED","NO_PENDING_INTENT","DEVICE_LOCKED","INTERNAL_ERROR"]
+- `forbidden_reason_prefixes_or_tokens`：["AUTHORIZATION_EXPIRED","AUTHORIZATION_EXPIRED_BEFORE_WRITE","DEVICE_UNAUTHORIZED","USER_CANCELLED","OUTCOME_UNKNOWN","OBSERVATION_UNAVAILABLE","TRANSPORT_DISCONNECTED","READ_TIMEOUT"]
+
+封闭审计/history 对象：
+
+```json
+{
+  "title": "AdbFlow v2 immutable redacted local-disposition history and audit record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "contract_id",
+    "intent_id",
+    "resolution",
+    "recorded_at",
+    "locally_confirmed",
+    "confirmation_channel",
+    "original_pending",
+    "original_pending_canonical_sha256",
+    "local_disposition"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "local_disposition_audit"
+    },
+    "schema_version": {
+      "const": "2.0"
+    },
+    "contract_id": {
+      "const": "adbflow-phase1-v2-hardened"
+    },
+    "intent_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "resolution": {
+      "const": "LOCAL_DISPOSITION_RECORDED"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "locally_confirmed": {
+      "const": true
+    },
+    "confirmation_channel": {
+      "const": "REQUIRED_VALUELESS_LOCAL_SWITCH"
+    },
+    "original_pending": {
+      "$ref": "#/$defs/pending_intent"
+    },
+    "original_pending_canonical_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "local_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason_code",
+        "status",
+        "exit_code",
+        "verified",
+        "verified_scope",
+        "transport_calls",
+        "device_read_calls",
+        "credential_reads",
+        "write_start_calls",
+        "authorization_check_performed",
+        "authorization_revived",
+        "original_write_dispatched",
+        "original_observed_transition",
+        "original_verified"
+      ],
+      "properties": {
+        "reason_code": {
+          "const": "LOCAL_DISPOSITION_RECORDED"
+        },
+        "status": {
+          "const": "PASS"
+        },
+        "exit_code": {
+          "const": 0
+        },
+        "verified": {
+          "type": "null"
+        },
+        "verified_scope": {
+          "const": "LOCAL_INTENT_METADATA"
+        },
+        "transport_calls": {
+          "const": 0
+        },
+        "device_read_calls": {
+          "const": 0
+        },
+        "credential_reads": {
+          "const": 0
+        },
+        "write_start_calls": {
+          "const": 0
+        },
+        "authorization_check_performed": {
+          "const": false
+        },
+        "authorization_revived": {
+          "const": false
+        },
+        "original_write_dispatched": {
+          "type": "boolean"
+        },
+        "original_observed_transition": {
+          "type": "boolean"
+        },
+        "original_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+本地语义：{"current_invocation_target_fact":"write_dispatched describes only whether this invocation's Popen open-apply call succeeded. A durable pending's original write_dispatched is preserved as a nested audit fact and is never copied into the current disposal invocation's top-level write_dispatched.","observed_transition":"Only a same-invocation trusted pre-negative/post-positive open-apply pair sets true. Local archive, finalized prior verified facts, dispose, and read-only recover never set true.","history":"Atomic move into intent-history under generated validated names; archived bytes/facts remain immutable and are not new target writes. Redacted audit is the history record for local disposition.","finalized_prior_verified_fact":{"state":"PASS","reason_code":"INTENT_VERIFIED_SATISFIED","verified":true,"verified_scope":"ASSOCIATION_AND_USABLE_IP","write_dispatched":false,"observed_transition":false,"basis":"Pending already durably recorded verified=true from the earlier same-live invocation; this invocation confirms no new target association."},"local_disposition":{"state":"PASS","reason_code":"LOCAL_DISPOSITION_RECORDED","verified":null,"verified_scope":"LOCAL_INTENT_METADATA","write_dispatched":false,"observed_transition":false,"basis":"Explicitly confirmed local history/audit commit only; outer verified is null while original_pending.verified remains unchanged."}}
+
+## UUID、根与路径约束
+
+- `identifiers`：{"request_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"pending_intent_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"user_intent_id":"Parsed only by the same complete anchor pattern as intent-id. Uppercase, braces, missing/extra hyphens, version/variant mismatch, trailing data, percent/escape text, a dot or path suffix, slash, backslash, colon, or non-string is global INVALID_REQUEST; it is never normalized.","canonical_device_key":{"formula":"sha256('adbflow.lock.v1:usb:' + raw serial bytes), lowercase 64-hex","pattern":"^[0-9a-f]{64}$"}}
+- `canonical_root`：{"selection":"The production composition selects one current-user OS known state root and exposes no CLI, environment, file-content, symlink, or relative-path override.","acl":"Root and subdirectories are restricted to the current OS user before use.","allowed_subdirectories":["auth","locks","intents","intent-history"],"all_parent_components":"Every selected root, intermediate directory, target, and temporary path must resolve beneath the already-resolved canonical root and be checked with an OS no-follow/reparse-safe primitive on open where supported; pre/post lstat-style symlink and reparse checks cover stale-entry and replacement races. Any escape, swap, link, junction, mount/reparse redirection, or non-directory is rejected closed."}
+- `path_derivation`：{"authority":"auth/<canonical-device-key>.json","lock":"locks/<canonical-device-key>.lock","active_pending":"intents/<canonical-device-key>.json","history":"intent-history/<validated-record-intent-uuid>.<closed-resolution-token>.json","local_disposition":"intent-history/<validated-record-intent-uuid>.local-disposition-recorded.json","closed_resolution_tokens":["aborted","rejected","mismatch","verified","local-disposition-recorded"],"rule":"Every final basename is derived only from a generated or strictly validated canonical lowercase identifier and a closed literal; no user-controlled path segment is joined.","temporary":"Random lowercase-hex-only hidden temporary basename in the same allowed directory and volume as the final path; O_EXCL/no-follow semantics, fsync, atomic replacement/rename, and link/reparse recheck before and after replacement."}
+- `reject`：["absolute path","drive-qualified or UNC path","either slash direction","colon or alternate stream","dot or dotdot segment","percent/escape decoding","trailing suffix","uppercase/brace/malformed UUID","symlink","junction or other reparse point","path resolving outside canonical root","path-to-path race or swap"]
+- `errors`：Return fixed INTERNAL_ERROR/INVALID_REQUEST rows only; never echo the controllable identifier/path, resolved path, OS exception, or raw value.
+
+## SSID 校验器与零泄漏面
+
+- 单次读取：Each invocation reads at most one target input through echo-free TTY or controlled stdin; it is discarded after the in-memory comparison or approved open apply ends.
+- framing：{"remove_only":"At most one terminating input line ending: CRLF removes both bytes; otherwise LF or CR removes one byte.","no_terminating_line_ending":"The bytes are still candidate content and are accepted only if the selected validator passes.","reject_remaining":"Any remaining or embedded CR or LF is rejected without echo.","framing_changes_content":false}
+- `open_ssid_shell_safe`：{"id":"OPEN_SSID_SHELL_SAFE_V2","applies_to":"Open-network apply input only, plus open-target approval input that must later authorize exactly the same open apply bytes.","regex":"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$","byte_length":{"min":1,"max":32,"encoding":"ASCII subset of UTF-8"},"first_character":"ASCII alphanumeric","remaining_characters":"ASCII alphanumeric, dot, underscore, hyphen","spaces_unicode_quotes_metacharacters":"Rejected; this validator never relaxes for software AP names.","consumer_exception":{"operation":"wifi.connect","mode":"apply","security":"open","allowed_copies":["structured ADB subprocess argv for the one open-network apply call","remote shell/cmd target argument for that same call"],"same_invocation_only":true,"forbidden_copies":["other subprocess argv","environment","stdin-to-ADB","logs","stdout/stderr","JSON result","state","pending","history","evidence","temporary/debug files","error/diagnostic/plan text","later invocation"]}}
+- `protected_ssid_exact_bytes`：{"id":"PROTECTED_SSID_EXACT_BYTES_V2","applies_to":"wifi.manual human-report=completed with security wpa2 or wpa3; wifi.status and wifi.recover use the same memory-only bytes grammar because they compare a user-supplied current target without passing it to ADB.","length":"Complete valid UTF-8 byte length 1 through 32 inclusive; measured on content bytes after only line-ending framing removal.","preserve_exactly":["letter case","leading ordinary U+0020 spaces","trailing ordinary U+0020 spaces","internal ordinary U+0020 spaces","punctuation","graphic Unicode","original UTF-8 encoding sequence (no normalization)"],"forbidden_transforms":["strip or trim content","collapse spaces","Unicode normalization NFC/NFD/NFKC/NFKD","casefold or lower/upper case","locale or OEM rewriting","escape/unescape","re-encode after normalization"],"reject":["empty","more than 32 UTF-8 bytes","invalid UTF-8","NUL U+0000","remaining or embedded CR","remaining or embedded LF","surrogate/non-scalar input"],"comparison":"Decode only to validate the complete byte sequence, then compare the original network association bytes with the original input content bytes for exact equality in process memory. No parser-side trim/casefold/SSID rewrite may be used.","forbidden_surfaces":["ADB argv","ADB environment","stdin-to-ADB","log or trace","stdout/stderr","JSON result","state","pending","history","evidence","error or diagnostic","plan or manifest","temporary file","cross-invocation resume"],"emitted":"Only fixed booleans or counts such as exact comparison succeeded and number of fresh samples; never the target bytes or a reversible encoding."}
+
+分支绑定：
+
+- `wifi.connect` / mode=apply,security=open / `ssid-stdin` → `open_ssid_shell_safe`
+- `auth.approve-open` / live open-apply authorization / `ssid-stdin` → `open_ssid_shell_safe`
+- `wifi.manual` / human-report=completed,security=wpa2|wpa3 / `ssid-stdin` → `protected_ssid_exact_bytes`
+- `wifi.status` / memory-only current-association comparison / `ssid-stdin` → `protected_ssid_exact_bytes`
+- `wifi.recover` / memory-only diagnostic comparison without target-based pending verification / `ssid-stdin` → `protected_ssid_exact_bytes`
+
+禁止分支：["wifi.connect dry_run ssid-stdin","wifi.connect apply wpa2 or wpa3 ssid-stdin","wifi.manual waiting/cancelled/abnormal ssid-stdin"]
+
+## CLI operation 与封闭选项
+
+| CLI | JSON operation | modes | options |
+|---|---|---|---|
+| `inventory` | `inventory` | `read_only` | — |
+| `check` | `check` | `read_only` | `serial`, `lock-wait-ms` |
+| `wifi status` | `wifi.status` | `read_only` | `serial`, `ssid-stdin`, `lock-wait-ms` |
+| `wifi connect` | `wifi.connect` | `dry_run`, `apply` | `serial`, `security`, `mode`, `ssid-stdin`, `lock-wait-ms` |
+| `wifi manual` | `wifi.manual` | `manual_report` | `serial`, `security`, `human-report`, `ssid-stdin`, `lock-wait-ms` |
+| `wifi recover` | `wifi.recover` | `read_only` | `serial`, `ssid-stdin`, `lock-wait-ms` |
+| `google guide` | `google.guide` | `read_only` | `serial`, `lock-wait-ms` |
+| `google verify` | `google.verify` | `manual_report` | `serial`, `human-report`, `lock-wait-ms` |
+| `auth register` | `auth.register` | `local_mutation` | `serial`, `alias`, `ttl-minutes`, `purpose`, `actions` |
+| `auth list` | `auth.list` | `local_read_only` | — |
+| `auth revoke` | `auth.revoke` | `local_mutation` | `serial` |
+| `auth approve-open` | `auth.approve-open` | `local_mutation` | `serial`, `ssid-stdin`, `approval-ref` |
+| `intent list` | `intent.list` | `local_read_only` | — |
+| `intent dispose` | `intent.dispose` | `local_mutation` | `serial`, `intent-id`, `confirm-local-disposition` |
+
+全局解析哨兵：{"reason_code":"INVALID_REQUEST","scope":"all operations and unknown commands, including confirmation absence and every SSID/path/identifier validation failure","never_reaches_operation_dispatch":true,"zero_adb_zero_lock_zero_state":true,"envelope_identity":{"operation":"invalid_request","mode":"invalid_request","device":null,"write_dispatched":false,"observed_transition":false,"verified":null}}
+
+## Envelope 封闭字段
+
+- `schema_version`：constant string 2.0
+- `contract_id`：constant string adbflow-phase1-v2-hardened
+- `request_id`：new canonical lowercase UUID version 4 for this invocation or parse-rejection envelope
+- `operation`：one executable operation key, or literal invalid_request only for the global parse-rejection envelope
+- `mode`：an executable mode allowed for its operation, or literal invalid_request only for that sentinel
+- `device`：null when no device identity is involved, otherwise the original sanitized {alias, masked_serial, transport:usb, model:string|null, identity_verified:boolean}; pending disposal and all post-dispatch faults preserve it
+- `state`：one of PASS, MANUAL_REQUIRED, BLOCKED, FAIL, NOT_RUN
+- `ok`：boolean, true exactly when state is PASS; a local-disposition PASS does not imply device verification
+- `write_dispatched`：monotonic boolean fact for this invocation; true exactly after its open-apply Popen call succeeded, including when pending/intent persistence or later cleanup failed; false for a pure-local dispose even when the original pending fact nested in its audit record was true
+- `observed_transition`：boolean; true only for trusted pre-write negative plus trusted post-write positive dual evidence in this same open-apply invocation; false otherwise and never null
+- `verified`：strict JSON tri-value true|false|null from the matched catalog row; UNKNOWN, cancellation, plan, internal faults, API37 and local disposition are null
+- `verified_scope`：closed enum NONE, HOST_INVENTORY, DEVICE_BASELINE, ASSOCIATION_AND_USABLE_IP, ACCOUNT_PRESENCE_ONLY, AUTHORIZATION_METADATA, LOCAL_INTENT_METADATA, PLAN_ONLY matching the row
+- `reason_code`：one key of reason_definitions used by exactly one or more exit_catalog rows; never a legacy-only v1 name
+- `error`：null outside BLOCKED/FAIL; otherwise strict {code:same reason_code, sanitized_message:that reason's fixed message}; raw exception/output never appears
+- `manual_action`：null unless the row is a contracted manual checkpoint; non-null exactly equals manual_actions[operation]
+- `next`：null or {action:one next_action_allowed_operations, reason_code:string fixed by the producing row, automatic:false}
+- `observations`：object containing only observation_contract allowed keys and types; unknown predicate keys are omitted or null and never defaulted false
+- `pending_intent_id`：null when no pending intent is involved; otherwise that invocation's canonical lowercase UUID version 4, retained on active pending, archived history, local disposition, and post-Popen faults
+- `data`：closed object whose roots are items, packages, authorizations, intents, dispositions; shapes and row-specific presence are in data_shapes and operation_data
+- `observed_at`：UTC RFC3339/ISO-8601 timestamp from the injected clock, or null only where no trustworthy runtime observation timestamp can be constructed
+
+Observations：{"allowed_keys":{"wifi_enabled":["boolean","null"],"airplane_mode_on":["boolean","null"],"proxy_active":["boolean","null"],"vpn_active":["boolean","null"],"portal_suspected":["boolean","null"],"associated_target":["boolean","null"],"has_usable_ip":["boolean","null"],"other_network_associated":["boolean","null"],"stable_samples":["nonnegative_integer","null"],"gms_present":["boolean","null"],"gsf_present":["boolean","null"],"vending_present":["boolean","null"],"google_type_count":["nonnegative_integer","null"],"pending_intent_count":["nonnegative_integer","null"],"saved_network_count_unknown":["boolean","null"],"state_commit_failed":["boolean"],"lock_release_failed":["boolean"],"lock_ownership_lost":["boolean"],"transport_calls":["nonnegative_integer"],"device_read_calls":["nonnegative_integer"],"write_start_calls":["nonnegative_integer"],"authorization_check_performed":["boolean"],"local_disposition_confirmed":["boolean"]},"unknown_rule":"An unknown predicate key is omitted or JSON null; it is never populated as false, zero, an empty stable sample, or a guessed association. Fixed cleanup/call counters are nonnegative integers.","forbidden":["raw serial","raw or encoded target SSID","BSSID","MAC","raw IP address","account name","password","OTP","token","Cookie","raw subprocess output","raw exception/path text","confirmation input value"],"cleanup_diagnostics":"state_commit_failed, lock_release_failed, and lock_ownership_lost are fixed non-secret diagnostics orthogonal to the committed outcome; they never rewrite reason/status/verified/write/transition/device/pending facts."}
+
+## 数据 shape 与 operation data
+
+- `object`：{"type":"object","additionalProperties":false,"properties":["items","packages","authorizations","intents","dispositions"],"absent_field":"omit","null_fields":"forbidden"}
+- `inventory_item`：{"additionalProperties":false,"required":["alias","masked_serial","state","model","product","device","usb_eligible"],"properties":{"alias":{"type":"opaque_serial_alias"},"masked_serial":{"type":"masked_serial"},"state":{"enum":["device","offline","unauthorized","no permissions","authorizing","recovery","sideload","bootloader","host","unknown"]},"model":{"type":"safe_model|null","null_when":"descriptor absent or rejected by whitelist"},"product":{"type":"safe_model|null"},"device":{"type":"safe_model|null"},"usb_eligible":{"type":"boolean","true_rule":"state=device and serial matches canonical USB pattern"}}}
+- `packages`：{"additionalProperties":false,"optional_keys":["gms","gsf","vending"],"each":{"additionalProperties":false,"required":["present","version","version_code"],"properties":{"present":{"type":"boolean"},"version":{"type":"safe_version|null","null_when":"not observed or untrusted whitelist"},"version_code":{"type":"nonnegative_integer|null","null_when":"not observed"}}}}
+- `authorization`：{"additionalProperties":false,"required":["alias","masked_serial","transport","created_at","expires_at","revoked","purpose","actions","not_timeprice","approved_open_refs"],"properties":{"alias":{"type":"alias"},"masked_serial":{"type":"masked_serial"},"transport":{"const":"usb"},"created_at":{"type":"utc_iso8601"},"expires_at":{"type":"utc_iso8601"},"revoked":{"type":"boolean"},"purpose":{"enum":["phase1-readonly","phase1-open-wifi","phase1-google-readonly","phase1-acceptance"]},"actions":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"enum":["check","wifi_status","wifi_open_apply","wifi_protected_verify","wifi_recover","google_guide","google_verify"]}},"not_timeprice":{"const":true},"approved_open_refs":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"type":"approval-ref"}}}}
+- `pending_intent`：{"schema_ref":"#/pending_intent_schema","runtime_validator":"Reject every missing/extra field and every phase/write/verified invariant violation before list or use."}
+- `local_disposition_audit`：{"schema_ref":"#/local_disposition_audit_schema","immutable":true}
+
+- `inventory`：{"items":{"required":true,"array":true,"shape":"inventory_item","empty_allowed":true,"present_on_reason_codes":["INVENTORY_OBSERVED"]}}
+- `check`：{"packages":{"required":false,"array":false,"shape":"packages","present_on_reason_codes":["DEVICE_BASELINE_VERIFIED"]}}
+- `wifi.status`：{}
+- `wifi.connect`：{}
+- `wifi.manual`：{}
+- `wifi.recover`：{}
+- `google.guide`：{}
+- `google.verify`：{"packages":{"required":false,"array":false,"shape":"packages","present_on_reason_codes":["GOOGLE_ACCOUNT_OBSERVED","ACCOUNT_NOT_OBSERVED","GMS_UNAVAILABLE"]}}
+- `auth.register`：{"authorizations":{"required":true,"array":true,"shape":"authorization","length":1,"present_on_reason_codes":["AUTHORIZATION_REGISTERED"]}}
+- `auth.list`：{"authorizations":{"required":true,"array":true,"shape":"authorization","empty_allowed":true,"present_on_reason_codes":["AUTHORIZATION_LISTED"]}}
+- `auth.revoke`：{"authorizations":{"required":true,"array":true,"shape":"authorization","length":1,"present_on_reason_codes":["AUTHORIZATION_REVOKED"]}}
+- `auth.approve-open`：{"authorizations":{"required":true,"array":true,"shape":"authorization","length":1,"present_on_reason_codes":["OPEN_NETWORK_APPROVED"]}}
+- `intent.list`：{"intents":{"required":true,"array":true,"shape":"pending_intent","empty_allowed":true,"present_on_reason_codes":["INTENT_LISTED"]}}
+- `intent.dispose`：{"dispositions":{"required":true,"array":true,"shape":"local_disposition_audit","length":1,"present_on_reason_codes":["LOCAL_DISPOSITION_RECORDED"]}}
+
+Local state writes：{"inventory":[],"check":[],"wifi.status":[],"wifi.manual":[],"google.guide":[],"google.verify":[],"wifi.connect":{"dry_run":[],"apply":["arm_secret_free_pending_before_popen_start","persist_dispatched_fact_after_popen_success","persist_verified_true_or_false_fact_when_established","archive_aborted_when_popen_not_started","archive_rejected_or_mismatch_after_trusted_terminal_negative","archive_verified_same_invocation_positive_or_already_durable_verified_true"]},"wifi.recover":["finalize_only_an_already_durable_verified_true_fact_without_new_target_inference"],"auth.register":["locked_authorization_rmw_preserving_monotonic_epoch"],"auth.revoke":["locked_authorization_rmw_and_exactly_once_epoch_increment"],"auth.approve-open":["locked_authorization_and_approval_metadata_rmw_preserving_monotonic_epoch"],"auth.list":[],"intent.list":[],"intent.dispose":["locked_atomic_local_disposition_archive_and_redacted_audit"]}
+
+## 完整 reason 定义
+
+| reason_code | status/rc | allowed verified | 固定 message |
+|---|---:|---|---|
+| `INVENTORY_OBSERVED` | `PASS/0` | `true` | The host inventory was observed through the pinned ADB client. |
+| `DEVICE_BASELINE_VERIFIED` | `PASS/0` | `true` | The explicitly requested device matched its authorization and a certified release combination. |
+| `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | The target SSID association and a usable IP remained stable in trusted read-only observations. |
+| `ALREADY_SATISFIED` | `PASS/0` | `true` | The target was already associated with a usable IP before any write dispatch. |
+| `GOOGLE_ACCOUNT_OBSERVED` | `PASS/0` | `true` | A current Google account type count was observed after the human confirmation; no account was added by this tool. |
+| `AUTHORIZATION_REGISTERED` | `PASS/0` | `true` | Local authorization metadata was registered for an exact currently connected USB device. |
+| `AUTHORIZATION_LISTED` | `PASS/0` | `true` | Sanitized local authorization metadata was listed. |
+| `AUTHORIZATION_REVOKED` | `PASS/0` | `true` | Local authorization was revoked for the exact device. |
+| `OPEN_NETWORK_APPROVED` | `PASS/0` | `true` | An opaque local open-network approval was bound to the supplied target without storing its SSID. |
+| `INTENT_VERIFIED_SATISFIED` | `PASS/0` | `true` | A trusted same-invocation verification fact was already durable with the pending intent and was finalized locally; no cross-target association, fresh target observation, or new write was used. |
+| `INTENT_LISTED` | `PASS/0` | `true` | Pending intent metadata without secrets was listed. |
+| `WIFI_HUMAN_INPUT_REQUIRED` | `MANUAL_REQUIRED/10` | `null` | Protected Wi-Fi remains a human phone-settings checkpoint; AdbFlow accepts no credential. |
+| `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | `MANUAL_REQUIRED/10` | `null` | The Google account step is a static human checkpoint; AdbFlow opened no screen and handled no credential. |
+| `GOOGLE_HUMAN_REPORT_WAITING` | `MANUAL_REQUIRED/10` | `null` | The human reported the Google step is still in progress; no target probe followed. |
+| `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | This API and OEM combination is not in the frozen certified release matrix. |
+| `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | The observed API level is outside the candidate range API 30 through 36; API 37 is a non-production, zero-write boundary. |
+| `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | No current local authorization matches the exact device serial and requested action. |
+| `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | The local authorization for the exact device is expired or revoked. |
+| `PERMISSION_DENIED` | `BLOCKED/20` | `false` | The device shell identity or command interface lacks a required permission. |
+| `DEVICE_LOCKED` | `BLOCKED/20` | `null` | Another AdbFlow process or operation owns the canonical device lock. |
+| `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | The explicit ADB target transport is absent, offline, or disconnected. |
+| `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | The fixed production ADB path, file hash, size, version pin, or client trust verification did not match the frozen pin. |
+| `READ_TIMEOUT` | `BLOCKED/20` | `null` | A bounded read-only ADB observation timed out; no write was dispatched by this operation. |
+| `STATE_CONFLICT` | `BLOCKED/20` | `false` | Current Wi-Fi, VPN, proxy, portal, or human-reported state conflicts with automatic continuation. |
+| `WIFI_DISABLED` | `BLOCKED/20` | `false` | Wi-Fi is disabled; AdbFlow does not toggle it. |
+| `GMS_UNAVAILABLE` | `BLOCKED/20` | `false` | A required Google package was not observed. |
+| `NETWORK_UNAVAILABLE` | `BLOCKED/20` | `false` | A usable current network connection was not observed. |
+| `GOOGLE_RISK_CONTROL` | `BLOCKED/20` | `false` | The human reported a challenge or risk-control condition; no probe, retry, or bypass follows. |
+| `CREDENTIAL_CHANNEL_UNAVAILABLE` | `BLOCKED/20` | `null` | Protected Wi-Fi credentials are accepted only in the phone system UI; use wifi manual. |
+| `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | Popen success established an irreversible write-dispatched fact, but no trusted same-invocation terminal observation proved the outcome; pending is retained and automatic resend is forbidden. |
+| `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | Observed API, manufacturer, model, or product identity conflicts with the authorized exact device. |
+| `PENDING_INTENT` | `BLOCKED/20` | `null` | An unresolved local write intent blocks new writes for this canonical device; restart, unknown association, or another target's state cannot auto-archive it, so only explicit local disposition can resolve it. |
+| `CONNECT_REJECTED` | `FAIL/30` | `false` | The dispatched association request was explicitly rejected or a confirmed receipt did not achieve it. |
+| `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | Trusted final read-only observations conflict with the required state predicate. |
+| `WRONG_ACCOUNT` | `FAIL/30` | `false` | The human explicitly reported that the selected account was wrong; no probe followed. |
+| `ACCOUNT_NOT_OBSERVED` | `FAIL/30` | `false` | Trusted account observation after the human completion report showed no target Google account type. |
+| `INTERNAL_ERROR` | `FAIL/30` | `null` | AdbFlow stopped on an internal invariant or local infrastructure fault without trustworthy target-state verification. |
+| `PLAN_ONLY` | `NOT_RUN/40` | `null` | A dry-run plan was produced with zero ADB calls, zero locks, and zero state writes. |
+| `INVALID_REQUEST` | `NOT_RUN/40` | `null` | The request did not match the closed command, option, type, multiplicity, or value contract. |
+| `USER_CANCELLED` | `NOT_RUN/40` | `null` | Cancellation was observed before a Popen call succeeded; no state-changing request was dispatched by this invocation. |
+| `WRITE_NOT_DISPATCHED` | `NOT_RUN/40` | `null` | Transport evidence proves the state-change request was never handed to ADB. |
+| `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN/40` | `false` | Authorization expired or was revoked at the final pre-Popen epoch check; no state-changing request was dispatched. |
+| `NO_PENDING_INTENT` | `NOT_RUN/40` | `false` | No pending write intent exists for the canonical device. |
+| `HUMAN_REPORT_CANCELLED` | `NOT_RUN/40` | `null` | The human reported cancellation; no target probe or state change followed. |
+| `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | Required observation was missing, ambiguous, malformed, contradictory, or otherwise insufficient; no target write occurred. |
+| `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | An explicit local disposition was durably recorded as redacted intent history; no device state was verified and no write was sent by this invocation. |
+
+## 冻结的可达面
+
+| reason | operations（由出口表推导） | 约束 |
+|---|---|---|
+| `USER_CANCELLED` | `auth.register`, `check`, `google.guide`, `google.verify`, `inventory`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"only_pre_popen":true,"verified":null} |
+| `PRODUCTION_ADB_UNTRUSTED` | `auth.register`, `check`, `google.guide`, `google.verify`, `inventory`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"trust_pin_requiring_only":true,"zero_write_verified_note":"verified=false records definite pin failure; device write is zero"} |
+| `UNSUPPORTED_OS` | `check`, `google.guide`, `google.verify`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"api37_and_other_out_of_range":true,"verified":null,"zero_write":true,"never_production_observation":true} |
+| `OBSERVATION_UNAVAILABLE` | `auth.register`, `check`, `google.guide`, `google.verify`, `inventory`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"verified":null,"zero_write":true} |
+| `AUTHORIZATION_EXPIRED` | `auth.approve-open`, `check`, `google.guide`, `google.verify`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"live_authorization_check_only":true,"verified":false} |
+| `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `wifi.connect` | {"live_authorization_check_only":true,"verified":false,"zero_write":true} |
+| `DEVICE_UNAUTHORIZED` | `auth.approve-open`, `auth.revoke`, `check`, `google.guide`, `google.verify`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"includes_local_metadata_revoke_not_dispose":true,"verified":false} |
+| `OUTCOME_UNKNOWN` | `wifi.connect` | {"only_after_irreversible_popen_success":true,"verified":null,"write_dispatched":true} |
+| `LOCAL_DISPOSITION_RECORDED` | `intent.dispose` | {"verified":null,"zero_transport":true,"zero_device_write":true} |
+| `INTERNAL_ERROR` | `auth.approve-open`, `auth.list`, `auth.register`, `auth.revoke`, `check`, `google.guide`, `google.verify`, `intent.dispose`, `intent.list`, `inventory`, `wifi.connect`, `wifi.manual`, `wifi.recover`, `wifi.status` | {"verified":null,"preserves_existing_pending_and_post_popen_facts":true} |
+
+## operation × phase × state/cancel/fault 出口表
+
+下表每一行都定义一个可返回组合。`state` 是条件/证据状态轴，`status/rc` 是结果；未知一律 `verified=null`。`W/T` 分别是 `write_dispatched`/`observed_transition`。
+
+### `inventory`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `host_inventory_read` | `HOST_INVENTORY_OBSERVED` | `NOT_REQUESTED` | `NONE` | `INVENTORY_OBSERVED` | `PASS/0` | `true` | `HOST_INVENTORY` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `LAUNCH_ERROR_OR_DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `EMPTY_MALFORMED_OVERSIZE_OR_AMBIGUOUS_OUTPUT` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `host_call_boundary` | `CANCEL_OBSERVED_BEFORE_HOST_CALL` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `check`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `IDENTITY_SAMPLE_UNKNOWN_OR_INCOMPLETE` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `CANCEL_OBSERVED_BEFORE_POPEN` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `CERTIFIED_AUTHORIZED_IDENTITY` | `NOT_REQUESTED` | `NONE` | `DEVICE_BASELINE_VERIFIED` | `PASS/0` | `true` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `wifi.status`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `EMPTY_MALFORMED_MIXED_OR_AMBIGUOUS_SAMPLES` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `CANCEL_OBSERVED_BEFORE_POPEN` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `target_observation` | `TWO_FRESH_CONSISTENT_COMPLETE_POSITIVES` | `NOT_REQUESTED` | `NONE` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_DISABLED_SAMPLES` | `NOT_REQUESTED` | `NONE` | `WIFI_DISABLED` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TRUSTED_NEGATIVE_TARGET_WITH_OTHER_NETWORK` | `NOT_REQUESTED` | `NONE` | `STATE_CONFLICT` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_NEGATIVE_SAMPLES_TARGET_ABSENT_OR_NO_IP` | `NOT_REQUESTED` | `NONE` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `wifi.connect`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `request_validation` | `VALID_DRY_RUN_PLAN` | `NOT_APPLICABLE` | `NONE` | `PLAN_ONLY` | `NOT_RUN/40` | `null` | `PLAN_ONLY` | `F/F` | `NONE` |
+| `authorization_precheck` | `PROTECTED_BRANCH_AUTH_EXPIRED_OR_REVOKED` | `NOT_APPLICABLE` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `PROTECTED_BRANCH_AUTH_MISSING_OR_FORBIDDEN` | `NOT_APPLICABLE` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `protected_channel_gate` | `PROTECTED_CREDENTIAL_CHANNEL_ONLY` | `NOT_APPLICABLE` | `NONE` | `CREDENTIAL_CHANNEL_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_precheck` | `PROTECTED_BRANCH_LOCAL_OR_INVARIANT_FAULT` | `NOT_APPLICABLE` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_precheck` | `OPEN_BRANCH_AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `OPEN_BRANCH_AUTH_MISSING_ACTION_FORBIDDEN_OR_APPROVAL_ABSENT` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `OPEN_BRANCH_LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OWNERSHIP_OR_EPOCH_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `pending_lookup` | `EXISTING_PENDING_HAS_DURABLE_SAME_INVOCATION_VERIFIED_FACT` | `NOT_REQUESTED` | `NONE` | `INTENT_VERIFIED_SATISFIED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `VERIFIED_ARCHIVED` |
+| `pending_lookup` | `RESTART_OR_NO_LIVE_ASSOCIATION_OR_OTHER_TARGET_CANNOT_VERIFY_A` | `NOT_REQUESTED` | `NONE` | `PENDING_INTENT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `pending_lookup` | `PENDING_RECORD_SCHEMA_OR_EPOCH_UNREADABLE` | `NOT_REQUESTED` | `STATE_READ_OR_VALIDATION_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `IDENTITY_SAMPLE_UNKNOWN_OR_INCOMPLETE` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `CANCEL_OBSERVED_BEFORE_ARM` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `wifi_help_read` | `OPEN_CONNECT_CAPABILITY_NOT_TRUSTWORTHY_OR_ABSENT` | `NOT_REQUESTED` | `CAPABILITY_OUTPUT_UNINTERPRETABLE_OR_NEGATIVE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `TWO_FRESH_CONSISTENT_COMPLETE_POSITIVES` | `NOT_REQUESTED` | `NONE` | `ALREADY_SATISFIED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_DISABLED_SAMPLES` | `NOT_REQUESTED` | `NONE` | `WIFI_DISABLED` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TRUSTED_NEGATIVE_TARGET_WITH_OTHER_NETWORK_OR_TARGET_WITHOUT_IP` | `NOT_REQUESTED` | `NONE` | `STATE_CONFLICT` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_NEGATIVE_SAMPLES_NOT_CLEAR_FOR_SAFE_PATH` | `NOT_REQUESTED` | `NONE` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `EMPTY_MALFORMED_OVERSIZE_MIXED_DRIFT_OR_UNKNOWN_SAMPLE` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `CANCEL_OBSERVED_BEFORE_ARM` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `conflict_observation` | `ANY_ROUTE_VPN_PROXY_OR_PORTAL_STATE_UNKNOWN` | `NOT_REQUESTED` | `CONFLICT_OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `conflict_observation` | `TRUSTED_VPN_PROXY_AIRPLANE_OR_PORTAL_CONFLICT_PRESENT` | `NOT_REQUESTED` | `CONFLICT_PRESENT` | `STATE_CONFLICT` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `final_authorization_check` | `EPOCH_OR_TTL_STATE_NOT_AUTHORIZED_BEFORE_ARM` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN/40` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `final_authorization_check` | `APPROVAL_OR_ACTION_MISSING_FORBIDDEN_BEFORE_ARM` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `final_authorization_check` | `LOCAL_EPOCH_OR_AUTH_RMW_FAULT_BEFORE_ARM` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `pending_arm` | `WRITE_AHEAD_PENDING_COMMIT_FAILED` | `NOT_REQUESTED` | `STATE_COMMIT_FAILED` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `popen_start_decision` | `REVOKE_EPOCH_COMMITTED_BEFORE_POPEN_START` | `NOT_REQUESTED` | `REVOKE_EPOCH_BEFORE_POPEN` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN/40` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `ABORTED_ARCHIVED` |
+| `popen_start_decision` | `REVOKE_EPOCH_COMMITTED_AND_ABORT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `REVOKE_EPOCH_BEFORE_POPEN_ABORT_COMMIT_FAILED` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN/40` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `ARMED_RETAINED` |
+| `popen_start_decision` | `AUTHORIZATION_MISSING_AT_EPOCH_RECHECK` | `NOT_REQUESTED` | `AUTHORIZATION_LOST_AT_RECHECK` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `ABORTED_ARCHIVED` |
+| `popen_start_decision` | `LOCK_OWNERSHIP_OR_FENCE_LOST_BEFORE_POPEN_START` | `NOT_REQUESTED` | `LOCK_OWNERSHIP_LOST_BEFORE_POPEN` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `ARMED_RETAINED` |
+| `popen_start_decision` | `CANCEL_OBSERVED_AFTER_ARM_BEFORE_POPEN` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL_BEFORE_POPEN` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ABORTED_ARCHIVED` |
+| `popen_start_decision` | `CANCEL_OBSERVED_AND_ABORT_ARCHIVE_FAILED` | `OBSERVED_BEFORE_POPEN` | `ABORT_COMMIT_FAILED` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ARMED_RETAINED` |
+| `popen_invoke` | `POPEN_LAUNCH_FAILED_OR_NOT_STARTED` | `NOT_REQUESTED` | `POPEN_NOT_STARTED` | `WRITE_NOT_DISPATCHED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ABORTED_ARCHIVED` |
+| `popen_invoke` | `POPEN_NOT_STARTED_AND_ABORT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `ABORT_COMMIT_FAILED_AFTER_POPEN_NOT_STARTED` | `WRITE_NOT_DISPATCHED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ARMED_RETAINED` |
+| `popen_invoke` | `CANCEL_RETURNED_WITH_TRANSPORT_PROVING_NOT_INITIATED` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL_AT_LAUNCH` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ABORTED_ARCHIVED` |
+| `popen_invoke` | `CANCEL_RETURNED_NOT_INITIATED_AND_ABORT_ARCHIVE_FAILED` | `OBSERVED_BEFORE_POPEN` | `ABORT_COMMIT_FAILED` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `ARMED_RETAINED` |
+| `dispatch_fact_commit` | `POPEN_SUCCEEDED_AND_DISPATCH_FACT_COMMIT_FAILED` | `NOT_REQUESTED` | `DISPATCH_FACT_COMMIT_FAILED` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_OR_ARMED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_CANCEL_AFTER_OPEN_SUCCESS` | `OBSERVED_AFTER_POPEN_SUCCESS` | `COOPERATIVE_CANCEL_AFTER_POPEN` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_TIMEOUT_OR_TRANSPORT_AMBIGUITY` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT_OR_AMBIGUITY_AFTER_POPEN` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_OUTPUT_LIMIT_OR_ESCALATION_FAILURE` | `NOT_REQUESTED` | `OUTPUT_LIMIT_OR_PROCESS_ESCALATION_FAILURE` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_PERMISSION_TEXT_ONLY` | `NOT_REQUESTED` | `UNAUTHENTICATED_PERMISSION_MARKER_ONLY` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_CONNECTION_FAILED_TEXT_ONLY` | `NOT_REQUESTED` | `UNAUTHENTICATED_CONNECTION_FAILED_MARKER_ONLY` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_EMPTY_STDERR_ONLY_OR_ANY_UNBOUND_TEXT_WITH_RC0_OR_NONZERO` | `NOT_REQUESTED` | `UNBOUND_RECEIPT_TEXT_ONLY` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `POPEN_SUCCEEDED_MIXED_CONTRADICTORY_OR_PARTIAL_RECEIPT` | `NOT_REQUESTED` | `MIXED_OR_CONTRADICTORY_RECEIPT` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_observation` | `IRREVERSIBLE_POPEN_FACT_PRESENT_AND_INTERNAL_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT_AFTER_POPEN` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `post_write_observation` | `POST_WRITE_OBSERVATION_TIMED_OUT_OR_DISCONNECTED_OR_PERMISSION_AMBIGUOUS` | `NOT_REQUESTED` | `TERMINAL_OBSERVATION_UNKNOWN` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `post_write_observation` | `POST_WRITE_EMPTY_MALFORMED_OVERSIZE_MIXED_OR_UNKNOWN_SAMPLE` | `NOT_REQUESTED` | `TERMINAL_OBSERVATION_UNKNOWN` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `post_write_observation` | `TRUSTED_PRE_NEGATIVE_AND_TWO_FRESH_POST_POSITIVES` | `NOT_REQUESTED` | `NONE` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `T/T` | `VERIFIED_ARCHIVED` |
+| `dispatch_fact_commit` | `TRUSTED_POST_POSITIVE_BUT_VERIFIED_FACT_COMMIT_FAILED` | `NOT_REQUESTED` | `VERIFIED_FACT_COMMIT_FAILED` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `T/T` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `archive_commit` | `TRUSTED_POST_POSITIVE_FACT_DURABLE_BUT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `ARCHIVE_COMMIT_FAILED` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `T/T` | `DISPATCHED_VERIFIED_TRUE_RETAINED` |
+| `result_commit` | `TRUSTED_POST_POSITIVE_ARCHIVED_BUT_LOCK_RELEASE_FAILED` | `NOT_REQUESTED` | `LOCK_RELEASE_FAILED` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `T/T` | `VERIFIED_ARCHIVED` |
+| `result_commit` | `TRUSTED_POST_POSITIVE_BUT_OPTIONAL_DIAGNOSTICS_SERIALIZATION_FAILED` | `NOT_REQUESTED` | `OPTIONAL_SERIALIZATION_FAILED` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `T/T` | `VERIFIED_ARCHIVED` |
+| `post_write_observation` | `TRUSTED_TERMINAL_NEGATIVE_WITH_EXACT_AUTHENTICATED_COMMAND_BOUND_PERMISSION_REFUSAL` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL_PLUS_TERMINAL_NEGATIVE` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `T/F` | `REJECTED_ARCHIVED` |
+| `post_write_observation` | `TRUSTED_TERMINAL_NEGATIVE_WITH_EXACT_COMMAND_BOUND_REJECTION_OR_DEFINITE_NONZERO` | `NOT_REQUESTED` | `AUTHENTICATED_REJECTION_PLUS_TERMINAL_NEGATIVE` | `CONNECT_REJECTED` | `FAIL/30` | `false` | `NONE` | `T/F` | `REJECTED_ARCHIVED` |
+| `post_write_observation` | `TRUSTED_TERMINAL_NEGATIVE_WITH_RC0_OR_UNBOUND_RECEIPT` | `NOT_REQUESTED` | `TRUSTED_NEGATIVE_MISMATCH` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `T/F` | `MISMATCH_ARCHIVED` |
+| `dispatch_fact_commit` | `TRUSTED_TERMINAL_NEGATIVE_BUT_VERIFIED_FALSE_FACT_COMMIT_FAILED` | `NOT_REQUESTED` | `VERIFIED_FACT_COMMIT_FAILED` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `archive_commit` | `TRUSTED_NEGATIVE_FACT_DURABLE_BUT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `ARCHIVE_COMMIT_FAILED` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `T/F` | `DISPATCHED_VERIFIED_FALSE_RETAINED` |
+| `result_commit` | `IRREVERSIBLE_UNKNOWN_OUTCOME_AND_LOCK_RELEASE_FAILED` | `NOT_REQUESTED` | `LOCK_RELEASE_FAILED` | `OUTCOME_UNKNOWN` | `BLOCKED/20` | `null` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `dispatch_fact_commit` | `TRUSTED_TERMINAL_PERMISSION_NEGATIVE_BUT_VERIFIED_FALSE_FACT_COMMIT_FAILED` | `NOT_REQUESTED` | `VERIFIED_FACT_COMMIT_FAILED` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `archive_commit` | `TRUSTED_PERMISSION_NEGATIVE_FACT_DURABLE_BUT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `ARCHIVE_COMMIT_FAILED` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `T/F` | `DISPATCHED_VERIFIED_FALSE_RETAINED` |
+| `result_commit` | `TRUSTED_PERMISSION_REJECTION_ARCHIVED_BUT_LOCK_RELEASE_FAILED` | `NOT_REQUESTED` | `LOCK_RELEASE_FAILED` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `T/F` | `REJECTED_ARCHIVED` |
+| `dispatch_fact_commit` | `TRUSTED_TERMINAL_REJECTION_BUT_VERIFIED_FALSE_FACT_COMMIT_FAILED` | `NOT_REQUESTED` | `VERIFIED_FACT_COMMIT_FAILED` | `CONNECT_REJECTED` | `FAIL/30` | `false` | `NONE` | `T/F` | `DISPATCHED_UNKNOWN_RETAINED` |
+| `archive_commit` | `TRUSTED_REJECTION_FACT_DURABLE_BUT_ARCHIVE_FAILED` | `NOT_REQUESTED` | `ARCHIVE_COMMIT_FAILED` | `CONNECT_REJECTED` | `FAIL/30` | `false` | `NONE` | `T/F` | `DISPATCHED_VERIFIED_FALSE_RETAINED` |
+| `result_commit` | `TRUSTED_REJECTION_ARCHIVED_BUT_LOCK_RELEASE_FAILED` | `NOT_REQUESTED` | `LOCK_RELEASE_FAILED` | `CONNECT_REJECTED` | `FAIL/30` | `false` | `NONE` | `T/F` | `REJECTED_ARCHIVED` |
+| `result_commit` | `TRUSTED_MISMATCH_ARCHIVED_BUT_LOCK_RELEASE_FAILED` | `NOT_REQUESTED` | `LOCK_RELEASE_FAILED` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `T/F` | `MISMATCH_ARCHIVED` |
+
+### `wifi.manual`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_WAITING` | `NOT_APPLICABLE` | `NONE` | `WIFI_HUMAN_INPUT_REQUIRED` | `MANUAL_REQUIRED/10` | `null` | `NONE` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_CANCELLED` | `HUMAN_REPORT` | `NONE` | `HUMAN_REPORT_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_ABNORMAL` | `NOT_APPLICABLE` | `NONE` | `STATE_CONFLICT` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `MEMORY_ONLY_SSID_OR_TWO_SAMPLES_UNKNOWN_OR_UNINTERPRETABLE` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `target_observation` | `CANCEL_OBSERVED_DURING_COMPLETED_READS` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `target_observation` | `TWO_FRESH_CONSISTENT_COMPLETE_POSITIVES_EXACT_BYTES` | `NOT_REQUESTED` | `NONE` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_DISABLED_SAMPLES` | `NOT_REQUESTED` | `NONE` | `WIFI_DISABLED` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TRUSTED_NEGATIVE_TARGET_WITH_OTHER_NETWORK` | `NOT_REQUESTED` | `NONE` | `STATE_CONFLICT` | `BLOCKED/20` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `target_observation` | `TWO_TRUSTED_NEGATIVE_SAMPLES_TARGET_ABSENT_OR_NO_IP` | `NOT_REQUESTED` | `NONE` | `VERIFICATION_MISMATCH` | `FAIL/30` | `false` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `wifi.recover`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `pending_lookup` | `NO_ACTIVE_PENDING_FOR_CANONICAL_DEVICE` | `NOT_REQUESTED` | `NONE` | `NO_PENDING_INTENT` | `NOT_RUN/40` | `false` | `LOCAL_INTENT_METADATA` | `F/F` | `NONE` |
+| `local_finalize` | `PENDING_ALREADY_HAS_DURABLE_SAME_INVOCATION_VERIFIED_TRUE` | `NOT_REQUESTED` | `NONE` | `INTENT_VERIFIED_SATISFIED` | `PASS/0` | `true` | `ASSOCIATION_AND_USABLE_IP` | `F/F` | `VERIFIED_ARCHIVED` |
+| `pending_lookup` | `PENDING_UNRESOLVED_AFTER_RESTART_UNKNOWN_OR_OTHER_TARGET_SATISFIED` | `NOT_REQUESTED` | `NONE` | `PENDING_INTENT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `identity_read` | `PENDING_UNRESOLVED_AND_DIAGNOSTIC_TRANSPORT_ABSENT` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `identity_read` | `PENDING_UNRESOLVED_AND_AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `target_observation` | `PENDING_UNRESOLVED_AND_READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `target_observation` | `PENDING_UNRESOLVED_AND_DIAGNOSTIC_OBSERVATION_UNTRUSTWORTHY` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `target_observation` | `PENDING_UNRESOLVED_AND_CANCEL_OBSERVED` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `identity_read` | `PENDING_UNRESOLVED_AND_API_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `identity_read` | `PENDING_UNRESOLVED_AND_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `EXISTING_UNCHANGED` |
+| `identity_read` | `PENDING_UNRESOLVED_AND_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `EXISTING_UNCHANGED` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `google.guide`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `package_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `package_read` | `PACKAGE_OR_NETWORK_OBSERVATION_UNKNOWN_OR_MALFORMED` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `package_read` | `CANCEL_OBSERVED_BEFORE_POPEN` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `package_read` | `TRUSTED_NEGATIVE_REQUIRED_PACKAGE_PRESENCE` | `NOT_REQUESTED` | `NONE` | `GMS_UNAVAILABLE` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `network_observation` | `TRUSTED_NEGATIVE_USABLE_NETWORK_OR_WIFI_OFF` | `NOT_REQUESTED` | `NONE` | `NETWORK_UNAVAILABLE` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `network_observation` | `REQUIRED_PACKAGES_AND_USABLE_NETWORK_PRESENT` | `NOT_REQUESTED` | `NONE` | `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | `MANUAL_REQUIRED/10` | `null` | `NONE` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `google.verify`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_OR_ACTION_FORBIDDEN` | `NOT_REQUESTED` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_WAITING` | `NOT_APPLICABLE` | `NONE` | `GOOGLE_HUMAN_REPORT_WAITING` | `MANUAL_REQUIRED/10` | `null` | `NONE` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_CANCELLED` | `HUMAN_REPORT` | `NONE` | `HUMAN_REPORT_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_RISK_CONTROL` | `NOT_APPLICABLE` | `NONE` | `GOOGLE_RISK_CONTROL` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `report_transition` | `HUMAN_REPORT_WRONG_ACCOUNT` | `NOT_APPLICABLE` | `NONE` | `WRONG_ACCOUNT` | `FAIL/30` | `false` | `NONE` | `F/F` | `NONE` |
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `lock_acquire` | `LOCK_ACQUIRE_OR_OWNERSHIP_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `DEFINITE_TRANSPORT_ABSENCE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `account_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `account_read` | `PACKAGE_OR_ACCOUNT_OBSERVATION_UNKNOWN_OR_MALFORMED` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `account_read` | `CANCEL_OBSERVED_BEFORE_POPEN_DURING_COMPLETED_READS` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `SDK_OUTSIDE_30_THROUGH_36_OR_API37` | `NOT_REQUESTED` | `NONE` | `UNSUPPORTED_OS` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_COMBO_NOT_CERTIFIED` | `NOT_REQUESTED` | `NONE` | `UNVERIFIED_COMBO` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `identity_read` | `OBSERVED_IDENTITY_CONTRADICTS_AUTHORIZATION` | `NOT_REQUESTED` | `NONE` | `IDENTITY_MISMATCH` | `BLOCKED/20` | `false` | `DEVICE_BASELINE` | `F/F` | `NONE` |
+| `package_read` | `TRUSTED_NEGATIVE_REQUIRED_PACKAGE_PRESENCE` | `NOT_REQUESTED` | `NONE` | `GMS_UNAVAILABLE` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `account_read` | `TRUSTED_CURRENT_GOOGLE_ACCOUNT_TYPE_COUNT_POSITIVE` | `NOT_REQUESTED` | `NONE` | `GOOGLE_ACCOUNT_OBSERVED` | `PASS/0` | `true` | `ACCOUNT_PRESENCE_ONLY` | `F/F` | `NONE` |
+| `account_read` | `TRUSTED_CURRENT_GOOGLE_ACCOUNT_TYPE_COUNT_ZERO` | `NOT_REQUESTED` | `NONE` | `ACCOUNT_NOT_OBSERVED` | `FAIL/30` | `false` | `ACCOUNT_PRESENCE_ONLY` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `auth.register`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `trust_check` | `PRODUCTION_CLIENT_PIN_MISMATCH` | `NOT_REQUESTED` | `PRODUCTION_ADB_PIN_OR_VERSION_FAILURE` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `DEFINITE_TRANSPORT_ABSENCE_OR_REQUESTED_DEVICE_NOT_USB_ELIGIBLE` | `NOT_REQUESTED` | `DEFINITE_DISCONNECT` | `TRANSPORT_DISCONNECTED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `AUTHENTICATED_PERMISSION_FAILURE` | `NOT_REQUESTED` | `AUTHENTICATED_PERMISSION_REFUSAL` | `PERMISSION_DENIED` | `BLOCKED/20` | `false` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `READ_DEADLINE_EXCEEDED` | `NOT_REQUESTED` | `TRANSPORT_TIMEOUT` | `READ_TIMEOUT` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `host_inventory_read` | `HOST_INVENTORY_OR_OBSERVED_IDENTITY_UNKNOWN_OR_INCOMPLETE` | `NOT_REQUESTED` | `OUTPUT_UNINTERPRETABLE` | `OBSERVATION_UNAVAILABLE` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `host_call_boundary` | `CANCEL_OBSERVED_BEFORE_HOST_CALL` | `OBSERVED_BEFORE_POPEN` | `COOPERATIVE_CANCEL` | `USER_CANCELLED` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `CANONICAL_LOCK_BUSY_BEFORE_REGISTRATION_RMW` | `NOT_REQUESTED` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `LOCK_ACQUIRE_OWNERSHIP_EPOCH_OR_RMW_FAULT` | `NOT_REQUESTED` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `NEW_CURRENT_DEVICE_AUTHORIZATION_AND_EPOCH_PRESERVED` | `NOT_REQUESTED` | `NONE` | `AUTHORIZATION_REGISTERED` | `PASS/0` | `true` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_REQUESTED` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `auth.list`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `local_read` | `SAFE_AUTHORIZATION_METADATA_LISTED` | `NOT_APPLICABLE` | `NONE` | `AUTHORIZATION_LISTED` | `PASS/0` | `true` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `local_read` | `LOCAL_ROOT_RECORD_OR_INVARIANT_FAULT` | `NOT_APPLICABLE` | `STATE_READ_OR_VALIDATION_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `auth.revoke`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `lock_acquire` | `CANONICAL_LOCK_BUSY_BEFORE_REVOKE_RMW` | `NOT_APPLICABLE` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `NO_VALID_EXISTING_LOCAL_AUTHORIZATION_TO_REVOKE` | `NOT_APPLICABLE` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_rmw` | `LOCK_OWNERSHIP_EPOCH_OR_RMW_FAULT` | `NOT_APPLICABLE` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `REVOCATION_COMMITTED_AND_EPOCH_MONOTONICALLY_INCREASED` | `NOT_APPLICABLE` | `NONE` | `AUTHORIZATION_REVOKED` | `PASS/0` | `true` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_OR_INVARIANT_FAULT` | `NOT_APPLICABLE` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `auth.approve-open`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `authorization_precheck` | `AUTH_EXPIRED_OR_REVOKED` | `NOT_APPLICABLE` | `NONE` | `AUTHORIZATION_EXPIRED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `authorization_precheck` | `AUTH_MISSING_ACTION_FORBIDDEN_OR_OPEN_ACTION_NOT_ALLOWED` | `NOT_APPLICABLE` | `NONE` | `DEVICE_UNAUTHORIZED` | `BLOCKED/20` | `false` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY_BEFORE_APPROVAL_RMW` | `NOT_APPLICABLE` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `LOCK_OWNERSHIP_EPOCH_OR_APPROVAL_RMW_FAULT` | `NOT_APPLICABLE` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+| `authorization_rmw` | `OPEN_TARGET_APPROVAL_METADATA_COMMITTED_EPOCH_PRESERVED` | `NOT_APPLICABLE` | `NONE` | `OPEN_NETWORK_APPROVED` | `PASS/0` | `true` | `AUTHORIZATION_METADATA` | `F/F` | `NONE` |
+| `result_commit` | `LOCAL_SERIALIZATION_OR_INVARIANT_FAULT` | `NOT_APPLICABLE` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `intent.list`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `local_read` | `SAFE_ACTIVE_V2_INTENTS_LISTED` | `NOT_APPLICABLE` | `NONE` | `INTENT_LISTED` | `PASS/0` | `true` | `LOCAL_INTENT_METADATA` | `F/F` | `NONE` |
+| `local_read` | `LOCAL_ROOT_RECORD_OR_INVARIANT_FAULT` | `NOT_APPLICABLE` | `STATE_READ_OR_VALIDATION_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `NONE` |
+
+### `intent.dispose`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `local_disposition_commit` | `OFFLINE_OR_UNREACHABLE_DEVICE_AND_EXPLICIT_LOCAL_CONFIRMATION` | `NOT_APPLICABLE` | `NONE` | `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | `LOCAL_INTENT_METADATA` | `F/F` | `LOCAL_DISPOSITION_ARCHIVED` |
+| `local_disposition_commit` | `EXPIRED_LOCAL_AUTHORIZATION_AND_EXPLICIT_LOCAL_CONFIRMATION` | `NOT_APPLICABLE` | `NONE` | `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | `LOCAL_INTENT_METADATA` | `F/F` | `LOCAL_DISPOSITION_ARCHIVED` |
+| `local_disposition_commit` | `REVOKED_LOCAL_AUTHORIZATION_AND_EXPLICIT_LOCAL_CONFIRMATION` | `NOT_APPLICABLE` | `NONE` | `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | `LOCAL_INTENT_METADATA` | `F/F` | `LOCAL_DISPOSITION_ARCHIVED` |
+| `local_disposition_commit` | `ACTIVE_LOCAL_AUTHORIZATION_IS_NOT_REQUIRED_AND_EXPLICIT_CONFIRMATION_ACCEPTED` | `NOT_APPLICABLE` | `NONE` | `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | `LOCAL_INTENT_METADATA` | `F/F` | `LOCAL_DISPOSITION_ARCHIVED` |
+| `pending_lookup` | `NO_ACTIVE_PENDING_FOR_DEVICE_OR_UUID` | `NOT_APPLICABLE` | `NONE` | `NO_PENDING_INTENT` | `NOT_RUN/40` | `false` | `LOCAL_INTENT_METADATA` | `F/F` | `NONE` |
+| `lock_acquire` | `CANONICAL_LOCK_BUSY` | `NOT_APPLICABLE` | `LOCK_BUSY` | `DEVICE_LOCKED` | `BLOCKED/20` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `lock_acquire` | `LOCK_OWNERSHIP_FENCE_OR_EPOCH_FAULT` | `NOT_APPLICABLE` | `LOCK_INFRASTRUCTURE_FAILURE` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `local_disposition_commit` | `ATOMIC_LOCAL_DISPOSITION_COMMIT_FAILED` | `NOT_APPLICABLE` | `STATE_COMMIT_FAILED` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `local_disposition_commit` | `LOCAL_SCHEMA_OR_INVARIANT_FAULT_BEFORE_COMMIT` | `NOT_APPLICABLE` | `INTERNAL_INVARIANT` | `INTERNAL_ERROR` | `FAIL/30` | `null` | `NONE` | `F/F` | `EXISTING_UNCHANGED` |
+| `result_commit` | `LOCAL_DISPOSITION_COMMITTED_AND_LOCK_RELEASE_FAILED` | `NOT_APPLICABLE` | `LOCK_RELEASE_FAILED` | `LOCAL_DISPOSITION_RECORDED` | `PASS/0` | `null` | `LOCAL_INTENT_METADATA` | `F/F` | `LOCAL_DISPOSITION_ARCHIVED` |
+
+### `invalid_request`
+
+| phase | state（条件轴） | cancel | fault | reason_code | status/rc | verified | scope | W/T | pending effect |
+|---|---|---|---|---|---|---|---|---|---|
+| `parse_request` | `CLOSED_GRAMMAR_VIOLATION` | `NOT_APPLICABLE` | `CLI_PARSE_REJECTION` | `INVALID_REQUEST` | `NOT_RUN/40` | `null` | `NONE` | `F/F` | `NONE` |
+
+## Pending effect 术语
+
+- `NONE`：No active pending record is created, matched, changed, or archived by this exit.
+- `EXISTING_UNCHANGED`：The existing active pending record and all of its facts remain unchanged.
+- `ABORTED_ARCHIVED`：An armed record is atomically moved to immutable aborted history; Popen did not start.
+- `ARMED_RETAINED`：An armed write-ahead record remains active after a pre-Popen block or failed abort commit; recovery treats it conservatively as unresolved possible-dispatch.
+- `DISPATCHED_OR_ARMED_UNKNOWN_RETAINED`：Popen success is known in memory, but dispatch-fact persistence failed; whatever durable record exists is retained and recovery blocks replay.
+- `DISPATCHED_UNKNOWN_RETAINED`：The dispatched record remains active with verified=null because no trusted terminal proof is durable.
+- `DISPATCHED_VERIFIED_TRUE_RETAINED`：The dispatched record retains durable verified=true, observed_transition=true, and its established positive proof because archive commit failed.
+- `DISPATCHED_VERIFIED_FALSE_RETAINED`：The dispatched record retains durable verified=false and its established trusted-negative proof because archive commit failed.
+- `REJECTED_ARCHIVED`：A trusted terminal negative outcome with authenticated rejection evidence is atomically archived as rejected history after observing the terminal state.
+- `MISMATCH_ARCHIVED`：A trusted terminal negative outcome is atomically archived as mismatch history.
+- `VERIFIED_ARCHIVED`：A trusted same-invocation positive fact, or a previously durable verified=true fact, is atomically archived as verified history without a new target-based inference.
+- `LOCAL_DISPOSITION_ARCHIVED`：The pending record is moved to immutable local-disposition history without rewriting its original facts or original verification value.
+
+## v1 → v2 reason/status/verified 映射
+
+| v1 reason | v1 status | v1 实际 verified 默认 | v2 reason | v2 status | v2 verified | 类型/说明 |
+|---|---|---|---|---|---|---|
+| `INVENTORY_OBSERVED` | `PASS` | `true` | `INVENTORY_OBSERVED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `DEVICE_BASELINE_VERIFIED` | `PASS` | `true` | `DEVICE_BASELINE_VERIFIED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS` | `true` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `ALREADY_SATISFIED` | `PASS` | `true` | `ALREADY_SATISFIED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `GOOGLE_ACCOUNT_OBSERVED` | `PASS` | `true` | `GOOGLE_ACCOUNT_OBSERVED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `AUTHORIZATION_REGISTERED` | `PASS` | `true` | `AUTHORIZATION_REGISTERED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `AUTHORIZATION_LISTED` | `PASS` | `true` | `AUTHORIZATION_LISTED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `AUTHORIZATION_REVOKED` | `PASS` | `true` | `AUTHORIZATION_REVOKED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `OPEN_NETWORK_APPROVED` | `PASS` | `true` | `OPEN_NETWORK_APPROVED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `INTENT_VERIFIED_SATISFIED` | `PASS` | `true` | `INTENT_VERIFIED_SATISFIED` | `PASS` | `true` | NARROWED_REACH；Token retained only to finalize a previously durable same-invocation verified=true fact. v1 fresh cross-invocation/cross-target automatic verification has no v2 row and maps to PENDING_INTENT when unresolved. |
+| `INTENT_DISPOSED` | `PASS` | `true` | `LOCAL_DISPOSITION_RECORDED` | `PASS` | `null` | RENAMED_REPLACEMENT；Explicitly replaced by M2 LOCAL_DISPOSITION_RECORDED; PASS remains local success, verified changes true to null, and history/audit preserves original facts. |
+| `INTENT_LISTED` | `PASS` | `true` | `INTENT_LISTED` | `PASS` | `true` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `WIFI_HUMAN_INPUT_REQUIRED` | `MANUAL_REQUIRED` | `false` | `WIFI_HUMAN_INPUT_REQUIRED` | `MANUAL_REQUIRED` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | `MANUAL_REQUIRED` | `false` | `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | `MANUAL_REQUIRED` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `GOOGLE_HUMAN_REPORT_WAITING` | `MANUAL_REQUIRED` | `false` | `GOOGLE_HUMAN_REPORT_WAITING` | `MANUAL_REQUIRED` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `UNVERIFIED_COMBO` | `BLOCKED` | `false` | `UNVERIFIED_COMBO` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `UNSUPPORTED_OS` | `BLOCKED` | `false` | `UNSUPPORTED_OS` | `BLOCKED` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `DEVICE_UNAUTHORIZED` | `BLOCKED` | `false` | `DEVICE_UNAUTHORIZED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `AUTHORIZATION_EXPIRED` | `BLOCKED` | `false` | `AUTHORIZATION_EXPIRED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `PERMISSION_DENIED` | `BLOCKED` | `false` | `PERMISSION_DENIED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `DEVICE_LOCKED` | `BLOCKED` | `false` | `DEVICE_LOCKED` | `BLOCKED` | `null` | DIRECT_TOKEN；Semantics narrowed to row-exact exit_catalog contexts; non-observational or unknown outcomes use verified=null rather than v1's false default. |
+| `TRANSPORT_DISCONNECTED` | `BLOCKED` | `false` | `TRANSPORT_DISCONNECTED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED` | `false` | `PRODUCTION_ADB_UNTRUSTED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `READ_TIMEOUT` | `BLOCKED` | `false` | `READ_TIMEOUT` | `BLOCKED` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `VERIFY_UNAVAILABLE` | `BLOCKED` | `false` | `OBSERVATION_UNAVAILABLE` | `BLOCKED` | `null` | RENAMED_REPLACEMENT；Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `STATE_CONFLICT` | `BLOCKED` | `false` | `STATE_CONFLICT` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `WIFI_DISABLED` | `BLOCKED` | `false` | `WIFI_DISABLED` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `GMS_UNAVAILABLE` | `BLOCKED` | `false` | `GMS_UNAVAILABLE` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `NETWORK_UNAVAILABLE` | `BLOCKED` | `false` | `NETWORK_UNAVAILABLE` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `GOOGLE_RISK_CONTROL` | `BLOCKED` | `false` | `GOOGLE_RISK_CONTROL` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `CREDENTIAL_CHANNEL_UNAVAILABLE` | `BLOCKED` | `false` | `CREDENTIAL_CHANNEL_UNAVAILABLE` | `BLOCKED` | `null` | DIRECT_TOKEN；Semantics narrowed to row-exact exit_catalog contexts; non-observational or unknown outcomes use verified=null rather than v1's false default. |
+| `OUTCOME_UNKNOWN` | `BLOCKED` | `false` | `OUTCOME_UNKNOWN` | `BLOCKED` | `null` | DIRECT_TOKEN；Semantics narrowed to row-exact exit_catalog contexts; non-observational or unknown outcomes use verified=null rather than v1's false default. |
+| `IDENTITY_MISMATCH` | `BLOCKED` | `false` | `IDENTITY_MISMATCH` | `BLOCKED` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `PENDING_INTENT` | `BLOCKED` | `false` | `PENDING_INTENT` | `BLOCKED` | `null` | DIRECT_TOKEN；Semantics narrowed to row-exact exit_catalog contexts; non-observational or unknown outcomes use verified=null rather than v1's false default. |
+| `CONNECT_REJECTED` | `FAIL` | `false` | `CONNECT_REJECTED` | `FAIL` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `VERIFICATION_MISMATCH` | `FAIL` | `false` | `VERIFICATION_MISMATCH` | `FAIL` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `WRONG_ACCOUNT` | `FAIL` | `false` | `WRONG_ACCOUNT` | `FAIL` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `ACCOUNT_NOT_OBSERVED` | `FAIL` | `false` | `ACCOUNT_NOT_OBSERVED` | `FAIL` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `INTERNAL_ERROR` | `FAIL` | `false` | `INTERNAL_ERROR` | `FAIL` | `null` | DIRECT_TOKEN；Semantics narrowed to row-exact exit_catalog contexts; non-observational or unknown outcomes use verified=null rather than v1's false default. |
+| `PLAN_ONLY` | `NOT_RUN` | `false` | `PLAN_ONLY` | `NOT_RUN` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `INVALID_REQUEST` | `NOT_RUN` | `false` | `INVALID_REQUEST` | `NOT_RUN` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `USER_CANCELLED` | `NOT_RUN` | `false` | `USER_CANCELLED` | `NOT_RUN` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `WRITE_NOT_DISPATCHED` | `NOT_RUN` | `false` | `WRITE_NOT_DISPATCHED` | `NOT_RUN` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN` | `false` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `NOT_RUN` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `NO_PENDING_INTENT` | `NOT_RUN` | `false` | `NO_PENDING_INTENT` | `NOT_RUN` | `false` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+| `HUMAN_REPORT_CANCELLED` | `NOT_RUN` | `false` | `HUMAN_REPORT_CANCELLED` | `NOT_RUN` | `null` | DIRECT_TOKEN；Same emission token; every v2 operation/phase/branch/fault combination is still checked against exit_catalog. |
+
+## v1 operation/reason 白名单逐项审计
+
+共 142 个旧组合；下列记录每个旧白名单项被 v2 行收窄/保留、显式替换，或因不可达而不携带的原因。
+
+| v1 operation | v1 reason | disposition | v2 reason | 说明 |
+|---|---|---|---|---|
+| `inventory` | `INVENTORY_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INVENTORY_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `inventory` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `inventory` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `inventory` | `PRODUCTION_ADB_UNTRUSTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PRODUCTION_ADB_UNTRUSTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `inventory` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `inventory` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `inventory` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `DEVICE_BASELINE_VERIFIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_BASELINE_VERIFIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `check` | `UNSUPPORTED_OS` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNSUPPORTED_OS` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `PENDING_INTENT` | `NOT_CARRIED_NO_REACHABLE_V2_PATH` | — | The inspected v1 check producer did not emit this whitelist entry; read-only check reports pending count but still evaluates the baseline and does not become a new write blocker. |
+| `check` | `USER_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `USER_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `check` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `wifi.status` | `WIFI_DISABLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_DISABLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `STATE_CONFLICT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `STATE_CONFLICT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `VERIFICATION_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `VERIFICATION_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `USER_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `USER_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.status` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `PLAN_ONLY` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PLAN_ONLY` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `CREDENTIAL_CHANNEL_UNAVAILABLE` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `CREDENTIAL_CHANNEL_UNAVAILABLE` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `ALREADY_SATISFIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `ALREADY_SATISFIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED_BEFORE_WRITE` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `wifi.connect` | `WIFI_DISABLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_DISABLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `STATE_CONFLICT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `STATE_CONFLICT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `PENDING_INTENT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PENDING_INTENT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `INTENT_VERIFIED_SATISFIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTENT_VERIFIED_SATISFIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `OUTCOME_UNKNOWN` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `OUTCOME_UNKNOWN` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `CONNECT_REJECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `CONNECT_REJECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `VERIFICATION_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `VERIFICATION_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `USER_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `USER_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `WRITE_NOT_DISPATCHED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WRITE_NOT_DISPATCHED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.connect` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `WIFI_HUMAN_INPUT_REQUIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_HUMAN_INPUT_REQUIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_ASSOCIATION_AND_IP_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `HUMAN_REPORT_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `HUMAN_REPORT_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `wifi.manual` | `WIFI_DISABLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WIFI_DISABLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `STATE_CONFLICT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `STATE_CONFLICT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `VERIFICATION_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `VERIFICATION_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.manual` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `INTENT_VERIFIED_SATISFIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTENT_VERIFIED_SATISFIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `NO_PENDING_INTENT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `NO_PENDING_INTENT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `PENDING_INTENT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PENDING_INTENT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `wifi.recover` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `USER_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `USER_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `wifi.recover` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GOOGLE_HUMAN_GUIDANCE_REQUIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `google.guide` | `GMS_UNAVAILABLE` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GMS_UNAVAILABLE` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `NETWORK_UNAVAILABLE` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `NETWORK_UNAVAILABLE` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `PENDING_INTENT` | `NOT_CARRIED_NO_REACHABLE_V2_PATH` | — | The inspected v1 guide producer does not query or block on pending; its read-only package/network prechecks retain their own row outcomes. |
+| `google.guide` | `USER_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `USER_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.guide` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `GOOGLE_ACCOUNT_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GOOGLE_ACCOUNT_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `GOOGLE_HUMAN_REPORT_WAITING` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GOOGLE_HUMAN_REPORT_WAITING` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `HUMAN_REPORT_CANCELLED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `HUMAN_REPORT_CANCELLED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `GOOGLE_RISK_CONTROL` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GOOGLE_RISK_CONTROL` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `WRONG_ACCOUNT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `WRONG_ACCOUNT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `ACCOUNT_NOT_OBSERVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `ACCOUNT_NOT_OBSERVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `PERMISSION_DENIED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `PERMISSION_DENIED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `DEVICE_LOCKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_LOCKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `google.verify` | `GMS_UNAVAILABLE` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `GMS_UNAVAILABLE` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `UNVERIFIED_COMBO` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `UNVERIFIED_COMBO` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `IDENTITY_MISMATCH` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `IDENTITY_MISMATCH` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `google.verify` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.register` | `AUTHORIZATION_REGISTERED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_REGISTERED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.register` | `TRANSPORT_DISCONNECTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `TRANSPORT_DISCONNECTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.register` | `READ_TIMEOUT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `READ_TIMEOUT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.register` | `VERIFY_UNAVAILABLE` | `REPLACED_BY_V2_ROW` | `OBSERVATION_UNAVAILABLE` | Explicitly replaced by the stable UNKNOWN observation reason; both v1 and v2 outcomes have verified=null (v1 production defaulted to false). |
+| `auth.register` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.list` | `AUTHORIZATION_LISTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_LISTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.list` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.revoke` | `AUTHORIZATION_REVOKED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_REVOKED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.revoke` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.revoke` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.approve-open` | `OPEN_NETWORK_APPROVED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `OPEN_NETWORK_APPROVED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.approve-open` | `DEVICE_UNAUTHORIZED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `DEVICE_UNAUTHORIZED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.approve-open` | `AUTHORIZATION_EXPIRED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `AUTHORIZATION_EXPIRED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `auth.approve-open` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `intent.list` | `INTENT_LISTED` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTENT_LISTED` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `intent.list` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `intent.dispose` | `INTENT_DISPOSED` | `REPLACED_BY_V2_ROW` | `LOCAL_DISPOSITION_RECORDED` | Explicitly replaced by M2 LOCAL_DISPOSITION_RECORDED; PASS remains local success, verified changes true to null, and history/audit preserves original facts. |
+| `intent.dispose` | `DEVICE_UNAUTHORIZED` | `NOT_CARRIED_NO_REACHABLE_V2_PATH` | — | The inspected producer/branch has no reachable v2 exit for this old whitelist pair; no silent deletion: this audit records the disposition and the global reason mapping remains explicit. |
+| `intent.dispose` | `NO_PENDING_INTENT` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `NO_PENDING_INTENT` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+| `intent.dispose` | `INTERNAL_ERROR` | `CARRIED_OR_NARROWED_TO_V2_ROWS` | `INTERNAL_ERROR` | Old operation/reason token remains in the v2 whitelist; phase, axis, verified and facts are narrowed by v2 exit_catalog rows. |
+
+## 人工报告转移
+
+wifi.manual waiting → `MANUAL_REQUIRED/WIFI_HUMAN_INPUT_REQUIRED`；cancelled → `NOT_RUN/HUMAN_REPORT_CANCELLED`；abnormal → `BLOCKED/STATE_CONFLICT`；completed 才做精确字节的只读关联/IP 验证，任何未知为 `verified=null`。
+
+google.verify waiting → `MANUAL_REQUIRED/GOOGLE_HUMAN_REPORT_WAITING`；cancelled → `NOT_RUN/HUMAN_REPORT_CANCELLED`；risk_control → `BLOCKED/GOOGLE_RISK_CONTROL`；wrong_account → `FAIL/WRONG_ACCOUNT`，全部零探测；completed 才做当前账号类型计数观测。
+
+## 治理与未签发边界
+
+- `document_status`：PROPOSED_CANDIDATE_FOR_ARCHITECT_AND_QA_SIGNOFF_NOT_YET_AUTHORITATIVE
+- `candidate_ready_for_review`：true
+- `authoritative_runtime_replacement`：false
+- `implementation_authorized_by_this_file`：false
+- `formal_decision_required_from`：["architect","independent QA"]
+- `owner_policy_input`：Item 105 approved conservative Option A, verified=null for unknown, M2 local disposition, and P0 contract/schema hardening for implementation; this artifact records the worker's concrete candidate and does not claim final sign-off.
+- `historical_v1`：{"schema_version":"1.0","contract_id":"adbflow-phase1-v1-closed","sha256":"ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38","bytes_preserved":true,"inherited_pass":false}
+- `historical_candidates`：["1df61a00bd4ba8eb54853603d59335c385a6016a remains NO-GO at its own scope; no PASS is inherited.","Historical v1 G1 66/66 and read-only G2 9/9 retain only their original runner scope and counts; they do not become v2 coverage or sign-off."]
+- `frozen`：{"real_device_write_authorized":false,"api37_production_or_certification_authorized":false,"certification_expansion_authorized":false,"production_code_or_official_tests_changed":false,"v1_or_historical_evidence_changed":false}
+- `current_certified_matrix`：{"combos":[],"meaning":"DEVICE_BASELINE_VERIFIED is a future-valid catalog exit only after a separately authorized certified matrix exists; this candidate claims no new product PASS."}
