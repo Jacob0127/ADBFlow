@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
 from datetime import datetime
@@ -22,7 +23,7 @@ _UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 _KEY = re.compile(r"^[0-9a-f]{64}$")
 _OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
 _MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
-_SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
+_AUTH_MODEL = re.compile(r"^m-[0-9a-f]{32}$")
 _RESOLUTIONS = {"aborted", "rejected", "mismatch", "verified"}
 _ADMISSION_FIELDS = {
     "record_type", "schema_version", "contract_id", "canonical_device_key",
@@ -38,13 +39,6 @@ def _valid_time(value: object) -> bool:
     except ValueError:
         return False
     return parsed.tzinfo is not None
-
-
-def _safe_model(value: object) -> bool:
-    return (
-        isinstance(value, str) and _SAFE_MODEL.fullmatch(value) is not None
-        and not any(marker in value.lower() for marker in ("serial", "password", "passphrase", "token", "secret"))
-    )
 
 
 class IntentStore:
@@ -77,14 +71,20 @@ class IntentStore:
 
     @staticmethod
     def _validate_device(device: object) -> bool:
+        # Pending and admission records never carry a raw model string. The
+        # only admitted value is an installation-keyed opaque provenance token,
+        # checked against the authority observation before projection.
         return (
             isinstance(device, dict)
             and set(device) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
             and isinstance(device.get("alias"), str) and _OPAQUE_ALIAS.fullmatch(device["alias"]) is not None
             and isinstance(device.get("masked_serial"), str) and _MASKED_SERIAL.fullmatch(device["masked_serial"]) is not None
             and device.get("transport") == "usb"
-            and (device.get("model") is None or _safe_model(device.get("model")))
-            and isinstance(device.get("identity_verified"), bool)
+            and (
+                device.get("model") is None
+                or (isinstance(device.get("model"), str) and _AUTH_MODEL.fullmatch(device["model"]) is not None)
+            )
+            and (device.get("identity_verified") is True or device.get("identity_verified") is False)
         )
 
     @classmethod
@@ -106,7 +106,7 @@ class IntentStore:
             or not _valid_time(record.get("updated_at"))
             or not isinstance(record.get("write_dispatched"), bool)
             or not isinstance(record.get("observed_transition"), bool)
-            or record.get("verified") not in (True, False, None)
+            or not (record.get("verified") is True or record.get("verified") is False or record.get("verified") is None)
             or record.get("verified_scope") not in CONTRACT["catalog_axes"]["verified_scope"]
             or not cls._validate_device(record.get("original_device"))
         ):
@@ -196,12 +196,19 @@ class IntentStore:
         original_device: dict[str, Any] | None = None,
         *,
         lock: ExclusiveDeviceLock | None = None,
+        trusted_model_origin: bool = False,
     ) -> dict[str, Any]:
         self._assert_lock(lock, device_key)
         if self.pending(device_key) is not None:
             raise PendingIntentPresent()
         self._clear_admission(device_key)
         timestamp = now.isoformat()
+        original = self._device(original_device)
+        if original["model"] is not None:
+            if trusted_model_origin:
+                original["model"] = self._authenticated_model(device_key, original["model"])
+            elif _AUTH_MODEL.fullmatch(original["model"]) is None:
+                raise StateSecurityError("original model provenance missing")
         record = {
             "record_type": "pending_write_intent",
             "schema_version": "2.0",
@@ -216,13 +223,61 @@ class IntentStore:
             "observed_transition": False,
             "verified": None,
             "verified_scope": "NONE",
-            "original_device": self._device(original_device),
+            "original_device": original,
         }
         if not self._validate(record):
             raise StateSecurityError("intent construction")
         self._assert_lock(lock, device_key)
         self._state.atomic_json("intents", self._filename(device_key), record)
         return record
+
+    def _authenticated_model(self, device_key: str, model: str) -> str:
+        key = self._state.read_bytes("auth", "authority-map.key", max_bytes=32)
+        if key is None or len(key) != 32:
+            raise StateSecurityError("installation identity key missing")
+        digest = hmac.new(
+            key,
+            b"adbflow.pending.model.v1\0" + device_key.encode("ascii") + b"\0" + model.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()[:32]
+        return f"m-{digest}"
+
+    def device_matches_authority(self, record: dict[str, Any], authority: dict[str, Any] | None) -> bool:
+        device = record.get("original_device")
+        key = record.get("canonical_device_key")
+        if not isinstance(device, dict) or not isinstance(key, str):
+            return False
+        model = device.get("model")
+        if authority is None:
+            return model is None
+        observed = authority.get("observed")
+        if not isinstance(observed, dict) or not isinstance(observed.get("model"), str):
+            return False
+        try:
+            expected = self._authenticated_model(key, observed["model"])
+        except StateSecurityError:
+            return False
+        return (
+            device.get("alias") == authority.get("alias")
+            and device.get("masked_serial") == authority.get("masked_serial")
+            and isinstance(model, str)
+            and hmac.compare_digest(model, expected)
+        )
+
+    def validate_stored_origins(self, authority_lookup: Any) -> None:
+        folder = self._state.directory("intent-history")
+        for path in folder.iterdir():
+            if path.suffix != ".json" or path.name.startswith("."):
+                continue
+            stored = self._state.read_json("intent-history", path.name)
+            if stored is None:
+                raise StateSecurityError("history schema")
+            pending = stored.get("original_pending") if stored.get("record_type") == "local_disposition_audit" else stored
+            if not isinstance(pending, dict) or not self._validate(pending):
+                raise StateSecurityError("history intent schema")
+            authority = authority_lookup(pending["canonical_device_key"])
+            if not self.device_matches_authority(pending, authority):
+                raise StateSecurityError("history model provenance")
 
     def admit_popen(
         self,
@@ -329,13 +384,18 @@ class IntentStore:
         try:
             self._assert_lock(lock, key)
             self._state.atomic_json("intents", self._filename(key), dispatched)
-        except Exception:
-            return self._read_dispatch_sidecar(key) or dispatched
+        except BaseException:
+            # The sidecar write already completed, so this is a durable
+            # dispatched fact even when the optional primary update fails.
+            return dispatched
         try:
             self._state.remove_file("intents", self._dispatch_name(key))
-        except StateSecurityError:
+        except BaseException:
             pass
-        return self.pending(key) or dispatched
+        try:
+            return self.pending(key) or dispatched
+        except BaseException:
+            return dispatched
 
     def record_terminal(
         self,

@@ -11,7 +11,13 @@ fixture_path = Path(sys.argv[1])
 adb_args = sys.argv[2:]
 fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
 log_path = Path(fixture["log_path"])
-log_path.write_text(json.dumps({"adb_args": adb_args, "env": dict(os.environ), "pid": os.getpid()}, ensure_ascii=True), encoding="ascii")
+record = {"adb_args": adb_args, "env": dict(os.environ), "pid": os.getpid()}
+line = json.dumps(record, ensure_ascii=True)
+log_path.write_text(line, encoding="ascii")
+history_path = fixture.get("history_path")
+if history_path:
+    with open(history_path, "a", encoding="ascii") as history:
+        history.write(line + "\n")
 responses = fixture["responses"]
 selected = None
 for response in responses:

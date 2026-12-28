@@ -51,6 +51,7 @@ class TransportResult:
     permission_denied: bool = False
     stderr_present: bool = False
     stderr_anomalous: bool = False
+    admission_failed: bool = False
 
     @property
     def exited_ok(self) -> bool:
@@ -270,7 +271,7 @@ class SubprocessAdbTransport:
                 else:
                     self._stop_process(proc)
                     self._close_streams(proc)
-                return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
+                return TransportResult(ResultStatus.NOT_STARTED, initiated=False, admission_failed=True)
             if gate_write is not None:
                 try:
                     os.write(gate_write, b"1\n")

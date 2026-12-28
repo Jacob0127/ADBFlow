@@ -2,12 +2,12 @@
 
 分支：fix/adbflow-bl03-auth-contract
 基线：90c5b5f0fec5406e94a8342a12598a680a63aec1
-上一候选：734533868cccf44d5e7f188255e9487d3bc455a1（按独立生产反例继续修正，不再作为共享核心或集成验收证据）
+上一候选：33e842cf（tp-android-lead 提前复审要求的三项 Must-fix 已在本提交返工；33e842cf 不再作为最终共享核心验收证据）
 最终 HEAD：见提交后的 worker_done --report-path
 
-状态：已修正并提交独立重审，不声称审阅通过或可合并。独立 QA 仍为 PENDING_NOT_SIGNED；未获真机、真实 ADB、网络、凭据、认证或 API37 生产放行。权威 contract_v2.json、schema、生成文档、冻结 v1、QA 与其它分支均未修改。
+状态：已修正并提交复审 Must-fix，不声称审阅通过或可合并；Item102 恢复 Inprogress，待 tp-android-lead 复审。独立 QA 仍为 PENDING_NOT_SIGNED；未获真机、真实 ADB、网络、凭据、认证或 API37 生产放行。权威 contract_v2.json、schema、生成文档、冻结 v1、QA 与其它分支均未修改。
 
-逐项 closure：M1、M5 已关闭并保留；M2 已补 power/state 全互斥原始证据与写前/写后反例，待复审；M3 已补真实子进程 CREATE_SUSPENDED/NtResumeProcess 准入门闩、admission/sidecar 与 RuntimeError/KeyboardInterrupt/cancel/timeout/child/parent kill 实测，待复审；M4 已将高水位锚复制到独立 locks 单调根并补 authority+anchor 整组旧字节回滚反例，待复审；M6 的 BL03 DACL/owner 层完成，根 identity、junction 与 NTDLL 句柄相对窗口仍待最终整合 BL-02；M7 架构师已选 Option1 治理加严，Owner Item132 待批每安装持久密钥与公开 schema/device_ref 修订，90c 下 canonical key 仍公开，保持 OPEN_GOVERNANCE；M8 独立 oracle 已重建 pending/device/data/package 约束并拒绝双向伪造，真实 CloseHandle 正向保留，anchor rename 仍是受控 os.replace 故障注入。
+逐项 closure：M1、M5 已关闭并保留；M2 已补 power/state 全互斥原始证据与写前/写后反例，待复审；M3 已在准入门闩持久确认后放行、写盘/恢复双故障零执行及单故障正控上返工，待复审；M4 已将高水位锚复制到独立 locks 单调根并补 authority+anchor 整组旧字节回滚反例，待复审；M6 的 BL03 DACL/owner 层完成，根 identity、junction 与 NTDLL 句柄相对窗口仍待最终整合 BL-02；M7 已禁止在既有 authority/anchor/ledger 足迹上重建安装密钥，公开 canonical key/device_ref 治理仍按 Owner Item132 保持 OPEN_GOVERNANCE；M8 独立 oracle 已严格校验 JSON 布尔身份、nullable verified 字段存在性与 pending/device/data/package 约束，真实 CloseHandle 正向保留，anchor rename 仍是受控 os.replace 故障注入。
 
 上一报告的实测数字及关于真实取消、USB、DACL、epoch 根证据的表述由本报告和本次提交取代。旧 88325be2 与 73453386 只保留作发现问题及中间修正的历史候选；新的通过数字见本报告末尾。
 
@@ -35,6 +35,7 @@
 - 真实子进程测试以 CREATE_NEW_PROCESS_GROUP 启动 CLI，向其发送 CTRL_BREAK_EVENT（POSIX 分支为独立 session 的 SIGINT），使用假 transport 的协作 poller。Popen 前取消为 USER_CANCELLED/NOT_RUN、verified=null、write=false、mutation=0；fake Popen 成功后取消为 OUTCOME_UNKNOWN/BLOCKED、verified=null、write=true、observed_transition=false，pending 为 dispatched 且 ID 一致。
 - 真实 CLI 子进程另以 signal.raise_signal 在本进程触发 SIGINT、SIGTERM、SIGBREAK 三信号，每个信号分别覆盖 Popen 前与 fake Popen 后，结果与协作 token 一致且 cancel_count=1。Popen 最后采样至启动之间的窄窗口用 SubprocessAdbTransport 的 Popen admission barrier 故障测试：当 token 在最后采样之后、Popen 入口设置，返回 initiated=true/CANCELLED，按 post-cancel 保守映射 OUTCOME_UNKNOWN，不伪称 pre USER_CANCELLED。
 - 生产 transport 实现真实 Popen 准入：Windows 以 CREATE_SUSPENDED 创建 OS 进程，持久 dispatched 回调成功后才调用 NtResumeProcess 放行；回调失败即终止 suspended child，不执行 ADB。Popen 前先持久 intent admission；主 pending 原子替换失败时写完整 dispatched sidecar 并重试主记录，两者均失败仍保留 admission 作为保守可恢复证据并标 state_commit_failed。tests/test_popen_admission.py 用真实 fake-ADB 子进程逐项验证准入前持久化、禁止执行、RuntimeError/KeyboardInterrupt、cancel、timeout、强杀 child、强杀 parent、主记录 replace 故障和 admission 写前故障；每种 post-Popen 结果核对 envelope 与磁盘 pending phase/write/device/UUID/verified、无盲归档或重放。
+- 33e842cf 提前复审返工：准入回调不再把 `mark_dispatched/recover_dispatched` 正常返回视为持久确认，而是每次回读 `pending()` 验证同一 UUID、phase=dispatched、write=true 与原设备后才允许 NtResumeProcess/gate；原子写已完成但随后抛错时以回读事实继续，未确认则保持 suspended/token-gated。主写与恢复都失败时终止 Windows suspended child或关闭 POSIX gate，只输出 WRITE_NOT_DISPATCHED、write=false、verified=null、state_commit_failed=true 和真实 armed UUID/device；磁盘 pending 仍为 armed/write=false，admission/sidecar 与真实 fake-ADB connect mutation 计数一致为零。单主写失败恢复 sidecar、主写落盘后才抛错、sidecar 落盘后才抛错、NtResumeProcess 失败、成功正控分别核对 envelope/history/lookup 与 connect mutation 计数，任何实际执行路径均与 disk/response write=true 一致。
 - KeyboardInterrupt 也有结构化出口：九个允许操作给 USER_CANCELLED/null，其它操作给 INTERNAL_ERROR，均经 schema/行 oracle。只有 contract reachability 的九个操作进入 USER_CANCELLED。
 - 证据：tests/test_cli_cancel.py；真实 Windows 信号两项及 Keyboard 测试连续五轮通过，单轮三项约 1.3–1.5 秒。协作 poller 的 20ms 采样避免 Windows 把 handler 延迟到长阻塞返回后执行的测试竞态。
 
@@ -68,6 +69,7 @@
 
 - 已完成的实现：authority record 只存 canonical_device_key、keyed opaque alias/masked 与非身份元数据，不存 raw serial；register 用户 alias 只校验不落盘；持久 alias/masked 由每安装随机 authority-map.key HMAC 派生。inventory 非持久输出使用进程内随机 key；IntentStore 已移除用 canonical key 切片生成 alias/mask 的无密钥 fallback，调用方必须提供已持久 keyed original_device。
 - 正向证据：tests.test_bl03_v2 两独立安装对同一 serial 得不同 mask/alias，auth/envelope/mail 与递归临时 state/history bytes 无 raw serial且不含旧公开 SHA prefix；test_intents_auth 证明缺 original_device 时 arm 拒绝。已有 authority 时删除 authority-map.key，register 不再静默生成新 key，而是 INTERNAL/null、原 key 缺失且 alias/masked/authority bytes 不变；只有无既有 authority 的全新安装可创建 key。
+- 33e842cf 提前复审返工：只要安装中仍存在任一 authority 主记录、auth anchor 或独立 locks epoch ledger，或存在已注册 authority 的 approval digest，缺/短/超长 authority-map.key 或 open-approval.key 均在初始化、注册或新增批准前 fail-closed；旧 approval digest 的 allows_open 验证直接拒绝，不新建或覆盖任一 key，也不改写 alias/masked/原 approval/digest。只有主记录、anchor、ledger 均不存在的真正 virgin 安装可一次性创建两把 32-byte key，并跨 serial 次注册复用。test_bl03_v2 覆盖缺/短/长密钥下的同/不同 serial 注册、approve_open、旧 digest 拒绝、两份残余单调记录与 virgin 正向控制。
 - 未关闭的治理冲突：tests.intent.list、pending 与 disposition audit 的冻结 90c schema/required/projection 明确要求并输出 canonical_device_key，canonical key 是冻结公式的 unsalted SHA-256，内部路径字段会随 intent.list/CLI data 出现在 envelope。因此低熵 serial 可对该公开字段字典反推；本分支不能同时保持 90c 字节合规又让该字段“只内部/抗穷举”。报告撤回旧“canonical key只内部”说法。
 - 架构师已选择 Option1 治理加严：内部 canonical key 与公开/历史每安装密钥 opaque device_ref 分离，并修订 schema/catalog/oracle/audit；Owner Item132 仍待批准每安装持久密钥生命周期与公开 schema 修订。本分支未暗改 90c contract_v2/schema/QA；无密钥 fallback 已删除，此治理项不阻塞本地实现提交但阻塞 M7 closure/最终合并声明。
 
@@ -77,6 +79,7 @@
 - 独立 validate_outcome 额外读取生产 raw Outcome.catalog_id 与 pending_effect，按冻结 row ID 重算全部轴并核 pending ID；并对 raw 与 envelope 深对账 mode、request_id UUID 与相等、device、observations、data、manual/next、observed_at、pending ID。data 独立检查 inventory/authorization/pending/disposition 字段类型、枚举、keyed alias/mask、排序唯一、阶段不变量与本地审计计数。
 - 负例 tests.test_independent_oracle 将 raw device alias/mask、inventory item alias/mask、data state enum、request_id、observations key/type、observed_at 与 reason 伪造；并双向篡改 raw 与 envelope 的 armed+observed_transition=true、unsafe raw-serial model、offline+usb_eligible=true，独立 oracle 全部拒绝，生产对核心伪造均 fallback 为合法固定 INTERNAL_ERROR。临时 pending model 被改为 raw serial 时 intent.list 为 INTERNAL/null 且不回显 sentinel。
 - WorkflowBase 对实际 service outcome 使用独立 validate_outcome。test_runtime_catalog 对 230 行逐行使用同一独立 oracle 往返。
+- 33e842cf 提前复审返工：pending 的 `verified`、`write_dispatched`、`observed_transition`、`identity_verified`，Outcome 的对应事实轴，以及 envelope/catalog/data/observations/next 的布尔轴均按 JSON 布尔身份校验，`is True`/`is False`/`is None` 取代 Python 相等；整数 1/0、字符串 truthy 等一律拒绝。生产在 arm/write/terminal 持久化、主记录与 sidecar 读取、list/projection、catalog 行选择与 envelope 构造前校验，非法 pending 不进入 data，直接降级为合法 INTERNAL_ERROR/null/state_commit_failed=true；dataclass 缺失 nullable 实例字段也按 `vars` 检查，不能回退到类默认 None。独立 oracle 同步重算 pending、raw Outcome 与 envelope，raw+envelope 双改仍拒绝。tests/test_independent_oracle.py 覆盖 dispatched pending verified=1/0/"true"/missing、raw Outcome 的 1/0/字符串与缺失 nullable 轴，以及 pending 合法 true/false/null 正控；test_runtime_catalog 保留 230 行真实 true/false/null 轴往返。
 - 230 行 oracle 是冻结目录完整性证据，不宣称 230 行全部已由真实设备或生产命令触达。真实 service/CLI 可触达负例另由 signals、fault injection、跨进程、持久文件事实及全量套件验证，报告明确区分两类证据。
 - 真实故障矩阵包含 Windows 关闭实际 OS handle 后 ownership 丢失、真实 CloseHandle 失败触发隔离 handle 并同时阻断同/跨 manager、lock release 故障不改既定结果、dispatch/verified/archive 持久化故障保留事实。anchor rename 证据是测试对 os.replace 的目标匹配 I/O 故障注入，不是物理磁盘掉电或真实 OS rename 故障；报告不再将其称为真实 rename。
 
@@ -84,10 +87,12 @@
 
 | 命令 | rc | 结果与耗时 |
 |---|---:|---|
-| $env:PYTHONPATH='src'; py -m unittest discover -s tests -q | 0 | Ran 144 tests in 64.838s；stopwatch 墙钟 65.447s。含真实 Popen 门闩/子进程故障、CLI 多信号、独立深 oracle、ACL/CloseHandle、独立 epoch 根和 mutation gate。 |
-| $env:PYTHONPATH='src'; py -m unittest tests.test_bl03_v2 tests.test_cli_cancel tests.test_failure_envelope tests.test_independent_oracle tests.test_intents_auth tests.test_popen_admission tests.test_runtime_catalog -q | 0 | Ran 75 tests in 43.053s；墙钟 43.623s。 |
-| py tools\validate_contract_v2.py --self-test | 0 | 14 operations、46 reasons、230 rows；23/23 损坏注入拒绝；1.196s。 |
-| py tools\mutation_checks.py | 0 | exit0_is_pass、missing_os_lock、sentinel_leak 均 KILLED；3.41s。 |
+| $env:PYTHONPATH='src'; & "$env:LOCALAPPDATA\Python\bin\python.exe" -m unittest discover -s tests | 0 | Ran 159 tests in 107.939s；stopwatch 108.373s。含真实 Popen 门闩/子进程故障、CLI 多信号、独立深 oracle、ACL/CloseHandle、独立 epoch 根和 mutation gate。 |
+| $env:PYTHONPATH='src'; & "$env:LOCALAPPDATA\Python\bin\python.exe" -m unittest 三项 Must-fix 定向回归（11 项，范围见下） | 0 | Ran 11 tests in 22.798s；stopwatch 23.174s。 |
+| $env:PYTHONPATH='src'; & "$env:LOCALAPPDATA\Python\bin\python.exe" tools\validate_contract_v2.py --self-test | 0 | 14 operations、46 reasons、230 rows；23/23 损坏注入拒绝；1.000s。 |
+| $env:PYTHONPATH='src'; & "$env:LOCALAPPDATA\Python\bin\python.exe" tools\mutation_checks.py | 0 | exit0_is_pass、missing_os_lock、sentinel_leak 均 KILLED；3.237s。 |
+
+定向回归范围为：Popen 双故障/单故障/落盘后抛错/恢复确认/Resume 失败，pending 与 raw Outcome 严格类型，authority 缺坏密钥/旧 approval digest/孤立 anchor 或 ledger/virgin 正控。
 
 测试全部离线，使用临时 state/locks、假 transport、受控 signal/fault 与 fake subprocess；没有真实 ADB、设备、网络、凭据或认证执行。
 

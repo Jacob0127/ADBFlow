@@ -226,6 +226,12 @@ class AuthorizationStore:
         record, _anchor, _key = self._load(serial)
         return record
 
+    def raw_lookup_key(self, key: str) -> dict[str, Any] | None:
+        if len(key) != 64 or any(ch not in "0123456789abcdef" for ch in key):
+            raise StateSecurityError("canonical key")
+        record, _anchor = self._load_key(key)
+        return record
+
     def verify_integrity_locked(self, lock: ExclusiveDeviceLock, serial: str) -> None:
         """Validate record/anchor consistency without requiring live authorization."""
         self._lock_key(lock, serial)
@@ -311,6 +317,8 @@ class AuthorizationStore:
             return data
         if not create:
             return None
+        if self._installation_established():
+            raise StateSecurityError("installation identity key missing for existing authority")
         new_key = secrets.token_bytes(32)
         try:
             self._state.atomic_bytes_new("auth", "authority-map.key", new_key)
@@ -321,8 +329,34 @@ class AuthorizationStore:
                 raise
             return data
 
+    def _installation_established(self) -> bool:
+        """Return true for any durable authority footprint, not only a live record."""
+        for path in self._state.directory("auth").iterdir():
+            name = path.name
+            if name.startswith(".") or name in ("authority-map.key", "open-approval.key"):
+                continue
+            if name.endswith(".anchor.json"):
+                candidate = name[:-len(".anchor.json")]
+            elif name.endswith(".json"):
+                candidate = name[:-5]
+            else:
+                continue
+            if len(candidate) != 64 or any(ch not in "0123456789abcdef" for ch in candidate):
+                raise StateSecurityError("authority path")
+            return True
+        for path in self._state.directory("locks").iterdir():
+            name = path.name
+            if name.startswith(".") or not name.endswith(".authority.json"):
+                continue
+            candidate = name[:-len(".authority.json")]
+            if len(candidate) != 64 or any(ch not in "0123456789abcdef" for ch in candidate):
+                raise StateSecurityError("authority ledger path")
+            return True
+        return False
+
     def _identity(self, serial: str, *, allow_create: bool) -> tuple[str, str]:
-        key = self._mapping_key(create=allow_create)
+        virgin_install = allow_create and not self._installation_established()
+        key = self._mapping_key(create=virgin_install)
         if key is None:
             raise StateSecurityError("installation identity key missing")
         digest = hmac.new(
@@ -367,7 +401,7 @@ class AuthorizationStore:
             raise StateSecurityError("actions")
         if purpose not in INPUT_OPTION_TYPES["purpose"]["values"]:
             raise StateSecurityError("purpose")
-        if not valid_alias(alias) or not isinstance(ttl_minutes, int) or not 1 <= ttl_minutes <= 480:
+        if not valid_alias(alias) or type(ttl_minutes) is not int or not 1 <= ttl_minutes <= 480:
             raise StateSecurityError("registration")
         if set(observed_inventory) != {"model", "product", "device"} or any(
             not isinstance(value, str) or not value for value in observed_inventory.values()
@@ -383,7 +417,14 @@ class AuthorizationStore:
         generation = 0 if existing is None and anchor is None else (
             (anchor["authority_generation"] if existing is None else existing["authority_generation"]) + 1
         )
-        opaque_alias, masked = self._identity(serial, allow_create=existing is None and anchor is None)
+        # Installation identity keys are created once, atomically, only while
+        # no authority of any serial exists. Missing or malformed keys on an
+        # established installation fail closed for every serial and operation.
+        installation_virgin = not self._installation_established()
+        opaque_alias, masked = self._identity(serial, allow_create=installation_virgin)
+        approval_key = self._master_key(create=installation_virgin)
+        if approval_key is None:
+            raise StateSecurityError("approval key missing for established installation")
         record = {
             "schema_version": "2.0",
             "contract_id": CONTRACT["contract_id"],
@@ -468,6 +509,8 @@ class AuthorizationStore:
             return data
         if not create:
             return None
+        if self._installation_established():
+            raise StateSecurityError("approval key missing for established installation")
         new_key = secrets.token_bytes(32)
         try:
             self._state.atomic_bytes_new("auth", "open-approval.key", new_key)
@@ -495,6 +538,8 @@ class AuthorizationStore:
         expected = snapshot.authority_generation
         assert expected is not None
         record = dict(snapshot.decision.record)
+        if self._mapping_key(create=False) is None:
+            raise StateSecurityError("installation identity key missing")
         key = self._master_key(create=True)
         assert key is not None
         digest = approval_digest(key, ssid)
@@ -543,9 +588,11 @@ class AuthorizationStore:
         approvals = decision.record.get("approved_open")
         if not isinstance(approvals, list):
             return decision, False, epoch, generation
+        if self._mapping_key(create=False) is None:
+            raise StateSecurityError("installation identity key missing")
         key = self._master_key(create=False)
         if key is None:
-            return decision, False, epoch, generation
+            raise StateSecurityError("approval key missing")
         wanted = approval_digest(key, ssid)
         matched = any(
             isinstance(item, dict)

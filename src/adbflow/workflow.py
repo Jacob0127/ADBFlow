@@ -104,6 +104,7 @@ class AdbFlowService:
         self._dispatch_attempted = False
         self._armed_intent_id: str | None = None
         self._armed_device: dict[str, Any] | None = None
+        self._dispatch_commit_failed = False
 
     def _out(
         self,
@@ -135,6 +136,8 @@ class AdbFlowService:
             raise StateSecurityError("outcome operation")
         observations = dict(self._diagnostics)
         observations.update(fields.pop("observations", {}) or {})
+        if self._dispatch_commit_failed:
+            observations["state_commit_failed"] = True
         manual = fields.pop("manual_action", None)
         if manual is None and row["reason_code"] in {
             "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
@@ -412,6 +415,7 @@ class AdbFlowService:
         self._dispatch_attempted = False
         self._armed_intent_id = None
         self._armed_device = None
+        self._dispatch_commit_failed = False
         outcome: Outcome | None = None
         try:
             handler = getattr(self, "_op_" + req.operation.replace(".", "_").replace("-", "_"))
@@ -511,6 +515,14 @@ class AdbFlowService:
                 elif outcome.operation == "intent.dispose" and outcome.reason is Reason.LOCAL_DISPOSITION_RECORDED:
                     outcome.catalog_id = "intent.dispose.release_failed"
         return outcome
+
+    def _validate_pending_origin(self, pending: dict[str, Any]) -> None:
+        key = pending.get("canonical_device_key")
+        if not isinstance(key, str):
+            raise StateSecurityError("pending key")
+        authority = self.auth.raw_lookup_key(key)
+        if not self.intents.device_matches_authority(pending, authority):
+            raise StateSecurityError("pending model provenance")
 
     def _op_inventory(self, req: Request) -> Outcome:
         try:
@@ -616,6 +628,7 @@ class AdbFlowService:
             self._trust()
             pending = self.intents.pending(key)
             if pending is not None:
+                self._validate_pending_origin(pending)
                 device = self._device(req.serial, record, None, False)
                 if pending.get("verified") is True:
                     self.intents.archive(pending, "verified", lock=lock)
@@ -671,7 +684,12 @@ class AdbFlowService:
                 return self._out(req, Reason.DEVICE_UNAUTHORIZED, catalog_id="wifi.connect.final_missing", device=device)
             self._check_cancel()
             try:
-                intent = self.intents.arm(key, self.clock.now(), device, lock=lock)
+                intent = self.intents.arm(
+                    key, self.clock.now(), device, lock=lock, trusted_model_origin=True
+                )
+                # From arm onward every durable and returned fact uses the
+                # installation-keyed opaque model token, never the raw model.
+                device = dict(intent["original_device"])
                 self._armed_intent_id = intent["intent_id"]
                 self._armed_device = device
             except StateSecurityError:
@@ -799,11 +817,54 @@ class AdbFlowService:
         self._diagnostics["transport_calls"] += 1
         self._dispatch_attempted = True
         admitted = {"value": False}
+
+        def dispatched_durably_confirmed() -> bool:
+            # A callback return value alone is not proof. Re-read the durable
+            # intent before allowing the suspended child to run.
+            try:
+                durable = self.intents.pending(key)
+            except BaseException:
+                return False
+            return (
+                durable is not None
+                and durable.get("intent_id") == intent["intent_id"]
+                and durable.get("phase") == "dispatched"
+                and durable.get("write_dispatched") is True
+                and durable.get("original_device") == intent["original_device"]
+            )
+
         def persist_at_popen() -> None:
             if admitted["value"]:
                 return
-            self.intents.mark_dispatched(intent, self.clock.now(), lock=lock)
-            admitted["value"] = True
+
+            def recover_and_confirm() -> None:
+                self._dispatch_commit_failed = True
+                try:
+                    self.intents.recover_dispatched(intent, self.clock.now(), lock=lock)
+                except BaseException:
+                    # The sidecar can become durable immediately before a
+                    # secondary fault; a fresh read settles that ambiguity.
+                    if not dispatched_durably_confirmed():
+                        raise
+                else:
+                    if not dispatched_durably_confirmed():
+                        raise StateSecurityError("dispatch persistence was not confirmed")
+                admitted["value"] = True
+
+            try:
+                self.intents.mark_dispatched(intent, self.clock.now(), lock=lock)
+            except BaseException:
+                # A fault can surface after the atomic replace. Trust only the
+                # durable record, never the exception or the method return.
+                if dispatched_durably_confirmed():
+                    admitted["value"] = True
+                    return
+                recover_and_confirm()
+            else:
+                if dispatched_durably_confirmed():
+                    admitted["value"] = True
+                    return
+                recover_and_confirm()
         setter = getattr(self.transport, "set_popen_admission", None)
         if callable(setter):
             setter(persist_at_popen)
@@ -829,13 +890,21 @@ class AdbFlowService:
             if callable(setter):
                 setter(None)
         if not (result.initiated or admitted["value"]):
-            return self._archive_and_outcome(
+            if result.admission_failed:
+                return self._out(
+                    req, Reason.WRITE_NOT_DISPATCHED,
+                    catalog_id="wifi.connect.launch_not_started_archive_failed",
+                    device=device, pending_intent_id=pid,
+                    observations={"pending_intent_count": 1, "state_commit_failed": True},
+                )
+            outcome = self._archive_and_outcome(
                 req, lock, intent,
                 reason=Reason.USER_CANCELLED if result.status is ResultStatus.CANCELLED else Reason.WRITE_NOT_DISPATCHED,
                 catalog_id="wifi.connect.launch_cancelled_pre_popen" if result.status is ResultStatus.CANCELLED else "wifi.connect.launch_not_started",
                 failed_id="wifi.connect.launch_cancelled_abort_failed" if result.status is ResultStatus.CANCELLED else "wifi.connect.launch_not_started_archive_failed",
                 resolution="aborted", device=device,
             )
+            return outcome
         # Popen success is now an irreversible invocation fact.
         if not admitted["value"]:
             try:
@@ -1022,6 +1091,7 @@ class AdbFlowService:
             pending = self.intents.pending(key)
             if pending is None:
                 return self._out(req, Reason.NO_PENDING_INTENT, catalog_id="wifi.recover.no_pending", device=self._device(req.serial, record), observations={"pending_intent_count": 0})
+            self._validate_pending_origin(pending)
             device = self._device(req.serial, record)
             if pending.get("verified") is True:
                 try:
@@ -1181,11 +1251,21 @@ class AdbFlowService:
                     return self._out(req, Reason.DEVICE_UNAUTHORIZED, catalog_id="auth.approve_open.unauthorized", device=self._device(req.serial, record))
         except LockInfrastructureError:
             raise
+        except StateSecurityError:
+            outcome = self._out(
+                req, Reason.INTERNAL_ERROR, catalog_id="auth.approve_open.internal",
+                device=None,
+            )
+            outcome.observations["state_commit_failed"] = True
+            return outcome
         return self._out(req, Reason.OPEN_NETWORK_APPROVED, catalog_id="auth.approve_open.approved", device=self._device(req.serial, record), data={"authorizations": [safe]})
 
     def _op_intent_list(self, req: Request) -> Outcome:
         try:
             items = self.intents.list_safe()
+            for pending in items:
+                self._validate_pending_origin(pending)
+            self.intents.validate_stored_origins(self.auth.raw_lookup_key)
         except StateSecurityError:
             outcome = self._out(req, Reason.INTERNAL_ERROR, catalog_id="intent.list.internal", device=None)
             outcome.observations["state_commit_failed"] = True
@@ -1217,6 +1297,20 @@ class AdbFlowService:
                     "local_disposition_confirmed": True,
                 })
                 return outcome
+            if pending is not None:
+                try:
+                    self._validate_pending_origin(pending)
+                except StateSecurityError:
+                    outcome = self._out(
+                        req, Reason.INTERNAL_ERROR,
+                        catalog_id="intent.dispose.commit_internal",
+                        device=device, pending_intent_id=pending["intent_id"],
+                    )
+                    outcome.observations.update({
+                        "state_commit_failed": True,
+                        "local_disposition_confirmed": True,
+                    })
+                    return outcome
             if pending is None or pending["intent_id"] != req.intent_id:
                 return self._out(req, Reason.NO_PENDING_INTENT, catalog_id="intent.dispose.no_matching_pending", device=device, observations={"pending_intent_count": 0, "local_disposition_confirmed": True})
             try:

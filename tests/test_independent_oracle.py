@@ -4,11 +4,15 @@ import copy
 import io
 import json
 import unittest
+from pathlib import Path
 
-from adbflow.contracts import Reason, Request
+from adbflow.contracts import Outcome, Reason, Request
 from adbflow.intents import IntentStore
 from adbflow.redaction import canonical_device_key
-from tests.helpers import SERIAL, make_harness, ok, pending_device
+from adbflow.state import StateSecurityError
+from tests.helpers import (
+    SERIAL, SSID, conflict_responses, identity_responses, make_harness, ok, pending_device,
+)
 from tests.validators import validate_envelope, validate_outcome
 
 
@@ -128,6 +132,325 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         self.assertIsNone(envelope["verified"])
         self.assertNotIn(SERIAL, json.dumps(envelope))
         self.assertEqual(record["intent_id"], stored["intent_id"])
+
+    def test_realistic_raw_models_are_rejected_in_active_history_and_double_forgery(self) -> None:
+        for raw_model in ("R5CR20ABCDE", "490154203237518", "HomeWiFi-5G", "SM-S928B"):
+            with self.subTest(raw_model=raw_model):
+                h = make_harness()
+                self.addCleanup(h.close)
+                key = canonical_device_key(SERIAL)
+                record = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
+                valid = h.service.execute(Request("intent.list", "local_read_only"))
+                valid_envelope = valid.envelope()
+                validate_outcome(valid, valid_envelope)
+                self.assertRegex(record["original_device"]["model"], r"^m-[0-9a-f]{32}$")
+                self.assertNotIn("LabModel", json.dumps(valid_envelope))
+
+                forged_raw = copy.deepcopy(valid)
+                forged_envelope = copy.deepcopy(valid_envelope)
+                forged_raw.data["intents"][0]["original_device"]["model"] = raw_model
+                forged_envelope["data"]["intents"][0]["original_device"]["model"] = raw_model
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged_raw, forged_envelope)
+                production = forged_raw.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(production["verified"])
+                self.assertNotIn(raw_model, json.dumps(production))
+
+                path = h.root.directory("intents") / f"{key}.json"
+                stored = json.loads(path.read_text(encoding="ascii"))
+                stored["original_device"]["model"] = raw_model
+                path.write_text(json.dumps(stored), encoding="ascii")
+                rc, blocked, raw_bytes, stderr = h.cli(["intent", "list"])
+                validate_envelope(blocked)
+                self.assertEqual(rc, 30)
+                self.assertEqual(blocked["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(blocked["verified"])
+                self.assertTrue(blocked["observations"]["state_commit_failed"])
+                self.assertNotIn(raw_model, raw_bytes)
+                self.assertEqual(stderr, "")
+
+    def test_wrong_well_formed_model_tag_and_tampered_disposition_history_fail_closed(self) -> None:
+        for source in ("active", "history"):
+            with self.subTest(source=source):
+                h = make_harness()
+                self.addCleanup(h.close)
+                key = canonical_device_key(SERIAL)
+                record = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
+                wrong_tag = "m-" + ("f" if source == "active" else "e") * 32
+                if source == "active":
+                    path = h.root.directory("intents") / f"{key}.json"
+                else:
+                    disposed = h.service.execute(Request(
+                        "intent.dispose", "local_mutation", serial=SERIAL,
+                        intent_id=record["intent_id"], confirm_local_disposition=True,
+                    ))
+                    validate_outcome(disposed, disposed.envelope())
+                    self.assertEqual(disposed.envelope()["reason_code"], "LOCAL_DISPOSITION_RECORDED")
+                    path = h.root.directory("intent-history") / f"{record['intent_id']}.local-disposition-recorded.json"
+                    audit = json.loads(path.read_text(encoding="ascii"))
+                    audit["original_pending"]["original_device"]["model"] = wrong_tag
+                    # Keep the canonical digest consistent with the forged nested
+                    # record so the provenance check is what rejects it.
+                    import hashlib
+                    canonical = json.dumps(
+                        audit["original_pending"], ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                    ).encode("utf-8")
+                    audit["original_pending_canonical_sha256"] = hashlib.sha256(canonical).hexdigest()
+                    path.write_text(json.dumps(audit), encoding="ascii")
+                if source == "active":
+                    stored = json.loads(path.read_text(encoding="ascii"))
+                    stored["original_device"]["model"] = wrong_tag
+                    path.write_text(json.dumps(stored), encoding="ascii")
+                outcome = h.service.execute(Request("intent.list", "local_read_only"))
+                envelope = outcome.envelope()
+                validate_envelope(envelope)
+                self.assertEqual(envelope["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(envelope["verified"])
+                self.assertTrue(envelope["observations"]["state_commit_failed"])
+                self.assertEqual(envelope["data"], {})
+
+    def test_legal_safe_oem_model_is_trusted_live_but_pending_projection_is_opaque(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        model = "Pixel 9 Pro"
+        h.store.register(
+            serial=SERIAL, alias="lab-a", ttl_minutes=120, purpose="phase1-acceptance",
+            actions=["check", "wifi_status", "wifi_open_apply", "wifi_protected_verify", "wifi_recover", "google_guide", "google_verify"],
+            observed_inventory={"model": model, "product": model, "device": model},
+            now=h.clock.now(),
+        )
+        identity_responses(h.transport, model=model, product=model, device=model)
+        check = h.service.execute(Request("check", "read_only", serial=SERIAL))
+        check_envelope = check.envelope()
+        validate_outcome(check, check_envelope)
+        self.assertEqual(check_envelope["reason_code"], "DEVICE_BASELINE_VERIFIED")
+        self.assertEqual(check_envelope["device"]["model"], model)
+
+        record = h.store.raw_lookup(SERIAL)
+        device = {
+            "alias": record["alias"], "masked_serial": record["masked_serial"],
+            "transport": "usb", "model": model, "identity_verified": True,
+        }
+        key = canonical_device_key(SERIAL)
+        with self.assertRaises(StateSecurityError):
+            IntentStore(h.root).arm(key, h.clock.now(), device)
+        with h.service.locks.acquire(SERIAL) as lock:
+            pending = IntentStore(h.root).arm(
+                key, h.clock.now(), device, lock=lock, trusted_model_origin=True,
+            )
+        self.assertRegex(pending["original_device"]["model"], r"^m-[0-9a-f]{32}$")
+        self.assertNotIn(model, json.dumps(pending))
+        listed = h.service.execute(Request("intent.list", "local_read_only"))
+        listed_envelope = listed.envelope()
+        validate_outcome(listed, listed_envelope)
+        self.assertEqual(listed_envelope["reason_code"], "INTENT_LISTED")
+        self.assertNotIn(model, json.dumps(listed_envelope))
+        self.assertEqual(listed_envelope["data"]["intents"], [pending])
+
+    def test_approved_open_refs_and_all_array_elements_require_exact_json_types(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        original = h.service.execute(Request("auth.list", "local_read_only"))
+        envelope = original.envelope()
+        validate_outcome(original, envelope)
+        self.assertEqual(envelope["data"]["authorizations"][0]["approved_open_refs"], ["lab-approved"])
+        for forged_refs in (
+            [1], [True], [None], [{}], [["lab-approved"]],
+            ["lab-approved", 1], ["lab-approved", True], ["lab-approved", None],
+        ):
+            with self.subTest(forged_refs=forged_refs):
+                forged_raw = copy.deepcopy(original)
+                forged_envelope = copy.deepcopy(envelope)
+                forged_raw.data["authorizations"][0]["approved_open_refs"] = forged_refs
+                forged_envelope["data"]["authorizations"][0]["approved_open_refs"] = forged_refs
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged_raw, forged_envelope)
+                production = forged_raw.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(production["verified"])
+                self.assertEqual(production["data"], {})
+
+    def test_pending_verified_bool_identity_and_disposition_digest_are_strict(self) -> None:
+        for bad_verified, remove in ((1, False), (0, False), ("true", False), ("false", False), (True, True)):
+            with self.subTest(bad_verified=bad_verified, remove=remove):
+                h = make_harness()
+                self.addCleanup(h.close)
+                key = canonical_device_key(SERIAL)
+                record = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
+                with h.service.locks.acquire(SERIAL) as lock:
+                    IntentStore(h.root).mark_dispatched(record, h.clock.now(), lock=lock)
+                valid = h.service.execute(Request("intent.list", "local_read_only"))
+                valid_envelope = valid.envelope()
+                validate_outcome(valid, valid_envelope)
+                forged_raw = copy.deepcopy(valid)
+                forged_envelope = copy.deepcopy(valid_envelope)
+                pending = forged_raw.data["intents"][0]
+                if remove:
+                    del pending["verified"]
+                    del forged_envelope["data"]["intents"][0]["verified"]
+                else:
+                    pending["verified"] = bad_verified
+                    forged_envelope["data"]["intents"][0]["verified"] = bad_verified
+                with self.assertRaises((AssertionError, KeyError)):
+                    validate_outcome(forged_raw, forged_envelope)
+                production = forged_raw.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(production["verified"])
+                self.assertEqual(production["data"], {})
+                path = h.root.directory("intents") / f"{key}.json"
+                stored = json.loads(path.read_text(encoding="ascii"))
+                if remove:
+                    del stored["verified"]
+                else:
+                    stored["verified"] = bad_verified
+                path.write_text(json.dumps(stored), encoding="ascii")
+                listed = h.service.execute(Request("intent.list", "local_read_only"))
+                listed_envelope = listed.envelope()
+                validate_envelope(listed_envelope)
+                self.assertEqual(listed_envelope["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(listed_envelope["verified"])
+                self.assertEqual(listed_envelope["data"], {})
+
+        # Valid terminal flag shapes remain accepted, including strict bool
+        # true/false and the armed/dispatched null state.
+        h = make_harness()
+        self.addCleanup(h.close)
+        key = canonical_device_key(SERIAL)
+        record = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
+        for verified, transition in ((None, False), (False, False), (True, True)):
+            with self.subTest(legal=(verified, transition)):
+                with h.service.locks.acquire(SERIAL) as lock:
+                    current = IntentStore(h.root).pending(key)
+                    if current["phase"] == "armed":
+                        IntentStore(h.root).mark_dispatched(record, h.clock.now(), lock=lock)
+                    if verified is not None:
+                        IntentStore(h.root).record_terminal(
+                            record, verified=verified,
+                            verified_scope="ASSOCIATION_AND_USABLE_IP",
+                            observed_transition=transition, now=h.clock.now(), lock=lock,
+                        )
+                legal = h.service.execute(Request("intent.list", "local_read_only"))
+                legal_envelope = legal.envelope()
+                validate_outcome(legal, legal_envelope)
+                self.assertEqual(legal_envelope["reason_code"], "INTENT_LISTED")
+                self.assertIs(IntentStore(h.root).pending(key)["verified"], verified)
+        # Canonical disposition digest is recomputed from the nested record.
+        d = make_harness()
+        self.addCleanup(d.close)
+        key = canonical_device_key(SERIAL)
+        rd = IntentStore(d.root).arm(key, d.clock.now(), pending_device(d))
+        disposed = d.service.execute(Request(
+            "intent.dispose", "local_mutation", serial=SERIAL,
+            intent_id=rd["intent_id"], confirm_local_disposition=True,
+        ))
+        disposed_env = disposed.envelope()
+        validate_outcome(disposed, disposed_env)
+        self.assertEqual(disposed_env["reason_code"], "LOCAL_DISPOSITION_RECORDED")
+        for field_name, bad_value in (
+            ("original_pending_canonical_sha256", "0" * 64),
+            ("local_disposition", None),
+        ):
+            with self.subTest(disposition_tamper=field_name):
+                for mutate in ("digest", "count_bool", "exit_bool"):
+                    if mutate == "digest" and field_name != "original_pending_canonical_sha256":
+                        continue
+                    if mutate != "digest" and field_name == "original_pending_canonical_sha256":
+                        continue
+                    forged_raw = copy.deepcopy(disposed)
+                    forged_env = copy.deepcopy(disposed_env)
+                    if mutate == "digest":
+                        forged_raw.data["dispositions"][0]["original_pending_canonical_sha256"] = bad_value
+                        forged_env["data"]["dispositions"][0]["original_pending_canonical_sha256"] = bad_value
+                    elif mutate == "count_bool":
+                        forged_raw.data["dispositions"][0]["local_disposition"]["transport_calls"] = False
+                        forged_env["data"]["dispositions"][0]["local_disposition"]["transport_calls"] = False
+                    else:
+                        forged_raw.data["dispositions"][0]["local_disposition"]["exit_code"] = False
+                        forged_env["data"]["dispositions"][0]["local_disposition"]["exit_code"] = False
+                    with self.assertRaises(AssertionError):
+                        validate_outcome(forged_raw, forged_env)
+                    production = forged_raw.envelope()
+                    validate_envelope(production)
+                    self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                    self.assertEqual(production["data"], {})
+
+    def test_raw_outcome_bool_and_enum_identity_are_not_accepted_by_python_equality(self) -> None:
+        original, envelope = self.inventory_outcome()
+        catalog = json.loads(
+            (Path(__file__).resolve().parents[1] / "src/adbflow/contract_v2.json")
+            .read_text(encoding="utf-8")
+        )["exit_catalog"]
+        false_row = next(
+            row for row in catalog
+            if row["operation"] == "inventory" and row["verified"] is False
+            and row["pending_effect"] == "NONE"
+        )
+        false_outcome = Outcome(
+            operation=false_row["operation"], mode="read_only",
+            reason=Reason(false_row["reason_code"]), verified=False,
+            verified_scope=false_row["verified_scope"],
+            pending_effect=false_row["pending_effect"], catalog_id=false_row["id"],
+        )
+        false_envelope = false_outcome.envelope()
+        validate_outcome(false_outcome, false_envelope)
+        for attr, value in (
+            ("verified", 1), ("verified", 0), ("verified", "true"),
+            ("write_dispatched", 1), ("write_dispatched", "false"),
+            ("observed_transition", 0), ("observed_transition", "false"),
+        ):
+            with self.subTest(attr=attr, value=value):
+                base, base_envelope = (
+                    (false_outcome, false_envelope)
+                    if attr == "verified" and value == 0
+                    else (original, envelope)
+                )
+                forged = copy.deepcopy(base)
+                forged_envelope = copy.deepcopy(base_envelope)
+                setattr(forged, attr, value)
+                for key in ("verified", "write_dispatched", "observed_transition"):
+                    if key == attr:
+                        forged_envelope[key] = value
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, forged_envelope)
+                production = forged.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(production["verified"])
+        forged_next = copy.deepcopy(original)
+        forged_next.next_step = {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": 0}
+        forged_env = copy.deepcopy(envelope)
+        forged_env["next"] = dict(forged_next.next_step)
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_next, forged_env)
+
+        # A missing nullable Outcome axis must be rejected just like an
+        # explicit illegal value. Exercise a catalog row whose legal value is
+        # null, so getattr(..., None) cannot silently stand in for presence.
+        null_row = next(
+            row for row in catalog
+            if row["operation"] == "inventory" and row["verified"] is None
+            and row["pending_effect"] == "NONE"
+        )
+        missing = Outcome(
+            operation=null_row["operation"], mode="read_only",
+            reason=Reason(null_row["reason_code"]), device=None,
+            pending_effect=null_row["pending_effect"], catalog_id=null_row["id"],
+        )
+        missing_envelope = missing.envelope()
+        validate_outcome(missing, missing_envelope)
+        del missing.verified
+        del missing_envelope["verified"]
+        with self.assertRaises((AssertionError, KeyError)):
+            validate_outcome(missing, missing_envelope)
+        production = missing.envelope()
+        validate_envelope(production)
+        self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+        self.assertIsNone(production["verified"])
 
 
 if __name__ == "__main__":

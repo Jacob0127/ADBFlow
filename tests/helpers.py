@@ -199,7 +199,11 @@ def pending_device(h: Harness, serial: str = SERIAL) -> dict[str, object]:
     record = h.store.raw_lookup(serial)
     if record is None:
         raise RuntimeError("test authority record missing")
+    from adbflow.intents import IntentStore
+    from adbflow.redaction import canonical_device_key
+    key = canonical_device_key(serial)
+    model = IntentStore(h.root)._authenticated_model(key, record["observed"]["model"])
     return {
         "alias": record["alias"], "masked_serial": record["masked_serial"],
-        "transport": "usb", "model": None, "identity_verified": False,
+        "transport": "usb", "model": model, "identity_verified": False,
     }

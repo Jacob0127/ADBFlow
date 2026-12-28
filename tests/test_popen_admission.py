@@ -62,7 +62,9 @@ def write_fixture(path: Path, log: Path, *, mutation_sleep: float = 0.0) -> None
         "match": ["-s", SERIAL, "shell", "cmd", "wifi", "connect-network", SSID, "open"],
         "returncode": 0, "stdout": "Connection initiated\n", "stderr": "", "sleep": mutation_sleep,
     })
-    path.write_text(json.dumps({"log_path": str(log), "responses": responses}), encoding="ascii")
+    path.write_text(json.dumps({
+        "log_path": str(log), "history_path": str(log) + ".history", "responses": responses,
+    }), encoding="ascii")
 
 
 def make_real_service(temp: Path, *, mutation_sleep: float = 0.0):
@@ -136,6 +138,14 @@ def wait_for_connect_log(path: Path, timeout: float = 8.0) -> dict[str, object]:
     raise AssertionError("real fake ADB mutation was not admitted")
 
 
+def connect_history(path: Path) -> list[dict[str, object]]:
+    history = Path(str(path) + ".history")
+    if not history.exists():
+        return []
+    records = [json.loads(line) for line in history.read_text(encoding="ascii").splitlines() if line]
+    return [record for record in records if "connect-network" in record.get("adb_args", [])]
+
+
 class PopenAdmissionTests(unittest.TestCase):
     def test_real_subprocess_gate_persists_before_child_executes(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="adbflow-gate-")
@@ -171,39 +181,162 @@ class PopenAdmissionTests(unittest.TestCase):
             timeout_seconds=2.0, cancel=CancelToken(),
         )
         transport.set_popen_admission(None)
-        self.assertIs(result.status, ResultStatus.LAUNCH_ERROR)
-        self.assertTrue(result.initiated)
+        self.assertIs(result.status, ResultStatus.NOT_STARTED)
+        self.assertFalse(result.initiated)
+        self.assertTrue(result.admission_failed)
         self.assertFalse(log.exists())
 
-    def test_gate_commit_fault_recovers_dispatched_fact_without_child_execution(self) -> None:
+    def test_gate_primary_fault_recovers_and_resumes_with_persisted_dispatch(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="popen-recover-")
         self.addCleanup(temp.cleanup)
         service, transport, root, log = make_real_service(Path(temp.name))
-        original_mark = service.intents.mark_dispatched
-        calls = {"count": 0}
-        def commit_fault(record, now, *, lock=None):
-            calls["count"] += 1
-            if calls["count"] <= 2:
-                raise RuntimeError("primary persisted dispatch fault")
-            return original_mark(record, now, lock=lock)
-        with mock.patch.object(service.intents, "mark_dispatched", side_effect=commit_fault):
+        with mock.patch.object(service.intents, "mark_dispatched", side_effect=RuntimeError("dispatch persistence fault")):
             outcome = service.execute(apply_request())
         env = outcome.envelope()
         validate_envelope(env)
-        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
         self.assertTrue(env["write_dispatched"])
+        self.assertFalse(env["verified"])
+        self.assertTrue(env["observations"]["state_commit_failed"])
+        self.assertIsNone(service.intents.pending(canonical_device_key(SERIAL)))
+        history = root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        self.assertTrue(history.exists())
+        stored = json.loads(history.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertTrue(stored["write_dispatched"])
+        self.assertEqual(stored["original_device"], env["device"])
+        self.assertEqual(len(connect_history(log)), 1)
+
+    def test_gate_post_replace_fault_confirms_disk_before_resume(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="popen-post-replace-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        original_mark = service.intents.mark_dispatched
+
+        def persist_then_raise(record, now, *, lock=None):
+            original_mark(record, now, lock=lock)
+            raise RuntimeError("fault surfaced after atomic replace")
+
+        with mock.patch.object(service.intents, "mark_dispatched", side_effect=persist_then_raise), \
+             mock.patch.object(service.intents, "recover_dispatched", side_effect=StateSecurityError("must not be needed")) as recover:
+            outcome = service.execute(apply_request())
+        recover.assert_not_called()
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIs(env["verified"], False)
+        self.assertFalse(env["observations"]["state_commit_failed"])
+        self.assertEqual(len(connect_history(log)), 1)
+        stored = json.loads((
+            root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        ).read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertIs(stored["write_dispatched"], True)
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
+
+    def test_gate_sidecar_confirmed_then_raised_still_resumes(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="popen-recover-post-write-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        original_recover = service.intents.recover_dispatched
+
+        def persist_then_raise(record, now, *, lock):
+            original_recover(record, now, lock=lock)
+            raise StateSecurityError("fault surfaced after durable recovery")
+
+        with mock.patch.object(service.intents, "mark_dispatched", side_effect=RuntimeError("primary failed")), \
+             mock.patch.object(service.intents, "recover_dispatched", side_effect=persist_then_raise):
+            outcome = service.execute(apply_request())
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIs(env["verified"], False)
+        self.assertTrue(env["observations"]["state_commit_failed"])
+        self.assertEqual(len(connect_history(log)), 1)
+        stored = json.loads((
+            root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        ).read_text(encoding="ascii"))
+        self.assertIs(stored["write_dispatched"], True)
+        self.assertEqual(stored["original_device"], env["device"])
+
+    def test_gate_commit_and_abort_recovery_both_fail_keeps_child_unexecuted_armed(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="popen-double-fault-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        calls = {"mark": 0, "recover": 0}
+        def fail_mark(*_args, **_kwargs):
+            calls["mark"] += 1
+            raise RuntimeError("dispatch fault")
+        def fail_recover(*_args, **_kwargs):
+            calls["recover"] += 1
+            raise StateSecurityError("recovery fault")
+        with mock.patch.object(service.intents, "mark_dispatched", side_effect=fail_mark), \
+             mock.patch.object(service.intents, "recover_dispatched", side_effect=fail_recover):
+            outcome = service.execute(apply_request())
+        # Neither a later mark nor a later recovery retry is allowed after the
+        # suspended child has been terminated.
+        self.assertEqual(calls, {"mark": 1, "recover": 1})
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+        self.assertFalse(env["write_dispatched"])
         self.assertIsNone(env["verified"])
         self.assertTrue(env["observations"]["state_commit_failed"])
-        pending = service.intents.pending(next(iter([canonical_device_key(SERIAL)])))
-        self.assertIsNotNone(pending)
+        pending = service.intents.pending(key)
+        self.assertEqual(pending["phase"], "armed")
+        self.assertFalse(pending["write_dispatched"])
+        self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+        self.assertEqual(pending["original_device"], env["device"])
+        self.assertTrue((root.directory("intents") / f"{key}.admission").exists())
+        self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
+        self.assertEqual(connect_history(log), [])
+        disk = json.loads((root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+        self.assertEqual(disk, pending)
+        listed = service.execute(Request("intent.list", "local_read_only"))
+        self.assertEqual(listed.envelope()["reason_code"], "INTENT_LISTED")
+        self.assertEqual(listed.envelope()["data"]["intents"], [pending])
+        after = service.execute(apply_request())
+        self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
+        self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
+        self.assertEqual(service.intents.pending(key), pending)
+        self.assertEqual(calls, {"mark": 1, "recover": 1})
+        self.assertEqual(connect_history(log), [])
+
+    def test_nt_resume_failure_never_executes_child_and_preserves_dispatched_fact(self) -> None:
+        if os.name != "nt":
+            self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
+        temp = tempfile.TemporaryDirectory(prefix="popen-resume-fault-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        ntdll = mock.MagicMock()
+        ntdll.NtResumeProcess.return_value = -1
+        with mock.patch("adbflow.transport.ctypes.WinDLL", return_value=ntdll):
+            outcome = service.execute(apply_request())
+        ntdll.NtResumeProcess.assert_called_once()
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertEqual(env["state"], "BLOCKED")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        pending = IntentStore(root).pending(key)
         self.assertEqual(pending["phase"], "dispatched")
         self.assertTrue(pending["write_dispatched"])
         self.assertEqual(pending["intent_id"], env["pending_intent_id"])
         self.assertEqual(pending["original_device"], env["device"])
-        self.assertIsNone(pending["verified"])
-        self.assertNotIn("connect-network", json.loads(log.read_text(encoding="ascii"))["adb_args"])
-        blocked = service.execute(apply_request())
-        self.assertEqual(blocked.envelope()["reason_code"], "PENDING_INTENT")
+        self.assertEqual(connect_history(log), [])
+        listed = service.execute(Request("intent.list", "local_read_only"))
+        self.assertEqual(listed.envelope()["reason_code"], "INTENT_LISTED")
+        self.assertEqual(listed.envelope()["data"]["intents"], [pending])
+        after = service.execute(apply_request())
+        self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
+        self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
+        self.assertEqual(connect_history(log), [])
 
     def test_post_popen_runtime_and_keyboard_exceptions_keep_dispatched_fact(self) -> None:
         for exception in (RuntimeError("post-pop"), KeyboardInterrupt()):
@@ -224,7 +357,7 @@ class PopenAdmissionTests(unittest.TestCase):
                 self.assertEqual(pending["phase"], "dispatched")
                 self.assertEqual(pending["intent_id"], env["pending_intent_id"])
                 self.assertEqual(pending["original_device"], env["device"])
-                self.assertIn("connect-network", log.read_text(encoding="ascii"))
+                self.assertEqual(len(connect_history(log)), 1)
                 self.assertEqual(service.execute(apply_request()).envelope()["reason_code"], "PENDING_INTENT")
 
     def test_real_gate_cancel_timeout_and_child_kill_keep_dispatched_pending(self) -> None:
@@ -283,6 +416,7 @@ class PopenAdmissionTests(unittest.TestCase):
                 self.assertEqual(pending["original_device"], env["device"])
                 self.assertIsNone(pending["verified"])
                 self.assertEqual(list(root.directory("intent-history").glob("*.json")), [])
+                self.assertEqual(len(connect_history(log)), 1)
                 self.assertEqual(service.execute(apply_request()).envelope()["reason_code"], "PENDING_INTENT")
 
     def test_primary_intent_replace_fault_keeps_dispatched_sidecar_fact(self) -> None:
@@ -302,19 +436,18 @@ class PopenAdmissionTests(unittest.TestCase):
             outcome = service.execute(apply_request())
         env = outcome.envelope()
         validate_envelope(env)
-        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
         self.assertTrue(env["write_dispatched"])
-        self.assertIsNone(env["verified"])
+        self.assertFalse(env["verified"])
         self.assertTrue(env["observations"]["state_commit_failed"])
-        self.assertTrue((root.directory("intents") / f"{key}.dispatch").exists())
-        pending = service.intents.pending(key)
-        self.assertEqual(pending["phase"], "dispatched")
-        self.assertTrue(pending["write_dispatched"])
-        self.assertEqual(pending["intent_id"], env["pending_intent_id"])
-        self.assertEqual(pending["original_device"], env["device"])
-        self.assertIsNone(pending["verified"])
-        self.assertNotIn("connect-network", json.loads(log.read_text(encoding="ascii"))["adb_args"])
-        self.assertEqual(service.execute(apply_request()).envelope()["reason_code"], "PENDING_INTENT")
+        self.assertIsNone(service.intents.pending(key))
+        history = root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        stored = json.loads(history.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertTrue(stored["write_dispatched"])
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
+        self.assertEqual(len(connect_history(log)), 1)
 
     def test_admission_commit_failure_happens_before_popen_and_does_not_claim_dispatch(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="admission-preflight-fault-")
@@ -338,7 +471,7 @@ class PopenAdmissionTests(unittest.TestCase):
         self.assertEqual(pending["phase"], "armed")
         self.assertFalse(pending["write_dispatched"])
         self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
-        self.assertNotIn("connect-network", json.loads(log.read_text(encoding="ascii"))["adb_args"])
+        self.assertEqual(connect_history(log), [])
 
     def test_forced_parent_death_keeps_durable_dispatch_and_blocks_replay(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="adbflow-kill-parent-")

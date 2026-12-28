@@ -29,7 +29,7 @@ from adbflow.state import SecureStateRoot, StateSecurityError, _windows_dacl_sta
 from adbflow.transport import AdbTrustError, ResultStatus, TransportResult
 
 from tests.helpers import (
-    SERIAL, SSID, make_harness, conflict_responses, ok, pending_device, result, wifi_status_text,
+    OTHER_SERIAL, SERIAL, SSID, make_harness, conflict_responses, ok, pending_device, result, wifi_status_text,
 )
 
 
@@ -94,10 +94,14 @@ elif mode == "revoke_wait":
         print("RESULT " + ("ok" if value is not None else "none"), flush=True)
 elif mode == "register":
     manager = CanonicalLockManager(root)
-    with manager.acquire(serial, 5000) as lock:
-        store.register_locked(lock, serial=serial, alias="race-a", ttl_minutes=30, purpose="phase1-open-wifi",
-                              actions=["check", "wifi_open_apply"],
-                              observed_inventory={"model": "model-a", "product": "product-a", "device": "device-a"}, now=now)
+    try:
+        with manager.acquire(serial, 5000) as lock:
+            store.register_locked(lock, serial=serial, alias="race-a", ttl_minutes=30, purpose="phase1-open-wifi",
+                                  actions=["check", "wifi_open_apply"],
+                                  observed_inventory={"model": "model-a", "product": "product-a", "device": "device-a"}, now=now)
+    except Exception:
+        print("RESULT denied", flush=True)
+    else:
         print("RESULT ok", flush=True)
 elif mode == "approve_wait":
     manager = CanonicalLockManager(root)
@@ -124,9 +128,9 @@ elif mode in ("anchor_corrupt", "anchor_missing", "anchor_mismatch"):
 
 class SpawnedWorker:
     def __init__(self, test: unittest.TestCase, root: Path, mode: str, *, gate: Path | None = None,
-                 marker: Path | None = None, hold: float = 0.0) -> None:
+                 marker: Path | None = None, hold: float = 0.0, serial: str = SERIAL) -> None:
         self.process = subprocess.Popen(
-            [sys.executable, "-c", WORKER, str(root), SERIAL, mode, str(gate or ""), str(marker or ""), str(hold)],
+            [sys.executable, "-c", WORKER, str(root), serial, mode, str(gate or ""), str(marker or ""), str(hold)],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, env=workspace_env(),
         )
@@ -538,6 +542,191 @@ class V2EnvelopeAndTrustTests(unittest.TestCase):
         self.assertEqual(after["masked_serial"], before["masked_serial"])
         self.assertEqual(after["alias"], before["alias"])
 
+    def test_missing_or_corrupt_authority_key_blocks_same_and_different_serial_register(self) -> None:
+        for corruption in ("missing", "short", "long"):
+            with self.subTest(corruption=corruption):
+                h = make_harness()
+                self.addCleanup(h.close)
+                h.transport.always("version", ok(HOST_VERSION))
+                h.transport.always("devices -l", ok(
+                    f"List of devices attached\n"
+                    f"{SERIAL}\tdevice usb:1-1 product:LabProduct model:LabModel device:labdev\n"
+                    f"{OTHER_SERIAL}\tdevice usb:1-2 product:LabProduct model:LabModel device:labdev\n"
+                ))
+                key_dir = h.root.directory("auth")
+                mapping = key_dir / "authority-map.key"
+                before_raw = h.store.raw_lookup(SERIAL)
+                if corruption == "missing":
+                    mapping.unlink()
+                elif corruption == "short":
+                    mapping.write_bytes(b"short")
+                else:
+                    mapping.write_bytes(b"x" * 33)
+                before_files = {p.name: p.read_bytes() for p in key_dir.iterdir()}
+                for serial in (SERIAL, OTHER_SERIAL):
+                    with self.subTest(serial=serial):
+                        outcome = h.service.execute(Request(
+                            "auth.register", "local_mutation", serial=serial, alias="replacement",
+                            ttl_minutes=30, purpose="phase1-acceptance",
+                            actions=("check", "wifi_open_apply"),
+                        ))
+                        env = outcome.envelope()
+                        validate_envelope_dict(env)
+                        self.assertEqual(env["reason_code"], "INTERNAL_ERROR")
+                        self.assertIsNone(env["verified"])
+                        self.assertFalse(env["write_dispatched"])
+                        self.assertTrue(env["observations"]["state_commit_failed"])
+                        self.assertEqual({p.name: p.read_bytes() for p in key_dir.iterdir()}, before_files)
+                        self.assertEqual(h.store.raw_lookup(SERIAL), before_raw)
+                        self.assertIsNone(h.store.raw_lookup(OTHER_SERIAL))
+                approval_attempt = h.service.execute(Request(
+                    "auth.approve-open", "local_mutation", serial=SERIAL,
+                    security="open", target_ssid=SSID, approval_ref="blocked-approval",
+                ))
+                approval_env = approval_attempt.envelope()
+                validate_envelope_dict(approval_env)
+                self.assertEqual(approval_env["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(approval_env["verified"])
+                self.assertTrue(approval_env["observations"]["state_commit_failed"])
+                self.assertEqual({p.name: p.read_bytes() for p in key_dir.iterdir()}, before_files)
+
+    def test_cross_process_other_serial_cannot_recreate_deleted_installation_key(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        key_dir = h.root.directory("auth")
+        before = {p.name: p.read_bytes() for p in key_dir.iterdir()}
+        (key_dir / "authority-map.key").unlink()
+        denied_worker = SpawnedWorker(
+            self, Path(h.temp.name), "register", serial=OTHER_SERIAL,
+        )
+        self.assertEqual(denied_worker.result(), "denied")
+        self.assertFalse((key_dir / "authority-map.key").exists())
+        self.assertEqual((key_dir / "open-approval.key").read_bytes(), before["open-approval.key"])
+        self.assertIsNone(h.store.raw_lookup(OTHER_SERIAL))
+        after = {p.name: p.read_bytes() for p in key_dir.iterdir() if p.name != "authority-map.key"}
+        self.assertEqual(after, {name: data for name, data in before.items() if name != "authority-map.key"})
+
+    def test_approval_key_is_installation_lifecycle_bound_and_never_regenerated(self) -> None:
+        for key_name in ("authority-map.key", "open-approval.key"):
+            for corruption in ("missing", "short", "long"):
+                with self.subTest(key_name=key_name, corruption=corruption):
+                    h = make_harness()
+                    self.addCleanup(h.close)
+                    h.transport.always("version", ok(HOST_VERSION))
+                    h.transport.always("devices -l", ok(
+                        f"List of devices attached\n"
+                        f"{SERIAL}\tdevice usb:1-1 product:LabProduct model:LabModel device:labdev\n"
+                        f"{OTHER_SERIAL}\tdevice usb:1-2 product:LabProduct model:LabModel device:labdev\n"
+                    ))
+                    h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+                    key_dir = h.root.directory("auth")
+                    approval_key = key_dir / key_name
+                    self.assertEqual(len(approval_key.read_bytes()), 32)
+                    raw_before = h.store.raw_lookup(SERIAL)
+                    if corruption == "missing":
+                        approval_key.unlink()
+                    elif corruption == "short":
+                        approval_key.write_bytes(b"short")
+                    else:
+                        approval_key.write_bytes(b"x" * 33)
+                    files_before = {p.name: p.read_bytes() for p in key_dir.iterdir()}
+                    requests = (
+                        Request(
+                            "auth.register", "local_mutation", serial=SERIAL, alias="replace-a",
+                            ttl_minutes=30, purpose="phase1-acceptance", actions=("check",),
+                        ),
+                        Request(
+                            "auth.register", "local_mutation", serial=OTHER_SERIAL, alias="replace-b",
+                            ttl_minutes=30, purpose="phase1-acceptance", actions=("check",),
+                        ),
+                        Request(
+                            "auth.approve-open", "local_mutation", serial=SERIAL,
+                            security="open", target_ssid="different-open-network", approval_ref="new-approved",
+                        ),
+                    )
+                    for request in requests:
+                        with self.subTest(operation=request.operation, serial=request.serial):
+                            outcome = h.service.execute(request)
+                            env = outcome.envelope()
+                            validate_envelope_dict(env)
+                            self.assertEqual(env["reason_code"], "INTERNAL_ERROR")
+                            self.assertIsNone(env["verified"])
+                            self.assertFalse(env["write_dispatched"])
+                            self.assertTrue(env["observations"]["state_commit_failed"])
+                            self.assertEqual({p.name: p.read_bytes() for p in key_dir.iterdir()}, files_before)
+                            self.assertEqual(h.store.raw_lookup(SERIAL), raw_before)
+                            self.assertIsNone(h.store.raw_lookup(OTHER_SERIAL))
+                    with self.assertRaises(StateSecurityError):
+                        h.store.allows_open(SERIAL, SSID, h.clock.now())
+                    self.assertEqual({p.name: p.read_bytes() for p in key_dir.iterdir()}, files_before)
+
+    def test_virgin_install_initializes_both_keys_once_and_reuses_them(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="adbflow-virgin-install-")
+        self.addCleanup(temp.cleanup)
+        root = SecureStateRoot(Path(temp.name))
+        store = AuthorizationStore(root)
+        now = datetime.now(timezone.utc)
+        self.assertEqual(list(root.directory("auth").iterdir()), [])
+        first = store.register(
+            serial=SERIAL, alias="virgin-a", ttl_minutes=30, purpose="phase1-acceptance",
+            actions=["check", "wifi_open_apply"],
+            observed_inventory={"model": "Pixel 9 Pro", "product": "Pixel 9 Pro", "device": "Pixel 9 Pro"},
+            now=now,
+        )
+        key_dir = root.directory("auth")
+        mapping = (key_dir / "authority-map.key").read_bytes()
+        approval = (key_dir / "open-approval.key").read_bytes()
+        self.assertEqual(len(mapping), 32)
+        self.assertEqual(len(approval), 32)
+        self.assertEqual(len(store.approve_open(SERIAL, SSID, "virgin-approved", now)["approved_open_refs"]), 1)
+        second = store.register(
+            serial=OTHER_SERIAL, alias="virgin-b", ttl_minutes=30, purpose="phase1-acceptance",
+            actions=["check"],
+            observed_inventory={"model": "Pixel 9 Pro", "product": "Pixel 9 Pro", "device": "Pixel 9 Pro"},
+            now=now,
+        )
+        self.assertEqual((key_dir / "authority-map.key").read_bytes(), mapping)
+        self.assertEqual((key_dir / "open-approval.key").read_bytes(), approval)
+        self.assertNotEqual(first["alias"], second["alias"])
+        self.assertNotEqual(first["masked_serial"], second["masked_serial"])
+        decision, allowed = store.allows_open(SERIAL, SSID, now)
+        self.assertIs(decision.status, AuthStatus.OK)
+        self.assertTrue(allowed)
+
+    def test_orphan_anchor_or_epoch_ledger_never_allows_key_reseed(self) -> None:
+        for retained in ("anchor", "ledger"):
+            with self.subTest(retained=retained):
+                h = make_harness()
+                self.addCleanup(h.close)
+                key = canonical_device_key(SERIAL)
+                auth_dir = h.root.directory("auth")
+                lock_dir = h.root.directory("locks")
+                main = auth_dir / f"{key}.json"
+                anchor = auth_dir / f"{key}.anchor.json"
+                ledger = lock_dir / f"{key}.authority.json"
+                (auth_dir / "authority-map.key").unlink()
+                main.unlink()
+                if retained == "anchor":
+                    ledger.unlink()
+                else:
+                    anchor.unlink()
+                auth_before = {p.name: p.read_bytes() for p in auth_dir.iterdir()}
+                ledger_before = {p.name: p.read_bytes() for p in lock_dir.glob("*.authority.json")}
+                with self.assertRaises(StateSecurityError):
+                    h.store.register(
+                        serial=OTHER_SERIAL, alias="must-not-seed", ttl_minutes=30,
+                        purpose="phase1-acceptance", actions=["check"],
+                        observed_inventory={"model": "LabModel", "product": "LabProduct", "device": "labdev"},
+                        now=h.clock.now(),
+                    )
+                self.assertFalse((auth_dir / "authority-map.key").exists())
+                self.assertEqual({p.name: p.read_bytes() for p in auth_dir.iterdir()}, auth_before)
+                self.assertEqual(
+                    {p.name: p.read_bytes() for p in lock_dir.glob("*.authority.json")},
+                    ledger_before,
+                )
+                self.assertIsNone(h.store.raw_lookup(OTHER_SERIAL))
+
 
 class B3CrossProcessAndFaultTests(unittest.TestCase):
     def test_real_cross_process_revokes_commit_epoch_exactly_once(self) -> None:
@@ -896,6 +1085,8 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
         try:
             register_result = registrar.result()
         except AssertionError:
+            register_result = "rejected-after-revoke"
+        if register_result == "denied":
             register_result = "rejected-after-revoke"
         self.assertIn(register_result, ("ok", "rejected-after-revoke"))
         self.assertEqual(revoker.result(), "ok")

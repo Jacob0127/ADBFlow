@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from dataclasses import fields as dataclass_fields
 from datetime import datetime
@@ -32,6 +33,8 @@ _OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
 _MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
 _SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
 _SAFE_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
+_APPROVAL_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
+_AUTH_MODEL = re.compile(r"^m-[0-9a-f]{32}$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _OBS_TYPES = CONTRACT["observation_contract"]["allowed_keys"]
 _MANUAL_REASONS = {
@@ -154,6 +157,8 @@ def _pending(record: dict[str, Any]) -> bool:
         return False
     if not _valid_device(record.get("original_device")) or record.get("original_device") is None:
         return False
+    if record["original_device"]["model"] is not None and _AUTH_MODEL.fullmatch(record["original_device"]["model"]) is None:
+        return False
     if phase == "armed" and (
         record["write_dispatched"] is not False
         or record["observed_transition"] is not False
@@ -169,7 +174,7 @@ def _pending(record: dict[str, Any]) -> bool:
         return False
     if verified is None and scope != "NONE":
         return False
-    return verified in (True, False, None)
+    return verified is True or verified is False or verified is None
 
 
 def _local_audit(record: dict[str, Any]) -> bool:
@@ -195,25 +200,30 @@ def _local_audit(record: dict[str, Any]) -> bool:
     required = set(schema["properties"]["local_disposition"]["required"])
     if not isinstance(local, dict) or set(local) != required:
         return False
-    return (
+    if not (
         local.get("reason_code") == "LOCAL_DISPOSITION_RECORDED"
         and local.get("status") == "PASS"
-        and local.get("exit_code") == 0
+        and type(local.get("exit_code")) is int and local.get("exit_code") == 0
         and local.get("verified") is None
         and local.get("verified_scope") == "LOCAL_INTENT_METADATA"
-        and local.get("transport_calls") == 0
-        and local.get("device_read_calls") == 0
-        and local.get("credential_reads") == 0
-        and local.get("write_start_calls") == 0
+        and type(local.get("transport_calls")) is int and local.get("transport_calls") == 0
+        and type(local.get("device_read_calls")) is int and local.get("device_read_calls") == 0
+        and type(local.get("credential_reads")) is int and local.get("credential_reads") == 0
+        and type(local.get("write_start_calls")) is int and local.get("write_start_calls") == 0
         and local.get("authorization_check_performed") is False
         and local.get("authorization_revived") is False
-        and isinstance(local.get("original_write_dispatched"), bool)
-        and isinstance(local.get("original_observed_transition"), bool)
-        and local.get("original_verified") in (True, False, None)
+        and (local.get("original_write_dispatched") is True or local.get("original_write_dispatched") is False)
+        and (local.get("original_observed_transition") is True or local.get("original_observed_transition") is False)
+        and (local.get("original_verified") is True or local.get("original_verified") is False or local.get("original_verified") is None)
         and local.get("original_write_dispatched") == record["original_pending"]["write_dispatched"]
         and local.get("original_observed_transition") == record["original_pending"]["observed_transition"]
-        and local.get("original_verified") == record["original_pending"]["verified"]
-    )
+        and local.get("original_verified") is record["original_pending"]["verified"]
+    ):
+        return False
+    canonical = json.dumps(
+        record["original_pending"], ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest() == record["original_pending_canonical_sha256"]
 
 
 def _authorization(record: dict[str, Any]) -> bool:
@@ -231,14 +241,14 @@ def _authorization(record: dict[str, Any]) -> bool:
         and isinstance(record.get("revoked"), bool)
         and record.get("purpose") in ("phase1-readonly", "phase1-open-wifi", "phase1-google-readonly", "phase1-acceptance")
         and isinstance(actions, list)
-        and all(action in CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"] for action in actions)
-        and len(actions) == len(set(actions))
+        and all(isinstance(action, str) and action in CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"] for action in actions)
         and actions == sorted(actions)
+        and actions == sorted(set(actions))
         and record.get("not_timeprice") is True
         and isinstance(refs, list)
-        and len(refs) == len(set(refs))
+        and all(isinstance(ref, str) and _APPROVAL_REF.fullmatch(ref) is not None for ref in refs)
         and refs == sorted(refs)
-        and all(isinstance(ref, str) for ref in refs)
+        and refs == sorted(set(refs))
     )
 
 
@@ -311,7 +321,15 @@ def _row_matches(outcome: Outcome, row: dict[str, Any]) -> bool:
     if exit_code(outcome.reason) != row["exit_code"]:
         return False
     for key in ("verified", "verified_scope", "write_dispatched", "observed_transition"):
-        if getattr(outcome, key) != row[key]:
+        # Dataclass defaults are class attributes, so hasattr would resurrect a
+        # legitimately deleted nullable instance field as its default value.
+        if key not in vars(outcome):
+            return False
+        actual = getattr(outcome, key)
+        if key in ("verified", "write_dispatched", "observed_transition"):
+            if actual is not row[key]:
+                return False
+        elif actual != row[key]:
             return False
     if outcome.pending_effect is not None and outcome.pending_effect != row["pending_effect"]:
         return False
@@ -426,6 +444,8 @@ def validate_envelope_dict(envelope: Any) -> None:
         raise ContractViolation("device")
     if not isinstance(envelope.get("write_dispatched"), bool) or not isinstance(envelope.get("observed_transition"), bool):
         raise ContractViolation("facts")
+    if envelope.get("verified") is not True and envelope.get("verified") is not False and envelope.get("verified") is not None:
+        raise ContractViolation("verified type")
     if envelope.get("verified_scope") not in CONTRACT["catalog_axes"]["verified_scope"]:
         raise ContractViolation("verified scope")
     if not _manual_ok(operation, reason, envelope.get("manual_action")):
@@ -448,7 +468,12 @@ def validate_envelope_dict(envelope: Any) -> None:
     matched = [
         row for row in candidates
         if (
-        all(row.get(key) == envelope.get(key) for key in ("verified", "verified_scope", "write_dispatched", "observed_transition"))
+        all(
+            row.get(key) is envelope.get(key)
+            if key in ("verified", "write_dispatched", "observed_transition")
+            else row.get(key) == envelope.get(key)
+            for key in ("verified", "verified_scope", "write_dispatched", "observed_transition")
+        )
         )
     ]
     if not matched:

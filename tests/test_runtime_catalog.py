@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import unittest
 
 from adbflow.contracts import CONTRACT, Outcome, Reason
@@ -31,12 +33,17 @@ def pending_record() -> dict[str, object]:
 
 
 def disposition_audit() -> dict[str, object]:
+    pending = pending_record()
+    canonical = json.dumps(
+        pending, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
     return {
         "record_type": "local_disposition_audit", "schema_version": "2.0",
         "contract_id": CONTRACT["contract_id"], "intent_id": INTENT_ID,
         "resolution": "LOCAL_DISPOSITION_RECORDED", "recorded_at": NOW,
         "locally_confirmed": True, "confirmation_channel": "REQUIRED_VALUELESS_LOCAL_SWITCH",
-        "original_pending": pending_record(), "original_pending_canonical_sha256": "b" * 64,
+        "original_pending": pending,
+        "original_pending_canonical_sha256": hashlib.sha256(canonical).hexdigest(),
         "local_disposition": {
             "reason_code": "LOCAL_DISPOSITION_RECORDED", "status": "PASS", "exit_code": 0,
             "verified": None, "verified_scope": "LOCAL_INTENT_METADATA",

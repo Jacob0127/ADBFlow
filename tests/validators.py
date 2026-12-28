@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +16,7 @@ ROWS = CONTRACT["exit_catalog"]
 UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
 SAFE_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
+AUTH_MODEL = re.compile(r"^m-[0-9a-f]{32}$")
 MANUAL_REASONS = {
     "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
     "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
@@ -76,9 +78,13 @@ def _pending_record(item: object) -> None:
     assert item["operation"] == "wifi.connect.open" and UUID4.fullmatch(item["intent_id"])
     assert _time(item["created_at"]) and _time(item["updated_at"])
     assert isinstance(item["write_dispatched"], bool) and isinstance(item["observed_transition"], bool)
-    assert item["verified"] in (True, False, None)
+    assert item["verified"] is True or item["verified"] is False or item["verified"] is None
     assert item["verified_scope"] in CONTRACT["catalog_axes"]["verified_scope"]
     assert item["original_device"] is not None and _device(item["original_device"])
+    assert item["original_device"]["model"] is None or (
+        isinstance(item["original_device"]["model"], str)
+        and AUTH_MODEL.fullmatch(item["original_device"]["model"]) is not None
+    )
     if item["phase"] == "armed":
         assert item["write_dispatched"] is False and item["observed_transition"] is False
         assert item["verified"] is None and item["verified_scope"] == "NONE"
@@ -116,7 +122,7 @@ def _data(operation: str, reason: str, value: object) -> None:
                     "transport": "usb", "model": item["model"], "identity_verified": False,
                 })
                 assert item["state"] in CONTRACT["data_shapes"]["inventory_item"]["properties"]["state"]["enum"]
-                assert item["usb_eligible"] in (True, False)
+                assert isinstance(item["usb_eligible"], bool)
                 assert not (item["usb_eligible"] and item["state"] != "device")
                 assert all(item[key] is None or _safe_model(item[key]) for key in ("model", "product", "device"))
         elif name == "packages":
@@ -141,10 +147,18 @@ def _data(operation: str, reason: str, value: object) -> None:
                 assert _time(item["created_at"]) and _time(item["expires_at"])
                 assert isinstance(item["revoked"], bool)
                 assert item["purpose"] in ("phase1-readonly", "phase1-open-wifi", "phase1-google-readonly", "phase1-acceptance")
+                assert isinstance(item["actions"], list)
+                assert all(
+                    isinstance(action, str)
+                    and action in CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"]
+                    for action in item["actions"]
+                )
                 assert item["actions"] == sorted(set(item["actions"]))
-                assert all(action in CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"] for action in item["actions"])
                 assert item["not_timeprice"] is True
-                assert item["approved_open_refs"] == sorted(set(item["approved_open_refs"]))
+                refs = item["approved_open_refs"]
+                assert isinstance(refs, list)
+                assert all(isinstance(ref, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", ref) is not None for ref in refs)
+                assert refs == sorted(set(refs))
         elif name == "intents":
             assert isinstance(entries, list)
             required = set(CONTRACT["pending_intent_schema"]["required"])
@@ -163,13 +177,26 @@ def _data(operation: str, reason: str, value: object) -> None:
                 assert item["locally_confirmed"] is True
                 assert item["confirmation_channel"] == "REQUIRED_VALUELESS_LOCAL_SWITCH"
                 _pending_record(item["original_pending"])
+                assert isinstance(item["original_pending_canonical_sha256"], str)
                 assert re.fullmatch(r"[0-9a-f]{64}", item["original_pending_canonical_sha256"])
+                canonical = json.dumps(
+                    item["original_pending"], ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode("utf-8")
+                assert item["original_pending_canonical_sha256"] == hashlib.sha256(canonical).hexdigest()
                 local = item["local_disposition"]
+                assert isinstance(local, dict)
                 assert set(local) == set(CONTRACT["local_disposition_audit_schema"]["properties"]["local_disposition"]["required"])
-                assert (local["reason_code"], local["status"], local["exit_code"]) == ("LOCAL_DISPOSITION_RECORDED", "PASS", 0)
+                assert local["reason_code"] == "LOCAL_DISPOSITION_RECORDED" and local["status"] == "PASS"
+                assert type(local["exit_code"]) is int and local["exit_code"] == 0
                 assert local["verified"] is None and local["verified_scope"] == "LOCAL_INTENT_METADATA"
-                assert local["transport_calls"] == local["device_read_calls"] == local["credential_reads"] == local["write_start_calls"] == 0
+                assert all(
+                    type(local[key]) is int and local[key] == 0
+                    for key in ("transport_calls", "device_read_calls", "credential_reads", "write_start_calls")
+                )
                 assert local["authorization_check_performed"] is False and local["authorization_revived"] is False
+                assert (local["original_write_dispatched"] is True or local["original_write_dispatched"] is False)
+                assert (local["original_observed_transition"] is True or local["original_observed_transition"] is False)
+                assert (local["original_verified"] is True or local["original_verified"] is False or local["original_verified"] is None)
                 assert local["original_write_dispatched"] is item["original_pending"]["write_dispatched"]
                 assert local["original_observed_transition"] is item["original_pending"]["observed_transition"]
                 assert local["original_verified"] is item["original_pending"]["verified"]
@@ -197,7 +224,7 @@ def validate_envelope(envelope: dict[str, object]) -> None:
     assert _device(envelope["device"])
     assert isinstance(envelope["write_dispatched"], bool)
     assert isinstance(envelope["observed_transition"], bool)
-    assert envelope["verified"] in (True, False, None)
+    assert envelope["verified"] is True or envelope["verified"] is False or envelope["verified"] is None
     assert envelope["verified_scope"] in CONTRACT["catalog_axes"]["verified_scope"]
     if state in ("BLOCKED", "FAIL"):
         assert envelope["error"] == {"code": reason, "sanitized_message": definition["message"]}
@@ -242,24 +269,39 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     """Recompute the exact v2 axes from raw outcome catalog identity/effect."""
     validate_envelope(envelope)
     catalog_id = getattr(outcome, "catalog_id", None)
+    assert isinstance(catalog_id, str)
     row = next((item for item in ROWS if item["id"] == catalog_id), None)
     assert row is not None, ("missing raw catalog id", catalog_id)
-    assert getattr(outcome, "pending_effect", None) == row["pending_effect"]
-    assert getattr(outcome, "operation", None) == row["operation"]
-    assert getattr(outcome, "reason").value == row["reason_code"]
+    state_fields = vars(outcome)
+    assert isinstance(getattr(outcome, "pending_effect", None), str)
+    assert outcome.pending_effect == row["pending_effect"]
+    assert isinstance(getattr(outcome, "operation", None), str) and outcome.operation == row["operation"] == envelope["operation"]
+    assert hasattr(outcome, "reason") and outcome.reason.value == row["reason_code"] == envelope["reason_code"]
     assert envelope["state"] == row["status"]
     assert envelope["error"] is None if row["status"] not in ("BLOCKED", "FAIL") else envelope["error"]["code"] == row["reason_code"]
-    assert getattr(outcome, "verified", None) is row["verified"]
-    assert getattr(outcome, "verified_scope", None) == row["verified_scope"]
-    assert getattr(outcome, "write_dispatched", None) is row["write_dispatched"]
-    assert getattr(outcome, "observed_transition", None) is row["observed_transition"]
+    for axis in ("verified", "verified_scope", "write_dispatched", "observed_transition"):
+        assert axis in state_fields, axis
+    assert outcome.verified is row["verified"]
+    assert outcome.verified_scope == row["verified_scope"]
+    assert outcome.write_dispatched is row["write_dispatched"]
+    assert outcome.observed_transition is row["observed_transition"]
     assert getattr(outcome, "mode", None) == envelope["mode"]
+    assert isinstance(outcome.mode, str)
     assert isinstance(getattr(outcome, "request_id", None), str) and UUID4.fullmatch(outcome.request_id)
     assert outcome.request_id == envelope["request_id"]
     assert _device(getattr(outcome, "device", None))
     assert getattr(outcome, "device", None) == envelope["device"]
     assert getattr(outcome, "manual_action", None) == envelope["manual_action"]
     assert getattr(outcome, "next_step", None) == envelope["next"]
+    if outcome.next_step is not None:
+        assert isinstance(outcome.next_step, dict)
+        assert set(outcome.next_step) == {"action", "reason_code", "automatic"}
+        assert isinstance(outcome.next_step["action"], str)
+        assert isinstance(outcome.next_step["reason_code"], str)
+        assert outcome.next_step["automatic"] is False
+    if outcome.manual_action is not None:
+        assert isinstance(outcome.manual_action, dict)
+        assert all(isinstance(key, str) and isinstance(value, str) for key, value in outcome.manual_action.items())
     _observations(getattr(outcome, "observations", None))
     assert getattr(outcome, "observations", None) == envelope["observations"]
     _data(row["operation"], row["reason_code"], getattr(outcome, "data", None))
@@ -267,3 +309,6 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     assert getattr(outcome, "observed_at", None) is None or _time(getattr(outcome, "observed_at", None))
     assert getattr(outcome, "observed_at", None) == envelope["observed_at"]
     assert envelope["pending_intent_id"] == getattr(outcome, "pending_intent_id", None)
+    if row["pending_effect"] != "NONE":
+        assert isinstance(outcome.pending_intent_id, str)
+        assert envelope["pending_intent_id"] is not None
