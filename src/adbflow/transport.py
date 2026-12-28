@@ -52,6 +52,7 @@ class TransportResult:
     stderr_present: bool = False
     stderr_anomalous: bool = False
     admission_failed: bool = False
+    resume_failed: bool = False
 
     @property
     def exited_ok(self) -> bool:
@@ -144,10 +145,15 @@ class SubprocessAdbTransport:
         self._required_hash = required_hash
         self._clock = clock or SystemClock()
         self._popen_admission: Callable[[], None] | None = None
+        self._popen_resume_commit: Callable[[], None] | None = None
 
     def set_popen_admission(self, callback: Callable[[], None] | None) -> None:
-        """Install the pre-execution gate used to persist Popen success."""
+        """Install the pre-resume gate that confirms durable admission."""
         self._popen_admission = callback
+
+    def set_popen_resume_commit(self, callback: Callable[[], None] | None) -> None:
+        """Install the post-resume commit for the actual dispatch fact."""
+        self._popen_resume_commit = callback
 
     def verify_trust(self) -> None:
         if self._required_hash is None:
@@ -216,6 +222,7 @@ class SubprocessAdbTransport:
             return TransportResult(ResultStatus.CANCELLED, initiated=False)
         argv = [self._program, *self._leading_args, *adb_args]
         admission = self._popen_admission
+        resume_commit = self._popen_resume_commit
         popen_kwargs: dict[str, object] = {
             "stdin": subprocess.DEVNULL,
             "stdout": subprocess.PIPE,
@@ -256,13 +263,13 @@ class SubprocessAdbTransport:
                     pass
 
         if admission is not None:
-            admitted = False
+            gate_confirmed = False
             try:
                 admission()
-                admitted = True
+                gate_confirmed = True
             except BaseException:
-                admitted = False
-            if not admitted:
+                gate_confirmed = False
+            if not gate_confirmed:
                 if gate_write is not None:
                     try:
                         os.close(gate_write)
@@ -272,11 +279,12 @@ class SubprocessAdbTransport:
                     self._stop_process(proc)
                     self._close_streams(proc)
                 return TransportResult(ResultStatus.NOT_STARTED, initiated=False, admission_failed=True)
+            resumed = False
             if gate_write is not None:
                 try:
-                    os.write(gate_write, b"1\n")
+                    resumed = os.write(gate_write, b"1\n") == 3
                 except OSError:
-                    admitted = False
+                    resumed = False
                 finally:
                     try:
                         os.close(gate_write)
@@ -288,13 +296,25 @@ class SubprocessAdbTransport:
                     ntdll.NtResumeProcess.argtypes = (ctypes.c_void_p,)
                     ntdll.NtResumeProcess.restype = ctypes.c_long
                     status = ntdll.NtResumeProcess(ctypes.c_void_p(proc._handle))
-                    admitted = status == 0
+                    resumed = status == 0
                 except Exception:
-                    admitted = False
-            if not admitted:
+                    resumed = False
+            if not resumed:
                 self._stop_process(proc)
                 self._close_streams(proc)
-                return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
+                if gate_write is not None:
+                    # A short POSIX pipe write can leave execution ambiguous.
+                    return TransportResult(ResultStatus.LAUNCH_ERROR, initiated=True)
+                return TransportResult(
+                    ResultStatus.NOT_STARTED, initiated=False, resume_failed=True,
+                )
+            # OS execution has now begun. A persistence fault here cannot turn
+            # that fact back into pre-dispatch; workflow retains OUTCOME_UNKNOWN.
+            if resume_commit is not None:
+                try:
+                    resume_commit()
+                except BaseException:
+                    pass
 
         out_box: dict[str, object] = {}
         err_box: dict[str, object] = {}

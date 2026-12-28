@@ -17,6 +17,12 @@ UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 SAFE_MODEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,63}$")
 SAFE_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 AUTH_MODEL = re.compile(r"^m-[0-9a-f]{32}$")
+OUTCOME_FIELDS = frozenset({
+    "operation", "mode", "reason", "device", "write_dispatched",
+    "observed_transition", "verified", "verified_scope", "manual_action",
+    "next_step", "pending_intent_id", "observations", "data", "request_id",
+    "observed_at", "pending_effect", "catalog_id",
+})
 MANUAL_REASONS = {
     "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
     "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
@@ -268,47 +274,79 @@ def validate_envelope(envelope: dict[str, object]) -> None:
 def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     """Recompute the exact v2 axes from raw outcome catalog identity/effect."""
     validate_envelope(envelope)
-    catalog_id = getattr(outcome, "catalog_id", None)
-    assert isinstance(catalog_id, str)
-    row = next((item for item in ROWS if item["id"] == catalog_id), None)
-    assert row is not None, ("missing raw catalog id", catalog_id)
-    state_fields = vars(outcome)
-    assert isinstance(getattr(outcome, "pending_effect", None), str)
-    assert outcome.pending_effect == row["pending_effect"]
-    assert isinstance(getattr(outcome, "operation", None), str) and outcome.operation == row["operation"] == envelope["operation"]
-    assert hasattr(outcome, "reason") and outcome.reason.value == row["reason_code"] == envelope["reason_code"]
+    try:
+        state_fields = vars(outcome)
+    except TypeError as exc:
+        raise AssertionError("raw Outcome instance fields") from exc
+    assert isinstance(state_fields, dict) and set(state_fields) == OUTCOME_FIELDS
+    catalog_id = state_fields["catalog_id"]
+    assert catalog_id is None or isinstance(catalog_id, str)
+    operation = state_fields["operation"]
+    reason_obj = state_fields["reason"]
+    mode = state_fields["mode"]
+    pending_effect = state_fields["pending_effect"]
+    assert isinstance(operation, str)
+    assert hasattr(reason_obj, "value") and isinstance(reason_obj.value, str)
+    assert isinstance(mode, str)
+    assert pending_effect is None or isinstance(pending_effect, str)
+    if catalog_id is not None:
+        row = next((item for item in ROWS if item["id"] == catalog_id), None)
+        assert row is not None, ("missing raw catalog id", catalog_id)
+        candidates = [row]
+    else:
+        candidates = [
+            row for row in ROWS
+            if row["operation"] == operation and row["reason_code"] == reason_obj.value
+            and row["status"] == envelope["state"]
+            and row["verified"] is state_fields["verified"]
+            and row["verified_scope"] == state_fields["verified_scope"]
+            and row["write_dispatched"] is state_fields["write_dispatched"]
+            and row["observed_transition"] is state_fields["observed_transition"]
+            and (pending_effect is None or row["pending_effect"] == pending_effect)
+        ]
+        assert candidates, ("no exact raw Outcome catalog row", operation, reason_obj.value)
+        if len(candidates) > 1:
+            effects = {row["pending_effect"] for row in candidates}
+            assert len(effects) == 1, ("ambiguous raw Outcome catalog row", operation, reason_obj.value)
+    row = candidates[0]
+    assert pending_effect is None or pending_effect == row["pending_effect"]
+    assert operation == row["operation"] == envelope["operation"]
+    assert reason_obj.value == row["reason_code"] == envelope["reason_code"]
     assert envelope["state"] == row["status"]
     assert envelope["error"] is None if row["status"] not in ("BLOCKED", "FAIL") else envelope["error"]["code"] == row["reason_code"]
     for axis in ("verified", "verified_scope", "write_dispatched", "observed_transition"):
         assert axis in state_fields, axis
-    assert outcome.verified is row["verified"]
-    assert outcome.verified_scope == row["verified_scope"]
-    assert outcome.write_dispatched is row["write_dispatched"]
-    assert outcome.observed_transition is row["observed_transition"]
-    assert getattr(outcome, "mode", None) == envelope["mode"]
-    assert isinstance(outcome.mode, str)
-    assert isinstance(getattr(outcome, "request_id", None), str) and UUID4.fullmatch(outcome.request_id)
-    assert outcome.request_id == envelope["request_id"]
-    assert _device(getattr(outcome, "device", None))
-    assert getattr(outcome, "device", None) == envelope["device"]
-    assert getattr(outcome, "manual_action", None) == envelope["manual_action"]
-    assert getattr(outcome, "next_step", None) == envelope["next"]
-    if outcome.next_step is not None:
-        assert isinstance(outcome.next_step, dict)
-        assert set(outcome.next_step) == {"action", "reason_code", "automatic"}
-        assert isinstance(outcome.next_step["action"], str)
-        assert isinstance(outcome.next_step["reason_code"], str)
-        assert outcome.next_step["automatic"] is False
-    if outcome.manual_action is not None:
-        assert isinstance(outcome.manual_action, dict)
-        assert all(isinstance(key, str) and isinstance(value, str) for key, value in outcome.manual_action.items())
-    _observations(getattr(outcome, "observations", None))
-    assert getattr(outcome, "observations", None) == envelope["observations"]
-    _data(row["operation"], row["reason_code"], getattr(outcome, "data", None))
-    assert getattr(outcome, "data", None) == envelope["data"]
-    assert getattr(outcome, "observed_at", None) is None or _time(getattr(outcome, "observed_at", None))
-    assert getattr(outcome, "observed_at", None) == envelope["observed_at"]
-    assert envelope["pending_intent_id"] == getattr(outcome, "pending_intent_id", None)
+    assert state_fields["verified"] is row["verified"]
+    assert state_fields["verified_scope"] == row["verified_scope"]
+    assert state_fields["write_dispatched"] is row["write_dispatched"]
+    assert state_fields["observed_transition"] is row["observed_transition"]
+    assert mode == envelope["mode"]
+    request_id = state_fields["request_id"]
+    assert isinstance(request_id, str) and UUID4.fullmatch(request_id)
+    assert request_id == envelope["request_id"]
+    assert _device(state_fields["device"])
+    assert state_fields["device"] == envelope["device"]
+    assert state_fields["manual_action"] == envelope["manual_action"]
+    assert state_fields["next_step"] == envelope["next"]
+    next_step = state_fields["next_step"]
+    if next_step is not None:
+        assert isinstance(next_step, dict)
+        assert set(next_step) == {"action", "reason_code", "automatic"}
+        assert isinstance(next_step["action"], str)
+        assert isinstance(next_step["reason_code"], str)
+        assert next_step["automatic"] is False
+    manual_action = state_fields["manual_action"]
+    if manual_action is not None:
+        assert isinstance(manual_action, dict)
+        assert all(isinstance(key, str) and isinstance(value, str) for key, value in manual_action.items())
+    _observations(state_fields["observations"])
+    assert state_fields["observations"] == envelope["observations"]
+    _data(row["operation"], row["reason_code"], state_fields["data"])
+    assert state_fields["data"] == envelope["data"]
+    observed_at = state_fields["observed_at"]
+    assert observed_at is None or _time(observed_at)
+    assert observed_at == envelope["observed_at"]
+    assert envelope["pending_intent_id"] == state_fields["pending_intent_id"]
     if row["pending_effect"] != "NONE":
-        assert isinstance(outcome.pending_intent_id, str)
+        assert isinstance(state_fields["pending_intent_id"], str)
         assert envelope["pending_intent_id"] is not None

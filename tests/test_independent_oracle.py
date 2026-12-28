@@ -452,6 +452,64 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
         self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
         self.assertIsNone(production["verified"])
 
+    def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
+        request_id = "33333333-3333-4333-8333-333333333333"
+        nullable = (
+            "device", "verified", "manual_action", "next_step", "pending_intent_id",
+            "observed_at", "pending_effect", "catalog_id",
+        )
+
+        def explicit_none_outcome() -> Outcome:
+            return Outcome(
+                operation="inventory", mode="read_only",
+                reason=Reason.OBSERVATION_UNAVAILABLE,
+                device=None, write_dispatched=False, observed_transition=False,
+                verified=None, verified_scope="NONE", manual_action=None, next_step=None,
+                pending_intent_id=None, observations={}, data={}, request_id=request_id,
+                observed_at=None, pending_effect=None, catalog_id=None,
+            )
+
+        # Every optional axis is present explicitly as None. Production selects
+        # the unique frozen row and the oracle accepts the same complete shape.
+        legal = explicit_none_outcome()
+        legal_envelope = legal.envelope()
+        validate_outcome(legal, legal_envelope)
+        validate_envelope(legal_envelope)
+        self.assertEqual(legal_envelope["reason_code"], "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(legal.verified)
+        self.assertEqual(set(vars(legal)), {
+            "operation", "mode", "reason", "device", "write_dispatched",
+            "observed_transition", "verified", "verified_scope", "manual_action",
+            "next_step", "pending_intent_id", "observations", "data", "request_id",
+            "observed_at", "pending_effect", "catalog_id",
+        })
+
+        for field in nullable:
+            with self.subTest(missing=field):
+                forged = explicit_none_outcome()
+                delattr(forged, field)
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, legal_envelope)
+                production = forged.envelope()
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+                self.assertTrue(production["observations"]["state_commit_failed"])
+
+        combined = explicit_none_outcome()
+        for field in ("device", "manual_action", "next_step", "observed_at", "pending_effect", "catalog_id"):
+            delattr(combined, field)
+        with self.assertRaises(AssertionError):
+            validate_outcome(combined, legal_envelope)
+        with_extra = explicit_none_outcome()
+        with_extra.unexpected_field = True
+        with self.assertRaises(AssertionError):
+            validate_outcome(with_extra, legal_envelope)
+        for invalid in (combined, with_extra):
+            production = invalid.envelope()
+            validate_envelope(production)
+            self.assertEqual(production["reason_code"], "INTERNAL_ERROR")
+            self.assertTrue(production["observations"]["state_commit_failed"])
+
 
 if __name__ == "__main__":
     unittest.main()

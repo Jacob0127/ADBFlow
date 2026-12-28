@@ -27,7 +27,8 @@ _AUTH_MODEL = re.compile(r"^m-[0-9a-f]{32}$")
 _RESOLUTIONS = {"aborted", "rejected", "mismatch", "verified"}
 _ADMISSION_FIELDS = {
     "record_type", "schema_version", "contract_id", "canonical_device_key",
-    "operation", "intent_id", "admitted_at", "original_device",
+    "operation", "intent_id", "admitted_at", "original_device", "resume_state",
+    "resumed_at",
 }
 
 
@@ -144,6 +145,13 @@ class IntentStore:
             or not isinstance(record.get("intent_id"), str)
             or _UUID4.fullmatch(record["intent_id"]) is None
             or not _valid_time(record.get("admitted_at"))
+            or record.get("resume_state") not in ("admitted", "resumed")
+            or (
+                record.get("resume_state") == "admitted" and record.get("resumed_at") is not None
+            )
+            or (
+                record.get("resume_state") == "resumed" and not _valid_time(record.get("resumed_at"))
+            )
             or not cls._validate_device(record.get("original_device"))
         ):
             raise StateSecurityError("admission schema")
@@ -165,14 +173,108 @@ class IntentStore:
             raise StateSecurityError("dispatch sidecar schema")
         return record
 
+    def _read_admission(self, key: str) -> dict[str, Any] | None:
+        record = self._state.read_json("intents", self._admission_name(key))
+        if record is None:
+            return None
+        return self._validate_admission(record, key)
+
+    def public_dispatched_confirmed(self, record: dict[str, Any]) -> bool:
+        """Report only the pending/sidecar write result, excluding resume journal projection."""
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            return False
+        try:
+            main = self._read_main(key)
+            sidecar = self._read_dispatch_sidecar(key)
+        except StateSecurityError:
+            return False
+        current = sidecar or main
+        return (
+            current is not None
+            and current.get("intent_id") == record.get("intent_id")
+            and current.get("phase") == "dispatched"
+            and current.get("write_dispatched") is True
+            and current.get("original_device") == record.get("original_device")
+        )
+
+    def public_dispatch_is_sidecar_only(self, record: dict[str, Any]) -> bool:
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            return False
+        try:
+            main = self._read_main(key)
+            sidecar = self._read_dispatch_sidecar(key)
+        except StateSecurityError:
+            return False
+        return (
+            sidecar is not None
+            and sidecar.get("intent_id") == record.get("intent_id")
+            and sidecar.get("original_device") == record.get("original_device")
+            and (main is None or main.get("phase") != "dispatched")
+        )
+
     def pending(self, device_key: str) -> dict[str, Any] | None:
         main = self._read_main(device_key)
         sidecar = self._read_dispatch_sidecar(device_key)
+        admission = self._read_admission(device_key)
         if sidecar is not None:
             if main is not None and main["intent_id"] != sidecar["intent_id"]:
                 raise StateSecurityError("dispatch sidecar intent mismatch")
+            if admission is not None and (
+                admission["intent_id"] != sidecar["intent_id"]
+                or admission["original_device"] != sidecar["original_device"]
+            ):
+                raise StateSecurityError("admission sidecar mismatch")
             return sidecar
+        if admission is not None:
+            if main is None:
+                raise StateSecurityError("admission intent orphan")
+            if admission["intent_id"] != main["intent_id"] or admission["original_device"] != main["original_device"]:
+                raise StateSecurityError("admission intent mismatch")
+        if main is not None and admission is not None and admission["resume_state"] == "resumed":
+            if main["phase"] == "armed":
+                projected = dict(main)
+                projected["phase"] = "dispatched"
+                projected["write_dispatched"] = True
+                projected["updated_at"] = admission["resumed_at"]
+                if not self._validate(projected):
+                    raise StateSecurityError("resume dispatch projection")
+                return projected
         return main
+
+    def _persist_resumed_dispatch(
+        self,
+        current: dict[str, Any],
+        *,
+        lock: ExclusiveDeviceLock | None,
+    ) -> dict[str, Any]:
+        """Make a resumed admission projection durable in the pending/sidecar pair."""
+        key = current.get("canonical_device_key")
+        if not isinstance(key, str) or not self._validate(current):
+            raise StateSecurityError("resumed dispatch schema")
+        self._assert_lock(lock, key)
+        main = self._read_main(key)
+        sidecar = self._read_dispatch_sidecar(key)
+        if current["phase"] != "dispatched" or main is None or main["phase"] != "armed" or sidecar is not None:
+            return current
+        self._assert_lock(lock, key)
+        self._state.atomic_json("intents", self._dispatch_name(key), current)
+        try:
+            self._assert_lock(lock, key)
+            self._state.atomic_json("intents", self._filename(key), current)
+        except BaseException:
+            # The sidecar is already a complete durable dispatched fact.
+            return current
+        try:
+            self._state.remove_file("intents", self._dispatch_name(key))
+        except BaseException:
+            pass
+        try:
+            self._clear_admission(key, current["intent_id"])
+        except BaseException:
+            pass
+        return current
 
     @staticmethod
     def _assert_lock(lock: ExclusiveDeviceLock | None, device_key: str) -> None:
@@ -180,14 +282,12 @@ class IntentStore:
             lock.assert_owned(device_key)
 
     def _clear_admission(self, device_key: str, intent_id: str | None = None) -> None:
-        name = self._admission_name(device_key)
-        admission = self._state.read_json("intents", name)
+        admission = self._read_admission(device_key)
         if admission is None:
             return
-        checked = self._validate_admission(admission, device_key)
-        if intent_id is not None and checked["intent_id"] != intent_id:
+        if intent_id is not None and admission["intent_id"] != intent_id:
             return
-        self._state.remove_file("intents", name)
+        self._state.remove_file("intents", self._admission_name(device_key))
 
     def arm(
         self,
@@ -305,6 +405,8 @@ class IntentStore:
             "intent_id": current["intent_id"],
             "admitted_at": now.isoformat(),
             "original_device": current["original_device"],
+            "resume_state": "admitted",
+            "resumed_at": None,
         }
         self._validate_admission(admission, key)
         self._assert_lock(lock, key)
@@ -323,6 +425,51 @@ class IntentStore:
         self._assert_lock(lock, key)
         self._clear_admission(key, record.get("intent_id"))
 
+    def resume_admission_confirmed(self, record: dict[str, Any]) -> bool:
+        """Check the pre-resume admission record without promoting it to dispatch."""
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            return False
+        admission = self._state.read_json("intents", self._admission_name(key))
+        if admission is None:
+            return False
+        try:
+            checked = self._validate_admission(admission, key)
+        except StateSecurityError:
+            return False
+        return (
+            checked.get("intent_id") == record.get("intent_id")
+            and checked.get("original_device") == record.get("original_device")
+        )
+
+    def record_resume_success(
+        self,
+        record: dict[str, Any],
+        now: datetime,
+        *,
+        lock: ExclusiveDeviceLock,
+    ) -> dict[str, Any]:
+        """Journal actual OS resume separately from public committed dispatch."""
+        key = record.get("canonical_device_key")
+        if not isinstance(key, str):
+            raise StateSecurityError("intent key")
+        self._assert_lock(lock, key)
+        admission = self._state.read_json("intents", self._admission_name(key))
+        if admission is None:
+            raise StateSecurityError("admission intent missing")
+        checked = self._validate_admission(admission, key)
+        if checked["intent_id"] != record.get("intent_id") or checked["original_device"] != record.get("original_device"):
+            raise StateSecurityError("admission intent changed")
+        if checked["resume_state"] == "resumed":
+            return checked
+        resumed = dict(checked)
+        resumed["resume_state"] = "resumed"
+        resumed["resumed_at"] = now.isoformat()
+        self._validate_admission(resumed, key)
+        self._assert_lock(lock, key)
+        self._state.atomic_json("intents", self._admission_name(key), resumed)
+        return resumed
+
     def mark_dispatched(
         self,
         record: dict[str, Any],
@@ -338,7 +485,7 @@ class IntentStore:
         if current is None or current["intent_id"] != record.get("intent_id"):
             raise StateSecurityError("intent changed")
         if current["phase"] == "dispatched":
-            return current
+            return self._persist_resumed_dispatch(current, lock=lock)
         current["phase"] = "dispatched"
         current["write_dispatched"] = True
         current["updated_at"] = now.isoformat()
@@ -370,7 +517,7 @@ class IntentStore:
         if current is None or current["intent_id"] != record.get("intent_id"):
             raise StateSecurityError("dispatch recovery intent changed")
         if current["phase"] == "dispatched":
-            return current
+            return self._persist_resumed_dispatch(current, lock=lock)
         dispatched = dict(current)
         dispatched["phase"] = "dispatched"
         dispatched["write_dispatched"] = True
@@ -449,6 +596,11 @@ class IntentStore:
             raise StateSecurityError("intent changed")
         target = f"{current['intent_id']}.{resolution}.json"
         sidecar = self._state.read_json("intents", self._dispatch_name(key))
+        if current["phase"] == "dispatched" and sidecar is None:
+            # A resume journal is execution evidence. Materialize it before an
+            # archive so history cannot accidentally retain the armed primary.
+            current = self._persist_resumed_dispatch(current, lock=lock)
+            sidecar = self._state.read_json("intents", self._dispatch_name(key))
         if sidecar is not None:
             # Remove the stale primary first. A crash then leaves the complete
             # dispatched sidecar active, never only an armed false record.

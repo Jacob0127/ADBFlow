@@ -20,6 +20,7 @@ class ContractViolation(Exception):
 CONTRACT_ID = CONTRACT["contract_id"]
 SCHEMA_VERSION = CONTRACT["schema_version"]
 ROWS = {row["id"]: row for row in CONTRACT["exit_catalog"]}
+_OUTCOME_FIELDS = frozenset(field.name for field in dataclass_fields(Outcome))
 ROWS_BY_OPERATION_REASON: dict[tuple[str, str], list[dict[str, Any]]] = {}
 for _row in CONTRACT["exit_catalog"]:
     ROWS_BY_OPERATION_REASON.setdefault(
@@ -72,6 +73,19 @@ def _json_copy(value: Any) -> Any:
     return json.loads(
         json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
     )
+
+
+def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
+    """Return the instance's closed field map, never dataclass class defaults."""
+    if not isinstance(outcome, Outcome):
+        raise ContractViolation("outcome type")
+    try:
+        state = vars(outcome)
+    except TypeError as exc:
+        raise ContractViolation("outcome fields") from exc
+    if not isinstance(state, dict) or set(state) != _OUTCOME_FIELDS:
+        raise ContractViolation("outcome fields")
+    return state
 
 
 def _valid_uuid(value: object) -> bool:
@@ -313,36 +327,37 @@ def _valid_data(operation: str, reason: str, value: Any) -> bool:
 
 
 def _row_matches(outcome: Outcome, row: dict[str, Any]) -> bool:
-    reason = outcome.reason.value
-    if outcome.operation != row["operation"] or reason != row["reason_code"]:
+    state = _outcome_fields(outcome)
+    reason = state["reason"].value
+    if state["operation"] != row["operation"] or reason != row["reason_code"]:
         return False
-    if reason_state(outcome.reason).value != row["status"]:
+    if reason_state(state["reason"]).value != row["status"]:
         return False
-    if exit_code(outcome.reason) != row["exit_code"]:
+    if exit_code(state["reason"]) != row["exit_code"]:
         return False
     for key in ("verified", "verified_scope", "write_dispatched", "observed_transition"):
-        # Dataclass defaults are class attributes, so hasattr would resurrect a
-        # legitimately deleted nullable instance field as its default value.
-        if key not in vars(outcome):
-            return False
-        actual = getattr(outcome, key)
+        actual = state[key]
         if key in ("verified", "write_dispatched", "observed_transition"):
             if actual is not row[key]:
                 return False
         elif actual != row[key]:
             return False
-    if outcome.pending_effect is not None and outcome.pending_effect != row["pending_effect"]:
+    if state["pending_effect"] is not None and state["pending_effect"] != row["pending_effect"]:
         return False
     return True
 
 
 def _select_row(outcome: Outcome) -> dict[str, Any]:
-    if outcome.catalog_id is not None:
-        row = ROWS.get(outcome.catalog_id)
+    state = _outcome_fields(outcome)
+    catalog_id = state["catalog_id"]
+    operation = state["operation"]
+    reason = state["reason"]
+    if catalog_id is not None:
+        row = ROWS.get(catalog_id)
         if row is None or not _row_matches(outcome, row):
             raise ContractViolation("catalog row")
         return row
-    candidates = [row for row in ROWS_BY_OPERATION_REASON.get((outcome.operation, outcome.reason.value), []) if _row_matches(outcome, row)]
+    candidates = [row for row in ROWS_BY_OPERATION_REASON.get((operation, reason.value), []) if _row_matches(outcome, row)]
     if not candidates:
         raise ContractViolation("catalog match")
     if len(candidates) == 1:
@@ -490,15 +505,21 @@ def validate_envelope_dict(envelope: Any) -> None:
 
 
 def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[str, Any]:
-    operation = outcome.operation
-    mode = outcome.mode
+    try:
+        source = vars(outcome)
+    except TypeError:
+        source = {}
+    if not isinstance(source, dict):
+        source = {}
+    operation = source.get("operation")
+    mode = source.get("mode")
     if operation not in CONTRACT["operations"] or mode not in CONTRACT["operations"][operation]["modes"]:
         row = ROWS["global.closed_cli_rejection"]
         operation, mode = "invalid_request", "invalid_request"
     elif (
-        outcome.write_dispatched is True
+        source.get("write_dispatched") is True
         and operation == "wifi.connect"
-        and _valid_uuid(outcome.pending_intent_id)
+        and _valid_uuid(source.get("pending_intent_id"))
     ):
         row = ROWS["wifi.connect.post_unknown_lock_release_failed"]
     else:
@@ -510,9 +531,9 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
         operation == "wifi.connect" and row["reason_code"] == "INTERNAL_ERROR"
     )
     pending_id = (
-        outcome.pending_intent_id
+        source.get("pending_intent_id")
         if (row["pending_effect"] != "NONE" or compensation_id)
-        and _valid_uuid(outcome.pending_intent_id)
+        and _valid_uuid(source.get("pending_intent_id"))
         else None
     )
     manual = None
@@ -520,7 +541,16 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
     if row["reason_code"] == "OUTCOME_UNKNOWN":
         next_step = {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}
     safe = _envelope(
-        Outcome(operation=operation, mode=mode, reason=Reason(row["reason_code"]), device=outcome.device if _valid_device(outcome.device) else None, request_id=outcome.request_id, observed_at=outcome.observed_at if outcome.observed_at is None or _valid_time(outcome.observed_at) else None, pending_intent_id=pending_id),
+        Outcome(
+            operation=operation,
+            mode=mode,
+            reason=Reason(row["reason_code"]),
+            device=source.get("device") if _valid_device(source.get("device")) else None,
+            request_id=source.get("request_id"),
+            observed_at=(source.get("observed_at")
+                         if source.get("observed_at") is None or _valid_time(source.get("observed_at")) else None),
+            pending_intent_id=pending_id,
+        ),
         row,
         observations=fixed_diagnostics(state_commit_failed=state_commit_failed),
         data={},
@@ -534,40 +564,44 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
 def validated_envelope(outcome: Outcome) -> dict[str, Any]:
     """Build a validated envelope. Invalid core facts are replaced fail-closed."""
     try:
+        state = _outcome_fields(outcome)
         row = _select_row(outcome)
-        if not _valid_uuid(outcome.request_id):
+        operation = state["operation"]
+        mode = state["mode"]
+        reason = state["reason"]
+        if not _valid_uuid(state["request_id"]):
             raise ContractViolation("request identity")
         observations: dict[str, Any] = {}
         data: dict[str, Any] = {}
         try:
-            copied = _json_copy(outcome.observations)
+            copied = _json_copy(state["observations"])
             if _valid_observations(copied):
                 observations = copied
         except (TypeError, ValueError, OverflowError):
             pass
         try:
-            copied = _json_copy(outcome.data)
-            if _valid_data(outcome.operation, row["reason_code"], copied):
+            copied = _json_copy(state["data"])
+            if _valid_data(operation, row["reason_code"], copied):
                 data = copied
         except (TypeError, ValueError, OverflowError):
             pass
-        manual = outcome.manual_action if _manual_ok(outcome.operation, row["reason_code"], outcome.manual_action) else None
-        next_step = outcome.next_step if _next_ok(outcome.next_step, row["reason_code"]) else None
-        observed_at = outcome.observed_at if outcome.observed_at is None or _valid_time(outcome.observed_at) else None
-        pending_id = outcome.pending_intent_id
+        manual = state["manual_action"] if _manual_ok(operation, row["reason_code"], state["manual_action"]) else None
+        next_step = state["next_step"] if _next_ok(state["next_step"], row["reason_code"]) else None
+        observed_at = state["observed_at"] if state["observed_at"] is None or _valid_time(state["observed_at"]) else None
+        pending_id = state["pending_intent_id"]
         if pending_id is not None and not _valid_uuid(pending_id):
             raise ContractViolation("pending id")
-        if not _valid_device(outcome.device):
+        if not _valid_device(state["device"]):
             raise ContractViolation("device")
-        if outcome.pending_effect is not None and row["pending_effect"] != outcome.pending_effect:
+        if state["pending_effect"] is not None and row["pending_effect"] != state["pending_effect"]:
             raise ContractViolation("pending effect")
         core = _envelope(
             Outcome(
-                operation=outcome.operation,
-                mode=outcome.mode,
-                reason=outcome.reason,
-                device=outcome.device,
-                request_id=outcome.request_id,
+                operation=operation,
+                mode=mode,
+                reason=reason,
+                device=state["device"],
+                request_id=state["request_id"],
                 observed_at=observed_at,
                 pending_intent_id=pending_id,
             ),

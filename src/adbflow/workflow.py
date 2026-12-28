@@ -833,9 +833,23 @@ class AdbFlowService:
                 and durable.get("original_device") == intent["original_device"]
             )
 
-        def persist_at_popen() -> None:
+        def confirm_resume_admission() -> None:
+            # The admission record authorizes opening the OS gate. It stays
+            # armed and is not evidence that the child has actually resumed.
+            if not self.intents.resume_admission_confirmed(intent):
+                raise StateSecurityError("resume admission was not confirmed")
+
+        def commit_after_resume() -> None:
             if admitted["value"]:
                 return
+
+            # This callback runs only after the OS gate actually opened. The
+            # journal separates that execution evidence from the public
+            # pending transition, which is still committed below.
+            try:
+                self.intents.record_resume_success(intent, self.clock.now(), lock=lock)
+            except BaseException:
+                self._dispatch_commit_failed = True
 
             def recover_and_confirm() -> None:
                 self._dispatch_commit_failed = True
@@ -856,18 +870,24 @@ class AdbFlowService:
             except BaseException:
                 # A fault can surface after the atomic replace. Trust only the
                 # durable record, never the exception or the method return.
-                if dispatched_durably_confirmed():
+                if self.intents.public_dispatched_confirmed(intent):
                     admitted["value"] = True
                     return
+                self._dispatch_commit_failed = True
                 recover_and_confirm()
             else:
                 if dispatched_durably_confirmed():
+                    if self.intents.public_dispatch_is_sidecar_only(intent):
+                        self._dispatch_commit_failed = True
                     admitted["value"] = True
                     return
                 recover_and_confirm()
         setter = getattr(self.transport, "set_popen_admission", None)
         if callable(setter):
-            setter(persist_at_popen)
+            setter(confirm_resume_admission)
+        commit_setter = getattr(self.transport, "set_popen_resume_commit", None)
+        if callable(commit_setter):
+            commit_setter(commit_after_resume)
         try:
             result = self.transport.run_device(serial, mutation_args, timeout_seconds=_WRITE_TIMEOUT, cancel=self.cancel)
         except (Exception, KeyboardInterrupt):
@@ -889,8 +909,10 @@ class AdbFlowService:
         finally:
             if callable(setter):
                 setter(None)
+            if callable(commit_setter):
+                commit_setter(None)
         if not (result.initiated or admitted["value"]):
-            if result.admission_failed:
+            if result.admission_failed or result.resume_failed:
                 return self._out(
                     req, Reason.WRITE_NOT_DISPATCHED,
                     catalog_id="wifi.connect.launch_not_started_archive_failed",

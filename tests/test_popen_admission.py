@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import ctypes
 import os
 import signal
 import subprocess
@@ -236,6 +237,32 @@ class PopenAdmissionTests(unittest.TestCase):
         self.assertEqual(stored["intent_id"], env["pending_intent_id"])
         self.assertEqual(stored["original_device"], env["device"])
 
+    def test_lost_resume_admission_stops_suspended_child_before_any_dispatch_commit(self) -> None:
+        temp = tempfile.TemporaryDirectory(prefix="popen-admission-loss-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        with mock.patch.object(service.intents, "resume_admission_confirmed", return_value=False), \
+             mock.patch.object(service.intents, "mark_dispatched") as mark, \
+             mock.patch.object(service.intents, "recover_dispatched") as recover:
+            outcome = service.execute(apply_request())
+        mark.assert_not_called()
+        recover.assert_not_called()
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+        self.assertFalse(env["write_dispatched"])
+        self.assertIsNone(env["verified"])
+        self.assertTrue(env["observations"]["state_commit_failed"])
+        pending = IntentStore(root).pending(key)
+        self.assertEqual(pending["phase"], "armed")
+        self.assertFalse(pending["write_dispatched"])
+        self.assertEqual(pending["intent_id"], env["pending_intent_id"])
+        self.assertEqual(pending["original_device"], env["device"])
+        self.assertEqual(connect_history(log), [])
+        admission = json.loads((root.directory("intents") / f"{key}.admission").read_text(encoding="ascii"))
+        self.assertEqual(admission["resume_state"], "admitted")
+
     def test_gate_sidecar_confirmed_then_raised_still_resumes(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="popen-recover-post-write-")
         self.addCleanup(temp.cleanup)
@@ -262,7 +289,7 @@ class PopenAdmissionTests(unittest.TestCase):
         self.assertIs(stored["write_dispatched"], True)
         self.assertEqual(stored["original_device"], env["device"])
 
-    def test_gate_commit_and_abort_recovery_both_fail_keeps_child_unexecuted_armed(self) -> None:
+    def test_post_resume_commit_and_recovery_faults_use_execution_journal_without_replay(self) -> None:
         temp = tempfile.TemporaryDirectory(prefix="popen-double-fault-")
         self.addCleanup(temp.cleanup)
         service, transport, root, log = make_real_service(Path(temp.name))
@@ -277,36 +304,26 @@ class PopenAdmissionTests(unittest.TestCase):
         with mock.patch.object(service.intents, "mark_dispatched", side_effect=fail_mark), \
              mock.patch.object(service.intents, "recover_dispatched", side_effect=fail_recover):
             outcome = service.execute(apply_request())
-        # Neither a later mark nor a later recovery retry is allowed after the
-        # suspended child has been terminated.
         self.assertEqual(calls, {"mark": 1, "recover": 1})
         env = outcome.envelope()
         validate_envelope(env)
-        self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
-        self.assertFalse(env["write_dispatched"])
-        self.assertIsNone(env["verified"])
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIs(env["verified"], False)
         self.assertTrue(env["observations"]["state_commit_failed"])
-        pending = service.intents.pending(key)
-        self.assertEqual(pending["phase"], "armed")
-        self.assertFalse(pending["write_dispatched"])
-        self.assertEqual(pending["intent_id"], env["pending_intent_id"])
-        self.assertEqual(pending["original_device"], env["device"])
-        self.assertTrue((root.directory("intents") / f"{key}.admission").exists())
-        self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
-        self.assertEqual(connect_history(log), [])
-        disk = json.loads((root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
-        self.assertEqual(disk, pending)
-        listed = service.execute(Request("intent.list", "local_read_only"))
-        self.assertEqual(listed.envelope()["reason_code"], "INTENT_LISTED")
-        self.assertEqual(listed.envelope()["data"]["intents"], [pending])
-        after = service.execute(apply_request())
-        self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
-        self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
-        self.assertEqual(service.intents.pending(key), pending)
+        self.assertEqual(len(connect_history(log)), 1)
+        self.assertIsNone(service.intents.pending(key))
+        self.assertFalse((root.directory("intents") / f"{key}.admission").exists())
+        history = root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        stored = json.loads(history.read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertIs(stored["write_dispatched"], True)
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
         self.assertEqual(calls, {"mark": 1, "recover": 1})
-        self.assertEqual(connect_history(log), [])
+        self.assertEqual(len(connect_history(log)), 1)
 
-    def test_nt_resume_failure_never_executes_child_and_preserves_dispatched_fact(self) -> None:
+    def test_nt_resume_failure_keeps_child_unexecuted_and_pre_dispatch_armed(self) -> None:
         if os.name != "nt":
             self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
         temp = tempfile.TemporaryDirectory(prefix="popen-resume-fault-")
@@ -320,15 +337,21 @@ class PopenAdmissionTests(unittest.TestCase):
         ntdll.NtResumeProcess.assert_called_once()
         env = outcome.envelope()
         validate_envelope(env)
-        self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
-        self.assertEqual(env["state"], "BLOCKED")
-        self.assertTrue(env["write_dispatched"])
+        self.assertEqual(env["reason_code"], "WRITE_NOT_DISPATCHED")
+        self.assertFalse(env["write_dispatched"])
         self.assertIsNone(env["verified"])
+        self.assertTrue(env["observations"]["state_commit_failed"])
         pending = IntentStore(root).pending(key)
-        self.assertEqual(pending["phase"], "dispatched")
-        self.assertTrue(pending["write_dispatched"])
+        self.assertEqual(pending["phase"], "armed")
+        self.assertFalse(pending["write_dispatched"])
+        self.assertIsNone(pending["verified"])
         self.assertEqual(pending["intent_id"], env["pending_intent_id"])
         self.assertEqual(pending["original_device"], env["device"])
+        disk = json.loads((root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+        self.assertEqual(disk, pending)
+        admission = json.loads((root.directory("intents") / f"{key}.admission").read_text(encoding="ascii"))
+        self.assertEqual(admission["resume_state"], "admitted")
+        self.assertFalse((root.directory("intents") / f"{key}.dispatch").exists())
         self.assertEqual(connect_history(log), [])
         listed = service.execute(Request("intent.list", "local_read_only"))
         self.assertEqual(listed.envelope()["reason_code"], "INTENT_LISTED")
@@ -337,6 +360,47 @@ class PopenAdmissionTests(unittest.TestCase):
         self.assertEqual(after.envelope()["reason_code"], "PENDING_INTENT")
         self.assertEqual(after.envelope()["pending_intent_id"], pending["intent_id"])
         self.assertEqual(connect_history(log), [])
+
+    def test_nt_resume_success_is_the_boundary_that_enables_dispatch_commit(self) -> None:
+        if os.name != "nt":
+            self.skipTest("CREATE_SUSPENDED/NtResumeProcess is Windows-only")
+        temp = tempfile.TemporaryDirectory(prefix="popen-resume-positive-")
+        self.addCleanup(temp.cleanup)
+        service, transport, root, log = make_real_service(Path(temp.name))
+        key = canonical_device_key(SERIAL)
+        observed: dict[str, object] = {}
+        ntdll = mock.MagicMock()
+        real_ntdll = ctypes.WinDLL("ntdll")
+        real_resume = real_ntdll.NtResumeProcess
+        real_resume.argtypes = (ctypes.c_void_p,)
+        real_resume.restype = ctypes.c_long
+
+        def resume(handle):
+            observed["pending"] = IntentStore(root).pending(key)
+            admission = json.loads((root.directory("intents") / f"{key}.admission").read_text(encoding="ascii"))
+            observed["resume_state"] = admission["resume_state"]
+            return real_resume(handle)
+
+        ntdll.NtResumeProcess.side_effect = resume
+        with mock.patch("adbflow.transport.ctypes.WinDLL", return_value=ntdll):
+            outcome = service.execute(apply_request())
+        ntdll.NtResumeProcess.assert_called_once()
+        self.assertEqual(observed["pending"]["phase"], "armed")
+        self.assertFalse(observed["pending"]["write_dispatched"])
+        self.assertEqual(observed["resume_state"], "admitted")
+        env = outcome.envelope()
+        validate_envelope(env)
+        self.assertEqual(env["reason_code"], "VERIFICATION_MISMATCH")
+        self.assertTrue(env["write_dispatched"])
+        self.assertIs(env["verified"], False)
+        self.assertEqual(len(connect_history(log)), 1)
+        stored = json.loads((
+            root.directory("intent-history") / f"{env['pending_intent_id']}.mismatch.json"
+        ).read_text(encoding="ascii"))
+        self.assertEqual(stored["phase"], "dispatched")
+        self.assertIs(stored["write_dispatched"], True)
+        self.assertEqual(stored["intent_id"], env["pending_intent_id"])
+        self.assertEqual(stored["original_device"], env["device"])
 
     def test_post_popen_runtime_and_keyboard_exceptions_keep_dispatched_fact(self) -> None:
         for exception in (RuntimeError("post-pop"), KeyboardInterrupt()):

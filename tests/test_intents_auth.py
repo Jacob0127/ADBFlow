@@ -4,7 +4,7 @@ import json
 import unittest
 
 from adbflow.contracts import CONTRACT, Request
-from adbflow.intents import PendingIntentPresent
+from adbflow.intents import IntentStore, PendingIntentPresent
 from adbflow.redaction import canonical_device_key
 from adbflow.state import StateSecurityError
 from tests.helpers import SERIAL, SSID, make_harness, ok, pending_device, wifi_status_text
@@ -39,6 +39,37 @@ class IntentTests(WorkflowBase):
         with h.service.locks.acquire(SERIAL):
             h.service.intents.arm(key, h.clock.now(), pending_device(h))
         self.assertEqual(h.service.intents.pending(key)["phase"], "armed")
+
+    def test_resume_journal_distinguishes_admitted_from_resumed_and_recovers_dispatch(self) -> None:
+        h = self.make()
+        key = canonical_device_key(SERIAL)
+        store = IntentStore(h.root)
+        with h.service.locks.acquire(SERIAL) as lock:
+            record = store.arm(key, h.clock.now(), pending_device(h), lock=lock)
+            admission = store.admit_popen(record, h.clock.now(), lock=lock)
+            self.assertEqual(admission["resume_state"], "admitted")
+            self.assertIsNone(admission["resumed_at"])
+            self.assertEqual(store.pending(key), record)
+            resumed = store.record_resume_success(record, h.clock.now(), lock=lock)
+            self.assertEqual(resumed["resume_state"], "resumed")
+            self.assertIsNotNone(resumed["resumed_at"])
+            projected = store.pending(key)
+            self.assertEqual(projected["phase"], "dispatched")
+            self.assertIs(projected["write_dispatched"], True)
+            self.assertEqual(projected["created_at"], record["created_at"])
+            self.assertEqual(projected["updated_at"], resumed["resumed_at"])
+            raw = json.loads((h.root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+            self.assertEqual(raw["phase"], "armed")
+            self.assertFalse(raw["write_dispatched"])
+            self.assertEqual(store.list_safe(), [projected])
+            recovered = store.recover_dispatched(record, h.clock.now(), lock=lock)
+            self.assertEqual(recovered["phase"], "dispatched")
+            self.assertIs(recovered["write_dispatched"], True)
+            self.assertFalse((h.root.directory("intents") / f"{key}.admission").exists())
+            self.assertEqual(store.pending(key), recovered)
+            materialized = json.loads((h.root.directory("intents") / f"{key}.json").read_text(encoding="ascii"))
+            self.assertEqual(materialized["phase"], "dispatched")
+            self.assertIs(materialized["write_dispatched"], True)
 
     def test_wifi_recover_fresh_target_cannot_confirm_pending(self) -> None:
         h = self.make()
