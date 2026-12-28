@@ -60,18 +60,19 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
 
 ## Candidate wiring status
 
-Final immutable candidate ee5e2ae was extracted from the git object database
+The latest immutable candidate 1df61a0 was extracted from the git object database
 with `git -c core.autocrlf=false archive` into gitignored
-`artifacts/candidate-ee5e2ae`. QA used the candidate's public explicit
+`artifacts/candidate-1df61a0`. QA used the candidate's public explicit
 constructor/CLI seams with QA-owned transport/clock/process probe. Independent
-result: **54/54 checks, F01-F17 PASS, G1 SIGN** at the fake/interface/CLI layer.
-The earlier e0 result (49/52, DO_NOT_SIGN) and evidence remain as history.
-Developer-reported 84 unit tests remain background only and were not rerun as
+result: **66/66 checks, fail0, F01-F17 PASS, API29 3/3, API37 9/9, G1 SIGN**
+at the fake/interface/CLI layer. Earlier e0 failed and ee5 signed evidence remain
+as history. Developer unit tests remain background only and were not rerun as
 QA evidence.
 
-The G1 result remains **SIGN**. A separate authorized real-device G2 read-only
-window at c48299c found two real contract violations (google.guide and wifi.status
-returned UNSUPPORTED_OS outside their closed reason lists), while all facts were
-read-only and the window was released. Positive G2 Wi-Fi/Google/manual resources
-remain **NOT_RUN**; G2 release is No-Go. See
-`docs/qa/stage1-independent-g2-readonly-c48299c.md`.
+The 1df G1 result is **SIGN**. Only after that full-green offline gate, the
+authorized real-device read-only G2 runner executed at 1df: 9/9 envelopes valid,
+check=UNSUPPORTED_OS, google.guide/wifi.status=UNVERIFIED_COMBO, waiting manual
+result valid; D-QA-G2-01 found at c482 is **CLOSED**. Window release UTC was
+2026-12-28T10:28:37Z. Positive Wi-Fi/Google/manual resources remain NOT_RUN and
+G2 release is still No-Go. See
+`docs/qa/stage1-independent-g2-readonly-1df61a0.md`.

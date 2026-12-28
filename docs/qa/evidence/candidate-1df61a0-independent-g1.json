@@ -1,0 +1,1629 @@
+{
+  "kind": "independent-candidate-g1",
+  "candidate": {
+    "commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+    "extraction": "git -c core.autocrlf=false archive --format=tar",
+    "source_root": "artifacts\\candidate-1df61a0 (gitignored exact immutable-tree extraction)"
+  },
+  "contract": {
+    "commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
+    "git_blob": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+  },
+  "host": {
+    "python": "3.14.0",
+    "os": "Windows"
+  },
+  "run_method": "QA-owned Clock and AdbTransport injected through public AdbFlowService/CLIContext/run_cli; QA-owned process probe through explicit SubprocessAdbTransport constructor",
+  "developer_background_not_used_as_evidence": {
+    "doc": "docs/phase1/evidence/g1-results.md in immutable snapshot",
+    "reported_unittests": 82,
+    "status": "developer self-test background only; QA did not rerun developer test_*.py"
+  },
+  "real_g2": "NOT_RUN: no real adb/device/authorization/lock/write command performed",
+  "summary": {
+    "checks_passed": 66,
+    "checks_total": 66,
+    "failed": 0
+  },
+  "cases": {
+    "F01": {
+      "verdict": "PASS",
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": []
+    },
+    "F02": {
+      "verdict": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "failed_checks": []
+    },
+    "F03": {
+      "verdict": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "failed_checks": []
+    },
+    "F04": {
+      "verdict": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "failed_checks": []
+    },
+    "F05": {
+      "verdict": "PASS",
+      "checks_passed": 3,
+      "checks_total": 3,
+      "failed_checks": []
+    },
+    "F06": {
+      "verdict": "PASS",
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": []
+    },
+    "F07": {
+      "verdict": "PASS",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": []
+    },
+    "F08": {
+      "verdict": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "failed_checks": []
+    },
+    "F09": {
+      "verdict": "PASS",
+      "checks_passed": 2,
+      "checks_total": 2,
+      "failed_checks": []
+    },
+    "F10": {
+      "verdict": "PASS",
+      "checks_passed": 3,
+      "checks_total": 3,
+      "failed_checks": []
+    },
+    "F11": {
+      "verdict": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "failed_checks": []
+    },
+    "F12": {
+      "verdict": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "failed_checks": []
+    },
+    "F13": {
+      "verdict": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "failed_checks": []
+    },
+    "F14": {
+      "verdict": "PASS",
+      "checks_passed": 1,
+      "checks_total": 1,
+      "failed_checks": []
+    },
+    "F15": {
+      "verdict": "PASS",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": []
+    },
+    "F16": {
+      "verdict": "PASS",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "failed_checks": []
+    },
+    "F17": {
+      "verdict": "PASS",
+      "checks_passed": 10,
+      "checks_total": 10,
+      "failed_checks": []
+    }
+  },
+  "out_of_range_api_regression": {
+    "API29": {
+      "verdict": "PASS",
+      "checks_passed": 3,
+      "checks_total": 3,
+      "failed_checks": []
+    },
+    "API37": {
+      "verdict": "PASS",
+      "checks_passed": 9,
+      "checks_total": 9,
+      "failed_checks": []
+    }
+  },
+  "checks": [
+    {
+      "case": "F01",
+      "name": "open_apply_same_call_closed_loop",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": true,
+        "observed_transition": true
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": true,
+        "observed_transition": true,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {
+        "allowed_open_target_hits": 1,
+        "mutation_calls": 1
+      }
+    },
+    {
+      "case": "F01",
+      "name": "wpa2_auto_blocks_before_credentials",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "write_dispatched": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0,
+        "allowed_open_target_hits": 0
+      }
+    },
+    {
+      "case": "F01",
+      "name": "wpa3_auto_blocks_before_credentials",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "write_dispatched": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0,
+        "allowed_open_target_hits": 0
+      }
+    },
+    {
+      "case": "F01",
+      "name": "wpa3_manual_waiting_static_handoff",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "WIFI_HUMAN_INPUT_REQUIRED"
+      },
+      "actual": {
+        "operation": "wifi.manual",
+        "mode": "manual_report",
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "WIFI_HUMAN_INPUT_REQUIRED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F01",
+      "name": "wpa3_saved_human_connection_read_only_reuse",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.manual",
+        "mode": "manual_report",
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {
+        "mutation_calls": 0,
+        "allowed_open_target_hits": 0
+      }
+    },
+    {
+      "case": "F02",
+      "name": "exit_zero_success_words_state_unsatisfied",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "FAIL",
+        "reason_code": "VERIFICATION_MISMATCH",
+        "write_dispatched": true,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "FAIL",
+        "reason_code": "VERIFICATION_MISMATCH",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F03",
+      "name": "already_satisfied_noop_1",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "ALREADY_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "PASS",
+        "reason_code": "ALREADY_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F03",
+      "name": "already_satisfied_noop_2",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "ALREADY_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "PASS",
+        "reason_code": "ALREADY_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F04",
+      "name": "shell_permission_denied_zero_retry",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "PERMISSION_DENIED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "PERMISSION_DENIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "id_calls": 1
+      }
+    },
+    {
+      "case": "F04",
+      "name": "host_permission_denied_no_retry",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "PERMISSION_DENIED"
+      },
+      "actual": {
+        "operation": "inventory",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "PERMISSION_DENIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "host_calls": 1
+      }
+    },
+    {
+      "case": "F05",
+      "name": "offline_explicit_device_disconnected",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "TRANSPORT_DISCONNECTED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "TRANSPORT_DISCONNECTED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F05",
+      "name": "unregistered_device_unauthorized",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_UNAUTHORIZED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_UNAUTHORIZED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F05",
+      "name": "uncertified_api_oem_unverified_combo",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO"
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F06",
+      "name": "write_timeout_after_dispatch_blocks_unknown_and_keeps_intent",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "pending_intent_count": 1,
+        "mutation_calls": 1
+      }
+    },
+    {
+      "case": "F07",
+      "name": "dispatched_write_timeout_is_outcome_unknown_not_pass",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F06",
+      "name": "trusted_read_only_recover_archives_without_dispatch",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "INTENT_VERIFIED_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.recover",
+        "mode": "read_only",
+        "state": "PASS",
+        "reason_code": "INTENT_VERIFIED_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F06",
+      "name": "disconnect_after_initiated_stays_blocked_unknown",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "pending_intent_count": 1,
+        "mutation_calls": 1
+      }
+    },
+    {
+      "case": "F06",
+      "name": "cancel_after_dispatch_keeps_pending_unknown",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F06",
+      "name": "dispatched_output_limit_without_trusted_terminal_state_is_unknown",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "OUTCOME_UNKNOWN",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": null,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "pending_intent_count": 1,
+        "mutation_calls": 1
+      }
+    },
+    {
+      "case": "F07",
+      "name": "readonly_timeout_retries_once_then_blocks",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "READ_TIMEOUT",
+        "write_dispatched": false
+      },
+      "actual": {
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "READ_TIMEOUT",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "status_calls": 2
+      }
+    },
+    {
+      "case": "F08",
+      "name": "nonzero_connection_failed_is_not_retried",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "FAIL",
+        "reason_code": "CONNECT_REJECTED",
+        "write_dispatched": true
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "FAIL",
+        "reason_code": "CONNECT_REJECTED",
+        "write_dispatched": true,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F08",
+      "name": "truncated_ansi_malformed_not_fake_pass",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "VERIFY_UNAVAILABLE"
+      },
+      "actual": {
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "VERIFY_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F09",
+      "name": "protected_auto_stops_before_adb_credential_channel",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "CREDENTIAL_CHANNEL_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F09",
+      "name": "password_like_cli_option_rejected_before_dispatch",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "INVALID_REQUEST"
+      },
+      "actual": {
+        "operation": "invalid_request",
+        "mode": "invalid_request",
+        "state": "NOT_RUN",
+        "reason_code": "INVALID_REQUEST",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F10",
+      "name": "same_process_lock_loser_zero_adb",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_LOCKED"
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_LOCKED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "adb_calls": 0
+      }
+    },
+    {
+      "case": "F11",
+      "name": "different_serials_parallel_with_separate_locks",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "DEVICE_BASELINE_VERIFIED"
+      },
+      "actual": {
+        "completed_workers": 2
+      },
+      "extra": {
+        "barrier_threads": 2
+      }
+    },
+    {
+      "case": "F12",
+      "name": "missing_ambiguous_control_dot_alias_invalid_request",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "INVALID_REQUEST",
+        "operation": "invalid_request",
+        "mode": "invalid_request"
+      },
+      "actual": {},
+      "extra": {
+        "invalid_vectors": 8,
+        "adbs_calls": 0
+      }
+    },
+    {
+      "case": "F13",
+      "name": "unlisted_bystander_zero_adb_zero_change",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_UNAUTHORIZED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_UNAUTHORIZED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "adbs_calls": 0
+      }
+    },
+    {
+      "case": "F14",
+      "name": "untrusted_credentials_in_raw_status_not_copied_out",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": true,
+        "observed_transition": true,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {
+        "surface_clean": true,
+        "allowed_open_target_hits": 1
+      }
+    },
+    {
+      "case": "F15",
+      "name": "ssid_only_in_single_open_connect_adb_target_argv",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "allowed_open_target_hits": 1,
+        "surface_clean": true
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "PASS",
+        "reason_code": "WIFI_ASSOCIATION_AND_IP_OBSERVED",
+        "write_dispatched": true,
+        "observed_transition": true,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {
+        "allowed_open_target_hits": 1
+      }
+    },
+    {
+      "case": "F15",
+      "name": "candidate_safe_child_env_filters_selectors_and_sentinels",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "forbidden_env_keys": 0
+      },
+      "actual": {},
+      "extra": {
+        "allowed_keys": [
+          "SystemRoot"
+        ]
+      }
+    },
+    {
+      "case": "F15",
+      "name": "production_transport_pin_ignores_env_path_cwd",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "program": "fixed WINDOWS_ADB_PATH",
+        "required_hash": "PINNED_ADB_SHA256"
+      },
+      "actual": {},
+      "extra": {
+        "program_is_fixed": true
+      }
+    },
+    {
+      "case": "F15",
+      "name": "explicit_subprocess_constructor_runs_only_named_qa_probe",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "fake_process_exit_zero": true
+      },
+      "actual": {},
+      "extra": {
+        "process_launched": true
+      }
+    },
+    {
+      "case": "F16",
+      "name": "dry_run_zero_adb_locks_state_and_stdin",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "PLAN_ONLY",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "dry_run",
+        "state": "NOT_RUN",
+        "reason_code": "PLAN_ONLY",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "PLAN_ONLY"
+      },
+      "extra": {
+        "adbs_calls": 0,
+        "stdin_position": 0
+      }
+    },
+    {
+      "case": "F16",
+      "name": "cancel_before_dispatch_zero_write_intent",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "USER_CANCELLED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "NOT_RUN",
+        "reason_code": "USER_CANCELLED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "adbs_calls": 0
+      }
+    },
+    {
+      "case": "F16",
+      "name": "transport_not_started_archives_aborted",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "WRITE_NOT_DISPATCHED"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "NOT_RUN",
+        "reason_code": "WRITE_NOT_DISPATCHED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F16",
+      "name": "authorization_expiry_before_write_not_dispatched",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "AUTHORIZATION_EXPIRED_BEFORE_WRITE"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "NOT_RUN",
+        "reason_code": "AUTHORIZATION_EXPIRED_BEFORE_WRITE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "clock_advanced_s": 59.98,
+        "mutation_calls": 0
+      }
+    },
+    {
+      "case": "F17",
+      "name": "google_guide_static_no_ui_open_no_credential",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "GOOGLE_HUMAN_GUIDANCE_REQUIRED"
+      },
+      "actual": {
+        "operation": "google.guide",
+        "mode": "read_only",
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "packages_data_present": false
+      }
+    },
+    {
+      "case": "F17",
+      "name": "human_report_waiting_zero_target_probe",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "GOOGLE_HUMAN_REPORT_WAITING"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "MANUAL_REQUIRED",
+        "reason_code": "GOOGLE_HUMAN_REPORT_WAITING",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0
+      }
+    },
+    {
+      "case": "F17",
+      "name": "human_report_cancelled_zero_target_probe",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "HUMAN_REPORT_CANCELLED"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "NOT_RUN",
+        "reason_code": "HUMAN_REPORT_CANCELLED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0
+      }
+    },
+    {
+      "case": "F17",
+      "name": "human_report_risk_control_zero_target_probe",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "GOOGLE_RISK_CONTROL"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "BLOCKED",
+        "reason_code": "GOOGLE_RISK_CONTROL",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0
+      }
+    },
+    {
+      "case": "F17",
+      "name": "human_report_wrong_account_zero_target_probe",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "FAIL",
+        "reason_code": "WRONG_ACCOUNT"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "FAIL",
+        "reason_code": "WRONG_ACCOUNT",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "transport_calls": 0
+      }
+    },
+    {
+      "case": "F17",
+      "name": "completed_but_current_account_count_zero",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "FAIL",
+        "reason_code": "ACCOUNT_NOT_OBSERVED"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "FAIL",
+        "reason_code": "ACCOUNT_NOT_OBSERVED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F17",
+      "name": "completed_current_account_observed_no_added_by_tool_claim",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "GOOGLE_ACCOUNT_OBSERVED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "PASS",
+        "reason_code": "GOOGLE_ACCOUNT_OBSERVED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ACCOUNT_PRESENCE_ONLY"
+      },
+      "extra": {
+        "observed_transition": false,
+        "state_file_count": 2
+      }
+    },
+    {
+      "case": "F17",
+      "name": "completed_account_observation_unavailable_not_pass",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "VERIFY_UNAVAILABLE"
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "BLOCKED",
+        "reason_code": "VERIFY_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F17",
+      "name": "gms_missing_blocks_google_guide",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "GMS_UNAVAILABLE"
+      },
+      "actual": {
+        "operation": "google.guide",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "GMS_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F17",
+      "name": "network_unavailable_guide_data_empty_zero_ui_or_write",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "NETWORK_UNAVAILABLE",
+        "data": {}
+      },
+      "actual": {
+        "operation": "google.guide",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "NETWORK_UNAVAILABLE",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "data_keys": []
+      }
+    },
+    {
+      "case": "API29",
+      "name": "check_maps_out_of_range_to_contracted_UNSUPPORTED_OS",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNSUPPORTED_OS",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNSUPPORTED_OS",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API29",
+      "name": "wifi_status_maps_out_of_range_to_UNVERIFIED_COMBO",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API29",
+      "name": "google_guide_maps_out_of_range_to_UNVERIFIED_COMBO",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "google.guide",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "check_maps_out_of_range_to_contracted_UNSUPPORTED_OS",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNSUPPORTED_OS",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNSUPPORTED_OS",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "wifi_status_maps_out_of_range_to_UNVERIFIED_COMBO",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "google_guide_maps_out_of_range_to_UNVERIFIED_COMBO",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "google.guide",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "dry_run_zero_adb_plan_only_without_identity_preflight",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "NOT_RUN",
+        "reason_code": "PLAN_ONLY",
+        "write_dispatched": false
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "dry_run",
+        "state": "NOT_RUN",
+        "reason_code": "PLAN_ONLY",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "PLAN_ONLY"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "wifi_connect_apply_no_pending_preflight_unverified_combo_zero_intent",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "pending_intent_count": 0
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "wifi_connect_apply_existing_pending_unverified_combo_preserves_no_new_write",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "pending_intent_count": 1
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "wifi_recover_pending_unverified_combo_preserves_pending_zero_write",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "pending_intent_count": 1
+      },
+      "actual": {
+        "operation": "wifi.recover",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "wifi_manual_completed_unverified_combo_zero_write",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "wifi.manual",
+        "mode": "manual_report",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "API37",
+      "name": "google_verify_completed_unverified_combo_zero_write",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "data": {},
+        "observations": {}
+      },
+      "actual": {
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "state": "BLOCKED",
+        "reason_code": "UNVERIFIED_COMBO",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F10",
+      "name": "cross_process_holder_bounded_lock_wait_zero_loser_adb",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_LOCKED"
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "BLOCKED",
+        "reason_code": "DEVICE_LOCKED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "lock_wait_sleep_total": 0.05
+      }
+    },
+    {
+      "case": "F10",
+      "name": "hard_kill_releases_real_os_lock_without_pid_ownership",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "DEVICE_BASELINE_VERIFIED"
+      },
+      "actual": {
+        "operation": "check",
+        "mode": "read_only",
+        "state": "PASS",
+        "reason_code": "DEVICE_BASELINE_VERIFIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "DEVICE_BASELINE"
+      },
+      "extra": {
+        "child_returncode": 1,
+        "stale_lock_files": 1
+      }
+    },
+    {
+      "case": "F06",
+      "name": "hard_kill_at_bottom_adb_dispatch_boundary_leaves_armed_intent",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "runner": "no product exit code; armed intent remains"
+      },
+      "actual": {
+        "worker_returncode": 1,
+        "pending_phase": "armed"
+      },
+      "extra": {
+        "runner_interrupted": true
+      }
+    },
+    {
+      "case": "F06",
+      "name": "next_same_device_write_blocked_by_surviving_intent",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "BLOCKED",
+        "reason_code": "PENDING_INTENT"
+      },
+      "actual": {
+        "operation": "wifi.connect",
+        "mode": "apply",
+        "state": "BLOCKED",
+        "reason_code": "PENDING_INTENT",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE"
+      },
+      "extra": {
+        "mutation_calls": 0
+      }
+    },
+    {
+      "case": "F06",
+      "name": "fresh_process_style_recover_trusted_read_archives_pending",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "state": "PASS",
+        "reason_code": "INTENT_VERIFIED_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false
+      },
+      "actual": {
+        "operation": "wifi.recover",
+        "mode": "read_only",
+        "state": "PASS",
+        "reason_code": "INTENT_VERIFIED_SATISFIED",
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "ASSOCIATION_AND_USABLE_IP"
+      },
+      "extra": {}
+    },
+    {
+      "case": "F07",
+      "name": "candidate_subprocess_hang_bounded_timeout_output_limit",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "status_in": [
+          "timeout"
+        ],
+        "initiated": true
+      },
+      "actual": {
+        "status": "timeout",
+        "initiated": true,
+        "returncode": null,
+        "stdout_bytes": 0
+      },
+      "extra": {
+        "wall_elapsed_s": 0.213,
+        "output_limit": 4096
+      }
+    },
+    {
+      "case": "F07",
+      "name": "candidate_subprocess_spew_bounded_timeout_output_limit",
+      "passed": true,
+      "details": [],
+      "expected": {
+        "status_in": [
+          "output_limit",
+          "timeout"
+        ],
+        "initiated": true
+      },
+      "actual": {
+        "status": "timeout",
+        "initiated": true,
+        "returncode": null,
+        "stdout_bytes": 0
+      },
+      "extra": {
+        "wall_elapsed_s": 2.009,
+        "output_limit": 256
+      }
+    }
+  ],
+  "g1_signing_opinion": "SIGN"
+}

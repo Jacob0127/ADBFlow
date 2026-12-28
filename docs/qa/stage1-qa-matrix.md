@@ -4,11 +4,11 @@
 - QA 分支：`Xiaowei/adbflow-qa-stage1`
 - 起点基线：`81b83c1f993e20f72cc43910bc5c1816d7dfd841`
 - 判定边界：本文中的 F01–F17 “自证 PASS”只证明 QA 自有 fixture、参考模型和失败断言有效；不代表 AdbFlow 产品、真实 Wi-Fi、真实账号或真机通过。
-- 当前产品结论：`ee5e2ae` 的独立 G1 **54/54、SIGN**；随后 c48299c docs-only 源码相同，已完成一次授权真实 G2 **只读**复核（固定 ADB pin/单 CMF inventory/无 pending/无写），9 envelope 中 7 合法、2 契约违约，见[D-QA-G2-01 记录](stage1-independent-g2-readonly-c48299c.md)。真机写入/正例/人工资源仍全部 NOT_RUN，G2 发布 No-Go。
+- 当前产品结论：最新 `1df61a0` 独立 G1 **66/66、SIGN**（含 API29/API37 回归）；随后全部 G1 全绿才执行授权 G2 只读，**9/9 合法**，D-QA-G2-01 已闭合（guide/status 真实返回 UNVERIFIED_COMBO），见[1df G2 记录](stage1-independent-g2-readonly-1df61a0.md)。真机写入/正例/人工资源仍全部 NOT_RUN，G2 发布仍 No-Go。
 
 ## 1. 唯一冻结契约与完整性
 
-QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约（继承 f526ca8 的 8 项闭合并新增 `ssid_handling`）；最终实现候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 的 contract/README/certified 哈希完全相同。QA 仅从 git object 库禁用 autocrlf 后归档最终 commit 到 gitignored `artifacts/candidate-ee5e2ae`，继续用同一 e0 规范检查，未移动目标或读取脏工作树。
+QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约（继承 f526ca8 八项闭合并新增 `ssid_handling`）；最新候选 `1df61a00bd4ba8eb54853603d59335c385a6016a` 的 contract/README/certified/transport/seam 哈希完全相同。QA 仅从 git object 禁用 autocrlf 归档精确 1df 到 gitignored `artifacts/candidate-1df61a0`，用同一 e0 checker 与 G1 runner，未移动规范或读取脏工作树。
 
 | 对象 | 冻结来源 | git blob | 字节数 | 内容 SHA-256 |
 |---|---|---|---:|---|
@@ -16,7 +16,7 @@ QA 冻结规范仍为 `e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff` 的机器契约
 | 可读索引 | `docs/phase1/contract-v1.md` | `cb4d02f1cdaadcefbe1eb8e5553bfb77ef3569ba` | 31033 | `db633a9b60d56ca84929fad97f2836f12bdfe73c5705b26fae5026e9cf77b9ac` |
 | 同步 README 审计对象 | `README.md` | `6047e57811ec7108bcec6198dfa6b2394bb33f30` | 5213 | `49124ef1529c7f1e2dcc2f9a320e60bd9e13d95d8e164c0401d8c8597bbe8699` |
 
-QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`frozen_contract_v1.index.md` 和 `frozen_README.e0adbd6.audit-subject.md`；加载器核对 SHA-256、git blob、schema/id、14 operation、46 reason。e0 首次失败和 ee5e 修复后的最终签收分别见[e0 历史报告](stage1-independent-g1-e0adbd6.md)与[最终 ee5e 报告](stage1-independent-g1-ee5e2ae.md)。
+QA 快照仍为 e0 字节。e0 首次失败、ee5e 修复签收、1df API 越界修复签收与真实只读闭合分别见[e0 历史](stage1-independent-g1-e0adbd6.md)、[ee5 G1](stage1-independent-g1-ee5e2ae.md)、[1df G1](stage1-independent-g1-1df61a0.md)与[1df G2 只读](stage1-independent-g2-readonly-1df61a0.md)。
 
 ### 1.1 八项复核结论
 
@@ -98,7 +98,7 @@ QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`frozen_contract_v1.index.
 
 ### G1：固定实现候选的假 ADB / 隔离夹具门禁
 
-最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 由 git archive 精确取得。QA 使用公开 `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seam 和自有 Clock/Transport/process probe 全量执行 54 条候选断言：**54 通过、0 失败，G1 SIGN**；D-QA-G1-01/02 均闭合，并新增 NETWORK_UNAVAILABLE data={} 独立断言。开发者自报 84 项测试、QA 70/70 fixture 自证、38/38 坏 mock 捕获均单列，不替代候选证据；G1 完成当时真实 G2 未运行，后续仅只读窗口见下节。
+最新 `1df61a0` 由 git archive 精确取得并全量重跑，不继承 ee5 签收。QA 用同一公开 seam/自有 Clock/Transport/process probe：**66/66 通过、fail0、F01–F17 全 PASS，G1 SIGN**；在 54 条基础上新增 API29 3 条与 API37 9 条，覆盖 check、wifi.status、google.guide、dry-run、connect 有无 pending、recover pending、manual completed、verify completed 共 8 个 identity preflight 调用点。开发者新自测仅背景；真实 G2 仅 A 全绿后运行一次授权只读。
 
 G1 要求：
 
@@ -115,7 +115,7 @@ G1 要求：
 3. 独立真机完成：开放无门户正例（同次稳定关联/IP/受控探针、保存计数、可信生产 ADB）与 NOOP；受保护网络本人手机输入后的只读正例/已保存复用；权限、未授权、冲突、不确定写与恢复；WPA3、每个 API/OEM 与 Google 单独凭本人和样机证据签收。
 4. 零秘密：真实一次性口令/OTP/Cookie/token 不交 QA；合成哨兵在输出、JSON、进程 argv/env、日志、临时/证据、截图零泄漏；无自动凭据持久化。
 5. 人工与风控边界、退出码/reason/schema、支持矩阵和恢复说明公开一致；风控零绕过/零重试，检测不明不假 PASS，不把 MANUAL_REQUIRED/10 算正例。
-6. G2 在获得固定候选并完成以上独立证据前始终 No-Go。c48299c 的授权只读窗口确认固定主机 ADB、单 CMF inventory、有效 cmf-g2 授权、无 pending/写/持锁，并发现 D-QA-G2-01；开放/WPA2/WPA3/Google 正例因资源与 action 未授权全部 **NOT_RUN**。
+6. c482 G2 只读发现 D-QA-G2-01；1df 经离线 API37 回归与第二次有效授权只读均闭合（guide/status→UNVERIFIED_COMBO），1df 只读 9/9 合法。G2 发布仍 No-Go：开放/WPA2/WPA3/Google 正例、AP/GMS/人工资源与 wifi_open_apply 授权均缺失，全部 **NOT_RUN/NOT_AUTHORIZED**；主机 inventory 与只读 BLOCKED 不等于支持 PASS。
 
 ## 6. 当前资源、阻塞与待验证项
 
@@ -123,7 +123,7 @@ G1 要求：
 |---|---|---|
 | 主机 ADB | 独立核对固定路径、pin size/SHA 与版本 37.0.3-16887417 | 主机事实；不是支持 PASS |
 | 真实授权可连接设备 | 授权只读窗口当前 1 台 state=device CMF，alias=cmf-g2 / masked=`[REDACTED_SHA256_875932e52747]`，窗口有效 | 仅运行批准只读；raw serial 只在 runner 内存；窗口已释放 |
-| 产品候选 | c48299c 与 G1 SIGN 源码相同（docs-only） | G1 SIGN；真实只读 D-QA-G2-01 契约违约，G2 No-Go |
+| 产品候选 | c482 G1 源码同 ee5；1df 修 reason scope，独立 G1 66/66 SIGN | 1df 真实只读 9/9、D-QA-G2-01 CLOSED；G2 发布 No-Go 仅因正例资源/授权缺口 |
 | 候选测试 seam | 公开构造/CLI seam 已验证可用 | 先前的接口/CLI runner 与真实只读 runner 分离，无 env/--adb 生产切换 |
 | 开放/WPA2/WPA3 隔离 AP、Google 专用账号/人工窗口 | 未提供；wifi_open_apply 未授权 | 不采集/运行 SSID、口令、OTP/token/Cookie 或正例；这些场景继续 NOT_RUN |
 | certified release matrix | 冻结 JSON 中为空 | 任何真实组合先 BLOCKED/20 UNVERIFIED_COMBO；G2 不得宣称支持 |
@@ -151,6 +151,6 @@ py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-e0adbd6
 py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-ee5e2ae --candidate-commit ee5e2ae1d0f594b8e2de267c02a95949b38f054f --evidence docs/qa/evidence/candidate-ee5e2ae-independent-g1.json
 ```
 
-实际结果：QA fixture/selftest 退出码 0，fixture **70/70**、坏 mock 捕获 **38/38**、总 **108/108**；候选 ee5e 独立 runner 退出码 0，**54/54**、F01–F17 PASS、G1 **SIGN**。证据见 [fixture 证据](evidence/stage1-selftest-2026-12-28.json)、[最终 ee5e 候选证据](evidence/candidate-ee5e2ae-independent-g1.json) 及保留的 [e0 历史失败证据](evidence/candidate-e0adbd6-independent-g1.json)，只保存固定枚举/计数/哈希/诊断码，不含合成哨兵原值、serial、SSID/账号/凭据。真实 G2 仍全部 NOT_RUN。
+实际结果：QA fixture/selftest 退出码 0，fixture **70/70**、坏 mock 捕获 **38/38**、总 **108/108**；最新候选 1df 独立 G1 runner 退出码 0，**66/66**、F01–F17 PASS、API29 3/3、API37 9/9、G1 SIGN。证据见 [fixture](evidence/stage1-selftest-2026-12-28.json)、[1df G1](evidence/candidate-1df61a0-independent-g1.json)，旧 e0/ee5 证据保留为历史；真实 G2 仅授权只读记录见下段。
 
-G2 授权只读复核另以 `py -3.14 -m qa.stage1.g2_readonly --candidate-root artifacts/candidate-c48299c --evidence docs/qa/evidence/stage1-independent-g2-readonly-c48299c.json` 完成；开始 UTC 10:11:52Z / 完成 10:11:57Z 均早于 expiry，9 envelope、7 契约合法、2 违约，`window_released=true`、pending 空、inventory 仍单 CMF、锁 probe acquire/release 成功、background 0。开放/WPA2/WPA3/Google 正例、wifi_open_apply、授权/处置 mutation 与人工完成路径均 NOT_RUN/NOT_AUTHORIZED；G2 整体因资源缺口与 D-QA-G2-01 不签收。
+c482 历史只读为 7/9 合法、2 违约。1df 在 A 全绿后以 `py -3.14 -m qa.stage1.g2_readonly --candidate-root artifacts/candidate-1df61a0 --candidate-commit 1df61a00bd4ba8eb54853603d59335c385a6016a --evidence docs/qa/evidence/stage1-independent-g2-readonly-1df61a0.json` 完成，UTC 10:28:31Z–10:28:37Z，9/9 合法，check=UNSUPPORTED_OS、guide/status=UNVERIFIED_COMBO、waiting 合法；pending 空、inventory 仍单 CMF、锁释放、background0，窗口已释放。无正例 AP/GMS/人工资源，G2 发布仍 No-Go。

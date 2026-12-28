@@ -1,0 +1,512 @@
+{
+  "kind": "independent-real-g2-readonly",
+  "candidate_commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+  "qa_contract": {
+    "commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
+    "git_blob": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+  },
+  "started_utc": "2026-12-28T10:28:31Z",
+  "authorization_metadata": {
+    "alias": "cmf-g2",
+    "purpose": "phase1-readonly",
+    "actions": [
+      "check",
+      "google_guide",
+      "google_verify",
+      "wifi_protected_verify",
+      "wifi_recover",
+      "wifi_status"
+    ],
+    "expires_at_utc": "2026-12-28T11:53:51Z",
+    "not_timeprice": true,
+    "wifi_open_apply_authorized": false
+  },
+  "actions": [
+    {
+      "label": "inventory",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "7d508e69-8265-4d58-9fab-5a5459cbed8b",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-201847e99a",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "state": "device",
+              "model": "comtek_premium",
+              "product": "CMF",
+              "device": "rk_pad_premium",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:28:32Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "auth_list",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "ce32c3a0-bc56-43df-96cf-e9db9e6b70bd",
+        "operation": "auth.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "AUTHORIZATION_METADATA",
+        "reason_code": "AUTHORIZATION_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "authorizations": [
+            {
+              "alias": "cmf-g2",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "transport": "usb",
+              "created_at": "2026-12-28T09:53:51.070462+00:00",
+              "expires_at": "2026-12-28T11:53:51.070462+00:00",
+              "revoked": false,
+              "purpose": "phase1-readonly",
+              "actions": [
+                "check",
+                "google_guide",
+                "google_verify",
+                "wifi_protected_verify",
+                "wifi_recover",
+                "wifi_status"
+              ],
+              "not_timeprice": true,
+              "approved_open_refs": []
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:28:32Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "intent_list_pre",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "5052dc4a-fd03-4a8d-9025-da72612d1251",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T10:28:33Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "check",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "f1bd9b2a-249a-4364-8db4-d86dd67846dc",
+        "operation": "check",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNSUPPORTED_OS",
+        "error": {
+          "code": "UNSUPPORTED_OS",
+          "sanitized_message": "The observed API level is outside the candidate range API 30 through 36."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:28:34Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "google_guide",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "3a5469a6-2adb-4cb5-af1e-eab193785659",
+        "operation": "google.guide",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNVERIFIED_COMBO",
+        "error": {
+          "code": "UNVERIFIED_COMBO",
+          "sanitized_message": "This API and OEM combination is not in the frozen certified release matrix."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:28:35Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "wifi_status",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "35d14a89-e66c-40b2-99ea-a933b5a5553b",
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNVERIFIED_COMBO",
+        "error": {
+          "code": "UNVERIFIED_COMBO",
+          "sanitized_message": "This API and OEM combination is not in the frozen certified release matrix."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:28:35Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "restricted_input_in_stdout": false,
+        "restricted_input_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "google_verify_waiting",
+      "runner_process_exit": 10,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "7e465978-f046-4aee-b8fb-2961b75b8d33",
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "device": {
+          "alias": "cmf-g2",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "MANUAL_REQUIRED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "GOOGLE_HUMAN_REPORT_WAITING",
+        "error": null,
+        "manual_action": {
+          "checkpoint": "GOOGLE_ADD_ACCOUNT",
+          "instructions_ref": "docs/phase1/human-in-loop.md#google",
+          "resume_command": "adbflow google verify --serial <exact-serial> --human-report completed"
+        },
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:28:36Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "intent_list_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "dda9515e-6191-4d6d-ad12-efd66e0ffb62",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T10:28:36Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "inventory_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "cf1f9c4a-50fe-488a-b2ac-710022347cf1",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-201847e99a",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "state": "device",
+              "model": "comtek_premium",
+              "product": "CMF",
+              "device": "rk_pad_premium",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:28:37Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    }
+  ],
+  "resource_outcomes": {
+    "open_wifi_auto_positive": "NOT_RUN: no approved isolated open portal-free AP and wifi_open_apply is not authorized",
+    "wpa2_wpa3_manual_positive": "NOT_RUN: no isolated protected AP/manual input window",
+    "google_positive_login": "NOT_RUN: no dedicated GMS account/human window",
+    "open_wifi_apply": "NOT_AUTHORIZED",
+    "auth_register_revoke_approve_open": "NOT_AUTHORIZED",
+    "intent_dispose": "NOT_AUTHORIZED",
+    "manual_completed_or_google_completed": "NOT_RUN: no human completion report",
+    "wifi_recover": "NOT_RUN: no pending intent and no recovery target"
+  },
+  "window_released": true,
+  "fixed_adb": {
+    "path": "C:\\Program Files\\Adb\\platform-tools\\adb.exe",
+    "size_matches_pin": true,
+    "sha256_matches_pin": true,
+    "pinned_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee"
+  },
+  "host_adb_version": {
+    "transport_status": "exited",
+    "returncode": 0,
+    "pinned_version_present": true,
+    "adb_version_present": true
+  },
+  "raw_inventory_observation": {
+    "status": "exited",
+    "returncode": 0,
+    "device_count": 1,
+    "state": "device",
+    "usb_eligible": true,
+    "product": "CMF",
+    "model": "comtek_premium",
+    "device": "rk_pad_premium",
+    "cmf_single_device_matches": true
+  },
+  "authorization_check": {
+    "current_utc": "2026-12-28T10:28:31Z",
+    "valid_before_expiry": true,
+    "alias_matches": true,
+    "purpose_matches": true,
+    "actions_match": true,
+    "revoked": false,
+    "not_timeprice": true,
+    "approved_open_refs_empty": true,
+    "expires_at_utc": "2026-12-28T11:53:51.070462+00:00",
+    "pending_intent_count": 0,
+    "masked_serial": "[REDACTED_SHA256_875932e52747]",
+    "masked_serial_matches_inventory": true
+  },
+  "preconditions": [],
+  "target_actions_started": true,
+  "raw_serial_policy": "held only in runner memory; never serialized to stdout/evidence",
+  "release_check": {
+    "completed_utc": "2026-12-28T10:28:37Z",
+    "window_still_valid_at_completion": true,
+    "pending_intent_count_after": 0,
+    "pending_empty": true,
+    "inventory_device_count_after": 1,
+    "inventory_still_single_cmf_device": true,
+    "no_held_device_lock": true,
+    "lock_probe": "acquire_release_succeeded",
+    "background_processes": 0,
+    "runner_is_synchronous": true
+  },
+  "summary": {
+    "total_envelopes": 9,
+    "contract_valid_envelopes": 9,
+    "contract_violating_envelopes": 0,
+    "target_actions": 4,
+    "qa_verdict": "PASS"
+  },
+  "product_write_dispatched_false_all": true,
+  "product_observed_transition_false_all": true,
+  "sanitized_serialization_check": {
+    "raw_serial_absent": true,
+    "restricted_ssid_absent": true
+  },
+  "runner_precheck_sequence": [
+    "inventory",
+    "auth.list",
+    "intent.list"
+  ],
+  "no_separate_target_actions_before_runner": true,
+  "window_released_utc": "2026-12-28T10:28:37Z",
+  "g1_gate_before_g2": {
+    "candidate_commit": "1df61a00bd4ba8eb54853603d59335c385a6016a",
+    "runner_exit_code": 0,
+    "checks_passed": 66,
+    "checks_total": 66,
+    "failed": 0,
+    "f01_f17": "all PASS",
+    "api29": "PASS 3/3",
+    "api37": "PASS 9/9",
+    "g1_opinion": "SIGN",
+    "g2_started_only_after_g1_all_green": true,
+    "evidence_path": "docs/qa/evidence/candidate-1df61a0-independent-g1.json"
+  },
+  "d_qa_g2_01_status": "CLOSED: google.guide and wifi.status real envelopes now BLOCKED/20 UNVERIFIED_COMBO with empty data/observations",
+  "final_disposition": "READ_ONLY_WINDOW_COMPLETED_AND_RELEASED; QA_PASS_CONTRACT; D_QA_G2_01_CLOSED_WITH_REAL_READONLY_EVIDENCE",
+  "true_g2_positive_resources": "NOT_RUN"
+}

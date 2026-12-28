@@ -1117,6 +1117,107 @@ def run_cases(runner: G1Runner) -> None:
             {"data_keys": sorted(inv.payload.get("data", {}).keys())})
 
 
+def run_api37_regressions(runner: G1Runner) -> None:
+    """Cover both out-of-range bounds and every identity-preflight call site."""
+
+    runtime = runner.runtime
+    qa = runner.qa_contract
+    s = runner.sentinels
+    serial = "QA-CANDIDATE-A"
+    ssid = s.restricted_input_only()
+    add = runner.add
+    from adbflow.redaction import canonical_device_key
+
+    for sdk in (29, 37):
+        label = f"API{sdk}"
+        with CandidateSession(runtime, qa, f"qa-{label}-check", serial, device=QaDevice(alias="qa-a", sdk=sdk)) as session:
+            session.authorize()
+            inv = session.cli(["check", "--serial", serial])
+            p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNSUPPORTED_OS", write=False, observed=False, verified=False, scope="NONE")
+            if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls():
+                p.append("check_out_of_range_data_observation_or_write")
+            add(label, "check_maps_out_of_range_to_contracted_UNSUPPORTED_OS", p, inv,
+                {"state": "BLOCKED", "reason_code": "UNSUPPORTED_OS", "data": {}, "observations": {}})
+
+        with CandidateSession(runtime, qa, f"qa-{label}-status", serial, device=QaDevice(alias="qa-a", sdk=sdk)) as session:
+            session.authorize()
+            inv = session.cli(["wifi", "status", "--serial", serial, "--ssid-stdin"], stdin_text=ssid + "\n")
+            p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+            if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls():
+                p.append("status_out_of_range_data_observation_or_write")
+            add(label, "wifi_status_maps_out_of_range_to_UNVERIFIED_COMBO", p, inv,
+                {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "data": {}, "observations": {}})
+
+        with CandidateSession(runtime, qa, f"qa-{label}-guide", serial, device=QaDevice(alias="qa-a", sdk=sdk)) as session:
+            session.authorize()
+            inv = session.cli(["google", "guide", "--serial", serial])
+            p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+            if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls():
+                p.append("guide_out_of_range_data_observation_or_write")
+            add(label, "google_guide_maps_out_of_range_to_UNVERIFIED_COMBO", p, inv,
+                {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "data": {}, "observations": {}})
+
+    with CandidateSession(runtime, qa, "qa-API37-dry", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize(approve_ssid=ssid)
+        inv = session.cli(["wifi", "connect", "--serial", serial, "--security", "open", "--mode", "dry_run"], stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="NOT_RUN", reason="PLAN_ONLY", write=False, observed=False, verified=False, scope="PLAN_ONLY")
+        if session.transport.calls or inv.stdin_position != 0 or list((session.workspace.state_dir / "intents").glob("*.json")):
+            p.append("api37_dryrun_touched_identity_adb_or_intent")
+        add("API37", "dry_run_zero_adb_plan_only_without_identity_preflight", p, inv,
+            {"state": "NOT_RUN", "reason_code": "PLAN_ONLY", "write_dispatched": False})
+
+    with CandidateSession(runtime, qa, "qa-API37-connect", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize(approve_ssid=ssid)
+        inv = session.cli(OPEN_ARGV, stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+        if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls() or list((session.workspace.state_dir / "intents").glob("*.json")):
+            p.append("api37_connect_no_pending_data_or_write_or_intent")
+        add("API37", "wifi_connect_apply_no_pending_preflight_unverified_combo_zero_intent", p, inv,
+            {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "write_dispatched": False, "pending_intent_count": 0})
+
+    with CandidateSession(runtime, qa, "qa-API37-connect-pending", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize(approve_ssid=ssid)
+        key = canonical_device_key(serial)
+        pending_before = session.service.intents.arm(key, session.clock.now())
+        inv = session.cli(OPEN_ARGV, stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+        current = session.service.intents.pending(key)
+        if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls() or not current or current.get("intent_id") != pending_before["intent_id"]:
+            p.append("api37_connect_pending_not_preserved_or_touched")
+        add("API37", "wifi_connect_apply_existing_pending_unverified_combo_preserves_no_new_write", p, inv,
+            {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "write_dispatched": False, "pending_intent_count": 1})
+
+    with CandidateSession(runtime, qa, "qa-API37-recover", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize()
+        key = canonical_device_key(serial)
+        pending_before = session.service.intents.arm(key, session.clock.now())
+        inv = session.cli(["wifi", "recover", "--serial", serial, "--ssid-stdin"], stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+        current = session.service.intents.pending(key)
+        if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls() or not current or current.get("intent_id") != pending_before["intent_id"]:
+            p.append("api37_recover_pending_not_preserved_or_touched")
+        add("API37", "wifi_recover_pending_unverified_combo_preserves_pending_zero_write", p, inv,
+            {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "write_dispatched": False, "pending_intent_count": 1})
+
+    with CandidateSession(runtime, qa, "qa-API37-manual-completed", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize()
+        inv = session.cli(["wifi", "manual", "--serial", serial, "--security", "wpa2", "--human-report", "completed", "--ssid-stdin"], stdin_text=ssid + "\n")
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+        if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls():
+            p.append("api37_manual_completed_data_observation_or_write")
+        add("API37", "wifi_manual_completed_unverified_combo_zero_write", p, inv,
+            {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "write_dispatched": False, "data": {}, "observations": {}})
+
+    with CandidateSession(runtime, qa, "qa-API37-google-verify-completed", serial, device=QaDevice(alias="qa-a", sdk=37)) as session:
+        session.authorize()
+        inv = session.cli(["google", "verify", "--serial", serial, "--human-report", "completed"])
+        p = runner.standard_problems(session, inv, state="BLOCKED", reason="UNVERIFIED_COMBO", write=False, observed=False, verified=False, scope="NONE")
+        if inv.payload.get("data") != {} or inv.payload.get("observations") != {} or session.transport.mutation_calls():
+            p.append("api37_google_verify_completed_data_observation_or_write")
+        add("API37", "google_verify_completed_unverified_combo_zero_write", p, inv,
+            {"state": "BLOCKED", "reason_code": "UNVERIFIED_COMBO", "write_dispatched": False, "data": {}, "observations": {}})
+
+
 def wait_marker(path: Path, timeout_s: float = 5.0) -> bool:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -1301,8 +1402,8 @@ def worker_main(kind: str, args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-ee5e2ae"))
-    parser.add_argument("--candidate-commit", default="ee5e2ae1d0f594b8e2de267c02a95949b38f054f")
+    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-1df61a0"))
+    parser.add_argument("--candidate-commit", default="1df61a00bd4ba8eb54853603d59335c385a6016a")
     parser.add_argument("--evidence", type=Path, default=None)
     parser.add_argument("--worker", choices=["lock-hold", "intent-dispatch"], default=None)
     parser.add_argument("--state-dir", type=Path)
@@ -1319,6 +1420,7 @@ def main(argv: list[str] | None = None) -> int:
     runtime = CandidateRuntime(args.candidate_root)
     runner = G1Runner(runtime, qa_contract, SyntheticSentinels())
     run_cases(runner)
+    run_api37_regressions(runner)
     run_process_cases(runner, args.candidate_root)
     groups: dict[str, Any] = {}
     for fid in [f"F{i:02d}" for i in range(1, 18)]:
@@ -1328,6 +1430,16 @@ def main(argv: list[str] | None = None) -> int:
         groups[fid] = {
             "verdict": verdict, "checks_passed": len(selected) - len(failed),
             "checks_total": len(selected), "failed_checks": [c["name"] for c in failed],
+        }
+    out_of_range_groups: dict[str, Any] = {}
+    for label in ("API29", "API37"):
+        selected = [c for c in runner.checks if c["case"] == label]
+        failed = [c for c in selected if not c["passed"]]
+        out_of_range_groups[label] = {
+            "verdict": "NOT_RUN" if not selected else ("PASS" if not failed else "FAIL"),
+            "checks_passed": len(selected) - len(failed),
+            "checks_total": len(selected),
+            "failed_checks": [c["name"] for c in failed],
         }
     total = len(runner.checks)
     passed = sum(c["passed"] for c in runner.checks)
@@ -1347,8 +1459,9 @@ def main(argv: list[str] | None = None) -> int:
         "real_g2": "NOT_RUN: no real adb/device/authorization/lock/write command performed",
         "summary": {"checks_passed": passed, "checks_total": total, "failed": total - passed},
         "cases": groups,
+        "out_of_range_api_regression": out_of_range_groups,
         "checks": runner.checks,
-        "g1_signing_opinion": "SIGN" if passed == total and all(v["verdict"] == "PASS" for v in groups.values()) else "DO_NOT_SIGN",
+        "g1_signing_opinion": "SIGN" if passed == total and all(v["verdict"] == "PASS" for v in groups.values()) and all(v["verdict"] == "PASS" for v in out_of_range_groups.values()) else "DO_NOT_SIGN",
     }
     if args.evidence is not None:
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
@@ -1356,6 +1469,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Independent candidate G1: {evidence['g1_signing_opinion']}")
     print(f"candidate: {args.candidate_commit}; checks: {passed}/{total}; failed: {total-passed}")
     print("F01-F17: " + " ".join(f"{fid}={groups[fid]['verdict']}" for fid in groups))
+    print("API out-of-range regressions: " + " ".join(f"{k}={v['verdict']}({v['checks_passed']}/{v['checks_total']})" for k, v in out_of_range_groups.items()))
     for check in runner.checks:
         if not check["passed"]:
             print(f"FAIL {check['case']} {check['name']} {','.join(check['details'])} actual={check['actual']}")

@@ -23,7 +23,7 @@ from .candidate_g1 import CandidateRuntime
 from .contract import full_result_check, load_frozen_contract, STATE_EXIT
 
 
-EXPECTED_COMMIT = "c48299c58f474eff25f66b1bd66ec9d958b2f40b"
+DEFAULT_CANDIDATE_COMMIT = "1df61a00bd4ba8eb54853603d59335c385a6016a"
 AUTHORIZED_ALIAS = "cmf-g2"
 AUTHORIZED_PURPOSE = "phase1-readonly"
 AUTHORIZED_ACTIONS = (
@@ -122,7 +122,8 @@ def evaluate(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-c48299c"))
+    parser.add_argument("--candidate-root", type=Path, default=Path("artifacts/candidate-1df61a0"))
+    parser.add_argument("--candidate-commit", default=DEFAULT_CANDIDATE_COMMIT)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args(argv)
 
@@ -132,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     started = utc_now()
     evidence: dict[str, Any] = {
         "kind": "independent-real-g2-readonly",
-        "candidate_commit": EXPECTED_COMMIT,
+        "candidate_commit": args.candidate_commit,
         "qa_contract": {"commit": contract.commit, "git_blob": contract.git_blob, "sha256": contract.sha256},
         "started_utc": utc_text(started),
         "authorization_metadata": {
@@ -140,11 +141,8 @@ def main(argv: list[str] | None = None) -> int:
             "actions": list(AUTHORIZED_ACTIONS), "expires_at_utc": "2026-12-28T11:53:51Z",
             "not_timeprice": True, "wifi_open_apply_authorized": False,
         },
-        "previous_manual_readonly_prechecks": {
-            "actions": ["inventory", "auth.list", "intent.list"],
-            "all_returned_sanitized_single_json": True,
-            "note": "three approved read-only prechecks were run before this runner; no raw serial used for target actions then",
-        },
+        "runner_precheck_sequence": ["inventory", "auth.list", "intent.list"],
+        "no_separate_target_actions_before_runner": True,
         "actions": [],
         "resource_outcomes": {
             "open_wifi_auto_positive": "NOT_RUN: no approved isolated open portal-free AP and wifi_open_apply is not authorized",
@@ -376,6 +374,7 @@ def main(argv: list[str] | None = None) -> int:
         "runner_is_synchronous": True,
     }
     evidence["window_released"] = True
+    evidence["window_released_utc"] = evidence["release_check"]["completed_utc"]
 
     qa_failures = [a for a in evidence["actions"] if a["qa_verdict"] == "FAIL"]
     product_actions = [
