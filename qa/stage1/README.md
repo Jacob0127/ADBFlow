@@ -30,7 +30,11 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
   and atomic rename to `intent-history`, trusted read-only or explicit local
   resolution audit.
 - `artifacts.py`: outward-surface recorder and raw/escaped/terminal-control leak
-  scanner. Only restricted transport stdin may hold the opaque synthetic SSID.
+  scanner. AdbFlow CLI argv, unrelated/read-only subprocess argv and all
+  non-input surfaces forbid SSID. The only plaintext-argv exception is the
+  single classified bottom-level open-connect `adb ... cmd wifi
+  connect-network <ssid> open` target invocation for that same call; restricted
+  memory stdin is the other allowed input surface.
 - `process_support.py` / `fake_adb.py`: explicit process-level fake executable
   with real pipe timeouts, output cap, kill/reap, hangs, endless output and
   deliberate untrusted raw echo.

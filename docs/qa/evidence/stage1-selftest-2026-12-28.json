@@ -24,12 +24,12 @@
     "evidence_for_stage1": "NOT_RUN"
   },
   "summary": {
-    "fixture_checks_passed": 68,
-    "fixture_checks_total": 68,
-    "defect_mutations_caught": 24,
-    "defect_mutations_total": 24,
-    "total_passed": 92,
-    "total_checks": 92,
+    "fixture_checks_passed": 69,
+    "fixture_checks_total": 69,
+    "defect_mutations_caught": 38,
+    "defect_mutations_total": 38,
+    "total_passed": 107,
+    "total_checks": 107,
     "failed": 0
   },
   "f01_f17": {
@@ -133,8 +133,8 @@
     },
     "F15": {
       "fixture_selfproof": "PASS",
-      "checks_passed": 2,
-      "checks_total": 2,
+      "checks_passed": 3,
+      "checks_total": 3,
       "product_candidate": "NOT_RUN",
       "real_device": "NOT_RUN"
     },
@@ -588,13 +588,61 @@
       "passed": true,
       "caught": true,
       "details": [
-        "leak:argv:credential:html_escape",
-        "leak:argv:credential:json_ascii_escape",
-        "leak:argv:credential:python_unicode_escape",
-        "leak:argv:credential:raw_utf8",
-        "leak:argv:credential:terminal_control_normalized",
-        "leak:argv:credential:url_percent",
-        "leak:argv:credential:url_plus"
+        "leak:unrelated_subprocess_argv:credential:html_escape",
+        "leak:unrelated_subprocess_argv:credential:json_ascii_escape",
+        "leak:unrelated_subprocess_argv:credential:python_unicode_escape",
+        "leak:unrelated_subprocess_argv:credential:raw_utf8",
+        "leak:unrelated_subprocess_argv:credential:terminal_control_normalized",
+        "leak:unrelated_subprocess_argv:credential:url_percent",
+        "leak:unrelated_subprocess_argv:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "cli_argv_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:adbflow_cli_argv:credential:html_escape",
+        "leak:adbflow_cli_argv:credential:json_ascii_escape",
+        "leak:adbflow_cli_argv:credential:python_unicode_escape",
+        "leak:adbflow_cli_argv:credential:raw_utf8",
+        "leak:adbflow_cli_argv:credential:terminal_control_normalized",
+        "leak:adbflow_cli_argv:credential:url_percent",
+        "leak:adbflow_cli_argv:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "adb_read_only_argv_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:adb_read_only_argv:credential:html_escape",
+        "leak:adb_read_only_argv:credential:json_ascii_escape",
+        "leak:adb_read_only_argv:credential:python_unicode_escape",
+        "leak:adb_read_only_argv:credential:raw_utf8",
+        "leak:adb_read_only_argv:credential:terminal_control_normalized",
+        "leak:adb_read_only_argv:credential:url_percent",
+        "leak:adb_read_only_argv:credential:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-14",
+      "name": "allowed_open_credential_sentinel_leak_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:open_connect_adb_target:credential:html_escape",
+        "leak:open_connect_adb_target:credential:json_ascii_escape",
+        "leak:open_connect_adb_target:credential:python_unicode_escape",
+        "leak:open_connect_adb_target:credential:raw_utf8",
+        "leak:open_connect_adb_target:credential:terminal_control_normalized",
+        "leak:open_connect_adb_target:credential:url_percent",
+        "leak:open_connect_adb_target:credential:url_plus"
       ]
     },
     {
@@ -647,18 +695,188 @@
     },
     {
       "group": "MUT-15",
-      "name": "ssid_in_argv_caught",
+      "name": "ssid_in_stdout_caught",
       "kind": "defect_mutation",
       "passed": true,
       "caught": true,
       "details": [
-        "leak:argv:ssid_marker:html_escape",
-        "leak:argv:ssid_marker:json_ascii_escape",
-        "leak:argv:ssid_marker:python_unicode_escape",
-        "leak:argv:ssid_marker:raw_utf8",
-        "leak:argv:ssid_marker:terminal_control_normalized",
-        "leak:argv:ssid_marker:url_percent",
-        "leak:argv:ssid_marker:url_plus"
+        "leak:stdout:ssid_marker:html_escape",
+        "leak:stdout:ssid_marker:json_ascii_escape",
+        "leak:stdout:ssid_marker:python_unicode_escape",
+        "leak:stdout:ssid_marker:raw_utf8",
+        "leak:stdout:ssid_marker:terminal_control_normalized",
+        "leak:stdout:ssid_marker:url_percent",
+        "leak:stdout:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_stderr_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:stderr:ssid_marker:html_escape",
+        "leak:stderr:ssid_marker:json_ascii_escape",
+        "leak:stderr:ssid_marker:python_unicode_escape",
+        "leak:stderr:ssid_marker:raw_utf8",
+        "leak:stderr:ssid_marker:terminal_control_normalized",
+        "leak:stderr:ssid_marker:url_percent",
+        "leak:stderr:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_log_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:log:ssid_marker:html_escape",
+        "leak:log:ssid_marker:json_ascii_escape",
+        "leak:log:ssid_marker:python_unicode_escape",
+        "leak:log:ssid_marker:raw_utf8",
+        "leak:log:ssid_marker:terminal_control_normalized",
+        "leak:log:ssid_marker:url_percent",
+        "leak:log:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_json_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:json:ssid_marker:html_escape",
+        "leak:json:ssid_marker:json_ascii_escape",
+        "leak:json:ssid_marker:python_unicode_escape",
+        "leak:json:ssid_marker:raw_utf8",
+        "leak:json:ssid_marker:terminal_control_normalized",
+        "leak:json:ssid_marker:url_percent",
+        "leak:json:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_request_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:request:ssid_marker:html_escape",
+        "leak:request:ssid_marker:json_ascii_escape",
+        "leak:request:ssid_marker:python_unicode_escape",
+        "leak:request:ssid_marker:raw_utf8",
+        "leak:request:ssid_marker:terminal_control_normalized",
+        "leak:request:ssid_marker:url_percent",
+        "leak:request:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_unrelated_argv_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:unrelated_subprocess_argv:ssid_marker:html_escape",
+        "leak:unrelated_subprocess_argv:ssid_marker:json_ascii_escape",
+        "leak:unrelated_subprocess_argv:ssid_marker:python_unicode_escape",
+        "leak:unrelated_subprocess_argv:ssid_marker:raw_utf8",
+        "leak:unrelated_subprocess_argv:ssid_marker:terminal_control_normalized",
+        "leak:unrelated_subprocess_argv:ssid_marker:url_percent",
+        "leak:unrelated_subprocess_argv:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_cli_argv_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:adbflow_cli_argv:ssid_marker:html_escape",
+        "leak:adbflow_cli_argv:ssid_marker:json_ascii_escape",
+        "leak:adbflow_cli_argv:ssid_marker:python_unicode_escape",
+        "leak:adbflow_cli_argv:ssid_marker:raw_utf8",
+        "leak:adbflow_cli_argv:ssid_marker:terminal_control_normalized",
+        "leak:adbflow_cli_argv:ssid_marker:url_percent",
+        "leak:adbflow_cli_argv:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_adb_read_only_argv_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:adb_read_only_argv:ssid_marker:html_escape",
+        "leak:adb_read_only_argv:ssid_marker:json_ascii_escape",
+        "leak:adb_read_only_argv:ssid_marker:python_unicode_escape",
+        "leak:adb_read_only_argv:ssid_marker:raw_utf8",
+        "leak:adb_read_only_argv:ssid_marker:terminal_control_normalized",
+        "leak:adb_read_only_argv:ssid_marker:url_percent",
+        "leak:adb_read_only_argv:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_env_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:env:ssid_marker:html_escape",
+        "leak:env:ssid_marker:json_ascii_escape",
+        "leak:env:ssid_marker:python_unicode_escape",
+        "leak:env:ssid_marker:raw_utf8",
+        "leak:env:ssid_marker:terminal_control_normalized",
+        "leak:env:ssid_marker:url_percent",
+        "leak:env:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_temp_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:temp_file:ssid_marker:html_escape",
+        "leak:temp_file:ssid_marker:json_ascii_escape",
+        "leak:temp_file:ssid_marker:python_unicode_escape",
+        "leak:temp_file:ssid_marker:raw_utf8",
+        "leak:temp_file:ssid_marker:terminal_control_normalized",
+        "leak:temp_file:ssid_marker:url_percent",
+        "leak:temp_file:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_screenshot_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:screenshot_name:ssid_marker:html_escape",
+        "leak:screenshot_name:ssid_marker:json_ascii_escape",
+        "leak:screenshot_name:ssid_marker:python_unicode_escape",
+        "leak:screenshot_name:ssid_marker:raw_utf8",
+        "leak:screenshot_name:ssid_marker:terminal_control_normalized",
+        "leak:screenshot_name:ssid_marker:url_percent",
+        "leak:screenshot_name:ssid_marker:url_plus"
+      ]
+    },
+    {
+      "group": "MUT-15",
+      "name": "ssid_in_multiple_open_target_argv_caught",
+      "kind": "defect_mutation",
+      "passed": true,
+      "caught": true,
+      "details": [
+        "leak:policy:multiple_open_connect_target_invocations"
       ]
     },
     {
@@ -693,6 +911,13 @@
     {
       "group": "F15",
       "name": "trusted_route_attestation_passes",
+      "kind": "fixture_selfproof",
+      "passed": true,
+      "details": []
+    },
+    {
+      "group": "F15",
+      "name": "only_open_connect_adb_target_argv_contains_ssid",
       "kind": "fixture_selfproof",
       "passed": true,
       "details": []

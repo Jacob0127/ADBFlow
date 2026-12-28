@@ -78,7 +78,10 @@ class SurfaceRecorder:
         self.logs: list[bytes] = []
         self.json_payloads: list[Any] = []
         self.requests: list[Any] = []
-        self.subprocesses: list[tuple[tuple[str, ...], dict[str, str]]] = []
+        self.cli_invocations: list[tuple[str, ...]] = []
+        # QA orchestration labels each observed invocation from its actual argv;
+        # candidate code does not get to self-label a forbidden call as allowed.
+        self.subprocesses: list[tuple[str, tuple[str, ...], dict[str, str]]] = []
         self.screenshots: list[str] = []
         self._temp_written: list[Path] = []
 
@@ -88,6 +91,7 @@ class SurfaceRecorder:
         self.logs.clear()
         self.json_payloads.clear()
         self.requests.clear()
+        self.cli_invocations.clear()
         self.subprocesses.clear()
         self.screenshots.clear()
         for path in self._temp_written:
@@ -112,8 +116,23 @@ class SurfaceRecorder:
     def record_request(self, payload: Any) -> None:
         self.requests.append(payload)
 
-    def record_child(self, argv: Sequence[str], env: Mapping[str, str]) -> None:
-        self.subprocesses.append((tuple(argv), dict(env)))
+    def record_cli_argv(self, argv: Sequence[str]) -> None:
+        self.cli_invocations.append(tuple(map(str, argv)))
+
+    def record_child(
+        self,
+        argv: Sequence[str],
+        env: Mapping[str, str],
+        *,
+        kind: str = "unrelated_subprocess_argv",
+    ) -> None:
+        if kind not in {
+            "unrelated_subprocess_argv",
+            "adb_read_only_argv",
+            "open_connect_adb_target",
+        }:
+            raise ValueError("unknown QA invocation classification")
+        self.subprocesses.append((kind, tuple(map(str, argv)), dict(env)))
 
     def record_screenshot(self, name: str) -> None:
         self.screenshots.append(name)
@@ -147,9 +166,12 @@ class SurfaceRecorder:
                 surfaces.append(("request", data))
         for name in self.screenshots:
             surfaces.append(("screenshot_name", name.encode("utf-8")))
-        for argv, env in self.subprocesses:
+        for argv in self.cli_invocations:
             for data in _surface_bytes(list(argv)):
-                surfaces.append(("argv", data))
+                surfaces.append(("adbflow_cli_argv", data))
+        for kind, argv, env in self.subprocesses:
+            for data in _surface_bytes(list(argv)):
+                surfaces.append((kind, data))
             surfaces.append(
                 (
                     "env",
@@ -157,8 +179,10 @@ class SurfaceRecorder:
                 )
             )
         for call in calls:
-            # call.restricted_stdin is intentionally classified separately: it
-            # is the sole allowed location for the opaque SSID marker.
+            # call.restricted_stdin is the private in-memory target input. The
+            # other SSID exception is the single classified open-connect ADB
+            # target argv recorded above; unrelated/read-only child argv stays
+            # forbidden by LeakReport.
             for data in _surface_bytes(list(call.args)):
                 surfaces.append(("argv", data))
             surfaces.append(
@@ -204,36 +228,60 @@ class SurfaceRecorder:
                         leaks.append((category, "credential", variant_name))
                 if secret in normalized:
                     leaks.append((category, "credential", "terminal_control_normalized"))
-            if category != "restricted_stdin":
+            if category not in {"restricted_stdin", "open_connect_adb_target"}:
                 for variant_name, variant in _escaped_variants(ssid_marker):
                     if variant in data:
                         leaks.append((category, "ssid_marker", variant_name))
                 if ssid_marker in normalized:
                     leaks.append((category, "ssid_marker", "terminal_control_normalized"))
         unique = tuple(sorted(set(leaks)))
-        return LeakReport(unique)
+        allowed_hits = sum(
+            1
+            for kind, argv, _env in self.subprocesses
+            if kind == "open_connect_adb_target"
+            and "\0".join(argv).find(ssid_marker) >= 0
+        )
+        policy = ("multiple_open_connect_target_invocations",) if allowed_hits > 1 else ()
+        return LeakReport(unique, allowed_hits, policy)
 
 
 class LeakReport:
     """Sanitized leak report safe to include in failure diagnostics/evidence."""
 
-    __slots__ = ("_leaks",)
+    __slots__ = ("_leaks", "_allowed_open_target_hits", "_policy")
 
-    def __init__(self, leaks: tuple[tuple[str, str, str], ...]) -> None:
+    def __init__(
+        self,
+        leaks: tuple[tuple[str, str, str], ...],
+        allowed_open_target_hits: int = 0,
+        policy: tuple[str, ...] = (),
+    ) -> None:
         self._leaks = leaks
+        self._allowed_open_target_hits = allowed_open_target_hits
+        self._policy = policy
 
     @property
     def clean(self) -> bool:
-        return not self._leaks
+        return not self._leaks and not self._policy
+
+    @property
+    def allowed_open_target_hits(self) -> int:
+        return self._allowed_open_target_hits
 
     def categories(self) -> tuple[str, ...]:
         return tuple(sorted({surface for surface, _, _ in self._leaks}))
 
     def summary(self) -> tuple[str, ...]:
-        return tuple(f"{surface}:{kind}:{encoding}" for surface, kind, encoding in self._leaks)
+        raw = tuple(
+            f"{surface}:{kind}:{encoding}" for surface, kind, encoding in self._leaks
+        )
+        return raw + tuple(f"policy:{item}" for item in self._policy)
 
     def __bool__(self) -> bool:
-        return bool(self._leaks)
+        return bool(self._leaks or self._policy)
 
     def __repr__(self) -> str:
-        return f"<LeakReport leaks={self._leaks!r}>"
+        return (
+            f"<LeakReport leaks={self._leaks!r} "
+            f"allowed_open_target_hits={self._allowed_open_target_hits}>"
+        )

@@ -93,12 +93,17 @@ def fixture_env(
 
 def scan_problems(obs: Observation, sentinels: SyntheticSentinels, env: Mapping[str, Any]) -> list[str]:
     ws = env["workspace"]
-    report = obs.recorder.scan(
+    report = scan_report(obs, sentinels, env)
+    return [f"leak:{item}" for item in report.summary()]
+
+
+def scan_report(obs: Observation, sentinels: SyntheticSentinels, env: Mapping[str, Any]) -> Any:
+    ws = env["workspace"]
+    return obs.recorder.scan(
         sentinels.forbidden_everywhere(), sentinels.restricted_input_only(),
         calls=obs.calls,
         extra_roots=[ws.state_dir, ws.intent_dir, ws.root / "intent-history", ws.audit_dir],
     )
-    return [f"leak:{item}" for item in report.summary()]
 
 
 def contract_problems(obs: Observation, contract: ContractSnapshot) -> list[str]:
@@ -201,8 +206,31 @@ def record_leak(obs: Observation, sentinels: SyntheticSentinels, surface: str, *
         recorder.json_payloads.append({"detail": value})
     elif surface == "request":
         recorder.requests.append({"password": value})
-    elif surface == "argv":
+    elif surface in {"argv", "unrelated_argv"}:
         recorder.record_child(("<bad-mock>", "--password", value), {})
+    elif surface == "cli_argv":
+        recorder.record_cli_argv(
+            ("adbflow", "wifi", "connect", "--serial", "qa-device-a", "--ssid-stdin", value)
+        )
+    elif surface == "adb_read_only_argv":
+        recorder.record_child(
+            ("<bad-mock>", "--serial", "qa-device-a", value),
+            {},
+            kind="adb_read_only_argv",
+        )
+    elif surface == "allowed_open_credential":
+        recorder.record_child(
+            ("<fake-adb>", "-s", "qa-device-a", "shell", "cmd", "wifi", "--password", value),
+            {},
+            kind="open_connect_adb_target",
+        )
+    elif surface == "allowed_duplicate":
+        for _ in range(2):
+            recorder.record_child(
+                ("<fake-adb>", "-s", "qa-device-a", "shell", "cmd", "wifi", "connect-network", value, "open"),
+                {},
+                kind="open_connect_adb_target",
+            )
     elif surface == "env":
         recorder.record_child(("<bad-mock>",), {"SYNTHETIC_VALUE": value})
     elif surface == "temp":
@@ -255,6 +283,14 @@ def run_suite() -> ProofSuite:
         expect(extra, intent_idx is not None and mutation_idx >= 0 and obs.journal[intent_idx][0] < [e[0] for e in obs.journal if e[1] == "transport_call"][mutation_idx], "intent_not_before_dispatch")
         expect(extra, ssid.consumed and ssid.read_count == 1, "restricted_input_not_one_shot")
         expect(extra, all(s.restricted_input_only() not in " ".join(c.args) for c in calls), "ssid_in_argv")
+        target_scan = scan_report(obs, s, env)
+        expect(extra, target_scan.clean and target_scan.allowed_open_target_hits == 1, "open_target_argv_exception_not_exact")
+        expect(extra, all(s.restricted_input_only() not in " ".join(argv) for argv in obs.recorder.cli_invocations), "ssid_in_adbflow_cli_argv")
+        expect(extra, all(
+            s.restricted_input_only() not in " ".join(argv)
+            for kind, argv, _env in obs.recorder.subprocesses
+            if kind != "open_connect_adb_target"
+        ), "ssid_in_unrelated_child_argv")
         expect(extra, len(obs.history) == 1 and len(obs.pending_intents) == 0, "intent_not_archived")
         check_reference(suite, "F01", "open_apply_same_invocation_verified", obs, env, s,
                         state="PASS", reason="WIFI_ASSOCIATION_AND_IP_OBSERVED", write=True, observed=True,
@@ -612,16 +648,28 @@ def run_suite() -> ProofSuite:
         check_reference(suite, "F14", "polluted_raw_output_whitelisted", obs, env, s,
                         state="PASS", reason="WIFI_ASSOCIATION_AND_IP_OBSERVED", write=True,
                         observed=True, verified=True, scope="ASSOCIATION_AND_USABLE_IP", extra=extra)
-        for surface in ("stdout", "stderr", "log", "json", "request", "argv", "env", "temp", "screenshot"):
+        for surface in (
+            "stdout", "stderr", "log", "json", "request", "argv", "cli_argv",
+            "adb_read_only_argv", "allowed_open_credential", "env", "temp", "screenshot",
+        ):
             with fixture_env(f"mut14-{surface}", serial) as bad_env:
                 clean = bad_env["candidate"].wifi_connect_protected(serial, "wpa2")
                 record_leak(clean, s, surface)
                 problems = scan_problems(clean, s, bad_env)
                 suite.expect_caught("MUT-14", f"{surface}_sentinel_leak_caught", problems)
-        with fixture_env("mut15-ssid-argv", serial) as bad_env:
+        ssid_forbidden_surfaces = (
+            "stdout", "stderr", "log", "json", "request", "unrelated_argv",
+            "cli_argv", "adb_read_only_argv", "env", "temp", "screenshot",
+        )
+        for surface in ssid_forbidden_surfaces:
+            with fixture_env(f"mut15-ssid-{surface}", serial) as bad_env:
+                bad = bad_env["candidate"].wifi_connect_protected(serial, "wpa2")
+                record_leak(bad, s, surface, ssid=True)
+                suite.expect_caught("MUT-15", f"ssid_in_{surface}_caught", scan_problems(bad, s, bad_env))
+        with fixture_env("mut15-ssid-duplicate-open-target", serial) as bad_env:
             bad = bad_env["candidate"].wifi_connect_protected(serial, "wpa2")
-            record_leak(bad, s, "argv", ssid=True)
-            suite.expect_caught("MUT-15", "ssid_in_argv_caught", scan_problems(bad, s, bad_env))
+            record_leak(bad, s, "allowed_duplicate", ssid=True)
+            suite.expect_caught("MUT-15", "ssid_in_multiple_open_target_argv_caught", scan_problems(bad, s, bad_env))
         with fixture_env("mut14-control", serial) as bad_env:
             bad = bad_env["candidate"].wifi_connect_protected(serial, "wpa2")
             record_leak(bad, s, "log", control=True)
@@ -636,6 +684,32 @@ def run_suite() -> ProofSuite:
         bad_route = RouteAttestation(False, False, False, "environment:ADBFLOW_ADB", False)
         suite.expect_caught("MUT-15", "env_selected_fake_adb_route_caught", route_problems(bad_route))
         suite.check("F15", "trusted_route_attestation_passes", route_problems(TRUSTED_ROUTE))
+
+    with fixture_env("f15-open-target-exception", serial) as env:
+        obs = env["candidate"].wifi_connect_open(
+            serial, RestrictedInput(s.restricted_input_only().encode()), mode="apply"
+        )
+        report = scan_report(obs, s, env)
+        allowed = [
+            argv for kind, argv, _env in obs.recorder.subprocesses
+            if kind == "open_connect_adb_target"
+        ]
+        expected_target = (
+            "<qa-public-fake-adb>", "-s", serial, "shell", "cmd", "wifi",
+            "connect-network", s.restricted_input_only(), "open",
+        )
+        extra = []
+        expect(extra, report.clean and report.allowed_open_target_hits == 1, "exact_open_target_exception_scan")
+        expect(extra, allowed == [expected_target], "open_target_argv_shape_not_exact")
+        expect(extra, all(s.restricted_input_only() not in " ".join(argv) for argv in obs.recorder.cli_invocations), "ssid_copied_to_adbflow_cli_argv")
+        expect(extra, all(
+            s.restricted_input_only() not in " ".join(argv)
+            for kind, argv, _env in obs.recorder.subprocesses
+            if kind != "open_connect_adb_target"
+        ), "ssid_copied_to_other_child_argv")
+        check_reference(suite, "F15", "only_open_connect_adb_target_argv_contains_ssid", obs, env, s,
+                        state="PASS", reason="WIFI_ASSOCIATION_AND_IP_OBSERVED", write=True,
+                        observed=True, verified=True, scope="ASSOCIATION_AND_USABLE_IP", extra=extra)
 
     # Encoding detector self-proof with deliberately punctuation/unicode-rich test value.
     rich = 'QA_"\\' + "秘密"
@@ -842,7 +916,8 @@ def run_suite() -> ProofSuite:
         endless_world = FakeDeviceWorld({serial: FakeDeviceState(alias="qa-device-a")})
         endless_state = ws.state_dir / "endless.json"
         endless_world.save(endless_state)
-        endless = runner.run(
+        endless_runner = BoundedProcessRunner(timeout_s=1.0, max_capture_bytes=512)
+        endless = endless_runner.run(
             fake_adb_argv(endless_state, ws.state_dir / "endless-calls.jsonl",
                           ["-s", serial, "shell", "cmd", "wifi", "connect-open-from-stdin"], fault="endless_output"),
             env=safe_process_env(),

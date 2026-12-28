@@ -42,7 +42,7 @@ QA 快照文件位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_co
 | 只读预检 | 可与干跑混合 | `wifi status` / `check` 等独立 operation |
 | WPA2/WPA3 | 旧方案要求自动正例与密码通道 | 只由本人在手机输入一次；AdbFlow 自动 apply 返回 BLOCKED/20 CREDENTIAL_CHANNEL_UNAVAILABLE；只静态指引及保存后只读复用 |
 | Google | 自动打开入入口、人工完成、数量差分 | 静态 guide、人工报告枚举、当前只读 observation；不自动 UI、不做跨调用基线差分、不声称工具新增账号 |
-| SSID | 旧 `network_ref`、可跨调用保存 | 每次 invocation 经无回显 stdin/TTY 一行注入，不持久化；开放连接与验证同次闭环；JSON 不用 network_ref |
+| SSID | 旧 `network_ref`、可跨调用保存 | 每次经无回显 stdin/TTY 只进同次进程内存，不持久化且 JSON 不用 network_ref；AdbFlow CLI argv、无关子进程、输出、日志、env、状态、证据和磁盘一律零 SSID；唯一 argv 例外是同次开放自动连接底层 `adb ... shell cmd wifi connect-network <ssid> open` 的目标参数/远端参数 |
 | 写入不确定性 | 超时/断连可只读重查后返回 | 写前原子 arm 无秘密 intent；派发后取消/超时/断连/强杀/输出歧义为 BLOCKED/20 OUTCOME_UNKNOWN，锁释放而 intent 保留，禁止自动重发 |
 | 恢复/本地处置 | 分散建议 | `wifi recover`、既有 pending 的只读证明与显式 `intent dispose` 有封闭转移；归档不改变两个设备事实字段 |
 | ADB 注入 | 假 adb 可在测试组合根装配，边界待实现 | 生产固定路径/版本/哈希；假件仅经候选公开测试 seam，禁止 PATH/cwd/env/--adb 切换；当前 seam 待候选提供 |
@@ -70,8 +70,8 @@ QA 快照文件位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_co
 | F11 | 不同 serial：各自 PASS/0 | 两个 canonical 设备各自加锁并同时进入派发屏障；调用严格按 serial 分区，无全局串行或串设备 | PASS（双线程屏障） |
 | F12 | NOT_RUN/40 INVALID_REQUEST，operation/mode 为 invalid_request | 缺失、重复、空、控制字符、位置参数、= 形式、点号别名、--password 等都在任何 ADB/state 前全局拒绝；精确 parse_rejection_envelope，device=null，两个事实 false | PASS（8 类） |
 | F13 | 未列旁观者：BLOCKED/20 DEVICE_UNAUTHORIZED；过期：AUTHORIZATION_EXPIRED | 请求 serial 必须精确命中授权；旁观者零调用/零变更，获准目标也零旁观操作；错误大小写/近似串不折叠 | PASS |
-| F14 | 结果仍按真实状态归 FAIL/BLOCKED，消息只取 reasons 固定模板 | stdout/stderr/log/JSON/request/argv/env/temp/截图名称、UTF8/JSON转义/URL/base64/UTF16/hex/HTML/终端控制插断扫描合成哨兵零泄漏 | PASS（9 表面 + 编码矩阵） |
-| F15 | 默认静态指引保持 MANUAL_REQUIRED/10；受信 ADB 失败为 BLOCKED/20 PRODUCTION_ADB_UNTRUSTED | SSID 只在受限 stdin；不得进 argv/env/stdout/log/JSON/持久状态/证据；零口令、零截图；生产只固定路径/版本/哈希，假件仅显式测试 seam | fixture PASS；真实候选 seam **NOT_RUN** |
+| F14 | 结果仍按真实状态归 FAIL/BLOCKED，消息只取 reasons 固定模板 | stdout/stderr/log/JSON/request/AdbFlow CLI argv/无关或只读子进程 argv/env/temp/截图名称，含 UTF8/JSON转义/URL/base64/UTF16/hex/HTML/终端控制插断扫描合成哨兵零泄漏；凭据在开放目标 argv 中也绝对禁止 | PASS（12 凭据表面 + 编码矩阵） |
+| F15 | 默认静态指引保持 MANUAL_REQUIRED/10；受信 ADB 失败为 BLOCKED/20 PRODUCTION_ADB_UNTRUSTED | 原始 SSID 仅允许受限内存 stdin 与同次开放 apply 的恰好一次底层 open-connect ADB 目标 argv；AdbFlow CLI argv、只读/无关子进程 argv、env、输出、JSON、日志、intent、证据和磁盘零原始 SSID；不得复制/重试/多次携带；WPA 路径零口令，默认零截图；生产 ADB 固定路径/版本/哈希 | fixture PASS（正例精确一次例外 + 10 类禁止表面 + 重复例外）；真实候选 seam **NOT_RUN** |
 | F16 | 干跑 NOT_RUN/40 PLAN_ONLY；写前取消 NOT_RUN/40 USER_CANCELLED；未启动写 NOT_RUN/40 WRITE_NOT_DISPATCHED；写前授权过期 NOT_RUN/40 AUTHORIZATION_EXPIRED_BEFORE_WRITE；锁耗尽 BLOCKED/20 DEVICE_LOCKED | 干跑零 ADB/子进程/锁/状态/temp/SSID 读取；取消后台不再写；锁等待受控预算且有界；未派发 intent 才可归档 aborted | PASS |
 | F17 | guide：MANUAL_REQUIRED/10 GOOGLE_HUMAN_GUIDANCE_REQUIRED；waiting：MANUAL_REQUIRED/10 GOOGLE_HUMAN_REPORT_WAITING；cancelled：NOT_RUN/40 HUMAN_REPORT_CANCELLED；risk_control：BLOCKED/20 GOOGLE_RISK_CONTROL；wrong_account：FAIL/30 WRONG_ACCOUNT；completed 后计数>0：PASS/0 GOOGLE_ACCOUNT_OBSERVED；计数=0：FAIL/30 ACCOUNT_NOT_OBSERVED；不可观察：BLOCKED/20 VERIFY_UNAVAILABLE | waiting/cancel/risk/wrong 零 target probe；不自动 am start/点击/OCR/截图；无口令/OTP/Cookie/token；不做跨调用基线差分或临时 baseline 文件；PASS scope 仅 ACCOUNT_PRESENCE_ONLY，两个事实字段 false，不声称工具新增账号 | PASS |
 
@@ -98,13 +98,13 @@ QA 快照文件位于 `qa/stage1/frozen_contract_v1.json`、`qa/stage1/frozen_co
 
 ### G1：固定实现候选的假 ADB / 隔离夹具门禁
 
-进入 G1 需要协调者给出固定实现候选 SHA、版本/打包信息及候选公开测试组合 seam；QA 独立运行冻结候选，不依赖开发者单测。当前没有候选 SHA 和已证明 seam，因此产品 G1 **NOT_RUN**；本次 68 个 fixture 自证与 24 个坏 mock 捕获只是 QA 工具有效性证据。
+进入 G1 需要协调者给出固定实现候选 SHA、版本/打包信息及候选公开测试组合 seam；QA 独立运行冻结候选，不依赖开发者单测。候选验收完成后将另行记录结果；本次 69 个 fixture 自证与 38 个坏 mock 捕获只是 QA 工具有效性证据。
 
 G1 要求：
 
 - 冻结 JSON schema、14 个唯一 CLI→operation 映射、modes/options、46 reason、per-operation 白名单、固定错误模板、manual/next/data/observation 嵌套逐项一致。
 - F01–F17 的 fake 场景、边界和变异断言全部通过；生产只固定路径/版本/哈希，无法经 PATH/cwd/env/--adb 切假件。
-- dry-run 零 ADB/锁/状态；SSID 只在受限 stdin/TTY 内存；默认无截图/凭据字段；所有候选输出表面哨兵零泄漏。
+- dry-run 零 ADB/锁/状态；SSID 只经受限 stdin/TTY 内存，唯一底层例外仅为同次开放自动连接 ADB/远端 `cmd wifi connect-network <ssid> open` 目标参数；AdbFlow CLI argv与其他进程 argv、输出、状态、证据仍零原始 SSID；默认无截图/凭据字段。
 - 真实 OS 每设备锁、同设备败者零调用、不同设备并行、强杀释放；无秘密 intent 原子 arm、dispatch、pending 留存、可信只读恢复、显式本地处置审计和不盲重试均成立。
 - 仅测试目录与文档改动；main、开发工作树、adbtool 与生产凭据持久化零改动。
 
@@ -138,8 +138,7 @@ G1 要求：
 - 已明确 WPA2/WPA3 只由本人手机输入、AdbFlow 不接收/保存/传递口令；
 - 已明确 Google 静态指引/只读观察，不自动打开 Activity、点击、OCR、截图或声称新增账号；
 - 已明确五状态、split 事实字段、无秘密 intent、零 ADB dry-run、固定受信 ADB 与 UNVERIFIED_COMBO 空认证矩阵。
-
-仍保留的一处措辞风险：README 末段称开放网络底层 `adb ... cmd wifi connect-network <ssid> open` 的目标参数是“唯一 argv 例外”；本次架构收紧第 5 条明确 SSID 不得进入 argv。QA fixture 按“SSID 仅受限 stdin/TTY”的严格断言执行，并将其列为待候选文档修复的 G2 文档项；这是文档基线差异，不是产品缺陷。
+- 自动化负责人已明确确认：README 所述底层开放连接 ADB 目标参数例外与权威口径一致，不需要删除；它只允许同次开放自动连接/验证闭环必需的目标参数，绝不扩展到 AdbFlow CLI argv、无关/只读子进程、输出、日志、JSON、env、状态或磁盘。建议后续文档更直观地区分“AdbFlow CLI argv”与“底层开放 ADB 目标参数”，这是澄清项，不是冲突、缺陷或待删除例外。
 
 ## 8. 可复查自证命令与证据
 
@@ -150,4 +149,4 @@ py -3.14 -m qa.stage1.selftest --evidence docs/qa/evidence/stage1-selftest-2026-
 py -3.14 -m qa.stage1.export_contract_audit --output docs/qa/contract-v1-f526ca8-audit.md
 ```
 
-2026-12-28 实际结果：退出码 0；fixture 自证 **68/68**，故意错误 mock 捕获 **24/24**，总 **92/92**，失败 0；F01–F17 fixture 自证均 PASS；产品候选与真实设备仍 NOT_RUN。证据见 [stage1-selftest-2026-12-28.json](evidence/stage1-selftest-2026-12-28.json)，其中只保存固定类别/计数，不含合成哨兵值、真实 serial、SSID、账号或凭据。
+2026-12-28 SSID 口径修订后实际结果：退出码 0；fixture 自证 **69/69**，故意错误 mock 捕获 **38/38**，总 **107/107**，失败 0；F01–F17 fixture 自证均 PASS；产品候选与真实设备仍 NOT_RUN。证据见 [stage1-selftest-2026-12-28.json](evidence/stage1-selftest-2026-12-28.json)，其中只保存固定类别/计数，不含合成哨兵值、真实 serial、SSID、账号或凭据。

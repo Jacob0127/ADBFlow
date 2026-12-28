@@ -187,10 +187,37 @@ class ReferenceCandidate:
         obs = self._observe(None, run, before)
         return obs
 
-    def _exec(self, serial: str | None, args: Sequence[str], *, restricted: bytes | bytearray = b"") -> Any:
+    def _record_cli(self, *tokens: str) -> None:
+        self.recorder.record_cli_argv(("adbflow", *tokens))
+
+    def _exec(
+        self,
+        serial: str | None,
+        args: Sequence[str],
+        *,
+        restricted: bytes | bytearray = b"",
+        open_connect_ssid: bytes | bytearray | None = None,
+    ) -> Any:
         # The test composition seam is explicit, with an empty child env. No
         # ordinary environment/cwd/PATH value selects an executable.
-        self.recorder.record_child(("<qa-public-test-seam>", *map(str, args)), {})
+        if open_connect_ssid is not None:
+            # Sole approved plaintext-SSID subprocess surface: this invocation's
+            # bottom-level adb argv/remote cmd wifi target for open connect.
+            ssid_text = bytes(open_connect_ssid).decode("utf-8", errors="strict")
+            self.recorder.record_child(
+                (
+                    "<qa-public-fake-adb>", "-s", str(serial), "shell", "cmd",
+                    "wifi", "connect-network", ssid_text, "open",
+                ),
+                {},
+                kind="open_connect_adb_target",
+            )
+        else:
+            self.recorder.record_child(
+                ("<qa-public-test-seam>", *map(str, args)),
+                {},
+                kind="adb_read_only_argv",
+            )
         return self.transport.execute(serial, args, stdin=bytes(restricted), env={})
 
     @staticmethod
@@ -264,6 +291,10 @@ class ReferenceCandidate:
     ) -> Observation:
         before = self._snapshot(serial)
         operation = "wifi.connect"
+        self._record_cli(
+            "wifi", "connect", "--serial", serial, "--security", "open",
+            "--mode", mode, *(["--ssid-stdin"] if mode == "apply" else []),
+        )
         if mode == "dry_run":
             # Zero stdin reads, ADB, locks, local state, or intent writes.
             run = self._finish(
@@ -393,6 +424,7 @@ class ReferenceCandidate:
             result = self._exec(
                 serial, ["-s", serial, "shell", "cmd", "wifi", "connect-open-from-stdin"],
                 restricted=restricted_bytes,
+                open_connect_ssid=restricted_bytes,
             )
             if cancel_after_dispatch:
                 self.intents.mark_dispatched(serial)
@@ -483,6 +515,7 @@ class ReferenceCandidate:
     def wifi_status(self, serial: str, restricted: RestrictedInput) -> Observation:
         before = self._snapshot(serial)
         operation, mode = "wifi.status", "read_only"
+        self._record_cli("wifi", "status", "--serial", serial, "--ssid-stdin")
         ok, auth_reason = self._authorized(serial, "wifi_status")
         if not ok:
             return self._observe(serial, self._blocked(operation, mode, serial, auth_reason), before)
@@ -527,6 +560,9 @@ class ReferenceCandidate:
     def wifi_connect_protected(self, serial: str, security: str) -> Observation:
         before = self._snapshot(serial)
         operation, mode = "wifi.connect", "apply"
+        self._record_cli(
+            "wifi", "connect", "--serial", serial, "--security", security, "--mode", "apply"
+        )
         if security not in {"wpa2", "wpa3"}:
             return self._observe(serial, self._finish(
                 operation=None, mode=None, state="NOT_RUN", reason="INVALID_REQUEST",
@@ -546,6 +582,10 @@ class ReferenceCandidate:
     ) -> Observation:
         before = self._snapshot(serial)
         operation, mode = "wifi.manual", "manual_report"
+        self._record_cli(
+            "wifi", "manual", "--serial", serial, "--security", security,
+            "--human-report", report, *(["--ssid-stdin"] if report == "completed" else []),
+        )
         auth_info = self.authorizations.get(serial)
         if report == "waiting":
             run = self._finish(
@@ -602,6 +642,7 @@ class ReferenceCandidate:
     def google_guide(self, serial: str) -> Observation:
         before = self._snapshot(serial)
         operation, mode = "google.guide", "read_only"
+        self._record_cli("google", "guide", "--serial", serial)
         ok, auth_reason = self._authorized(serial, "google_guide")
         if not ok:
             return self._observe(serial, self._blocked(operation, mode, serial, auth_reason), before)
@@ -635,6 +676,7 @@ class ReferenceCandidate:
     def google_verify(self, serial: str, report: str) -> Observation:
         before = self._snapshot(serial)
         operation, mode = "google.verify", "manual_report"
+        self._record_cli("google", "verify", "--serial", serial, "--human-report", report)
         ok, auth_reason = self._authorized(serial, "google_verify")
         if not ok:
             return self._observe(serial, self._blocked(operation, mode, serial, auth_reason), before)
