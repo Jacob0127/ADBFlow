@@ -63,9 +63,28 @@
 7. GMS、GSF、Vending 各至少观察到一条精确匹配 `package:` 行。这支持“定向查询返回了目标包行”，不等价于包可运行、签名有效、Google 登录可用或账号存在。GMS 定向查询另返回 4 条范围外行；该事实只保留计数，不能据此恢复全量包名。
 8. connectivity 返回 rc 0 且有 253 个非空行及 Wifi/network 结构标记；account checkin 返回 rc 0 有 34 字节，但未匹配允许的 Google 计数格式。成功退出只证明相应 `dumpsys` 调用正常结束，不等于 provider 功能完整或账号缺失。
 
+## 未解释但可交叉确认的窗口间观测漂移
+
+早先冻结产品 G2 证据 `docs/phase1/evidence/g2-raw-readonly-probe.json`（`2026-12-28T09:55:57Z`）与 `g2-clue-probe.json`（`2026-12-28T09:57:21Z`）记录了同一 masked identity `[REDACTED_SHA256_875932e52747]`；本独立 research 窗口在 `10:36:22Z–10:36:29Z` 也记录了该 identity，授权别名同为 `cmf-g2`，两边均取得 canonical 锁、只做只读操作、零写且 pending 为 0。两边还可对到 `get-state=device`、SDK 37、Release 17、UID 2000、SELinux Enforcing；research 证据另外确认锁已释放。相同脱敏身份、基础 OS 字段和锁结果支持将它们作为同一目标类的跨窗口对照，**不支持**据此断言设备服务已被早先窗口“热启动”、发生过重启或环境切换。
+
+| 同类固定观察 | 早先冻结产品 G2 证据 | 独立 research 窗口 |
+|---|---|---|
+| `cmd wifi help` | candidate 为 rc 20、`stderr_present=true`、不可观察；`g2-clue-probe` 记录 stdout 0 / stderr 31 字节，分类 `SERVICE_UNAVAILABLE_CLUE` | rc 255、stdout 11,621 / stderr 0；非零 rc 触发原文丢弃，不能恢复 help 能力 |
+| `cmd wifi status` | rc 20、`stderr_present=true`、不可观察；clue 记录 stdout 0 / stderr 31 字节及 `SERVICE_UNAVAILABLE_CLUE` | rc 0、stdout 140 / stderr 0；安全解析为可观察且 `wifi_enabled=true`，未见 completed/网络标签命中 |
+| 三项 `settings get global` | airplane、http proxy、global host 均为 rc 20、`stderr_present=true`；clue 各为 stdout 0 / stderr 35 字节及 `SERVICE_UNAVAILABLE_CLUE` | 三项均 rc 0、stderr 0、stdout 分别 3 / 6 / 6 字节；安全归一化为 `airplane_mode_on=0` 与两个 `NULL_SETTING` |
+| 三项定向 `pm list packages` | `g2-raw` 中 GMS、GSF、Vending candidate 均 rc 20 且 `stderr_present=true`；clue 直接记录 `pm_gms` 为 rc 20、stdout 0 / stderr 34 字节及 `SERVICE_UNAVAILABLE_CLUE` | 三项均 rc 0、stderr 0，stdout 为 GMS 219 / GSF 32 / Vending 29 字节；均观察到精确目标 `package:` 行。GMS 的 4 条范围外行只计数丢弃 |
+| `dumpsys connectivity` | rc 0、`stderr_present=true`、不可观察；clue 记录 stdout 0 / stderr 34 字节及 `SERVICE_UNAVAILABLE_CLUE` | rc 0、stdout 64,349 / stderr 0；253 个非空行，只保留 Wifi/network 等形状级布尔和计数 |
+| `dumpsys account --checkin` | rc 0、`stderr_present=true`、不可观察；clue 记录 stdout 0 / stderr 29 字节及 `SERVICE_UNAVAILABLE_CLUE`，Google 类型计数不可得 | rc 0、stdout 34 / stderr 0；34 字节未匹配固定 check-in 计数格式，仍不推断账号存在或缺失 |
+
+该对照保持证据各自的原貌和适用范围：`g2-clue-probe` 的 `fallback_packages` 是另行记录的候选回退观察，不把它混同为上述三项目标 `pm list packages` candidate。早先冻结产品证据记录的是其产品采集 harness 在自身窗口看到的 rc、stderr/字节形状和固定分类；它不能因本次 research 返回更多 stdout 就被“追认”为采集错误。反过来，research 的固定白名单、解析器与 rc/字节策略得到的是另一个授权时刻的独立观察，也不能覆盖、替换或追认已签 G2 证据。两套证据分别保留。
+
+两窗口存在明确的时间差，且两份脱敏证据都没有保留可用于前后比较的 `transport_id`；相同 masked identity 与基础 OS 字段不证明中间没有 transport 重建、boot 状态变化或环境切换。执行 harness 也不同：早先产品探针含更多属性和不同回退采集路径、采用产品侧的观察/错误分类；research 使用固定 23 条命令、新进程、统一 3 秒/64 KiB 边界和更严格的非零 rc 丢弃/允许列表。上述差异究竟是设备 WiFi/package/account 服务处于不同就绪状态、transport/ADB server 会话不同、boot 或休眠状态变化，还是两次采集/分类 harness 对同一设备状态得到不同可观察表示，现有证据不能择一归因。不能无证断言是服务热启动、重启、环境切换或早先采集/分类失误。
+
+归因需要架构审查在不回写、不泄露脱敏证据的前提下对照原始采集日志与操作时间线（包括窗口内设备 boot/uptime、ADB/transport 会话、命令起止与退出、stderr 采集和产品分类过程），并在显式授权的更多同形窗口中重复分层对照。当前任务不新增设备命令，也不把任何假设升级为事实。
+
 ## 未知、合理推论与未证项
 
-- **WiFi 帮助与状态接口的差异未完全解释。** `cmd wifi help` 的 rc 255 可能是帮助路径的退出码约定，也可能是命令表面的兼容差异；因为原始 stdout 被丢弃，二者均未证。`cmd wifi status` rc 0 是可用的直接观察，但不能外推 connect/apply/scan 等接口；本任务从未调用这些接口。
+- **WiFi 帮助与状态接口的差异未完全解释。** `cmd wifi help` 的 rc 255 可能是帮助路径的退出码约定，也可能是命令表面的兼容差异；因为原始 stdout 被丢弃，二者均未证。它相对早先 G2 的 rc 20/空 stdout/服务不可用线索的漂移，又受上述窗口时间、transport 与 harness 未知量影响。`cmd wifi status` rc 0 是本窗口可用的直接观察，但不能外推 connect/apply/scan 等接口；本任务从未调用这些接口。
 - **WiFi 关联状态未知。** status 输出只见 enabled 标记，没有 completed-connection、SSID、BSSID 或 IP 标签的解析命中。没有命中不等于这些网络值不存在，也不等于一定未连接；可能是字段布局不同、状态未完成或内容没有匹配固定格式。没有保留任何网络标识。
 - **GMS/GSF/Vending 的存在行已观察，运行可用性未证。** 尤其是 GMS 查询的 4 条额外行在内存计数后丢弃，不能识别额外包名或解释其与过滤语义的关系；也没有执行包详情、启动、登录或写操作。
 - **账号存在性与 provider 可用性未知。** `--checkin` 输出未匹配安全计数格式，不能由 `google_type_count=null` 推断账号不存在，也不能由 rc 0 推断账号 provider 可用。普通 account dump 被禁止且未执行。
