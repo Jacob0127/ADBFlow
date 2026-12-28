@@ -1,30 +1,54 @@
 # AdbFlow
 
-AdbFlow 是一个独立的轻量“设备准备工作流”工具，用来减少 ADB 设备准备中的重复、简单但耗时的操作。首个方向是个人 Wi-Fi 连接，随后加入 Google 账号添加的人工在环引导，以及更多可复用的小型设备操作。
+AdbFlow 是独立、按需启动的 Android 设备准备工作流 CLI。首版只接受显式 USB serial，不常驻后台，不与 adbtool 的内部实现、配置或数据库耦合；阶段 1 不改 adbtool。
 
-## 边界与定位
+## 当前阶段与安全基线
 
-- 独立命令行工具，按需启动，用完退出；不在后台常驻托盘或服务。
-- 使用标准 ADB 数据面，显式指定设备序列号，不与 adbtool 的内部实现、配置或数据库耦合。
-- adbtool 继续负责设备连接、转发与服务运维；后续最多提供可选的“薄入口”，把用户选中的设备交给 AdbFlow。
-- Wi-Fi 首版聚焦开放、WPA2/WPA3-Personal 网络；企业网络、强制门户和特殊 ROM 需要单独适配。
-- Google 登录只做半自动辅助：打开添加入口、给出步骤、检测结果；密码、验证码和两步验证由本人在手机上处理。默认不保存 Google 密码，优先使用专用测试账号。
-- 凭据不进入仓库、普通配置、日志或截图；Wi-Fi 密钥计划由 Windows 凭据管理器/DPAPI 保管。
+阶段 1 正在冻结契约并执行 G1 假件门禁。Android 11–16 / API 30–36 只是候选池；仓内获认证组合表为空，任何真实 API/OEM 组合在 G2 另行批准前都返回 `BLOCKED/20 UNVERIFIED_COMBO`，不宣称支持。
 
-## 当前阶段
+- Wi-Fi 自动写入只适用于本人事先批准的隔离、无门户开放 AP。口令网络（WPA2/WPA3）只由本人在手机系统 Wi‑Fi 界面输入一次；AdbFlow 不接收、保存或传递任何口令，只负责静态指引和明确人工报告后的只读验证。
+- Google 只给静态人工步骤和独立的只读账号存在性观察。它不自动打开 Activity、不点击、不 OCR、不截图，也不接收账号、密码、OTP、2FA、恢复码、Cookie 或 token；不声称某账号是工具新增的。
+- 工具保留五状态退出码 `PASS/0`、`MANUAL_REQUIRED/10`、`BLOCKED/20`、`FAIL/30`、`NOT_RUN/40`。JSON 的 `operation` 是唯一机器命令名；CLI 子命令只有规范中的一种写法。
+- `write_dispatched` 表示本次调用是否把写请求交给 ADB；`observed_transition` 只表示同次调用中可信的前后只读观测证明设备状态变化。二者替代旧的单一 `changed` 字段。
+- 写前同步落盘无秘密意图；已派发但结果不明时返回 `BLOCKED/20 OUTCOME_UNKNOWN`，不自动重发，锁释放也不清除意图。只有可信只读证明或显式本地处置能解除。
+- 默认干跑零 ADB 调用、零锁、零状态写入；只读预检由独立的 `wifi status` 等命令完成。
+- 生产只信任固定路径、版本与 SHA-256 固定的本机 ADB；不信任 PATH、cwd、环境变量或任意 `--adb`。标准 ADB 客户端在本地 server 不存在时可自行拉起或复用，AdbFlow 不显式 kill/restart server。
+- 所有原始 subprocess 文本只在内存白名单解析。输出、证据和错误模板不包含原始 serial、SSID、BSSID、MAC、IP、账号、口令、OTP 或 token。
 
-负责人已批准立项，首版形态为独立 CLI，并为 adbtool 预留可选薄入口。配置为 1 名自动化负责人和 1 名 QA，先完成 2–3 人日的只读真机可行性与威胁建模，再进入 Wi-Fi MVP。本仓库目前只包含立项文档，功能实现将在阶段 0 验证通过后开始。
+## 唯一权威契约
 
-## 初步架构
+运行时的唯一机器规范是 [contract_v1.json](src/adbflow/contract_v1.json)，可读索引是 [contract-v1.md](docs/phase1/contract-v1.md)。实现必须从该 JSON 读取状态、退出码、原因与操作表；不得新增别名入口、模式、原因或输出字段。
 
-- 语言与运行：Python 3.11+，优先标准库。
-- 核心模块：设备传输、设备信息、配置与凭据、Wi-Fi 工作流、Google 人工引导、结果验证、审计日志和 CLI。
-- 执行原则：显式 serial、每设备锁、先预检/干跑、幂等执行、结果以设备真实状态为准、有界重试、秘密脱敏。
-- 界面：首版 CLI；复杂 UI 自动化仅在确有需要时作为按需适配器引入，不默认带来常驻进程或重型依赖。
+CLI 唯一映射：
 
-## 当前约束
+| CLI | JSON operation | 模式 |
+|---|---|---|
+| `inventory` | `inventory` | `read_only` |
+| `check --serial …` | `check` | `read_only` |
+| `wifi status --serial … --ssid-stdin` | `wifi.status` | `read_only` |
+| `wifi connect --serial … --security … [--mode dry_run\|apply]` | `wifi.connect` | `dry_run` / `apply` |
+| `wifi manual --serial … --security wpa2\|wpa3` | `wifi.manual` | `manual_report` |
+| `wifi recover --serial … --ssid-stdin` | `wifi.recover` | `read_only` |
+| `google guide --serial …` | `google.guide` | `read_only` |
+| `google verify --serial … --human-report …` | `google.verify` | `manual_report` |
+| `auth register …` | `auth.register` | `local_mutation` |
+| `auth list` | `auth.list` | `local_read_only` |
+| `auth revoke --serial …` | `auth.revoke` | `local_mutation` |
+| `auth approve-open --serial … --ssid-stdin --approval-ref …` | `auth.approve-open` | `local_mutation` |
+| `intent list` | `intent.list` | `local_read_only` |
+| `intent dispose --serial … --intent-id … --confirm-local-disposition` | `intent.dispose` | `local_mutation` |
 
-- 不操作未授权设备、账号或网络。
-- 不绕过 Google 的安全校验、验证码或账号风控。
-- 不把业务逻辑并入 adbtool 的 MainWindow 或官方服务端四文件包。
+未知命令、字段、模式、缺省/重复/空选项、位置参数以及任何 password/passphrase/OTP/token 入口均在任何 ADB 或状态调用前机器一致地返回 `NOT_RUN/40 INVALID_REQUEST`。SSID 每次经无回显 stdin/TTY 输入，不进入 CLI argv、输出或磁盘；只有开放网络底层 `adb ... cmd wifi connect-network <ssid> open` 目标参数是任务规定的唯一例外，且 SSID 限制为可直接结构化传递的短字符集。
 
+## 运行
+
+源码入口不需要第三方运行时依赖：
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+python -m adbflow inventory
+```
+
+可选本地构建后的入口为 `adbflow`；阶段交付不安装第三方依赖或下载工具。真机只读/G2 矩阵只有在 G1 全绿、冻结候选 SHA 上报并取得另行 G2 授权后执行。人工与恢复说明见 `docs/phase1/` 报告。
+
+阶段 0 文档保留在 `docs/phase0/`；阶段 1 的凭据、人工在环和入口边界以架构裁决及本仓冻结契约为准。
