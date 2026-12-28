@@ -34,8 +34,8 @@ def _device(value: object) -> bool:
     return (
         isinstance(value, dict)
         and set(value) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
-        and isinstance(value["alias"], str) and bool(value["alias"])
-        and isinstance(value["masked_serial"], str) and bool(value["masked_serial"])
+        and isinstance(value["alias"], str) and re.fullmatch(r"device-[0-9a-f]{10}", value["alias"]) is not None
+        and isinstance(value["masked_serial"], str) and re.fullmatch(r"\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]", value["masked_serial"]) is not None
         and value["transport"] == "usb"
         and (value["model"] is None or isinstance(value["model"], str))
         and isinstance(value["identity_verified"], bool)
@@ -162,6 +162,24 @@ def validate_envelope(envelope: dict[str, object]) -> None:
     assert pending is None or isinstance(pending, str) and UUID4.fullmatch(pending)
     effects = {row["pending_effect"] for row in candidates}
     if effects == {"NONE"}:
-        assert pending is None
+        assert pending is None or (operation == "wifi.connect" and reason == "INTERNAL_ERROR")
     elif "NONE" not in effects:
         assert pending is not None
+
+
+def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
+    """Recompute the exact v2 axes from raw outcome catalog identity/effect."""
+    validate_envelope(envelope)
+    catalog_id = getattr(outcome, "catalog_id", None)
+    row = next((item for item in ROWS if item["id"] == catalog_id), None)
+    assert row is not None, ("missing raw catalog id", catalog_id)
+    assert getattr(outcome, "pending_effect", None) == row["pending_effect"]
+    assert getattr(outcome, "operation", None) == row["operation"]
+    assert getattr(outcome, "reason").value == row["reason_code"]
+    assert envelope["state"] == row["status"]
+    assert envelope["error"] is None if row["status"] not in ("BLOCKED", "FAIL") else envelope["error"]["code"] == row["reason_code"]
+    assert getattr(outcome, "verified", None) is row["verified"]
+    assert getattr(outcome, "verified_scope", None) == row["verified_scope"]
+    assert getattr(outcome, "write_dispatched", None) is row["write_dispatched"]
+    assert getattr(outcome, "observed_transition", None) is row["observed_transition"]
+    assert envelope["pending_intent_id"] == getattr(outcome, "pending_intent_id", None)

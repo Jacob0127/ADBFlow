@@ -20,6 +20,8 @@ class PendingIntentPresent(Exception):
 
 _UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 _KEY = re.compile(r"^[0-9a-f]{64}$")
+_OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
+_MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
 _RESOLUTIONS = {"aborted", "rejected", "mismatch", "verified"}
 
 
@@ -44,10 +46,11 @@ class IntentStore:
         return f"{device_key}.json"
 
     @staticmethod
-    def _device(device: dict[str, Any] | None) -> dict[str, Any]:
+    def _device(device: dict[str, Any] | None, device_key: str) -> dict[str, Any]:
         if device is None:
             return {
-                "alias": "device", "masked_serial": "[REDACTED]",
+                "alias": f"device-{device_key[:10]}",
+                "masked_serial": f"[REDACTED_MAP_{device_key[10:26]}]",
                 "transport": "usb", "model": None, "identity_verified": False,
             }
         return dict(device)
@@ -57,8 +60,8 @@ class IntentStore:
         return (
             isinstance(device, dict)
             and set(device) == {"alias", "masked_serial", "transport", "model", "identity_verified"}
-            and isinstance(device.get("alias"), str) and bool(device.get("alias"))
-            and isinstance(device.get("masked_serial"), str) and bool(device.get("masked_serial"))
+            and isinstance(device.get("alias"), str) and _OPAQUE_ALIAS.fullmatch(device["alias"]) is not None
+            and isinstance(device.get("masked_serial"), str) and _MASKED_SERIAL.fullmatch(device["masked_serial"]) is not None
             and device.get("transport") == "usb"
             and (device.get("model") is None or isinstance(device.get("model"), str))
             and isinstance(device.get("identity_verified"), bool)
@@ -147,7 +150,7 @@ class IntentStore:
             "observed_transition": False,
             "verified": None,
             "verified_scope": "NONE",
-            "original_device": self._device(original_device),
+            "original_device": self._device(original_device, device_key),
         }
         if not self._validate(record):
             raise StateSecurityError("intent construction")

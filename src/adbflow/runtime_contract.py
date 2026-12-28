@@ -28,6 +28,8 @@ for _row in CONTRACT["exit_catalog"]:
 _UUID4 = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 )
+_OPAQUE_ALIAS = re.compile(r"^device-[0-9a-f]{10}$")
+_MASKED_SERIAL = re.compile(r"^\[REDACTED_(?:HMAC|MAP)_[0-9a-f]{16}\]$")
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _OBS_TYPES = CONTRACT["observation_contract"]["allowed_keys"]
 _MANUAL_REASONS = {
@@ -71,6 +73,10 @@ def _valid_uuid(value: object) -> bool:
     return isinstance(value, str) and _UUID4.fullmatch(value) is not None
 
 
+def is_canonical_uuid4(value: object) -> bool:
+    return _valid_uuid(value)
+
+
 def _valid_time(value: object) -> bool:
     if not isinstance(value, str) or not value:
         return False
@@ -89,8 +95,8 @@ def _valid_device(value: Any) -> bool:
     }:
         return False
     return (
-        isinstance(value["alias"], str) and bool(value["alias"])
-        and isinstance(value["masked_serial"], str) and bool(value["masked_serial"])
+        isinstance(value["alias"], str) and _OPAQUE_ALIAS.fullmatch(value["alias"]) is not None
+        and isinstance(value["masked_serial"], str) and _MASKED_SERIAL.fullmatch(value["masked_serial"]) is not None
         and value["transport"] == "usb"
         and (value["model"] is None or isinstance(value["model"], str))
         and isinstance(value["identity_verified"], bool)
@@ -246,8 +252,8 @@ def _valid_data(operation: str, reason: str, value: Any) -> bool:
                 if not isinstance(item["usb_eligible"], bool):
                     return False
                 if (
-                    not isinstance(item["alias"], str) or not item["alias"]
-                    or not isinstance(item["masked_serial"], str) or not item["masked_serial"]
+                    not isinstance(item["alias"], str) or _OPAQUE_ALIAS.fullmatch(item["alias"]) is None
+                    or not isinstance(item["masked_serial"], str) or _MASKED_SERIAL.fullmatch(item["masked_serial"]) is None
                     or any(item[key] is not None and not isinstance(item[key], str) for key in ("model", "product", "device"))
                 ):
                     return False
@@ -437,7 +443,11 @@ def validate_envelope_dict(envelope: Any) -> None:
     if not matched:
         raise ContractViolation("catalog axes")
     effects = {row["pending_effect"] for row in matched}
-    if effects == {"NONE"} and pending_id is not None:
+    archived_compensation = (
+        operation == "wifi.connect" and reason == "INTERNAL_ERROR"
+        and pending_id is not None
+    )
+    if effects == {"NONE"} and pending_id is not None and not archived_compensation:
         raise ContractViolation("unexpected pending id")
     if "NONE" not in effects and pending_id is None:
         raise ContractViolation("missing pending id")
@@ -449,30 +459,40 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
     if operation not in CONTRACT["operations"] or mode not in CONTRACT["operations"][operation]["modes"]:
         row = ROWS["global.closed_cli_rejection"]
         operation, mode = "invalid_request", "invalid_request"
-    elif outcome.write_dispatched is True and operation == "wifi.connect":
+    elif (
+        outcome.write_dispatched is True
+        and operation == "wifi.connect"
+        and _valid_uuid(outcome.pending_intent_id)
+    ):
         row = ROWS["wifi.connect.post_unknown_lock_release_failed"]
     else:
         row = ROWS_BY_OPERATION_REASON.get((operation, "INTERNAL_ERROR"), [None])[0]
         if row is None:
             row = ROWS["global.closed_cli_rejection"]
             operation, mode = "invalid_request", "invalid_request"
+    compensation_id = (
+        operation == "wifi.connect" and row["reason_code"] == "INTERNAL_ERROR"
+    )
     pending_id = (
         outcome.pending_intent_id
-        if row["pending_effect"] != "NONE" and _valid_uuid(outcome.pending_intent_id)
+        if (row["pending_effect"] != "NONE" or compensation_id)
+        and _valid_uuid(outcome.pending_intent_id)
         else None
     )
     manual = None
     next_step = None
     if row["reason_code"] == "OUTCOME_UNKNOWN":
         next_step = {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False}
-    return _envelope(
-        Outcome(operation=operation, mode=mode, reason=Reason(row["reason_code"]), device=outcome.device if _valid_device(outcome.device) else None, request_id=outcome.request_id, observed_at=outcome.observed_at, pending_intent_id=pending_id),
+    safe = _envelope(
+        Outcome(operation=operation, mode=mode, reason=Reason(row["reason_code"]), device=outcome.device if _valid_device(outcome.device) else None, request_id=outcome.request_id, observed_at=outcome.observed_at if outcome.observed_at is None or _valid_time(outcome.observed_at) else None, pending_intent_id=pending_id),
         row,
         observations=fixed_diagnostics(state_commit_failed=state_commit_failed),
         data={},
         manual=manual,
         next_step=next_step,
     )
+    validate_envelope_dict(safe)
+    return safe
 
 
 def validated_envelope(outcome: Outcome) -> dict[str, Any]:
@@ -499,6 +519,8 @@ def validated_envelope(outcome: Outcome) -> dict[str, Any]:
         pending_id = outcome.pending_intent_id
         if pending_id is not None and not _valid_uuid(pending_id):
             raise ContractViolation("pending id")
+        if not _valid_device(outcome.device):
+            raise ContractViolation("device")
         if outcome.pending_effect is not None and row["pending_effect"] != outcome.pending_effect:
             raise ContractViolation("pending effect")
         core = _envelope(
@@ -506,7 +528,7 @@ def validated_envelope(outcome: Outcome) -> dict[str, Any]:
                 operation=outcome.operation,
                 mode=outcome.mode,
                 reason=outcome.reason,
-                device=outcome.device if _valid_device(outcome.device) else None,
+                device=outcome.device,
                 request_id=outcome.request_id,
                 observed_at=observed_at,
                 pending_intent_id=pending_id,

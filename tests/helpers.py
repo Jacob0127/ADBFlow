@@ -134,7 +134,17 @@ def wifi_status_text(ssid: str | None = None, *, ip: str | None = None, enabled:
     return header + f'WifiInfo: SSID: "{ssid}", BSSID: 02:00:00:00:00:01, MAC: 02:00:00:00:00:02, IP: /{ip or "0.0.0.0"}, Supplicant state: {state}\n'
 
 
-def conflict_responses(transport: FakeTransport, *, airplane: str = "0", proxy: str = "null", connectivity: str = "NetworkAgentInfo transports: WIFI\n") -> None:
+def conflict_responses(
+    transport: FakeTransport,
+    *,
+    airplane: str = "0",
+    proxy: str = "null",
+    connectivity: str = (
+        "NetworkAgentInfo transports: WIFI\n"
+        "VPN transport: CLEAR\n"
+        "Captive portal: CLEAR\n"
+    ),
+) -> None:
     transport.always(("shell", "cmd", "wifi", "help"), ok("status\nconnect-network <ssid> open|owe|wpa2|wpa3 [<passphrase>]\n"))
     transport.always(("shell", "settings", "get", "global", "airplane_mode_on"), ok(airplane + "\n"))
     transport.always(("shell", "settings", "get", "global", "http_proxy"), ok(proxy + "\n"))

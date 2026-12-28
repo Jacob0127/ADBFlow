@@ -6,19 +6,31 @@ import getpass
 import io
 import json
 import re
+import signal
 import sys
+import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, TextIO
+from uuid import uuid4
 
 from .clock import Clock, SystemClock
 from .contracts import CONTRACT, INPUT_OPTION_TYPES, Outcome, Reason, Request, exit_code
 from .runtime_contract import fixed_diagnostics, validate_envelope_dict
-from .redaction import masked_serial, opaque_alias, valid_open_ssid, valid_serial
+from .redaction import valid_open_ssid
 
 
 class RequestError(Exception):
     """Fixed parse rejection; no argv text is stored."""
+
+
+_INTERNAL_MESSAGE_JSON = json.dumps(
+    CONTRACT["reason_definitions"]["INTERNAL_ERROR"]["message"], ensure_ascii=True
+)
+_CANCEL_OPERATIONS = frozenset(
+    CONTRACT["reachability_freeze"]["USER_CANCELLED"]["operations"]
+)
 
 
 def _option_type(name: str, spec: dict[str, Any]) -> dict[str, Any]:
@@ -191,13 +203,7 @@ def dry_run_outcome(request: Request, clock: Clock) -> Outcome:
         operation="wifi.connect",
         mode="dry_run",
         reason=Reason.PLAN_ONLY,
-        device={
-            "alias": opaque_alias(request.serial),
-            "masked_serial": masked_serial(request.serial),
-            "transport": "usb",
-            "model": None,
-            "identity_verified": False,
-        },
+        device=None,
         verified=None,
         verified_scope="PLAN_ONLY",
         observations=fixed_diagnostics(),
@@ -210,10 +216,105 @@ def serialize_envelope(envelope: dict[str, Any]) -> str:
     return json.dumps(envelope, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
 
 
+def _encode_validated(envelope: dict[str, Any]) -> str:
+    validate_envelope_dict(envelope)
+    return json.dumps(envelope, ensure_ascii=True, allow_nan=False, sort_keys=False, separators=(",", ":"))
+
+
+def _literal_internal_failure(clock: Clock, operation: object, mode: object) -> str:
+    """Last-resort fixed JSON bytes that do not call any replaceable validator."""
+    if (
+        isinstance(operation, str) and operation in CONTRACT["operations"]
+        and isinstance(mode, str) and mode in CONTRACT["operations"][operation]["modes"]
+    ):
+        state, reason, error = (
+            "FAIL",
+            "INTERNAL_ERROR",
+            '{"code":"INTERNAL_ERROR","sanitized_message":' + _INTERNAL_MESSAGE_JSON + "}",
+        )
+    else:
+        operation, mode = "invalid_request", "invalid_request"
+        state, reason, error = "NOT_RUN", "INVALID_REQUEST", "null"
+    return (
+        '{"schema_version":"2.0","contract_id":"adbflow-phase1-v2-hardened",'
+        + '"request_id":"' + str(uuid4()) + '",'
+        + '"operation":"' + operation + '",'
+        + '"mode":"' + mode + '",'
+        + '"device":null,"state":"' + state + '","ok":false,'
+        + '"write_dispatched":false,"observed_transition":false,"verified":null,'
+        + '"verified_scope":"NONE","reason_code":"' + reason + '",'
+        + '"error":' + error + ',"manual_action":null,"next":null,'
+        + '"observations":{"state_commit_failed":true,"lock_release_failed":false,'
+        + '"lock_ownership_lost":false,"transport_calls":0,"device_read_calls":0,'
+        + '"write_start_calls":0,"authorization_check_performed":false,'
+        + '"local_disposition_confirmed":false},"pending_intent_id":null,"data":{},'
+        + '"observed_at":"' + clock.now().strftime("%Y-%m-%dT%H:%M:%SZ") + '"}'
+    )
+
+
+def _final_json_bytes(outcome: Outcome, clock: Clock) -> tuple[str, int]:
+    try:
+        envelope = outcome.envelope()
+        return serialize_envelope(envelope), exit_code(envelope["reason_code"])
+    except Exception:
+        fallback = Outcome(
+            operation=outcome.operation,
+            mode=outcome.mode,
+            reason=Reason.INTERNAL_ERROR,
+            device=None,
+            write_dispatched=False,
+            observed_transition=False,
+            verified=None,
+            verified_scope="NONE",
+            observations=fixed_diagnostics(state_commit_failed=True),
+            observed_at=clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        )
+        try:
+            envelope = fallback.envelope()
+            return _encode_validated(envelope), exit_code(Reason.INTERNAL_ERROR)
+        except Exception:
+            return _literal_internal_failure(clock, outcome.operation, outcome.mode), exit_code(Reason.INTERNAL_ERROR)
+
+
 @dataclass
 class CLIContext:
     service: Any
     clock: Clock
+
+
+@contextmanager
+def _cooperative_cancel_signals(service: Any) -> Any:
+    """Map real terminal cancellation signals to the service's cooperative token."""
+    cancel = getattr(service, "cancel", None)
+    installed: list[tuple[int, Any]] = []
+    if (
+        cancel is not None
+        and callable(getattr(cancel, "cancel", None))
+        and threading.current_thread() is threading.main_thread()
+    ):
+        names = ["SIGINT", "SIGTERM"]
+        if hasattr(signal, "SIGBREAK"):
+            names.append("SIGBREAK")
+        for name in names:
+            number = getattr(signal, name, None)
+            if number is None:
+                continue
+            def request_cancel(_signum: int, _frame: object, token: Any = cancel) -> None:
+                token.cancel()
+            try:
+                previous = signal.getsignal(number)
+                signal.signal(number, request_cancel)
+                installed.append((number, previous))
+            except (ValueError, OSError):
+                continue
+    try:
+        yield
+    finally:
+        for number, previous in reversed(installed):
+            try:
+                signal.signal(number, previous)
+            except (ValueError, OSError):
+                pass
 
 
 def production_context() -> CLIContext:
@@ -236,9 +337,12 @@ def run_cli(
     error_stream = stderr if stderr is not None else sys.stderr
     # Parse-time rejection must not build a service, touch state, or inspect ADB.
     rejection_clock = context.clock if context is not None else SystemClock()
+    request: Request | None = None
     try:
         request = parse_request(argv, input_stream, error_stream)
     except RequestError:
+        outcome = rejection_outcome(rejection_clock)
+    except KeyboardInterrupt:
         outcome = rejection_outcome(rejection_clock)
     else:
         if request.operation == "wifi.connect" and request.mode == "dry_run":
@@ -246,7 +350,25 @@ def run_cli(
         else:
             runtime = context or production_context()
             try:
-                outcome = runtime.service.execute(request)
+                with _cooperative_cancel_signals(runtime.service):
+                    outcome = runtime.service.execute(request)
+            except KeyboardInterrupt:
+                outcome = Outcome(
+                    operation=request.operation,
+                    mode=request.mode,
+                    reason=(
+                        Reason.USER_CANCELLED
+                        if request.operation in _CANCEL_OPERATIONS
+                        else Reason.INTERNAL_ERROR
+                    ),
+                    device=None,
+                    write_dispatched=False,
+                    observed_transition=False,
+                    verified=None,
+                    verified_scope="NONE",
+                    observations=fixed_diagnostics(),
+                    observed_at=runtime.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                )
             except Exception:
                 # Fixed template only; no exception text, argv, environment, or raw output is printed.
                 outcome = Outcome(
@@ -261,10 +383,10 @@ def run_cli(
                     observations=fixed_diagnostics(state_commit_failed=True),
                     observed_at=runtime.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
                 )
-    envelope = outcome.envelope()
-    output_stream.write(serialize_envelope(envelope) + "\n")
+    line, returncode = _final_json_bytes(outcome, rejection_clock)
+    output_stream.write(line + "\n")
     output_stream.flush()
-    return exit_code(outcome.reason)
+    return returncode
 
 
 def main() -> int:

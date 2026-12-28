@@ -19,6 +19,17 @@ class StateSecurityError(Exception):
 
 _SID_RE = re.compile(r"S-1-[0-9-]+")
 _SID_CACHE: str | None = None
+_TRUSTED_WINDOWS_SIDS = {
+    "S-1-5-18",       # LOCAL SYSTEM
+    "S-1-5-32-544",   # BUILTIN\Administrators
+    "S-1-3-4",        # OWNER RIGHTS
+}
+_SDDL_SID_ALIASES = {
+    "SY": "S-1-5-18",
+    "BA": "S-1-5-32-544",
+    "OW": "S-1-3-4",
+    "WD": "S-1-1-0",
+}
 
 
 def _is_linklike(path: Path) -> bool:
@@ -52,10 +63,10 @@ def _windows_sid() -> str:
     return _SID_CACHE
 
 
-def _windows_dacl_is_strict(path: Path, sid: str) -> bool:
-    """Read the DACL without rewriting an already explicit current-user ACL."""
+def _windows_dacl_state(path: Path, sid: str) -> tuple[bool, set[str], set[str]]:
+    """Read the DACL and return strictness plus untrusted allow/deny SIDs."""
     if os.name != "nt":
-        return False
+        return False, set(), set()
     advapi = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi.GetNamedSecurityInfoW.argtypes = (
@@ -76,56 +87,100 @@ def _windows_dacl_is_strict(path: Path, sid: str) -> bool:
     dacl = ctypes.c_void_p()
     try:
         error = advapi.GetNamedSecurityInfoW(
-            str(path), 1, 4, None, None, ctypes.byref(dacl), None,
+            str(path), 1, 5, None, None, ctypes.byref(dacl), None,
             ctypes.byref(descriptor),
         )
         if error != 0 or not descriptor.value:
-            return False
+            return False, set(), set()
         text_ptr = ctypes.c_void_p()
         text_len = ctypes.c_uint32()
         if not advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            descriptor, 1, 4, ctypes.byref(text_ptr), ctypes.byref(text_len),
+            descriptor, 1, 5, ctypes.byref(text_ptr), ctypes.byref(text_len),
         ):
-            return False
+            return False, set(), set()
         try:
             sddl = ctypes.wstring_at(text_ptr.value, text_len.value)
         finally:
             kernel32.LocalFree(text_ptr)
-        if not sddl.startswith("D:"):
-            return False
-        control, sep, aces = sddl[2:].partition("(")
-        if not sep or "P" not in control:
-            return False
+        dacl_at = sddl.find("D:")
+        if dacl_at < 0:
+            return False, set(), set()
+        owner_match = re.match(r"O:([A-Za-z0-9-]+)(?:G:|D:)", sddl)
+        owner_sid = _SDDL_SID_ALIASES.get(owner_match.group(1), owner_match.group(1)) if owner_match else None
+        owner_ok = owner_sid == sid
+        control, sep, aces = sddl[dacl_at + 2:].partition("(")
+        if not sep:
+            return False, set(), set()
         acl_entries = re.findall(r"\(([^()]*)\)", "(" + aces)
+        current_full = False
+        untrusted_allow: set[str] = set()
+        untrusted_deny: set[str] = set()
+        trusted_only = True
         for entry in acl_entries:
             ace_type, flags, rights, _object, _inherit, ace_sid = entry.split(";")
-            if (
+            normalized = _SDDL_SID_ALIASES.get(ace_sid, ace_sid)
+            if ace_type == "A" and normalized == sid and (
                 ace_type == "A"
                 and "OI" in flags and "CI" in flags
                 and rights in ("FA", "GA", "0x1f01ff")
-                and ace_sid == sid
             ):
-                return True
-        return False
+                current_full = True
+            elif ace_type == "A" and normalized in _TRUSTED_WINDOWS_SIDS:
+                pass
+            elif ace_type == "A":
+                untrusted_allow.add(normalized)
+                trusted_only = False
+            else:
+                if normalized not in _TRUSTED_WINDOWS_SIDS:
+                    untrusted_deny.add(normalized)
+                trusted_only = False
+        strict = (
+            owner_ok and "P" in control and current_full
+            and not untrusted_allow and not untrusted_deny and trusted_only
+        )
+        return strict, untrusted_allow, untrusted_deny
     finally:
         if descriptor.value:
             kernel32.LocalFree(descriptor)
 
 
+def _windows_dacl_is_strict(path: Path, sid: str) -> bool:
+    """Read the DACL without rewriting an already strict current-user ACL."""
+    strict, _allow, _deny = _windows_dacl_state(path, sid)
+    return strict
+
+
 def _restrict_acl(path: Path) -> None:
     if os.name == "nt":
-        if _windows_dacl_is_strict(path, _windows_sid()):
+        current_sid = _windows_sid()
+        strict, untrusted_allow, untrusted_deny = _windows_dacl_state(path, current_sid)
+        if strict:
             return
         icacls = Path(r"C:\Windows\System32\icacls.exe")
+        arguments = [str(icacls), str(path), "/inheritance:r"]
+        if untrusted_allow:
+            arguments.extend(["/remove:g", *[f"*{value}" for value in sorted(untrusted_allow)]])
+        if untrusted_deny:
+            arguments.extend(["/remove:d", *[f"*{value}" for value in sorted(untrusted_deny)]])
+        arguments.extend(["/grant:r", f"*{current_sid}:(OI)(CI)F"])
         try:
+            owner_completed = subprocess.run(
+                [str(icacls), str(path), "/setowner", f"*{current_sid}"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=10.0, check=False, shell=False,
+            )
             completed = subprocess.run(
-                [str(icacls), str(path), "/inheritance:r", "/grant:r", f"*{_windows_sid()}:(OI)(CI)F"],
+                arguments,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 timeout=10.0, check=False, shell=False,
             )
         except Exception as exc:
             raise StateSecurityError("acl") from exc
-        if completed.returncode != 0:
+        if (
+            owner_completed.returncode != 0
+            or completed.returncode != 0
+            or not _windows_dacl_is_strict(path, current_sid)
+        ):
             raise StateSecurityError("acl")
     else:
         try:

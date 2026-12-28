@@ -157,6 +157,7 @@ class WifiSnapshot:
     other_network_associated: bool
     current_ssid_known: bool
     observable: bool = True
+    intermediate: bool = False
 
 
 def _extract_ssids(text: str) -> list[str]:
@@ -215,16 +216,19 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         or "is connected to" in lower
     )
     disconnected = (
-        re.search(r"\bsupplicant state\s*[:=]\s*(?:disconnected|inactive|scanning)\b", lower) is not None
+        re.search(r"\bsupplicant state\s*[:=]\s*(?:disconnected|inactive)\b", lower) is not None
         or re.search(r"\bstate\s*[:=]\s*(?:disconnected|inactive)\b", lower) is not None
     )
     associating = re.search(r"\bsupplicant state\s*[:=]\s*associating\b", lower) is not None
+    scanning = re.search(r"\bsupplicant state\s*[:=]\s*(?:scanning|authenticating)\b", lower) is not None
+    intermediate = bool(enabled and (associating or scanning))
     ssids = _extract_ssids(text)
     known = [value for value in ssids if value and value.lower() not in ("<unknown ssid>", "<none>", "unknown", "none")]
     target_match = any(value == target_ssid for value in known)
     associated = bool(enabled and (connected or associating) and target_match)
     # A connected state without a trustworthy current SSID is not safe to auto-switch.
     ip_known = re.search(r"\bip(?:_address| address)?\s*[:=/]", lower) is not None
+    usable_ip = bool(enabled and _usable_ip(text))
     other = bool(enabled and connected and known and not (target_match and len(known) == 1))
     observable = bool(
         disabled
@@ -232,17 +236,17 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         or enabled
         and (
             disconnected
-            or associating and bool(known)
-            or connected and bool(known) and (not target_match or ip_known)
+            or connected and bool(known) and (not target_match or ip_known and usable_ip)
         )
     )
     return WifiSnapshot(
         wifi_enabled=bool(enabled),
         associated_target=associated,
-        has_usable_ip=bool(enabled and _usable_ip(text)),
+        has_usable_ip=usable_ip,
         other_network_associated=other,
         current_ssid_known=bool(known),
         observable=observable,
+        intermediate=intermediate,
     )
 
 
@@ -263,8 +267,10 @@ def parse_proxy_setting(raw: bytes) -> bool | None:
     if text is None:
         return None
     stripped = text.strip()
-    if stripped in ("", "null", ":0", "0"):
+    if stripped in ("null", ":0", "0"):
         return False
+    if not stripped:
+        return None
     if re.search(r"error|exception|denied|unavailable|invalid|unknown", stripped, re.I):
         return None
     if len(stripped) <= 512 and "\n" not in stripped:
@@ -274,8 +280,8 @@ def parse_proxy_setting(raw: bytes) -> bool | None:
 
 @dataclass(frozen=True)
 class ConflictObservation:
-    vpn_active: bool
-    portal_suspected: bool
+    vpn_active: bool | None
+    portal_suspected: bool | None
     airplane_mode_on: bool = False
     proxy_active: bool = False
 
@@ -287,11 +293,24 @@ def parse_connectivity_conflicts(raw: bytes) -> ConflictObservation | None:
     lower = text.lower()
     if re.search(r"error|exception|denied|timeout|unavailable|unknown|truncated", lower):
         return None
-    recognized = re.search(r"networkagentinfo|transports?\s*[:=]|\bwifi\b|\bmobile\b|\bvpn\b|portal|captive_portal|type\s*:", lower) is not None
-    if not recognized:
+    network = re.search(
+        r"(?im)^\s*networkagentinfo\s+transports?\s*[:=]\s*(?:wifi|mobile|ethernet|bluetooth|vpn)\s*$",
+        text,
+    )
+    vpn_line = re.search(
+        r"(?im)^\s*vpn(?:\s+transport)?\s*[:=]\s*"
+        r"(clear|none|inactive|absent|active|present|on|off)\s*$",
+        text,
+    )
+    portal_line = re.search(
+        r"(?im)^\s*captive(?:[\s_]+)?portal\s*[:=]\s*"
+        r"(clear|none|false|no|suspected|true|yes)\s*$",
+        text,
+    )
+    if network is None or vpn_line is None or portal_line is None:
         return None
-    vpn = bool(re.search(r"transports:\s*vpn|type:\s*vpn|\bvpn\s*network", lower))
-    portal = "captive_portal" in lower or "captive portal" in lower
+    vpn = vpn_line.group(1).lower() in ("active", "present", "on")
+    portal = portal_line.group(1).lower() in ("suspected", "true", "yes")
     return ConflictObservation(vpn_active=vpn, portal_suspected=portal)
 
 
@@ -303,7 +322,7 @@ class WifiHelpSupport:
 
 def parse_wifi_help(raw: bytes) -> WifiHelpSupport | None:
     text = clean_text(raw)
-    if text is None:
+    if text is None or not text.strip():
         return None
     lower = text.lower()
     has_connect = "connect-network" in lower
@@ -327,7 +346,7 @@ def parse_package_presence(raw: bytes) -> set[str] | None:
                 found.add(name)
     if re.search(r"permission denial|securityexception", text, re.I):
         return None
-    if text.strip() and not recognized:
+    if not recognized:
         return None
     return found
 

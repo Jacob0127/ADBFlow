@@ -10,7 +10,7 @@ from adbflow.transport import ResultStatus
 from tests.helpers import (
     OTHER_SERIAL, SERIAL, SSID, conflict_responses, make_harness, ok, result, wifi_status_text,
 )
-from tests.validators import validate_envelope
+from tests.validators import validate_envelope, validate_outcome
 
 
 class WorkflowBase(unittest.TestCase):
@@ -21,7 +21,7 @@ class WorkflowBase(unittest.TestCase):
 
     def assert_outcome(self, outcome, state: str, code: int, reason: str) -> None:
         envelope = outcome.envelope()
-        validate_envelope(envelope)
+        validate_outcome(outcome, envelope)
         self.assertEqual(envelope["state"], state)
         self.assertEqual(exit_code(outcome.reason), code)
         self.assertEqual(envelope["reason_code"], reason)
@@ -151,16 +151,16 @@ class ConnectStateMachineTests(WorkflowBase):
         cases = [
             ({"enabled": False}, "WIFI_DISABLED"),
             ({"airplane": "1"}, "STATE_CONFLICT"),
-            ({"connectivity": "NetworkAgentInfo transports: VPN\n"}, "STATE_CONFLICT"),
+            ({"connectivity": "NetworkAgentInfo transports: VPN\nVPN transport: ACTIVE\nCaptive portal: CLEAR\n"}, "STATE_CONFLICT"),
             ({"proxy": "10.0.0.8:8080"}, "STATE_CONFLICT"),
-            ({"connectivity": "CAPTIVE_PORTAL network\n"}, "STATE_CONFLICT"),
+            ({"connectivity": "NetworkAgentInfo transports: WIFI\nVPN transport: CLEAR\nCAPTIVE_PORTAL: SUSPECTED\n"}, "STATE_CONFLICT"),
             ({"other": True}, "STATE_CONFLICT"),
         ]
         for case, expected in cases:
             with self.subTest(case=case):
                 h = self.make()
                 h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
-                conflict_responses(h.transport, airplane=case.get("airplane", "0"), proxy=case.get("proxy", "null"), connectivity=case.get("connectivity", "NetworkAgentInfo transports: WIFI\n"))
+                conflict_responses(h.transport, airplane=case.get("airplane", "0"), proxy=case.get("proxy", "null"), connectivity=case.get("connectivity", "NetworkAgentInfo transports: WIFI\nVPN transport: CLEAR\nCaptive portal: CLEAR\n"))
                 text = wifi_status_text(enabled=False) if case.get("enabled") is False else wifi_status_text("lab-other-network", ip="10.9.9.9") if case.get("other") else wifi_status_text()
                 h.transport.always(("shell", "cmd", "wifi", "status"), ok(text))
                 outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))

@@ -157,11 +157,18 @@ class AuthorizationAndInventoryTests(WorkflowBase):
         self.assertEqual(outcome.verified_scope, "AUTHORIZATION_METADATA")
         serialized = json.dumps(outcome.envelope())
         self.assertNotIn(SERIAL, serialized)
-        auth_file = next(h.root.directory("auth").glob("*.json"))
+        key = canonical_device_key(SERIAL)
+        auth_file = h.root.directory("auth") / f"{key}.json"
         stored = json.loads(auth_file.read_text(encoding="ascii"))
-        self.assertEqual(stored["serial"], SERIAL)
+        self.assertEqual(stored["canonical_device_key"], key)
+        self.assertNotIn("serial", stored)
+        self.assertTrue(stored["masked_serial"].startswith("[REDACTED_HMAC_"))
+        self.assertNotEqual(stored["alias"], "lab-a")
         self.assertEqual(stored["actions"], ["check", "wifi_open_apply"])
         self.assertTrue(stored["not_timeprice"])
+        for path in h.root.directory("auth").iterdir():
+            self.assertNotIn(SERIAL, path.read_bytes().decode("latin-1"))
+            self.assertNotIn("lab-a", path.read_bytes().decode("latin-1"))
 
     def test_authorization_register_refuses_offline_unauthorized_network_and_unknown(self) -> None:
         cases = (

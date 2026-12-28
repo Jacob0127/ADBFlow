@@ -19,8 +19,8 @@ from .parsers import (
     parse_safe_model, parse_sdk, parse_uid, parse_wifi_help, parse_wifi_status,
     trusted_adb_version,
 )
-from .redaction import canonical_device_key, masked_serial, opaque_alias, valid_serial
-from .runtime_contract import ROWS, fixed_diagnostics
+from .redaction import canonical_device_key
+from .runtime_contract import ROWS, fixed_diagnostics, is_canonical_uuid4
 from .state import SecureStateRoot, StateSecurityError, default_state_root
 from .transport import AdbTransport, ResultStatus, TransportResult, production_transport
 
@@ -30,6 +30,9 @@ _STABILITY_SAMPLES = 2
 _STABILITY_INTERVAL = 0.05
 _DEVICE_TIMEOUT = 8.0
 _WRITE_TIMEOUT = 12.0
+_CANCEL_OPERATIONS = frozenset(
+    CONTRACT["reachability_freeze"]["USER_CANCELLED"]["operations"]
+)
 
 
 class ReadFailure(Exception):
@@ -147,6 +150,11 @@ class AdbFlowService:
                 "reason_code": requested.value,
                 "automatic": False,
             }
+        pending_intent_id = fields.pop("pending_intent_id", None)
+        if pending_intent_id is not None and not is_canonical_uuid4(pending_intent_id):
+            raise StateSecurityError("pending intent identity")
+        if row["write_dispatched"] is True and not is_canonical_uuid4(pending_intent_id):
+            raise StateSecurityError("dispatch without durable intent identity")
         return Outcome(
             operation=req.operation,
             mode=req.mode,
@@ -158,7 +166,7 @@ class AdbFlowService:
             verified_scope=fields.pop("verified_scope", row["verified_scope"]),
             manual_action=manual,
             next_step=next_step,
-            pending_intent_id=fields.pop("pending_intent_id", None),
+            pending_intent_id=pending_intent_id,
             observations=observations,
             data=fields.pop("data", {}) or {},
             observed_at=_iso(self.clock),
@@ -168,15 +176,10 @@ class AdbFlowService:
 
     @staticmethod
     def _base_device(serial: str | None) -> dict[str, Any] | None:
-        if serial is None:
-            return None
-        return {
-            "alias": opaque_alias(serial),
-            "masked_serial": masked_serial(serial),
-            "transport": "usb",
-            "model": None,
-            "identity_verified": False,
-        }
+        # A CLI serial or its textual shape is not transport evidence. Until a
+        # host inventory item proves local physical USB, no device object is
+        # emitted.
+        return None
 
     @staticmethod
     def _device(
@@ -184,11 +187,16 @@ class AdbFlowService:
         record: dict[str, Any] | None,
         identity: Identity | None = None,
         identity_verified: bool = False,
-    ) -> dict[str, Any]:
-        alias = record.get("alias") if isinstance(record, dict) and isinstance(record.get("alias"), str) else opaque_alias(serial)
+    ) -> dict[str, Any] | None:
+        if not isinstance(record, dict) or record.get("transport") != "usb":
+            return None
+        alias = record.get("alias")
+        masked = record.get("masked_serial")
+        if not isinstance(alias, str) or not alias or not isinstance(masked, str) or not masked:
+            return None
         return {
             "alias": alias,
-            "masked_serial": masked_serial(serial),
+            "masked_serial": masked,
             "transport": "usb",
             "model": identity.model if identity else None,
             "identity_verified": identity_verified,
@@ -363,6 +371,8 @@ class AdbFlowService:
         proxy_a = self._parsed(serial, ("shell", "settings", "get", "global", "http_proxy"), parse_proxy_setting)
         proxy_b = self._parsed(serial, ("shell", "settings", "get", "global", "global_http_proxy_host"), parse_proxy_setting)
         connectivity = self._parsed(serial, ("shell", "dumpsys", "connectivity"), parse_connectivity_conflicts)
+        if connectivity.vpn_active is None or connectivity.portal_suspected is None:
+            raise ReadFailure(Reason.OBSERVATION_UNAVAILABLE)
         return ConflictObservation(
             vpn_active=connectivity.vpn_active,
             portal_suspected=connectivity.portal_suspected,
@@ -434,6 +444,47 @@ class AdbFlowService:
             else:
                 outcome = self._out(req, Reason.INTERNAL_ERROR, device=self._base_device(req.serial))
             outcome.observations["state_commit_failed"] = True
+        except KeyboardInterrupt:
+            if self._dispatch_attempted and req.operation == "wifi.connect":
+                outcome = self._out(
+                    req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.post_internal",
+                    device=self._armed_device, pending_intent_id=self._armed_intent_id,
+                )
+                outcome.observations["state_commit_failed"] = True
+            elif req.operation in _CANCEL_OPERATIONS:
+                if (
+                    req.operation == "wifi.connect"
+                    and req.serial is not None
+                    and self._armed_intent_id is not None
+                ):
+                    try:
+                        with self.locks.acquire(req.serial) as lock:
+                            pending = self.intents.pending(canonical_device_key(req.serial))
+                            if pending is not None and pending["intent_id"] == self._armed_intent_id:
+                                self.intents.archive(pending, "aborted", lock=lock)
+                    except Exception:
+                        outcome = self._out(
+                            req, Reason.USER_CANCELLED,
+                            catalog_id="wifi.connect.start_cancelled_archive_failed",
+                            device=self._armed_device, pending_intent_id=self._armed_intent_id,
+                        )
+                        outcome.observations["state_commit_failed"] = True
+                    else:
+                        outcome = self._out(
+                            req, Reason.USER_CANCELLED,
+                            catalog_id="wifi.connect.start_cancelled",
+                            device=self._armed_device, pending_intent_id=self._armed_intent_id,
+                        )
+                else:
+                    outcome = self._out(
+                        req, Reason.USER_CANCELLED,
+                        device=self._armed_device,
+                    )
+            else:
+                outcome = self._out(
+                    req, Reason.INTERNAL_ERROR, device=self._armed_device
+                )
+                outcome.observations["state_commit_failed"] = True
         except Exception:
             if self._dispatch_attempted and req.operation == "wifi.connect":
                 outcome = self._out(
@@ -779,8 +830,20 @@ class AdbFlowService:
         # and stop at OUTCOME_UNKNOWN.
         try:
             self._note_authority_check()
-            self.auth.snapshot_locked(lock, serial, "wifi_open_apply", self.clock.now())
+            post_snapshot = self.auth.snapshot_locked(
+                lock, serial, "wifi_open_apply", self.clock.now()
+            )
             lock.assert_owned(key)
+            post_epoch = post_snapshot.revocation_epoch
+            post_generation = post_snapshot.authority_generation
+            if post_epoch is None or post_generation is None:
+                raise StateSecurityError("post-dispatch authority missing")
+            if post_epoch < expected_epoch:
+                raise StateSecurityError("post-dispatch epoch regressed")
+            if post_epoch == expected_epoch and post_generation != expected_generation:
+                raise StateSecurityError("post-dispatch epoch/generation mismatch")
+            if post_epoch > expected_epoch and post_generation <= expected_generation:
+                raise StateSecurityError("post-dispatch epoch without generation")
         except (StateSecurityError, LockInfrastructureError):
             outcome = self._out(
                 req, Reason.OUTCOME_UNKNOWN, catalog_id="wifi.connect.post_internal",
@@ -1044,7 +1107,7 @@ class AdbFlowService:
             return outcome
         return self._out(
             req, Reason.AUTHORIZATION_REGISTERED, catalog_id="auth.register.registered",
-            device=self._device(req.serial, {"alias": req.alias}), verified=True,
+            device=self._device(req.serial, {"alias": req.alias, "transport": "usb"}), verified=True,
             data={"authorizations": [safe_record]},
             observations={"pending_intent_count": None},
         )

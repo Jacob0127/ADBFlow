@@ -1,79 +1,87 @@
-# BL-03（Item102）P0 保守实现报告
+# BL-03（Item102）M1–M8 复核修正报告
 
 分支：fix/adbflow-bl03-auth-contract
 基线：90c5b5f0fec5406e94a8342a12598a680a63aec1
-权威：src/adbflow/contract_v2.json（APPROVED_FROZEN_AUTHORITATIVE）
-最终提交 HEAD 见提交后的 worker_done --report-path。本分支未改 contract_v2.json、其 schema、生成文档、冻结 v1 或历史证据。
+上一候选：88325be26e4ac4e883e87a5e714b269e96f116ed（按独立审阅意见修正，不再作为可合并证据）
+最终 HEAD：见提交后的 worker_done --report-path
 
-## 冻结契约先读结论
+状态：已修正并提交独立重审，不声称审阅通过或可合并。独立 QA 仍为 PENDING_NOT_SIGNED；未获真机、真实 ADB、网络、凭据、认证或 API37 生产放行。权威 contract_v2.json、schema、生成文档、冻结 v1、QA 与其它分支均未修改。
 
-py tools\validate_contract_v2.py --self-test 返回 rc=0，耗时 2.596 秒。结果为 14 个 operation、46 个 reason、230 个完整出口行，语义投影 SHA-256 为 5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22；23/23 注入损坏均被具体断言拒绝，生成 Markdown 无漂移。未发现需要停止实施的契约内部矛盾。
+上一报告的实测数字及关于真实取消、USB、DACL、epoch 根证据的表述由本报告和本次提交取代。旧 88325be2 只保留作发现问题的历史候选。
 
-独立 QA 仍为 PENDING_NOT_SIGNED。本报告只记录离线实现和测试，不代表 QA 签核、产品签核、真机或 API37 生产/认证授权。
+## M1：失败信封与 pending 身份
 
-## 全局原子迁移
+- workflow 的出站构造器在产生派发 Outcome 前强制检查规范 UUIDv4；write_dispatched=true 行缺有效 intent id 时直接 StateSecurityError。派发尝试前保存真实内存 armed ID、原设备与 attempt 事实，外层故障仍可携带完整核心事实。
+- runtime_contract 的失败模板仅在存在有效原 pending id 时选择 write=true 的 OUTCOME_UNKNOWN；无 pid 或坏 pid 的非法 write=true 输入只输出 INTERNAL_ERROR、write=false、verified=null、pending=null。模板返回前再次执行生产校验。
+- CLI 最终字节先经生产校验和序列化；lookup、validator 或 serializer 故障依次降级为已验证 INTERNAL_ERROR，最后使用不调用可替换序列化器的封闭 ASCII JSON 模板。有效 dispatched 事实不会被伪造 UUID、回滚成 PASS 或输出非法二次错误。
+- BL-02 补偿接口：合法补偿性 INTERNAL_ERROR 若已成功归档 aborted intent，可在 wifi.connect/INTERNAL_ERROR 下保留规范 archived ID 和 pending_count=0。失败模板不再剥掉合法 history ID；非法 write=true 缺 pid 仍不能借该规则输出。
+- 证据：tests/test_failure_envelope.py 覆盖缺/坏 pid、坏 mode/reason/device/data、lookup/serialize/json 故障最终字节与补偿 archived ID；生产 validator 与独立 oracle 均重新校验。
 
-生产 contracts.py 只加载 contract_v2.json。Reason、退出码、状态、允许 reason、操作/模式和入口选择全部来自该 v2 文件，不再加载或合并 v1 façade。v1 旧名只出现在冻结 JSON 的审计映射中，不是运行时枚举。
+## M2：UNKNOWN、完整性与写后终态
 
-runtime_contract.py 是统一出站校验器：
+- WifiSnapshot 区分 observable、intermediate 与完整终态。ASSOCIATING、scanning/authenticating、COMPLETED 但无可用地址或地址字段缺失均为 UNKNOWN，不再落为 mismatch/verified=false。只有明确 DISCONNECTED、其他完整终态可形成可信否定；写后捕获 OBSERVATION_UNAVAILABLE 时返回 OUTCOME_UNKNOWN/null、write=true、pending dispatched 保留，不归档。
+- proxy 仅在显式 null、:0 或 0 时为 CLEAR；空串和异常文本为 UNKNOWN。connectivity 必须同时给出 network transport、VPN CLEAR/ACTIVE 与 portal CLEAR/SUSPECTED 完整字段；旧单行最小响应、部分或含糊文本不再作为 CLEAR。
+- pm presence 不再把空列表或噪声当作 GMS 缺失；只有有效非空 package listing 且目标包不在其中才是可信否定。空 pm、空 proxy、不完整 connectivity 端到端均返回 OBSERVATION_UNAVAILABLE/null、零写。
+- 证据：tests/test_bl03_v2.py 覆盖写后 ASSOCIATING/no-IP 两变体与空/不完整辅助证据端到端测试；既有一致、异常、截断测试继续经独立 v2 oracle。BL-01 完整 parser 最终整合后仍须满足同一三态规则。
 
-- 以 catalog_id 或 operation/reason/status/exit/verified/scope/write/transition/pending effect 精确匹配冻结行；按 schema 2.0 输出 contract_id=adbflow-phase1-v2-hardened、规范 UUIDv4 request_id、pending_intent_id、固定 cleanup/call diagnostics 和封闭 data/observations。
-- 校验 operation、mode、reason、phase/catalog row、state/exit code、verified/scope、write/transition、error、manual/next、pending effect 和 schema。非法核心事实 fail-closed 为同操作 INTERNAL_ERROR（写事实已建立时保留为 OUTCOME_UNKNOWN），不会输出越界 reason 或旧消息。
-- 可选 diagnostics/data 若不能安全序列化，只丢弃可选展示字段，保留已校验核心结果。Outcome.verified 默认值为 JSON null，不会默认成 false。
-- 错误信封始终使用 reason_definitions[reason].message；manual/next 必须与 v2 模板完全一致。
+## M3：真实入口取消
 
-旧到新映射保持显式：VERIFY_UNAVAILABLE 到 OBSERVATION_UNAVAILABLE（BLOCKED/20、verified=null），INTENT_DISPOSED 到 LOCAL_DISPOSITION_RECORDED（PASS/0、verified=null）。check 与 google.guide 不再发旧 PENDING_INTENT；intent.dispose 不再请求实时授权或发 DEVICE_UNAUTHORIZED。
+- CLI 在服务执行窗口安装并恢复实际 OS signal handlers：SIGINT、SIGTERM，以及 Windows SIGBREAK。handler 只设置服务原有 cooperative CancelToken；transport 在 Popen 前再次采样，运行中协作停止并区分 initiated。
+- 真实子进程测试以 CREATE_NEW_PROCESS_GROUP 启动 CLI，向其发送 CTRL_BREAK_EVENT（POSIX 分支为独立 session 的 SIGINT），使用假 transport 的协作 poller。Popen 前取消为 USER_CANCELLED/NOT_RUN、verified=null、write=false、mutation=0；fake Popen 成功后取消为 OUTCOME_UNKNOWN/BLOCKED、verified=null、write=true、observed_transition=false，pending 为 dispatched 且 ID 一致。
+- KeyboardInterrupt 也有结构化出口：九个允许操作给 USER_CANCELLED/null，其它操作给 INTERNAL_ERROR，均经 schema/行 oracle。只有 contract reachability 的九个操作进入 USER_CANCELLED。
+- 证据：tests/test_cli_cancel.py；真实 Windows 信号两项及 Keyboard 测试连续五轮通过，单轮三项约 1.3–1.5 秒。协作 poller 的 20ms 采样避免 Windows 把 handler 延迟到长阻塞返回后执行的测试竞态。
 
-## 行为落点
+## M4：单调 revocation epoch 根
 
-| 契约要求 | 实现 |
-|---|---|
-| 三值 verified | trusted POSITIVE 才 true；catalog 允许的可信 NEGATIVE/确定失败为 false；UNKNOWN、超时、不完整/混合观测、API37、取消、内部故障、未知写结果和纯本地处置为 null。_out 从匹配的 v2 行取值。 |
-| Trust pin | 9 个需要 pin 的操作都可达 PRODUCTION_ADB_UNTRUSTED，verified=false、零设备写。protected wifi apply 与 dry-run 不调用 pin。 |
-| OS 边界 | 7 个规定操作在身份预检前检查 SDK；API30–36 之外统一 UNSUPPORTED_OS、verified=null、稳定零写，不生成生产观测。wifi.recover 在未决 pending 时也做边界诊断并保留 pending。 |
-| Popen 前取消 | 真实 CancelToken 接入 transport 启动前边界、读取重试间、观测样本间、pending arm 后和最终 Popen 判定。9 个允许操作返回 USER_CANCELLED、verified=null；transport 证明未 initiated 时归档 aborted。窗口外本地操作不扩张取消白名单。 |
-| Popen 后取消 | initiated/Popen 成功事实不可逆；随后取消只走 OUTCOME_UNKNOWN、write_dispatched=true、verified=null，保留 pending；不会走 USER_CANCELLED。 |
-| Popen 后文本 | permission、Connection failed、rc0、非零或空输出都不再提前归档。只有同次调用的新鲜完整终态证据可判正/负；未知或不完整保留 OUTCOME_UNKNOWN。没有启用未认证例外。 |
-| 事实提交与清理 | dispatched/verified 事实先持久化再归档；提交或归档失败保留已建立响应事实和 pending。正常结果先固定，OS handle 释放失败只追加 lock_release_failed/lock_ownership_lost；同 manager 后续工作和仍存活的 OS handle fail-closed。 |
+- 授权记录之外新增同 canonical key 的高水位锚 auth/<key>.anchor.json，只含 canonical key、revocation_high_water、authority_generation 和 canonical authority-record SHA-256，不含 raw serial。
+- 同一 OS lock 下 RMW 比较记录 generation 与锚 generation；先原子提交 authority record，再提交 anchor，重读记录、锚和 digest 后才确认。新 generation 必须恰为 +1，新 epoch 不得低于锚；低值、缺锚、digest/纪元不一致、损坏或二次 rename 失败均 fail-closed。
+- revoke 一次提交 max(record epoch, high-water)+1；重复 revoke 不再递增。旧合法 authority JSON 被恢复而 anchor 仍为高水位时，前检 INTERNAL；Popen 后恢复旧合法记录或损坏 epoch 为 UNKNOWN/null、dispatched pending，不归档。
+- Popen 后 snapshot 与 expected epoch/generation 对账：相等正常；更高且 generation 同步前进的可信 revoke 只阻断未来写，保留既定写派发主结果；更低、同 epoch 漂移 generation、缺 authority 或无效 epoch 均 UNKNOWN，不归档。
+- 证据：tests.test_bl03_v2 的真实子进程多 revoke 恰单增、register/revoke、approve/revoke、真实锁前检、Popen 后合法高 epoch、旧档 rollback、anchor os.replace 故障、ownership、真实 Windows CloseHandle 故障与清理隔离。
 
-USB/transport 方面，usb_eligible 和 auth.register 现在要求主机 devices -l 中明确的本地 usb: transport 证据，并同时满足 state=device、规范 USB serial；不再从 serial 正则单独推断。emulator-*、mDNS、mDNS transport、无线 IP:port、缺少或冲突的 usb 描述均不合格。ADB inventory 始终保持脱敏。良性有界 stderr 不再自动变成 UNKNOWN；异常 stderr 失败关闭为 OBSERVATION_UNAVAILABLE。Windows 显式 DACL 已含当前用户 Full ACE 时只读检查并跳过重写。
+## M5：主机 USB 证据与 device
 
-## B3 授权线性化
+- 基础 device 构造器不再依据 serial 字面量构造 USB device；pin、auth、pre-cancel、CLI dry-run、error 路径无物理证据时 device=null。dry-run 只保留 PLAN_ONLY/null，不宣称 USB。
+- 设备对象构造器只接受带安装密钥 mask/alias 与 transport=usb 的受信 authority metadata；生产 auth.register 只有在受信 host version/trust、devices -l 单一合法 usb:、state=device、canonical serial 且精确匹配后，才持久 host 证据并返回 USB device。
+- 主机 inventory 继续拒绝 emulator、mDNS、IP:port、缺失/冲突 usb 与不可信字段；inventory envelope 使用进程内 ephemeral HMAC 映射，不写 read-only state。
+- 证据：tests/test_bl03_v2 与 test_contract_cli 的正反 USB/device 测试；九 pin 失败均 device=null、零写；dry/protected 不误 pin。
 
-授权记录加入持久 revocation_epoch（非负、单调）和 authority_generation。register、approve-open、revoke 都在同一 canonical device OS 文件锁内读取并替换，提交换代前重读 generation。register/approve 保留 epoch 且不可降低；一次已提交 revoke 在同锁内 epoch+1，persist 后重复 revoke 不再递增。损坏或未知 epoch 不回落为 0。
+## M6：Windows DACL、owner 与重开
 
-ExclusiveDeviceLock 提供真实 OS handle 有效性检查、唯一 fence、持有断言和独立释放阶段。写路径在持有同一锁时完成授权/到期/目标和 approval 快照、持久 pending armed、再次检查 epoch/generation/ownership、Popen 启动判定、dispatched/verified 提交、归档、结果固定后再释放。取消、撤销或所有权丢失在 Popen 前阻断写并保守保留 armed pending；Popen 后故障保留 dispatched 事实并阻止新写。
+- state ACL 读取通过 WinAPI 同时取得 owner 与 protected DACL，规范化 SID alias。strict 条件为 owner 等于当前用户、DACL 受保护、恰有当前用户 OI/CI Full，且全部 ACE 只含当前用户及受控 OS principals（SYSTEM、Administrators、Owner Rights）；额外 allow/deny SID 记录为不受控。
+- 非 strict 时先 /setowner 当前 SID，再 /inheritance:r、对不受控 allow/deny 分别 /remove:g 或 /remove:d、当前用户 /grant:r 重建；完成后重读 owner/DACL 全量确认，失败即 StateSecurityError。已 strict 的 reopen 不调用改写工具。
+- 证据：tests.test_bl03_v2 在真实 Windows 临时目录预置 S-1-1-0（Everyone）OI/CI Full，SecureStateRoot 后严格状态为真且 allow/deny 无 Everyone；禁止 subprocess 改写后 reopen 仍成功并保持 strict。
+- 合并注记：根祖先 identity、junction/reparse、relative no-follow 与目录创建竞态由 BL-02 分支 8cb13cb6 的 SecureStateRoot 修复承接；本分支不复制第二套根身份实现。最终集成以 BL-02 根实现叠加本分支 DACL owner/ACE 强化，再重跑 Everyone、owner、重开与替换矩阵。
 
-交叉进程测试使用独立 Python 子进程、真实 Windows 文件锁和受控栅栏/暂停，不以同进程假锁或固定 sleep 代替锁证明。测试进程只在编排阶段等待事件；业务锁等待由 CanonicalLockManager(wait_ms) 完成。
+## M7：无 raw serial 的 auth 与安装密钥映射
 
-## QA 缺陷与测试映射
+- authority record 只存 canonical_device_key、受控 opaque alias、keyed masked serial 与非身份元数据，不再存 serial；anchor 也不含 raw serial。register 请求中的用户 alias 只做语法校验，不落盘；持久 alias/masked 由 auth/authority-map.key（每次安装随机 32 字节，current-user state ACL）HMAC 派生。
+- 持久 env/device、auth 输出与 history 使用 keyed 值；inventory 等非持久输出用进程内随机 key HMAC，替代旧公开截断 SHA prefix。unsalted canonical key 仅按冻结公式用于内部路径和契约要求的 pending key，不用于公开 mask/alias 反推。
+- 证据：tests.test_bl03_v2 两独立安装对同一 serial 得不同 mask/alias，auth/envelope 无 raw serial，mail 输出不含 SERIAL，不含旧公开 SHA 前缀；递归扫描临时 root 的 authority、anchor、key、pending、history 文件 bytes 无 raw serial。冻结 v2 的 device/authorization alias 与 masked 为字符串 schema，本实现以 opaque/keyed 格式满足，无需改契约。
 
-- QA-P0-TRUST-WHITELIST-01：test_trust_pin_failure_is_reachable_for_all_nine_operations_without_write、test_protected_apply_and_dry_run_do_not_call_pin；独立行断言拒绝旧 reason/消息。
-- QA-P0-UNKNOWN-VERIFIED-01：test_anomalous_stderr_is_unknown_and_never_dispatched、test_envelope_validator_fails_closed_and_preserves_fixed_diagnostics、test_runtime_catalog 的 null oracle；异常取消/截断/API37/内部故障输出均为 null；Popen 后文本测试要求保留 pending。
-- QA-P0-AUTH-RACE-01：B3CrossProcessAndFaultTests 的并发 revoke 恰好提交一次、register/revoke、approve/revoke、revoke-before-Popen、revoke-after-Popen、最终 epoch 重检、Popen 后 epoch 损坏、提交/归档/所有权/释放故障注入。
-- M3/M7/N2/N3 相关机器与运输面：Pin/OS/cancel 可达面、pending 状态保持、stderr 证据分类、USB 本地证据、显式 DACL、锁 ownership/fence/cleanup 和真实子进程交错。
-- OTA envelope 29 红中属于本分支的项：schema 2.0/contract_id/request_id/pending_intent_id、固定 diagnostics、reason/rc/verified/scope/message、UNKNOWN null、OUTCOME_UNKNOWN 写事实、cleanup 不覆盖结果、可选序列化失败、旧 reason/出口不输出、data 封闭及 pending 保留。
+## M8：独立 oracle、真实结果轴与故障证据
 
-测试侧 tests/validators.py 不导入生产 validator、contracts façade 或 CLI。它独立读取冻结的 v2 JSON 与 companion schema，检查实际信封字段、常量、类型、错误消息、manual/next、data oracle、pending id 规则，并重算每行 verified/scope/write/transition/effect。test_runtime_catalog.py 用该独立 oracle 逐行往返全部 230 行；WorkflowBase 也用它检验生产输出。生产 runtime_contract 另有 fail-closed 注入测试。
+- tests/validators.py 不导入生产 contracts/runtime/CLI，直接加载冻结 JSON 与 schema，校验实际字节字段、类型、常量、error/manual/next/observations/data/pending，并重算 operation、reason、state、exit、verified/scope/write/transition 行。
+- 独立 validate_outcome 额外读取生产 raw Outcome.catalog_id 与 pending_effect，按冻结 row ID 重算全部轴并核 pending ID；WorkflowBase 对实际 service outcome 使用它。test_runtime_catalog 对 230 行逐行使用同一独立 oracle 往返。
+- 230 行 oracle 是冻结目录完整性证据，不宣称 230 行全部已由真实设备或生产命令触达。真实 service/CLI 可触达负例另由 signals、fault injection、跨进程、持久文件事实及全量套件验证，报告明确区分两类证据。
+- 真实故障矩阵包含 Windows 关闭实际 OS handle 后 ownership 丢失、真实 CloseHandle 失败触发隔离 handle 并同时阻断同/跨 manager、anchor os.replace 失败后 UNKNOWN 与后续 fail-closed、lock release 故障不改既定结果、dispatch/verified/archive 持久化故障保留事实。
 
 ## 实测命令与结果
 
 | 命令 | rc | 结果与耗时 |
 |---|---:|---|
-| $env:PYTHONPATH='src'; py -m unittest discover -s tests -q | 0 | Ran 107 tests in 23.247s；PowerShell stopwatch 总墙钟 24.129s。包含既有一致性/安全测试、独立 v2 oracle 与 mutation gate。 |
-| $env:PYTHONPATH='src'; py -m unittest tests.test_bl03_v2 tests.test_runtime_catalog -q | 0 | Ran 22 tests in 7.334s；总墙钟 7.936s。含真实跨进程交错、fault injection 和 230 行 oracle 往返。 |
-| py tools\validate_contract_v2.py --self-test | 0 | 14/46/230；23/23 自检损坏拒绝；2.596s。 |
-| py tools\mutation_checks.py | 0 | exit0_is_pass、missing_os_lock、sentinel_leak 均 KILLED；3.369s。 |
-| git diff --check | 0 | 无 whitespace/冲突标记错误。 |
+| $env:PYTHONPATH='src'; py -m unittest discover -s tests -q | 0 | Ran 122 tests in 35.169s；stopwatch 墙钟 35.814s。含真实 CLI 子进程信号、独立 oracle、ACL/CloseHandle、B3 故障矩阵和 mutation gate。 |
+| $env:PYTHONPATH='src'; py -m unittest tests.test_failure_envelope tests.test_cli_cancel tests.test_runtime_catalog tests.test_bl03_v2 -q | 0 | Ran 37 tests in 14.998s；墙钟 15.686s。 |
+| py tools\validate_contract_v2.py --self-test | 0 | 14 operations、46 reasons、230 rows；23/23 损坏注入拒绝；1.292s。 |
+| py tools\mutation_checks.py | 0 | exit0_is_pass、missing_os_lock、sentinel_leak 均 KILLED；3.47s。 |
 
-测试只用临时 state/locks、假 ADB transport、注入 clock/cancel 和离线 fake subprocess fixture。没有调用真实 ADB、真机、网络、凭据或认证服务。
+测试全部离线，使用临时 state/locks、假 transport、受控 signal/fault 与 fake subprocess；没有真实 ADB、设备、网络、凭据或认证执行。
 
-## 未决与整合接口
+## 集成顺序与未决
 
-BL-01 合并时应保留 runtime_contract 的统一 v2 出站契约；parser 结果不得直接把 UNKNOWN 布尔折叠成 false。保留 WifiSnapshot.observable、ConflictObservation 的独立 airplane/proxy/VPN/portal 字段、_run 的 stderr 分类与 OBSERVATION_UNAVAILABLE 接入点。BL-01 的完整三态/IP 解析可替换这些局部实现，但需保留同一 reason/verified=null 出站语义。
+1. 先合入本 BL-03 共享核心：v2 runtime、失败模板与 pending 对账、CLI cancel、auth anchor/keyed identity、DACL owner/ACE、transport/parser 安全边界。
+2. 再由 BL-01 接管完整 parser，保留本分支三态、完整性、终态、空证据 UNKNOWN 与无副作用读取；逐项重跑 M2/M5。
+3. 最后由 BL-02 journal/one-shot 进入同一 workflow，使用本分支 snapshot_locked、allows_open_locked、anchor RMW/ownership 接口与 archived-ID INTERNAL compensation；与 8cb13cb6 根 identity 修复叠加后重验 M4/M6/M8。
+4. 未启用的 post-Popen authenticated command-bound receipt exception 仍关闭；没有独立凭据时文本保持 UNKNOWN，可信终态否定无认证拒绝凭据时为 VERIFICATION_MISMATCH。完整 recovery capability/journal 属 BL-02。
 
-BL-02 合并时应保留 IntentStore 的 v2 pending/audit 形状及带 lock 参数的 record_terminal、archive 与 dispose 语义；BL-02 的完整 Option A one-shot invocation capability、可恢复 disposition journal 和 live-association 诊断应接管此最小实现，不能重新用新目标观测自动 verified。wifi.connect 与 wifi.recover 当前只 finalize 已持久 verified=true 的 pending；未决或重启后的 pending 始终保留并返回 PENDING_INTENT，dispose 是唯一通用出口。
-
-AuthorizationStore.snapshot_locked、allows_open_locked(expected_revocation_epoch, expected_generation)、注册/approval/revoke locked RMW、ExclusiveDeviceLock.assert_owned 与释放故障接口应作为 BL-01/BL-02 共用 B3 接口，不得另建第二把锁或本地 epoch。
-
-本分支未实现已禁用的认证终态文本提前归档窄例外，也没有可用的独立 authenticated command-bound receipt provider；因此 Popen 后 permission/rejection 文本保持 UNKNOWN，拿到可信终态否定但没有认证拒绝凭据时使用 VERIFICATION_MISMATCH，不虚称认证拒绝可达。完整受保护 SSID 内存解析、BL-02 journal 和 live-association 恢复仍需在对应分支合并并由独立 QA 重验。
+独立 QA 仍 PENDING；本轮只请求复审新提交，不声称最终可合并。

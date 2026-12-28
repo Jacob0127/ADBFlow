@@ -5,12 +5,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import re
+import secrets
 
 
 _SERIAL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _ALIAS_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
 _REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
 _ACTION_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_PROCESS_IDENTITY_KEY = secrets.token_bytes(32)
 
 
 def valid_serial(value: object) -> bool:
@@ -41,12 +43,20 @@ def valid_open_ssid(value: object) -> bool:
 
 
 def masked_serial(serial: str) -> str:
-    digest = hashlib.sha256(b"adbflow.serial.mask.v1\0" + serial.encode("utf-8")).hexdigest()
-    return f"[REDACTED_SHA256_{digest[:12]}]"
+    digest = hmac.new(
+        _PROCESS_IDENTITY_KEY,
+        b"adbflow.ephemeral.mask.v2\0" + serial.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"[REDACTED_MAP_{digest[:16]}]"
 
 
 def opaque_alias(serial: str) -> str:
-    digest = hashlib.sha256(b"adbflow.serial.alias.v1\0" + serial.encode("utf-8")).hexdigest()
+    digest = hmac.new(
+        _PROCESS_IDENTITY_KEY,
+        b"adbflow.ephemeral.alias.v2\0" + serial.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
     return f"device-{digest[:10]}"
 
 

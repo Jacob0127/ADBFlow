@@ -268,7 +268,7 @@ class HumanAndGoogleTests(WorkflowBase):
     def install_google(self, packages=True, account=b"Accounts: 1\ncom.google: 1\n"):
         h = self.make()
         for package in ("com.google.android.gms", "com.google.android.gsf", "com.android.vending"):
-            data = "package:" + package + "\n" if packages else ""
+            data = "package:" + package + "\n" if packages else "package:com.example.unrelated\n"
             h.transport.always(("shell", "pm", "list", "packages", package), ok(data))
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="10.8.8.8")))
         if account is not None:

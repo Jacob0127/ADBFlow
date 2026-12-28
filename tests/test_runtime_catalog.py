@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from adbflow.contracts import CONTRACT, Outcome, Reason
-from tests.validators import ROWS, validate_envelope
+from tests.validators import ROWS, validate_outcome
 
 
 NOW = "2026-12-28T00:00:00Z"
@@ -23,7 +23,8 @@ def pending_record() -> dict[str, object]:
         "created_at": NOW, "updated_at": NOW, "write_dispatched": True,
         "observed_transition": False, "verified": None, "verified_scope": "NONE",
         "original_device": {
-            "alias": "a", "masked_serial": "[REDACTED]", "transport": "usb",
+            "alias": "device-0123456789",
+            "masked_serial": "[REDACTED_HMAC_0123456789abcdef]", "transport": "usb",
             "model": None, "identity_verified": False,
         },
     }
@@ -105,7 +106,7 @@ class RuntimeCatalogRoundTripTests(unittest.TestCase):
                 envelope = outcome.envelope()
                 self.assertEqual(envelope["reason_code"], reason)
                 self.assertEqual(envelope["verified"], row["verified"])
-                validate_envelope(envelope)
+                validate_outcome(outcome, envelope)
 
 
 if __name__ == "__main__":
