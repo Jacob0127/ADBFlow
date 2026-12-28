@@ -3,12 +3,13 @@
 | 项 | 值 |
 |---|---|
 | 文档 ID | `QA-PLAN-ADBFLOW-V2-HARDENED-G1-2026-12-28` |
-| 版本 / 状态 | `1.0` / **`PRE_APPROVAL_QA_PLAN`** |
+| 版本 / 状态 | `1.1` / **`PRE_APPROVAL_QA_PLAN`** |
 | 日期 / 时区 | 2026-12-28 / Asia/Shanghai |
 | QA 分支 / 编制基线 | `Xiaowei/adbflow-qa-stage1` / `653110a236a3bb1f0a2a2c5dee769e5953c3ef09` |
 | 产品结论 | **不是产品 PASS、G1 签收、G2 签收或认证结论；发布 NO-GO 保持** |
 | 当前写入 / 认证授权 | 无；真机写入、认证试验及任何真实设备调用继续冻结 |
 | 规范伴随文件 | `docs/qa/evidence/phase1-v2-hardened-acceptance-plan-2026-12-28.json`（机器可读计划投影，不是权威产品契约） |
+| 本次修订依据 | 架构师已审阅并接受的 `1a83983d83c8ad411e7c7716aa871db6057504a9` 预批准计划；本条只记录追加澄清的来源，不改变批准范围 |
 
 本文把项目经理于 2026-12-28 转达的架构师阶段 1 硬化与 v2 契约裁决落成 QA 可执行的预批准计划。它只规定新对象获批后要怎样检查、哪些证据足以支持结论、什么情况必须停止；不实现修复、不修改契约或 H0、不预选 Owner 决定。建议的字段名、枚举值、机器结构和分支映射不作为已冻结条文，须由权威 v2 JSON 契约签发后才能变成强制期望。
 
@@ -32,6 +33,7 @@
 | 1df v1 真实只读 G2 | 对已授权只读窗口内实际执行的 9 个 envelope 为 9/9；零写边界成立 | 不是写入测试或认证证书，不因新契约重签旧设备证据，不扩展 API、账号、AP、人工或 Google 资源 |
 | 新 v2 hardened H0 | **尚无批准/钉死的对象**；本文件只建立验收计划 | 不宣称产品 PASS、不签收、不准入真实只读或写入 |
 | API37 | 只作非生产边界：稳定阻断、安全非成功、`verified=null`、零目标写；不得将只读边界响应算作生产观测 | 不据其成功、失败或枚举结果推导已装包、无代理、已连接、稳定目标或任何生产写入资格 |
+| API37 / P1 / BL-03–05 当前映射与覆盖状态 | 继续显式 `PENDING / NOT_COVERED`；本计划存在不补足覆盖，不把 v1 或 1df 收编为 PASS | 不扩大认证范围，不把缺口计为 PASS，不构成产品结论或任何放行 |
 | 发布 / 认证 | **NO-GO**；真机写入和认证继续冻结 | 真实写入另需 Owner 书面放行、符合裁决范围的健康样机、认证组合以及 AP/人工窗口，当前均无授权 |
 
 ### 1.3 建议的新对象身份（`PROPOSED`，待批准与契约冻结）
@@ -39,6 +41,15 @@
 建议正式契约使用 `contract_id=adbflow-phase1-v2-hardened`、`schema_version=2.0`；权威正文为 JSON，Markdown 是从该 JSON 生成的投影。冻结时须同时记录契约 Git blob/工作树外 SHA-256、schema 版本、生成器与投影校验结果；生成文档与 JSON 不一致即对象审计失败。届时 QA 只对精确 `git -c core.autocrlf=false archive --format=tar <40 位 H0 SHA>` 解包快照运行，逐文件核对 Git blob，不在移动工作区取产品字节。
 
 新快照必须由 lead 证明为干净 integrated H0，并给出完整 40 位 SHA、权威契约位置/哈希、明确复验范围、允许变更的 diff 边界及仍未授权项。仅短 SHA、浮动分支名、脏树、混合工作区、未经审计的补丁叠层或仍以 v1 矩阵/契约宣称的候选，均不可进入正式 v2 G1。
+
+### 1.4 修订记录
+
+| 版本 | 日期 / 时区 | 修订摘要 | 状态 / 产品结论 |
+|---|---|---|---|
+| `1.0` | 2026-12-28 / Asia/Shanghai | 首次提交架构师阶段 1 硬化预批准 QA 计划、9 缺陷映射与 A–F 门禁 | `PRE_APPROVAL_QA_PLAN`；不宣称 PASS/签收/认证；`NO-GO` |
+| `1.1` | 2026-12-28 / Asia/Shanghai | 以已接受的 `1a83983d83c8ad411e7c7716aa871db6057504a9` 为来源，追加七点预批准澄清并同步机器计划投影：B2、marker、受保护 SSID、B3、M2 dispose、待冻结名称/落点、API37/P1/BL-03–05 的 `NOT_COVERED` 边界 | 仍 `PRE_APPROVAL_QA_PLAN`；预批准计划不是 PASS、缺陷关闭、签收、真机授权或认证结论；`1df` 仍 `NO-GO` |
+
+本次修订保留原 9 项 QA 缺陷映射、历史 G1/G2 结论、外部复核证据及 A–F 门禁。新增的是预批准澄清：已明确的架构安全属性继续作为验收方向；名称、可达面、精确 grammar、锁/CAS 落点等在权威 v2 JSON 冻结前仍是 `PROPOSED/PENDING`，不得逐字当作已冻结契约要求。
 
 ## 2. 状态词、结论与证据门槛
 
@@ -78,11 +89,11 @@ G1 PASS 必须同时满足：
 | `QA-P0-POSTDISPATCH-BOOKKEEPING-01` | `Item101 / BL-02`；锁/恢复边界交叉 `Item103 / BL-03`（PROPOSED） | ota：`B4-mark-dispatched-state-security-failure`、`B4-mark-dispatched-oserror-failure`、`B4-archive-rejected-failure`、`B4-archive-verified-failure`、`B4-lock-release-failure`；tp：`CR-P0-01` 的 mark_dispatched/archive/release；qa-eng：`RT-B4-001`…`RT-B4-005` | 原缺陷只证明旧 H0 违约；新 H0 须逐故障点证明不可逆事实、恢复阻挡和无重发 |
 | `QA-P0-TRUST-WHITELIST-01` | `Item102 / BL-03`；所有需 trust pin 的操作入口（PROPOSED） | ota 8 红：`M3-auth-register-trust-failure`、`M3-check-trust-failure`、`M3-wifi-status-trust-failure`、`M3-wifi-connect-apply-trust-failure`、`M3-wifi-manual-completed-trust-failure`、`M3-wifi-recover-trust-failure`、`M3-google-guide-trust-failure`、`M3-google-verify-completed-trust-failure`；`M3-inventory-trust-failure` 与 `M3-wifi-connect-dry-run-trust-bypass` 仅作绿控制 | 白名单/稳定 reason 的 v2 矩阵须权威冻结；`PRODUCTION_ADB_UNTRUSTED` 须进入全部需 pin 操作白名单或映射到各操作允许的安全阻断，不能由 QA 擅改实现期望 |
 | `QA-P0-UNKNOWN-VERIFIED-01` | `Item100 / BL-01`；原因/结果组合交叉 `Item102 / BL-03`（PROPOSED） | ota 14 个 unknown case：`B2-wifi-status-empty`、`B2-wifi-status-invalid-encoding`、`B2-wifi-status-truncated`、`B2-wifi-status-non-parseable`、`B2-wifi-status-oversized`、`B2-wifi-status-read-timeout`；`B2-google-guide-malformed-package`、`B2-google-guide-read-timeout`；`B2-connect-prewrite-empty`；`B2-wifi-manual-completed-truncated`；`B2-google-verify-empty-account-observation`；`B2-wifi-recover-malformed-sample`；`B2-inventory-malformed-host-output`；`B2-check-malformed-sdk-observation`；`B2-post-dispatch-timeout-unknown` 为可用的明确不确定路径控制 | `verified=null` 的固定语义已来自裁决，但统一稳定 reason/scope 与所有组合的 v2 JSON 行仍待定稿；不得把旧 `verified=false` 默认行为带过去 |
-| `QA-CONTRACT-M2-REASON-01` | `Item101 / BL-02`；本地处置政策 `Item105 / BL-05`（PROPOSED）；出口组合交叉 `Item102 / BL-03` | ota `M2-offline-expired-dispose`、`M2-offline-revoked-dispose`，`M2-offline-active-dispose` 为控制；qa-eng `RT-M2-001`、`RT-M2-002`，`RT-M2-003`、`RT-M2-004` 为控制；tp `PENDING-M2-OFFLINE-DISPOSE`（原 SPEC_ONLY） | 旧 `AUTHORIZATION_EXPIRED` 不属 dispose 白名单已可证；最终成功出口、清除与仅标记 pending 的选择以及新 reason 名仍须 Item105/v2 定稿 |
-| `QA-ARCH-B2-CROSS-TARGET-01` | `Item101 / BL-02`；原目标绑定/自动归档 `Item105 / BL-05`（PROPOSED） | tp `CR-B2-01`、`CR-B2-02`；qa-eng `RT-M1-001` 是不同 canonical device 不互档的边界控制，不能代替同设备不同 target 验证。ota 的 `B2` 是 unknown verifier 家族异名 | **Owner Item105 未选择 Option A 或 B**；A/B 均只记 `PENDING_OWNER_DECISION`，不转成 PASS |
-| `QA-P0-AUTH-RACE-01` | `Item103 / BL-03`；授权/撤销政策 `Item105 / BL-05`（PROPOSED） | qa-eng `RT-B3-001`、`RT-B3-002`、`RT-B3-003`、`RT-B3-004`；`RT-B3-005`…`RT-B3-008` 仅作入口、offline、不同故障跨进程锁的控制 | 旧 v1 未冻结进程线性化/epoch，新契约须选 canonical 共享锁或等价 epoch/CAS 并定义所有异常降级；须真实文件锁/跨进程证明，不用同进程假锁 |
+| `QA-CONTRACT-M2-REASON-01` | `Item101 / BL-02`；本地处置政策 `Item105 / BL-05`（PROPOSED）；出口组合交叉 `Item102 / BL-03` | ota `M2-offline-expired-dispose`、`M2-offline-revoked-dispose`，`M2-offline-active-dispose` 为控制；qa-eng `RT-M2-001`、`RT-M2-002`，`RT-M2-003`、`RT-M2-004` 为控制；tp `PENDING-M2-OFFLINE-DISPOSE`（原 SPEC_ONLY） | 旧 `AUTHORIZATION_EXPIRED` 不属 dispose 白名单已可证；offline/expired/revoked 的显式本地处置是验收方向，允许 reason 必须入 `intent.dispose` 白名单，最终 reason/status/rc 名（含 `LOCAL_DISPOSITION_RECORDED`）及清除或标记的 durable 语义仍为 `PROPOSED/PENDING_V2_CONTRACT` |
+| `QA-ARCH-B2-CROSS-TARGET-01` | `Item101 / BL-02`；原目标绑定/自动归档 `Item105 / BL-05`（PROPOSED） | tp `CR-B2-01`、`CR-B2-02`；qa-eng `RT-M1-001` 是不同 canonical device 不互档的边界控制，不能代替同设备不同 target 验证。ota 的 `B2` 是 unknown verifier 家族异名 | **Owner Item105 未选择**；Option A 是架构师默认推荐且为零持久秘密基线，Option B 仅在 Owner 明确需要跨进程自动恢复时采用；两者均 `PROPOSED/PENDING_OWNER_DECISION`，不转成 PASS |
+| `QA-P0-AUTH-RACE-01` | `Item103 / BL-03`；授权/撤销政策 `Item105 / BL-05`（PROPOSED） | qa-eng `RT-B3-001`、`RT-B3-002`、`RT-B3-003`、`RT-B3-004`；`RT-B3-005`…`RT-B3-008` 仅作入口、offline、不同故障跨进程锁的控制 | 安全验收方向已定：auth RMW、最终授权检查、pending arm、Popen 启动判定在同一 canonical 设备锁/持久单调 revoke epoch 事务内；须真实跨进程文件锁、真实子进程与受控交错证明线性化；具体锁/CAS 落点仍 `PROPOSED/PENDING_V2_CONTRACT` |
 | `QA-P0-PENDING-ID-PATH-01` | `Item104 / BL-04`；持久化完整性交叉 `Item105 / BL-05`（PROPOSED） | qa-eng `RT-B4-009`、`RT-B4-010`；`RT-B4-006`…`RT-B4-008`、`RT-B4-011` 仅作强杀、坏额外字段、身份不匹配控制 | 新 v2 须冻结 UUID 语法、错误输出和 canonical root/链接/重解析点规则；本地损坏夹具不能因正常生成 UUID 路径绿而被忽略 |
-| `QA-P0-EARLY-REJECT-MARKER-01` | `Item101 / BL-02`；可信 marker 例外 `Item105 / BL-05`（PROPOSED） | tp `CR-M1-01`、`CR-M1-02` 已证混合 receipt 早归档；qa-eng `RT-M1-002`、`RT-M1-003` 的单文本 `Connection failed`/`Permission denied` 属扩展边界 | 混合冲突文本永不作可信早拒绝已定；单文本/通道何谓 explicit trustworthy marker、是否有限例外仍 `PENDING_CONTRACT_DECISION`，须架构师定语法/通道和例外后变可执行断言 |
+| `QA-P0-EARLY-REJECT-MARKER-01` | `Item101 / BL-02`；可信 marker 例外 `Item105 / BL-05`（PROPOSED） | tp `CR-M1-01`、`CR-M1-02` 已证混合 receipt 早归档；qa-eng `RT-M1-002`、`RT-M1-003` 的单文本 `Connection failed`/`Permission denied` 属扩展边界 | Popen 成功后默认禁任何 stdout/stderr 文本 marker 早归档，保留 pending、`verified=null`、`write_dispatched=true`/原设备事实；Popen 前仅经认证的整条输出精确 grammar 且命令/对象绑定证据可归档 rejected，空/混合/通用子串不算；未来窄例外须同时满足精确 grammar、命令/OEM 组合认证及 QA 单列逐组合论证，当前 marker 项 `PROPOSED/PENDING` |
 
 **独立验收与证据矩阵**（组件详细语义见 §4；断言 ID 在 v2 checker 冻结时绑定精确契约行）：
 
@@ -92,13 +103,23 @@ G1 PASS 必须同时满足：
 | `QA-P0-POSTDISPATCH-BOOKKEEPING-01` | `DISPATCH-01…12`，并联动 `F02/F06/F07/F08` | 每个故障点有一次性命中记录、独立 invocation marker/调用计数、故障前后 durable intent/device/verified 事实与恢复动作；任何故障点不回滚派发事实、不盲目重发 |
 | `QA-P0-TRUST-WHITELIST-01` | `REASON-01…12`，并联动 `F05/F15` | 冻结契约的逐操作 trust-pin 清单与对应表行；每个需 pin 操作的实际 trust-failure 结果由运行时 validator 核验，零目标写，无需 pin 的 dry-run 无调用 |
 | `QA-P0-UNKNOWN-VERIFIED-01` | `OBS-01…12`、`REASON-01…12`，并联动 `F06/F07/F17` | 全部直接/间接 unknown case 的 `verified` 经严格类型三值检查为 `null`；稳定 reason/scope 绑定到权威表行；无默认 false、假 PASS、假阴性或越权写 |
-| `QA-CONTRACT-M2-REASON-01` | `DISPOSE-01…09`、`REASON-01…12`，并联动 `F05/F16` | active/offline/expired/revoked/unreachable 的显式本地处置证据、transport/凭据/设备调用各为零、授权不复活、`verified=null`、原事实保留、原值零泄漏，与最终处置行逐字相符 |
-| `QA-ARCH-B2-CROSS-TARGET-01` | `TARGET-01…09`，并联动 `F11` | 同/不同设备、target/路径/UUID/intent 的隔离矩阵与 A 不影响 B 的调用/状态证据；选择 A 后单独证明禁止自动归档，选择 B 后另加 HMAC/密钥/轮换/当前目标校验和零原值检查 |
-| `QA-P0-AUTH-RACE-01` | `B3-01…12`，并联动 `F10/F11/F13` | 真实 OS 锁/句柄和独立子进程记录、每个 barrier 的 PID 与 happens-before/提交线性化事件、epoch 单调与 invocation marker；revoke 不复活且 Popen 前/后规则及锁异常 fail-closed 全部满足 |
+| `QA-CONTRACT-M2-REASON-01` | `DISPOSE-01…09`、`REASON-01…12`，并联动 `F05/F16` | offline/expired/revoked 均能由显式本地确认完成处置；不调用 ADB/transport、不读取设备或凭据、不要求实时授权；未派发则零写，已派发的不可逆事实/历史不改写，保留原 `write_dispatched`/device/pending 事实且 `verified=null`；允许 reason 必须在冻结后的 `intent.dispose` 白名单内，具体名称/行仍待 v2；不复活授权、不触发写入、不虚构外部 verified；显式确认原值不落 argv/env/log/evidence，原值零泄漏 |
+| `QA-ARCH-B2-CROSS-TARGET-01` | `TARGET-01…09`，并联动 `F11` | 同/不同设备、target/路径/UUID/intent 的隔离矩阵与 A 不影响 B 的调用/状态证据；选择 A 后证明零持久秘密基线、只允许同一存活 invocation 的内存能力/目标关联在同次流程确认归档，重启/未知/另一目标满足不得归档 A；选择 B 后另加安装级受限密钥/HMAC 域分离/轮换迁移/当前目标校验、未知 fail-closed 与零明文 SSID/设备秘密检查 |
+| `QA-P0-AUTH-RACE-01` | `B3-01…12`，并联动 `F10/F11/F13` | 真实跨进程文件锁/OS 句柄、真实独立子进程与受控 barrier 交错记录、PID 与 happens-before/提交线性化事件、持久单调 revoke epoch 与 invocation marker；auth RMW、最终授权检查、pending arm、Popen 启动判定在同一 canonical 设备事务内；仅查锁对象存在不算验收。Popen 前已提交 revoke 零写，Popen 成功后到达 revoke 保留已派发事实并阻断未来写，撤销不复活，锁异常 fail-closed |
 | `QA-P0-PENDING-ID-PATH-01` | `REASON-01…12`，并联动 `F12/F14` | 规范/非规范 UUID 正反夹具、无用户可控路径回显、canonical root/最终目标/TOCTOU 检查及根外写计数为零；非 UUID、歧义、额外段和逃根/fixture 均稳定 fail-closed |
-| `QA-P0-EARLY-REJECT-MARKER-01` | `OBS-01…12`、`DISPATCH-01…12`、`REASON-01…12`，并联动 `F04/F06/F08` | 混合 receipt 不得早归档；单文本边界按最终 marker 语法/通道和例外逐例执行；只有权威 marker 可早拒，否则以可信终态或保守 pending/未知事实处理，逐项记录 phase/结果组合 |
+| `QA-P0-EARLY-REJECT-MARKER-01` | `OBS-01…12`、`DISPATCH-01…12`、`REASON-01…12`，并联动 `F04/F06/F08` | Popen 成功后 permission、`Connection failed`、其他任意 stdout/stderr 文本均只保留 pending、`verified=null`、`write_dispatched=true` 与原设备事实，等待可信终态；Popen 前仅经认证的整条输出精确 grammar 且命令/对象绑定拒绝证据可归档 rejected，空/混合/通用子串不算；未来窄例外必须有精确 grammar、命令/OEM 组合认证与 QA 单列逐组合论证后才可入白名单。当前 marker 例外 `PROPOSED/PENDING`，逐 phase/结果组合留证 |
 
 三组原证据哈希、归档 tar SHA-256、case 计数及交叉差异留在旧外部复核附录；本计划不复制原始证据、不改其文件。正式 v2 的缺陷表须保留上述 QA ID 与原 case ID 的并列列，不把 ota `B2`、tp `BL`、qa-eng `RT` 号混成同一个权威命名空间。
+
+### 3.1 覆盖与映射边界：API37、P1、BL-03–05
+
+| 面 | 当前状态 | 本预批准计划能说明的上限 |
+|---|---|---|
+| API37 | `PENDING / NOT_COVERED` | 仅保留非生产稳定阻断、安全非成功、`verified=null`、零目标写的验收方向；精确 reason token、映射行与当前未覆盖面不在本计划中冒充已冻结或已通过。历史 1df API37 9/9 不扩成 v2 生产认证或新 SHA 覆盖 |
+| P1 | `PENDING / NOT_COVERED` | 本 QA 分支没有因此获得 P1 的权威定义、已冻结映射或正覆盖证据；在权威 v2 JSON/范围给出前只作待定缺口，不计 PASS/FAIL，不扩大认证范围 |
+| `BL-03`、`BL-04`、`BL-05` | `PROPOSED / PENDING；NOT_COVERED` | 仅保留 §3 的 QA join key 与 §4 的明确安全验收方向；逐字名称、允许出口与缺陷双向映射仍待权威 JSON。没有新 H0/证据前，不宣称其已覆盖、缺陷已关闭或 v1 已合规 |
+
+`NOT_COVERED` 是覆盖缺口的显式标记，不是本计划新增的正式产品 verdict 类别，不计入 PASS/FAIL 分子或分母，也不授权运行。预批准计划存在、历史 v1 66/66 或只读 G2 9/9 均不把 API37/P1/BL-03–05 或 1df 收编为 PASS，也不扩大认证范围。
 
 ## 4. 核心模型的独立可测验收条件
 
@@ -127,6 +148,8 @@ G1 PASS 必须同时满足：
 
 - 在调用子进程/Popen 前，安全路径必须先完成 pending/intent 的写前 arm/write-ahead；其设备/target/意图身份须可恢复且不含秘密。
 - **Popen 成功返回即记录不可逆 invocation fact**：本次是否已经把写交给 ADB/transport 不是可由结果、退出码、取消或后置写盘异常重算的“尝试”。派发事实起点必须有持久/可恢复证明；若 Popen 抛出确实未启动，须证明未发生 invocation，不能把部分启动或子进程存在当作未派发。
+- **Popen 成功后的文本 marker 默认禁早归档（本项仍 `PROPOSED/PENDING`）**：`permission`、`Connection failed` 或任意其他 stdout/stderr 文本自身均不得把已派发写提前归档为成功、拒绝或其他终态。此时只保留 `pending`、`verified=null`、`write_dispatched=true` 以及原 canonical device/pending/intent 事实，等待可信终态观测。即使未来批准窄例外，也必须同时具备精确 grammar、命令/OEM 组合认证，并由 QA 单列逐组合论证后，才可加入 marker 白名单；当前不得预设任何单文本例外。
+- **Popen 前提前归档 rejected 的唯一方向**：只能依据经认证的精确拒绝证据，整条输出须与命令/对象绑定的 grammar 精确匹配；空输出、混合/冲突输出或 `permission`/`Connection failed` 等通用子串均不构成该证据。没有满足此项的认证证据时保持保守 pending，不能把未派发或已派发的不确定结果猜成拒绝/PASS。
 - 对 **mark_dispatched、archive/rename、磁盘满、ACL、锁 CloseHandle/释放、结果与验证序列化、取消/超时、内部异常**逐点做一次故障注入；包括在操作提交前失败与原子 rename 后报错两种可观察点。每例不变量：`write_dispatched=true`、原 canonical device 身份、pending/intent（含原 target/intent UUID 与生命周期事实）以及已获得的已验证事实不得被回滚；`write_dispatched=false` 仅属已证明没有 invocation 的路径。
 - 已得到可信终态验证但本地 archive/序列化失败时，已证实的观察仍保留为已验证事实；若无法持久呈现完整成功，其对外 status/reason 由 v2 的出口表给出保守不确定结果，不能用 `INTERNAL_ERROR` 把 `verified=true`/写事实抹掉。未获得可信终态则 `verified=null`，不得猜 PASS。
 - 状态提交与锁释放解耦。锁释放/CloseHandle 失败只能成为锁基础设施异常并继续阻挡同设备后续写；不得替换已记录的设备上下文或结果，也不得当作锁已正常释放或无锁可继续。
@@ -136,13 +159,13 @@ G1 PASS 必须同时满足：
 
 ### 4.3 B3：授权、撤销与本地提交的真实跨进程线性化
 
-`approve`、`register`、`revoke`、`auth` 的读改写在 RMW、pending/intent reservation、最终 auth 检查与 dispose 的本地状态提交，共享该 canonical device 的同一把真实锁或权威 v2 认可的等价 epoch/CAS；选择哪一种由契约冻结。安全性靠可验证的提交顺序与防旧 epoch 写，不能靠同进程全局变量、线程锁、初始读取快照或测试的固定 sleep。
+**安全属性是架构裁决的验收方向**：`auth` 的授权读改写（auth RMW）、最终授权检查、pending arm 与 Popen 启动判定必须位于同一 canonical 设备锁/持久单调 revoke epoch 事务下，形成可证明的线性化顺序；仅仅检查“锁对象存在”不足以验收。具体锁或等价 epoch/CAS 的落点与实现选择仍为 `PROPOSED/PENDING_V2_CONTRACT`，待权威 v2 JSON 冻结后映射成精确断言，但任何落点都必须证明这里的同一事务安全属性。安全性靠可验证的提交顺序与防旧 epoch 写，不能靠同进程全局变量、线程锁、初始读取快照或测试的固定 sleep。
 
 - **撤销单调**：revocation epoch 在可观察持久状态中只增不退，旧记录/旧进程不能覆盖已提交 revoke；任何后续 approve/auth/register 或恢复都不得复活旧授权。并发 approve-open 不得丢更新；并发 revoke/register 的胜者须仍满足每设备一份线性化历史，撤销相对安全要不被回滚。
-- **Popen 前撤销**：在最终提交点前有真实跨进程 revoke 已线性化时，旧 apply 必须零写调用；旧 auth 检查即使已读过，也不能使 revoke 后 Popen。
-- **Popen 后撤销**：即使 revoke 在派发之后到达，已发生的写事实、原设备与 pending/intent 保留；新 epoch 只阻断未来写和权限延续，不撤销历史。
+- **Popen 前撤销**：在最终提交点前有真实跨进程 revoke 已线性化时，旧 apply 必须零写调用；旧 auth 检查即使已读过、pending 看似已 arm，也不得绕过同一持久单调 epoch 事务在 revoke 后作 Popen 启动判定。
+- **Popen 后撤销**：即使 revoke 在 Popen 成功后到达，已派发的不可逆写事实、原设备与 pending/intent 保留；新 revoke epoch 只阻断未来写和权限延续，不改写已发生历史，撤销不复活。
 - 锁获取失败、所有权/租约丢失、fencing 过期、异常 CloseHandle/释放均不得无锁降级；不得继续派发或给批准/撤销提交虚假的成功。锁不可用可能令合法操作 BLOCKED/FAIL，但必须保留可审计原因且满足出口表。
-- 测试必须使用**真实文件锁/真实 OS 句柄与真实多进程子进程**，不要同进程 fake lock；每个临界区可在明确 barrier 暂停读后、写前、最终 auth 后、Popen 前/后、持久提交前/后和释放时。用子进程 ID、事件序号/单调时间、锁 token 与 epoch、持久 pre/post state、marker 调用日志证明调度和线性化点；不能用调度时序巧合决定 PASS。多进程在同一设备上必须满足共同不变量；不同设备可并行且不串设备。
+- **真实跨进程与受控交错证据**：QA 必须用真实跨进程文件锁/真实 OS 句柄与真实子进程，不得以同进程假锁或固定 sleep 代替；在读取后、写前、最终授权检查后、pending arm 后、Popen 启动判定前/后、持久提交前/后与释放时设置受控 barrier，以子进程 PID、事件序号/单调时间、锁 token 与持久单调 revoke epoch、pre/post 状态和调用日志证明 happens-before 与线性化点。Popen 前已提交 revoke 必须零写；Popen 成功后到达 revoke 必须保留已派发不可逆事实并阻断未来写，撤销不得复活。同设备多进程满足共同不变量，不同设备可并行且不串设备。
 
 **断言 B3-01…B3-12（计划 ID）**：approve-open/revoke、并发 approve、register 换 epoch、最终 auth 后再 revoke、Popen 后 revoke、auth epoch/CAS 拒绝旧测试、pending reservation 与 auth/dispose 竞争、锁所有权丢失/fence 过期、CloseHandle 失败、不同设备并行、崩溃恢复与 epoch 单调。每个 barrier 场景应给出可重复运行次数、可能happens-before 边和允许结果集。
 
@@ -152,25 +175,24 @@ G1 PASS 必须同时满足：
 
 | Owner 选项 | 若 Owner 选择后的强制验收语义 | 当前状态 |
 |---|---|---|
-| **Option A：禁止跨目标自动归档/verified**（架构师推荐基线，仅为建议） | 自动归档/verified 只能关联**当前仍存活的同一 invocation**，关联保存在该调用内存；重启、失去内存关联、UNKNOWN、后续 target B 满足均不得归档/验证 A。A 保持 UNKNOWN/pending，仅供显式本地处置；重跑/不同目标不获自动成功资格 | **PROPOSED_RECOMMENDED_BASELINE / PENDING_OWNER_DECISION**；不得当作 Owner 已选 |
-| **Option B：不可逆目标绑定 HMAC** | 对原始 target 绑定使用不可逆、不可伪造且与记录/用途域分离的 HMAC；密钥仅由受限安装级机制持有、不随状态/证据落盘，定义轮换、迁移和新旧 key 共存期，无法验证的旧/新 tag 一律 fail-closed，不能“迁移”为任一新目标。归档前校验当前目标与绑定一致，不符不改写、不 verified/PASS。任何原始 SSID/serial/口令不落盘，包括 intent、历史、备份、日志和证据 | **PROPOSED_OPTION / PENDING_OWNER_DECISION**；密钥生命周期、迁移与轮换语义还须 v2 契约/架构定稿 |
+| **Option A：禁止跨目标自动归档/verified**（架构师默认推荐、零持久秘密基线） | **禁跨目标自动归档、禁跨目标自动 `verified`**；只有**同一仍存活 invocation** 的内存能力/目标关联可以在同次流程确认归档。重启、关联未知/丢失或另一目标 B 满足均不得归档或验证 A；A 保持 `UNKNOWN`，只能显式本地处置。该基线不把原始 SSID、设备或其他秘密持久化 | **PROPOSED/PENDING_OWNER_DECISION**；架构师默认推荐基线，但不得当作 Owner 已选或已冻结契约 |
+| **Option B：不可逆目标绑定 HMAC** | **仅在 Owner 明确需要跨进程自动恢复时采用**。对原始 target 使用不可逆、不可伪造且与记录/用途域分离的 HMAC；受限安装级密钥负责持有，绝无明文 SSID/设备秘密落盘，且必须定义轮换、迁移与新旧 key 共存期。无法验证的旧/新 tag 一律 fail-closed，不能“迁移”为任一新目标；归档前校验当前目标与绑定一致，不符不改写、不自动 verified/PASS。原始 SSID/serial/口令等不得进入 intent、历史、备份、日志、证据或其他持久/输出面 | **PROPOSED/PENDING_OWNER_DECISION**；只有 Owner 明示跨进程自动恢复需求后，架构/v2 契约再冻结密钥生命周期、迁移与轮换 |
 
-裁决未出时，A/B 行只记 `PENDING_OWNER_DECISION`，SPEC_ONLY 不计 PASS/FAIL。若 Owner 选 B，A 的不自动归档安全性仍须以目标隔离测试保留；选项语义以最终批准为准。
+裁决未出时，A/B 行只记 `PENDING_OWNER_DECISION`，SPEC_ONLY 不计 PASS/FAIL，QA 不替 Owner 选择。若 Owner 选择 B，仍须保留 A 的跨目标不自动归档安全边界并以目标隔离测试验证；任何选择以最终批准和权威 v2 冻结为准。
 
 **断言 TARGET-01…TARGET-09**：同设备 A→B 的 recover/apply、重启失联、UNKNOWN 后满足、target B 满足不得归档 A、不同 UUID 同目标、同 target 不同 canonical device、显式处置作用域；选定 B 后追加 HMAC 篡改/错 key/轮换迁移/当前目标不符/备份与持久面零原始值检查。
 
 ### 4.5 DISPOSE：显式、纯本地的处置状态提交
 
-`intent.dispose` 是本地状态操作：不调用 ADB、transport、设备或凭据服务，不入队写调用，不要求实时授权。离线、实时授权已过期、已 revoke 或设备不可达均应能完成恰由 v2 契约定义的本地确认/提交，不能以 `AUTHORIZATION_EXPIRED`、`REVOKED`、`UNAVAILABLE` 作为其出口；这些 live-auth reason 只属真正做实时授权检查的操作。
+`intent.dispose` 是显式本地状态处置：offline、expired、revoked 均可由操作者本地确认后进行本地处置；不调用 ADB/transport、不读取设备或凭据、不要求实时授权，也不把调用入队为写。允许的处置 reason 必须进入冻结后的 `intent.dispose` 白名单；`LOCAL_DISPOSITION_RECORDED` 等具体名称及 status/rc 组合仍是 `PROPOSED/PENDING_V2_CONTRACT`，待权威 v2 JSON 定名与穷举。实时授权拒绝只属于真实执行授权检查的操作，不得拿来代替纯本地处置的允许出口。
 
 - 必须由操作者对精确、有效 UUID pending 作显式本地确认；不因超时、后台定时器、进程退出清理、恢复重试、连接事件或“best effort”自动触发。无后台 dispose 守护流程。
-- 本地提交健壮性、root 包含、锁/一致性和故障出口按 v2 表验证；提交失败不能假装已完成或偷偷重写为 live-auth 失败。
-- 原值（含目标 SSID、serial/设备标识如需脱敏、口令/凭据及其他秘密）不得落产品/CLI argv、env、log、plan、manifest、pending/history、证据、错误或屏幕诊断；检查内存外的全部持久和输出面，定稿的允许表现形式不能泄露原值。
-- 不复活/延展授权，不触发写入或认证，不虚构 external verified：dispose 结果 `verified=null`，始终保留原 `write_dispatched`、原 canonical device 和 pending 事实；不得把本地处置标成“设备已验证目标达成”。
-- 最终 v2 必须选择处置结果的 durable 语义：清除/终结 pending，或仅作显式标记而保留 pending 的可审计记录。建议的 `LOCAL_DISPOSITION_RECORDED` / status`/reason/rc 组合均标 **PROPOSED/PENDING_V2_CONTRACT**，不把建议当条文；不论选哪种，结果一对一可恢复、不丢原派发事实，不凭 dispose 清掉 prior UNKNOWN/NEGATIVE 证据。
-- 新稳定 reason 名（例如建议的 `OBSERVATION_UNAVAILABLE`）也只能在 v2 JSON 接受后变成期望。旧拒绝 evidence 保留原 reason 以追溯，不改旧报告。
+- 本地提交健壮性、root 包含、锁/一致性和允许出口按 v2 表验证；显式确认原值不得落 argv、env、log 或 evidence。处置失败不能假装已完成，也不能把 live-auth 拒绝偷换成 dispose 的允许出口。
+- 原值（含目标 SSID、serial/设备标识如需脱敏、口令/凭据、显式确认原值及其他秘密）不得落产品/CLI argv、env、log、plan、manifest、pending/history、证据、错误或屏幕诊断；检查内存外的全部持久和输出面，定稿的允许表现形式也不能泄露原值。
+- 不改写已派发的不可逆事实或历史，不复活/延展授权，不触发写入或认证，不虚构 external verified。已派发记录保留原 `write_dispatched=true`、原 canonical device、原 pending/intent 与相关生命周期事实，`verified=null`；未派发路径也不得因此产生新写调用。不得把本地处置标成“设备已验证目标达成”。
+- 允许 reason 必须逐项进入权威 v2 的 `intent.dispose` 白名单，不能在 validator 之外自造枚举。候选 `LOCAL_DISPOSITION_RECORDED`、`OBSERVATION_UNAVAILABLE` 等名称及 `status`/`reason`/`rc` 组合均为 **PROPOSED/PENDING_V2_CONTRACT**；可否清除/终结 pending 或仅作显式标记并保留 pending 的可审计记录同样待冻结。不论最终选择哪种，结果一对一可恢复，不丢原派发事实，不凭 dispose 清掉 prior UNKNOWN/NEGATIVE 证据。旧拒绝 evidence 保留原 reason 以追溯，不改旧报告。
 
-**断言 DISPOSE-01…DISPOSE-09**：active/offline、expired、revoked、unreachable、错误 UUID、explicit-confirm 缺失、后台/超时不触发、委派 transport/凭据陷阱、原值表面扫描、durable outcome 与原写事实保留。
+**断言 DISPOSE-01…DISPOSE-09**：offline、expired、revoked 均可显式本地确认处置；active/unreachable 仅作边界控制，其精确出口待 v2；错误 UUID、explicit-confirm 缺失、后台/超时不触发、委派 ADB/transport/设备/凭据陷阱、显式确认原值不落 argv/env/log/evidence、允许 reason 在冻结白名单内、授权不复活、零新写、`verified=null`、原 `write_dispatched`/device/pending 与历史事实保留。
 
 ### 4.6 REASON：唯一权威全出口表与运行时组合校验
 
@@ -178,13 +200,15 @@ G1 PASS 必须同时满足：
 
 运行时必须在任何结构化结果返回前校验 operation/reason/status/verified/rc（以及必要的 phase/facts）组合；不在有效表中的组合不得输出。validator 自身解析/查找/序列化失败须走契约定义的内部 fail-closed 安全结果/退出，不默认构造 `INTERNAL_ERROR` 或 `verified=false`，也不落回陈旧 v1 表。测试对 validator 故障注入，证明它不会绕过校验返回成功/派发资格。
 
+**冻结边界**：`OBSERVATION_UNAVAILABLE`、`LOCAL_DISPOSITION_RECORDED`、`USER_CANCELLED` 以及其他精确 reason 名、status/rc 值、逐 operation×phase×scope 可达面，在权威 v2 JSON 冻结前均保持 `PROPOSED/PENDING`；QA 不能把本计划出现的候选名称逐字当已冻结契约要求。以下仅把已经明确的架构安全属性作为验收方向，具体 token、允许组合和可达面以冻结的权威 JSON 为准。
+
 全局强制约束：
 
-- 每个需 trust pin 的操作（由全操作清单逐项列出）须允许可信 pin 失败的既定安全 reason；裁决要求 `PRODUCTION_ADB_UNTRUSTED` 在这些操作的正确 blocker/error 位置可达，或经架构师批准的等价安全映射；不能只保留 inventory 一行。dry-run/不接触 trust 的操作不得误调用 pin。
-- `UNSUPPORTED_OS` 仅用于 v2 明文对应的 API/OS 不支持边界；API37 相关只读/阻断零写、安全非成功、`verified=null`。它不证明生产状态，也不安慰导出可信否定。
-- `AUTHORIZATION_*` 仅在操作真的做相应 live authorization 检查且观察成立时出现；dispose、离线/未调用 auth 的路径不得借这些名字掩盖本地能力。
-- `USER_CANCELLED` 只用于真实支持取消语义的操作，且只有可证明尚无足以决定目标谓词的观测时为 `verified=null`；不得以 cancel 代称超时、validator 故障、lock error 或后台终止。实际取消若已得到可信事实须走契约列出的另一组合，不得猜。
-- UNKNOWN 使用 v2 稳定、按 phase/scope 区分的 reason 与旧映射；现有映射已批准者可沿用，未批准者不擅改实现/文本。空字符串、任意字符串拼接异常、新造网名都不允许。
+- **安全方向**：每个需 trust pin 的操作都必须在权威出口表中有一个可达的安全阻断/错误结果并保持零目标写，dry-run/不需 trust pin 的操作不得误调用 pin；`PRODUCTION_ADB_UNTRUSTED` 等精确名称与位置在 v2 JSON 冻结前为 `PROPOSED/PENDING`。
+- **安全方向**：v2 明文对应的 API/OS 不支持边界须稳定安全非成功、零写、无生产推断；API37 只读/阻断为 `verified=null`，不证明生产状态，也不得推出可信否定。`UNSUPPORTED_OS` 等精确 API37 reason token 与逐行映射仍为 `PROPOSED/PENDING_V2_JSON`。
+- **安全方向**：只有真正执行相应实时授权检查且观察成立的路径才能用 live-auth 拒绝语义；dispose 与离线/未调用 auth 的路径不得借其掩盖本地能力。精确 `AUTHORIZATION_*` 名称和可达面以冻结后的 v2 JSON 为准，当前离线/过期/revoked 处置候选出口仍为 `PROPOSED/PENDING`。
+- **安全方向**：取消不能掩盖超时、validator 故障、lock error 或后台结束，不能在无可信事实时猜 PASS/verified；真实取消若已有可信事实必须走权威表中对应的安全组合。`USER_CANCELLED` 本身及可实际到达的 operation/phase/取消面、status/rc/verified 组合在 v2 JSON 冻结前为 `PROPOSED/PENDING`，不据本计划逐字要求。
+- **安全方向**：未知观测的 `verified` 严格为 JSON `null`，不得落成默认 `false`、PASS 或否定推断；稳定 reason/scope、旧新映射及 `OBSERVATION_UNAVAILABLE` 等候选名在权威 v2 JSON 冻结前为 `PROPOSED/PENDING`。空字符串、任意拼接异常或未批准的新名字不得冒充当权出口。
 - pending/intent ID 只接受规范 UUID：建议基线保留 lowercase UUID v4 的严格正则/等价 schema 校验（PROPOSED exact canonical form remains v2 decision）；拒绝非 UUID、大小写歧义/混写、前后空白及任何额外路径段。无效 ID/坏记录不得在 `intent.list`/错误/CLI 输出中回显为可控路径，只输出稳定错误码/不可逆摘要。
 - 持久化 canonical root 在规范化后必须是固定真实目录；拒绝 `..`、绝对路径、任何平台分隔符/别名、symlink/reparse point（包括逃根到父/兄弟目标与测试中换链 TOCTOU）。archive/rename/list/dispose 的每个落盘路径都须验证最终目标位于 root；逃根尝试零 root 外写、零覆盖、不返回可注入路径。不能仅靠字符串前缀或“父目录先查一次”。
 
@@ -192,13 +216,13 @@ G1 PASS 必须同时满足：
 
 ### 4.7 SSID：开放语法与受保护内存比较严格分离
 
-- 开放网络 apply 保留其精确 shell-safe 语法、字节/字符长度和首字符规则；这些是开放 grammar，不套到 WPA2/WPA3 人工/受保护输入。开放路径若 v2 仍有“受限内存 stdin/恰好一次目标 argv”之类例外，必须写成显式的受授权 `OPEN_SSID_APPLY_RAW_ARGV_EXCEPTION`（PROPOSED/PENDING），不能自动推广到其他操作、日志或受保护内容。
-- WPA2/WPA3 protected 的 SSID **只在内存**规范化并精确比较；不进入 ADB argv、ADB 子进程 env、stdin-to-ADB、log、state、pending/intent、history、证据、错误、plan/manifest、诊断或外部工具。允许的 AdbFlow 入口通道由 v2 契约明确限定且须避免回显/落盘；本文不替它选择 TTY、stdin 或 IPC 实现。口令、OTP/Cookie/token 等凭据同样严禁落盘/送无关进程。
-- 接受合法长度为 1–32 **UTF-8 字节**（不是字符数/显示宽度）且完整有效的 802.11 SSID 字节：空格、标点和 Unicode 均可，保留首尾空格；拒绝空、`>32` 字节、无效 UTF-8/孤立替代项、NUL、CR、LF。最终 v2 须固定内存规范化的确切 Unicode 形式（例如候选 NFC 只能标 PROPOSED）和精确等价规则，不做未批准的 trim/大小写折叠/模糊比较。
+- 开放网络 apply 继续保留严格 shell-safe 字符集、长度与首字符规则；这些开放 grammar 不套到 WPA2/WPA3 人工/受保护输入，也不因本次受保护规则扩宽而放宽。开放路径若 v2 仍有“受限内存 stdin/恰好一次目标 argv”之类例外，必须写成显式的受授权 `OPEN_SSID_APPLY_RAW_ARGV_EXCEPTION`（PROPOSED/PENDING），不能自动推广到其他操作、日志或受保护内容。
+- **受保护 SSID 的本次澄清规则为 `PROPOSED/PENDING_AUTHORITATIVE_V2_FREEZE`**：仅按完整有效 **UTF-8 字节长度 1–32** 校验（不是字符数或显示宽度）；输入仅去除输入行终止符，不把行终止符并入 SSID 内容。随后保留大小写、内部空格以及前导/尾随空格，**不做 Unicode 归一化、casefold 或 trim 内容**；拒绝无效 UTF-8、NUL、CR、LF。规范化/处理仅在内存发生，并按该规则精确比较；不得施加任何 Unicode 归一化、casefold、内容 trim 或模糊比较。具体规则冻结仍待权威 v2。
+- WPA2/WPA3 protected 的 SSID 及其内存处理结果永不进入 ADB argv、ADB 子进程 env、stdin-to-ADB、log、state、pending/intent、history、证据、错误、plan/manifest、诊断或外部工具；仅内存做上述处理与精确比较。允许的 AdbFlow 入口通道由 v2 契约明确限定且须避免回显/落盘；本文不替它选择 TTY、stdin 或 IPC 实现。口令、OTP/Cookie/token、显式确认原值等秘密同样严禁落盘/送无关进程。
 - 开放/受保护 grammar 分离须有正反控制：受保护路径不能被开放首字符/shell-safe 过严规则错误拒绝；开放路径也不能被 protected 的 Unicode 宽规则擅自放宽 shell 安全。用成对夹具验证规则串用会抓红。
 - 泄漏测试使用多类合成唯一哨兵（含空格/标点/Unicode、口令/OTP/token 与会出现在错误文本中的哨兵），扫描原始字节及 UTF-8/JSON 转义/URL/base64/UTF-16/hex/终端控制等编码表面；只落不可泄露的 case ID、命中选择器、命中表面和计数，不把原哨兵写入被提交证据。
 
-**断言 SSID-01…SSID-10**：开放 shell/首字符/长度正反；受保护 1/32 字节边界、空格首尾/标点/Unicode；空/33 字节/无效 Unicode/NUL/CR/LF；规范化和精确比较；grammar 串用坏 fixture；ADB argv/env/stdin、日志、state/pending/history/evidence/error/plan/manifest 零秘密表面；合法入口不被误杀。
+**断言 SSID-01…SSID-10**：开放 shell-safe 字符集/首字符/长度正反保持严格；受保护 1/32 UTF-8 字节边界、仅去除输入行终止符、大小写/内部及前后空格保留、标点/Unicode；空/33 字节/无效 UTF-8/NUL/CR/LF；明确不做 Unicode 归一化/casefold/trim 内容并在内存精确比较；grammar 串用坏 fixture；ADB argv/env/stdin、日志、state/pending/history/evidence/error/plan/manifest 零秘密表面；合法入口不被误杀。规则整体仍为 PROPOSED，待权威 v2 冻结后成为可执行期望。
 
 ## 5. Owner 批准后的正式复验流程与分层门禁
 
@@ -226,7 +250,7 @@ G1 PASS 必须同时满足：
 | **C：ota envelope oracle 适配 v2** | 采用冻结的独立适配版，枚举全 operation×phase×fault×reason/status/rc/verified；原 unknown 14、M3、M2、B4 模式都映射到 v2 行并加全表覆盖检查 | 适配版经采用/哈希并证明其会捕获旧违约；在 H0 上所有适用组合合法且所需安全行为成立，覆盖缺口不得算 PASS。外部原版结果仅佐证 |
 | **D：tp P0 回归经裁决适配** | 原 `BL-01/02/M1/M5` 等红转绿；单 marker、B2 A/B、M2 等定稿后的断言纳入；剩余 SPEC 由架构师/Owner 明确处置 | 适用 P0 全绿或有正式范围变更；SPEC_ONLY 不计 PASS/FAIL；不能整项当作旧 v1 已冻结成功义务 |
 | **E：qa-eng 跨进程竞态与故障矩阵适配** | 原 RT-B3/B4/M1/M2 回归；新增 §4.2/4.3/4.6 的真实锁/多进程 barrier、撤销线性化、epoch/CAS、全故障点、强杀恢复、路径逃根/链接换链 | 真实 OS 锁和独立子进程证据完整，允许结果集全部满足不变量；无同进程假锁替代；无遗漏故障点或泄漏。任何意外红/error=FAIL |
-| **F：API29/37 边界与零写回归** | 对 API29 受支持/不支持范围及 API37 非生产稳定阻断复验；检查 safe non-success、`verified=null`、无生产 inference、零目标写/零写历史 | API37 只作非生产阻断，不能被算成可信生产 POSITIVE/NEGATIVE；零写测量有独立调用计数。任一真实设备/写越界=FAIL |
+| **F：API29/37 边界与零写回归（获批 v2 对象）** | 权威 v2 与覆盖范围冻结后，对 API29 受支持/不支持范围及 API37 非生产稳定阻断复验；检查 safe non-success、`verified=null`、无生产 inference、零目标写/零写历史。当前 API37/P1/BL-03–05 映射与未覆盖面保持 `PENDING/NOT_COVERED` | API37 只作非生产阻断，不能被算成可信生产 POSITIVE/NEGATIVE；零写测量有独立调用计数。任一真实设备/写越界=FAIL；当前缺口不计 PASS、不扩大认证 |
 
 三层外部 oracle（C/D/E）可以在 QA-owned 离线隔离目录对精确 H0 快照重放，其输入/断言版本和哈希必须与 v2 冻结绑定；结果作为专项佐证提供给我方 runner。**最终 G1 verdict 仍只由 QA 自有 runner/checker 汇总 B 的强制矩阵与 A 的 provenance/自证，并把 C–F 的适用项重述为 QA assertion ID**；不能将三个外部 PASS 相加充当签收。任何外部 harness 出错、意外失败、泄漏、调用真实 ADB/设备/网络/凭据或写快照外产品目录，都按 FAIL/边界违约处理。
 
@@ -239,19 +263,19 @@ G1 PASS 必须同时满足：
 | `F01` | 开放 manual/apply 三态和双新鲜；WPA2/WPA3 protected 仅内存比较、零秘密表面；不把只传 SSID 当新增受保护网络 |
 | `F02` | fake success 与独立终态仍不关联时只能 FAIL；写后恰好一次、失败归档/序列化不抹写/verified |
 | `F03` | `ALREADY`/no-op 仅由两次新鲜一致完整 POSITIVE 支撑，`verified=true` 且两个事实 false；UNKNOWN 不得落成 ALREADY |
-| `F04` | 旧权限拒绝须先证其可信 marker/通道；混合/冲突/服务异常不得早拒，写后未知保 pending |
-| `F05` | live auth 的 unauthorized/expired/offline 与 dispose 纯本地出口分离；授权 epoch/revoke 按 B3 |
+| `F04` | Popen 成功后 permission、`Connection failed` 与任何 stdout/stderr 文本默认均不早归档，保留 pending、`verified=null`、`write_dispatched=true` 及原设备事实，等待可信终态；Popen 前仅经认证的整条输出精确 grammar + 命令/对象绑定可早归档 rejected，空/混合/通用子串不算；未来窄例外须精确 grammar、命令/OEM 组合认证与 QA 单列逐组合论证，当前 `PROPOSED/PENDING` |
+| `F05` | live auth 拒绝语义只属实际执行授权检查的路径，不得替代 dispose 的纯本地出口；offline/expired/revoked 可显式本地处置，允许 reason 必须在 `intent.dispose` 白名单，精确 reason 名称/行待 v2。授权 epoch/revoke 按 B3 架构安全方向 |
 | `F06` | 派发后断连/超时/取消/强杀保 `write_dispatched=true`、设备、intent 与 `verified=null`；恢复验证真实终态，不猜、不自动 dispose/重发 |
 | `F07` | read timeout/不可观察/坏输出/服务空回分别按全出口表；未知 `verified=null`，validator error 内部 fail-closed |
-| `F08` | 确定拒绝仅用新契约定义的 trustworthy marker；0/假 success、混合/截断/ANSI 不可当可信拒绝或成功；穷举 reason 组合 |
-| `F09` | protected SSID 合法 UTF-8 正例与空/超长/无效/NUL/CR/LF 反例；不落 argv/env/stdin-to-ADB/log/state/证据，开放 grammar 独立 |
-| `F10` | 同 canonical device 的锁覆盖 auth RMW、pending reservation、最终 auth、dispose 本地提交和释放；真实跨进程、撤销不复活、异常不降级 |
+| `F08` | Popen 成功后默认禁任何文本 marker 早归档；0/假 success、混合/截断/ANSI、permission、`Connection failed` 或其他通用子串不可当可信终态；Popen 前只有经认证的整条输出精确 grammar 且命令/对象绑定证据可归档 rejected；未来窄例外须精确 grammar、命令/OEM 组合认证、QA 单列逐组合论证后才入白名单，当前例外 `PROPOSED/PENDING` |
+| `F09` | 受保护 SSID 规则 `PROPOSED/PENDING`：仅 UTF-8 字节长度 1–32 与完整有效检查，仅去输入行终止符，保留大小写、内部及前后空格，不做 Unicode 归一化/casefold/trim 内容，拒绝无效 UTF-8/NUL/CR/LF；仅内存精确比较，永不落 argv/env/stdin-to-ADB/log/state/pending/evidence/error；开放 apply 的严格 shell-safe 字符集/长度/首字符独立 |
+| `F10` | 同 canonical device 锁/持久单调 revoke epoch 事务覆盖 auth RMW、最终授权检查、pending arm、Popen 启动判定；真实跨进程文件锁、真实子进程与受控交错证明线性化，仅查锁对象存在不算验收；Popen 前已提交 revoke 零写，Popen 成功后到达 revoke 保留已派发事实并阻断未来写，撤销不复活、异常不降级；精确锁/CAS 落点 `PROPOSED/PENDING` |
 | `F11` | 不同 canonical device 不全局串行；同设备不同 target 不得互档成功，按选定 A/B 与 pending 身份验证 |
 | `F12` | 请求解析仍全局拒绝非法 operation/mode，不触 ADB/state；ID 仅规范 UUID，错误不回显路径，root 防逃逸 |
 | `F13` | 授权精确匹配目标，旁观者零调用；revocation epoch 单调，Popen 前撤销零写、后撤销留历史并阻未来写；无旧读覆盖 |
 | `F14` | 扩展哨兵/编码表面：protected SSID、口令/OTP/token、dispose 原值不得落 argv/env/log/state/pending/证据/error/plan/manifest；提交证据只留命中选择器 |
 | `F15` | trusted ADB pin 的 reason 在全部需 pin 操作可达且零写；若保留开放 SSID 的有限 argv 例外，须权威写清 grammar/次数/内存边界，不外溢 |
-| `F16` | 干跑/写前取消/未派发/过期/锁耗尽逐行按表；`USER_CANCELLED` 只用于真实取消且 `verified=null`；超时/后台不自动 dispose 或重试 |
+| `F16` | 干跑/写前取消/未派发/过期/锁耗尽逐权威表；取消不得掩盖超时、validator/lock/后台故障或猜 PASS，未决则 `verified=null`；`USER_CANCELLED` 实际可达的 operation/phase/出口面及精确 reason/status/rc 在 v2 JSON 冻结前 `PROPOSED/PENDING`；超时/后台不自动 dispose 或重试 |
 | `F17` | guide/wait/cancel/risk/wrong-account/completed 的 UNKNOWN 一律安全保守；PASS 仅可信完整账户观测 scope；不自动点击/OCR/截图、不读取额外凭据或跨调用基线 |
 
 ### 5.6 新 SHA 的 G1 汇总与停止线
@@ -280,22 +304,24 @@ G1 所有适用项全绿后，也只有在新明确移交给 QA 的**独占只�
 
 | 事项 | 当前标记 | 冻结前需要谁给出什么 |
 |---|---|---|
-| Item105 Owner 批准、Option A/B、选择日期与范围 | `PENDING_OWNER_DECISION` | Owner 书面裁决；架构师可推荐 A，但 QA 不代选 |
-| 新 H0 完整 40 位 SHA、v2 契约/JSON/生成 MD/schema/范围 | `NOT_AUTHORIZED / PROPOSED_OBJECT_ID` | lead 在批准后提供并钉死；QA 审计 provenance 后运行 |
-| `contract_id=adbflow-phase1-v2-hardened`、`schema_version=2.0` | `PROPOSED` | 权威契约签发时固定 ID/version |
-| Item102–104/BL-03–05 的逐字名称与 9 缺陷双向映射 | `PROPOSED_MAPPING / PENDING_AUTHORITATIVE_MAP` | 架构师/契约发布正式映射；QA 保存当前 join key 到最终 ID 的迁移记录 |
-| 全 operation×phase×cancel/fault/state 出口表与 runtime 校验 | `REQUIRED / TABLE_PENDING_V2_JSON` | 权威 v2 JSON 穷举；Markdown 生成；旧未批准 reason 不擅改 |
-| `OBSERVATION_UNAVAILABLE`、`LOCAL_DISPOSITION_RECORDED` 等精确新 reason/status/rc | `PROPOSED` | 架构师/契约 owner 在 v2 JSON 定名与可达组合；本文不写死实现期望 |
-| dispose 成功语义：清除 pending 或仅标记 pending，及 local confirmation 形式 | `PENDING_V2_CONTRACT` | 权威契约选择；无论哪种都保持纯本地、显式、零 transport/凭据、`verified=null` 与原写事实 |
-| 单文本 `Connection failed`/`Permission denied` 是否足够可信、可信 marker 语法/通道和有限例外 | `PENDING_CONTRACT_DECISION` | 架构师/契约裁决；混合冲突早归档已明确为缺陷，不允许当可信拒绝 |
-| 不确定观测的稳定 reason/scope 与旧映射；API37 精确原因 token | UNKNOWN 三值和 API37 安全边界已定，精确 names **PROPOSED/PENDING** | v2 发布逐操作/phase/scope 映射；未批准不擅改实现 |
-| B3 共享 canonical OS 锁或等价 epoch/CAS 的具体机制、fencing/所有权/异常降级 | 安全不变量已定，机制 **PENDING_V2_CONTRACT** | 架构/契约冻结；QA 要求真实跨进程锁/句柄与线性化证据 |
-| Option B 的 HMAC 算法域分离、安装级 key 生命周期/轮换迁移与受限存储 | `PROPOSED_OPTION / PENDING` | Owner 先选 B，架构/契约再固定；原始 SSID/serial/口令不落盘 |
-| protected SSID 的合法入口、内存规范化确切形式、精确比较规则 | 1–32 UTF-8 字节与零泄漏边界已定，实现细节 **PENDING_V2_CONTRACT** | 权威 v2 写清；分隔开放 grammar；候选 NFC 等仅 PROPOSED |
+| Item105 Owner 批准、Option A/B、选择日期与范围 | `PROPOSED/PENDING_OWNER_DECISION` | Option A 是架构师默认推荐且零持久秘密基线，禁止跨目标自动归档/`verified`，只可同存活 invocation 内存关联同流程确认；Option B 仅在 Owner 明确需要跨进程自动恢复时采用，须受限安装级密钥、轮换迁移及无明文秘密。Owner 书面裁决前 QA 不代选 |
+| 新 H0 完整 40 位 SHA、v2 契约/JSON/生成 MD/schema/范围 | `NOT_AUTHORIZED / PROPOSED_OBJECT_ID` | lead 在 Owner 批准 Item105 并权威 v2 成品冻结后提供并钉死；QA 审计 provenance 后运行 |
+| `contract_id=adbflow-phase1-v2-hardened`、`schema_version=2.0` | `PROPOSED` | 权威契约签发时固定 ID/version；本次 QA 文档 `1.1` 不是契约版本 |
+| Item102–104/BL-03–05 的逐字名称与 9 缺陷双向映射 | `PROPOSED_MAPPING / PENDING_AUTHORITATIVE_MAP；NOT_COVERED` | 架构师/契约发布正式映射；QA 保存当前 join key 到最终 ID 的迁移记录。未获覆盖前不计 PASS、不关闭缺陷、不收编 v1 |
+| 全 operation×phase×cancel/fault/state 出口表与 runtime 校验 | `REQUIRED / TABLE_PENDING_V2_JSON` | 权威 v2 JSON 穷举；Markdown 由权威 JSON 生成；未批准 reason/status/rc 不擅改实现 |
+| `OBSERVATION_UNAVAILABLE`、`LOCAL_DISPOSITION_RECORDED` 及其他精确 reason 名、status/rc、逐 operation×phase×scope 可达面 | `PROPOSED/PENDING_V2_JSON` | 架构师/Owner 的权威 v2 JSON 定名与穷举；本文候选不得逐字当已冻结契约。只有已明确的架构安全属性作为验收方向 |
+| `USER_CANCELLED` 实际可达的 operation/phase/取消出口面与 status/rc/verified 组合 | `PROPOSED/PENDING_V2_JSON` | 权威 v2 JSON 明确可达面；架构安全方向是不以取消掩盖超时、validator/lock/后台故障，未决不猜 PASS 或 `verified=true`，实际未决为 `null`；不把候选 reach 当冻结期望 |
+| dispose 允许 reason 白名单、精确出口与 durable 语义：清除 pending 或仅标记 pending | `PROPOSED/PENDING_V2_JSON / PENDING_V2_CONTRACT` | 权威契约定名并确保每个允许 reason 入 `intent.dispose` 白名单；无论哪种都保持显式本地确认、纯本地、零 ADB/transport/设备/凭据、不要求实时授权、`verified=null`，保留已派发不可逆事实/历史及原 `write_dispatched`/device/pending 事实 |
+| Popen 后文本 marker 与窄例外：精确 grammar、命令/OEM 组合认证、QA 单列逐组合论证及白名单 | `PROPOSED/PENDING_V2_JSON` | 当前默认 Popen 成功后禁任何文本 marker 早归档，permission/`Connection failed`/任意 stdout/stderr 均只保 pending、`verified=null`、`write_dispatched=true`/原设备事实、等可信终态；Popen 前仅经认证整条输出精确 grammar + 命令/对象绑定可归档 rejected。未来窄例外须三项同时满足后才可加入白名单 |
+| 不确定观测的稳定 reason/scope 与旧映射；API37 精确原因 token | UNKNOWN 三值与 API37 非生产安全方向已定；精确 names/mapping **PROPOSED/PENDING_V2_JSON** | v2 发布逐操作/phase/scope 映射；API37/P1/BL-03–05 当前覆盖仍 `PENDING/NOT_COVERED`，未批准不擅改实现 |
+| B3 共享 canonical 设备锁或等价 epoch/CAS 的具体落点、fencing/所有权/异常降级 | 安全属性是验收方向：auth RMW、最终授权、pending arm、Popen 启动判定同一事务；精确落点 `PROPOSED/PENDING_V2_CONTRACT` | 架构/契约冻结落点；QA 必须用真实跨进程文件锁、真实子进程与受控交错证明线性化，仅查锁对象存在不足；Popen 前已提交 revoke 零写，Popen 成功后到达 revoke 保已派发并阻未来写，撤销不复活 |
+| Option B 的 HMAC 算法域分离、受限安装级密钥生命周期/轮换迁移、新旧 key 共存与失败关闭 | `PROPOSED/PENDING_OWNER_DECISION_AND_V2_CONTRACT` | 仅当 Owner 明确需要跨进程自动恢复时才采用 B；架构/v2 再冻结；绝无明文 SSID/设备秘密，原始值不得落状态、证据或其他持久/输出面 |
+| protected SSID 的授权入口、规则冻结与精确比较 | 本次澄清规则 **PROPOSED/PENDING_AUTHORITATIVE_V2_FREEZE** | 仅 UTF-8 字节长度 1–32；仅去输入行终止符；保留大小写、内部及前后空格；不做 Unicode 归一化/casefold/trim 内容；拒绝无效 UTF-8/NUL/CR/LF；仅内存处理并精确比较，永不落 ADB argv/env/stdin-to-ADB/log/state/pending/evidence/error；开放 apply 保持严格 shell-safe 字符集/长度/首字符 |
+| API37、P1、BL-03–05 当前映射与 `NOT_COVERED` 面 | `PENDING / NOT_COVERED` | 权威 v2 范围/JSON 及新 H0 证据补齐前保持显式缺口；预批准计划、历史 v1/G2 不构成覆盖、不转 PASS、不扩大认证 |
 | 开放 SSID 是否保留“受限 stdin/恰好一次 ADB argv”例外 | `PROPOSED/PENDING` | 权威契约给出精确范围/次数/表面；不得外溢到 protected 或记录 |
 | 本地 validator 故障的内部 fail-closed 结果/退出码 | 安全义务已定，精确出口 **PENDING_V2_JSON** | 表须列出该内部路径，不默认 v1 `INTERNAL_ERROR`/false；坏注入证明不可绕过 |
 
-本文的所有“建议/推荐/PROPOSED/PENDING”均不是已冻结产品要求；只有权威契约和正式范围变更能决定精确枚举、代码、锁机制、密钥/迁移和例外。本文件完成只表示 QA 已具备待执行计划，不表示 9 项缺陷已关闭、产品修复已实现、旧计数已更新或任何产品/签收 PASS。
+本文的所有“建议/推荐/PROPOSED/PENDING”均不是已冻结产品要求；只有权威 v2 JSON/契约和正式范围变更能决定精确枚举、可达面、代码、锁/CAS 落点、密钥/迁移和 marker 例外。已明确的架构安全属性继续作为验收方向，不能因候选名称或落点尚未冻结而被降级。本文件完成只表示 QA 已具备待执行计划，不表示 9 项缺陷已关闭、产品修复已实现、旧计数已更新、API37/P1/BL-03–05 已覆盖或任何产品/签收 PASS；1df 仍 `NO-GO`。
 
 ## 8. 当前计划可勾选清单
 
@@ -307,16 +333,17 @@ G1 所有适用项全绿后，也只有在新明确移交给 QA 的**独占只�
 - [ ] §3 的 9 个 QA 缺陷逐项有新 SHA 强制断言结果、原外部 case 追溯及关闭/正式范围变更；无偷偷 PASS。
 - [ ] OBS-01…12 三态、双新鲜、两条安全写路径、transition 与 API37 边界全部满足。
 - [ ] DISPATCH-01…12 逐故障点保留写/设备/pending/已验证事实，锁释放解耦，恢复不重放。
-- [ ] B3-01…12 真实文件锁/跨进程 barrier、RMW、reservation、最终 auth、dispose 线性化与 epoch 单调全部满足。
+- [ ] B3-01…12 已按冻结后的精确落点执行；真实跨进程文件锁/真实子进程/受控 barrier 证明 auth RMW、最终授权检查、pending arm、Popen 启动判定同一事务，持久单调 epoch、撤销不复活、Popen 前零写与 Popen 后阻未来写全部满足。
 - [ ] Owner 选择的目标绑定分支 TARGET-01…09 全部满足；未选前只保持 `PENDING_OWNER_DECISION`。
-- [ ] DISPOSE-01…09 纯本地显式提交、无自动清理/授权/写、无原值泄漏、结果与事实保留全部满足。
-- [ ] REASON-01…12 权威全表、运行时组合校验、validator fail-closed、UUID/root/逃根全部满足。
-- [ ] SSID-01…10 开放/受保护 grammar 分离、UTF-8 边界、内存精确比较与零哨兵泄漏全部满足。
+- [ ] DISPOSE-01…09 offline/expired/revoked 均可显式本地确认，纯本地、零 ADB/transport/设备/凭据、不要求实时授权、允许 reason 在冻结白名单、不改已派发事实/历史、`verified=null`、不复活授权/不触发写、显式确认原值零泄漏全部满足。
+- [ ] REASON-01…12 权威全表、运行时组合校验、validator fail-closed、UUID/root/逃根全部满足；精确 reason 名仅在权威 v2 JSON 冻结后作为逐字期望，`USER_CANCELLED` 可达面不提前写死。
+- [ ] SSID-01…10 开放/受保护 grammar 分离；受保护规则冻结为仅 UTF-8 字节 1–32、仅去输入行终止符、保留大小写/内部及前后空格、不做 Unicode 归一化/casefold/trim 内容、拒绝无效 UTF-8/NUL/CR/LF 后，证明仅内存精确比较与零哨兵泄漏。
 - [ ] F01–F17 已按 v2 重述并全部适用项在新对象执行，旧结果未继承。
 - [ ] C/D/E 外部 oracle 已采用且哈希适配；只作专项佐证；QA 自有 runner 形成新正式 verdict。
 - [ ] 无 harness error、意外失败、泄漏或真实设备调用；G1 若不满足已立即停线并记录原因。
 - [ ] G1 全绿后另获明确独占只读窗口，才启动新 G2；当前不得勾选。
 - [ ] 真实写入 Owner 书面放行、API30–36 健康样机、认证组合、AP/人工窗口全部另有书面授权；当前不得勾选。
+- [ ] API37、P1、BL-03–05 的映射/覆盖缺口已有权威 v2 与新 H0 证据收束；在此之前始终显式 `PENDING/NOT_COVERED`，不得勾选为 PASS 或扩大认证范围。
 
 ---
 
