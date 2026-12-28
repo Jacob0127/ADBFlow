@@ -1,0 +1,517 @@
+{
+  "kind": "independent-real-g2-readonly",
+  "candidate_commit": "c48299c58f474eff25f66b1bd66ec9d958b2f40b",
+  "qa_contract": {
+    "commit": "e0adbd6cc47f0650a6bd7e1f2d66eeaaf2f4a2ff",
+    "git_blob": "a3486ef9c1443b40993713e0331bde953f830c3f",
+    "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+  },
+  "started_utc": "2026-12-28T10:11:52Z",
+  "authorization_metadata": {
+    "alias": "cmf-g2",
+    "purpose": "phase1-readonly",
+    "actions": [
+      "check",
+      "google_guide",
+      "google_verify",
+      "wifi_protected_verify",
+      "wifi_recover",
+      "wifi_status"
+    ],
+    "expires_at_utc": "2026-12-28T11:53:51Z",
+    "not_timeprice": true,
+    "wifi_open_apply_authorized": false
+  },
+  "previous_manual_readonly_prechecks": {
+    "actions": [
+      "inventory",
+      "auth.list",
+      "intent.list"
+    ],
+    "all_returned_sanitized_single_json": true,
+    "note": "three approved read-only prechecks were run before this runner; no raw serial used for target actions then"
+  },
+  "actions": [
+    {
+      "label": "inventory",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "56f3b3e5-6bd4-48f5-bb0a-6235b03dd355",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-201847e99a",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "state": "device",
+              "model": "comtek_premium",
+              "product": "CMF",
+              "device": "rk_pad_premium",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:11:53Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "auth_list",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "414ad074-18bc-4c6c-ba91-0312c47a776d",
+        "operation": "auth.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "AUTHORIZATION_METADATA",
+        "reason_code": "AUTHORIZATION_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "authorizations": [
+            {
+              "alias": "cmf-g2",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "transport": "usb",
+              "created_at": "2026-12-28T09:53:51.070462+00:00",
+              "expires_at": "2026-12-28T11:53:51.070462+00:00",
+              "revoked": false,
+              "purpose": "phase1-readonly",
+              "actions": [
+                "check",
+                "google_guide",
+                "google_verify",
+                "wifi_protected_verify",
+                "wifi_recover",
+                "wifi_status"
+              ],
+              "not_timeprice": true,
+              "approved_open_refs": []
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:11:53Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "intent_list_pre",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "de157464-8b10-44a3-a492-cabd8d763c28",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T10:11:53Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "check",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "f9fd0b85-571f-4aa5-8667-f771c50bda2a",
+        "operation": "check",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNSUPPORTED_OS",
+        "error": {
+          "code": "UNSUPPORTED_OS",
+          "sanitized_message": "The observed API level is outside the candidate range API 30 through 36."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:11:54Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "google_guide",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "85049cba-dcd0-4949-ab81-c919f46e4508",
+        "operation": "google.guide",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNSUPPORTED_OS",
+        "error": {
+          "code": "UNSUPPORTED_OS",
+          "sanitized_message": "The observed API level is outside the candidate range API 30 through 36."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:11:55Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": false,
+      "qa_verdict": "FAIL",
+      "violations": [
+        "reason_not_allowed_for_operation"
+      ],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "wifi_status",
+      "runner_process_exit": 20,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "73494d28-9a63-445a-b4fb-49e1f8936caf",
+        "operation": "wifi.status",
+        "mode": "read_only",
+        "device": {
+          "alias": "device-201847e99a",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "BLOCKED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "UNSUPPORTED_OS",
+        "error": {
+          "code": "UNSUPPORTED_OS",
+          "sanitized_message": "The observed API level is outside the candidate range API 30 through 36."
+        },
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:11:56Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": false,
+      "qa_verdict": "FAIL",
+      "violations": [
+        "reason_not_allowed_for_operation"
+      ],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false,
+        "restricted_input_in_stdout": false,
+        "restricted_input_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "google_verify_waiting",
+      "runner_process_exit": 10,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "5bf9bc91-1bde-4c55-8449-424c58dba046",
+        "operation": "google.verify",
+        "mode": "manual_report",
+        "device": {
+          "alias": "cmf-g2",
+          "masked_serial": "[REDACTED_SHA256_875932e52747]",
+          "transport": "usb",
+          "model": null,
+          "identity_verified": false
+        },
+        "state": "MANUAL_REQUIRED",
+        "ok": false,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": false,
+        "verified_scope": "NONE",
+        "reason_code": "GOOGLE_HUMAN_REPORT_WAITING",
+        "error": null,
+        "manual_action": {
+          "checkpoint": "GOOGLE_ADD_ACCOUNT",
+          "instructions_ref": "docs/phase1/human-in-loop.md#google",
+          "resume_command": "adbflow google verify --serial <exact-serial> --human-report completed"
+        },
+        "next": null,
+        "observations": {},
+        "data": {},
+        "observed_at": "2026-12-28T10:11:56Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "intent_list_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "b1d3db19-f047-48c4-b58a-b84316eba4cf",
+        "operation": "intent.list",
+        "mode": "local_read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "LOCAL_INTENT_METADATA",
+        "reason_code": "INTENT_LISTED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "intents": []
+        },
+        "observed_at": "2026-12-28T10:11:57Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    },
+    {
+      "label": "inventory_post",
+      "runner_process_exit": 0,
+      "product": {
+        "schema_version": "1.0",
+        "request_id": "abca2a68-7dd5-49ba-bce4-7fc7ed411ffc",
+        "operation": "inventory",
+        "mode": "read_only",
+        "device": null,
+        "state": "PASS",
+        "ok": true,
+        "write_dispatched": false,
+        "observed_transition": false,
+        "verified": true,
+        "verified_scope": "HOST_INVENTORY",
+        "reason_code": "INVENTORY_OBSERVED",
+        "error": null,
+        "manual_action": null,
+        "next": null,
+        "observations": {},
+        "data": {
+          "items": [
+            {
+              "alias": "device-201847e99a",
+              "masked_serial": "[REDACTED_SHA256_875932e52747]",
+              "state": "device",
+              "model": "comtek_premium",
+              "product": "CMF",
+              "device": "rk_pad_premium",
+              "usb_eligible": true
+            }
+          ]
+        },
+        "observed_at": "2026-12-28T10:11:57Z"
+      },
+      "exit_matches_product_state": true,
+      "contract_valid": true,
+      "qa_verdict": "PASS",
+      "violations": [],
+      "surface_scan": {
+        "raw_serial_in_stdout": false,
+        "raw_serial_in_stderr": false
+      },
+      "stdout_is_single_strict_json": true
+    }
+  ],
+  "resource_outcomes": {
+    "open_wifi_auto_positive": "NOT_RUN: no approved isolated open portal-free AP and wifi_open_apply is not authorized",
+    "wpa2_wpa3_manual_positive": "NOT_RUN: no isolated protected AP/manual input window",
+    "google_positive_login": "NOT_RUN: no dedicated GMS account/human window",
+    "open_wifi_apply": "NOT_AUTHORIZED",
+    "auth_register_revoke_approve_open": "NOT_AUTHORIZED",
+    "intent_dispose": "NOT_AUTHORIZED",
+    "manual_completed_or_google_completed": "NOT_RUN: no human completion report",
+    "wifi_recover": "NOT_RUN: no pending intent and no recovery target"
+  },
+  "window_released": true,
+  "fixed_adb": {
+    "path": "C:\\Program Files\\Adb\\platform-tools\\adb.exe",
+    "size_matches_pin": true,
+    "sha256_matches_pin": true,
+    "pinned_sha256": "bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee"
+  },
+  "host_adb_version": {
+    "transport_status": "exited",
+    "returncode": 0,
+    "pinned_version_present": true,
+    "adb_version_present": true
+  },
+  "raw_inventory_observation": {
+    "status": "exited",
+    "returncode": 0,
+    "device_count": 1,
+    "state": "device",
+    "usb_eligible": true,
+    "product": "CMF",
+    "model": "comtek_premium",
+    "device": "rk_pad_premium",
+    "cmf_single_device_matches": true
+  },
+  "authorization_check": {
+    "current_utc": "2026-12-28T10:11:52Z",
+    "valid_before_expiry": true,
+    "alias_matches": true,
+    "purpose_matches": true,
+    "actions_match": true,
+    "revoked": false,
+    "not_timeprice": true,
+    "approved_open_refs_empty": true,
+    "expires_at_utc": "2026-12-28T11:53:51.070462+00:00",
+    "pending_intent_count": 0,
+    "masked_serial": "[REDACTED_SHA256_875932e52747]",
+    "masked_serial_matches_inventory": true
+  },
+  "preconditions": [],
+  "target_actions_started": true,
+  "raw_serial_policy": "held only in runner memory; never serialized to stdout/evidence",
+  "release_check": {
+    "completed_utc": "2026-12-28T10:11:57Z",
+    "window_still_valid_at_completion": true,
+    "pending_intent_count_after": 0,
+    "pending_empty": true,
+    "inventory_device_count_after": 1,
+    "inventory_still_single_cmf_device": true,
+    "no_held_device_lock": true,
+    "lock_probe": "acquire_release_succeeded",
+    "background_processes": 0,
+    "runner_is_synchronous": true
+  },
+  "summary": {
+    "total_envelopes": 9,
+    "contract_valid_envelopes": 7,
+    "contract_violating_envelopes": 2,
+    "target_actions": 4,
+    "qa_verdict": "FAIL"
+  },
+  "product_write_dispatched_false_all": true,
+  "product_observed_transition_false_all": true,
+  "sanitized_serialization_check": {
+    "raw_serial_absent": true,
+    "restricted_ssid_absent": true
+  },
+  "qa_runner_preflight_retry": {
+    "first_invocation_exit_code": 1,
+    "stopped_before_host_and_target_adb_commands": true,
+    "cause": "QA adapter did not expose candidate PINNED_ADB_SIZE attribute",
+    "resolution": "fixed only in QA branch candidate_g1 runtime exposure",
+    "evidence_from_completed_run_only": true
+  },
+  "os_observation": {
+    "candidate_check_reason": "UNSUPPORTED_OS",
+    "candidate_check_observations_empty": true,
+    "numeric_api_or_sdk_claimed_by_qa": false,
+    "raw_getprop_or_dumpsys_run_by_qa": false,
+    "note": "QA only reports the allowed candidate output; no numeric API37 corroboration was run"
+  },
+  "final_disposition": "READ_ONLY_WINDOW_COMPLETED_AND_RELEASED; QA_FAIL_DUE_TO_D_QA_G2_01"
+}

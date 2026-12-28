@@ -52,6 +52,11 @@ codes, never random synthetic values. A PASS is fixture self-proof only.
   never imports developer tests/helpers or production adb.
 - `e0_process_probe.py`: QA-owned Python process used with the explicit
   `SubprocessAdbTransport(program=..., leading_args=...)` test seam.
+- `g2_readonly.py`: authorization-gated real-device read-only runner. It has
+  no write/connect/auth-mutation/manual-completion code path, keeps the current
+  raw serial only in process memory, gates on cmf-g2 expiry/actions, runs only
+  approved read-only actions, validates every envelope with e0 checker and
+  confirms pending empty, inventory visible and lock released before returning.
 
 ## Candidate wiring status
 
@@ -64,5 +69,9 @@ The earlier e0 result (49/52, DO_NOT_SIGN) and evidence remain as history.
 Developer-reported 84 unit tests remain background only and were not rerun as
 QA evidence.
 
-The real-device/G2 layer remains **NOT_RUN**. No real adb, device, authorization,
-lock, connection, write, AP, or account command was executed.
+The G1 result remains **SIGN**. A separate authorized real-device G2 read-only
+window at c48299c found two real contract violations (google.guide and wifi.status
+returned UNSUPPORTED_OS outside their closed reason lists), while all facts were
+read-only and the window was released. Positive G2 Wi-Fi/Google/manual resources
+remain **NOT_RUN**; G2 release is No-Go. See
+`docs/qa/stage1-independent-g2-readonly-c48299c.md`.

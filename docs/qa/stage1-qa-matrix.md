@@ -4,7 +4,7 @@
 - QA 分支：`Xiaowei/adbflow-qa-stage1`
 - 起点基线：`81b83c1f993e20f72cc43910bc5c1816d7dfd841`
 - 判定边界：本文中的 F01–F17 “自证 PASS”只证明 QA 自有 fixture、参考模型和失败断言有效；不代表 AdbFlow 产品、真实 Wi-Fi、真实账号或真机通过。
-- 当前产品结论：最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 已完成独立离线 G1，**54/54 通过、F01–F17 全 PASS、G1 SIGN（仅接口/CLI/fake-process层）**；G2 真机仍全部 **NOT_RUN**，本 QA worker 未运行任何真实 ADB/设备操作。
+- 当前产品结论：`ee5e2ae` 的独立 G1 **54/54、SIGN**；随后 c48299c docs-only 源码相同，已完成一次授权真实 G2 **只读**复核（固定 ADB pin/单 CMF inventory/无 pending/无写），9 envelope 中 7 合法、2 契约违约，见[D-QA-G2-01 记录](stage1-independent-g2-readonly-c48299c.md)。真机写入/正例/人工资源仍全部 NOT_RUN，G2 发布 No-Go。
 
 ## 1. 唯一冻结契约与完整性
 
@@ -98,7 +98,7 @@ QA 快照位于 `qa/stage1/frozen_contract_v1.json`、`frozen_contract_v1.index.
 
 ### G1：固定实现候选的假 ADB / 隔离夹具门禁
 
-最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 由 git archive 精确取得。QA 使用公开 `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seam 和自有 Clock/Transport/process probe 全量执行 54 条候选断言：**54 通过、0 失败，G1 SIGN**；D-QA-G1-01/02 均闭合，并新增 NETWORK_UNAVAILABLE data={} 独立断言。开发者自报 84 项测试、QA 70/70 fixture 自证、38/38 坏 mock 捕获均单列，不替代候选证据；真实 G2 未运行。
+最终不可变候选 `ee5e2ae1d0f594b8e2de267c02a95949b38f054f` 由 git archive 精确取得。QA 使用公开 `AdbFlowService`/`CLIContext`/`run_cli`/`SubprocessAdbTransport` seam 和自有 Clock/Transport/process probe 全量执行 54 条候选断言：**54 通过、0 失败，G1 SIGN**；D-QA-G1-01/02 均闭合，并新增 NETWORK_UNAVAILABLE data={} 独立断言。开发者自报 84 项测试、QA 70/70 fixture 自证、38/38 坏 mock 捕获均单列，不替代候选证据；G1 完成当时真实 G2 未运行，后续仅只读窗口见下节。
 
 G1 要求：
 
@@ -115,17 +115,17 @@ G1 要求：
 3. 独立真机完成：开放无门户正例（同次稳定关联/IP/受控探针、保存计数、可信生产 ADB）与 NOOP；受保护网络本人手机输入后的只读正例/已保存复用；权限、未授权、冲突、不确定写与恢复；WPA3、每个 API/OEM 与 Google 单独凭本人和样机证据签收。
 4. 零秘密：真实一次性口令/OTP/Cookie/token 不交 QA；合成哨兵在输出、JSON、进程 argv/env、日志、临时/证据、截图零泄漏；无自动凭据持久化。
 5. 人工与风控边界、退出码/reason/schema、支持矩阵和恢复说明公开一致；风控零绕过/零重试，检测不明不假 PASS，不把 MANUAL_REQUIRED/10 算正例。
-6. G2 在获得固定候选并完成以上独立证据前始终 No-Go。当前真实设备 0，WPA2/WPA3/Google/开放正例真机结论全部 **NOT_RUN**。
+6. G2 在获得固定候选并完成以上独立证据前始终 No-Go。c48299c 的授权只读窗口确认固定主机 ADB、单 CMF inventory、有效 cmf-g2 授权、无 pending/写/持锁，并发现 D-QA-G2-01；开放/WPA2/WPA3/Google 正例因资源与 action 未授权全部 **NOT_RUN**。
 
 ## 6. 当前资源、阻塞与待验证项
 
 | 项 | 当前事实 | 处置 |
 |---|---|---|
-| 主机 ADB | 当前基线记录主机有已知版本 ADB；本次 QA 未运行真实 adb 命令或探测 | 仅作资源背景，不作为候选固定路径/哈希/版本门禁证据 |
-| 真实授权可连接设备 | **0** | 不运行 adb devices/任何目标命令；阶段 0 历史可见机不计入阶段 1 |
-| 产品候选 | SHA 未给 | 产品 schema/F01–F17/真机全部 NOT_RUN |
-| 候选测试 seam | 尚无公开组合根注入说明 | 黑盒候选接线 NOT_RUN；禁止猜 --adb/PATH/env 后门 |
-| 开放/WPA2/WPA3 隔离 AP、Google 专用账号/人工窗口 | 未提供 | 不采集 SSID/口令/OTP/token/Cookie；真机继续 NOT_RUN |
+| 主机 ADB | 独立核对固定路径、pin size/SHA 与版本 37.0.3-16887417 | 主机事实；不是支持 PASS |
+| 真实授权可连接设备 | 授权只读窗口当前 1 台 state=device CMF，alias=cmf-g2 / masked=`[REDACTED_SHA256_875932e52747]`，窗口有效 | 仅运行批准只读；raw serial 只在 runner 内存；窗口已释放 |
+| 产品候选 | c48299c 与 G1 SIGN 源码相同（docs-only） | G1 SIGN；真实只读 D-QA-G2-01 契约违约，G2 No-Go |
+| 候选测试 seam | 公开构造/CLI seam 已验证可用 | 先前的接口/CLI runner 与真实只读 runner 分离，无 env/--adb 生产切换 |
+| 开放/WPA2/WPA3 隔离 AP、Google 专用账号/人工窗口 | 未提供；wifi_open_apply 未授权 | 不采集/运行 SSID、口令、OTP/token/Cookie 或正例；这些场景继续 NOT_RUN |
 | certified release matrix | 冻结 JSON 中为空 | 任何真实组合先 BLOCKED/20 UNVERIFIED_COMBO；G2 不得宣称支持 |
 | 新契约 8 项歧义 | f526ca8 全部闭合 | 已回填 checker/F 期望/矩阵，不留旧占位 |
 | adbtool 薄入口、无线 ADB、过渡/EAP/门户/隐藏等 | 延后或范围外 | 不计首版 G1/G2；不复用 adbtool 内部实现 |
@@ -152,3 +152,5 @@ py -3.14 -m qa.stage1.candidate_g1 --candidate-root artifacts/candidate-ee5e2ae 
 ```
 
 实际结果：QA fixture/selftest 退出码 0，fixture **70/70**、坏 mock 捕获 **38/38**、总 **108/108**；候选 ee5e 独立 runner 退出码 0，**54/54**、F01–F17 PASS、G1 **SIGN**。证据见 [fixture 证据](evidence/stage1-selftest-2026-12-28.json)、[最终 ee5e 候选证据](evidence/candidate-ee5e2ae-independent-g1.json) 及保留的 [e0 历史失败证据](evidence/candidate-e0adbd6-independent-g1.json)，只保存固定枚举/计数/哈希/诊断码，不含合成哨兵原值、serial、SSID/账号/凭据。真实 G2 仍全部 NOT_RUN。
+
+G2 授权只读复核另以 `py -3.14 -m qa.stage1.g2_readonly --candidate-root artifacts/candidate-c48299c --evidence docs/qa/evidence/stage1-independent-g2-readonly-c48299c.json` 完成；开始 UTC 10:11:52Z / 完成 10:11:57Z 均早于 expiry，9 envelope、7 契约合法、2 违约，`window_released=true`、pending 空、inventory 仍单 CMF、锁 probe acquire/release 成功、background 0。开放/WPA2/WPA3/Google 正例、wifi_open_apply、授权/处置 mutation 与人工完成路径均 NOT_RUN/NOT_AUTHORIZED；G2 整体因资源缺口与 D-QA-G2-01 不签收。

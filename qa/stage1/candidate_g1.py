@@ -56,7 +56,7 @@ class CandidateRuntime:
         from adbflow.transport import (
             AdbTrustError, AdbTransport, ResultStatus, SubprocessAdbTransport,
             TransportResult, production_transport, safe_child_env,
-            WINDOWS_ADB_PATH, PINNED_ADB_SHA256,
+            WINDOWS_ADB_PATH, PINNED_ADB_SHA256, PINNED_ADB_SIZE,
         )
         from adbflow.workflow import AdbFlowService
         self.AuthorizationStore = AuthorizationStore
@@ -75,6 +75,7 @@ class CandidateRuntime:
         self.safe_child_env = safe_child_env
         self.WINDOWS_ADB_PATH = WINDOWS_ADB_PATH
         self.PINNED_ADB_SHA256 = PINNED_ADB_SHA256
+        self.PINNED_ADB_SIZE = PINNED_ADB_SIZE
 
 
 class QaClock:
