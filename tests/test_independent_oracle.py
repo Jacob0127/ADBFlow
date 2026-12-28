@@ -4,6 +4,7 @@ import copy
 import io
 import json
 import unittest
+from collections.abc import Mapping
 from enum import Enum
 from types import SimpleNamespace
 from pathlib import Path
@@ -555,7 +556,7 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
             validate_outcome(forged_map, envelope)
         production_map = forged_map.envelope()
         validate_envelope(production_map)
-        self.assertEqual(production_map["reason_code"], "INTERNAL_ERROR")
+        self.assertEqual(production_map["reason_code"], "INVALID_REQUEST")
         self.assertTrue(production_map["observations"]["state_commit_failed"])
 
         raw_surrogates = []
@@ -871,6 +872,245 @@ class IndependentOutcomeDeepOracleTests(unittest.TestCase):
                 self.assertEqual(after_exact, before_exact)
                 self.assertIs(dict.__getitem__(mapping, "write_dispatched"), False)
                 self.assertIsNone(dict.__getitem__(mapping, "verified"))
+
+    def test_nested_collision_keys_and_proxy_mappings_are_rejected_before_callbacks(self) -> None:
+        raw_row = next(
+            row for row in CONTRACT["exit_catalog"]
+            if row["id"] == "wifi.connect.launch_not_started_archive_failed"
+        )
+        pending_id = "88888888-8888-4888-8888-888888888888"
+        device = {
+            "alias": "device-0123456789",
+            "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+            "transport": "usb", "model": None, "identity_verified": False,
+        }
+        raw = Outcome(
+            operation="wifi.connect", mode="apply", reason=Reason.WRITE_NOT_DISPATCHED,
+            device=dict(device), write_dispatched=False, observed_transition=False,
+            verified=None, verified_scope="NONE", pending_intent_id=pending_id,
+            observations={"pending_intent_count": 1},
+            request_id="99999999-9999-4999-8999-999999999999",
+            pending_effect=raw_row["pending_effect"], catalog_id=raw_row["id"],
+        )
+        raw_envelope = raw.envelope()
+        validate_outcome(raw, raw_envelope)
+
+        def fingerprint(container):
+            if type(container) is dict:
+                return (
+                    "dict", len(container),
+                    tuple(
+                        (key, "container" if type(value) in (dict, list) else value)
+                        for key, value in dict.items(container) if type(key) is str
+                    ),
+                )
+            if type(container) is list:
+                return (
+                    "list", len(container),
+                    tuple("container" if type(value) in (dict, list) else value for value in container),
+                )
+            raise AssertionError("container")
+
+        for variant in ("device", "observations", "data", "data_nested", "list_item"):
+            with self.subTest(nested_variant=variant):
+                calls: list[str] = []
+                armed = {"value": False}
+                attacking = {"value": False}
+                holder = {"top": None, "nested": None}
+
+                def attack(callback_name, self):
+                    if armed["value"] and not attacking["value"]:
+                        calls.append(callback_name)
+                        attacking["value"] = True
+                        top = holder["top"]
+                        nested = holder["nested"]
+                        dict.__setitem__(top, "write_dispatched", True)
+                        dict.__setitem__(top, "verified", True)
+                        dict.__setitem__(top, "verified_scope", "ASSOCIATION_AND_USABLE_IP")
+                        dict.__setitem__(top, "reason", Reason.OUTCOME_UNKNOWN)
+                        dict.__setitem__(nested, "alias", "RAW-LEAK") if type(nested) is dict else None
+                        attacking["value"] = False
+
+                class HostileKey(str):
+                    __hash__ = None
+
+                def hostile_hash(self):
+                    attack("__hash__", self)
+                    return str.__hash__("alias")
+
+                def hostile_equal(self, other):
+                    attack("__eq__", self)
+                    return str.__eq__(self, other)
+
+                def hostile_not_equal(self, other):
+                    attack("__ne__", self)
+                    return str.__ne__(self, other)
+
+                HostileKey.__hash__ = hostile_hash
+                HostileKey.__eq__ = hostile_equal
+                HostileKey.__ne__ = hostile_not_equal
+
+                def hostile_mapping(source):
+                    pairs = list(dict.items(source))
+                    mapping: dict[str, object] = {}
+                    holder["nested"] = mapping
+                    dict.__setitem__(mapping, HostileKey("alias-shadow"), "hostile")
+                    for key, value in pairs:
+                        dict.__setitem__(mapping, key, value)
+                    return mapping
+
+                forged = copy.deepcopy(raw)
+                top_before_assign = object.__getattribute__(forged, "__dict__")
+                tracked = [top_before_assign]
+                if variant == "device":
+                    nested = hostile_mapping(forged.device)
+                    forged.device = nested
+                    tracked.append(nested)
+                elif variant == "observations":
+                    nested = hostile_mapping(forged.observations)
+                    forged.observations = nested
+                    tracked.append(nested)
+                elif variant == "data":
+                    nested = hostile_mapping({"packages": {}})
+                    forged.data = nested
+                    tracked.append(nested)
+                elif variant == "data_nested":
+                    leaf = hostile_mapping({"present": False, "version": None, "version_code": None})
+                    packages = {"gms": leaf}
+                    data = {"packages": packages}
+                    forged.data = data
+                    tracked.extend((data, packages, leaf))
+                else:
+                    item = hostile_mapping({
+                        "alias": "device-0123456789",
+                        "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+                        "state": "device", "model": None, "product": None, "device": None,
+                        "usb_eligible": False,
+                    })
+                    data = {"items": [item]}
+                    forged.data = data
+                    tracked.extend((data, data["items"], item))
+
+                top = object.__getattribute__(forged, "__dict__")
+                self.assertIs(type(top), dict)
+                holder["top"] = top
+                armed["value"] = True
+                before = [fingerprint(container) for container in tracked]
+                with self.assertRaises(AssertionError):
+                    validate_outcome(forged, raw_envelope)
+                production = validated_envelope(forged)
+                validate_envelope(production)
+                self.assertEqual(production["reason_code"], "INVALID_REQUEST")
+                self.assertEqual(production["state"], "NOT_RUN")
+                self.assertFalse(production["write_dispatched"])
+                self.assertIsNone(production["verified"])
+                self.assertIsNone(production["pending_intent_id"])
+                self.assertIsNone(production["device"])
+                self.assertNotIn(pending_id, json.dumps(production))
+                self.assertEqual(calls, [])
+                after = [fingerprint(container) for container in tracked]
+                self.assertEqual(after, before)
+                self.assertIs(dict.__getitem__(top, "write_dispatched"), False)
+                self.assertIsNone(dict.__getitem__(top, "verified"))
+
+        # The same attack with exact int subclass keys colliding with str hashes.
+        int_calls: list[str] = []
+        int_armed = {"value": False}
+        int_attacking = {"value": False}
+        int_holder = {"top": None, "nested": None}
+
+        def int_attack(callback_name, self):
+            if int_armed["value"] and not int_attacking["value"]:
+                int_calls.append(callback_name)
+                int_attacking["value"] = True
+                top = int_holder["top"]
+                nested = int_holder["nested"]
+                dict.__setitem__(top, "write_dispatched", True)
+                dict.__setitem__(top, "verified", True)
+                dict.__setitem__(top, "reason", Reason.OUTCOME_UNKNOWN)
+                dict.__setitem__(nested, "alias", "RAW-LEAK")
+                int_attacking["value"] = False
+
+        class HostileIntKey(int):
+            __hash__ = None
+
+        def hostile_int_hash(self):
+            int_attack("__hash__", self)
+            return str.__hash__("alias")
+
+        def hostile_int_eq(self, other):
+            int_attack("__eq__", self)
+            return int.__eq__(self, other)
+
+        def hostile_int_ne(self, other):
+            int_attack("__ne__", self)
+            return int.__ne__(self, other)
+
+        HostileIntKey.__hash__ = hostile_int_hash
+        HostileIntKey.__eq__ = hostile_int_eq
+        HostileIntKey.__ne__ = hostile_int_ne
+        int_forged = copy.deepcopy(raw)
+        int_top = object.__getattribute__(int_forged, "__dict__")
+        original_device = list(dict.items(int_forged.device))
+        int_device: dict[str, object] = {}
+        int_holder["nested"] = int_device
+        dict.__setitem__(int_device, HostileIntKey(101), "hostile-int-a")
+        dict.__setitem__(int_device, HostileIntKey(102), "hostile-int-b")
+        for key, value in original_device:
+            dict.__setitem__(int_device, key, value)
+        int_forged.device = int_device
+        int_holder["top"] = int_top
+        int_armed["value"] = True
+        before = [fingerprint(int_top), fingerprint(int_device)]
+        with self.assertRaises(AssertionError):
+            validate_outcome(int_forged, raw_envelope)
+        int_production = validated_envelope(int_forged)
+        validate_envelope(int_production)
+        self.assertEqual(int_production["reason_code"], "INVALID_REQUEST")
+        self.assertFalse(int_production["write_dispatched"])
+        self.assertIsNone(int_production["verified"])
+        self.assertIsNone(int_production["pending_intent_id"])
+        self.assertIsNone(int_production["device"])
+        self.assertEqual(int_calls, [])
+        after = [fingerprint(int_top), fingerprint(int_device)]
+        self.assertEqual(after, before)
+        self.assertIs(dict.__getitem__(int_top, "write_dispatched"), False)
+        self.assertIsNone(dict.__getitem__(int_top, "verified"))
+
+        proxy_calls: list[str] = []
+
+        class HostileMappingProxy(Mapping):
+            def __getitem__(self, key):
+                proxy_calls.append("__getitem__")
+                raise AssertionError(key)
+
+            def __iter__(self):
+                proxy_calls.append("__iter__")
+                raise AssertionError("iter")
+
+            def __len__(self):
+                proxy_calls.append("__len__")
+                raise AssertionError("len")
+
+            def items(self):
+                proxy_calls.append("items")
+                raise AssertionError("items")
+
+            def keys(self):
+                proxy_calls.append("keys")
+                raise AssertionError("keys")
+
+        forged_proxy = copy.deepcopy(raw)
+        forged_proxy.data = {"packages": {"gms": HostileMappingProxy()}}
+        with self.assertRaises(AssertionError):
+            validate_outcome(forged_proxy, raw_envelope)
+        production_proxy = validated_envelope(forged_proxy)
+        validate_envelope(production_proxy)
+        self.assertEqual(production_proxy["reason_code"], "INVALID_REQUEST")
+        self.assertFalse(production_proxy["write_dispatched"])
+        self.assertIsNone(production_proxy["device"])
+        self.assertIsNone(production_proxy["pending_intent_id"])
+        self.assertEqual(proxy_calls, [])
 
     def test_outcome_instance_fields_are_closed_and_distinguish_missing_from_explicit_none(self) -> None:
         request_id = "33333333-3333-4333-8333-333333333333"

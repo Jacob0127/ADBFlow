@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+from collections.abc import Mapping
 from dataclasses import fields as dataclass_fields
 from datetime import datetime
 from typing import Any
@@ -21,6 +22,7 @@ CONTRACT_ID = CONTRACT["contract_id"]
 SCHEMA_VERSION = CONTRACT["schema_version"]
 ROWS = {row["id"]: row for row in CONTRACT["exit_catalog"]}
 _OUTCOME_FIELDS = frozenset(field.name for field in dataclass_fields(Outcome))
+_UNSAFE_CONTAINER = object()
 ROWS_BY_OPERATION_REASON: dict[tuple[str, str], list[dict[str, Any]]] = {}
 for _row in CONTRACT["exit_catalog"]:
     ROWS_BY_OPERATION_REASON.setdefault(
@@ -86,7 +88,10 @@ def _outcome_fields(outcome: Outcome) -> dict[str, Any]:
     materialized = _materialize_exact_dict(state)
     if materialized is None or set(materialized) != _OUTCOME_FIELDS:
         raise ContractViolation("outcome fields")
-    return materialized
+    safe = _materialize_safe_containers(materialized)
+    if safe is _UNSAFE_CONTAINER or type(safe) is not dict:
+        raise ContractViolation("outcome containers")
+    return safe
 
 
 def _materialize_exact_dict(value: Any) -> dict[str, Any] | None:
@@ -100,6 +105,33 @@ def _materialize_exact_dict(value: Any) -> dict[str, Any] | None:
     for key, item in pairs:
         dict.__setitem__(materialized, key, item)
     return materialized
+
+
+def _materialize_safe_containers(value: Any) -> Any:
+    """Recursively copy exact dict/list containers only after key prechecks."""
+    kind = type(value)
+    if kind is dict:
+        pairs = list(dict.items(value))
+        if any(type(key) is not str for key, _item in pairs):
+            return _UNSAFE_CONTAINER
+        materialized: dict[str, Any] = {}
+        for key, item in pairs:
+            child = _materialize_safe_containers(item)
+            if child is _UNSAFE_CONTAINER:
+                return _UNSAFE_CONTAINER
+            dict.__setitem__(materialized, key, child)
+        return materialized
+    if kind is list:
+        materialized_list: list[Any] = []
+        for item in value:
+            child = _materialize_safe_containers(item)
+            if child is _UNSAFE_CONTAINER:
+                return _UNSAFE_CONTAINER
+            materialized_list.append(child)
+        return materialized_list
+    if isinstance(value, Mapping) or isinstance(value, list):
+        return _UNSAFE_CONTAINER
+    return value
 
 
 def _exact_json_tree(value: Any) -> bool:
@@ -157,7 +189,11 @@ def _valid_time(value: object) -> bool:
 def _valid_device(value: Any) -> bool:
     if value is None:
         return True
-    if type(value) is not dict or set(value) != {
+    safe = _materialize_safe_containers(value)
+    if safe is _UNSAFE_CONTAINER or type(safe) is not dict:
+        return False
+    value = safe
+    if set(value) != {
         "alias", "masked_serial", "transport", "model", "identity_verified"
     }:
         return False
@@ -566,7 +602,9 @@ def _failure_envelope(outcome: Outcome, *, state_commit_failed: bool) -> dict[st
             candidate = None
         materialized = _materialize_exact_dict(candidate)
         if materialized is not None:
-            source = materialized
+            safe = _materialize_safe_containers(materialized)
+            if safe is not _UNSAFE_CONTAINER and type(safe) is dict:
+                source = safe
     operation = dict.get(source, "operation")
     mode = dict.get(source, "mode")
     if (

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import hashlib
 import re
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
@@ -25,6 +26,7 @@ OUTCOME_FIELDS = frozenset({
     "next_step", "pending_intent_id", "observations", "data", "request_id",
     "observed_at", "pending_effect", "catalog_id",
 })
+_UNSAFE_CONTAINER = object()
 MANUAL_REASONS = {
     "WIFI_HUMAN_INPUT_REQUIRED", "GOOGLE_HUMAN_GUIDANCE_REQUIRED",
     "GOOGLE_HUMAN_REPORT_WAITING", "CREDENTIAL_CHANNEL_UNAVAILABLE",
@@ -52,6 +54,32 @@ def _materialize_exact_dict(value: object) -> dict[str, object] | None:
     for key, item in pairs:
         dict.__setitem__(materialized, key, item)
     return materialized
+
+
+def _materialize_safe_containers(value: object) -> object:
+    kind = type(value)
+    if kind is dict:
+        pairs = list(dict.items(value))
+        if any(type(key) is not str for key, _item in pairs):
+            return _UNSAFE_CONTAINER
+        materialized: dict[str, object] = {}
+        for key, item in pairs:
+            child = _materialize_safe_containers(item)
+            if child is _UNSAFE_CONTAINER:
+                return _UNSAFE_CONTAINER
+            dict.__setitem__(materialized, key, child)
+        return materialized
+    if kind is list:
+        materialized_list: list[object] = []
+        for item in value:  # type: ignore[union-attr]
+            child = _materialize_safe_containers(item)
+            if child is _UNSAFE_CONTAINER:
+                return _UNSAFE_CONTAINER
+            materialized_list.append(child)
+        return materialized_list
+    if isinstance(value, Mapping) or isinstance(value, list):
+        return _UNSAFE_CONTAINER
+    return value
 
 
 def _real_reason_enum(value: object) -> bool:
@@ -311,7 +339,10 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     except BaseException as exc:
         raise AssertionError("raw Outcome instance fields") from exc
     state_fields = _materialize_exact_dict(state_fields)
-    assert state_fields is not None and set(state_fields) == OUTCOME_FIELDS
+    assert state_fields is not None
+    state_fields = _materialize_safe_containers(state_fields)
+    assert state_fields is not _UNSAFE_CONTAINER and type(state_fields) is dict
+    assert set(state_fields) == OUTCOME_FIELDS
     catalog_id = state_fields["catalog_id"]
     assert catalog_id is None or type(catalog_id) is str
     operation = state_fields["operation"]
