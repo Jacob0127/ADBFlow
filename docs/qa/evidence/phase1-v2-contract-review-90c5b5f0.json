@@ -1,0 +1,233 @@
+{
+  "schema": "qa.adbflow.v2-contract-review-corrective-freeze.v1",
+  "review_id": "QA-V2-CONTRACT-REVIEW-90C5B5F0",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "qa_branch": "Xiaowei/adbflow-qa-stage1",
+  "status": "QA_CONTRACT_BASELINE_ACCEPTED_NOT_PRODUCT_SIGNOFF",
+  "decision": "SIGN_READY_FOR_P0_IMPLEMENTATION_CONTRACT_BASELINE_ONLY",
+  "c85_hold_preserved": {
+    "commit": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
+    "status": "HOLD_SUPERSEDED_BY_VALIDATED_CORRECTIVE_FREEZE",
+    "evidence": "docs/qa/evidence/phase1-v2-contract-review-6b421756-c85afac.json"
+  },
+  "corrective_freeze": {
+    "head": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
+    "tree": "159e8e9b2cc2d9dde29d966c20ca0106a79f43ad",
+    "parent": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
+    "archive_tar_sha256": "d919fb7c528ad762c41ef4529355f08eb740992959930162033ce27fca4432b6",
+    "archive_bytes": 1136640,
+    "snapshot_files": 72,
+    "git_blob_matches": 72,
+    "diff_stat": {
+      "files": 6,
+      "insertions": 372,
+      "deletions": 145
+    },
+    "file_sha256": {
+      "contract_json_canonical": "b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff",
+      "schema_canonical": "932d84e62f1a0316fb42d4b5b05a937d9117baf6e9c219e18ba9e874e93e3fa3",
+      "generated_md_canonical": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+      "review_md_canonical": "d8056872ae4215c0e0ab61afef2cf2b6a72a72d49ba12b89395a3ef973826380",
+      "validator": "a6a759cf0ae788b34a0bc65a07948447354817261c125d5275bbc4078e2637a3",
+      "renderer": "d614a604703e79b5348bd3bd3756880786e9a9ccd4340baefac4d1d1ad7d914f",
+      "v1_raw_lf": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+    },
+    "tests": {
+      "render_check": {
+        "rc": 0,
+        "ms": 358.4371
+      },
+      "validator_selftest": {
+        "rc": 0,
+        "ms": 1728.843
+      },
+      "self_test_pass_lines": 23,
+      "self_test_fail_lines": 0,
+      "baseline_ok": true,
+      "final_ok": true,
+      "counts": {
+        "operations": 14,
+        "reasons": 46,
+        "rows": 230,
+        "v1_pairs": 142,
+        "v1_hash_mode": "CANONICAL_ARCHIVE_RAW_LF_GATE"
+      },
+      "generation": {
+        "rc": 0,
+        "ms": 845.07,
+        "md_sha_before": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+        "md_sha_after": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+        "hashes_unchanged": true
+      }
+    }
+  },
+  "v1_bytes": {
+    "bytes": 46858,
+    "CR": 0,
+    "LF": 1645,
+    "raw_LF_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+    "auxiliary_CRLF_sha256": "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
+  },
+  "claim_correction": {
+    "incoming_claim_contract_json_sha256": "257552e225be7ca1fbc83e70ccdfdd70cc611ce124f85c2ca2b6dcdc15079070",
+    "canonical_archive_contract_json_sha256": "b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff",
+    "incoming_claim_is_CRLF_worktree_hash": true,
+    "action": "bind all QA/downstream provenance to canonical archive b4588396...a5ff, not CRLF worktree value; no candidate edit required because candidate report does not state 257552"
+  },
+  "semantic_probe": {
+    "signed_candidate_raw_normalized": "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22",
+    "corrected_raw_semantic_key_sha": "b07a413c224e504f1a197f92f059ce8e384d99142e0cb0ee07fcf10b0be2f1d4",
+    "raw_differing_only": [
+      "v1_preservation_and_mapping"
+    ],
+    "v1_only_provenance_changed": [
+      "v1_sha256"
+    ],
+    "v1_only_metadata_added": [
+      "v1_hash_basis",
+      "v1_canonical_byte_length",
+      "v1_worktree_auxiliary_basis",
+      "worktree_crlf_auxiliary_sha256"
+    ],
+    "after_v1_provenance_normalization": "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22",
+    "schema_semantic_core_equal": true
+  },
+  "metadata": {
+    "all_checks_pass": true,
+    "checks": {
+      "p0_100_102": true,
+      "p1_100_103": true,
+      "item105_gate": true,
+      "items_areas_ids_closure_exact": true,
+      "flat_nine_exact": true,
+      "qa_signed_false": true,
+      "architect_release_confirmed": true,
+      "implementation_start_is_not_product_pass": true,
+      "execution_frozen": true,
+      "owner_option_a": true,
+      "h0_development_only": true,
+      "not_closed": true
+    },
+    "items": [
+      [
+        "Item100",
+        "P0",
+        "BL-01",
+        [
+          "QA-P0-OBSERVATION-TRUTH-01"
+        ],
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "Item101",
+        "P0",
+        "BL-02",
+        [
+          "QA-P0-POSTDISPATCH-BOOKKEEPING-01",
+          "QA-CONTRACT-M2-REASON-01",
+          "QA-ARCH-B2-CROSS-TARGET-01",
+          "QA-P0-PENDING-ID-PATH-01",
+          "QA-P0-EARLY-REJECT-MARKER-01"
+        ],
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "Item102",
+        "P0",
+        "BL-03",
+        [
+          "QA-P0-TRUST-WHITELIST-01",
+          "QA-P0-UNKNOWN-VERIFIED-01",
+          "QA-P0-AUTH-RACE-01"
+        ],
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "Item103",
+        "P1",
+        "BL-04",
+        [],
+        "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+      ],
+      [
+        "Item104",
+        "P1",
+        "BL-05",
+        [],
+        "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"
+      ],
+      [
+        "Item105",
+        "OWNER_DECISION_AND_RELEASE_GATE",
+        null,
+        [],
+        "RELEASE_AND_QA_GATES_PENDING"
+      ]
+    ],
+    "flat_qa_mapping": [
+      [
+        "QA-P0-OBSERVATION-TRUTH-01",
+        "Item100",
+        "BL-01",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-POSTDISPATCH-BOOKKEEPING-01",
+        "Item101",
+        "BL-02",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-CONTRACT-M2-REASON-01",
+        "Item101",
+        "BL-02",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-ARCH-B2-CROSS-TARGET-01",
+        "Item101",
+        "BL-02",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-PENDING-ID-PATH-01",
+        "Item101",
+        "BL-02",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-EARLY-REJECT-MARKER-01",
+        "Item101",
+        "BL-02",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-TRUST-WHITELIST-01",
+        "Item102",
+        "BL-03",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-UNKNOWN-VERIFIED-01",
+        "Item102",
+        "BL-03",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ],
+      [
+        "QA-P0-AUTH-RACE-01",
+        "Item102",
+        "BL-03",
+        "NOT_CLOSED_BY_CONTRACT_FREEZE"
+      ]
+    ]
+  },
+  "limitations_and_next_gates": [
+    "contract baseline acceptance is not QA product signoff, does not update signed flag, does not claim new integrated P0 SHA G1/G2",
+    "runtime validation before return and validator failure fail-closed remain H0 acceptance obligations with injected proof",
+    "ambiguous Popen partial-start must be conservatively handled and tested without false no-dispatch",
+    "B3 implementation must expose observable persistent epoch/fence/owner events and pass real cross-process/device fault tests",
+    "freeze-specific metadata tamper fixtures should be added beyond the 23 existing semantic injections",
+    "new integrated H0 SHA must be delivered and independently verified; real read/write/certification require separate authority"
+  ]
+}

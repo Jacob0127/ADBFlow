@@ -1,16 +1,17 @@
-# AdbFlow v2 hardened 契约候选与 c85afac 权威冻结独立 QA 复核
+# AdbFlow v2 hardened 契约候选、c85afac HOLD 与 90c5b5f0 修正 freeze 独立 QA 复核
 
 | 项 | 值 |
 |---|---|
-| 文档 ID | `QA-V2-CONTRACT-REVIEW-6B421756-C85AFAC` |
+| 文档 ID | `QA-V2-CONTRACT-REVIEW-6B421756-C85AFAC-90C5B5F0` |
 | 日期 / 时区 | 2026-12-28 / Asia/Shanghai |
 | QA 分支 / 审阅起点 | `Xiaowei/adbflow-qa-stage1` / `d16dc4883cbfbc5301a7d39cb76054329e4c8735` |
 | 语义候选 | `6b42175667af180b807325bc9966b387db714469`，tree `b504e050fe691d041e953b8d365a028f7ad93bb5` |
-| 待审 freeze | `c85afacfb8b8212dfe7d3c0d99036328bb498862`，tree `64058234b548c07df628f5a315eab5bfff69401f` |
-| 当前结论 | **`HOLD`：c85afac 尚未通过 QA 接受，不能作为最终权威或生产修复启动基准** |
+| 已替代 c85 freeze | `c85afacfb8b8212dfe7d3c0d99036328bb498862`，tree `64058234b548c07df628f5a315eab5bfff69401f`；当时独立结论 `HOLD`，证据保留 |
+| 修正 freeze | `90c5b5f0fec5406e94a8342a12598a680a63aec1`，tree `159e8e9b2cc2d9dde29d966c20ca0106a79f43ad` |
+| 当前结论 | **`SIGN_READY_FOR_P0_IMPLEMENTATION`：90c5b5f0 仅作为 QA 接受的权威契约审阅基准；不是产品/G1/G2 PASS或QA最终产品签核** |
 | 产品结论 | 非产品 PASS、非新 SHA G1/G2、非真机/认证授权；发布 `NO-GO` 保持 |
 | 执行边界 | 未触真机/ADB/网络/凭据；未改候选分支、生产源码、tests、v1 或历史证据 |
-| 机器证据 | `docs/qa/evidence/phase1-v2-contract-review-6b421756-c85afac.json` |
+| 机器证据 | c85 HOLD：`docs/qa/evidence/phase1-v2-contract-review-6b421756-c85afac.json`；90修正：`docs/qa/evidence/phase1-v2-contract-review-90c5b5f0.json` |
 
 QA 只使用从精确 Git commit 生成的 `git -c core.autocrlf=false archive` 快照。移动工作区仅用于核对当时 branch/HEAD/tree/parent/clean 与归档；内容与测试取自 QA 自有 `artifacts/` 快照。
 
@@ -134,7 +135,7 @@ B3 字段审计：c85 schema `authorization` 约 1013–1090 行无 epoch/genera
 
 本报告和证据另作独立QA提交；没有修改候选分支、生产源码、tests、v1或旧证据，没有push/真机/ADB/网络/凭据。“目录/文件哈希”与机器证据中的实际全值绑定；报告若引用缩写，以证据JSON为精确值。
 
-## 8. 最终意见与可进入下一阶段的条件
+## 8. c85afac 阶段独立最终意见（保留）
 
 **最终签核词：`HOLD`。** c85afac 的语义投影与6b一致，架构13项核心行为没有暗改；但 c85afac 当前不是可接受的最终权威发布对象，也不能据此启动生产修复或形成新 integrated P0 SHA。它不是产品PASS、新SHA G1/G2或真机授权；P1/BL-03–05、API37当前覆盖仍不自动关闭，QA签核仍`PENDING_NOT_SIGNED`。
 
@@ -145,4 +146,49 @@ B3 字段审计：c85 schema `authorization` 约 1013–1090 行无 epoch/genera
 3. 针对已批13项确认或修订仍阻塞规范的B03（返回前行校验及validator fail-closed）、M01（ambiguous Popen）；M02可在实现交付中固定epoch/fence/事件布局后再做G1，但在真实跨进程证据前B3不PASS。M2 minor映射应消除歧义。
 4. QA对新修正commit从Git对象重新archive、核对tree/parent/diff/clean/哈希、重跑反例，给独立接受/拒绝意见。生产可从经QA接受的权威freeze叠加H0进入隔离修复；交付新干净integrated P0 SHA后，另对精确新SHA做G1/G2；真实只读/写入仍需各自窗口/书面授权，认证继续冻结。
 
-**不是`SIGN_READY_FOR_P0_IMPLEMENTATION`；当前是`HOLD`。**
+**c85阶段不是`SIGN_READY_FOR_P0_IMPLEMENTATION`；当时独立结论是`HOLD`。**
+## 9. 90c5b5f0 修正 freeze 独立复核与最终结论
+
+### 9.1 来源、作用域与 canonical 文件哈希
+
+90c5b5f0 的 HEAD/tree/parent、归档时 clean 与 Git 对象一致：tree `159e8e9b2cc2d9dde29d966c20ca0106a79f43ad`，parent `c85afacfb8b8212dfe7d3c0d99036328bb498862`。QA 新 archive 为 1,136,640 bytes，SHA-256 `d919fb7c528ad762c41ef4529355f08eb740992959930162033ce27fca4432b6`；72/72 Git blob 匹配。相对 c85 仅6个契约/schema/文档/工具路径修改，`+372/-145`；没有生产模块、官方tests、v1或历史证据改动。
+
+| 文件 | canonical archive 实际 SHA-256 | 独立判定 |
+|---|---|---|
+| `src/adbflow/contract_v2.json` | `b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff` | 不匹配转述 `257552e225be7ca1fbc83e70ccdfdd70cc611ce124f85c2ca2b6dcdc15079070`；转述值实测是候选 CRLF worktree JSON hash |
+| `src/adbflow/contract_v2.schema.json` | `932d84e62f1a0316fb42d4b5b05a937d9117baf6e9c219e18ba9e874e93e3fa3` | 与转述一致 |
+| `docs/phase1/contract-v2.md` | `4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70` | 与转述一致 |
+| `docs/phase1/contract-v2-candidate-review.md` | `d8056872ae4215c0e0ab61afef2cf2b6a72a72d49ba12b89395a3ef973826380` | 与转述一致 |
+
+90 自身报告没有写错误的 JSON 转述值，因此不需因该 handoff 数字新 commit；但 QA/下游 provenance 与 release 回执只能使用 canonical `b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff`，不可传播 CRLF worktree `257552e225be7ca1fbc83e70ccdfdd70cc611ce124f85c2ca2b6dcdc15079070`。这是 Major 口径更正，不是拒绝90内容的理由。机器证据保存完整精确值。 另只读对照架构师最终机器报告 `C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-90c-release-verification.json`（非QA证据）：tree/tar/v1/JSON/schema/generated/review canonical值与QA独立archive、字节计数全部相同；该报告明确把 257552…列为 checkout_bytes 辅助值，不是canonical。
+
+### 9.2 canonical v1、实际重跑与逐项失败归属
+
+90 archive 的 `contract_v1.json` 实测 46858 bytes、CR=0、LF=1645、SHA-256 `3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`。契约 mapping/governance、schema authority、renderer文档和 validator gate 均改为 canonical LF；`ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38` 仅保留在明确标记的 Windows CRLF auxiliary 元数据，不是 gate。
+
+| 实际命令（90 QA archive） | rc / 实测耗时 | 结果 |
+|---|---|---|
+| `py -B -S tools/render_contract_v2_doc.py --check` | 0 / 358.4371 ms | 两生成物匹配 |
+| `py -B -S tools/validate_contract_v2.py --self-test` | 0 / 1728.843 ms | 14 operations、46 reasons、230 rows、142 v1 pairs；canonical raw LF mode；baseline OK；23/23 |
+| 保存输出复核 | 0 / 1685.4292 ms | 23 条 PASS、0 FAIL，最终23/23与canonical baseline标志各1 |
+| `py -B -S tools/render_contract_v2_doc.py`（QA副本重生成） | 0 / 845.07 ms | 两文档前后hash仍 `4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70` / `d8056872ae4215c0e0ab61afef2cf2b6a72a72d49ba12b89395a3ef973826380` |
+
+每个 `SELF_TEST PASS` 同时显示 expected 与 observed；只有 observed 含该注入 fixture 的目标规则/具体原因才记 PASS，例如 illegal status 命中非法枚举、trust-pin 命中非法 reachability、LOCAL verified 命中 local disposition outcome。目标失败不再来自共享基线v1异常。
+
+### 9.3 语义保持、元数据与 validator 强度
+
+独立语义比对：6b signed raw projection `5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22`；90 raw semantic-key projection `b07a413c224e504f1a197f92f059ce8e384d99142e0cb0ee07fcf10b0be2f1d4`。二者唯一差异键为 `v1_preservation_and_mapping`，其中共同字段只改 `v1_sha256`（CRLF辅助→canonical LF），并新增 hash basis/byte length/auxiliary 元数据。仅撤销这四项明确 provenance 更正、其余键原样，hash精确回到 `5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22`；schema去除 description/authority metadata后语义核心相等。因此未借修改投影算法掩盖行为变化，13项已批行为未动。
+
+元数据独立断言 12 项全部通过：P0 `[100,101,102]`；P1 `[103,104]`；Item105为无BL的Owner/发布闸门；Item100/BL-01=truth/verified/两安全路径/UNKNOWN + QA `QA-P0-OBSERVATION-TRUTH-01` + `NOT_CLOSED_BY_CONTRACT_FREEZE`；Item101/BL-02=dispatch/OptionA/M2/UUID-path/marker + 五QA IDs +同closure；Item102/BL-03=trust/verified/B3/auth-transport +三QA IDs +同closure；Item103/BL-04 P1=M4/M6/N1/N4 machine contract convergence +`PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED`；Item104/BL-05 P1=M8文档口径/历史0设备/当前API37阻断/未来API30–36未验证/脱敏语料 +同closure；Item105=`RELEASE_AND_QA_GATES_PENDING`。九条扁平 QA join key 与各 item 内 IDs 双向一致。架构语义与 release confirmation已批，QA仍`PENDING_NOT_SIGNED`且`signed=false`，product pass未声称；设备写/登录/正例/认证仍冻结，API37 production NO-GO；Owner Option A、H0仅开发基线、NOT_COVERED不关闭均为真。
+
+validator 正常路径已 exact-check P0/P1分区、每项 areas/ID/closure、9 join、伪QA签、release分区和冻结边界，并非只查存在性。23个旧损坏注入仍未新增 freeze authority/mapping/伪QA/文档篡改样例；这是**非阻塞测试缺口/建议**：另增 QA-owned metadata negative fixtures并保留绿正控。不能把该建议冒称候选已做。
+
+### 9.4 最终签核意见与条件
+
+- **c85afac 独立 HOLD 保留。** 其归档、canonical失败、元数据错位与 supersession 已留档，不改写成通过。
+- **90c5b5f0 可接受为 QA 权威契约审阅基准，具备按 Owner/架构授权从 H0 启动生产实现、形成新 integrated P0 SHA 的契约条件。** 本报告结论：`SIGN_READY_FOR_P0_IMPLEMENTATION`（仅 contract baseline acceptance）。
+- **不是产品 PASS、新SHA G1/G2、缺陷关闭、P1/BL/NOT_COVERED完成或真机/认证授权。** QA `independent_qa_signoff` 应继续`PENDING_NOT_SIGNED`；后续必须对生产交付后的精确干净新 SHA 从 Git archive 重跑 G1/G2，才能给产品范围结论。
+- G1 强制实现条件：运行时返回前按权威行/facts/overlay验证，validator内部失败按写前/写后精确安全出口；Popen未知/部分启动须保守 unresolved/write-potential，不能误false；B3实现须固定可观测持久epoch/fence/owner/event并完成真实跨进程OS handles/barriers/故障注入；M2 local-auth-absent明确行映射消除歧义。它们不阻止 Owner/架构已授权开始实现，但适用G1未证明前不得签PASS。
+- 权威JSON当前`independent_qa_signoff.signed=false`正确，不需为本次审阅改成true。QA在报告/证据记录contract baseline accepted；若治理要求机器可读，可另设`contract_baseline_review`，不得翻转产品签核或真机边界，也不由QA擅改候选。
+
+**最终：c85afac=`HOLD`（保留）；90c5b5f0=`SIGN_READY_FOR_P0_IMPLEMENTATION`仅限已述契约基准范围；新集成SHA产品/G1/G2、真机写入/认证仍PENDING/NO-GO。**

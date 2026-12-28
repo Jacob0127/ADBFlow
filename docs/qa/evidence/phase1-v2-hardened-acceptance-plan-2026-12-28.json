@@ -1,9 +1,9 @@
 {
-  "schema": "qa.adbflow-v2-hardened.acceptance-plan.v1.2",
+  "schema": "qa.adbflow-v2-hardened.acceptance-plan.v1.3",
   "document_id": "QA-PLAN-ADBFLOW-V2-HARDENED-G1-2026-12-28",
   "document": "docs/qa/phase1-v2-hardened-p0-g1-acceptance-plan-2026-12-28.md",
-  "document_version": "1.2",
-  "status": "ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE",
+  "document_version": "1.3",
+  "status": "QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING",
   "product_verdict": null,
   "product_pass_claimed": false,
   "g1_signoff_claimed": false,
@@ -14,7 +14,7 @@
   "date_local": "2026-12-28",
   "timezone": "Asia/Shanghai",
   "qa_branch": "Xiaowei/adbflow-qa-stage1",
-  "qa_documentation_base_head": "d16dc4883cbfbc5301a7d39cb76054329e4c8735",
+  "qa_documentation_base_head": "07826b5e73012359ee5005617a0035f879f45c23",
   "revision_history": [
     {
       "version": "1.0",
@@ -34,6 +34,12 @@
       "date_local": "2026-12-28",
       "status": "ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE",
       "summary": "synchronize the 13 architect-approved semantic selections, Owner Item105 Option A, Items100-105/BL and nine QA defect mappings; separate settled selections from pending QA acceptance, implementation, new H0 G1/G2 and NOT_COVERED boundaries without claiming product pass or release"
+    },
+    {
+      "version": "1.3",
+      "date_local": "2026-12-28",
+      "status": "QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING",
+      "summary": "preserve c85 HOLD; accept 90c5b5f0 as independent QA contract baseline after immutable archive, canonical v1, semantic projection, metadata and 23 targeted injections; product/new-H0/real-device gates remain pending"
     }
   ],
   "authority": {
@@ -41,7 +47,7 @@
     "ruling_source": "architect ruling transmitted by the project manager",
     "ruling_artifact_pinned": false,
     "owner_item105_approved": true,
-    "authoritative_v2_contract_pinned": false,
+    "authoritative_v2_contract_pinned": true,
     "authorized_new_h0_sha": null,
     "new_h0_status": "NOT_AUTHORIZED_PENDING_ACCEPTED_FREEZE_IMPLEMENTATION_AND_INTEGRATION",
     "formal_verdict_authority": "QA-owned runner on the exact immutable git archive snapshot",
@@ -49,7 +55,9 @@
     "owner_selected_policy": "Option A",
     "architect_semantic_signoff_date": "2026-12-28",
     "architect_reviewed_candidate": "6b42175667af180b807325bc9966b387db714469",
-    "final_freeze_qa_acceptance": false
+    "final_freeze_qa_acceptance": true,
+    "final_product_qa_acceptance": false,
+    "qa_accepted_contract_baseline": "90c5b5f0fec5406e94a8342a12598a680a63aec1"
   },
   "historical_evidence_preserved": {
     "old_evidence_files_modified": false,
@@ -984,16 +992,16 @@
   ],
   "pending_decisions": [
     {
-      "item": "final authoritative freeze commit independent QA acceptance",
-      "status": "PENDING_QA_REVIEW"
+      "item": "90c5 contract baseline QA acceptance",
+      "status": "ACCEPTED_AS_QA_CONTRACT_BASELINE_ONLY"
     },
     {
       "item": "new clean integrated H0 40-char SHA and post-implementation G1/G2",
-      "status": "NOT_AUTHORIZED_PENDING_DELIVERY"
+      "status": "PENDING_IMPLEMENTATION_AND_INTEGRATION_NOT_PRODUCT_SIGNOFF"
     },
     {
-      "item": "runtime return validation normative rule, validator internal fail-closed output/exit and injected failure proof",
-      "status": "QA_BLOCKING_CONTRACT_GAP"
+      "item": "runtime return validation, validator internal fail-closed output/exit and implementation failure injection",
+      "status": "MANDATORY_G1_IMPLEMENTATION_GATE"
     },
     {
       "item": "B3 implementation epoch/fence/ownership/event layout and real cross-process interleavings",
@@ -1017,7 +1025,7 @@
     }
   ],
   "new_object_identity": {
-    "status": "ARCHITECT_SELECTED_AWAITING_FINAL_FREEZE_QA_ACCEPTANCE_AND_NEW_H0",
+    "status": "AUTHORITATIVE_90C_QA_BASELINE_ACCEPTED_NEW_H0_NOT_DELIVERED",
     "contract_id": "adbflow-phase1-v2-hardened",
     "schema_version": "2.0",
     "json_is_source": true,
@@ -1171,5 +1179,72 @@
     ],
     "qa_acceptance_pending": true,
     "freeze_does_not_claim_product_pass": true
+  },
+  "qa_contract_baseline_acceptance": {
+    "status": "QA_ACCEPTED_CONTRACT_BASELINE_NOT_PRODUCT_SIGNOFF",
+    "corrective_freeze": {
+      "head": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
+      "tree": "159e8e9b2cc2d9dde29d966c20ca0106a79f43ad",
+      "parent": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
+      "archive_tar_sha256": "d919fb7c528ad762c41ef4529355f08eb740992959930162033ce27fca4432b6",
+      "archive_bytes": 1136640,
+      "snapshot_files": 72,
+      "git_blob_matches": 72,
+      "diff_stat": {
+        "files": 6,
+        "insertions": 372,
+        "deletions": 145
+      },
+      "file_sha256": {
+        "contract_json_canonical": "b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff",
+        "schema_canonical": "932d84e62f1a0316fb42d4b5b05a937d9117baf6e9c219e18ba9e874e93e3fa3",
+        "generated_md_canonical": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+        "review_md_canonical": "d8056872ae4215c0e0ab61afef2cf2b6a72a72d49ba12b89395a3ef973826380",
+        "validator": "a6a759cf0ae788b34a0bc65a07948447354817261c125d5275bbc4078e2637a3",
+        "renderer": "d614a604703e79b5348bd3bd3756880786e9a9ccd4340baefac4d1d1ad7d914f",
+        "v1_raw_lf": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+      },
+      "tests": {
+        "render_check": {
+          "rc": 0,
+          "ms": 358.4371
+        },
+        "validator_selftest": {
+          "rc": 0,
+          "ms": 1728.843
+        },
+        "self_test_pass_lines": 23,
+        "self_test_fail_lines": 0,
+        "baseline_ok": true,
+        "final_ok": true,
+        "counts": {
+          "operations": 14,
+          "reasons": 46,
+          "rows": 230,
+          "v1_pairs": 142,
+          "v1_hash_mode": "CANONICAL_ARCHIVE_RAW_LF_GATE"
+        },
+        "generation": {
+          "rc": 0,
+          "ms": 845.07,
+          "md_sha_before": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+          "md_sha_after": "4f383ebd710f8dcd523ee25c9dc1d446dcd2bf288a0382c2c382a71aba7dcd70",
+          "hashes_unchanged": true
+        }
+      }
+    },
+    "c85_hold_preserved": {
+      "commit": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
+      "status": "HOLD_SUPERSEDED_BY_VALIDATED_CORRECTIVE_FREEZE",
+      "evidence": "docs/qa/evidence/phase1-v2-contract-review-6b421756-c85afac.json"
+    },
+    "evidence": "docs/qa/evidence/phase1-v2-contract-review-90c5b5f0.json",
+    "report": "docs/qa/phase1-v2-contract-candidate-review-6b421756.md",
+    "actual_canonical_json_sha256": "b4588396c122254b4b31b641ed60c7acc5dc2bc21709284c9ddeaec9d513a5ff",
+    "worktree_auxiliary_json_sha256_not_authoritative": "257552e225be7ca1fbc83e70ccdfdd70cc611ce124f85c2ca2b6dcdc15079070",
+    "qa_product_signoff": "PENDING_NOT_SIGNED",
+    "product_pass": false,
+    "new_h0_authorized": false,
+    "real_device_authorized": false
   }
 }

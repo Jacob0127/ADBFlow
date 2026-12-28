@@ -3,9 +3,9 @@
 | 项 | 值 |
 |---|---|
 | 文档 ID | `QA-PLAN-ADBFLOW-V2-HARDENED-G1-2026-12-28` |
-| 版本 / 状态 | `1.2` / **`ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE`** |
+| 版本 / 状态 | `1.3` / **`QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING`** |
 | 日期 / 时区 | 2026-12-28 / Asia/Shanghai |
-| QA 分支 / 编制基线 | `Xiaowei/adbflow-qa-stage1` / `d16dc4883cbfbc5301a7d39cb76054329e4c8735` |
+| QA 分支 / 编制基线 | `Xiaowei/adbflow-qa-stage1` / `07826b5e73012359ee5005617a0035f879f45c23` |
 | 产品结论 | **不是产品 PASS、G1 签收、G2 签收或认证结论；发布 NO-GO 保持** |
 | 当前写入 / 认证授权 | 无；真机写入、认证试验及任何真实设备调用继续冻结 |
 | 规范伴随文件 | `docs/qa/evidence/phase1-v2-hardened-acceptance-plan-2026-12-28.json`（机器可读计划投影，不是权威产品契约） |
@@ -36,7 +36,7 @@
 | API37 / P1 / BL-03–05 当前覆盖状态 | 架构已发布名称/映射；实际覆盖继续显式 `PENDING / NOT_COVERED`，不把 v1 或 1df 收编为 PASS | 不扩大认证范围，不把缺口计为 PASS，不构成产品结论或任何放行 |
 | 发布 / 认证 | **NO-GO**；真机写入和认证继续冻结 | 真实写入另需 Owner 书面放行、符合裁决范围的健康样机、认证组合以及 AP/人工窗口，当前均无授权 |
 
-### 1.3 新对象身份（架构已选择，待最终 freeze 与 QA 审阅）
+### 1.3 新对象身份（90c5b5f0获QA契约基准接受，产品新SHA未交付）
 
 建议正式契约使用 `contract_id=adbflow-phase1-v2-hardened`、`schema_version=2.0`；权威正文为 JSON，Markdown 是从该 JSON 生成的投影。冻结时须同时记录契约 Git blob/工作树外 SHA-256、schema 版本、生成器与投影校验结果；生成文档与 JSON 不一致即对象审计失败。届时 QA 只对精确 `git -c core.autocrlf=false archive --format=tar <40 位 H0 SHA>` 解包快照运行，逐文件核对 Git blob，不在移动工作区取产品字节。
 
@@ -49,8 +49,9 @@
 | `1.0` | 2026-12-28 / Asia/Shanghai | 首次提交架构师阶段 1 硬化预批准 QA 计划、9 缺陷映射与 A–F 门禁 | `PRE_APPROVAL_QA_PLAN`；不宣称 PASS/签收/认证；`NO-GO` |
 | `1.1` | 2026-12-28 / Asia/Shanghai | 以已接受的 `1a83983d83c8ad411e7c7716aa871db6057504a9` 为来源，追加七点预批准澄清并同步机器计划投影：B2、marker、受保护 SSID、B3、M2 dispose、待冻结名称/落点、API37/P1/BL-03–05 的 `NOT_COVERED` 边界 | 仍 `PRE_APPROVAL_QA_PLAN`；预批准计划不是 PASS、缺陷关闭、签收、真机授权或认证结论；`1df` 仍 `NO-GO` |
 | `1.2` | 2026-12-28 / Asia/Shanghai | 同步架构师对 `6b421756` 的 13 项语义签核、Owner Item105 Option A、Items100–105/BL 与 9 个 QA ID 权威映射；把已冻结选择与尚未完成的 freeze/实现/新 H0 QA 分开 | `ARCHITECT_SELECTIONS_SYNCED_PRE_FINAL_FREEZE`；不签产品/G1/G2，不关闭 P1/BL/NOT_COVERED，真机与认证继续冻结；`NO-GO` |
+| `1.3` | 2026-12-28 / Asia/Shanghai | 接受90c5b5f0为QA权威契约审阅基准；记录 canonical LF v1、23逐因注入、映射与QA未产品签核，同时保留c85afac HOLD | `QA_CONTRACT_BASELINE_ACCEPTED_PRODUCT_SIGNOFF_PENDING`；不是产品/G1/G2 PASS，不关闭NOT_COVERED，真机与认证仍冻结；`NO-GO` |
 
-本次修订保留原 9 项 QA 缺陷、历史 G1/G2、外部证据及 A–F 门禁。架构已冻结 reason/status/verified、Option A、marker 零例外、M2 本地 dispose、B3 canonical lock/epoch、SSID 与 UUID/path 选择；这些选择现在可以作为待实现验收期望。尚未完成的是最终 freeze 对象独立 QA 接受、实现、真实跨进程/故障证据和新 integrated H0 的 G1/G2，名称不再是可擅自改写的候选。
+本次修订保留原9项QA缺陷、历史G1/G2、外部证据及A–F门禁。架构已冻结13项行为选择，Owner已选唯一A；c85afac保持独立HOLD，90c5b5f0已由QA接受为权威契约审阅基线（不是产品签核）。实现、新integrated H0、真实跨进程/故障证据与产品G1/G2仍未完成。
 
 ## 2. 状态词、结论与证据门槛
 
@@ -300,22 +301,22 @@ G1 所有适用项全绿后，也只有在新明确移交给 QA 的**独占只�
 
 ## 7. 当前冻结选择、QA 接受条件与未覆盖边界
 
-| 事项 | v1.2 当前标记 | 所需证据/动作 |
+| 事项 | v1.3 当前标记 | 所需证据/动作 |
 |---|---|---|
 | Owner Item105 与 Option A | `OWNER_SELECTED_OPTION_A / ARCHITECT_SIGNED` | 唯一 A；零新增持久目标秘密、禁跨目标自动 archive/verified，仅同次存活 invocation 内存关联；B/HMAC 不可实现。新 H0 仍须做 TARGET-01…09；契约冻结不关闭缺陷 |
-| 架构 13 项语义选择、reason/status/verified 与权威映射 | `ARCHITECT_SIGNED / QA_ACCEPTANCE_PENDING` | 以精确 freeze commit 的 archive 独立核对身份、状态、语义 diff、映射和校验；不能靠移动工作区测试或签名消息直接代替 QA 审阅 |
-| 最终 authoritative freeze 对象 | `PENDING_QA_REVIEW / NO_ACCEPTED_FINAL_FREEZE_YET` | 当前只能把通过独立审阅的精确 commit 作为 QA 审阅基准；未通过前不得启动生产修复/集成交付。QA 独立签核不等于产品 PASS 或新 SHA G1 |
-| 新 integrated H0 完整 40 位 SHA | `NOT_AUTHORIZED / PENDING_IMPLEMENTATION_AND_DELIVERY` | 生产修复须从经接受权威契约叠加 H0，并交付新干净 integrated P0 SHA；新 SHA 上另做独立 G1/G2 |
-| 46 reason、230 行、142 v1 组合与 v1 字节 | `ARCHITECT_FROZEN_CONTENT / PROVENANCE_QA_PENDING` | JSON 唯一源生成 MD；精确 v1 immutable archive SHA 与 Git blob 不变；canonical archive 自测基线必须绿且每次坏注入因本项而红 |
-| 运行时组合校验与 validator 内部 fail-closed | `QA_BLOCKING_CONTRACT_GAP` | QA 计划要求返回前按权威行校验并被坏注入抓红；当前候选/schema只约束静态表且缺明确运行时规范出口，见独立报告阻塞项。不得以静态 validator 自测冒充运行时证明 |
-| M2 local dispose | `ARCHITECT_SIGNED / IMPLEMENTATION_AND_QA_PENDING` | `LOCAL_DISPOSITION_RECORDED/PASS/0/null/LOCAL_INTENT_METADATA`；四 reason 白名单；无值确认；原子归档嵌套原 pending 并清 slot；offline/unreachable/expired/revoked/active 均纯本地，无自动清理 |
-| Popen 后 marker | `ARCHITECT_SIGNED_ZERO_EXCEPTIONS / IMPLEMENTATION_AND_QA_PENDING` | Popen 成功保 `write_dispatched=true`、pending、原设备、`verified=null`；permission/Connection failed/任意文本无例外，等同次可信终态。Popen 前仅整条精确 grammar+命令/对象绑定证据可提前 abort |
-| B3 canonical lock/epoch | `MECHANISM_SIGNED / INTERNAL_LAYOUT_AND_CROSS_PROCESS_TESTS_PENDING` | canonical sha256 usb key、同设备一份锁+持久非负单调 revoke epoch，覆盖 auth RMW/final check/pending arm/Popen decision/dispose/cleanup。实现须给出 epoch/fence/ownership/event 的可观测落点；真独立进程、OS handle/barriers/故障注入未跑前不 PASS |
-| protected SSID 与 open grammar | `ARCHITECT_SIGNED / IMPLEMENTATION_AND_QA_PENDING` | UTF-8 content bytes 1–32，仅去至多一个输入行终止符；保留大小写/前后内部空格/原编码；不 trim/归一化/casefold/escape；protected 只内存精确比较且永不外传；open ASCII shell-safe 独立 |
+| 架构 13 项语义选择、reason/status/verified 与权威映射 | `QA_ACCEPTED_CONTRACT_BASELINE / PRODUCT_SIGNOFF_PENDING` | QA已独立核对90c5b5f0 archive、语义投影、canonical LF v1、映射、render/validate/23逐因注入；c85维持HOLD。契约基准接受不等于产品签核 |
+| 最终 authoritative freeze 对象 | `90c5b5f0 QA_ACCEPTED_CONTRACT_BASELINE / PRODUCT_SHA_PENDING` | c85维持HOLD并留档；90c5可作从H0生产修复/集成的契约基线。产品签核仍待精确新integrated SHA的G1/G2，不等于产品PASS |
+| 新 integrated H0 完整 40 位 SHA | `PENDING_IMPLEMENTATION_AND_DELIVERY / NOT_PRODUCT_SIGNOFF` | 从经接受的90c5契约叠加H0实施，交付新干净integrated P0 SHA；另做独立G1/G2 |
+| 46 reason、230 行、142 v1 组合与 v1 字节 | `QA_ACCEPTED_90_PROVENANCE / P1_AND_NEW_H0_PENDING` | 90 canonical archive render/validate/23逐因注入绿；canonical LF v1=3b1577…3e47e，CRLF仅辅助。实际archive JSON哈希=b4588396…a5ff，不采用转述CRLF257552…；非产品PASS |
+| 运行时组合校验与 validator 内部 fail-closed | `MANDATORY_G1_IMPLEMENTATION_GATE` | QA 计划要求返回前按权威行校验并被坏注入抓红；静态validator通过不等于产品实现运行层通过。生产修复必须纳入，适用G1测试未绿前不得产品PASS |
+| M2 local dispose | `QA_BASELINE_ACCEPTED / H0_IMPLEMENTATION_AND_EVIDENCE_PENDING` | `LOCAL_DISPOSITION_RECORDED/PASS/0/null/LOCAL_INTENT_METADATA`；四 reason 白名单；无值确认；原子归档嵌套原 pending 并清 slot；offline/unreachable/expired/revoked/active 均纯本地，无自动清理 |
+| Popen 后 marker | `QA_BASELINE_ACCEPTED / H0_IMPLEMENTATION_AND_EVIDENCE_PENDING` | Popen 成功保 `write_dispatched=true`、pending、原设备、`verified=null`；permission/Connection failed/任意文本无例外，等同次可信终态。Popen 前仅整条精确 grammar+命令/对象绑定证据可提前 abort |
+| B3 canonical lock/epoch | `QA_BASELINE_ACCEPTED / H0_LAYOUT_AND_CROSS_PROCESS_EVIDENCE_PENDING` | canonical sha256 usb key、同设备一份锁+持久非负单调 revoke epoch，覆盖 auth RMW/final check/pending arm/Popen decision/dispose/cleanup。实现须给出 epoch/fence/ownership/event 的可观测落点；真独立进程、OS handle/barriers/故障注入未跑前不 PASS |
+| protected SSID 与 open grammar | `QA_BASELINE_ACCEPTED / H0_IMPLEMENTATION_AND_EVIDENCE_PENDING` | UTF-8 content bytes 1–32，仅去至多一个输入行终止符；保留大小写/前后内部空格/原编码；不 trim/归一化/casefold/escape；protected 只内存精确比较且永不外传；open ASCII shell-safe 独立 |
 | API37、P1、BL-03–05 覆盖 | `NOT_COVERED / PENDING_IMPLEMENTATION_AND_QA` | 名称与映射已发布但覆盖未关闭。API37 只有非生产零写阻断边界；真实写入、登录、正例、认证、真机只读/写入仍需另批；历史 v1/G2 不继承 |
-| 产品、G1/G2 与发布 | `NO_GO / NO_PRODUCT_SIGNOFF` | 契约语义冻结不是产品 PASS、认证、QA 最终签核或放行；仅接受 freeze 后可申请从 H0 进入隔离 P0 修复，交付后再做新对象独立复验 |
+| 产品、G1/G2与发布 | `NO_GO / NO_PRODUCT_SIGNOFF` | 90c5已接受为契约基线，可按Owner/架构authority从H0进入隔离P0修复；交付新integrated SHA后再做独立G1/G2。契约基线不等于产品PASS、认证或真机授权 |
 
-架构签核/权威映射未解决的语义名称不再列为候选待定。剩余 PENDING 仅表示最终 freeze 的 QA 接受、实现落点/证据、新 H0 G1/G2 或真实权限窗口；`NOT_COVERED` 不计 PASS，也不因契约签核自动关闭。
+架构签核与90c5 QA契约基准接受不再列为待定；剩余PENDING仅表示实现、B3落点/证据、新H0 G1/G2或真实权限窗口。`NOT_COVERED`不计PASS，也不因契约接受自动关闭。
 
 ## 8. 当前计划可勾选清单
 
