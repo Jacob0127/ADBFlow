@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "adbflow-phase1-v2-hardened.envelope",
   "title": "AdbFlow v2 hardened outcome envelope and record definitions (structural companion)",
-  "description": "Structural validation companion to src/adbflow/contract_v2.json. The contract JSON is the APPROVED_FROZEN_AUTHORITATIVE semantic authority signed by the architect on 2026-12-28; independent QA signoff and final freeze-commit release confirmation remain pending.",
+  "description": "Structural validation companion to src/adbflow/contract_v2.json. The contract JSON is the APPROVED_FROZEN_AUTHORITATIVE semantic authority signed by the architect on 2026-12-28, and the architect approved release confirmation for the corrected freeze commit. Production implementation may start under Owner approval and that confirmation; independent QA signoff remains PENDING_NOT_SIGNED, and product PASS, real-device execution and certification are not claimed.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -3282,13 +3282,16 @@
       }
     }
   ],
-  "x-authority": "Structural companion to the architect-approved frozen v2 contract. It does not authorize production implementation, real-device writes, login, positive validation, certification or product PASS, and it does not close pending QA gates.",
+  "x-authority": "Structural companion to the architect-approved frozen v2 contract and release-confirmed corrected freeze commit. It permits production implementation to start under Owner approval, but does not represent independent QA signoff, product PASS, real-device writes, login, positive validation, certification or API37 production.",
   "x-frozen-authority": {
     "contract_file": "src/adbflow/contract_v2.json",
     "contract_status": "APPROVED_FROZEN_AUTHORITATIVE",
     "architect_signoff_date": "2026-12-28",
-    "independent_qa_signoff": "PENDING",
-    "freeze_commit_release_confirmation": "PENDING_ARCHITECT_AND_INDEPENDENT_QA",
+    "architect_release_confirmation": "APPROVED_2026-12-28",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "freeze_commit_release_confirmation": "ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED_2026-12-28",
+    "production_implementation_start": "AUTHORIZED_BY_OWNER_AND_ARCHITECT_RELEASE_CONFIRMATION",
+    "canonical_v1_lf_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
     "reason_status_verified_mapping_exact": true,
     "operation_reason_whitelists_exact": true,
     "unknown_verified_null": true,

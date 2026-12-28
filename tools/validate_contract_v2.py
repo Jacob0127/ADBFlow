@@ -58,7 +58,8 @@ def json_type(value: object) -> str:
     return type(value).__name__
 
 
-V1_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
+V1_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+V1_WORKTREE_CRLF_AUXILIARY_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
 SEMANTIC_PROJECTION_SHA256 = "5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22"
 UUID4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 
@@ -128,9 +129,15 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "local_write_semantics", "global_parse_reason", "v1_preservation_and_mapping",
     ]
     projection = {key: contract[key] for key in semantic_keys}
+    # The approved 5c392c... anchor was computed on signed candidate 6b421756.
+    # v1 hash provenance is metadata corrected by the QA follow-up, not behavior.
+    # Normalize only those provenance fields to the signed-candidate snapshot.
+    projection_v1 = copy.deepcopy(projection["v1_preservation_and_mapping"])
+    for metadata_key in ("v1_hash_basis", "v1_canonical_byte_length", "worktree_crlf_auxiliary_sha256", "v1_worktree_auxiliary_basis"):
+        projection_v1.pop(metadata_key, None)
+    projection_v1["v1_sha256"] = V1_WORKTREE_CRLF_AUXILIARY_SHA256
+    projection["v1_preservation_and_mapping"] = projection_v1
     projection_sha = hashlib.sha256(json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    require(projection_sha == SEMANTIC_PROJECTION_SHA256, "frozen semantic projection changed from signed candidate 6b421756")
-
     signoff = contract["architect_signoff"]
     require(signoff["signoff_status"] == "APPROVED_FROZEN_AUTHORITATIVE", "architect signoff status")
     require(signoff["signing_authority"] == "architect" and signoff["signoff_date"] == "2026-12-28", "architect signoff role/date")
@@ -138,50 +145,83 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(signoff["reviewed_candidate_sha256"] == "dccd033d4a93a5e3aa1c5af9b08917ccf7ac0de7ef10b62d8d0382dbd57faf25", "reviewed candidate digest")
     require(signoff["reviewed_contract_id"] == contract["contract_id"] and signoff["reviewed_schema_version"] == contract["schema_version"], "reviewed contract identity")
     require(signoff["owner_decision"] == {"item": "Item105", "decision": "批准P0保守方案", "selected_pending_policy": "Option A", "zero_new_persistent_secret": True, "recorded_date": "2026-12-28"}, "Owner Item105 decision")
-    require(signoff["approved_counts"] == {"reason_names": len(contract["reason_definitions"]), "exit_catalog_rows": len(contract["exit_catalog"]), "v1_operation_reason_mappings": len(contract["v1_preservation_and_mapping"]["operation_reason_audit"])}, "architect approved counts drift")
-    require(signoff["approved_counts"] == {"reason_names": 46, "exit_catalog_rows": 230, "v1_operation_reason_mappings": 142}, "architect approved counts values")
     semantic_summary = " ".join(signoff["approved_semantics"])
     require(len(signoff["approved_semantics"]) == 9 and any("P0/P1" in x and "Items100-105" in x for x in signoff["approved_semantics"]), "approved semantics summary")
     for token in ("POSITIVE/TRUSTED_NEGATIVE/UNKNOWN", "Option A", "verified=true", "text markers", "B3", "M2", "SSID", "UUIDv4", "API37"):
         require(token in semantic_summary, f"architect approved semantics missing {token}")
     require(signoff["development_baseline"] == {"h0": "1df61a00bd4ba8eb54853603d59335c385a6016a", "role": "DEVELOPMENT_BASELINE_ONLY_NOT_RELEASE_APPROVAL", "release_approved": False, "pass_inherited": False}, "development H0 boundary")
+    release = signoff["release_confirmation"]
+    require(release["status"] == "ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED" and release["confirmed_date"] == "2026-12-28", "architect release confirmation")
+    require(release["confirmation_type"] == "PRE_RELEASE_CONDITIONAL_REVIEW_CONFIRMED_BY_REQUIRED_CORRECTIVE_COMMIT_AND_PASSING_VALIDATION", "architect conditional release confirmation basis")
+    require(release["authorizes"] == "START_PRODUCTION_IMPLEMENTATION_UNDER_OWNER_APPROVAL_AND_THIS_ARCHITECT_RELEASE_CONFIRMATION", "architect implementation-start authority")
+    require(release["does_not_authorize_or_claim"] == ["INDEPENDENT_QA_SIGNOFF", "PRODUCT_PASS", "REAL_DEVICE_WRITE", "REAL_DEVICE_LOGIN", "POSITIVE_VALIDATION", "CERTIFICATION", "API37_PRODUCTION"], "release confirmation non-claims")
+    require(release["supersedes_freeze_commit"] == "c85afacfb8b8212dfe7d3c0d99036328bb498862" and release["supersedes_status"] == "PRIOR_FREEZE_ON_HOLD_AND_SUPERSEDED_BY_THIS_CORRECTIVE_COMMIT", "c85 supersession metadata")
     gates = signoff["release_gates"]
-    require(gates["contract_semantic_freeze"] == "APPROVED_FROZEN_AUTHORITATIVE", "semantic freeze gate")
-    require(gates["this_freeze_commit_release_confirmation"] == "PENDING_ARCHITECT_AND_INDEPENDENT_QA", "freeze commit release confirmation")
-    require(gates["independent_qa_signoff"] == "PENDING_NOT_SIGNED" and gates["production_implementation_start"] == "PENDING_SEPARATE_RELEASE_CONFIRMATION_AND_AUTHORIZATION", "pending QA/implementation gates")
-    for gate in ("real_device_write", "real_device_login", "positive_validation", "certification", "api37_production"):
-        require(gates[gate] == "FROZEN_NOT_AUTHORIZED", f"execution freeze {gate}")
+    require(gates == {
+        "contract_semantic_freeze": "APPROVED_FROZEN_AUTHORITATIVE",
+        "architect_semantic_signoff": "APPROVED_2026-12-28",
+        "architect_release_confirmation": "APPROVED_2026-12-28",
+        "this_freeze_commit_release_confirmation": "ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED_2026-12-28",
+        "independent_qa_signoff": "PENDING_NOT_SIGNED",
+        "product_pass": "PENDING_INDEPENDENT_QA_NOT_CLAIMED",
+        "real_device_write": "FROZEN_NOT_AUTHORIZED",
+        "real_device_login": "FROZEN_NOT_AUTHORIZED",
+        "positive_validation": "FROZEN_NOT_AUTHORIZED",
+        "certification": "FROZEN_NOT_AUTHORIZED",
+        "api37_production": "NO_GO_NOT_AUTHORIZED",
+        "production_implementation_start": "AUTHORIZED_BY_OWNER_AND_ARCHITECT_RELEASE_CONFIRMATION",
+        "production_implementation_start_is_not_qa_or_product_pass": True,
+    }, "release gates exact")
 
     mappings = contract["item_mappings"]
     require(mappings["mapping_status"] == "APPROVED_FROZEN_TRACKING_MAPPING" and mappings["tracking_items"] == [100, 101, 102, 103, 104, 105], "approved Items100-105 tracking range")
-    require([x["item"] for x in mappings["items"]] == [f"Item{x}" for x in range(100, 106)], "item mapping rows")
-    for priority in ("P0", "P1"):
-        entry = mappings["priorities"][priority]
-        require(entry["tracking_items"] == [100, 101, 102, 103, 104, 105] and entry["contract_mapping"] == "APPROVED_FROZEN", f"{priority} mapping range/status")
-        require("NOT_CLOSED" in entry["implementation_and_qa_closure"], f"{priority} closure must remain open")
-    require(all(x["closure"] != "PASS" and "CLOSED_BY" not in x["closure"].replace("NOT_CLOSED_BY", "") for x in mappings["items"]), "item closure forged")
-    require("does not claim implementation" in mappings["policy"] and "Contract mapping freeze never changes" in mappings["closure_rule"], "item mapping non-closure policy")
+    require(mappings["priorities"]["P0"]["tracking_items"] == [100, 101, 102] and mappings["priorities"]["P0"]["contract_mapping"] == "APPROVED_FROZEN" and mappings["priorities"]["P0"]["implementation_and_qa_closure"] == "NOT_CLOSED_BY_CONTRACT_FREEZE", "P0 tracking/closure")
+    require(mappings["priorities"]["P1"]["tracking_items"] == [103, 104] and mappings["priorities"]["P1"]["contract_mapping"] == "APPROVED_FROZEN" and mappings["priorities"]["P1"]["implementation_and_qa_closure"] == "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED", "P1 tracking/closure")
+    gate_group = mappings["owner_decision_and_release_gate"]
+    require(gate_group["tracking_items"] == [105] and gate_group["bl_id"] is None and gate_group["role"] == "OWNER_DECISION_AND_RELEASE_GATE_NOT_AN_ADDITIONAL_BL_ITEM" and gate_group["closure"] == "RELEASE_AND_QA_GATES_PENDING", "Item105 decision/release gate")
+    expected_items = [
+        {"item": "Item100", "priority": "P0", "bl_id": "BL-01", "contract_areas": ["truth_model", "verified semantics", "two safe pre-write paths", "UNKNOWN/OBSERVATION_UNAVAILABLE"], "qa_defect_ids": ["QA-P0-OBSERVATION-TRUTH-01"], "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"},
+        {"item": "Item101", "priority": "P0", "bl_id": "BL-02", "contract_areas": ["dispatch irreversibility", "Option A pending", "M2 local disposition", "UUID/path", "Popen marker boundary"], "qa_defect_ids": ["QA-P0-POSTDISPATCH-BOOKKEEPING-01", "QA-CONTRACT-M2-REASON-01", "QA-ARCH-B2-CROSS-TARGET-01", "QA-P0-PENDING-ID-PATH-01", "QA-P0-EARLY-REJECT-MARKER-01"], "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"},
+        {"item": "Item102", "priority": "P0", "bl_id": "BL-03", "contract_areas": ["trust-pin reason whitelist", "verified tri-state", "B3 authorization/revocation linearization", "auth/transport/machine contract (M3/M7/N2/N3 primary ownership)"], "qa_defect_ids": ["QA-P0-TRUST-WHITELIST-01", "QA-P0-UNKNOWN-VERIFIED-01", "QA-P0-AUTH-RACE-01"], "closure": "NOT_CLOSED_BY_CONTRACT_FREEZE"},
+        {"item": "Item103", "priority": "P1", "bl_id": "BL-04", "contract_areas": ["parsing trustworthiness M4", "protected SSID M6", "inventory/no-permissions N1", "contract/transition_rules deduplication N4", "machine contract convergence"], "qa_defect_ids": [], "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"},
+        {"item": "Item104", "priority": "P1", "bl_id": "BL-05", "contract_areas": ["README/primary report/support-matrix wording M8", "historical 0 devices/current API37 blocking/future API30-36 unverified", "redacted read-only corpus plan"], "qa_defect_ids": [], "closure": "PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"},
+        {"item": "Item105", "priority": "OWNER_DECISION_AND_RELEASE_GATE", "bl_id": None, "contract_areas": ["Owner decision approving the conservative P0 plan", "architect frozen mapping", "remaining NOT_COVERED and release gates"], "qa_defect_ids": [], "closure": "RELEASE_AND_QA_GATES_PENDING"},
+    ]
+    require(mappings["items"] == expected_items, "Items100-105 authoritative mapping/closure drift")
+    expected_qa_mappings = []
+    for item in expected_items:
+        for defect in item["qa_defect_ids"]:
+            expected_qa_mappings.append({"qa_defect_id": defect, "item": item["item"], "bl_id": item["bl_id"], "closure": item["closure"]})
+    require(len(expected_qa_mappings) == 9 and mappings["qa_defect_mappings"] == expected_qa_mappings, "nine QA defect join keys/items/closures")
+    require(mappings["priorities"]["P0"]["tracking_items"] + mappings["priorities"]["P1"]["tracking_items"] + gate_group["tracking_items"] == [100, 101, 102, 103, 104, 105], "tracking partition exact")
+    require("does not claim independent QA signoff" in mappings["policy"] and "Contract mapping freeze never changes" in mappings["closure_rule"], "item mapping non-closure policy")
 
     not_covered = contract["not_covered"]
     require(not_covered["status"] == "PENDING_NOT_COVERED_DOES_NOT_CLOSE_ON_FREEZE", "not-covered status")
     require(not_covered["freeze_does_not_close_not_covered_or_pending"] is True, "not-covered freeze boundary")
-    require(not_covered["independent_qa_signoff"] == {"status": "PENDING", "signed": False, "claimed_product_pass": False}, "independent QA must remain pending/unsigned")
+    require(not_covered["independent_qa_signoff"] == {"status": "PENDING_NOT_SIGNED", "independent_qa_required": True, "signed": False, "claimed_product_pass": False}, "independent QA must remain pending/unsigned")
     surface_ids = {x["id"] for x in not_covered["surfaces"]}
-    require({"P1", "BL-03", "BL-04", "BL-05", "API37_PRODUCTION_AND_CERTIFICATION", "REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION", "V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE"} == surface_ids, "not-covered surfaces")
+    require({"INDEPENDENT_QA_SIGNOFF", "P1", "BL-03", "BL-04", "BL-05", "API37_PRODUCTION_AND_CERTIFICATION", "REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION", "V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE"} == surface_ids, "not-covered surfaces")
     require(all("PENDING" in x["status"] or "NOT_COVERED" in x["status"] for x in not_covered["surfaces"]), "not-covered surface falsely closed")
     require(not_covered["pending_cases_remain_pending"] is True and not_covered["release_no_go_until_required_gates"] is True, "pending/NO-GO boundaries")
 
-    require(contract["governance_boundaries"]["implementation_authorized_by_this_file"] is False, "implementation boundary")
+    governance = contract["governance_boundaries"]
+    require(governance["implementation_authorized_by_this_file"] is True and governance["implementation_start_authority"] == "OWNER_ITEM105_APPROVAL_AND_ARCHITECT_RELEASE_CONFIRMATION_2026-12-28" and governance["formal_decision_required_from"] == ["independent QA"], "production implementation start authority")
     require(contract["governance_boundaries"]["frozen"]["real_device_write_authorized"] is False, "write freeze")
     require(contract["governance_boundaries"]["frozen"]["real_device_login_authorized"] is False, "login freeze")
     require(contract["governance_boundaries"]["frozen"]["positive_validation_authorized"] is False, "positive validation freeze")
-    require(contract["governance_boundaries"]["frozen"]["certification_expansion_authorized"] is False, "certification freeze")
+    require(contract["governance_boundaries"]["frozen"]["certification_authorized"] is False, "certification freeze")
     require(contract["governance_boundaries"]["frozen"]["api37_production_or_certification_authorized"] is False, "API37 boundary")
+    require(contract["governance_boundaries"]["frozen"]["product_pass_claimed"] is False, "product PASS must not be claimed")
+    require(contract["governance_boundaries"]["frozen"]["production_code_or_official_tests_changed_by_this_commit"] is False and contract["governance_boundaries"]["frozen"]["v1_or_historical_evidence_changed"] is False, "this commit scope freeze")
     require(contract["governance_boundaries"]["document_status"] == "APPROVED_FROZEN_AUTHORITATIVE", "governance document status")
     require("candidate_ready_for_review" not in contract["governance_boundaries"], "stale candidate readiness field")
     require(contract["governance_boundaries"]["architect_semantic_review_complete"] is True, "architect semantic review completion")
-    require(contract["governance_boundaries"]["release_confirmation_status"] == "PENDING_ARCHITECT_AND_INDEPENDENT_QA", "governance release confirmation")
+    require(contract["governance_boundaries"]["architect_release_confirmation"] == "APPROVED_2026-12-28" and contract["governance_boundaries"]["release_confirmation_status"] == "ARCHITECT_APPROVED_INDEPENDENT_QA_PENDING_NOT_SIGNED", "governance release confirmation")
     require(contract["governance_boundaries"]["authoritative_runtime_replacement"] is False, "no runtime replacement claimed")
+    hold = contract["prior_freeze_hold"]
+    require(hold["commit"] == "c85afacfb8b8212dfe7d3c0d99036328bb498862" and hold["status"] == "HOLD_SUPERSEDED_BY_CORRECTIVE_FREEZE" and hold["not_valid_as_final_authority_or_production_start"] is True, "c85 HOLD/supersession")
+    require(hold["canonical_v1_sha256"] == V1_SHA256 and hold["old_worktree_crlf_auxiliary_sha256"] == V1_WORKTREE_CRLF_AUXILIARY_SHA256, "c85 canonical/auxiliary hash record")
 
     state_exit = contract["state_exit"]
     require(state_exit == {"PASS": 0, "MANUAL_REQUIRED": 10, "BLOCKED": 20, "FAIL": 30, "NOT_RUN": 40}, "state exit codes")
@@ -413,8 +453,11 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(contract["data_shapes"]["object"]["properties"] == ["items", "packages", "authorizations", "intents", "dispositions"], "data root")
     require(contract["operation_data"]["intent.dispose"]["dispositions"]["present_on_reason_codes"] == ["LOCAL_DISPOSITION_RECORDED"], "disposition response shape")
 
-    validate_v1_mapping(contract, v1)
+    v1_hash_mode = validate_v1_mapping(contract, v1)
+    require(signoff["approved_counts"] == {"reason_names": len(contract["reason_definitions"]), "exit_catalog_rows": len(contract["exit_catalog"]), "v1_operation_reason_mappings": len(contract["v1_preservation_and_mapping"]["operation_reason_audit"])}, "architect approved counts drift")
+    require(signoff["approved_counts"] == {"reason_names": 46, "exit_catalog_rows": 230, "v1_operation_reason_mappings": 142}, "architect approved counts values")
     validate_schema(contract, schema, v1, rows)
+    require(projection_sha == SEMANTIC_PROJECTION_SHA256, "frozen semantic projection changed from signed candidate 6b421756")
     if check_doc:
         expected_doc = render(contract)
         actual_doc = (ROOT / "docs/phase1/contract-v2.md").read_text(encoding="utf-8")
@@ -426,6 +469,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "v1_pairs": len(contract["v1_preservation_and_mapping"]["operation_reason_audit"]),
         "status": contract["status"], "independent_qa": contract["not_covered"]["independent_qa_signoff"]["status"],
         "semantic_projection_sha256": SEMANTIC_PROJECTION_SHA256,
+        "v1_hash_mode": v1_hash_mode,
     }
 
 
@@ -445,11 +489,23 @@ CANDIDATE_OBSERVATION_TYPES = {
 }
 
 
-def validate_v1_mapping(contract: dict[str, Any], v1: dict[str, Any]) -> None:
+def validate_v1_mapping(contract: dict[str, Any], v1: dict[str, Any]) -> str:
     mapping = contract["v1_preservation_and_mapping"]
     require(v1["schema_version"] == "1.0" and v1["contract_id"] == "adbflow-phase1-v1-closed", "v1 identity")
-    require(mapping["v1_sha256"] == V1_SHA256, "frozen v1 SHA mismatch")
-    require(hashlib.sha256((ROOT / "src/adbflow/contract_v1.json").read_bytes()).hexdigest() == V1_SHA256, "contract_v1.json bytes changed")
+    require(mapping["v1_sha256"] == V1_SHA256 and mapping["v1_hash_basis"] == "CANONICAL_ARCHIVE_LF_BYTES_FROM_IMMUTABLE_GIT_BLOB" and mapping["v1_canonical_byte_length"] == 46858, "frozen canonical LF v1 SHA/basis mismatch")
+    require(mapping["worktree_crlf_auxiliary_sha256"] == V1_WORKTREE_CRLF_AUXILIARY_SHA256 and mapping["v1_worktree_auxiliary_basis"] == "WINDOWS_WORKTREE_CRLF_CHECKOUT_OBSERVATION_NOT_GATE_EVIDENCE", "worktree CRLF auxiliary hash metadata")
+    historical = contract["governance_boundaries"]["historical_v1"]
+    require(historical["sha256"] == V1_SHA256 and historical["hash_basis"] == "CANONICAL_ARCHIVE_LF_BYTES_FROM_IMMUTABLE_GIT_BLOB" and historical["canonical_byte_length"] == 46858 and historical["worktree_crlf_auxiliary_sha256"] == V1_WORKTREE_CRLF_AUXILIARY_SHA256, "governance canonical v1 hash metadata")
+    raw = (ROOT / "src/adbflow/contract_v1.json").read_bytes()
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    if raw_hash == V1_SHA256:
+        hash_mode = "CANONICAL_ARCHIVE_RAW_LF_GATE"
+    elif raw_hash == V1_WORKTREE_CRLF_AUXILIARY_SHA256:
+        normalized = raw.replace(b"\r\n", b"\n")
+        require(hashlib.sha256(normalized).hexdigest() == V1_SHA256 and len(normalized) == 46858, "worktree CRLF auxiliary content does not normalize to canonical v1")
+        hash_mode = "WINDOWS_WORKTREE_CRLF_AUXILIARY_NOT_GATE_EVIDENCE"
+    else:
+        raise ContractError("contract_v1.json raw bytes are neither canonical LF nor the recorded Windows CRLF auxiliary checkout")
     require(mapping["v1_bytes_preserved"] is True and mapping["v1_pass_inherited"] is False and mapping["historical_evidence_reclassified_as_v2_pass"] is False, "v1 preservation flags")
     old_map = mapping["reason_mapping"]
     require(set(old_map) == set(v1["reasons"]) and len(old_map) == 46, "v1 reason mapping must include every old reason")
@@ -481,15 +537,18 @@ def validate_v1_mapping(contract: dict[str, Any], v1: dict[str, Any]) -> None:
         else:
             require(len(item["v2_reason_codes"]) == 1 and item["v2_reason_codes"][0] in derived[old_op], f"carried reason not in v2 rows {old_op}/{old_reason}")
     require(not_carried == [("check", "PENDING_INTENT"), ("google.guide", "PENDING_INTENT"), ("intent.dispose", "DEVICE_UNAUTHORIZED")], f"not-carried audit drift: {not_carried}")
+    return hash_mode
 
 
 def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any], rows: list[dict[str, Any]]) -> None:
     require(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema", "schema draft")
-    require("APPROVED_FROZEN_AUTHORITATIVE" in schema.get("description", "") and "independent QA signoff" in schema.get("description", ""), "schema authoritative description")
-    require("x-candidate-validation" not in schema and "architect-approved frozen v2 contract" in schema.get("x-authority", ""), "schema authority metadata")
+    require("APPROVED_FROZEN_AUTHORITATIVE" in schema.get("description", "") and "architect approved release confirmation" in schema.get("description", "") and "PENDING_NOT_SIGNED" in schema.get("description", ""), "schema authoritative release/QA description")
+    require("x-candidate-validation" not in schema and "architect-approved frozen v2 contract and release-confirmed corrected freeze commit" in schema.get("x-authority", ""), "schema authority metadata")
     frozen_meta = schema.get("x-frozen-authority", {})
     require(frozen_meta.get("contract_status") == "APPROVED_FROZEN_AUTHORITATIVE" and frozen_meta.get("architect_signoff_date") == "2026-12-28", "schema signoff metadata")
-    require(frozen_meta.get("independent_qa_signoff") == "PENDING" and frozen_meta.get("freeze_commit_release_confirmation") == "PENDING_ARCHITECT_AND_INDEPENDENT_QA", "schema pending QA/release metadata")
+    require(frozen_meta.get("architect_release_confirmation") == "APPROVED_2026-12-28" and frozen_meta.get("independent_qa_signoff") == "PENDING_NOT_SIGNED", "schema release-confirmed but QA-pending metadata")
+    require(frozen_meta.get("freeze_commit_release_confirmation") == "ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED_2026-12-28" and frozen_meta.get("production_implementation_start") == "AUTHORIZED_BY_OWNER_AND_ARCHITECT_RELEASE_CONFIRMATION", "schema freeze/implementation metadata")
+    require(frozen_meta.get("canonical_v1_lf_sha256") == V1_SHA256, "schema canonical v1 LF hash")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
     require(set(schema["required"]) == set(contract["envelope_fields"]) and len(schema["required"]) == len(set(schema["required"])), "schema required field drift")
@@ -528,56 +587,54 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     require(any("observed_transition" in x.get("if", {}).get("properties", {}) and x["then"]["properties"].get("write_dispatched") == {"const": True} for x in schema["allOf"]), "schema observed transition requires dispatch")
 
 
-def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any]) -> list[tuple[str, bool]]:
-    results: list[tuple[str, bool]] = []
+def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any]) -> list[dict[str, object]]:
+    results: list[dict[str, object]] = []
 
-    def syntax_duplicate() -> None:
-        strict_json('{"reason":1,"reason":2}', "duplicate-key fixture")
+    def record(name: str, expected: str, observed: str) -> None:
+        results.append({"name": name, "expected": expected, "observed": observed, "passed": expected in observed})
 
-    try:
-        syntax_duplicate()
-    except ContractError:
-        results.append(("duplicate JSON key rejected by syntax parser", True))
-    else:
-        results.append(("duplicate JSON key rejected by syntax parser", False))
+    def syntax_injection(name: str, fixture: str, expected: str) -> None:
+        try:
+            strict_json(fixture, name)
+        except ContractError as exc:
+            record(name, expected, str(exc))
+        else:
+            record(name, expected, "NO_EXCEPTION")
 
-    def run(name: str, mutate: Callable[[dict[str, Any], dict[str, Any]], None]) -> None:
+    syntax_injection("duplicate JSON key rejected by syntax parser", '{"reason":1,"reason":2}', "duplicate JSON object key: reason")
+    syntax_injection("duplicate reason key rejected", '{"reason_definitions":{"INVENTORY_OBSERVED":{},"INVENTORY_OBSERVED":{}}}', "duplicate JSON object key: INVENTORY_OBSERVED")
+
+    def run(name: str, expected: str, mutate: Callable[[dict[str, Any], dict[str, Any]], None]) -> None:
         c, s = copy.deepcopy(contract), copy.deepcopy(schema)
         mutate(c, s)
         try:
             validate_catalog(c, s, v1, check_doc=False)
-        except ContractError:
-            results.append((name, True))
+        except ContractError as exc:
+            record(name, expected, str(exc))
         else:
-            results.append((name, False))
+            record(name, expected, "NO_EXCEPTION")
 
-    try:
-        strict_json('{"reason_definitions":{"INVENTORY_OBSERVED":{},"INVENTORY_OBSERVED":{}}}', "duplicate-reason fixture")
-    except ContractError:
-        results.append(("duplicate reason key rejected", True))
-    else:
-        results.append(("duplicate reason key rejected", False))
-    run("illegal row status enum rejected", lambda c, s: c["exit_catalog"][0].__setitem__("status", "SUCCESS"))
-    run("illegal verified/status contradiction rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "OBSERVATION_UNAVAILABLE").__setitem__("verified", False))
-    run("undeclared operation rejected", lambda c, s: c["exit_catalog"][0].__setitem__("operation", "phantom.operation"))
-    run("undeclared phase enum rejected", lambda c, s: c["exit_catalog"][0].__setitem__("phase", "phantom_phase"))
-    run("Option B persistent field rejected", lambda c, s: c["pending_intent_schema"]["properties"].__setitem__("target_binding_hmac", {"type": "string"}))
-    run("schema target digest field rejected", lambda c, s: s["$defs"]["pending_intent"]["properties"].__setitem__("ssid_digest", {"type": "string"}))
-    run("UNKNOWN observation schema contradiction rejected", lambda c, s: s["$defs"]["observation_record"]["allOf"][0]["then"]["properties"].__setitem__("verified", {"type": "boolean"}))
-    run("protected SSID rule weakening rejected", lambda c, s: c["ssid_validation"]["validators"]["protected_ssid_exact_bytes"]["preserve_exactly"].remove("leading ordinary U+0020 spaces"))
-    run("Open/Protected validator conflation rejected", lambda c, s: c["ssid_validation"]["assignments"][2].__setitem__("validator", "open_ssid_shell_safe"))
-    run("missing trust-pin whitelist row rejected", lambda c, s: c["exit_catalog"].remove(next(r for r in c["exit_catalog"] if r["id"] == "inventory.trust_failure")))
-    run("USER_CANCELLED verified=true rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "USER_CANCELLED").__setitem__("verified", True))
-    run("API37 write=true rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "UNSUPPORTED_OS").__setitem__("write_dispatched", True))
-    run("dispose live-auth reason rejected", lambda c, s: c["local_disposition_policy"]["forbidden_dependencies"].append("LIVE_AUTHORIZATION_OK"))
-    run("LOCAL_DISPOSITION verified=true rejected", lambda c, s: c["local_disposition_policy"]["outcome"].__setitem__("verified", True))
-    run("OUTCOME_UNKNOWN with dispatch=false rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "OUTCOME_UNKNOWN").__setitem__("write_dispatched", False))
-    run("transition without matching proof/dispatch rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "CONNECT_REJECTED").__setitem__("observed_transition", True))
-    run("v1 old exit silently deleted rejected", lambda c, s: c["v1_preservation_and_mapping"]["operation_reason_audit"].pop())
-    run("schema reason mapping drift rejected", lambda c, s: s["properties"]["reason_code"]["enum"].remove("OBSERVATION_UNAVAILABLE"))
-    run("pending schema opened to extra fields rejected", lambda c, s: c["pending_intent_schema"].__setitem__("additionalProperties", True))
-    run("B3 disposal scope omitted rejected", lambda c, s: c["b3_authorization_linearization"]["covered_transaction"].pop())
-    run("cross-target Option A flag changed rejected", lambda c, s: c["pending_binding_policy"].__setitem__("cross_target_automatic_archive", True))
+    run("illegal row status enum rejected", "illegal status in global.closed_cli_rejection", lambda c, s: c["exit_catalog"][0].__setitem__("status", "SUCCESS"))
+    run("illegal verified/status contradiction rejected", "verified/status/reason contradiction in inventory.unavailable", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "OBSERVATION_UNAVAILABLE").__setitem__("verified", False))
+    run("undeclared operation rejected", "undeclared operation in row: phantom.operation", lambda c, s: c["exit_catalog"][0].__setitem__("operation", "phantom.operation"))
+    run("undeclared phase enum rejected", "illegal phase enum in global.closed_cli_rejection: phantom_phase", lambda c, s: c["exit_catalog"][0].__setitem__("phase", "phantom_phase"))
+    run("Option B persistent field rejected", "pending field set drift", lambda c, s: c["pending_intent_schema"]["properties"].__setitem__("target_binding_hmac", {"type": "string"}))
+    run("schema target digest field rejected", "forbidden persistent target/Option B field $root.$defs.pending_intent.properties.ssid_digest", lambda c, s: s["$defs"]["pending_intent"]["properties"].__setitem__("ssid_digest", {"type": "string"}))
+    run("UNKNOWN observation schema contradiction rejected", "UNKNOWN schema must force null", lambda c, s: s["$defs"]["observation_record"]["allOf"][0]["then"]["properties"].__setitem__("verified", {"type": "boolean"}))
+    run("protected SSID rule weakening rejected", "protected bytes length/preservation", lambda c, s: c["ssid_validation"]["validators"]["protected_ssid_exact_bytes"]["preserve_exactly"].remove("leading ordinary U+0020 spaces"))
+    run("Open/Protected validator conflation rejected", "SSID validator assignment drift", lambda c, s: c["ssid_validation"]["assignments"][2].__setitem__("validator", "open_ssid_shell_safe"))
+    run("missing trust-pin whitelist row rejected", "reachability drift for PRODUCTION_ADB_UNTRUSTED", lambda c, s: next(r for r in c["exit_catalog"] if r["id"] == "inventory.trust_failure").__setitem__("reason_code", "TRANSPORT_DISCONNECTED"))
+    run("USER_CANCELLED verified=true rejected", "verified/status/reason contradiction in inventory.cancelled", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "USER_CANCELLED").__setitem__("verified", True))
+    run("API37 write=true rejected", "uncontracted write in check.unsupported", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "UNSUPPORTED_OS").__setitem__("write_dispatched", True))
+    run("dispose live-auth reason rejected", "pure-local dependencies", lambda c, s: c["local_disposition_policy"]["forbidden_dependencies"].append("LIVE_AUTHORIZATION_OK"))
+    run("LOCAL_DISPOSITION verified=true rejected", "local disposition outcome", lambda c, s: c["local_disposition_policy"]["outcome"].__setitem__("verified", True))
+    run("OUTCOME_UNKNOWN with dispatch=false rejected", "OUTCOME_UNKNOWN invariants in wifi.connect.fact_commit_failed", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "OUTCOME_UNKNOWN").__setitem__("write_dispatched", False))
+    run("transition without matching proof/dispatch rejected", "dual-evidence transition contradiction in wifi.connect.post_rejected", lambda c, s: next(r for r in c["exit_catalog"] if r["reason_code"] == "CONNECT_REJECTED").__setitem__("observed_transition", True))
+    run("v1 old exit silently deleted rejected", "v1 operation/reason audit coverage", lambda c, s: c["v1_preservation_and_mapping"]["operation_reason_audit"].pop())
+    run("schema reason mapping drift rejected", "schema reason enum drift", lambda c, s: s["properties"]["reason_code"]["enum"].remove("OBSERVATION_UNAVAILABLE"))
+    run("pending schema opened to extra fields rejected", "pending schema must be closed", lambda c, s: c["pending_intent_schema"].__setitem__("additionalProperties", True))
+    run("B3 disposal scope omitted rejected", "B3 coverage", lambda c, s: c["b3_authorization_linearization"]["covered_transaction"].pop())
+    run("cross-target Option A flag changed rejected", "Option A prohibition failed: cross_target_automatic_archive", lambda c, s: c["pending_binding_policy"].__setitem__("cross_target_automatic_archive", True))
     return results
 
 
@@ -591,13 +648,18 @@ def main() -> int:
     require(isinstance(contract, dict) and isinstance(schema, dict) and isinstance(v1, dict), "top-level JSON types")
     summary = validate_catalog(contract, schema, v1, check_doc=True)
     print("VALIDATION_OK " + json.dumps(summary, sort_keys=True))
-    print(f"V1_SHA256_OK {V1_SHA256}")
+    print(f"V1_CANONICAL_AUTHORITY_SHA256 {V1_SHA256}")
+    if summary["v1_hash_mode"] == "CANONICAL_ARCHIVE_RAW_LF_GATE":
+        print(f"V1_CANONICAL_RAW_LF_GATE_OK {V1_SHA256}")
+    else:
+        print(f"V1_WORKTREE_CRLF_AUXILIARY_OBSERVED {V1_WORKTREE_CRLF_AUXILIARY_SHA256} (auxiliary only; not canonical raw gate evidence)")
     print("MARKDOWN_REPRODUCIBLE_OK docs/phase1/contract-v2.md")
     if args.self_test:
+        print(f"SELF_TEST_BASELINE_OK 23 injections enabled; v1_hash_mode={summary['v1_hash_mode']}")
         tests = self_test(contract, schema, v1)
-        failed = [name for name, ok in tests if not ok]
-        for name, ok in tests:
-            print(f"SELF_TEST {'PASS' if ok else 'FAIL'} {name}")
+        failed = [item for item in tests if not item["passed"]]
+        for item in tests:
+            print(f"SELF_TEST {'PASS' if item['passed'] else 'FAIL'} {item['name']} | expected={item['expected']} | observed={item['observed']}")
         if failed:
             print(f"SELF_TESTS_FAILED {len(failed)}/{len(tests)}")
             return 1

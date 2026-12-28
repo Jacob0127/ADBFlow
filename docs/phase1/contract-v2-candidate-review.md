@@ -2,7 +2,10 @@
 
 冻结标识：`adbflow-phase1-v2-hardened`；schema：`2.0`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。
 
-架构师于 `2026-12-28` 签核候选 `6b42175667af180b807325bc9966b387db714469` 的语义，本文件记录由此追加的 `APPROVED_FROZEN_AUTHORITATIVE` 契约。该 freeze commit 的发布确认、独立 QA 签核和实现/设备/certification 门仍为 PENDING 或冻结，不据此宣称产品 PASS。
+架构师于 `2026-12-28` 签核候选 `6b42175667af180b807325bc9966b387db714469` 的语义，并对本修正 freeze commit 作出 release confirmation：`ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED`。生产实现可在 Owner 与架构师确认下启动，但独立 QA 仍为 `PENDING_NOT_SIGNED`，不据此宣称 QA 已签、产品 PASS 或任何真机/认证执行授权。
+
+- 前冻结 `c85afacfb8b8212dfe7d3c0d99036328bb498862`：`HOLD_SUPERSEDED_BY_CORRECTIVE_FREEZE`；不得作为最终权威或生产启动依据。
+- 正式 v1 raw LF SHA-256：`3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`；Windows CRLF 工作树辅助观察 `ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38` 不是门禁。
 
 ## 架构师已签核并冻结的语义
 
@@ -37,7 +40,7 @@
 - Post-Popen 文本 marker 零例外已由架构师冻结；表只允许可信终态否定与独立 authenticated command-bound receipt 同时成立时归档，未来窄例外门仍关闭。
 - M2 的 recoverable atomic journal/root-safe primitive、B3 stale-generation/fence、epoch 持久布局、storage ACL/fsync/CloseHandle 适配、SSID raw-byte 输入与 parser 三态改造均需批准后在新实现分支完成，并由独立 QA 用真实进程/故障注入重验。
 - 组合表表达的是已签核待实现的行为契约，不是任何现有 H0 已通过；历史 v1 G1/G2 与 1df 不晋升为 v2 证据。
-- 架构师已签核语义；本 freeze commit 仍待架构师/独立 QA 确认发布。独立 QA 签核、P1/BL03-05/NOT_COVERED、实现、真机写/登录/正例与认证门均未因契约冻结而关闭。
+- 架构师已签核语义并对修正 freeze commit 作出 release confirmation；Owner 与架构师确认允许启动生产实现。独立 QA 仍为 PENDING_NOT_SIGNED，P1/BL03-05/NOT_COVERED、真机写/登录/正例与认证门均未关闭。
 
 ## 可复现生成与离线校验
 
@@ -47,4 +50,4 @@ py tools\render_contract_v2_doc.py --check
 py tools\validate_contract_v2.py --self-test
 ```
 
-验证器严格重载 JSON 并拒绝重复对象键；逐行检查 operation/phase/axis/reason/status/rc/scope/verified/write/transition/pending 唯一性、枚举与矛盾，交叉核对 v1 摘要、142 个旧组合、生成 Markdown 漂移、结构 schema 与契约枚举、Option A 字段禁令及 SSID/B3/M2 门禁；`--self-test` 注入 23 种损坏样本确认拒绝。
+验证器严格重载 JSON 并拒绝重复对象键；逐行检查 operation/phase/axis/reason/status/rc/scope/verified/write/transition/pending 唯一性、枚举与矛盾，交叉核对 canonical LF archive 的 v1 raw SHA-256、142 个旧组合、生成 Markdown 漂移、结构 schema 与契约枚举、SSID/B3/M2 门禁；`--self-test` 先让未损坏 canonical LF baseline 通过，再逐个注入 23 种损坏并核对各自目标断言的具体失败消息；Windows CRLF 工作树只记为辅助观察。

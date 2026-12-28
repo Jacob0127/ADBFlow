@@ -36,9 +36,9 @@ def render(contract: dict[str, Any]) -> str:
     w()
     w(f"契约标识：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。")
     w()
-    w("架构师已于 2026-12-28 签核候选 `6b42175667af180b807325bc9966b387db714469` 的 v2 语义，并将本契约状态冻结为 `APPROVED_FROZEN_AUTHORITATIVE`。本文件仍不代表该 freeze commit 已获架构师/QA 发布确认，也不伪造独立 QA 已签，亦不授权生产实现、真机写入、真机登录、正例验证、API37 生产/认证或认证矩阵扩展。")
+    w(f"架构师已于 2026-12-28 签核候选 `6b42175667af180b807325bc9966b387db714469` 的 v2 语义，并对修正 freeze commit 作出 `{contract['architect_signoff']['release_confirmation']['status']}`；Owner Item105 与该项 architect release confirmation 共同允许启动生产实现。独立 QA 仍为 `{contract['not_covered']['independent_qa_signoff']['status']}`，本文件不冒充 QA 已签或产品 PASS，也不授权真机写入、真机登录、正例验证、认证、API37 生产或认证矩阵扩展。")
     w()
-    w(f"冻结 v1 字节摘要：`{contract['v1_preservation_and_mapping']['v1_sha256']}`；开发基线 H0=`{contract['architect_signoff']['development_baseline']['h0']}` 仅为开发基线，不是发布批准；v1 与历史 1df/证据不继承 PASS。")
+    w(f"冻结 v1 权威 raw SHA-256（不可变 Git blob/LF archive 原始字节）：`{contract['v1_preservation_and_mapping']['v1_sha256']}`；Windows CRLF 工作树的 `{contract['v1_preservation_and_mapping']['worktree_crlf_auxiliary_sha256']}` 仅为辅助观察，不是权威或门禁。开发基线 H0=`{contract['architect_signoff']['development_baseline']['h0']}` 仅为开发基线，不是发布批准；v1 与历史 1df/证据不继承 PASS。")
     w()
 
     w("## 架构师签核、Owner 决定与发布门")
@@ -51,7 +51,9 @@ def render(contract: dict[str, Any]) -> str:
     for item in signoff["approved_semantics"]:
         w(f"  - {item}")
     w(f"- 开发基线：`{compact(signoff['development_baseline'])}`。")
+    w(f"- 架构师发布确认：`{compact(signoff['release_confirmation'])}`。")
     w(f"- 发布门：`{compact(signoff['release_gates'])}`。")
+    w(f"- 被替代的 HOLD 冻结：`{compact(contract['prior_freeze_hold'])}`。")
     w()
 
     w("## 状态、verified 与 truth")
@@ -290,10 +292,12 @@ def render(contract: dict[str, Any]) -> str:
     w("## Item 映射与未覆盖面")
     w()
     mappings = contract["item_mappings"]
-    w(f"- 映射状态：`{mappings['mapping_status']}`；Items：`{', '.join(x['item'] for x in mappings['items'])}`。")
+    w(f"- 映射状态：`{mappings['mapping_status']}`；总览：`{mappings['tracking_items']}`（仅总览，下方给出权威分组）。")
+    w(f"- 分组：`{compact(mappings['priorities'])}`；`{compact(mappings['owner_decision_and_release_gate'])}`。")
     w(f"- 策略：{mappings['policy']}")
     for item in mappings["items"]:
-        w(f"- `{item['item']}`：{', '.join(item['contract_areas'])}；closure=`{item['closure']}`。")
+        w(f"- `{item['item']}` / `{item['priority']}` / BL=`{item['bl_id']}`：{', '.join(item['contract_areas'])}；QA=`{', '.join(item['qa_defect_ids']) or '无'}`；closure=`{item['closure']}`。")
+    w(f"- QA defect join keys：`{compact(mappings['qa_defect_mappings'])}`。")
     w(f"- 关闭规则：{mappings['closure_rule']}")
     w()
     w(f"NOT_COVERED/PENDING：{compact(contract['not_covered'])}")
@@ -318,7 +322,10 @@ def render_review(contract: dict[str, Any]) -> str:
     w()
     w(f"冻结标识：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。")
     w()
-    w(f"架构师于 `{contract['architect_signoff']['signoff_date']}` 签核候选 `{contract['architect_signoff']['reviewed_candidate_commit']}` 的语义，本文件记录由此追加的 `APPROVED_FROZEN_AUTHORITATIVE` 契约。该 freeze commit 的发布确认、独立 QA 签核和实现/设备/certification 门仍为 PENDING 或冻结，不据此宣称产品 PASS。")
+    w(f"架构师于 `{contract['architect_signoff']['signoff_date']}` 签核候选 `{contract['architect_signoff']['reviewed_candidate_commit']}` 的语义，并对本修正 freeze commit 作出 release confirmation：`{contract['architect_signoff']['release_confirmation']['status']}`。生产实现可在 Owner 与架构师确认下启动，但独立 QA 仍为 `{contract['not_covered']['independent_qa_signoff']['status']}`，不据此宣称 QA 已签、产品 PASS 或任何真机/认证执行授权。")
+    w()
+    w(f"- 前冻结 `{contract['prior_freeze_hold']['commit']}`：`{contract['prior_freeze_hold']['status']}`；不得作为最终权威或生产启动依据。")
+    w(f"- 正式 v1 raw LF SHA-256：`{contract['v1_preservation_and_mapping']['v1_sha256']}`；Windows CRLF 工作树辅助观察 `{contract['v1_preservation_and_mapping']['worktree_crlf_auxiliary_sha256']}` 不是门禁。")
     w()
     w("## 架构师已签核并冻结的语义")
     w()
@@ -353,7 +360,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w("- Post-Popen 文本 marker 零例外已由架构师冻结；表只允许可信终态否定与独立 authenticated command-bound receipt 同时成立时归档，未来窄例外门仍关闭。")
     w("- M2 的 recoverable atomic journal/root-safe primitive、B3 stale-generation/fence、epoch 持久布局、storage ACL/fsync/CloseHandle 适配、SSID raw-byte 输入与 parser 三态改造均需批准后在新实现分支完成，并由独立 QA 用真实进程/故障注入重验。")
     w("- 组合表表达的是已签核待实现的行为契约，不是任何现有 H0 已通过；历史 v1 G1/G2 与 1df 不晋升为 v2 证据。")
-    w("- 架构师已签核语义；本 freeze commit 仍待架构师/独立 QA 确认发布。独立 QA 签核、P1/BL03-05/NOT_COVERED、实现、真机写/登录/正例与认证门均未因契约冻结而关闭。")
+    w("- 架构师已签核语义并对修正 freeze commit 作出 release confirmation；Owner 与架构师确认允许启动生产实现。独立 QA 仍为 PENDING_NOT_SIGNED，P1/BL03-05/NOT_COVERED、真机写/登录/正例与认证门均未关闭。")
     w()
     w("## 可复现生成与离线校验")
     w()
@@ -363,7 +370,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w("py tools\\validate_contract_v2.py --self-test")
     w("```")
     w()
-    w("验证器严格重载 JSON 并拒绝重复对象键；逐行检查 operation/phase/axis/reason/status/rc/scope/verified/write/transition/pending 唯一性、枚举与矛盾，交叉核对 v1 摘要、142 个旧组合、生成 Markdown 漂移、结构 schema 与契约枚举、Option A 字段禁令及 SSID/B3/M2 门禁；`--self-test` 注入 23 种损坏样本确认拒绝。")
+    w("验证器严格重载 JSON 并拒绝重复对象键；逐行检查 operation/phase/axis/reason/status/rc/scope/verified/write/transition/pending 唯一性、枚举与矛盾，交叉核对 canonical LF archive 的 v1 raw SHA-256、142 个旧组合、生成 Markdown 漂移、结构 schema 与契约枚举、SSID/B3/M2 门禁；`--self-test` 先让未损坏 canonical LF baseline 通过，再逐个注入 23 种损坏并核对各自目标断言的具体失败消息；Windows CRLF 工作树只记为辅助观察。")
     w()
     return "\n".join(out).rstrip("\n") + "\n"
 
