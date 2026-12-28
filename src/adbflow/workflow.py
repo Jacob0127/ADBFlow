@@ -261,9 +261,14 @@ class AdbFlowService:
                 self._check_cancel()
                 self.clock.sleep(_STABILITY_INTERVAL)
         kinds = [item.observation_kind for item in samples]
+        signatures = [item.evidence_signature for item in samples]
         if count == 1:
             observed = kinds[0]
-        elif len(samples) == _STABILITY_SAMPLES and all(kind is kinds[0] for kind in kinds) and kinds[0] is not WifiObservationKind.UNKNOWN:
+        elif (
+            len(samples) == _STABILITY_SAMPLES
+            and signatures[0] == signatures[1]
+            and kinds[0] is not WifiObservationKind.UNKNOWN
+        ):
             observed = kinds[0]
         else:
             observed = WifiObservationKind.UNKNOWN
@@ -326,22 +331,12 @@ class AdbFlowService:
     def _packages(self, serial: str) -> tuple[dict[str, dict[str, Any]], bool]:
         mapping = (("gms", "com.google.android.gms"), ("gsf", "com.google.android.gsf"), ("vending", "com.android.vending"))
         data: dict[str, dict[str, Any]] = {}
+        present = self._parsed(serial, ("shell", "pm", "list", "packages"), parse_package_presence)
         all_present = True
-        untrusted = False
         for key, package in mapping:
-            result = self._run(
-                serial, ("shell", "pm", "list", "packages", package), accept_stderr=True
-            )
-            present = parse_package_presence(result.stdout)
-            if result.stderr_present or present is None:
-                untrusted = True
-                found = False
-            else:
-                found = package in present
+            found = package in present
             all_present = all_present and found
             data[key] = {"present": found, "version": None, "version_code": None}
-        if untrusted:
-            raise ReadFailure(Reason.OBSERVATION_UNAVAILABLE)
         return data, all_present
 
     def _host_inventory(self) -> list[InventoryDevice]:
@@ -517,7 +512,7 @@ class AdbFlowService:
             return self._out(req, reason, device=device, verified=None, verified_scope="NONE", observations={"pending_intent_count": 0})
 
         self.intents.mark_dispatched(intent)
-        if result.status is ResultStatus.CANCELLED or result.status is ResultStatus.TIMEOUT:
+        if result.status is not ResultStatus.EXITED:
             return self._out(req, Reason.OUTCOME_UNKNOWN, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.OUTCOME_UNKNOWN.value, "automatic": False}, observations={"pending_intent_count": 1})
 
         if result.permission_denied:
@@ -530,7 +525,6 @@ class AdbFlowService:
             self.intents.archive(intent, "rejected")
             return self._out(req, Reason.CONNECT_REJECTED, device=device, write_dispatched=True, verified=False, observations={"pending_intent_count": 0})
 
-        uncertain_receipt = result.status is ResultStatus.OUTPUT_LIMIT
         try:
             after = self._wifi_samples(serial, req.target_ssid)
         except ReadFailure:
@@ -543,7 +537,7 @@ class AdbFlowService:
         if after.observed_kind is WifiObservationKind.TARGET_POSITIVE and baseline_kind is WifiObservationKind.SAFE_NEGATIVE:
             self.intents.archive(intent, "verified")
             return self._out(req, Reason.WIFI_ASSOCIATION_AND_IP_OBSERVED, device=device, write_dispatched=True, observed_transition=True, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP", observations=observations)
-        if uncertain_receipt or after.observed_kind is WifiObservationKind.UNKNOWN:
+        if after.observed_kind is WifiObservationKind.UNKNOWN:
             observations["pending_intent_count"] = 1
             return self._out(req, Reason.OUTCOME_UNKNOWN, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.OUTCOME_UNKNOWN.value, "automatic": False}, observations=observations)
         self.intents.archive(intent, "rejected" if result.returncode not in (0, None) else "mismatch")

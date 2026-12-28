@@ -161,6 +161,20 @@ class WifiSnapshot:
     other_network_associated: ObservationTruth
     current_ssid_known: ObservationTruth
     observation_kind: "WifiObservationKind"
+    observation_subtype: "WifiObservationSubtype"
+
+    @property
+    def evidence_signature(self) -> tuple[object, ...]:
+        """Complete boolean predicate plus exact sample subtype, without raw values."""
+        return (
+            self.wifi_enabled,
+            self.associated_target,
+            self.has_usable_ip,
+            self.other_network_associated,
+            self.current_ssid_known,
+            self.observation_kind,
+            self.observation_subtype,
+        )
 
 
 class WifiObservationKind(str, Enum):
@@ -169,6 +183,16 @@ class WifiObservationKind(str, Enum):
     DISABLED = "DISABLED"
     CONFLICT = "CONFLICT"
     UNKNOWN = "UNKNOWN"
+
+
+class WifiObservationSubtype(str, Enum):
+    UNKNOWN = "UNKNOWN"
+    DISABLED = "DISABLED"
+    DISCONNECTED = "DISCONNECTED"
+    INACTIVE = "INACTIVE"
+    TARGET_ASSOCIATED_WITH_USABLE_IP = "TARGET_ASSOCIATED_WITH_USABLE_IP"
+    OTHER_NETWORK_ASSOCIATED = "OTHER_NETWORK_ASSOCIATED"
+    TARGET_ASSOCIATED_WITHOUT_USABLE_IP = "TARGET_ASSOCIATED_WITHOUT_USABLE_IP"
 
 
 _WIFI_ON_PATTERNS = (
@@ -229,13 +253,32 @@ def _parse_current_ip(value: str) -> tuple[ObservationTruth, str | None]:
     return ObservationTruth.POSITIVE, normalized
 
 
+_ROUTE_LABEL = re.compile(r"(?<![A-Za-z0-9_])(RouteInfo|Routes|Route)\s*([:=])", re.I)
+_ROUTE_NEXT_FIELD = re.compile(
+    r",\s*(?:SSID|BSSID|MAC|IP|Supplicant\s+state|Gateway|DNS(?:\s+servers)?|NetworkId|RSSI|"
+    r"Link\s+speed|Tx\s+Link\s+speed|Rx\s+Link\s+speed|Frequency|Metered\s+hint|score|"
+    r"NetworkCapabilities|WifiStandard|MaxSupportedTxLinkSpeedMbps)\s*[:=]",
+    re.I,
+)
+_SSID_LABEL = re.compile(r"(?<![A-Za-z0-9_])SSID\s*:", re.I)
+_RECORD_FIELD_REMAINDER = re.compile(r"\s*,\s*[A-Za-z][A-Za-z0-9 _-]{0,40}\s*[:=]")
+_AMBIGUOUS_QUOTES = frozenset(
+    "'\u0060\u00b4\u2018\u2019\u201a\u201b\u201c\u201d\u201e\u201f\u2039\u203a\u00ab\u00bb\u2032\u2033\u2034\u2035\u2036\u2037\uff02\uff07\u301d\u301e\u301f"
+) | frozenset("\u300c\u300d\u300e\u300f\u3010\u3011\u3014\u3015\u3016\u3017\u3018\u3019\u301a\u301b\uff62\uff63\uff5f\uff60")
+
+
 def _route_state(record: str, ip_state: ObservationTruth, ip_address: str | None) -> ObservationTruth:
-    routes = re.findall(r"\b(?:Route|Routes|RouteInfo)\s*[:=]\s*([^,;\r\n]+)", record, re.I)
-    if not routes:
+    matches = list(_ROUTE_LABEL.finditer(record))
+    if not matches:
         return ObservationTruth.TRUSTED_NEGATIVE
-    if len(routes) != 1:
+    if len(matches) != 1:
         return ObservationTruth.UNKNOWN
-    route_state, route_address = _parse_current_ip(routes[0])
+    match = matches[0]
+    next_field = _ROUTE_NEXT_FIELD.search(record, match.end())
+    raw_route = record[match.end(): next_field.start() if next_field is not None else len(record)]
+    if any(separator in raw_route for separator in (",", ";", "|", "\r", "\n")):
+        return ObservationTruth.UNKNOWN
+    route_state, route_address = _parse_current_ip(raw_route)
     if route_state is ObservationTruth.UNKNOWN or route_address is None:
         return ObservationTruth.UNKNOWN
     if ip_state is ObservationTruth.UNKNOWN or ip_address is None:
@@ -243,9 +286,64 @@ def _route_state(record: str, ip_state: ObservationTruth, ip_address: str | None
     return ObservationTruth.TRUSTED_NEGATIVE if route_address == ip_address else ObservationTruth.UNKNOWN
 
 
+def _valid_record_remainder(remainder: str) -> bool:
+    return not remainder.strip() or _RECORD_FIELD_REMAINDER.match(remainder) is not None
+
+
+def _current_ssid(record: str) -> tuple[ObservationTruth, str | None]:
+    matches = list(_SSID_LABEL.finditer(record))
+    if len(matches) != 1:
+        return ObservationTruth.UNKNOWN, None
+    tail = record[matches[0].end():]
+    leading = len(tail) - len(tail.lstrip(" \t"))
+    if tail[leading:].startswith('"'):
+        representation = tail[leading:]
+        closing = representation.find('"', 1)
+        if closing < 0:
+            return ObservationTruth.UNKNOWN, None
+        value = representation[1:closing]
+        remainder = representation[closing + 1:]
+        if "\\" in value or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+            return ObservationTruth.UNKNOWN, None
+        if not _valid_record_remainder(remainder):
+            return ObservationTruth.UNKNOWN, None
+        quoted = True
+    else:
+        if leading > 1:
+            return ObservationTruth.UNKNOWN, None
+        representation = tail[1:] if leading == 1 else tail
+        comma = representation.find(",")
+        value = representation if comma < 0 else representation[:comma]
+        remainder = "" if comma < 0 else representation[comma:]
+        if (
+            not value
+            or value != value.strip()
+            or "\\" in value
+            or '"' in value
+            or any(ch in _AMBIGUOUS_QUOTES for ch in value)
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+            or not _valid_record_remainder(remainder)
+        ):
+            return ObservationTruth.UNKNOWN, None
+        quoted = False
+    if not value:
+        return ObservationTruth.UNKNOWN, None
+    if not quoted and value in _UNKNOWN_SSIDS:
+        return ObservationTruth.TRUSTED_NEGATIVE, None
+    return ObservationTruth.POSITIVE, value
+
+
 def _unknown_wifi(enabled: ObservationTruth = ObservationTruth.UNKNOWN) -> WifiSnapshot:
     unknown = ObservationTruth.UNKNOWN
-    return WifiSnapshot(enabled, unknown, unknown, unknown, unknown, WifiObservationKind.UNKNOWN)
+    return WifiSnapshot(
+        enabled,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        WifiObservationKind.UNKNOWN,
+        WifiObservationSubtype.UNKNOWN,
+    )
 
 
 def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
@@ -257,6 +355,14 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     if enabled and disabled:
         return _unknown_wifi()
     if disabled:
+        records = _current_wifi_records(text)
+        if records:
+            if len(records) != 1:
+                return _unknown_wifi()
+            if _current_ssid(records[0])[0] is ObservationTruth.UNKNOWN:
+                return _unknown_wifi()
+            if _route_state(records[0], ObservationTruth.UNKNOWN, None) is ObservationTruth.UNKNOWN:
+                return _unknown_wifi()
         if re.search(r"\bSupplicant state\s*:\s*COMPLETED\b", text, re.I):
             return _unknown_wifi()
         return WifiSnapshot(
@@ -266,6 +372,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
             other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
             current_ssid_known=ObservationTruth.TRUSTED_NEGATIVE,
             observation_kind=WifiObservationKind.DISABLED,
+            observation_subtype=WifiObservationSubtype.DISABLED,
         )
     if not enabled:
         return _unknown_wifi()
@@ -273,14 +380,13 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     if len(records) != 1:
         return _unknown_wifi(ObservationTruth.POSITIVE)
     record = records[0]
-    ssid_matches = re.findall(r'\bSSID\s*:\s*(?:"([^"\r\n]*)"|([^,\r\n]+?))(?=\s*,\s*[A-Za-z]|\s*$)', record, re.I)
     states = re.findall(r"\bSupplicant state\s*:\s*([A-Za-z_-]+)", record, re.I)
     ips = re.findall(r"\bIP\s*:\s*([^,\r\n]+)", record, re.I)
-    if len(ssid_matches) != 1 or len(states) != 1 or len(ips) != 1:
+    if len(states) != 1 or len(ips) != 1:
         return _unknown_wifi(ObservationTruth.POSITIVE)
-    raw_ssid = ssid_matches[0][0] if ssid_matches[0][0] else ssid_matches[0][1].strip()
-    unknown_ssid = raw_ssid.lower() in _UNKNOWN_SSIDS
-    ssid_state = ObservationTruth.TRUSTED_NEGATIVE if unknown_ssid else ObservationTruth.POSITIVE
+    ssid_state, raw_ssid = _current_ssid(record)
+    if ssid_state is ObservationTruth.UNKNOWN:
+        return _unknown_wifi(ObservationTruth.POSITIVE)
     supplicant = states[0].upper()
     ip_state, ip_address = _parse_current_ip(ips[0])
     route_state = _route_state(record, ip_state, ip_address)
@@ -297,9 +403,10 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
                 other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
                 current_ssid_known=ssid_state,
                 observation_kind=WifiObservationKind.SAFE_NEGATIVE,
+                observation_subtype=WifiObservationSubtype.DISCONNECTED if supplicant == "DISCONNECTED" else WifiObservationSubtype.INACTIVE,
             )
         return _unknown_wifi(ObservationTruth.POSITIVE)
-    if supplicant != "COMPLETED" or unknown_ssid:
+    if supplicant != "COMPLETED" or raw_ssid is None:
         return _unknown_wifi(ObservationTruth.POSITIVE)
     if raw_ssid != target_ssid:
         return WifiSnapshot(
@@ -309,6 +416,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
             other_network_associated=ObservationTruth.POSITIVE,
             current_ssid_known=ObservationTruth.POSITIVE,
             observation_kind=WifiObservationKind.CONFLICT,
+            observation_subtype=WifiObservationSubtype.OTHER_NETWORK_ASSOCIATED,
         )
     if ip_state is ObservationTruth.POSITIVE:
         return WifiSnapshot(
@@ -318,6 +426,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
             other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
             current_ssid_known=ObservationTruth.POSITIVE,
             observation_kind=WifiObservationKind.TARGET_POSITIVE,
+            observation_subtype=WifiObservationSubtype.TARGET_ASSOCIATED_WITH_USABLE_IP,
         )
     if ip_state is ObservationTruth.TRUSTED_NEGATIVE:
         return WifiSnapshot(
@@ -327,6 +436,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
             other_network_associated=ObservationTruth.TRUSTED_NEGATIVE,
             current_ssid_known=ObservationTruth.POSITIVE,
             observation_kind=WifiObservationKind.CONFLICT,
+            observation_subtype=WifiObservationSubtype.TARGET_ASSOCIATED_WITHOUT_USABLE_IP,
         )
     return _unknown_wifi(ObservationTruth.POSITIVE)
 
@@ -447,12 +557,10 @@ def parse_wifi_help(raw: bytes) -> WifiHelpSupport | None:
 
 def parse_package_presence(raw: bytes) -> set[str] | None:
     text = clean_text(raw)
-    if text is None:
+    if text is None or not text.strip() or not text.endswith("\n"):
         return None
     if re.search(r"permission denial|securityexception|requires android\.permission", text, re.I):
         return None
-    if not text.strip():
-        return set()
     found: set[str] = set()
     for line in text.splitlines():
         stripped = line.strip()

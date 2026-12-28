@@ -13,7 +13,10 @@ from adbflow.contracts import Request, exit_code, reason_state
 from adbflow.parsers import (
     ObservationTruth,
     WifiObservationKind,
+    WifiObservationSubtype,
+    WifiSnapshot,
     parse_connectivity_conflicts,
+    parse_package_presence,
     parse_proxy_setting,
     parse_wifi_status,
 )
@@ -116,6 +119,82 @@ class ObservationTruthParserTests(unittest.TestCase):
         self.assertNotIn(SSID, repr(valid := parse_wifi_status(status_with_current_ip("192.0.2.10").encode("utf-8"), SSID)))
         self.assertNotIn("192.0.2.10", repr(valid))
 
+    def test_route_field_is_fully_consumed_and_unique_address_must_match(self) -> None:
+        def with_route(field: str) -> WifiSnapshot | None:
+            raw = (
+                "Wifi is enabled\n"
+                f'WifiInfo: SSID: "{SSID}", IP: /192.0.2.10, {field}, Supplicant state: COMPLETED\n'
+            )
+            return parse_wifi_status(raw.encode("utf-8"), SSID)
+
+        for label in ("Route", "Routes", "RouteInfo"):
+            parsed = with_route(f"{label}:/192.0.2.10")
+            self.assertIs(parsed.observation_kind, WifiObservationKind.TARGET_POSITIVE)
+        invalid_routes = (
+            "Route:/192.0.2.10,/192.0.2.10",
+            "Route:/192.0.2.10;/192.0.2.10",
+            "Route:/192.0.2.10, /192.0.2.11",
+            "Route:/192.0.2.10, Route:/192.0.2.10",
+            "Routes:/192.0.2.10, Routes:/192.0.2.10",
+            "RouteInfo:/192.0.2.10, RouteInfo:/192.0.2.10",
+            "RouteInfo:/192.0.2.10, Route:/192.0.2.10",
+            "RouteInfo:/192.0.2.10, NextHop:/192.0.2.10",
+            "Route:/192.0.2.10 trailing",
+        )
+        for field in invalid_routes:
+            with self.subTest(route=field):
+                parsed = with_route(field)
+                self.assertIs(parsed.observation_kind, WifiObservationKind.UNKNOWN)
+                self.assertIs(parsed.has_usable_ip, ObservationTruth.UNKNOWN)
+                self.assertIs(parsed.associated_target, ObservationTruth.UNKNOWN)
+
+    def test_ssid_escapes_and_nonstandard_quotes_are_unknown_while_unicode_is_exact(self) -> None:
+        unicode_target = "实验室—café—“灯”"
+        unicode_status = (
+            "Wifi is enabled\n"
+            f'WifiInfo: SSID: "{unicode_target}", IP: /192.0.2.30, Supplicant state: COMPLETED\n'
+        )
+        exact = parse_wifi_status(unicode_status.encode("utf-8"), unicode_target)
+        self.assertIs(exact.observation_kind, WifiObservationKind.TARGET_POSITIVE)
+        self.assertIs(exact.associated_target, ObservationTruth.POSITIVE)
+
+        case_target = "Café"
+        case_status = (
+            "Wifi is enabled\n"
+            'WifiInfo: SSID: "café", IP: /192.0.2.30, Supplicant state: COMPLETED\n'
+        )
+        not_casefolded = parse_wifi_status(case_status.encode("utf-8"), case_target)
+        self.assertIs(not_casefolded.observation_kind, WifiObservationKind.CONFLICT)
+        self.assertIs(not_casefolded.observation_subtype, WifiObservationSubtype.OTHER_NETWORK_ASSOCIATED)
+
+        decomposed_target = "café"
+        decomposed_status = (
+            "Wifi is enabled\n"
+            'WifiInfo: SSID: "cafe\u0301", IP: /192.0.2.30, Supplicant state: COMPLETED\n'
+        )
+        not_normalized = parse_wifi_status(decomposed_status.encode("utf-8"), decomposed_target)
+        self.assertIs(not_normalized.observation_kind, WifiObservationKind.CONFLICT)
+
+        malformed_ssids = (
+            'SSID: "lab-open-network\\057"',
+            'SSID: "\\u006c\\u0061\\u0062"',
+            "SSID: 'lab-open-network'",
+            "SSID: “lab-open-network”",
+            "SSID: 「lab-open-network」",
+            "SSID: \"lab-open-network",
+            "SSID: lab-open-network\"",
+            "SSID: 'lab-open-network\"",
+        )
+        for representation in malformed_ssids:
+            with self.subTest(ssid=representation):
+                raw = (
+                    "Wifi is enabled\n"
+                    f"WifiInfo: {representation}, IP: /192.0.2.30, Supplicant state: COMPLETED\n"
+                )
+                parsed = parse_wifi_status(raw.encode("utf-8"), SSID)
+                self.assertIs(parsed.observation_kind, WifiObservationKind.UNKNOWN)
+                self.assertIs(parsed.current_ssid_known, ObservationTruth.UNKNOWN)
+
     def test_dependency_parsers_preserve_unknown_and_recognized_conflicts(self) -> None:
         clear = parse_connectivity_conflicts(b"NetworkAgentInfo transports: WIFI\n")
         self.assertIs(clear.vpn_active, ObservationTruth.TRUSTED_NEGATIVE)
@@ -134,6 +213,16 @@ class ObservationTruthParserTests(unittest.TestCase):
         self.assertIs(parse_proxy_setting(b"10.0.0.8:8080\n"), ObservationTruth.POSITIVE)
         self.assertIs(parse_proxy_setting(b""), ObservationTruth.UNKNOWN)
         self.assertIs(parse_proxy_setting(b"service unavailable\n"), ObservationTruth.UNKNOWN)
+
+    def test_package_list_requires_nonempty_complete_auditable_evidence(self) -> None:
+        for raw in (b"", b" \t\n", b"package:com.google.android.gms", b"package:com.google.android.gms\npackage:", b"service unavailable\n"):
+            with self.subTest(raw=raw):
+                self.assertIsNone(parse_package_presence(raw))
+        self.assertEqual(parse_package_presence(b"package:com.example.other\n"), set())
+        self.assertEqual(
+            parse_package_presence(b"package:com.google.android.gms\npackage:com.example.other\npackage:com.android.vending\n"),
+            {"com.google.android.gms", "com.android.vending"},
+        )
 
 
 class ObservationTruthWorkflowTests(unittest.TestCase):
@@ -268,21 +357,45 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
         outcome = harness.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
         self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
 
-    def test_cr_m4_02_google_stderr_is_not_missing_packages(self) -> None:
+    def test_cr_m4_02_google_untrusted_package_lists_are_not_missing_packages(self) -> None:
+        cases = (
+            ("empty", ok("")),
+            ("whitespace", ok(" \t\n")),
+            ("missing_line_end", ok("package:com.google.android.gms")),
+            ("truncated_line", ok("package:com.google.android.gms\npackage:")),
+            ("abnormal_stderr", result(ResultStatus.EXITED, initiated=True, returncode=0, stdout=b"package:com.google.android.gms\n", stderr=True)),
+        )
+        for operation, mode in (("google.guide", "read_only"), ("google.verify", "manual_report")):
+            for name, response in cases:
+                with self.subTest(operation=operation, case=name):
+                    harness = self.make()
+                    harness.transport.always(("shell", "pm", "list", "packages"), response)
+                    kwargs = {"human_report": "completed"} if operation == "google.verify" else {}
+                    outcome = harness.service.execute(Request(operation, mode, serial=SERIAL, **kwargs))
+                    self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+                    package_calls = [call for call in harness.transport.device_calls if "packages" in call]
+                    self.assertEqual(len(package_calls), 1)
+                    self.assertFalse(any("account" in call or call[-1] == "status" for call in harness.transport.device_calls))
+                    self.assertEqual(outcome.data, {})
+                    self.assertEqual(outcome.observations, {})
+
+    def test_complete_nonempty_package_list_is_trusted_negative_evidence(self) -> None:
         for operation, mode in (("google.guide", "read_only"), ("google.verify", "manual_report")):
             with self.subTest(operation=operation):
                 harness = self.make()
-                clue = result(ResultStatus.EXITED, initiated=True, returncode=0, stdout=b"", stderr=True)
-                for package in ("com.google.android.gms", "com.google.android.gsf", "com.android.vending"):
-                    harness.transport.always(("shell", "pm", "list", "packages", package), clue)
+                harness.transport.always(("shell", "pm", "list", "packages"), ok("package:com.example.other\npackage:com.example.another\n"))
                 kwargs = {"human_report": "completed"} if operation == "google.verify" else {}
                 outcome = harness.service.execute(Request(operation, mode, serial=SERIAL, **kwargs))
-                self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
-                package_calls = [call for call in harness.transport.device_calls if "packages" in call]
-                self.assertEqual(len(package_calls), 3)
-                self.assertFalse(any("account" in call or call[-1] == "status" for call in harness.transport.device_calls))
-                self.assertEqual(outcome.data, {})
-                self.assertEqual(outcome.observations, {})
+                envelope = outcome.envelope()
+                validate_envelope(envelope)
+                self.assertEqual((envelope["state"], outcome.reason.value, envelope["verified"]), ("BLOCKED", "GMS_UNAVAILABLE", False))
+                self.assertFalse(outcome.write_dispatched)
+                self.assertEqual(harness.transport.mutation_calls(), [])
+                if operation == "google.guide":
+                    self.assertEqual(outcome.observations, {"gms_present": False, "gsf_present": False, "vending_present": False})
+                else:
+                    self.assertEqual(set(outcome.data), {"packages"})
+                    self.assertTrue(all(item["present"] is False for item in outcome.data["packages"].values()))
 
     def test_safe_noop_requires_two_fresh_complete_positives(self) -> None:
         harness = self.prepare_apply()
@@ -329,6 +442,80 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
                 harness.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection initiated\n"))
                 outcome = harness.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
                 self.assert_zero_write_block(harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+
+    def test_conflict_subtypes_and_full_predicate_drift_are_never_stable(self) -> None:
+        other_with_ip = wifi_status_text("other-network", ip="192.0.2.20")
+        other_without_ip = wifi_status_text("other-network", ip="0.0.0.0")
+        target_without_ip = status_with_current_ip("0.0.0.0")
+        other_parsed = parse_wifi_status(other_with_ip.encode("utf-8"), SSID)
+        target_parsed = parse_wifi_status(target_without_ip.encode("utf-8"), SSID)
+        self.assertIs(other_parsed.observation_kind, WifiObservationKind.CONFLICT)
+        self.assertIs(target_parsed.observation_kind, WifiObservationKind.CONFLICT)
+        self.assertIs(other_parsed.observation_subtype, WifiObservationSubtype.OTHER_NETWORK_ASSOCIATED)
+        self.assertIs(target_parsed.observation_subtype, WifiObservationSubtype.TARGET_ASSOCIATED_WITHOUT_USABLE_IP)
+        self.assertNotEqual(other_parsed.evidence_signature, target_parsed.evidence_signature)
+
+        cases = (
+            ("other_to_target_no_ip", (other_with_ip, target_without_ip)),
+            ("target_no_ip_to_other", (target_without_ip, other_with_ip)),
+            ("other_ip_to_other_no_ip", (other_with_ip, other_without_ip)),
+        )
+        for name, samples in cases:
+            with self.subTest(phase="status", case=name):
+                read = self.make()
+                for sample in samples:
+                    read.transport.on(("shell", "cmd", "wifi", "status"), ok(sample))
+                outcome = read.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID))
+                self.assert_zero_write_block(read, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+            with self.subTest(phase="prewrite", case=name):
+                pre = self.prepare_apply()
+                for sample in samples:
+                    pre.transport.on(("shell", "cmd", "wifi", "status"), ok(sample))
+                pre.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection initiated\n"))
+                outcome = pre.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+                self.assert_zero_write_block(pre, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+            with self.subTest(phase="postwrite", case=name):
+                post = self.prepare_apply()
+                post.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                post.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                for sample in samples:
+                    post.transport.on(("shell", "cmd", "wifi", "status"), ok(sample))
+                original: dict[str, str | None] = {}
+                def mutate(_serial, _args, _cancel):
+                    original["id"] = pending_id(post)
+                    return ok("Connection initiated\n")
+                post.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), mutate)
+                outcome = post.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+                self.assertEqual(outcome.reason.value, "OUTCOME_UNKNOWN")
+                self.assertTrue(outcome.write_dispatched)
+                self.assertFalse(outcome.observed_transition)
+                self.assertIsNone(outcome.verified)
+                self.assertEqual(pending_id(post), original["id"])
+                self.assertEqual(list(post.root.directory("intent-history").glob("*.json")), [])
+
+    def test_escaped_or_pathological_ssid_representation_blocks_status_and_apply(self) -> None:
+        malformed = (
+            'SSID: "lab-open-network\\057"',
+            "SSID: 'lab-open-network'",
+            "SSID: “lab-open-network”",
+            "SSID: 「lab-open-network」",
+            'SSID: "lab-open-network',
+        )
+        for representation in malformed:
+            text = (
+                "Wifi is enabled\n"
+                f"WifiInfo: {representation}, IP: /192.0.2.30, Supplicant state: COMPLETED\n"
+            )
+            with self.subTest(phase="status", ssid=representation):
+                read = self.make()
+                read.transport.always(("shell", "cmd", "wifi", "status"), ok(text))
+                outcome = read.service.execute(Request("wifi.status", "read_only", serial=SERIAL, target_ssid=SSID))
+                self.assert_zero_write_block(read, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
+            with self.subTest(phase="apply", ssid=representation):
+                apply_harness = self.prepare_apply()
+                apply_harness.transport.always(("shell", "cmd", "wifi", "status"), ok(text))
+                outcome = apply_harness.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+                self.assert_zero_write_block(apply_harness, outcome, "OBSERVATION_UNAVAILABLE", verified=None)
 
     def test_trusted_negative_status_matrix_has_exact_non_pass_reasons(self) -> None:
         cases = (
@@ -416,6 +603,41 @@ class ObservationTruthWorkflowTests(unittest.TestCase):
         self.assert_zero_write_block(harness, outcome, "STATE_CONFLICT", verified=False)
         self.assertIs(outcome.observations["airplane_mode_on"], True)
         self.assertFalse(any("http_proxy" in call for call in harness.transport.device_calls))
+
+    def test_initiated_non_exited_write_status_stays_unknown_after_two_would_be_positives(self) -> None:
+        cases = (
+            ("output_limit", result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0)),
+            ("launch_error_after_initiation", result(ResultStatus.LAUNCH_ERROR, initiated=True)),
+            ("not_started_but_initiated", result(ResultStatus.NOT_STARTED, initiated=True)),
+        )
+        for name, mutation_result in cases:
+            with self.subTest(case=name):
+                harness = self.prepare_apply()
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="192.0.2.10")))
+                harness.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="192.0.2.10")))
+                original: dict[str, str | None] = {}
+                def mutate(_serial, _args, _cancel):
+                    original["id"] = pending_id(harness)
+                    return mutation_result
+                harness.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), mutate)
+                outcome = harness.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+                envelope = outcome.envelope()
+                validate_envelope(envelope)
+                self.assertEqual(
+                    (envelope["state"], envelope["reason_code"], exit_code(outcome.reason), envelope["verified"]),
+                    ("BLOCKED", "OUTCOME_UNKNOWN", 20, None),
+                )
+                self.assertTrue(envelope["write_dispatched"])
+                self.assertFalse(envelope["observed_transition"])
+                self.assertEqual(outcome.next_step, {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False})
+                self.assertEqual(envelope["observations"], {"pending_intent_count": 1})
+                self.assertEqual(pending_id(harness), original["id"])
+                self.assertEqual(harness.service.intents.list_safe()[0]["phase"], "dispatched")
+                self.assertEqual(list(harness.root.directory("intent-history").glob("*.json")), [])
+                wifi_status_calls = [call for call in harness.transport.device_calls if "wifi" in call and "status" in call]
+                self.assertEqual(len(wifi_status_calls), 2)
 
     def test_observed_transition_needs_same_invocation_negative_then_stable_positive(self) -> None:
         for label, after_texts in (

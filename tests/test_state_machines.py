@@ -158,9 +158,13 @@ class ReliabilityTests(WorkflowBase):
             h.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), result(ResultStatus.OUTPUT_LIMIT, initiated=True, returncode=0))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
-        self.assert_outcome(outcome, "PASS", 0, "WIFI_ASSOCIATION_AND_IP_OBSERVED")
+        self.assert_outcome(outcome, "BLOCKED", 20, "OUTCOME_UNKNOWN")
         self.assertTrue(outcome.write_dispatched)
-        self.assertTrue(outcome.observed_transition)
+        self.assertFalse(outcome.observed_transition)
+        self.assertIsNone(outcome.verified)
+        self.assertEqual(outcome.next_step, {"action": "wifi.recover", "reason_code": "OUTCOME_UNKNOWN", "automatic": False})
+        self.assertEqual(len(h.service.intents.list_safe()), 1)
+        self.assertEqual(len(h.transport.mutation_calls()), 1)
 
     def test_explicit_connection_failed_is_fail_rejected_without_resend(self) -> None:
         h = self.prepared_apply()
@@ -257,9 +261,11 @@ class HumanAndGoogleTests(WorkflowBase):
 
     def install_google(self, packages=True, account=b"Accounts: 1\ncom.google: 1\n"):
         h = self.make()
-        for package in ("com.google.android.gms", "com.google.android.gsf", "com.android.vending"):
-            data = "package:" + package + "\n" if packages else ""
-            h.transport.always(("shell", "pm", "list", "packages", package), ok(data))
+        if packages:
+            data = "".join("package:" + package + "\n" for package in ("com.google.android.gms", "com.google.android.gsf", "com.android.vending"))
+        else:
+            data = "package:com.example.other\n"
+        h.transport.always(("shell", "pm", "list", "packages"), ok(data))
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="10.8.8.8")))
         if account is not None:
             h.transport.always(("shell", "dumpsys", "account", "--checkin"), ok(account))
