@@ -50,7 +50,8 @@ def disposition_audit() -> dict[str, object]:
 
 def authorization_record() -> dict[str, object]:
     return {
-        "alias": "a", "masked_serial": "[REDACTED]", "transport": "usb",
+        "alias": "device-0123456789",
+        "masked_serial": "[REDACTED_HMAC_0123456789abcdef]", "transport": "usb",
         "created_at": NOW, "expires_at": "2026-12-29T00:00:00Z", "revoked": False,
         "purpose": "phase1-acceptance", "actions": ["check"], "not_timeprice": True,
         "approved_open_refs": [],

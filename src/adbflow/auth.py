@@ -221,6 +221,13 @@ class AuthorizationStore:
         record, _anchor, _key = self._load(serial)
         return record
 
+    def verify_integrity_locked(self, lock: ExclusiveDeviceLock, serial: str) -> None:
+        """Validate record/anchor consistency without requiring live authorization."""
+        self._lock_key(lock, serial)
+        record, anchor, _ = self._load(serial)
+        if (record is None) != (anchor is None):
+            raise StateSecurityError("authority anchor record mismatch")
+
     def snapshot_locked(
         self, lock: ExclusiveDeviceLock, serial: str, action: str, now: datetime
     ) -> AuthoritySnapshot:
@@ -358,6 +365,10 @@ class AuthorizationStore:
         ):
             raise StateSecurityError("registration observation")
         existing, anchor, _ = self._load(serial)
+        if existing is not None and existing.get("revoked_at") is not None:
+            raise StateSecurityError("revoked authority cannot be reactivated")
+        if anchor is not None and anchor["revocation_high_water"] > 0:
+            raise StateSecurityError("revocation high-water prevents reactivation")
         expected = None if existing is None else existing["authority_generation"]
         high_water = 0 if anchor is None else anchor["revocation_high_water"]
         generation = 0 if existing is None and anchor is None else (

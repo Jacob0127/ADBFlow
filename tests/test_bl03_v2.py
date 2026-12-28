@@ -29,7 +29,7 @@ from adbflow.state import SecureStateRoot, StateSecurityError, _windows_dacl_sta
 from adbflow.transport import AdbTrustError, ResultStatus, TransportResult
 
 from tests.helpers import (
-    SERIAL, SSID, make_harness, conflict_responses, ok, result, wifi_status_text,
+    SERIAL, SSID, make_harness, conflict_responses, ok, pending_device, result, wifi_status_text,
 )
 
 
@@ -65,6 +65,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from adbflow.auth import AuthorizationStore
 from adbflow.locking import CanonicalLockManager
+from adbflow.redaction import canonical_device_key
 from adbflow.state import SecureStateRoot
 
 root = SecureStateRoot(Path(sys.argv[1]))
@@ -101,6 +102,21 @@ elif mode == "approve_wait":
     with manager.acquire(serial, 5000) as lock:
         value = store.approve_open_locked(lock, serial, "lab-open-network", "race-approved", now)
         print("RESULT " + ("ok" if value is not None else "none"), flush=True)
+elif mode in ("anchor_corrupt", "anchor_missing", "anchor_mismatch"):
+    manager = CanonicalLockManager(root)
+    key = canonical_device_key(serial)
+    path = root.directory("auth") / f"{key}.anchor.json"
+    with manager.acquire(serial, 5000):
+        if mode == "anchor_corrupt":
+            path.write_text("{}", encoding="ascii")
+        elif mode == "anchor_missing":
+            path.unlink()
+        else:
+            import json
+            anchor = json.loads(path.read_text(encoding="ascii"))
+            anchor["authority_record_sha256"] = "0" * 64
+            path.write_text(json.dumps(anchor), encoding="ascii")
+        print("RESULT ok", flush=True)
 """
 
 
@@ -262,6 +278,40 @@ class V2EnvelopeAndTrustTests(unittest.TestCase):
                 self.assertIsNone(pending[0]["verified"])
                 self.assertEqual(list(h.root.directory("intent-history").glob("*.json")), [])
 
+    def test_mixed_disconnected_and_associating_post_samples_remain_unknown(self) -> None:
+        samples = [wifi_status_text(), wifi_status_text(SSID, ip=None)]
+        contradictory = (
+            'Wifi is enabled\nSupplicant state: DISCONNECTED\n'
+            'Supplicant state: ASSOCIATING\nIP: /0.0.0.0\n'
+        )
+        for case_name, post_samples in (
+            ("two-sample-mix", samples),
+            ("contradictory-same-sample", [contradictory, contradictory]),
+        ):
+            with self.subTest(case=case_name):
+                h = make_harness()
+                self.addCleanup(h.close)
+                h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+                conflict_responses(h.transport)
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                for post_sample in post_samples:
+                    h.transport.on(("shell", "cmd", "wifi", "status"), ok(post_sample))
+                h.transport.always(("shell", "cmd", "wifi", "status"), ok(post_samples[-1]))
+                h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("Connection initiated\n"))
+                outcome = h.service.execute(Request(
+                    "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+                ))
+                env = outcome.envelope()
+                self.assertEqual(env["reason_code"], "OUTCOME_UNKNOWN")
+                self.assertIsNone(env["verified"])
+                self.assertTrue(env["write_dispatched"])
+                self.assertFalse(env["observed_transition"])
+                pending = h.service.intents.pending(canonical_device_key(SERIAL))
+                self.assertEqual(pending["phase"], "dispatched")
+                self.assertIsNone(pending["verified"])
+                self.assertEqual(list(h.root.directory("intent-history").glob("*.json")), [])
+
     def test_empty_or_incomplete_auxiliary_evidence_blocks_as_unknown_not_clear(self) -> None:
         h = make_harness()
         self.addCleanup(h.close)
@@ -278,6 +328,26 @@ class V2EnvelopeAndTrustTests(unittest.TestCase):
         self.assertIsNone(incomplete.envelope()["verified"])
         self.assertFalse(incomplete.envelope()["write_dispatched"])
         self.assertEqual(h.transport.mutation_calls(), [])
+
+        h_conflict = make_harness()
+        self.addCleanup(h_conflict.close)
+        h_conflict.store.approve_open(SERIAL, SSID, "lab-approved", h_conflict.clock.now())
+        conflict_responses(
+            h_conflict.transport,
+            connectivity=(
+                "NetworkAgentInfo transports: WIFI\n"
+                "VPN transport: CLEAR\n"
+                "VPN transport: ACTIVE\n"
+                "Captive portal: CLEAR\n"
+            ),
+        )
+        h_conflict.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        contradictory = h_conflict.service.execute(Request(
+            "wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID,
+        ))
+        self.assertEqual(contradictory.envelope()["reason_code"], "OBSERVATION_UNAVAILABLE")
+        self.assertIsNone(contradictory.envelope()["verified"])
+        self.assertEqual(h_conflict.transport.mutation_calls(), [])
 
         h2 = make_harness()
         self.addCleanup(h2.close)
@@ -355,7 +425,7 @@ class V2EnvelopeAndTrustTests(unittest.TestCase):
         self.assertEqual(h.service.execute(Request("intent.list", "local_read_only")).reason, Reason.INTENT_LISTED)
         revoked = h.service.execute(Request("auth.revoke", "local_mutation", serial=SERIAL))
         self.assertEqual(revoked.reason, Reason.AUTHORIZATION_REVOKED)
-        record = IntentStore(h.root).arm(canonical_device_key(SERIAL), h.clock.now())
+        record = IntentStore(h.root).arm(canonical_device_key(SERIAL), h.clock.now(), pending_device(h))
         disposed = h.service.execute(Request(
             "intent.dispose", "local_mutation", serial=SERIAL,
             intent_id=record["intent_id"], confirm_local_disposition=True,
@@ -372,7 +442,7 @@ class V2EnvelopeAndTrustTests(unittest.TestCase):
         for h in (first, second):
             h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
             with h.service.locks.acquire(SERIAL) as lock:
-                h.service.intents.arm(key, h.clock.now())
+                h.service.intents.arm(key, h.clock.now(), pending_device(h))
         first_record = first.store.raw_lookup(SERIAL)
         second_record = second.store.raw_lookup(SERIAL)
         self.assertNotEqual(first_record["masked_serial"], second_record["masked_serial"])
@@ -503,6 +573,36 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
         self.assertEqual(blocked.envelope()["reason_code"], "AUTHORIZATION_EXPIRED")
         self.assertFalse(blocked.envelope()["write_dispatched"])
         self.assertEqual(len(h.transport.mutation_calls()), before)
+
+    def test_revoked_authorization_cannot_be_reactivated_by_existing_operations(self) -> None:
+        h = make_harness()
+        self.addCleanup(h.close)
+        h.transport.always("version", ok(HOST_VERSION))
+        h.transport.always("devices -l", ok(
+            f"List of devices attached\n{SERIAL}\tdevice usb:1-1 product:LabProduct model:LabModel device:labdev\n"
+        ))
+        key = canonical_device_key(SERIAL)
+        revoked = h.service.execute(Request("auth.revoke", "local_mutation", serial=SERIAL))
+        self.assertEqual(revoked.envelope()["reason_code"], "AUTHORIZATION_REVOKED")
+        authority = h.root.directory("auth") / f"{key}.json"
+        anchor = h.root.directory("auth") / f"{key}.anchor.json"
+        persisted = (authority.read_bytes(), anchor.read_bytes())
+        reregister = h.service.execute(Request(
+            "auth.register", "local_mutation", serial=SERIAL, alias="new-alias",
+            ttl_minutes=30, purpose="phase1-acceptance", actions=("check", "wifi_open_apply"),
+        ))
+        self.assertEqual(reregister.envelope()["reason_code"], "INTERNAL_ERROR")
+        self.assertIsNone(reregister.envelope()["verified"])
+        self.assertEqual((authority.read_bytes(), anchor.read_bytes()), persisted)
+        raw = h.store.raw_lookup(SERIAL)
+        self.assertIsNotNone(raw["revoked_at"])
+        self.assertEqual(raw["revocation_epoch"], 1)
+        approve = h.service.execute(Request(
+            "auth.approve-open", "local_mutation", serial=SERIAL,
+            security="open", target_ssid=SSID, approval_ref="new-approved",
+        ))
+        self.assertEqual(approve.envelope()["reason_code"], "AUTHORIZATION_EXPIRED")
+        self.assertNotIn("new-approved", json.dumps(h.store.raw_lookup(SERIAL)))
 
     def test_higher_legal_revoke_after_popen_preserves_primary_and_blocks_future_write(self) -> None:
         h = make_harness()
@@ -814,7 +914,7 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
         h = make_harness()
         self.addCleanup(h.close)
         key = canonical_device_key(SERIAL)
-        record = IntentStore(h.root).arm(key, h.clock.now())
+        record = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
         revoked = h.service.execute(Request("auth.revoke", "local_mutation", serial=SERIAL))
         self.assertEqual(revoked.reason, Reason.AUTHORIZATION_REVOKED)
         before = h.store.raw_lookup(SERIAL)
@@ -833,6 +933,46 @@ class B3CrossProcessAndFaultTests(unittest.TestCase):
         self.assertEqual(after["revocation_epoch"], before["revocation_epoch"])
         self.assertEqual(after["authority_generation"], before["authority_generation"])
         self.assertIsNotNone(after["revoked_at"])
+
+    def test_dispose_rejects_cross_process_anchor_corruption_missing_or_mismatch(self) -> None:
+        for mode in ("anchor_corrupt", "anchor_missing", "anchor_mismatch"):
+            with self.subTest(mode=mode):
+                h = make_harness()
+                self.addCleanup(h.close)
+                key = canonical_device_key(SERIAL)
+                pending = IntentStore(h.root).arm(key, h.clock.now(), pending_device(h))
+                worker = SpawnedWorker(self, Path(h.temp.name), mode)
+                self.assertEqual(worker.result(), "ok")
+                outcome = h.service.execute(Request(
+                    "intent.dispose", "local_mutation", serial=SERIAL,
+                    intent_id=pending["intent_id"], confirm_local_disposition=True,
+                ))
+                env = outcome.envelope()
+                validate_envelope_dict(env)
+                self.assertEqual(env["reason_code"], "INTERNAL_ERROR")
+                self.assertIsNone(env["verified"])
+                self.assertFalse(env["write_dispatched"])
+                self.assertEqual(env["pending_intent_id"], pending["intent_id"])
+                self.assertEqual(h.service.intents.pending(key)["intent_id"], pending["intent_id"])
+                self.assertEqual(list(h.root.directory("intent-history").glob("*.json")), [])
+
+    def test_dispose_allows_intact_absent_local_authorization(self) -> None:
+        h = make_harness(register_serial=None)
+        self.addCleanup(h.close)
+        key = canonical_device_key(SERIAL)
+        device = {
+            "alias": "device-0123456789",
+            "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+            "transport": "usb", "model": None, "identity_verified": False,
+        }
+        pending = IntentStore(h.root).arm(key, h.clock.now(), device)
+        outcome = h.service.execute(Request(
+            "intent.dispose", "local_mutation", serial=SERIAL,
+            intent_id=pending["intent_id"], confirm_local_disposition=True,
+        ))
+        self.assertEqual(outcome.envelope()["reason_code"], "LOCAL_DISPOSITION_RECORDED")
+        self.assertIsNone(outcome.envelope()["verified"])
+        self.assertIsNone(h.store.raw_lookup(SERIAL))
 
     def test_corrupt_epoch_after_popen_is_unknown_with_dispatch_preserved(self) -> None:
         h = make_harness()

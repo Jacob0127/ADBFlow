@@ -29,7 +29,11 @@ root = SecureStateRoot(Path(sys.argv[1]))
 serial = sys.argv[2]
 with CanonicalLockManager(root).acquire(serial):
     if sys.argv[3] == 'intent':
-        IntentStore(root).arm(canonical_device_key(serial), datetime.now(timezone.utc))
+        IntentStore(root).arm(
+            canonical_device_key(serial), datetime.now(timezone.utc),
+            {"alias": "device-0123456789", "masked_serial": "[REDACTED_HMAC_0123456789abcdef]",
+             "transport": "usb", "model": None, "identity_verified": False},
+        )
     print('READY', flush=True)
     time.sleep(30)
 """

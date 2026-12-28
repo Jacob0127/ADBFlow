@@ -214,8 +214,8 @@ def _authorization(record: dict[str, Any]) -> bool:
     actions = record.get("actions")
     refs = record.get("approved_open_refs")
     return (
-        isinstance(record.get("alias"), str)
-        and isinstance(record.get("masked_serial"), str)
+        isinstance(record.get("alias"), str) and _OPAQUE_ALIAS.fullmatch(record["alias"]) is not None
+        and isinstance(record.get("masked_serial"), str) and _MASKED_SERIAL.fullmatch(record["masked_serial"]) is not None
         and record.get("transport") == "usb"
         and _valid_time(record.get("created_at"))
         and _valid_time(record.get("expires_at"))
@@ -499,6 +499,8 @@ def validated_envelope(outcome: Outcome) -> dict[str, Any]:
     """Build a validated envelope. Invalid core facts are replaced fail-closed."""
     try:
         row = _select_row(outcome)
+        if not _valid_uuid(outcome.request_id):
+            raise ContractViolation("request identity")
         observations: dict[str, Any] = {}
         data: dict[str, Any] = {}
         try:

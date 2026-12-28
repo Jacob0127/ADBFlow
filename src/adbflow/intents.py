@@ -46,13 +46,9 @@ class IntentStore:
         return f"{device_key}.json"
 
     @staticmethod
-    def _device(device: dict[str, Any] | None, device_key: str) -> dict[str, Any]:
+    def _device(device: dict[str, Any] | None) -> dict[str, Any]:
         if device is None:
-            return {
-                "alias": f"device-{device_key[:10]}",
-                "masked_serial": f"[REDACTED_MAP_{device_key[10:26]}]",
-                "transport": "usb", "model": None, "identity_verified": False,
-            }
+            raise StateSecurityError("original device evidence")
         return dict(device)
 
     @staticmethod
@@ -150,7 +146,7 @@ class IntentStore:
             "observed_transition": False,
             "verified": None,
             "verified_scope": "NONE",
-            "original_device": self._device(original_device, device_key),
+            "original_device": self._device(original_device),
         }
         if not self._validate(record):
             raise StateSecurityError("intent construction")

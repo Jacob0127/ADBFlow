@@ -7,7 +7,7 @@ from adbflow.contracts import CONTRACT, Request
 from adbflow.redaction import canonical_device_key
 from adbflow.transport import ResultStatus
 
-from tests.helpers import SERIAL, SSID, conflict_responses, make_harness, ok, result, wifi_status_text
+from tests.helpers import SERIAL, SSID, conflict_responses, make_harness, ok, pending_device, result, wifi_status_text
 from tests.test_workflow import WorkflowBase
 
 
@@ -222,7 +222,7 @@ class OutOfRangeIdentityScopeTests(WorkflowBase):
                 self.assertNotIn(SSID, json.dumps(outcome.envelope()))
                 self.assertNotIn(SERIAL, json.dumps(outcome.envelope()))
 
-        pending = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
+        pending = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now(), pending_device(h))
         recover = h.service.execute(Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID))
         self.assert_outcome(recover, "BLOCKED", 20, "UNSUPPORTED_OS")
         self.assertIsNone(recover.verified)

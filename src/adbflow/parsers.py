@@ -221,7 +221,8 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
     )
     associating = re.search(r"\bsupplicant state\s*[:=]\s*associating\b", lower) is not None
     scanning = re.search(r"\bsupplicant state\s*[:=]\s*(?:scanning|authenticating)\b", lower) is not None
-    intermediate = bool(enabled and (associating or scanning))
+    contradictory = sum((connected, disconnected, associating, scanning)) > 1
+    intermediate = bool(enabled and (associating or scanning or contradictory))
     ssids = _extract_ssids(text)
     known = [value for value in ssids if value and value.lower() not in ("<unknown ssid>", "<none>", "unknown", "none")]
     target_match = any(value == target_ssid for value in known)
@@ -234,6 +235,7 @@ def parse_wifi_status(raw: bytes, target_ssid: str) -> WifiSnapshot | None:
         disabled
         and not enabled
         or enabled
+        and not intermediate
         and (
             disconnected
             or connected and bool(known) and (not target_match or ip_known and usable_ip)
@@ -293,24 +295,37 @@ def parse_connectivity_conflicts(raw: bytes) -> ConflictObservation | None:
     lower = text.lower()
     if re.search(r"error|exception|denied|timeout|unavailable|unknown|truncated", lower):
         return None
-    network = re.search(
-        r"(?im)^\s*networkagentinfo\s+transports?\s*[:=]\s*(?:wifi|mobile|ethernet|bluetooth|vpn)\s*$",
-        text,
-    )
-    vpn_line = re.search(
-        r"(?im)^\s*vpn(?:\s+transport)?\s*[:=]\s*"
-        r"(clear|none|inactive|absent|active|present|on|off)\s*$",
-        text,
-    )
-    portal_line = re.search(
-        r"(?im)^\s*captive(?:[\s_]+)?portal\s*[:=]\s*"
-        r"(clear|none|false|no|suspected|true|yes)\s*$",
-        text,
-    )
-    if network is None or vpn_line is None or portal_line is None:
+    networks: set[str] = set()
+    vpn_values: set[str] = set()
+    portal_values: set[str] = set()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        network = re.fullmatch(
+            r"networkagentinfo\s+transports?\s*[:=]\s*(wifi|mobile|ethernet|bluetooth|vpn)",
+            stripped, re.I,
+        )
+        vpn = re.fullmatch(
+            r"vpn(?:\s+transport)?\s*[:=]\s*(clear|none|inactive|absent|active|present|on|off)",
+            stripped, re.I,
+        )
+        portal = re.fullmatch(
+            r"captive(?:[\s_]+)?portal\s*[:=]\s*(clear|none|false|no|suspected|true|yes)",
+            stripped, re.I,
+        )
+        if network:
+            networks.add(network.group(1).lower())
+        elif vpn:
+            vpn_values.add(vpn.group(1).lower())
+        elif portal:
+            portal_values.add(portal.group(1).lower())
+        else:
+            return None
+    if len(networks) != 1 or len(vpn_values) != 1 or len(portal_values) != 1:
         return None
-    vpn = vpn_line.group(1).lower() in ("active", "present", "on")
-    portal = portal_line.group(1).lower() in ("suspected", "true", "yes")
+    vpn = next(iter(vpn_values)) in ("active", "present", "on")
+    portal = next(iter(portal_values)) in ("suspected", "true", "yes")
     return ConflictObservation(vpn_active=vpn, portal_suspected=portal)
 
 

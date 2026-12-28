@@ -341,7 +341,7 @@ class AdbFlowService:
         for index in range(count):
             result = self._run(serial, ("shell", "cmd", "wifi", "status"))
             snapshot = parse_wifi_status(result.stdout, target)
-            if snapshot is None or not snapshot.observable:
+            if snapshot is None or not snapshot.observable or snapshot.intermediate:
                 raise ReadFailure(Reason.OBSERVATION_UNAVAILABLE)
             samples.append(snapshot)
             if index + 1 < count:
@@ -1107,7 +1107,7 @@ class AdbFlowService:
             return outcome
         return self._out(
             req, Reason.AUTHORIZATION_REGISTERED, catalog_id="auth.register.registered",
-            device=self._device(req.serial, {"alias": req.alias, "transport": "usb"}), verified=True,
+            device=self._device(req.serial, safe_record), verified=True,
             data={"authorizations": [safe_record]},
             observations={"pending_intent_count": None},
         )
@@ -1173,6 +1173,20 @@ class AdbFlowService:
             except StateSecurityError:
                 outcome = self._out(req, Reason.INTERNAL_ERROR, catalog_id="intent.dispose.commit_internal", device=device)
                 outcome.observations.update({"state_commit_failed": True, "local_disposition_confirmed": True})
+                return outcome
+            try:
+                self.auth.verify_integrity_locked(lock, req.serial)
+            except StateSecurityError:
+                outcome = self._out(
+                    req, Reason.INTERNAL_ERROR,
+                    catalog_id="intent.dispose.commit_internal",
+                    device=device,
+                    pending_intent_id=pending["intent_id"] if pending is not None else None,
+                )
+                outcome.observations.update({
+                    "state_commit_failed": True,
+                    "local_disposition_confirmed": True,
+                })
                 return outcome
             if pending is None or pending["intent_id"] != req.intent_id:
                 return self._out(req, Reason.NO_PENDING_INTENT, catalog_id="intent.dispose.no_matching_pending", device=device, observations={"pending_intent_count": 0, "local_disposition_confirmed": True})

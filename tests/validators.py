@@ -58,6 +58,24 @@ def _observations(value: object) -> None:
             raise AssertionError(key)
 
 
+def _pending_record(item: object) -> None:
+    required = set(CONTRACT["pending_intent_schema"]["required"])
+    assert isinstance(item, dict) and set(item) == required
+    assert item["record_type"] == "pending_write_intent"
+    assert item["schema_version"] == "2.0" and item["contract_id"] == CONTRACT["contract_id"]
+    assert isinstance(item["canonical_device_key"], str) and re.fullmatch(r"[0-9a-f]{64}", item["canonical_device_key"])
+    assert item["operation"] == "wifi.connect.open" and UUID4.fullmatch(item["intent_id"])
+    assert _time(item["created_at"]) and _time(item["updated_at"])
+    assert isinstance(item["write_dispatched"], bool) and isinstance(item["observed_transition"], bool)
+    assert item["verified"] in (True, False, None)
+    assert item["verified_scope"] in CONTRACT["catalog_axes"]["verified_scope"]
+    assert item["original_device"] is not None and _device(item["original_device"])
+    if item["phase"] == "armed":
+        assert item["write_dispatched"] is False and item["verified"] is None and item["verified_scope"] == "NONE"
+    else:
+        assert item["phase"] == "dispatched" and item["write_dispatched"] is True
+
+
 def _data(operation: str, reason: str, value: object) -> None:
     assert isinstance(value, dict)
     assert set(value).issubset(set(CONTRACT["data_shapes"]["object"]["properties"]))
@@ -77,31 +95,66 @@ def _data(operation: str, reason: str, value: object) -> None:
             required = set(CONTRACT["data_shapes"]["inventory_item"]["required"])
             for item in entries:
                 assert isinstance(item, dict) and set(item) == required
+                assert _device({
+                    "alias": item["alias"], "masked_serial": item["masked_serial"],
+                    "transport": "usb", "model": item["model"], "identity_verified": False,
+                })
+                assert item["state"] in CONTRACT["data_shapes"]["inventory_item"]["properties"]["state"]["enum"]
                 assert item["usb_eligible"] in (True, False)
         elif name == "packages":
             assert isinstance(entries, dict) and set(entries).issubset({"gms", "gsf", "vending"})
             for entry in entries.values():
                 assert isinstance(entry, dict) and set(entry) == {"present", "version", "version_code"}
+                assert isinstance(entry["present"], bool)
+                assert entry["version"] is None or isinstance(entry["version"], str)
+                assert entry["version_code"] is None or (
+                    isinstance(entry["version_code"], int) and not isinstance(entry["version_code"], bool)
+                    and entry["version_code"] >= 0
+                )
         elif name == "authorizations":
             assert isinstance(entries, list)
             required = set(CONTRACT["data_shapes"]["authorization"]["required"])
             for item in entries:
                 assert isinstance(item, dict) and set(item) == required
+                assert _device({
+                    "alias": item["alias"], "masked_serial": item["masked_serial"],
+                    "transport": item["transport"], "model": None, "identity_verified": False,
+                })
+                assert _time(item["created_at"]) and _time(item["expires_at"])
+                assert isinstance(item["revoked"], bool)
                 assert item["purpose"] in ("phase1-readonly", "phase1-open-wifi", "phase1-google-readonly", "phase1-acceptance")
+                assert item["actions"] == sorted(set(item["actions"]))
+                assert all(action in CONTRACT["data_shapes"]["authorization"]["properties"]["actions"]["items"]["enum"] for action in item["actions"])
+                assert item["not_timeprice"] is True
+                assert item["approved_open_refs"] == sorted(set(item["approved_open_refs"]))
         elif name == "intents":
             assert isinstance(entries, list)
             required = set(CONTRACT["pending_intent_schema"]["required"])
             for item in entries:
                 assert isinstance(item, dict) and set(item) == required
-                assert item["schema_version"] == "2.0"
+                _pending_record(item)
         elif name == "dispositions":
             assert isinstance(entries, list)
             required = set(CONTRACT["local_disposition_audit_schema"]["required"])
             for item in entries:
                 assert isinstance(item, dict) and set(item) == required
-                assert item["schema_version"] == "2.0"
+                assert item["record_type"] == "local_disposition_audit" and item["schema_version"] == "2.0"
+                assert item["contract_id"] == CONTRACT["contract_id"]
+                assert UUID4.fullmatch(item["intent_id"]) and _time(item["recorded_at"])
                 assert item["resolution"] == "LOCAL_DISPOSITION_RECORDED"
-                assert item["local_disposition"]["verified"] is None
+                assert item["locally_confirmed"] is True
+                assert item["confirmation_channel"] == "REQUIRED_VALUELESS_LOCAL_SWITCH"
+                _pending_record(item["original_pending"])
+                assert re.fullmatch(r"[0-9a-f]{64}", item["original_pending_canonical_sha256"])
+                local = item["local_disposition"]
+                assert set(local) == set(CONTRACT["local_disposition_audit_schema"]["properties"]["local_disposition"]["required"])
+                assert (local["reason_code"], local["status"], local["exit_code"]) == ("LOCAL_DISPOSITION_RECORDED", "PASS", 0)
+                assert local["verified"] is None and local["verified_scope"] == "LOCAL_INTENT_METADATA"
+                assert local["transport_calls"] == local["device_read_calls"] == local["credential_reads"] == local["write_start_calls"] == 0
+                assert local["authorization_check_performed"] is False and local["authorization_revived"] is False
+                assert local["original_write_dispatched"] is item["original_pending"]["write_dispatched"]
+                assert local["original_observed_transition"] is item["original_pending"]["observed_transition"]
+                assert local["original_verified"] is item["original_pending"]["verified"]
 
 
 def validate_envelope(envelope: dict[str, object]) -> None:
@@ -182,4 +235,17 @@ def validate_outcome(outcome: object, envelope: dict[str, object]) -> None:
     assert getattr(outcome, "verified_scope", None) == row["verified_scope"]
     assert getattr(outcome, "write_dispatched", None) is row["write_dispatched"]
     assert getattr(outcome, "observed_transition", None) is row["observed_transition"]
+    assert getattr(outcome, "mode", None) == envelope["mode"]
+    assert isinstance(getattr(outcome, "request_id", None), str) and UUID4.fullmatch(outcome.request_id)
+    assert outcome.request_id == envelope["request_id"]
+    assert _device(getattr(outcome, "device", None))
+    assert getattr(outcome, "device", None) == envelope["device"]
+    assert getattr(outcome, "manual_action", None) == envelope["manual_action"]
+    assert getattr(outcome, "next_step", None) == envelope["next"]
+    _observations(getattr(outcome, "observations", None))
+    assert getattr(outcome, "observations", None) == envelope["observations"]
+    _data(row["operation"], row["reason_code"], getattr(outcome, "data", None))
+    assert getattr(outcome, "data", None) == envelope["data"]
+    assert getattr(outcome, "observed_at", None) is None or _time(getattr(outcome, "observed_at", None))
+    assert getattr(outcome, "observed_at", None) == envelope["observed_at"]
     assert envelope["pending_intent_id"] == getattr(outcome, "pending_intent_id", None)

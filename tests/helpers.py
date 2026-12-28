@@ -193,3 +193,13 @@ def make_harness(*, register_serial: str | None = SERIAL, actions: list[str] | N
         )
         identity_responses(transport)
     return Harness(temp, root, store, transport, clock, cancel, service)
+
+
+def pending_device(h: Harness, serial: str = SERIAL) -> dict[str, object]:
+    record = h.store.raw_lookup(serial)
+    if record is None:
+        raise RuntimeError("test authority record missing")
+    return {
+        "alias": record["alias"], "masked_serial": record["masked_serial"],
+        "transport": "usb", "model": None, "identity_verified": False,
+    }

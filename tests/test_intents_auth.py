@@ -6,14 +6,22 @@ import unittest
 from adbflow.contracts import CONTRACT, Request
 from adbflow.intents import PendingIntentPresent
 from adbflow.redaction import canonical_device_key
-from tests.helpers import SERIAL, SSID, make_harness, ok, wifi_status_text
+from adbflow.state import StateSecurityError
+from tests.helpers import SERIAL, SSID, make_harness, ok, pending_device, wifi_status_text
 from tests.test_workflow import WorkflowBase
 
 
 class IntentTests(WorkflowBase):
+    def test_arm_requires_caller_supplied_keyed_device_not_canonical_fallback(self) -> None:
+        h = self.make()
+        key = canonical_device_key(SERIAL)
+        with self.assertRaises(StateSecurityError):
+            h.service.intents.arm(key, h.clock.now())
+        self.assertIsNone(h.service.intents.pending(key))
+
     def test_pending_schema_has_no_serial_ssid_or_credentials(self) -> None:
         h = self.make()
-        record = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
+        record = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now(), pending_device(h))
         self.assertEqual(set(record), set(CONTRACT["pending_intent_schema"]["required"]))
         self.assertEqual(record["operation"], "wifi.connect.open")
         self.assertEqual(record["phase"], "armed")
@@ -23,19 +31,19 @@ class IntentTests(WorkflowBase):
         for forbidden in (SERIAL, SSID, "password", "SSID", "raw_output", "token"):
             self.assertNotIn(forbidden, raw)
         with self.assertRaises(PendingIntentPresent):
-            h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
+            h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now(), pending_device(h))
 
     def test_f10_lock_release_does_not_clear_pending_intent(self) -> None:
         h = self.make()
         key = canonical_device_key(SERIAL)
         with h.service.locks.acquire(SERIAL):
-            h.service.intents.arm(key, h.clock.now())
+            h.service.intents.arm(key, h.clock.now(), pending_device(h))
         self.assertEqual(h.service.intents.pending(key)["phase"], "armed")
 
     def test_wifi_recover_fresh_target_cannot_confirm_pending(self) -> None:
         h = self.make()
         key = canonical_device_key(SERIAL)
-        record = h.service.intents.arm(key, h.clock.now())
+        record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="10.7.7.7")))
         outcome = h.service.execute(Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID))
         self.assert_outcome(outcome, "BLOCKED", 20, "PENDING_INTENT")
@@ -51,7 +59,7 @@ class IntentTests(WorkflowBase):
         h = self.make()
         key = canonical_device_key(SERIAL)
         with h.service.locks.acquire(SERIAL) as lock:
-            record = h.service.intents.arm(key, h.clock.now())
+            record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
             h.service.intents.mark_dispatched(record, h.clock.now(), lock=lock)
             h.service.intents.record_terminal(
                 record, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP",
@@ -68,7 +76,7 @@ class IntentTests(WorkflowBase):
     def test_wifi_recover_not_satisfied_preserves_pending(self) -> None:
         h = self.make()
         key = canonical_device_key(SERIAL)
-        record = h.service.intents.arm(key, h.clock.now())
+        record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
         outcome = h.service.execute(Request("wifi.recover", "read_only", serial=SERIAL, target_ssid=SSID))
         self.assert_outcome(outcome, "BLOCKED", 20, "PENDING_INTENT")
@@ -84,7 +92,7 @@ class IntentTests(WorkflowBase):
         h = self.make()
         h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
         key = canonical_device_key(SERIAL)
-        record = h.service.intents.arm(key, h.clock.now())
+        record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
         h.transport.always(("shell", "cmd", "wifi", "status"), ok(wifi_status_text(SSID, ip="10.7.7.7")))
         outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
         self.assert_outcome(outcome, "BLOCKED", 20, "PENDING_INTENT")
@@ -97,7 +105,7 @@ class IntentTests(WorkflowBase):
     def test_explicit_local_disposition_archives_without_adb(self) -> None:
         h = self.make()
         key = canonical_device_key(SERIAL)
-        record = h.service.intents.arm(key, h.clock.now())
+        record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
         outcome = h.service.execute(Request("intent.dispose", "local_mutation", serial=SERIAL, intent_id=record["intent_id"], confirm_local_disposition=True))
         self.assert_outcome(outcome, "PASS", 0, "LOCAL_DISPOSITION_RECORDED")
         self.assertFalse(outcome.write_dispatched)
@@ -111,7 +119,7 @@ class IntentTests(WorkflowBase):
     def test_dispose_wrong_id_does_not_remove_existing_intent(self) -> None:
         h = self.make()
         key = canonical_device_key(SERIAL)
-        record = h.service.intents.arm(key, h.clock.now())
+        record = h.service.intents.arm(key, h.clock.now(), pending_device(h))
         outcome = h.service.execute(Request("intent.dispose", "local_mutation", serial=SERIAL, intent_id="00000000-0000-4000-8000-000000000000", confirm_local_disposition=True))
         self.assert_outcome(outcome, "NOT_RUN", 40, "NO_PENDING_INTENT")
         self.assertEqual(h.service.intents.pending(key)["intent_id"], record["intent_id"])
@@ -119,7 +127,7 @@ class IntentTests(WorkflowBase):
 
     def test_intent_list_only_exposes_secret_free_pending_metadata(self) -> None:
         h = self.make()
-        record = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now())
+        record = h.service.intents.arm(canonical_device_key(SERIAL), h.clock.now(), pending_device(h))
         outcome = h.service.execute(Request("intent.list", "local_read_only"))
         self.assert_outcome(outcome, "PASS", 0, "INTENT_LISTED")
         self.assertEqual(outcome.data["intents"], [record])
@@ -166,6 +174,12 @@ class AuthorizationAndInventoryTests(WorkflowBase):
         self.assertNotEqual(stored["alias"], "lab-a")
         self.assertEqual(stored["actions"], ["check", "wifi_open_apply"])
         self.assertTrue(stored["not_timeprice"])
+        device = outcome.envelope()["device"]
+        self.assertIsNotNone(device)
+        self.assertEqual(device["transport"], "usb")
+        self.assertEqual(device["alias"], stored["alias"])
+        self.assertEqual(device["masked_serial"], stored["masked_serial"])
+        self.assertFalse(device["identity_verified"])
         for path in h.root.directory("auth").iterdir():
             self.assertNotIn(SERIAL, path.read_bytes().decode("latin-1"))
             self.assertNotIn("lab-a", path.read_bytes().decode("latin-1"))
