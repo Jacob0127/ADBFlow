@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adbflow"
+version = "1.0.0"
+description = "Bounded, explicit-serial Android device preparation workflows"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+adbflow = "adbflow.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["adbflow"]
+
+[tool.setuptools.package-data]
+adbflow = ["*.json"]
+
