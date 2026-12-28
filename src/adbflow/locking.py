@@ -165,6 +165,16 @@ class CanonicalLockManager:
                     local.release()
                     raise
                 if handle is not None:
+                    try:
+                        self._state.lock_path(key)
+                    except Exception:
+                        try:
+                            self._os_lock.release(handle)
+                        except Exception:
+                            pass
+                        else:
+                            local.release()
+                        raise
                     return ExclusiveDeviceLock(self, key, local, handle)
                 local.release()
             if self._clock.monotonic() >= deadline:

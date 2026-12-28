@@ -37,6 +37,26 @@ class IntentIdError(StateSecurityError):
     """Fixed invalid canonical identifier signal with no controllable value."""
 
 
+class ArmCommitFailure(StateSecurityError):
+    """Fixed arm failure carrying only durably confirmed sanitized facts."""
+
+    def __init__(
+        self,
+        record: dict[str, Any],
+        *,
+        pending_intent_id: str | None,
+        pending_retained: bool,
+        archived_aborted: bool,
+        original_device: dict[str, Any],
+    ) -> None:
+        super().__init__("pending arm commit")
+        self.pending_intent_id = pending_intent_id
+        self.pending_retained = pending_retained
+        self.archived_aborted = archived_aborted
+        self.original_device = copy.deepcopy(original_device)
+        self.intended_intent_id = record["intent_id"]
+
+
 def valid_intent_uuid(value: object) -> bool:
     return isinstance(value, str) and UUID4_RE.fullmatch(value) is not None
 
@@ -300,10 +320,104 @@ class IntentStore:
         }
         if not self._validate(record):
             raise StateSecurityError("pending schema")
-        self._state.atomic_json(
-            "intents", self._filename(device_key), copy.deepcopy(record)
-        )
+        try:
+            self._state.atomic_json(
+                "intents", self._filename(device_key), copy.deepcopy(record)
+            )
+        except StateSecurityError as exc:
+            raise self._arm_failure_after_commit_fault(record) from exc
         return record
+
+    def _arm_failure_after_commit_fault(
+        self, record: dict[str, Any]
+    ) -> ArmCommitFailure:
+        key = record["canonical_device_key"]
+        intended = copy.deepcopy(record)
+        try:
+            current = self._raw_active(key)
+        except Exception:
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=intended["intent_id"],
+                pending_retained=True,
+                archived_aborted=False,
+                original_device=intended["original_device"],
+            )
+        if current is None:
+            try:
+                historical = self._archived(
+                    intended["intent_id"], "aborted", key
+                )
+            except Exception:
+                historical = None
+            if historical is not None:
+                return ArmCommitFailure(
+                    intended,
+                    pending_intent_id=intended["intent_id"],
+                    pending_retained=False,
+                    archived_aborted=True,
+                    original_device=intended["original_device"],
+                )
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=None,
+                pending_retained=False,
+                archived_aborted=False,
+                original_device=intended["original_device"],
+            )
+        if current != intended:
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=current["intent_id"],
+                pending_retained=True,
+                archived_aborted=False,
+                original_device=current["original_device"],
+            )
+        try:
+            self.archive(intended, "aborted")
+        except Exception:
+            try:
+                after = self._raw_active(key)
+            except Exception:
+                after = None
+                retained = True
+            else:
+                retained = after is not None
+            if not retained:
+                try:
+                    historical = self._archived(
+                        intended["intent_id"], "aborted", key
+                    )
+                except Exception:
+                    historical = None
+                if historical is not None:
+                    return ArmCommitFailure(
+                        intended,
+                        pending_intent_id=intended["intent_id"],
+                        pending_retained=False,
+                        archived_aborted=True,
+                        original_device=intended["original_device"],
+                    )
+            return ArmCommitFailure(
+                intended,
+                pending_intent_id=(
+                    after["intent_id"] if after is not None else intended["intent_id"]
+                ),
+                pending_retained=True,
+                archived_aborted=False,
+                original_device=(
+                    after["original_device"]
+                    if after is not None
+                    else intended["original_device"]
+                ),
+            )
+        return ArmCommitFailure(
+            intended,
+            pending_intent_id=intended["intent_id"],
+            pending_retained=False,
+            archived_aborted=True,
+            original_device=intended["original_device"],
+        )
 
     def mark_dispatched(
         self, record: dict[str, Any], *, updated_at: datetime | None = None

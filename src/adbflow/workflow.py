@@ -21,7 +21,12 @@ from .contracts import (
     next_step,
     reason_allowed,
 )
-from .intents import IntentStore, PendingIntentPresent, valid_intent_uuid
+from .intents import (
+    ArmCommitFailure,
+    IntentStore,
+    PendingIntentPresent,
+    valid_intent_uuid,
+)
 from .locking import (
     CanonicalLockManager,
     DeviceLocked,
@@ -1576,6 +1581,22 @@ class AdbFlowService:
                 )
             try:
                 intent = self.intents.arm(key, self.clock.now(), device)
+            except ArmCommitFailure as failure:
+                retained = failure.pending_retained
+                return self._out(
+                    req,
+                    Reason.INTERNAL_ERROR,
+                    device=failure.original_device,
+                    pending_intent_id=failure.pending_intent_id,
+                    write_dispatched=False,
+                    observed_transition=False,
+                    verified=None,
+                    verified_scope="NONE",
+                    observations={
+                        "pending_intent_count": 1 if retained else 0,
+                        "state_commit_failed": True,
+                    },
+                )
             except Exception:
                 return self._out(
                     req,

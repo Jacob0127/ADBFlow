@@ -245,6 +245,180 @@ class DispatchBoundaryTests(unittest.TestCase):
         self.assertIs(stored["observed_transition"], True)
         self.assertEqual(stored["original_device"], observed_before_popen["original_device"])
 
+    def test_arm_post_commit_faults_compensate_aborted_with_zero_popen(self) -> None:
+        for point in ("after_replace", "after_assert_file", "after_directory_fsync"):
+            with self.subTest(point=point):
+                h = self.make()
+                _prepare_apply(h)
+                key = canonical_device_key(SERIAL)
+                pending_name = f"{key}.json"
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+                h.transport.on(
+                    ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+                    _mutation_receipt(),
+                )
+                real_replace = os.replace
+
+                def replace_then_fail(source: object, destination: object) -> None:
+                    real_replace(source, destination)
+                    if point == "after_replace" and Path(destination).name == pending_name:
+                        raise OSError("injected after replace")
+
+                real_assert_file = h.root._assert_file
+                assert_injected = {"value": False}
+
+                def assert_then_fail(path: Path) -> None:
+                    real_assert_file(path)
+                    if (
+                        point == "after_assert_file"
+                        and not assert_injected["value"]
+                        and path.name == pending_name
+                        and path.parent.name == "intents"
+                        and path.exists()
+                    ):
+                        assert_injected["value"] = True
+                        raise StateSecurityError("injected after assert")
+
+                real_fsync = h.root._fsync_directory
+                fsync_calls = {"count": 0}
+
+                def fsync_then_fail(folder: Path, **kwargs: object) -> None:
+                    real_fsync(folder, **kwargs)
+                    fsync_calls["count"] += 1
+                    if point == "after_directory_fsync" and fsync_calls["count"] == 1:
+                        raise StateSecurityError("injected after directory fsync")
+
+                patches = (
+                    mock.patch("adbflow.state.os.replace", side_effect=replace_then_fail),
+                    mock.patch.object(h.root, "_assert_file", side_effect=assert_then_fail),
+                    mock.patch.object(h.root, "_fsync_directory", side_effect=fsync_then_fail),
+                )
+                for active_patch in patches:
+                    active_patch.start()
+                try:
+                    outcome = h.service.execute(
+                        Request(
+                            "wifi.connect",
+                            "apply",
+                            serial=SERIAL,
+                            security="open",
+                            target_ssid=SSID,
+                        )
+                    )
+                finally:
+                    for active_patch in reversed(patches):
+                        active_patch.stop()
+                self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+                self.assertIsNone(outcome.verified)
+                self.assertEqual(outcome.verified_scope, "NONE")
+                self.assertFalse(outcome.write_dispatched)
+                self.assertFalse(outcome.observed_transition)
+                self.assertTrue(outcome.observations["state_commit_failed"])
+                self.assertEqual(outcome.observations["pending_intent_count"], 0)
+                self.assertRegex(outcome.pending_intent_id, UUID4_RE)
+                self.assertIsNone(h.service.intents.pending(key))
+                history = h.root.directory("intent-history") / (
+                    f"{outcome.pending_intent_id}.aborted.json"
+                )
+                self.assertTrue(history.is_file())
+                stored = json.loads(history.read_text(encoding="ascii"))
+                self.assertEqual(stored["phase"], "armed")
+                self.assertIs(stored["write_dispatched"], False)
+                self.assertIsNone(stored["verified"])
+                self.assertEqual(stored["original_device"], outcome.device)
+                self.assertEqual(h.transport.mutation_calls(), [])
+                h.close()
+
+    def test_unconfirmed_arm_compensation_retains_real_pending_and_intent_id(self) -> None:
+        h = self.make()
+        _prepare_apply(h)
+        key = canonical_device_key(SERIAL)
+        pending_name = f"{key}.json"
+        h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h.transport.on(
+            ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+            _mutation_receipt(),
+        )
+        real_replace = os.replace
+
+        def replace_then_fail(source: object, destination: object) -> None:
+            real_replace(source, destination)
+            if Path(destination).name == pending_name:
+                raise OSError("injected after replace")
+
+        with mock.patch("adbflow.state.os.replace", side_effect=replace_then_fail):
+            with mock.patch.object(
+                h.service.intents,
+                "archive",
+                side_effect=StateSecurityError("injected compensation failure"),
+            ):
+                outcome = h.service.execute(
+                    Request(
+                        "wifi.connect",
+                        "apply",
+                        serial=SERIAL,
+                        security="open",
+                        target_ssid=SSID,
+                    )
+                )
+        self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+        self.assertIsNone(outcome.verified)
+        self.assertFalse(outcome.write_dispatched)
+        self.assertEqual(outcome.observations["pending_intent_count"], 1)
+        self.assertTrue(outcome.observations["state_commit_failed"])
+        self.assertRegex(outcome.pending_intent_id, UUID4_RE)
+        pending = h.service.intents.pending(key)
+        self.assertIsNotNone(pending)
+        self.assertEqual(pending["intent_id"], outcome.pending_intent_id)
+        self.assertEqual(pending["phase"], "armed")
+        self.assertIs(pending["write_dispatched"], False)
+        self.assertIsNone(pending["verified"])
+        self.assertEqual(pending["original_device"], outcome.device)
+        self.assertEqual(list(h.root.directory("intent-history").iterdir()), [])
+        self.assertEqual(h.transport.mutation_calls(), [])
+
+    def test_arm_pre_replace_failure_reports_no_durable_pending(self) -> None:
+        h = self.make()
+        _prepare_apply(h)
+        key = canonical_device_key(SERIAL)
+        h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h.transport.on(("shell", "cmd", "wifi", "status"), ok(wifi_status_text()))
+        h.transport.on(
+            ("shell", "cmd", "wifi", "connect-network", SSID, "open"),
+            _mutation_receipt(),
+        )
+        real_open = h.root._open_entry_fd
+        calls = {"count": 0}
+
+        def fail_temp_create(*args: object, **kwargs: object):
+            calls["count"] += 1
+            if kwargs.get("create_new"):
+                raise StateSecurityError("injected pre-replace arm failure")
+            return real_open(*args, **kwargs)
+
+        with mock.patch.object(h.root, "_open_entry_fd", side_effect=fail_temp_create):
+            outcome = h.service.execute(
+                Request(
+                    "wifi.connect",
+                    "apply",
+                    serial=SERIAL,
+                    security="open",
+                    target_ssid=SSID,
+                )
+            )
+        self.assertEqual(outcome.reason, Reason.INTERNAL_ERROR)
+        self.assertIsNone(outcome.verified)
+        self.assertFalse(outcome.write_dispatched)
+        self.assertTrue(outcome.observations["state_commit_failed"])
+        self.assertEqual(outcome.observations["pending_intent_count"], 0)
+        self.assertIsNone(outcome.pending_intent_id)
+        self.assertIsNone(h.service.intents.pending(key))
+        self.assertEqual(list(h.root.directory("intents").iterdir()), [])
+        self.assertEqual(list(h.root.directory("intent-history").iterdir()), [])
+        self.assertEqual(h.transport.mutation_calls(), [])
+
     def test_post_popen_text_markers_never_archive_without_trusted_terminal(self) -> None:
         cases = (
             ("permission", 0, b"Permission denied\n", True),

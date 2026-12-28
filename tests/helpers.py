@@ -156,6 +156,7 @@ class Harness:
     def close(self) -> None:
         if not self.closed:
             self.closed = True
+            self.root.close()
             self.temp.cleanup()
 
     def cli(self, argv: list[str], *, stdin_text: str = "") -> tuple[int, dict[str, object], str, str]:
