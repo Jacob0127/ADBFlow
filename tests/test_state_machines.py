@@ -66,6 +66,28 @@ class ReliabilityTests(WorkflowBase):
         self.assertFalse(pre.write_dispatched)
         self.assertEqual(h2.transport.calls, [])
 
+    def test_cancel_after_confirmed_write_receipt_during_verify_is_outcome_unknown(self) -> None:
+        h = self.make()
+        h.store.approve_open(SERIAL, SSID, "lab-approved", h.clock.now())
+        conflict_responses(h.transport)
+        for text in (wifi_status_text(), wifi_status_text(), wifi_status_text()):
+            h.transport.on(("shell", "cmd", "wifi", "status"), ok(text))
+        armed = {"value": False}
+        def wrote(_serial, _args, _cancel):
+            armed["value"] = True
+            return result(ResultStatus.EXITED, initiated=True, returncode=0, stdout=b"Connection initiated\n")
+        h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), wrote)
+        def cancel_during_verify(_seconds):
+            if armed["value"]:
+                h.cancel.cancel()
+        h.clock.on_sleep = cancel_during_verify
+        outcome = h.service.execute(Request("wifi.connect", "apply", serial=SERIAL, security="open", target_ssid=SSID))
+        self.assert_outcome(outcome, "BLOCKED", 20, "OUTCOME_UNKNOWN")
+        self.assertTrue(outcome.write_dispatched)
+        self.assertIsNone(outcome.verified)
+        self.assertEqual(len(h.service.intents.list_safe()), 1)
+        self.assertEqual(len(h.transport.mutation_calls()), 1)
+
     def test_f08_ansi_and_fake_success_tokens_still_require_state(self) -> None:
         h = self.prepared_apply()
         h.transport.on(("shell", "cmd", "wifi", "connect-network", SSID, "open"), ok("\x1b[32mConnection initiated\x1b[0m\nSUCCESS\n"))

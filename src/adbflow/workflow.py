@@ -423,8 +423,8 @@ class AdbFlowService:
         uncertain_receipt = result.status is ResultStatus.OUTPUT_LIMIT
         try:
             after = self._wifi_samples(serial, req.target_ssid)
-        except ReadFailure:
-            if uncertain_receipt:
+        except ReadFailure as failure:
+            if uncertain_receipt or failure.reason is Reason.USER_CANCELLED:
                 return self._out(req, Reason.OUTCOME_UNKNOWN, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.OUTCOME_UNKNOWN.value, "automatic": False}, observations={"pending_intent_count": 1})
             return self._out(req, Reason.VERIFY_UNAVAILABLE, device=device, write_dispatched=True, verified=None, verified_scope="NONE", next_step={"action": "wifi.recover", "reason_code": Reason.VERIFY_UNAVAILABLE.value, "automatic": False}, observations={"pending_intent_count": 1})
 

@@ -138,6 +138,7 @@ class AuthorizationStore:
             for item in approvals:
                 if isinstance(item, dict) and isinstance(item.get("ref"), str):
                     refs.append(item["ref"])
+        refs = sorted(set(refs))
         return {
             "alias": record.get("alias") if isinstance(record.get("alias"), str) else "device",
             "masked_serial": masked_serial(serial) if isinstance(serial, str) else "[REDACTED]",
