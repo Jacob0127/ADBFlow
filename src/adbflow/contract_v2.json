@@ -5309,7 +5309,8 @@
           "record_origin": {
             "enum": [
               "NATIVE_R1",
-              "LEGACY_2_0_MIGRATED"
+              "LEGACY_2_0_MIGRATED",
+              "LEGACY_90C_RUNTIME_V1_MIGRATED"
             ]
           },
           "origin_contract_id": {
@@ -5321,7 +5322,8 @@
           "origin_schema_version": {
             "enum": [
               "2.1",
-              "2.0"
+              "2.0",
+              "1.0"
             ]
           },
           "display_trust": {
@@ -8819,8 +8821,8 @@
       "INDEPENDENT_QA_VALIDATION"
     ],
     "unsigned": true,
-    "candidate_iteration": "r1-review-rework-3",
-    "supersedes_candidate_commit": "42a9e436598d9e8dc298d5b32c5af1af86c1febc",
+    "candidate_iteration": "r1-review-rework-4",
+    "supersedes_candidate_commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
     "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY"
   },
   "record_provenance_schema": {
@@ -8843,7 +8845,8 @@
       "record_origin": {
         "enum": [
           "NATIVE_R1",
-          "LEGACY_2_0_MIGRATED"
+          "LEGACY_2_0_MIGRATED",
+          "LEGACY_90C_RUNTIME_V1_MIGRATED"
         ]
       },
       "origin_contract_id": {
@@ -8855,7 +8858,8 @@
       "origin_schema_version": {
         "enum": [
           "2.1",
-          "2.0"
+          "2.0",
+          "1.0"
         ]
       },
       "display_trust": {
@@ -9296,14 +9300,18 @@
       "origin_record_type": {
         "enum": [
           "pending_write_intent",
-          "local_disposition_audit"
+          "local_disposition_audit",
+          "frozen_90c_runtime_intent_v1"
         ]
       },
       "origin_contract_id": {
         "const": "adbflow-phase1-v2-hardened"
       },
       "origin_schema_version": {
-        "const": "2.0"
+        "enum": [
+          "2.0",
+          "1.0"
+        ]
       },
       "storage_class": {
         "enum": [
@@ -9375,7 +9383,8 @@
       "fact_kind": {
         "enum": [
           "MIGRATION_2_0_TO_R1",
-          "LEGACY_KEY_INDEPENDENT_DISPOSITION"
+          "LEGACY_KEY_INDEPENDENT_DISPOSITION",
+          "MIGRATION_90C_RUNTIME_V1_TO_R1"
         ]
       },
       "archive_fact_id": {
@@ -9490,6 +9499,50 @@
             "archive_fact_id"
           ]
         }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin_schema_version": {
+              "const": "1.0"
+            }
+          },
+          "required": [
+            "origin_schema_version"
+          ]
+        },
+        "then": {
+          "properties": {
+            "origin_record_type": {
+              "const": "frozen_90c_runtime_intent_v1"
+            }
+          },
+          "required": [
+            "origin_record_type"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin_schema_version": {
+              "const": "2.0"
+            }
+          },
+          "required": [
+            "origin_schema_version"
+          ]
+        },
+        "then": {
+          "properties": {
+            "origin_record_type": {
+              "const": "pending_write_intent"
+            }
+          },
+          "required": [
+            "origin_record_type"
+          ]
+        }
       }
     ]
   },
@@ -9555,7 +9608,8 @@
       "origin": {
         "enum": [
           "NATIVE_R1_ARM",
-          "LEGACY_2_0_MIGRATION"
+          "LEGACY_2_0_MIGRATION",
+          "LEGACY_90C_RUNTIME_V1_MIGRATION"
         ]
       },
       "provenance": {
@@ -9578,7 +9632,8 @@
           "record_origin": {
             "enum": [
               "NATIVE_R1",
-              "LEGACY_2_0_MIGRATED"
+              "LEGACY_2_0_MIGRATED",
+              "LEGACY_90C_RUNTIME_V1_MIGRATED"
             ]
           },
           "origin_contract_id": {
@@ -9590,7 +9645,8 @@
           "origin_schema_version": {
             "enum": [
               "2.1",
-              "2.0"
+              "2.0",
+              "1.0"
             ]
           },
           "display_trust": {
@@ -10533,7 +10589,10 @@
         "required_for_every_migration_or_recovery": true,
         "incomplete_journal_ordinary_operation_result": "INTERNAL_ERROR/FAIL/30/verified=null with existing state byte-unchanged",
         "auto_resume": false,
-        "auto_rollback": false
+        "auto_rollback": false,
+        "journal_commit_pin_schema_ref": "#/journal_commit_pin_schema",
+        "raw_journal_pin_required": true,
+        "no_reserialized_self_pin": "Recovery hashes supplied committed journal raw bytes and verifies exact pin plus closed schema before phase decisions; it never reserializes a mutated dict to self-certify."
       },
       "recovery": {
         "authorized_actor": "Only the same state-root owner/task authorization that authored the journal may explicitly rerun or roll back.",
@@ -10605,12 +10664,64 @@
       "backup_evidence_schema_ref": "#/migration_backup_evidence_schema",
       "configured_trust_anchor_policy_ref": "#/trust_anchor_policy",
       "consumption_policy_ref": "#/trust_consumption_policy",
-      "backup_consumption_required": true
+      "backup_consumption_required": true,
+      "record_version_dispatch": {
+        "ACTUAL_FROZEN_90C_RUNTIME_V1": {
+          "source_schema_version": "1.0",
+          "source_record_type": "frozen_90c_runtime_intent_v1",
+          "strict_fields": [
+            "schema_version",
+            "canonical_device_key",
+            "operation",
+            "intent_id",
+            "phase",
+            "created_at"
+          ],
+          "raw_serializer": "compact ASCII sorted JSON + LF",
+          "projection_policy_ref": "#/frozen_90c_v1_migration_projection",
+          "must_not_require": "fourteen-field schema 2.0 fields"
+        },
+        "DEV_CONTRACT_V2_0": {
+          "source_schema_version": "2.0",
+          "source_record_type": "pending_write_intent",
+          "classification": "DEV_CONTRACT_SHAPE_NOT_FROZEN_90C_RUNTIME_OUTPUT",
+          "explicit_fixture_required": true,
+          "pretty_source_not_accepted": true
+        }
+      }
     },
     "quarantine_digest": {
       "raw_member": "SHA-256 exact .original.bin bytes; original_record_sha256 and original_byte_length use it",
       "manifest": "Separate ACL metadata; manifest_sha256 only covers manifest bytes",
       "mismatch": "INTERNAL_ERROR fail-closed, no activation/migration"
+    },
+    "frozen_90c_v1_migration_projection": {
+      "policy_id": "PRESERVE_SIX_FACTS_WITH_EXPLICIT_ABSENCE_PROJECTION",
+      "preserve_exact": [
+        "operation",
+        "intent_id",
+        "phase",
+        "created_at",
+        "schema_version as origin_schema_version",
+        "canonical_device_key only as stored internal input deriving device_ref"
+      ],
+      "device_ref": "HMAC-SHA-256 valid exact32 K_install over stored canonical with the r1 install domain",
+      "derived_safe_projection": {
+        "updated_at": "same recorded created_at because frozen 90c v1 has no updated_at field; marked provenance origin 1.0",
+        "write_dispatched": "true iff recorded phase is dispatched; false iff armed, derived fail-closed from the only dispatch state field",
+        "observed_transition": "false as not-positively-observed when no transition observation field exists; never claims a positive transition",
+        "verified": "null unknown",
+        "verified_scope": "NONE"
+      },
+      "original_device_absence_placeholder": {
+        "alias": "[NOT_RECORDED_IN_FROZEN_90C_V1]",
+        "masked_serial": "[NOT_RECORDED_IN_FROZEN_90C_V1]",
+        "transport": "usb",
+        "model": null,
+        "identity_verified": false
+      },
+      "display_trust": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED",
+      "new_arm_or_popen_precondition": "Never satisfies trusted keyed display; migrated dispatched fact stays irreversible and pending writes still fail closed on placeholder provenance."
     }
   },
   "candidate_review": {
@@ -10649,10 +10760,9 @@
       "Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations."
     ],
     "prior_candidate_review": {
-      "commit": "42a9e436598d9e8dc298d5b32c5af1af86c1febc",
+      "commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
       "role": "UNSIGNED_PRIOR_CANDIDATE_SUPERSEDED_BY_THIS_REWORK",
-      "architect_disposition": "HOLD_REWORK_F1_F2_F3_F4_REQUIRED",
-      "independent_qa_disposition": "HOLD_REWORK_BEFORE_SIGNOFF",
+      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_B077_01_08",
       "used_for_runtime_or_product_signoff": false
     },
     "prior_candidate_history": [
@@ -10667,6 +10777,10 @@
       {
         "commit": "42a9e436598d9e8dc298d5b32c5af1af86c1febc",
         "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_REQUIRED"
+      },
+      {
+        "commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
+        "disposition": "ARCHITECT_HOLD_REWORK_F2_F3_REQUIRED"
       }
     ]
   },
@@ -11161,13 +11275,19 @@
         ],
         "properties": {
           "record_type": {
-            "const": "pending_write_intent"
+            "enum": [
+              "pending_write_intent",
+              "frozen_90c_runtime_intent_v1"
+            ]
           },
           "contract_id": {
             "const": "adbflow-phase1-v2-hardened"
           },
           "schema_version": {
-            "const": "2.0"
+            "enum": [
+              "2.0",
+              "1.0"
+            ]
           },
           "raw_member_sha256": {
             "type": "string",
@@ -11185,7 +11305,53 @@
             "type": "string",
             "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.manifest\\.json$"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "schema_version": {
+                  "const": "1.0"
+                }
+              },
+              "required": [
+                "schema_version"
+              ]
+            },
+            "then": {
+              "properties": {
+                "record_type": {
+                  "const": "frozen_90c_runtime_intent_v1"
+                }
+              },
+              "required": [
+                "record_type"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "schema_version": {
+                  "const": "2.0"
+                }
+              },
+              "required": [
+                "schema_version"
+              ]
+            },
+            "then": {
+              "properties": {
+                "record_type": {
+                  "const": "pending_write_intent"
+                }
+              },
+              "required": [
+                "record_type"
+              ]
+            }
+          }
+        ]
       },
       "epoch_state": {
         "enum": [
@@ -11812,13 +11978,19 @@
         "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
       },
       "source_record_type": {
-        "const": "pending_write_intent"
+        "enum": [
+          "pending_write_intent",
+          "frozen_90c_runtime_intent_v1"
+        ]
       },
       "source_contract_id": {
         "const": "adbflow-phase1-v2-hardened"
       },
       "source_schema_version": {
-        "const": "2.0"
+        "enum": [
+          "2.0",
+          "1.0"
+        ]
       },
       "source_original_byte_length": {
         "type": "integer",
@@ -12035,6 +12207,50 @@
             "qa_harness_ref"
           ]
         }
+      },
+      {
+        "if": {
+          "properties": {
+            "source_schema_version": {
+              "const": "1.0"
+            }
+          },
+          "required": [
+            "source_schema_version"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source_record_type": {
+              "const": "frozen_90c_runtime_intent_v1"
+            }
+          },
+          "required": [
+            "source_record_type"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "source_schema_version": {
+              "const": "2.0"
+            }
+          },
+          "required": [
+            "source_schema_version"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source_record_type": {
+              "const": "pending_write_intent"
+            }
+          },
+          "required": [
+            "source_record_type"
+          ]
+        }
       }
     ]
   },
@@ -12050,7 +12266,8 @@
       "history_record_json_v1_bytes": "Same canonical JSON rule for committed immutable history/audit/receipt bytes; tombstone/cleanup journal use it.",
       "tombstone_json_v1_bytes": "Same canonical JSON rule for committed tombstone bytes; cleanup journal pins it.",
       "proof_json_v1_bytes": "UTF-8 JSON from json.dumps(proof, ensure_ascii=False, sort_keys=True, separators=(',', ':')), no trailing newline; proof_raw_sha256 hashes these committed bytes.",
-      "backup_evidence_json_v1_bytes": "Same canonical JSON rule for committed ACL backup evidence bytes; backup_evidence_sha256/length and consumption subject hash use it."
+      "backup_evidence_json_v1_bytes": "Same canonical JSON rule for committed ACL backup evidence bytes; backup_evidence_sha256/length and consumption subject hash use it.",
+      "committed_journal_json_v1_bytes": "UTF-8 JSON from json.dumps(record,ensure_ascii=False,sort_keys=True,separators=(',',':')), no trailing newline. The exact committed journal revision bytes are hashed directly; recovery never reserializes a mutable dict to create or compare a journal pin."
     },
     "fixture": {
       "test_only": true,
@@ -12062,7 +12279,31 @@
       "raw_differs_from_canonical_reserialization": true,
       "partial_write_byte_length": 44,
       "partial_write_sha256": "045e758ef60589488c552725b273d1150123517115745c43f4d8090fd4c92776",
-      "partial_write_must_not_match_manifest": true
+      "partial_write_must_not_match_manifest": true,
+      "frozen_90c_runtime_v1_repro": {
+        "test_only": true,
+        "serializer": "90c state.py atomic_json: ensure_ascii=True, sort_keys=True, separators=(',',':'), ASCII bytes plus final LF",
+        "record_fields": [
+          "schema_version",
+          "canonical_device_key",
+          "operation",
+          "intent_id",
+          "phase",
+          "created_at"
+        ],
+        "raw_byte_length": 255,
+        "raw_bytes_sha256": "f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f",
+        "not_pretty": true
+      },
+      "dev_v2_0_contract_fixture_separate": {
+        "test_only": true,
+        "classification": "DEV_CONTRACT_V2_0_SHAPE_NOT_ACTUAL_90C_RUNTIME_OUTPUT",
+        "pretty_source_length": 696,
+        "pretty_source_sha256": "75bdcad38ee05de24ab0a3f944a344bf05206e6a8995fbefd4584a11d7366fc8",
+        "runtime_style_serialized_length": 607,
+        "runtime_style_serialized_sha256": "60442633cf67655c157f9e6770e3e8bcdc98f74be3ef32540a354ddb1440bea3",
+        "pretty_not_accepted_as_frozen_runtime_artifact": true
+      }
     },
     "negative_rules": [
       "noncanonical whitespace and key order must change raw SHA versus canonical reserialization",
@@ -12085,7 +12326,8 @@
       "history_raw_sha256": "SHA-256(explicit raw history/audit/receipt bytes supplied from disk",
       "tombstone_raw_sha256": "SHA-256(explicit raw tombstone bytes supplied from disk",
       "locator_raw_sha256": "SHA-256(explicit raw locator bytes supplied from disk",
-      "backup_evidence_sha256": "SHA-256(exact committed backup evidence JSON V1 bytes, no newline)"
+      "backup_evidence_sha256": "SHA-256(exact committed backup evidence JSON V1 bytes, no newline)",
+      "journal_raw_sha256": "journal commit pin raw_sha256 = SHA-256(exact supplied committed journal JSON V1 bytes); raw_byte_length is exact supplied byte count"
     }
   },
   "legacy_local_disposition_receipt_schema": {
@@ -12157,13 +12399,19 @@
         ],
         "properties": {
           "record_type": {
-            "const": "pending_write_intent"
+            "enum": [
+              "pending_write_intent",
+              "frozen_90c_runtime_intent_v1"
+            ]
           },
           "source_contract_id": {
             "const": "adbflow-phase1-v2-hardened"
           },
           "source_schema_version": {
-            "const": "2.0"
+            "enum": [
+              "2.0",
+              "1.0"
+            ]
           },
           "archive_fact_id": {
             "type": "string",
@@ -12173,64 +12421,195 @@
             "const": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
           }
         },
-        "x-public-boundary": "Opaque random archive_fact_id only; raw member hash/length/path and manifest ref are ACL internal and never public."
+        "x-public-boundary": "Opaque random archive_fact_id only; raw member hash/length/path and manifest ref are ACL internal and never public.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "source_schema_version": {
+                  "const": "1.0"
+                }
+              },
+              "required": [
+                "source_schema_version"
+              ]
+            },
+            "then": {
+              "properties": {
+                "record_type": {
+                  "const": "frozen_90c_runtime_intent_v1"
+                }
+              },
+              "required": [
+                "record_type"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "source_schema_version": {
+                  "const": "2.0"
+                }
+              },
+              "required": [
+                "source_schema_version"
+              ]
+            },
+            "then": {
+              "properties": {
+                "record_type": {
+                  "const": "pending_write_intent"
+                }
+              },
+              "required": [
+                "record_type"
+              ]
+            }
+          }
+        ]
       },
       "legacy_facts": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "phase",
-          "created_at",
-          "updated_at",
-          "write_dispatched",
-          "observed_transition",
-          "verified",
-          "verified_scope",
-          "original_device_display_status"
-        ],
-        "properties": {
-          "phase": {
-            "enum": [
-              "armed",
-              "dispatched"
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "created_at",
+              "updated_at",
+              "write_dispatched",
+              "observed_transition",
+              "verified",
+              "verified_scope",
+              "original_device_display_status"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "armed",
+                  "dispatched"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "write_dispatched": {
+                "type": "boolean"
+              },
+              "observed_transition": {
+                "type": "boolean"
+              },
+              "verified": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "verified_scope": {
+                "enum": [
+                  "NONE",
+                  "HOST_INVENTORY",
+                  "DEVICE_BASELINE",
+                  "ASSOCIATION_AND_USABLE_IP",
+                  "ACCOUNT_PRESENCE_ONLY",
+                  "AUTHORIZATION_METADATA",
+                  "LOCAL_INTENT_METADATA",
+                  "PLAN_ONLY"
+                ]
+              },
+              "original_device_display_status": {
+                "const": "OMITTED_LEGACY_UNTRUSTED_NO_PROMOTION"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "created_at",
+              "dispatch_phase_observation",
+              "verified_status",
+              "original_device_display_status"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "armed",
+                  "dispatched"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "dispatch_phase_observation": {
+                "enum": [
+                  "PHASE_ARMED_NOT_DISPATCHED",
+                  "PHASE_DISPATCHED_BY_FROZEN_90C_V1_STATE"
+                ]
+              },
+              "verified_status": {
+                "const": "NOT_RECORDED_IN_FROZEN_90C_V1"
+              },
+              "original_device_display_status": {
+                "const": "ABSENT_IN_FROZEN_90C_V1_RUNTIME"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "armed"
+                    }
+                  },
+                  "required": [
+                    "phase"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "dispatch_phase_observation": {
+                      "const": "PHASE_ARMED_NOT_DISPATCHED"
+                    }
+                  },
+                  "required": [
+                    "dispatch_phase_observation"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "phase": {
+                      "const": "dispatched"
+                    }
+                  },
+                  "required": [
+                    "phase"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "dispatch_phase_observation": {
+                      "const": "PHASE_DISPATCHED_BY_FROZEN_90C_V1_STATE"
+                    }
+                  },
+                  "required": [
+                    "dispatch_phase_observation"
+                  ]
+                }
+              }
             ]
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "write_dispatched": {
-            "type": "boolean"
-          },
-          "observed_transition": {
-            "type": "boolean"
-          },
-          "verified": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "verified_scope": {
-            "enum": [
-              "NONE",
-              "HOST_INVENTORY",
-              "DEVICE_BASELINE",
-              "ASSOCIATION_AND_USABLE_IP",
-              "ACCOUNT_PRESENCE_ONLY",
-              "AUTHORIZATION_METADATA",
-              "LOCAL_INTENT_METADATA",
-              "PLAN_ONLY"
-            ]
-          },
-          "original_device_display_status": {
-            "const": "OMITTED_LEGACY_UNTRUSTED_NO_PROMOTION"
           }
-        }
+        ]
       },
       "local_disposition": {
         "type": "object",
@@ -13035,7 +13414,10 @@
         "const": "adbflow-phase1-v2-hardened"
       },
       "subject_schema_version": {
-        "const": "2.0"
+        "enum": [
+          "2.0",
+          "1.0"
+        ]
       },
       "subject_original_bytes_sha256": {
         "type": "string",
@@ -13936,11 +14318,11 @@
     },
     "start_state": {
       "required": [
-        "exact frozen 90c schema 2.0 active pending at an authorized legacy internal location",
+        "exact frozen 90c runtime IntentStore schema_version 1.0 six-field active pending in atomic_json compact ASCII sorted JSON plus LF bytes at authoritative intents/<64hex>.json",
         "no K_install or unavailable K_install",
         "no existing r1/legacy internal locator required for bootstrap",
         "no bootstrap quarantine/manifest/receipt/tombstone yet",
-        "unique strict legacy record for stored intent UUID"
+        "unique strict frozen-runtime legacy registry record for stored intent UUID"
       ],
       "effective_valid_K_present": "Do not use bootstrap; require explicit authorized migration path instead.",
       "lookup": "ACL root internal safe enumeration/index only from explicitly allowed 90c legacy active locations. No user path, serial lookup, K rederive or device_ref fabrication.",
@@ -13972,8 +14354,9 @@
         "observed_transition": false,
         "pending_effect": "EXISTING_UNCHANGED"
       },
-      "frozen_schema_ref": "#/legacy_2_0_pending_intent_schema",
-      "authoritative_active_path": "intents/<canonical-device-key-internal>.json"
+      "frozen_schema_ref": "#/frozen_90c_runtime_pending_intent_schema",
+      "authoritative_active_path": "intents/<canonical-device-key-internal>.json",
+      "separate_dev_v2_rule": "Fourteen-field schema 2.0 contract fixtures are a separate dev/contract shape used only by explicit versioned migration conditions; a pretty handwritten or runtime-style serialization of that shape is not an actual frozen 90c runtime artifact and cannot enter bootstrap."
     },
     "transaction": {
       "lock": "exclusive canonical device lock derived from stored internal canonical record plus consistent current epoch/auth where present",
@@ -14004,7 +14387,9 @@
         "no Popen/write"
       ],
       "interruption": "Any failure before active clear retains original active legacy facts and recoverable journal; partial raw/manifest/locator/receipt/tombstone is never treated as normal state.",
-      "fact_id": "archive_fact_id follows OS-CSPRNG UUIDv4 uniqueness/binding policy in receipt both copies, manifest, journal and tombstone."
+      "fact_id": "archive_fact_id follows OS-CSPRNG UUIDv4 uniqueness/binding policy in receipt both copies, manifest, journal and tombstone.",
+      "journal_commit_pin_schema_ref": "#/journal_commit_pin_schema",
+      "raw_journal_pin_rule": "Every committed bootstrap journal phase carries exact journal bytes plus an immutable committed_journal_pin; resume/rollback receive supplied raw bytes and pin and validate before transition. Do not derive pinned journal bytes by reserializing a mutated dict."
     },
     "recovery": {
       "only_actor": "same authorized owner or task-bound QA operator that authored the journal",
@@ -14067,7 +14452,17 @@
         "bare quarantine_present boolean",
         "bare path/ACL/symlink/hardlink booleans",
         "user-supplied path"
-      ]
+      ],
+      "runtime_schema_version": "1.0",
+      "runtime_field_set": [
+        "schema_version",
+        "canonical_device_key",
+        "operation",
+        "intent_id",
+        "phase",
+        "created_at"
+      ],
+      "runtime_serializer": "json.dumps(ensure_ascii=True,sort_keys=True,separators=(',',':')) ASCII + LF"
     }
   },
   "runtime_trusted_display_gate_policy": {
@@ -14301,7 +14696,24 @@
       "observed_transition": false,
       "pending_effect": "EXISTING_UNCHANGED"
     },
-    "runtime_boundary": "Registry configuration/OS ACL enforcement is future authorized runtime/QA evidence; this candidate closes schema and executable oracle comparison only."
+    "runtime_boundary": "Registry configuration/OS ACL enforcement is future authorized runtime/QA evidence; this candidate closes schema and executable oracle comparison only.",
+    "oracle_api_contract": {
+      "standalone_and_integrated_parameter_mode": "ALL_REQUIRED_NO_DEFAULTS_NO_WEAK_STANDALONE_MODE",
+      "required_trust_inputs": [
+        "registry",
+        "registry_bytes",
+        "expected_registry_id",
+        "expected_registry_sha256"
+      ],
+      "required_actor_inputs": [
+        "expected_actor_kind",
+        "expected_actor_binding",
+        "expected_root_binding",
+        "expected_qa_harness_ref",
+        "expected_authorization_token"
+      ],
+      "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance."
+    }
   },
   "trust_consumption_record_schema": {
     "title": "ACL append-only single-use proof/evidence consumption record",
@@ -14544,6 +14956,206 @@
         "last_pending_digest_input": "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256"
       }
     ],
-    "exact_byte_pin_rule": "Cleanup/recovery receives exact raw tombstone/history/last-pending/locator/manifest/auth-evidence bytes. It computes SHA256 and length over those bytes and compares immutable journal pins before any phase decision or idempotent return; parsed dict reserialization is never accepted as evidence."
+    "exact_byte_pin_rule": "Cleanup/recovery receives exact raw tombstone/history/last-pending/locator/manifest/auth-evidence bytes. It computes SHA256 and length over those bytes and compares immutable journal pins before any phase decision or idempotent return; parsed dict reserialization is never accepted as evidence.",
+    "journal_commit_pin_schema_ref": "#/journal_commit_pin_schema",
+    "raw_journal_pin_required": true,
+    "raw_journal_pin_rule": "Every cleanup/bootstrap committed journal revision is supplied as exact raw bytes with its immutable committed_journal_pin; recovery validates raw length/SHA, parsed equality, canonical bytes, closed schema, epoch/time, relationships and phase before any transition or idempotent return."
+  },
+  "frozen_90c_runtime_pending_intent_schema": {
+    "title": "Actual frozen 90c runtime IntentStore persisted intent v1.0",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "canonical_device_key",
+      "operation",
+      "intent_id",
+      "phase",
+      "created_at"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "1.0"
+      },
+      "canonical_device_key": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "operation": {
+        "const": "wifi.connect.open"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "phase": {
+        "enum": [
+          "armed",
+          "dispatched"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "x-frozen-runtime-source": {
+      "commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
+      "runtime_file": "src/adbflow/intents.py",
+      "serializer": "src/adbflow/state.py atomic_json",
+      "exact_byte_formula": "json.dumps(record,ensure_ascii=True,sort_keys=True,separators=(',',':')).encode('ascii') + b'\\n'",
+      "seventeen_field_note": "This frozen runtime had no record_type, contract_id, updated_at, write_dispatched, observed_transition, verified, verified_scope or original_device; migration must not require a nonexistent fourteen-field schema 2.0 runtime artifact."
+    }
+  },
+  "journal_commit_pin_schema": {
+    "title": "ACL-internal immutable committed journal raw-byte pin",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "journal_id",
+      "journal_kind",
+      "journal_phase",
+      "raw_byte_length",
+      "raw_sha256",
+      "digest_input",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "committed_journal_pin"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "journal_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "journal_kind": {
+        "enum": [
+          "MIGRATION",
+          "LOCATOR_CLEANUP",
+          "KEY_FREE_BOOTSTRAP_DISPOSITION"
+        ]
+      },
+      "journal_phase": {
+        "type": "string",
+        "minLength": 1
+      },
+      "raw_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "raw_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "digest_input": {
+        "const": "EXACT_COMMITTED_JOURNAL_JSON_V1_BYTES_SHA256"
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "journal_kind": {
+              "const": "MIGRATION"
+            }
+          },
+          "required": [
+            "journal_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "journal_phase": {
+              "enum": [
+                "PREPARED_ACL_ENFORCED",
+                "QUARANTINE_RAW_WRITTEN",
+                "QUARANTINE_MANIFEST_WRITTEN",
+                "MIGRATION_PENDING_WRITTEN",
+                "LOCATOR_WRITTEN",
+                "ACTIVE_SWITCHED",
+                "ROLLBACK_REQUIRED",
+                "ROLLED_BACK"
+              ]
+            }
+          },
+          "required": [
+            "journal_phase"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "journal_kind": {
+              "const": "LOCATOR_CLEANUP"
+            }
+          },
+          "required": [
+            "journal_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "journal_phase": {
+              "enum": [
+                "PREPARED_ACL_ENFORCED",
+                "HISTORY_WRITTEN",
+                "LOCATOR_TOMBSTONE_COMMITTED",
+                "CLEARED",
+                "ROLLBACK_REQUIRED",
+                "ROLLED_BACK"
+              ]
+            }
+          },
+          "required": [
+            "journal_phase"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "journal_kind": {
+              "const": "KEY_FREE_BOOTSTRAP_DISPOSITION"
+            }
+          },
+          "required": [
+            "journal_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "journal_phase": {
+              "enum": [
+                "BOOTSTRAP_PREPARED_ACL_ENFORCED",
+                "BOOTSTRAP_RAW_WRITTEN",
+                "BOOTSTRAP_MANIFEST_WRITTEN",
+                "BOOTSTRAP_LOCATOR_RECEIPT_WRITTEN",
+                "BOOTSTRAP_TOMBSTONE_WRITTEN",
+                "BOOTSTRAP_ACTIVE_CLEARED",
+                "ROLLBACK_REQUIRED",
+                "ROLLED_BACK"
+              ]
+            }
+          },
+          "required": [
+            "journal_phase"
+          ]
+        }
+      }
+    ],
+    "x-access-boundary": "ACL internal only. Each committed journal phase has an immutable pin over the exact canonical V1 bytes of that revision; transitions update journal bytes and pin atomically. Recovery receives the committed raw bytes and pin from durable storage rather than regenerating them from a mutable parsed dict."
   }
 }

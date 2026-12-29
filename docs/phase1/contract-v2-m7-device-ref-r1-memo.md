@@ -2,32 +2,40 @@
 
 本文件是返工候选的审阅与决策备忘，不是架构师签发、独立 QA、发布、实现、认证、产品 PASS 或真机授权。合同身份仍为 adbflow-phase1-v2-hardened-r1 / schema 2.1；状态为 CANDIDATE_PENDING_ARCHITECT_SIGNOFF，final_authority=false，authoritative_runtime_contract=false，架构师与独立 QA 均 PENDING_NOT_SIGNED。
 
-修订元数据：candidate_iteration=r1-review-rework-3，直接替代 unsigned/HOLD 的 42a9e436598d9e8dc298d5b32c5af1af86c1febc；42a9 与更早的 84d223fe、7939b3ea 均只是历史未签对象，不用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 及 v1 仅作历史证据，未修改、未继承 PASS。
+修订元数据：candidate_iteration=r1-review-rework-4，直接替代 unsigned/HOLD 的 b07732e3c30ea262311437a1abbeb326b422b5c2。b077、42a9、84d、7939 均只保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
 
-## 本轮 F1-F4 修正
+## QA-B077-01..08 与架构 F2/F3 闭合
 
-F1 信任锚、时间和单次消费已从形状检查改为封闭治理。trust_anchor_policy 与 configured_trust_anchor_registry_schema 冻结独立配置的 issuer/backup-source registry；oracle 必须接收 expected registry ID、原始字节 SHA、角色、actor/source/QA task 和受信任时钟，并在解析对象前核对 registry 原始字节。全零、任意自报 digest、角色互换、retired、错的任务或过期 anchor 均拒绝。
+QA-B077-01 已移除 standalone 弱模式。proof、backup、authorization oracle 以及 provisioning/migration/cleanup/bootstrap 整合入口均要求显式提供配置 registry ID/原始字节 SHA、期望 actor kind/binding、root binding、QA harness 引用与上游 authorization token；没有默认跳过。省略任一必填参数在进入接受逻辑前失败，空值、错 actor/root/token/registry/anchor 均在 standalone 负例中拒绝。旧的弱 oracle_authorize_migration 已删除，避免绕过新契约。
 
-所有 proof、backup 与 authorization oracle 都对照配置 anchor。时间只接受严格带时区 RFC3339，要求 verified_at < not_after、verified_at <= now < not_after；not_after 等号、未来签发、过期、畸形或 naive 时间拒绝，不使用单一数字时间捷径。append-only consumption 在 auth/trust-consumption 下 create-if-absent，绑定 subject ID、kind、operation、原始字节长度/SHA、authorization evidence SHA、journal ID、actor/root/anchor 与 consumed_at；consumed_at 还须不晚于锁定 now。回滚不释放消费。同 journal 仅承认完全相同的既有记录，新 journal、旧回滚或重放同一 proof/evidence 都拒绝。provisioning journal 与 migration journal 分别钉住 proof/消费或 backup/消费的原始字节长度、SHA256、事件 ID、时间及 authorization evidence 原始长度/SHA，并整合校验；这不把消费随机性或文件持久化声称为已由 runtime 证明。
+QA-B077-02/07 已把迁移恢复改成对象关系与原始提交字节约束。每个 migration/cleanup/bootstrap journal 提交版另有 closed committed_journal_pin，存 journal kind、phase、exact raw byte length/SHA256 和 non-public 边界。恢复入口先对 supplied committed journal raw bytes 直接计算长度与 SHA256，再比较 immutable pin、strict parsed equality、canonical JSON V1 字节与完整 closed journal schema，之后才做 phase、回滚或 settled 判断。非规范空白、键序、尾随换行、截断、额外语义改写、parsed/raw 不一致、删字段及错 epoch 均拒绝；恢复不能把 mutated dict 重序列化成自证 journal。
 
-F2 与 M1 的恢复改为 exact committed bytes。迁移、普通 cleanup 和 bootstrap oracle 均同时接收磁盘供给的原始 bytes 和 parsed closed record；长度与前缀不可变 journal 中的 SHA256 直接对 supplied bytes 计算，并在任何 phase 决策、回滚或 settled 返回之前完成。对 parsed dict 重序列化不能过 pin；即便重写 journal pin，同语义的非规范空白、键序、尾随换行仍被规范 JSON V1 字节检查拒绝。authorization evidence、registry、anchor、expiry、consumption、actor/task/root、输出字节、journal identity 和 active-slot 全部进入一个恢复入口。CLEARED/ACTIVE_SWITCHED 幂等返回之前先验 actor、显式确认、证据和全部 pins；错 phase 参数不能绕过 journal。迁移 pending-written 阶段只允许原 active 加新 pending，locator-written 阶段必须同时有 exact pinned pending/locator pair；缺 pending 的孤儿 locator、旧新 active 歧义、重复 history/tombstone 与事实丢失均 fail-closed。cleanup 还验证精确 tombstone、history 或 receipt、last pending、locator 与 manifest 字节和 variant 映射。
+迁移 pin 与恢复逐项校验：K_install 与 stored canonical 生成 expected device_ref；pending 的全部原事实/version/provenance/ref 与该确定性投影相等；locator 的 exact pending SHA/length、device_ref、origin、provenance、canonical、epoch 与 prepared pending 和原 legacy 字节一致；manifest 的 raw-member SHA/length/path、origin schema、archive/migration fact 域、canonical、journal ID 与 epoch 直接绑定原 legacy bytes；journal 的 source/member/manifest ref 与长度、backup evidence ID、exact bytes、verification status、verified_at、not_after、issuer/source anchors、consumption event/time 与真实 evidence 对象和配置 anchor 一致。单边重算并重 pin 任一伪值会因另一对象不一致而失败。
 
-F3 bootstrap 正例从严格冻结 90c schema 2.0 结构输入开始，不再接受四字段玩具或裸 bool。authority_snapshot 枚举 intents 下 intents/<64hex>.json 权威位置，对每个枚举项校验旧 closed schema、UUID 唯一性、文件名与 canonical 关系、原始 bytes 与目标记录；snapshot 记录 root selection、current-user ACL posture、regular file、reparse tag 0、link count 1、ADS count 0、pre/post handle identity 和 no-follow open checks。安装 K/commitment/r1 footprint 使用封闭状态枚举而非 key_valid 布尔；locator 与 quarantine 使用现有路径集合，不使用 presence bool，也不接受用户路径。有效 K 加已验证 commitment 禁止 bootstrap，必须走授权 migration。oracle_bootstrap_run 执行六阶段 raw、manifest、locator+receipt、tombstone、active-clear-last；每阶段 journal 的精确原始字节与输出成对更新，清 active 前必须先验证全部输出和摘要。任一中途阶段均保留原 active 与完整 journal；同授权 actor 显式恢复可继续未完成阶段，不能在未验证时自动 settle，clear/rename 歧义或丢 active 失败。显式回滚不删除已写 quarantine/receipt/locator/tombstone 事实，幂等回滚不重写原字节，同 journal 显式重跑复用既有字节而不双重处置。generic、MAP 或 key-slice 旧显示只在 ACL 内部保存为 LEGACY_UNTRUSTED_DISPLAY_PRESERVED，不提升信任、不造 device_ref、不写 r1 audit。
+迁移恢复中 history_count 与 tombstone_count 对所有 phase 都封闭：ACTIVE_SWITCHED 仅允许 zero；每个 pre-switch、pending、locator、rollback-required 与 rolled-back 状态也拒绝注入的 7 history/9 tombstone 或重复输出。migration active-slot helper 已覆盖 ACTIVE_SWITCHED、pre-switch、pending、locator、ROLLBACK_REQUIRED 与 ROLLED_BACK；cleanup presence helper 已覆盖 PREPARED、HISTORY_WRITTEN、LOCATOR_TOMBSTONE_COMMITTED、CLEARED、ROLLBACK_REQUIRED 与 ROLLED_BACK，并按阶段要求完整旧 active 或唯一 history/tombstone 对。
 
-F4 cleanup journal 的 operation_kind、locator_variant、phase 和必填/null pins 已在 schema 中穷举。合法组合只有三组：LOCATOR_CLEANUP + R1_KEYED_LOCATOR + 普通六阶段 + manifest/bootstrap pins 为 null；LOCATOR_CLEANUP + LEGACY_KEY_INDEPENDENT_LOCATOR + 普通六阶段 + manifest/bootstrap/raw/source pins 非 null；KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION + LEGACY + bootstrap 六阶段或显式 rollback 阶段 + 非 null pins。普通 R1 也冻结为普通阶段，不能再取 BOOTSTRAP_*。普通 legacy 不得使用 bootstrap-only phase 或 nullable manifest/source pins；bootstrap 不得使用 R1 locator、普通独占阶段或 nullable pins。validator 内置无依赖 JSON Schema 子集检查，实际遍历 20 个合法组合并定向拒绝 9 个非法交叉组合、缺 actor anchor、QA 缺 task 和错引脚；oracle 与 schema 同步检查 variant/history/locator 映射。
+QA-B077-03/04 的 M1/cleanup fail-open 已关闭。cleanup oracle 对提交历史/收据、tombstone、last pending、locator、manifest 与授权证据同时验证 raw pin 和实体内容。R1 last pending 必须可解析为真实 closed native/migrated pending，且 audit original_pending 或 pending history 与其逐项一致，不能以 b{} 加自洽摘要替代。legacy bundle 的 last pending 必须是实际 frozen-90c compact serializer 输出，manifest raw-member SHA/length/ref 必须直接等于该原字节，receipt 的 legacy facts 与 origin version 必须与同一原 legacy 对象一致。改 manifest SHA 为零、删 receipt facts、替换 last pending 再局部重 pin 均失败。
 
-## 保留与范围
+QA-B077-08 已修正真实冻结 90c runtime 输入。冻结 IntentStore.arm 只写六字段 schema_version=1.0：schema_version、canonical_device_key、operation、intent_id、phase、created_at；state.atomic_json 以 ensure_ascii=True、sort_keys=True、separators=(',',':') 的 ASCII bytes 加终止 LF 持久化。候选以该实际 serializer 可复现的 arm 样本为正例，固定 255 bytes、SHA256 f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f，并校验权威 intents/<64hex>.json、UUID/canonical/raw bytes 和 registry 全局唯一。bootstrap 不使用也不要求不存在的十四字段 2.0 runtime 输出。
 
-此前闭合项继续保留：stale release 已移除，历史批准只限 90c；auth alias/masked 公开 schema 只允许经验证 keyed HMAC 形状，冻结无盐/MAP 显示不满足；K 唯一路径 auth/authority-map.key 与 commitment 的窄域、ACL、恒定时间校验、错误恢复与轮换边界；公开/历史只含全宽 keyed device_ref；migration/locator/audit 不泄漏 canonical；public provenance 与 legacy receipt 不携带旧 raw-record 摘要、长度、路径；opaque fact ID 使用锁内 OS CSPRNG 且全角色等值；安装密钥在冻结 7939 runtime 尚未实现，不假称已存在；诊断/真机/API37/认证保持冻结。
+十四字段 dev contract fixture 被明确分为独立版本：手写 pretty 696 bytes/75bdcad38ee05de24ab0a3f944a344bf05206e6a8995fbefd4584a11d7366fc8 不冒充实际 90c 产物；同对象 runtime-style compact ASCII sorted JSON+LF 607 bytes/60442633cf67655c157f9e6770e3e8bcdc98f74be3ef32540a354ddb1440bea3 只走显式 dev v2.0 migration 条件。实际 runtime v1 migration 保留六项事实，缺失字段用 NULL/NONE/absence sentinel 失败关闭投影，provenance 标为 LEGACY_90C_RUNTIME_V1_MIGRATED + LEGACY_UNTRUSTED_DISPLAY_PRESERVED；不伪造 original_device、verified 或 transition。
 
-90c 已批准语义保持：POSITIVE、TRUSTED_NEGATIVE、UNKNOWN 与 verified true/false/null；Option A 不持久 target binding 或 pending target secret；M2 纯本地处置 outer PASS/0、verified=null、LOCAL_INTENT_METADATA 并保留原事实；Popen 不可逆及 post-Popen marker 零例外；commit/release 分离；B3 canonical lock 与持久单调 epoch；open/protected SSID 原规则；14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节不变。新 semantic projection 由新契约重算并 pin 为 96b7987dc02317e56f12b595824ae5f5a1f12d66846c2d1db7e6aaec1bb7664a；此前未签 projection 只作历史，不是权威。
+QA-B077-05 registry 枚举现在在全部记录完成 strict actual-v1 schema 校验后维护全局 intent_id 集合；任何 target 或 non-target 重复/歧义都在选择前失败，同时保留 canonical filename/path/raw relation、root/ACL/no-follow/link/ADS 结构、K/locator/quarantine 枚举而非裸 bool。
 
-仅变更 src/adbflow/contract_v2.json、contract_v2.schema.json、生成 docs/phase1/contract-v2.md、生成候选 review、本 memo、renderer 与 validator。未改生产 runtime、官方 tests、README、v1、认证、QA、历史报告、真机、其它分支，也未 push/merge/rebase/reset/amend。
+QA-B077-06 raw-first 恢复顺序已修正。初始 committed journal raw/pin 在任何产物之前存在；每阶段先持久写并验证对应原始产物，再提交该阶段的 canonical journal raw 与 pin，顺序严格为 original raw、manifest、locator+receipt、tombstone、active-clear-last、最终 journal。resume/rollback 先对 supplied committed raw/pin 验 closed schema、actor/evidence、已知且与下一阶段匹配的 fault 标签、当前阶段必须存在的全部先前输出及逐字节摘要；伪造 TOMBSTONE_WRITTEN 但缺 manifest/locator/receipt 不会补造输出或清 active。未知 fault、错阶段 fault、缺必需 tool_id 后重算 canonical 自证、非规范/截断 journal 或输出篡改全部 fail-closed，原 active 与可恢复事实保留。显式回滚保留已写事实，幂等回滚不改字节；同 journal 重跑只推进经校验的 raw-first 前缀，不双重处置。
 
-## 仍需架构与 runtime/QA 决定或执行
+## 保留与前版回归
 
-架构师须复核并决定是否签认新 unsigned 候选字节；独立 QA 须对精确新对象复核。生产 operator/recovery 的具体命令名与绑接可在签发时确定；候选只冻结受保护的非公开入口，且不混入 14 普通 ADB 操作。
+F1 的配置信任锚、严格 RFC3339 窗口、append-only proof/evidence 消费继续保留，并加固为所有 standalone 与 integrated API 必填期望输入。F4 的三族 cleanup journal operation_kind × locator_variant × phase × required/null 交叉矩阵与 20 合法/非法组合回归继续保留。H1 公开 raw-record 摘要封闭、H2 OS CSPRNG opaque fact ID/跨记录等值与索引、QA-84D-03 runtime trusted provenance 门禁、Option A、M2 纯本地 dispose、三态/verified、Popen 不可逆、marker 零例外、B3 canonical lock/epoch、SSID、14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节均不变。
 
-后续授权 M7 runtime 与独立 fake-root QA 必须实测安装 key 与 commitment 的 ACL/no-link/原子创建恢复、可信键来源、OS CSPRNG fact ID 与索引并发、per-install HMAC 域来源、inventory placeholder 不获 trusted ref、磁盘满及崩溃恢复。当前契约 oracle 是内存模型和静态字节/状态检查，不能替代文件系统、并发、随机性或真机证据。r1 不支持轮换，未来轮换或多代 device_ref 必须另签版本化修订。
+新 semantic projection 由当前契约重算并 pin 为 44bd4ea218dd6e061c3830be7b338bcb50faac7cd8c7ddc3970bab9177db0946；此前未签 projection 只作历史，不是权威。
 
-归档构建观测将使用完整 40 位 commit，明确 Git 版本、TAR 格式、prefix 与完整命令；tar 容器哈希只作观测，内容锚定采用 commit/tree 与 Git 原始 LF 成员字节的 SHA256/长度。最终 commit、tree、成员哈希、render/validate/self-test 的实际 rc、计数与耗时只在交付回报记录，不在本备忘预填 PASS。
+仅变更 src/adbflow/contract_v2.json、contract_v2.schema.json、生成 docs/phase1/contract-v2.md、生成候选 review、本 memo、renderer 与 validator。未改生产 runtime、官方 tests、README、v1、认证、QA、历史报告、真机、main 或其它 worktree，也未 push/merge/rebase/reset/amend。
+
+## 仍需架构、QA 与后续 runtime 门禁
+
+架构师须复核并决定是否签认新 unsigned 候选字节；独立 QA 须对精确新对象复核。生产 operator/recovery 的具体命令绑接可在签发阶段确定；候选只冻结受保护的非公开入口，且不混入 14 普通 ADB 操作。
+
+后续授权 M7 runtime 与 fake-root QA 必须实测安装 key/commitment ACL/no-link/原子创建恢复、可信键来源、OS CSPRNG fact ID 与索引并发、per-install HMAC 域来源、inventory placeholder 不获 trusted ref、磁盘满、rename ambiguity 与崩溃恢复。当前契约 oracle 是静态与内存模型，不能替代文件系统、并发、随机性、真实 key provenance 或真机证据。r1 不支持轮换，未来轮换或多代 device_ref 必须另签版本化修订。
+
+归档构建观测使用完整 40 位 commit，并明确 Git 版本、TAR 格式、prefix 与完整命令；tar 容器哈希只作观测，内容锚定使用 commit/tree 与 Git 原始 LF 成员字节 SHA256/长度。最终 commit、tree、成员哈希及 render/validate/self-test 的实际 rc、计数与耗时只记录在交付回报，不在本备忘预填 PASS。

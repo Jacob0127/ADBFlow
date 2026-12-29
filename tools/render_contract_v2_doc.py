@@ -387,7 +387,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w()
     review = contract["candidate_review"]
     w(f"父提交 `{contract['revision']['parent_authority_commit']}` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严，架构师提供正式候选方向但尚未签发 r1。架构师与独立 QA 均为 `{review['architect_signoff']}` / `{review['independent_qa_signoff']}`；未宣称产品 PASS、发布、实现启动或真机权限。")
-    w(f"本返工覆盖 QA 对 `{review['prior_candidate_review']['commit']}` 的 `{review['prior_candidate_review']['architect_disposition']}`：架构 9 项、QA 4 项与 A/B/C 治理裁决全部入契约。")
+    w(f"本返工覆盖架构与独立 QA 对 `{review['prior_candidate_review']['commit']}` 的 HOLD：在同一新 unsigned 候选闭合 QA-B077-01 至 QA-B077-08、迁移恢复跨对象关系、真实冻结-90c runtime 输入、raw-first journal 恢复与 committed raw pin，并保留 F4 和此前 H1/H2/QA-84D-03 回归。")
     w()
     w("## M7 精确变更与 90c 不变语义")
     w()
@@ -408,8 +408,8 @@ def render_review(contract: dict[str, Any]) -> str:
     w("- **QA-84D-02 key-free bootstrap**：受保护显式入口仅由 state-root owner/任务绑定 QA operator 从真实无 K、无 locator、无 quarantine 的 90c active pending 按 stored UUID+确认启动；ACL 内部安全唯一枚举/路径检查后，持久 raw/manifest/locator/receipt/tombstone/journal 并验证字节 pin 才清 active；普通入口发现缺 locator 不自动修，K 有效时禁 bootstrap 只走授权迁移，同 actor 显式幂等恢复/回滚。")
     w("- **QA-84D-03 runtime 强制门**：schema/正则只约束形状，不能证明 trusted keyed HMAC 来源；下一授权 runtime 与 fake-root QA 必须验正确 per-install HMAC 域和受保护 provenance，MAP/generic placeholder 只能 device_ref=null 的 untrusted inventory discovery，placeholder+非null ref 或 keyed-looking shape 不得获 trust、进 arm/Popen/write 或持久化。")
     w("- **F1 信任锚/时间/消费**：配置 registry 独立于 proof/evidence 的自报 digest；oracle 按 expected registry+role+actor/source/QA task 比全部 issuer/backup-source anchor，全零/任意 64hex/角色互换都拒。严格 RFC3339 使用 verified_at<=now<not_after 且 verified_at<not_after、anchor active window；删除 magic now。single-use consumption 是 ACL append-only create-if-absent record，绑定 subject ID/exact raw hash/journal/operation/consumed_at；回滚不释放，同 journal 幂等认既有，新 journal/回滚重用拒绝。")
-    w("- **F2 exact raw/recovery**：journal 与 cleanup/recovery oracle 接收 exact supplied raw bytes+parsed closed record，直接按 raw length/SHA 比不可变 pin，不重序列化；授权证据、registry anchor、proof/backup expiry、消费、全部输出、journal identity、phase/active-slot 必须全部通过后才可返回 settled idempotent；rollback/rolled-back/重复 history/tombstone/fact-loss 有完整状态守卫。")
-    w("- **F3 真实 bootstrap 状态机**：strict 90c legacy fixture 按完整旧 closed field set/UUID/原始 bytes/权威 intents/<64hex>.json 枚举逐项验证；封闭 snapshot 记录 root/ACL/current-user/reparse-tag/link-count/ADS/open checks，安装状态用封闭枚举而非裸 K/locator/quarantine 布尔；六阶段 run 明确 raw->manifest->locator+receipt->tombstone->active-clear-last，journal 每阶段 raw 配对，中断保留 active+journal，同 actor 显式恢复/回滚幂等且不重写/删除已写事实，有效 K 禁 bootstrap。")
+    w("- **F2 exact raw/relationships/recovery**：每个 migration/cleanup/bootstrap 提交版 journal 另带 closed immutable committed_journal_pin，pin 完整 64hex 原始 SHA256 与长度；recovery 接受 supplied committed raw bytes，严格对 bytes 计算长度/SHA、解析相等、canonical V1 字节和 closed schema，不能由 mutated dict 重序列化自证。迁移恢复逐项绑定 locator→pending SHA/device_ref/origin、manifest→原 legacy bytes/domain/path/archive/fact/journal/epoch、journal→backup evidence ID/status/verified_at/not_after/anchors/consumption、K→device_ref 与全部输出；所有阶段强制 history/tombstone 为零或 cleanup 指定计数，错误/缺失/stale pin、重复输出、孤儿或事实丢失都在 settled 返回前 fail-closed。")
+    w("- **F3 真实 90c runtime v1 状态机**：正例从冻结 90c IntentStore.arm + state.atomic_json 可复现的六字段 schema 1.0 compact ASCII sorted JSON+LF 255-byte fixture（SHA256 f7ec945e…6aed4f）开始，逐项校验权威 intents/<64hex>.json、全局 UUID 唯一性、文件名/canonical/raw bytes；十四字段 schema 2.0 仅作为独立标注的 dev contract fixture（pretty 696/75bdcad3… 不是 runtime artifact，compact 607/60442633…仅走 dev migration），绝不冒充实际 90c 输出。run/resume 六阶段保持 raw-first：原 raw 与 journal raw/pin 先于 manifest/locator/receipt/tombstone，active-clear 最后；resume 先验 supplied committed raw/pin、closed schema、已知且匹配的 fault 标签、完整前期输出与 actor/evidence，再允许转移，禁止先伪造阶段后补输出、未知 fault 静默忽略或自证 canonical 重写。")
     w("- **F4 cleanup schema 穷举**：LOCATOR_CLEANUP/R1、LOCATOR_CLEANUP/LEGACY、KEY_FREE_BOOTSTRAP/LEGACY 三分支分别关闭 phase enum 与 manifest/bootstrap required-null 组合；普通 legacy cleanup 不得使用 bootstrap-only phase 或 nullable manifest/raw pins。")
     w("- **保留 90c 语义**：" + "；".join(review["preserved_90c_semantics"]) + "。")
     w("- **明确未做**：本提交只改契约/schema/生成文档/渲染与验证工具；生产 runtime、官方 tests、认证、QA、v1、历史证据、真机与其它分支未改。")
@@ -436,7 +436,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w("## Legacy 2.0 版本化处理")
     w()
     legacy = contract["legacy_2_0_migration_policy"]
-    w("旧 90c/6835 `schema_version=2.0` 记录只按封闭旧 schema 在 ACL 内部 quarantine/migration 中识别。未决 active 只有在显式授权、canonical 锁、epoch/auth、唯一 locator、有效 K/commitment 与可信备份来源验证后，才由受保护 operator 入口原子迁移；原始字节存为独立 `.original.bin`，长度/SHA/path/epoch/journal 存独立 `.manifest.json`，公开 provenance 只带 opaque UUID/版本/trust 标记。新记录保留 intent UUID、phase、write_dispatched、observed_transition、verified、scope、时间戳、original_device 等全部事实；generic/MAP/无盐显示绝不提升 trusted，也不满足新 Popen/write。")
+    w("实际冻结 90c runtime 只写六字段 `schema_version=1.0`（schema_version/canonical_device_key/operation/intent_id/phase/created_at）并通过 compact ASCII sorted JSON+LF 持久化；该版本进入真实 bootstrap 与显式授权 migration。迁移保留六字段事实，缺失字段只按冻结策略以 NULL/NONE/显式 absence sentinel 表示且标为 untrusted，不伪造 original_device、verified 或 transition。十四字段 `schema_version=2.0` 是独立 dev contract fixture，仅按显式 versioned migration 条件处理，其 pretty bytes 或 compact 重编码均不冒充实际 90c runtime 输出。")
     w()
     w("不可变旧 history/audit 不原地重写，不从新 CLI/envelope 输出 canonical；旧 `original_pending_canonical_sha256` 仅留在旧版本内部证据，r1 disposition 新建带 `original_pending_sha256` 的独立审计。")
     w("缺 K 的未迁移 2.0 pending 可用 key-independent 内部 legacy locator 按已存 UUID+确认纯本地处置：不造 device_ref、不写 r1 audit、不提升显示，产出 canonical-free `legacy_local_disposition_receipt`，并在 ACL 内部保存原字节/manifest 与安全事实。")
