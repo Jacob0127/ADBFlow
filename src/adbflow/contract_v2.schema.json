@@ -1151,7 +1151,10 @@
             "digest_basis",
             "digest_encoding",
             "original_pending_provenance_copied",
-            "source_pending_record_origin"
+            "source_pending_record_origin",
+            "source_pending_origin_contract_id",
+            "source_pending_origin_schema_version",
+            "original_pending_facts_copied_unchanged"
           ],
           "properties": {
             "provenance_version": {
@@ -1177,12 +1180,129 @@
             },
             "source_pending_record_origin": {
               "enum": [
+                "NATIVE_R2",
                 "NATIVE_R1",
                 "LEGACY_2_0_MIGRATED",
-                "NATIVE_R2"
+                "LEGACY_90C_RUNTIME_V1_MIGRATED"
               ]
+            },
+            "source_pending_origin_contract_id": {
+              "enum": [
+                "adbflow-phase1-v2-hardened-r2",
+                "adbflow-phase1-v2-hardened-r1",
+                "adbflow-phase1-v2-hardened"
+              ]
+            },
+            "source_pending_origin_schema_version": {
+              "enum": [
+                "2.2",
+                "2.1",
+                "2.0",
+                "1.0"
+              ]
+            },
+            "original_pending_facts_copied_unchanged": {
+              "const": true
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "source_pending_record_origin": {
+                    "const": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+                  }
+                },
+                "required": [
+                  "source_pending_record_origin"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "source_pending_origin_contract_id": {
+                    "const": "adbflow-phase1-v2-hardened"
+                  },
+                  "source_pending_origin_schema_version": {
+                    "const": "1.0"
+                  },
+                  "original_pending_facts_copied_unchanged": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "source_pending_origin_contract_id",
+                  "source_pending_origin_schema_version",
+                  "original_pending_facts_copied_unchanged"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source_pending_record_origin": {
+                    "const": "NATIVE_R2"
+                  }
+                },
+                "required": [
+                  "source_pending_record_origin"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "source_pending_origin_contract_id": {
+                    "const": "adbflow-phase1-v2-hardened-r2"
+                  },
+                  "source_pending_origin_schema_version": {
+                    "const": "2.2"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source_pending_record_origin": {
+                    "const": "NATIVE_R1"
+                  }
+                },
+                "required": [
+                  "source_pending_record_origin"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "source_pending_origin_contract_id": {
+                    "const": "adbflow-phase1-v2-hardened-r1"
+                  },
+                  "source_pending_origin_schema_version": {
+                    "const": "2.1"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "source_pending_record_origin": {
+                    "const": "LEGACY_2_0_MIGRATED"
+                  }
+                },
+                "required": [
+                  "source_pending_record_origin"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "source_pending_origin_contract_id": {
+                    "const": "adbflow-phase1-v2-hardened"
+                  },
+                  "source_pending_origin_schema_version": {
+                    "const": "2.0"
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -1640,7 +1760,10 @@
         "digest_basis",
         "digest_encoding",
         "original_pending_provenance_copied",
-        "source_pending_record_origin"
+        "source_pending_record_origin",
+        "source_pending_origin_contract_id",
+        "source_pending_origin_schema_version",
+        "original_pending_facts_copied_unchanged"
       ],
       "properties": {
         "provenance_version": {
@@ -1666,12 +1789,129 @@
         },
         "source_pending_record_origin": {
           "enum": [
+            "NATIVE_R2",
             "NATIVE_R1",
             "LEGACY_2_0_MIGRATED",
-            "NATIVE_R2"
+            "LEGACY_90C_RUNTIME_V1_MIGRATED"
           ]
+        },
+        "source_pending_origin_contract_id": {
+          "enum": [
+            "adbflow-phase1-v2-hardened-r2",
+            "adbflow-phase1-v2-hardened-r1",
+            "adbflow-phase1-v2-hardened"
+          ]
+        },
+        "source_pending_origin_schema_version": {
+          "enum": [
+            "2.2",
+            "2.1",
+            "2.0",
+            "1.0"
+          ]
+        },
+        "original_pending_facts_copied_unchanged": {
+          "const": true
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source_pending_record_origin": {
+                "const": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+              }
+            },
+            "required": [
+              "source_pending_record_origin"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_pending_origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened"
+              },
+              "source_pending_origin_schema_version": {
+                "const": "1.0"
+              },
+              "original_pending_facts_copied_unchanged": {
+                "const": true
+              }
+            },
+            "required": [
+              "source_pending_origin_contract_id",
+              "source_pending_origin_schema_version",
+              "original_pending_facts_copied_unchanged"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_pending_record_origin": {
+                "const": "NATIVE_R2"
+              }
+            },
+            "required": [
+              "source_pending_record_origin"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_pending_origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened-r2"
+              },
+              "source_pending_origin_schema_version": {
+                "const": "2.2"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_pending_record_origin": {
+                "const": "NATIVE_R1"
+              }
+            },
+            "required": [
+              "source_pending_record_origin"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_pending_origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened-r1"
+              },
+              "source_pending_origin_schema_version": {
+                "const": "2.1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_pending_record_origin": {
+                "const": "LEGACY_2_0_MIGRATED"
+              }
+            },
+            "required": [
+              "source_pending_record_origin"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_pending_origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened"
+              },
+              "source_pending_origin_schema_version": {
+                "const": "2.0"
+              }
+            }
+          }
+        }
+      ]
     },
     "legacy_2_0_pending_intent": {
       "title": "AdbFlow historical schema 2.0 active pending write intent; internal quarantine/migration input only",
@@ -2085,7 +2325,7 @@
           "const": "adbflow.protected.local.legacy_quarantine"
         },
         "capture_tool_version": {
-          "const": "r1"
+          "const": "r2"
         },
         "journal_id": {
           "type": "string",
@@ -2125,9 +2365,9 @@
         },
         "fact_kind": {
           "enum": [
-            "MIGRATION_2_0_TO_R1",
             "LEGACY_KEY_INDEPENDENT_DISPOSITION",
-            "MIGRATION_90C_RUNTIME_V1_TO_R1"
+            "MIGRATION_2_0_TO_R2",
+            "MIGRATION_90C_RUNTIME_V1_TO_R2"
           ]
         },
         "archive_fact_id": {
@@ -2346,7 +2586,7 @@
           "minimum": 1
         },
         "pending_digest_input": {
-          "const": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256"
+          "const": "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256"
         },
         "origin": {
           "enum": [
@@ -2447,7 +2687,8 @@
           "const": [
             "KEYED_REF_LOCAL_LOOKUP",
             "PURE_LOCAL_DISPOSITION",
-            "CANONICAL_LOCK_EPOCH_CHECK"
+            "CANONICAL_LOCK_EPOCH_CHECK",
+            "CURRENT_POINTER_HEALTH_LOOKUP"
           ]
         },
         "forbidden_effects": {
@@ -2776,26 +3017,12 @@
           "const": true
         },
         "proof_id": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-            }
-          ]
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "proof_sha256": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          ]
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         },
         "qa_harness_ref": {
           "anyOf": [
@@ -2809,15 +3036,8 @@
           ]
         },
         "proof_consumption_event_id": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-            }
-          ]
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "proof_consumed_at": {
           "anyOf": [
@@ -2832,15 +3052,8 @@
           ]
         },
         "proof_consumption_sha256": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
-            }
-          ]
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         },
         "trust_anchor_registry_id": {
           "anyOf": [
@@ -2866,8 +3079,7 @@
         },
         "proof_consumption_byte_length": {
           "type": "integer",
-          "minimum": 1,
-          "description": "Exact append-only proof consumption record JSON V1 byte length pinned with consumption event ID/SHA256/consumed_at."
+          "minimum": 1
         },
         "authorization_evidence_byte_length": {
           "type": "integer",
@@ -3294,7 +3506,7 @@
         },
         "last_pending_digest_input": {
           "enum": [
-            "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256",
+            "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256",
             "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256"
           ]
         },
@@ -3339,7 +3551,7 @@
                 ]
               },
               "last_pending_digest_input": {
-                "const": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256"
+                "const": "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256"
               }
             },
             "required": [
@@ -3632,7 +3844,17 @@
         "planned_consumption_subject_sha256",
         "authored_consumption_event_id",
         "authored_consumption_sha256",
-        "authored_consumption_byte_length"
+        "authored_consumption_byte_length",
+        "prepared_pending_ref",
+        "prepared_generation_ref",
+        "prepared_generation_manifest_ref",
+        "prepared_generation_manifest_byte_length",
+        "prepared_generation_manifest_sha256",
+        "prepared_pair_pointer_ref",
+        "prepared_pair_pointer_byte_length",
+        "prepared_pair_pointer_sha256",
+        "active_switch_old_legacy_absent",
+        "active_switch_current_pointer_verified"
       ],
       "properties": {
         "record_type": {
@@ -3757,8 +3979,15 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "prepared_locator_ref": {
-          "type": "string",
-          "pattern": "^intents/\\.locators/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator.json$"
+            }
+          ]
         },
         "prepared_locator_sha256": {
           "type": "string",
@@ -3818,7 +4047,7 @@
           "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
         },
         "prepared_pending_digest_input": {
-          "const": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256"
+          "const": "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256"
         },
         "prepared_locator_byte_length": {
           "type": "integer",
@@ -3993,6 +4222,98 @@
             "null"
           ],
           "minimum": 1
+        },
+        "prepared_pending_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending.json$"
+            }
+          ]
+        },
+        "prepared_generation_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+            }
+          ]
+        },
+        "prepared_generation_manifest_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest.json$"
+            }
+          ]
+        },
+        "prepared_pair_pointer_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/\\.pairs/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.current\\.json$"
+            }
+          ]
+        },
+        "prepared_generation_manifest_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "prepared_generation_manifest_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "prepared_pair_pointer_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "prepared_pair_pointer_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "active_switch_old_legacy_absent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "active_switch_current_pointer_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "allOf": [
@@ -4217,6 +4538,72 @@
               "authored_consumption_event_id",
               "authored_consumption_sha256",
               "authored_consumption_byte_length"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "ACTIVE_SWITCHED"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "prepared_pending_ref": {
+                "type": "string"
+              },
+              "prepared_locator_ref": {
+                "type": "string"
+              },
+              "prepared_generation_ref": {
+                "type": "string"
+              },
+              "prepared_generation_manifest_ref": {
+                "type": "string"
+              },
+              "prepared_generation_manifest_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "prepared_generation_manifest_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "prepared_pair_pointer_ref": {
+                "type": "string"
+              },
+              "prepared_pair_pointer_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "prepared_pair_pointer_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "active_switch_old_legacy_absent": {
+                "const": true
+              },
+              "active_switch_current_pointer_verified": {
+                "const": true
+              }
+            },
+            "required": [
+              "prepared_pending_ref",
+              "prepared_locator_ref",
+              "prepared_generation_ref",
+              "prepared_generation_manifest_ref",
+              "prepared_generation_manifest_byte_length",
+              "prepared_generation_manifest_sha256",
+              "prepared_pair_pointer_ref",
+              "prepared_pair_pointer_byte_length",
+              "prepared_pair_pointer_sha256",
+              "active_switch_old_legacy_absent",
+              "active_switch_current_pointer_verified"
             ]
           }
         }
@@ -5461,7 +5848,18 @@
         "planned_transition_id",
         "planned_old_outputs",
         "planned_new_outputs",
-        "rollback_step"
+        "rollback_step",
+        "authorization_variant",
+        "ordinary_actor_context",
+        "planned_generation_ref",
+        "planned_generation_manifest_ref",
+        "planned_generation_manifest_byte_length",
+        "planned_generation_manifest_sha256",
+        "planned_current_pointer_ref",
+        "planned_current_pointer_byte_length",
+        "planned_current_pointer_sha256",
+        "planned_pointer_state",
+        "planned_directory_flush_state"
       ],
       "properties": {
         "record_type": {
@@ -5524,8 +5922,16 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "last_pending_record_ref": {
-          "type": "string",
-          "pattern": "^(?:intents/[0-9a-f]{64}\\.json|legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.bin)$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending\\.json$"
+            },
+            {
+              "type": "string",
+              "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.bin$"
+            }
+          ]
         },
         "last_pending_record_byte_length": {
           "type": "integer",
@@ -5537,13 +5943,13 @@
         },
         "last_pending_digest_input": {
           "enum": [
-            "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256",
+            "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256",
             "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256"
           ]
         },
         "locator_ref": {
           "type": "string",
-          "pattern": "^intents/\\.locators/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator.json$"
         },
         "locator_byte_length": {
           "type": "integer",
@@ -5555,7 +5961,7 @@
         },
         "tombstone_ref": {
           "type": "string",
-          "pattern": "^intents/\\.locators/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.tombstone\\.json$"
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/tombstone.json$"
         },
         "tombstone_byte_length": {
           "type": "integer",
@@ -5580,8 +5986,15 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "authorization_evidence_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
         },
         "qa_harness_ref": {
           "anyOf": [
@@ -5744,32 +6157,62 @@
           ]
         },
         "trust_anchor_registry_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          ]
         },
         "trust_anchor_registry_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
         },
         "authorization_source": {
-          "enum": [
-            "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
-            "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
-            "REAL_STATE_ROOT_OWNER_DURABLE_BACKUP",
-            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
-            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP",
-            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP",
-            "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+                "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+                "REAL_STATE_ROOT_OWNER_DURABLE_BACKUP",
+                "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+                "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP",
+                "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP",
+                "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE"
+              ]
+            }
           ]
         },
         "actor_trust_anchor_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          ]
         },
         "authorization_evidence_byte_length": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Exact committed authorization evidence JSON V1 byte length; cleanup/recovery compares raw bytes before any phase decision."
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         },
         "revision": {
           "type": "integer",
@@ -5823,6 +6266,116 @@
             "ROLLBACK_LEGACY_ACTIVE_RESTORED",
             "ROLLBACK_FACTS_VERIFIED"
           ]
+        },
+        "authorization_variant": {
+          "enum": [
+            "ORDINARY_R1_CLEANUP",
+            "PROTECTED_OPERATOR_RECOVERY",
+            "KEY_FREE_PROTECTED_OPERATOR"
+          ]
+        },
+        "ordinary_actor_context": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ordinary_r1_cleanup_actor"
+            }
+          ]
+        },
+        "planned_generation_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+            }
+          ]
+        },
+        "planned_generation_manifest_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest.json$"
+            }
+          ]
+        },
+        "planned_generation_manifest_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "planned_generation_manifest_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "planned_current_pointer_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/\\.pairs/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.current\\.json$"
+            }
+          ]
+        },
+        "planned_current_pointer_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "planned_current_pointer_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "planned_pointer_state": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "OLD_ACTIVE_PAIR",
+                "CLEARED_TOMBSTONE_ONLY",
+                "RESTORED_ORIGINAL_PAIR"
+              ]
+            }
+          ]
+        },
+        "planned_directory_flush_state": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "REQUIRED_BEFORE_CURRENT_POINTER_VISIBLE"
+            }
+          ]
         }
       },
       "allOf": [
@@ -5853,7 +6406,7 @@
                 ]
               },
               "last_pending_digest_input": {
-                "const": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256"
+                "const": "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256"
               }
             },
             "required": [
@@ -6315,6 +6868,235 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_variant": {
+                "const": "ORDINARY_R1_CLEANUP"
+              }
+            },
+            "required": [
+              "authorization_variant"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation_kind": {
+                "const": "LOCATOR_CLEANUP"
+              },
+              "phase": {
+                "enum": [
+                  "PREPARED_ACL_ENFORCED",
+                  "HISTORY_WRITE_PENDING",
+                  "HISTORY_WRITTEN",
+                  "TOMBSTONE_WRITE_PENDING",
+                  "LOCATOR_TOMBSTONE_COMMITTED",
+                  "CLEAR_WRITE_PENDING",
+                  "CLEARED"
+                ]
+              },
+              "ordinary_actor_context": {
+                "$ref": "#/$defs/ordinary_r1_cleanup_actor"
+              },
+              "actor_trust_anchor_id": {
+                "type": "null"
+              },
+              "trust_anchor_registry_id": {
+                "type": "null"
+              },
+              "trust_anchor_registry_sha256": {
+                "type": "null"
+              },
+              "authorization_evidence_sha256": {
+                "type": "null"
+              },
+              "authorization_evidence_byte_length": {
+                "type": "null"
+              },
+              "authorization_source": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "ordinary_actor_context",
+              "actor_trust_anchor_id",
+              "trust_anchor_registry_id",
+              "trust_anchor_registry_sha256",
+              "authorization_evidence_sha256",
+              "authorization_evidence_byte_length",
+              "authorization_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_variant": {
+                "const": "PROTECTED_OPERATOR_RECOVERY"
+              }
+            },
+            "required": [
+              "authorization_variant"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation_kind": {
+                "const": "LOCATOR_CLEANUP"
+              },
+              "ordinary_actor_context": {
+                "type": "null"
+              },
+              "actor_trust_anchor_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "trust_anchor_registry_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "trust_anchor_registry_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authorization_evidence_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authorization_evidence_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "authorization_source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ordinary_actor_context",
+              "actor_trust_anchor_id",
+              "trust_anchor_registry_id",
+              "trust_anchor_registry_sha256",
+              "authorization_evidence_sha256",
+              "authorization_evidence_byte_length",
+              "authorization_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_variant": {
+                "const": "KEY_FREE_PROTECTED_OPERATOR"
+              }
+            },
+            "required": [
+              "authorization_variant"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation_kind": {
+                "const": "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"
+              },
+              "ordinary_actor_context": {
+                "type": "null"
+              },
+              "actor_trust_anchor_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "trust_anchor_registry_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "trust_anchor_registry_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authorization_evidence_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authorization_evidence_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "authorization_source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ordinary_actor_context",
+              "actor_trust_anchor_id",
+              "trust_anchor_registry_id",
+              "trust_anchor_registry_sha256",
+              "authorization_evidence_sha256",
+              "authorization_evidence_byte_length",
+              "authorization_source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "CLEAR_WRITE_PENDING",
+                  "CLEARED"
+                ]
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "planned_generation_ref": {
+                "type": "string"
+              },
+              "planned_generation_manifest_ref": {
+                "type": "string"
+              },
+              "planned_generation_manifest_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "planned_generation_manifest_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "planned_current_pointer_ref": {
+                "type": "string"
+              },
+              "planned_current_pointer_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "planned_current_pointer_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "planned_pointer_state": {
+                "const": "CLEARED_TOMBSTONE_ONLY"
+              },
+              "planned_directory_flush_state": {
+                "const": "REQUIRED_BEFORE_CURRENT_POINTER_VISIBLE"
+              }
+            },
+            "required": [
+              "planned_generation_ref",
+              "planned_generation_manifest_ref",
+              "planned_generation_manifest_byte_length",
+              "planned_generation_manifest_sha256",
+              "planned_current_pointer_ref",
+              "planned_current_pointer_byte_length",
+              "planned_current_pointer_sha256",
+              "planned_pointer_state",
+              "planned_directory_flush_state"
+            ]
+          }
         }
       ]
     },
@@ -6471,7 +7253,7 @@
           "const": true
         }
       },
-      "x-access-boundary": "Independent ACL/config-owned registry root. Proofs/evidence/journals/callers identify expected registry ID/digest but never supply registry bytes/expected digest as self-authority.",
+      "x-access-boundary": "Independent current-user ACL/config-owned registry root outside the state root. The virgin state root has no registry copy; registry identity/digest is loaded from the independent protected trust root and never self-reported by evidence or caller.",
       "x-entry-validation-rule": "Every entry, selected or sibling, must satisfy this closed item schema. anchor_id values must be registry-wide unique, anchor_binding_digest must be nonzero, and active_from must be strictly before active_until. The oracle validates all entries before returning any selected anchor digest."
     },
     "trust_consumption_record": {
@@ -6939,7 +7721,10 @@
             "LEGACY_BOOTSTRAP_MANIFEST",
             "LEGACY_BOOTSTRAP_LOCATOR",
             "LEGACY_BOOTSTRAP_RECEIPT",
-            "LEGACY_ACTIVE_SLOT"
+            "LEGACY_ACTIVE_SLOT",
+            "KEY_TEMP_STAGING",
+            "COMMITMENT_TEMP_STAGING",
+            "FACT_INDEX_ENTRY"
           ]
         },
         "output_ref": {
@@ -7080,7 +7865,8 @@
             "R1_LEGACY_MIGRATION",
             "LOCATOR_CLEANUP",
             "KEY_FREE_BOOTSTRAP_DISPOSITION",
-            "NATIVE_PENDING"
+            "NATIVE_PENDING",
+            "FACT_INDEX_RESERVATION"
           ]
         },
         "revision": {
@@ -7297,7 +8083,8 @@
           }
         }
       ],
-      "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and explicit confirmation switch. Legal ordinary cleanup never requires recovery proof or consumption evidence."
+      "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and explicit confirmation switch. Legal ordinary cleanup never requires recovery proof or consumption evidence.",
+      "x-discriminator": "authorization_variant=ORDINARY_R1_CLEANUP must be present only on cleanup journal revisions whose phase is a normal ordinary phase. It is rejected on bootstrap and recovery-only rollback phases."
     },
     "virgin_key_provisioning_revision_pin": {
       "title": "Dedicated immutable raw pin for virgin first-key provisioning journal revisions",
@@ -7478,7 +8265,13 @@
         "updated_at",
         "never_public",
         "upgrade_proof_required",
-        "upgrade_consumption_required"
+        "upgrade_consumption_required",
+        "execution_mode",
+        "authorization_scope",
+        "planned_key_temp_ref",
+        "planned_commitment_temp_ref",
+        "planned_staging_root_ref",
+        "planned_directory_flush_state"
       ],
       "properties": {
         "record_type": {
@@ -7730,6 +8523,61 @@
         },
         "upgrade_consumption_required": {
           "const": false
+        },
+        "execution_mode": {
+          "enum": [
+            "INITIAL_PROVISIONING",
+            "AUTHORIZED_RECOVERY"
+          ]
+        },
+        "authorization_scope": {
+          "enum": [
+            "VIRGIN_KEY_PROVISIONING",
+            "AUTHORIZED_VIRGIN_KEY_PROVISIONING_RECOVERY"
+          ]
+        },
+        "planned_staging_root_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^auth/\\.virgin-key-staging/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+            }
+          ]
+        },
+        "planned_key_temp_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^auth/\\.virgin-key-staging/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/authority-map\\.key\\.tmp$"
+            }
+          ]
+        },
+        "planned_commitment_temp_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^auth/\\.virgin-key-staging/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/authority-map\\.commitment\\.json\\.tmp$"
+            }
+          ]
+        },
+        "planned_directory_flush_state": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": "REQUIRED_KEY_TEMP_FILE_AND_PARENT_FLUSH_BEFORE_NO_CLOBBER_PUBLISH"
+            }
+          ]
         }
       },
       "allOf": [
@@ -8072,6 +8920,124 @@
               "verifier_match"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "execution_mode": {
+                "const": "AUTHORIZED_RECOVERY"
+              }
+            },
+            "required": [
+              "execution_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorization_scope": {
+                "const": "AUTHORIZED_VIRGIN_KEY_PROVISIONING_RECOVERY"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 2
+              }
+            },
+            "required": [
+              "authorization_scope"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "execution_mode": {
+                "const": "INITIAL_PROVISIONING"
+              }
+            },
+            "required": [
+              "execution_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authorization_scope": {
+                "const": "VIRGIN_KEY_PROVISIONING"
+              }
+            },
+            "required": [
+              "authorization_scope"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "VIRGIN_PREPARED"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "planned_staging_root_ref": {
+                "type": "null"
+              },
+              "planned_key_temp_ref": {
+                "type": "null"
+              },
+              "planned_commitment_temp_ref": {
+                "type": "null"
+              },
+              "planned_directory_flush_state": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "enum": [
+                  "KEY_WRITE_PENDING",
+                  "KEY_COMMITTED",
+                  "COMMITMENT_WRITE_PENDING",
+                  "COMMITTED",
+                  "VERIFIER_VERIFIED",
+                  "COMPLETED",
+                  "ABORTED_BEFORE_KEY"
+                ]
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "planned_staging_root_ref": {
+                "type": "string"
+              },
+              "planned_key_temp_ref": {
+                "type": "string"
+              },
+              "planned_commitment_temp_ref": {
+                "type": "string"
+              },
+              "planned_directory_flush_state": {
+                "const": "REQUIRED_KEY_TEMP_FILE_AND_PARENT_FLUSH_BEFORE_NO_CLOBBER_PUBLISH"
+              }
+            },
+            "required": [
+              "planned_staging_root_ref",
+              "planned_key_temp_ref",
+              "planned_commitment_temp_ref",
+              "planned_directory_flush_state"
+            ]
+          }
         }
       ],
       "x-access-boundary": "Closed proof-free ACL-internal profile. It contains no raw K, serial/canonical/target, proof ID/digest, proof consumption ID/digest or nullable proof bypass field. Authority is this profile plus protected entry authorization and verified absent footprint."
@@ -8137,7 +9103,21 @@
         "planned_transition_id",
         "planned_old_outputs",
         "planned_new_outputs",
-        "rollback_step"
+        "rollback_step",
+        "old_generation_manifest_ref",
+        "old_generation_manifest_byte_length",
+        "old_generation_manifest_sha256",
+        "old_pair_pointer_ref",
+        "old_pair_pointer_byte_length",
+        "old_pair_pointer_sha256",
+        "planned_generation_manifest_ref",
+        "planned_generation_manifest_byte_length",
+        "planned_generation_manifest_sha256",
+        "planned_pair_pointer_ref",
+        "planned_pair_pointer_byte_length",
+        "planned_pair_pointer_sha256",
+        "planned_directory_flush_state",
+        "planned_pointer_state"
       ],
       "properties": {
         "record_type": {
@@ -8281,7 +9261,8 @@
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending.json$"
             }
           ]
         },
@@ -8309,7 +9290,8 @@
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator.json$"
             }
           ]
         },
@@ -8332,7 +9314,8 @@
           ]
         },
         "planned_pending_ref": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending.json$"
         },
         "planned_pending_byte_length": {
           "type": "integer",
@@ -8346,7 +9329,8 @@
           "const": "EXACT_R2_PENDING_JSON_V1_BYTES_SHA256"
         },
         "planned_locator_ref": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator.json$"
         },
         "planned_locator_byte_length": {
           "type": "integer",
@@ -8468,6 +9452,98 @@
             "ROLLBACK_LEGACY_ACTIVE_RESTORED",
             "ROLLBACK_FACTS_VERIFIED"
           ]
+        },
+        "old_generation_manifest_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest.json$"
+            }
+          ]
+        },
+        "old_pair_pointer_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/\\.pairs/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.current\\.json$"
+            }
+          ]
+        },
+        "planned_generation_manifest_ref": {
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest.json$"
+        },
+        "planned_pair_pointer_ref": {
+          "type": "string",
+          "pattern": "^intents/\\.pairs/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.current\\.json$"
+        },
+        "old_generation_manifest_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "old_generation_manifest_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "old_pair_pointer_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "old_pair_pointer_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "planned_generation_manifest_byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planned_generation_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "planned_pair_pointer_byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planned_pair_pointer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "planned_directory_flush_state": {
+          "const": "REQUIRED_BEFORE_CURRENT_POINTER_VISIBLE"
+        },
+        "planned_pointer_state": {
+          "enum": [
+            "ACTIVE_PAIR",
+            "ROLLBACK_OLD_PAIR",
+            "ROLLBACK_ABSENT"
+          ]
         }
       },
       "allOf": [
@@ -8545,6 +9621,24 @@
               },
               "popen_admission": {
                 "const": "NOT_REQUESTED"
+              },
+              "old_generation_manifest_ref": {
+                "type": "null"
+              },
+              "old_generation_manifest_byte_length": {
+                "type": "null"
+              },
+              "old_generation_manifest_sha256": {
+                "type": "null"
+              },
+              "old_pair_pointer_ref": {
+                "type": "null"
+              },
+              "old_pair_pointer_byte_length": {
+                "type": "null"
+              },
+              "old_pair_pointer_sha256": {
+                "type": "null"
               }
             }
           }
@@ -8588,6 +9682,28 @@
                 "minimum": 1
               },
               "old_locator_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "old_generation_manifest_ref": {
+                "type": "string"
+              },
+              "old_generation_manifest_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "old_generation_manifest_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "old_pair_pointer_ref": {
+                "type": "string"
+              },
+              "old_pair_pointer_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "old_pair_pointer_sha256": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{64}$"
               }
@@ -8829,6 +9945,204 @@
         }
       },
       "x-access-boundary": "ACL internal only. Contains no raw serial, raw key or target. A caller cannot mint provenance_mac without K; runtime recomputes it before arm. This proof is not an issuer authorization or recovery evidence token."
+    },
+    "fact_index_reservation_journal": {
+      "title": "ACL-internal immutable fact-index reservation journal",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "journal_id",
+        "revision",
+        "previous_journal_pin",
+        "journal_kind",
+        "journal_revision_ref",
+        "tool_id",
+        "tool_version",
+        "fact_domain",
+        "fact_id",
+        "generation_source",
+        "roles",
+        "object_refs",
+        "object_sha256",
+        "entry_ref",
+        "entry_byte_length",
+        "entry_sha256",
+        "phase",
+        "planned_old_outputs",
+        "planned_new_outputs",
+        "planned_directory_flush_state",
+        "created_at",
+        "updated_at",
+        "never_public"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "fact_index_reservation_journal"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "journal_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_journal_pin": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/journal_revision_pin"
+            }
+          ]
+        },
+        "journal_kind": {
+          "const": "FACT_INDEX_RESERVATION"
+        },
+        "journal_revision_ref": {
+          "type": "string",
+          "pattern": "^auth/journal-revisions/[0-9a-f-]{36}/[1-9][0-9]*-[0-9a-f]{64}\\.json$"
+        },
+        "tool_id": {
+          "const": "adbflow.protected.fact_index_reservation"
+        },
+        "tool_version": {
+          "const": "r2"
+        },
+        "fact_domain": {
+          "enum": [
+            "migration_fact_id",
+            "archive_fact_id"
+          ]
+        },
+        "fact_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "generation_source": {
+          "const": "OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION"
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]{3,80}$"
+          }
+        },
+        "object_refs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "object_sha256": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "entry_ref": {
+          "type": "string",
+          "pattern": "^auth/opaque-fact-id-index/(migration_fact_id|archive_fact_id)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+        },
+        "entry_byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "entry_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "phase": {
+          "enum": [
+            "PREPARED_ACL_ENFORCED",
+            "RESERVATION_WRITE_PENDING",
+            "ENTRY_CREATE_PENDING",
+            "ENTRY_COMMITTED",
+            "COMPLETED",
+            "ROLLBACK_REQUIRED",
+            "ROLLED_BACK"
+          ]
+        },
+        "planned_old_outputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/raw_output_pin"
+          }
+        },
+        "planned_new_outputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/raw_output_pin"
+          }
+        },
+        "planned_directory_flush_state": {
+          "const": "REQUIRED_AFTER_CREATE_IF_ABSENT_BEFORE_COMPLETED"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+        },
+        "never_public": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "const": 1
+              }
+            },
+            "required": [
+              "revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "previous_journal_pin": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous_journal_pin": {
+                "$ref": "#/$defs/journal_revision_pin"
+              }
+            }
+          }
+        }
+      ],
+      "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only."
     }
   },
   "allOf": [
@@ -11047,9 +12361,9 @@
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
     "implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW",
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
-    "candidate_iteration": "item186-r2-controlled-contract-revision",
+    "candidate_iteration": "item186-r2-f0f-hold-corrections",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "3fb3d9b0b7506fd19980f8376cc7ac9d84aeea857131d2cc99f5385fe695548b",
+    "semantic_projection_sha256": "d84b2efc19aa435349148d24e008578eb11428a423babee885f2b696abfdd5f0",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
