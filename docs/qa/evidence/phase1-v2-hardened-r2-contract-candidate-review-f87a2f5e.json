@@ -1,0 +1,10 @@
+{
+  "review_id": "QA-ADBFLOW-F87A2F5E",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "candidate": {"commit": "f87a2f5eb56988cfcc62b3e4d6c7c8a8bc34b2d0", "tree": "d0397dbb7c25f985025858be21b91c87118018bf", "parent": "589c90e865d7da680cffc1b663372f99b41e2ff4", "signature": "N", "unsigned": true},
+  "qa_base_head": "1b195bd59eac220eeaa3822be21a8dc375d1bd46",
+  "checked": {"git_chain": "PASS", "delta": "five allowed contract/docs/validator files", "direct_probe": "import exact f87 validator and inspect seal attributes"},
+  "not_run": ["archive hashes/member audit", "renderer/validator/self-test1167", "unittest85", "name-set digest and historical sets", "BC/CE/F/HMIG/ELOCK/P0/P1 matrices", "full HCONS valid/invalid oracle execution"],
+  "blocker": {"id": "QA-R2-SEAL-FORGE", "severity": "P0", "lines": ["tools/validate_contract_v2.py:1254 ProductionTrustComposition", "require_production_trust_composition:1283", "require_protected_authorization_context"], "observed": {"private_seal_accessible": true, "protected_context_seal_accessible": true, "seal_type": "object"}, "finding": "sealed dataclasses use module-private sentinel object and type identity only; caller can import sentinel and construct exact dataclass or object.__new__/setattr, bypassing authority boundary.", "required_fix": "Remove forgeable authority objects from public oracle inputs; use internal protected composition/factory immediately consumed, or non-exportable OS/process capability/keyed attestation. Add direct adversarial tests importing private seal and forging dataclass/object."},
+  "cfc_runtime": "41 PASS/45 FAIL/7 BLOCKED not inherited; real Windows/fake-root/new runtime SHA93 pending"
+}
