@@ -7,6 +7,7 @@
 | candidate parent | `5b650c9122ea00ec695f8596ef7fb967d375467a`（权威 freeze，唯一父） |
 | QA harness 父基线 | `1176b6ac0db521dc754bdfe45c8f866a0a01114b` |
 | harness source bundle SHA-256 | `0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a` |
+| adapter / QA 执行提交 | `af99867e03c7632f0279668817b6b8aa7cff9153` |
 | 精确 archive | Git `core.autocrlf=false archive`；2744320 bytes；SHA-256 `22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02` |
 | 执行边界 | 仅合成 K/对象、授权 QA 自有 OS 临时根、候选归档真实 Python 公开入口、真实 Windows 文件/OS 锁/子进程；无真实 ADB、设备、网络、凭据、安装状态根 |
 | 总门禁 | **FAIL**：41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN，harness rc=1 |
