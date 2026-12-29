@@ -387,7 +387,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w()
     review = contract["candidate_review"]
     w(f"父提交 `{contract['revision']['parent_authority_commit']}` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严，架构师提供正式候选方向但尚未签发 r1。架构师与独立 QA 均为 `{review['architect_signoff']}` / `{review['independent_qa_signoff']}`；未宣称产品 PASS、发布、实现启动或真机权限。")
-    w(f"本返工覆盖架构与独立 QA 对 `{review['prior_candidate_review']['commit']}` 的 HOLD：在同一新 unsigned 候选闭合 QA-FFA-02 的 nullable numeric 关键字误拒（numeric 关键词仅作用于数值 JSON instance，UNINITIALIZED_VERIFIED 且 epoch_pin=null 合法）、递归数组 items 与整个 trust-anchor registry 的所有 sibling 条目校验、fresh consumption 必须显式提供 exact subject_raw bytes，以及 RFC3339 Z/显式 offset 归一同一 UTC instant 后比较；同时完整保留 QA-FFA-01/HOLD-1 全主入口 closed schema 与 provisioning raw journal pin、HOLD-2 cleanup phase→output 矩阵、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 回归。")
+    w(f"本返工覆盖架构对 `{review['prior_candidate_review']['commit']}` 的 HOLD：在既有 QA-FFA-02 nullable numeric、递归数组 items 与完整 registry/sibling 校验、fresh consumption 强制 subject_raw、QA-FFA-01/HOLD-1、HOLD-2、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 静态边界全部保留的基础上，统一收紧 RFC3339 trust timestamp 为可选 1-6 位分数秒（精确微秒）；7 位及以上分数秒直接拒绝且绝不截断，offset 归一同一 UTC instant 后执行所有时间顺序与边界比较。")
     w()
     w("## M7 精确变更与 90c 不变语义")
     w()
@@ -415,7 +415,7 @@ def render_review(contract: dict[str, Any]) -> str:
     w("- **QA-FFA-02 nullable numeric 语义**：共享 schema checker 的 minimum/maximum/exclusiveMinimum/exclusiveMaximum/multipleOf 仅应用于数值 JSON instance（排除 bool/null）；null 只受 nullable type 与条件分支约束，因此 UNINITIALIZED_VERIFIED + epoch_pin=null 通过 schema、epoch/time oracle 与 integrated provisioning，PINNED + null、负数、bool、非整数 1.0、字符串及 epoch/phase 错配全部 fail-closed 且零状态变化。")
     w("- **递归数组 items 与全 registry 锚校验**：schema checker 递归校验所有 array items（含嵌套数组/对象及全部适用关键词）；oracle_anchor_lookup 在返回所选 digest 前验证 registry 完整 closed schema 与每个 sibling 条目，任何 extra/缺 required、非法 UUID/kind、零 binding digest、非法 active window 或重复 anchor_id 都在 authorization、consumption、proof/evidence、provisioning、migration、cleanup 与 bootstrap 之前拒绝，active 与可恢复状态不变。")
     w("- **fresh consumption subject_raw 必填**：oracle_trust_consumption 移除 subject_raw 默认跳过；新消费必须先提供 exact bytes 并核对 length/SHA 后返回 NEW_SUBJECT_CONSUMED，省略/None/错字节均拒。仅同 journal 既有 closed consumption 的精确幂等重放可在 schema、immutable pins 与授权关系全部通过后安全传 None，跨 journal/回滚重放仍拒。")
-    w("- **RFC3339 offset 统一口径**：接受 Z/z 或显式数字 offset，比较前严格解析并归一至同一 UTC instant；测试覆盖等价 +08:00 与 Z 写法、not_after 等号过期边界、naive/缺 offset/畸形时间拒绝。")
+    w("- **RFC3339 1-6 位分数秒精确时间口径**：接受 Z/z 或合法显式数字 offset；小数秒仅允许 1-6 位，无小数秒表示零微秒，7 位及以上直接拒绝且绝不截断。parser、trust_time_policy.pattern、contract/schema 全部 date-time 字段 pattern、生成文档、renderer、validator 与测试统一；所有 verified_at/consumed_at/not_after/now/anchor window/journal created_at/updated_at 比较都使用解析后的精确微秒 UTC instant。测试覆盖 .000001Z < .000009Z 实际排序、consumed-before-verified 拒绝、合法 reverse/order 接受、verified_at/not_after 等号边界、offset 等价归一、7/9 位小数秒拒绝、非法日期/时间/时区拒绝及失败零状态变化。")
     w("- **保留 90c 语义**：" + "；".join(review["preserved_90c_semantics"]) + "。")
     w("- **明确未做**：本提交只改契约/schema/生成文档/渲染与验证工具；生产 runtime、官方 tests、认证、QA、v1、历史证据、真机与其它分支未改。")
     w()

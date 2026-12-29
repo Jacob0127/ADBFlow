@@ -2,7 +2,15 @@
 
 本文件是返工候选的审阅与决策备忘，不是架构师签发、独立 QA、发布、实现、认证、产品 PASS 或真机授权。合同身份仍为 adbflow-phase1-v2-hardened-r1 / schema 2.1；状态为 CANDIDATE_PENDING_ARCHITECT_SIGNOFF，final_authority=false，authoritative_runtime_contract=false，架构师与独立 QA 均 PENDING_NOT_SIGNED。
 
-修订元数据：candidate_iteration=r1-review-rework-6，直接替代 unsigned/HOLD 的 03372d8df34ef783e795bab090cd345a43a1e6df。03372、ffa5、b077、42a9、84d、7939 均仅保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+修订元数据：candidate_iteration=r1-review-rework-7，直接替代 unsigned/HOLD 的 3e51139ffa30e4f08187509264755a26c226aa8f。3e51139f、03372、ffa5、b077、42a9、84d、7939 均仅保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+
+## 架构 3e51139f HOLD：RFC3339 分数秒限制 1-6 位与精确微秒时间顺序
+
+架构独立复核确认上一候选的 QA-FFA-02、递归数组 items、完整 registry/sibling、fresh consumption bytes、HOLD-1/HOLD-2、真实 90c fixture、tar 长度差异与旧回归均通过，但发现 parse_rfc3339 虽接受任意长度小数秒，datetime.fromisoformat 只保留 6 位微秒，导致 .0000009Z 与 .0000001Z 被截断成相同时刻。候选按架构裁定采用明确受限 profile：RFC3339 trust timestamp 允许 Z/z 或合法显式数字 offset，小数秒仅允许 1-6 位；无小数秒表示零微秒，7 位及以上直接拒绝且绝不截断。
+
+parse_rfc3339、trust_time_policy.pattern、contract 与 schema 中全部 79 个 date-time 字段 pattern、生成文档、renderer、validator 与 self-tests 已统一。pattern 同时约束日期/时间/秒/offset 结构，parser 仍用严格 calendar/offset 解析后归一同一 UTC instant；所有 verified_at <= consumed_at、verified_at < not_after、now 窗口、anchor active_from/active_until、journal created_at/updated_at 及 proof/consumption/provisioning 组合入口都在解析后的精确微秒 instant 上比较。
+
+新增测试覆盖 .000001Z < .000009Z 的实际排序、.000001Z/.000009Z/.000010Z 微秒窗口、consumed-before-verified 拒绝、verified_at 等号接受、not_after 等号过期、verified_at >= not_after 拒绝、合法 reverse/order 接受、+08:00 与 Z 等价归一、7/9 位小数秒在 parser/schema/proof/consumption/provisioning 中拒绝、空小数秒/缺 offset/小时 24/秒 60/offset 24/非法日历日期拒绝，以及失败时输入零变化。原 746 项回归全部保留并扩展。
 
 ## QA-FFA-02 与架构补充：nullable numeric、递归 items、全 registry 与 subject_raw
 
@@ -35,7 +43,7 @@ cleanup recovery 与 presence helper 现由单一 CLEANUP_PHASE_OUTPUT_MATRIX �
 
 QA-B077-01..08 全部保留：standalone/integrated expected trust/actor/root/auth token 无默认必填；迁移跨对象关系与全 phase count/schema/raw pin；active-slot 与 cleanup-presence 分支；legacy raw/manifest/receipt 与 R1 真 pending 绑定；registry 全局 UUID 唯一；bootstrap raw-first resume/fault/output guards；实际冻结 90c 六字段 schema 1.0 compact ASCII sorted JSON+LF 255-byte fixture（SHA256 f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f）与独立 dev2.0 fixture。
 
-H1 public raw-record digest 封闭、H2 OS CSPRNG opaque fact ID/跨记录等值/索引、F4 cleanup journal 三族交叉矩阵、QA-84D-03 runtime trusted provenance 门禁、Option A、M2 纯本地 dispose、三态/verified、Popen 不可逆、marker 零例外、B3 canonical lock/epoch、SSID、14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节保持不变。新 semantic projection 由当前契约重算并 pin 为 62c719af7222f27f44ff5ea8c01121a58247821da7f8943f98f7696a918fe27d。
+H1 public raw-record digest 封闭、H2 OS CSPRNG opaque fact ID/跨记录等值/索引、F4 cleanup journal 三族交叉矩阵、QA-84D-03 runtime trusted provenance 门禁、Option A、M2 纯本地 dispose、三态/verified、Popen 不可逆、marker 零例外、B3 canonical lock/epoch、SSID、14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节保持不变。新 semantic projection 由当前契约重算并 pin 为 0269d98878a3a73c49bcc8c436af58dd51a2d4b20761e0cbf405c193c37262c6。
 
 仅变更 src/adbflow/contract_v2.json、contract_v2.schema.json、生成 docs/phase1/contract-v2.md、生成候选 review、本 memo、renderer 与 validator；未改生产 runtime、官方 tests、README、v1、认证、QA、历史报告、真机、main 或其它 worktree，也未 push/merge/rebase/reset/amend。
 
