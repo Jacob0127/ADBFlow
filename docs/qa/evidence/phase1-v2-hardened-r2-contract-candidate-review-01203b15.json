@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "review_id": "QA-ADBFLOW-01203B15",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "candidate": {"commit": "01203b159dbc0732eadf07df1cdfd386f04b9791", "tree": "067bd9a86d91a69945bb8f0ab1833195616d3df7", "parent": "f2b35c43d72f42c9c93e52551b3c326b11a29e77", "signature": "N", "worktree": "clean", "unsigned": true},
+  "qa_base_head": "927ab23dc9c1931122951eb979709d387d43aa49",
+  "completed_checks": {"diff_names": ["M tools/validate_contract_v2.py"], "diff_stat": "74 insertions, 0 deletions", "contract_schema_docs_renderer": "blobs identical to parent f2b", "inference": "only additive validator label-count/guard code; parent semantic oracle unchanged"},
+  "status": {"object_chain_clean_diff": "PASS", "archive_012": "NOT_RUN", "offline_012_runs": "NOT_RUN", "stdout_name_digest_012": "NOT_RUN", "negative_guards_012": "NOT_RUN", "parent_f2b_label_sets": "PASS_EXISTING_QA_OUTPUT"},
+  "parent_f2b_label_sets": {"b966": {"old": 971, "retained": 969, "absent": 2, "new": 83, "sum": 1052}, "f0f": {"old": 961, "retained": 892, "absent": 69, "new": 160, "sum": 1052}, "5b65": {"old": 860, "retained": 854, "absent": 6, "new": 198, "sum": 1052}},
+  "not_claimed": ["012 tar/zip hashes reproduced", "012 actual 1052 run", "012 stdout set SHA cd98377c...bf78 independently calculated", "four negative guards independently executed"],
+  "inherited_parent_p0": ["BC-01 rollback bypass authored consumption", "BC-02 pre-consumption integrated recovery loop", "BC-03 healthy LOCATOR_WRITTEN hidden pair false reject", "BC-04 ACTIVE_SWITCH_WRITE_PENDING matrix mismatch", "BC-05 cleanup write-pending exact post-write crash images rejected", "BC-06 CLEARED count-only omits raw manifest/pointer closure", "BC-07 native transition skip/backward", "BC-08 native non-CREATE old roles omitted", "BC-09 bootstrap ROLLED_BACK terminal reopen", "BC-10 virgin footprint 15 vs normative 18 paths", "BC-11 fact entry slot unbound domain/fact id", "H-CONS-001 arbitrary consumption bytes self-consistent digest accepted"],
+  "boundary": "Architecture supplied direct loaded-oracle results on f2b; QA confirms 012 only additive validator diff and does not rerun full BC probes. No runtime/Windows/OS/product PASS; 7 BLOCKED remain; new candidate rework and new runtime SHA 93-item rerun required."
+}
