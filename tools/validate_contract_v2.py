@@ -209,6 +209,13 @@ BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
 R2_SEMANTIC_PROJECTION_SHA256 = "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a"
 R2_PROJECTION_KEY_COUNT = 98
 R2_PROJECTION_UTF8_BYTES = 535594
+SELF_TEST_EXPECTED_TOTAL = 1052
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "cd98377c08e012e834a1c146cc6a7c0053cd1946e1addcf7e5904869a8c7bf78"
+PARENT_SELF_TEST_LABEL_ACCOUNTING = {
+    "b96653c0": {"parent_total": 971, "retained": 969, "absent_or_replaced": 2, "new_only": 83, "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"},
+    "f0f219ed": {"parent_total": 961, "retained": 892, "absent_or_replaced": 69, "new_only": 160, "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"},
+    "5b650c91": {"parent_total": 860, "retained": 854, "absent_or_replaced": 6, "new_only": 198, "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"},
+}
 R1 = REVIEWED_FROZEN_CANDIDATE_COMMIT
 AUTHORITY_STATUS = CANDIDATE_STATUS
 ARCHITECT_SIGNOFF = {
@@ -5617,6 +5624,68 @@ def state_binding(state: dict[str, Any]) -> str:
     return state["journal"]["actor_binding_digest"]
 
 
+def self_test_name_set_sha256(names: list[str]) -> str:
+    if type(names) is not list or any(type(name) is not str or not name for name in names):
+        raise ContractError("self-test label set contains non-string or empty names")
+    return hashlib.sha256("\n".join(sorted(names)).encode("utf-8")).hexdigest()
+
+
+def validate_parent_label_accounting(*, self_total: int, parent_total: int, retained: int, absent_or_replaced: int, new_only: int, label: str) -> None:
+    if type(self_total) is not int or type(parent_total) is not int or any(type(value) is not int or value < 0 for value in (retained, absent_or_replaced, new_only)):
+        raise ContractError(f"label accounting {label}: count types invalid")
+    if retained + absent_or_replaced != parent_total:
+        raise ContractError(f"label accounting {label}: retained+absent_or_replaced={retained + absent_or_replaced} parent_total={parent_total}")
+    if retained + new_only != self_total:
+        raise ContractError(f"label accounting {label}: retained+new_only={retained + new_only} self_total={self_total}")
+    if retained > parent_total or retained > self_total or new_only > self_total:
+        raise ContractError(f"label accounting {label}: retained/new exceeds set total")
+
+
+def validate_self_test_label_accounting(names: list[str], *, expected_total: int = SELF_TEST_EXPECTED_TOTAL, expected_name_set_sha256: str = SELF_TEST_EXPECTED_NAME_SET_SHA256, parent_accounting: dict[str, dict[str, Any]] = PARENT_SELF_TEST_LABEL_ACCOUNTING) -> str:
+    if type(names) is not list:
+        raise ContractError("self-test label accounting requires a name list")
+    if len(names) != expected_total:
+        raise ContractError(f"self-test label accounting total mismatch: observed={len(names)} expected={expected_total}")
+    if len(set(names)) != len(names):
+        raise ContractError("self-test label accounting duplicate or missing names")
+    actual_sha = self_test_name_set_sha256(names)
+    if actual_sha != expected_name_set_sha256:
+        raise ContractError(f"self-test label name-set digest mismatch: observed={actual_sha} expected={expected_name_set_sha256}")
+    for parent, row in parent_accounting.items():
+        if type(row) is not dict:
+            raise ContractError(f"self-test parent label accounting row invalid: {parent}")
+        required = {"parent_total", "retained", "absent_or_replaced", "new_only", "parent_name_set_sha256"}
+        if set(row) != required or re.fullmatch(HEX64, str(row.get("parent_name_set_sha256"))) is None:
+            raise ContractError(f"self-test parent label accounting row shape/hash invalid: {parent}")
+        validate_parent_label_accounting(self_total=expected_total, parent_total=row["parent_total"], retained=row["retained"], absent_or_replaced=row["absent_or_replaced"], new_only=row["new_only"], label=parent)
+    return actual_sha
+
+
+def verify_label_accounting_negative_guards(names: list[str]) -> None:
+    # These guards are assertions, not appended to the named self-test rows, so the frozen total remains exact.
+    bad_cases = (
+        (names[:-1], "total mismatch", "total"),
+        ([*names[:-1], names[0]], "duplicate", "duplicate"),
+        ([names[0] + " mutated", *names[1:]], "name-set digest mismatch", "name-set"),
+    )
+    for bad_names, expected, label in bad_cases:
+        try:
+            validate_self_test_label_accounting(bad_names)
+        except ContractError as exc:
+            if expected not in str(exc):
+                raise ContractError(f"label accounting negative guard {label} raised wrong error: {exc}") from exc
+        else:
+            raise ContractError(f"label accounting negative guard {label} accepted corrupted names")
+    row = copy.deepcopy(PARENT_SELF_TEST_LABEL_ACCOUNTING["b96653c0"])
+    row["retained"] -= 1
+    try:
+        validate_parent_label_accounting(self_total=SELF_TEST_EXPECTED_TOTAL, label="b96653c0", **{key: row[key] for key in ("parent_total", "retained", "absent_or_replaced", "new_only")})
+    except ContractError:
+        pass
+    else:
+        raise ContractError("label accounting negative guard arithmetic accepted off-by-one retained count")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true", help="inject corrupt contract/schema fixtures after normal validation")
@@ -5642,6 +5711,11 @@ def main() -> int:
         if failed:
             print(f"SELF_TESTS_FAILED {len(failed)}/{len(tests)}")
             return 1
+        test_names = [item["name"] for item in tests]
+        label_set_sha = validate_self_test_label_accounting(test_names)
+        verify_label_accounting_negative_guards(test_names)
+        bounded = ", ".join(f"{parent}={row['retained']}+{row['new_only']}={row['retained'] + row['new_only']},absent={row['absent_or_replaced']}" for parent, row in PARENT_SELF_TEST_LABEL_ACCOUNTING.items())
+        print(f"SELF_TEST_LABEL_ACCOUNTING_OK total={len(test_names)} unique={len(set(test_names))} name_set_sha256={label_set_sha} {bounded} negative_guards=4")
         print(f"SELF_TESTS_OK {len(tests)}/{len(tests)}")
     return 0
 
