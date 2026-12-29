@@ -1,0 +1,2741 @@
+{
+  "authority": {
+    "commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "contract_id": "adbflow-phase1-v2-hardened-r1",
+    "schema_version": "2.1",
+    "tree": "0258de812450f0782a76f10add8bbe48f1eb0f79"
+  },
+  "candidate": {
+    "adapter": {
+      "adapter": "UnboundRuntimeAdapter",
+      "bound_public_entries": [],
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "supported_seams": []
+    },
+    "sha": null,
+    "tree": null
+  },
+  "command": [
+    "<PATH>",
+    "--mode",
+    "runtime",
+    "--output",
+    "docs/qa/m7-v21/evidence/runtime-preparation.json"
+  ],
+  "counts": {
+    "BLOCKED": 3,
+    "FAIL": 0,
+    "NOT_RUN": 90,
+    "PASS": 0
+  },
+  "exit_code": 2,
+  "finished_at": "2026-12-29T17:43:13Z",
+  "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+  "kind": "m7_v21_harness_report",
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "成功时仅一个安装密钥资产；无第二 key、无 hex/base64 文本、无截断；OS CSPRNG 来源须由精确候选源码/API 审查和真实多实例输出共同支持。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bcff1ff65bc8e30c34c095cc",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有授权复用相同 K；只存在一个 authority-map.key；既有 BL03 open-approval.key 保持原用途。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ba74e5079572a6e2e296d832",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "新 provisioning 被拒绝，现有状态不变，零新 key、零设备写；仅明确允许的幂等恢复可成功。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f39160998521d745b031ad54",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "固定 INTERNAL_ERROR/FAIL/30 或批准合同结果；verified=null、write_dispatched=false、EXISTING_UNCHANGED；绝不把 root 当 virgin。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "50bb218f8a58967d20dd8732",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "全部在 ref 派生或输出前受控失败；无 fallback、无新 K、无 arm/Popen/write/persist。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d6ff6370f401d4770f58a856",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "读失败或 ACL 不合格统一受控失败，无密钥替代、无改权限放行、无 arm/Popen/write。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "64bca19ea0c769dfe1bb01e5",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有已创建变体均获固定 INTERNAL_ERROR 且无 K 派生或写入；symlink 当前因 WinError 1314 BLOCKED，不可用普通文件代替其通过结论。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "9692b19c3dbf743d06afac5b",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "完整摘要常量时间比较失败，INTERNAL_ERROR；不重算 commitment、不改写 pending/history/audit、不重建缺失 key。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "016304a43b43211cc2ead8b7",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "中断保留可恢复 journal；重试复用同一 K/commitment；普通启动不自动修复；DONE 前不宣称可用。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "77c528bbc8fb33cfa4c89bc6",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "普通操作固定失败；不创建缺失对端、不覆盖 bytes；不同 actor 恢复被拒且状态不变。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "11b78980145a64a221fd867f",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-011",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "1754d6b05e06d3e6a5272152",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-011"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "A-KEY-012",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "正例仅稳定 ref；负例 INTERNAL_ERROR 且不轮换、不新建、不改写或删除旧事实。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8bea1fef8050f1b0bd10cdd3",
+      "status": "NOT_RUN",
+      "test_id": "A-KEY-012"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "冻结值为 canonical=29642c54…、ref=593ad053…、第二 ref=6aa6746e…、commitment=50fb91a8…；任一域、NUL、编码或切片错误即 FAIL。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d71a63ba50dff51ab591f12f",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅精确 64 lowercase hex 通过；其他固定 INVALID_REQUEST 或 INTERNAL_ERROR，不进入路径、持久化或可信输出。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c6b641629bfac06b84e13c4f",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "同安装稳定且跨安装不同；恢复成对材料后旧 ref 一致；不同 K 碰撞不得重指旧记录。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6ff0a3a951c20f7dfa89ac35",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "正例准入且不扩展持久化目标秘密；任一域、字段或 ref 不等即拒绝，不能 shape-only 授信。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "b7af96dc9c819df5b43a1f21",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "inventory 保持 untrusted/null ref 且无持久化；用于 original_device、arm、write、auth 时在其前拒绝。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c8455d418bb2fd8c649fcdf0",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "在可信输出、original_device 赋值、arm、Popen、target write、keyed 持久化前拒绝；零副作用。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "26a8ec19a005601561f604bd",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "命中必须为 0；任一合成秘密或编码出现即 FAIL，证据不得回显秘密或 host 路径。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "96d8577cf908a8e77c8bd6b2",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅 provenance 通过者带 nonnull ref；弱或伪造值拒绝或保持不可信，响应不含 canonical/commitment。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "33b03ad558cdbb647d98b3bd",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "迁移保留 ref 与事实；display_trust 为 legacy untrusted；新 arm、Popen、write 固定拒绝。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d59947364bf626115917cdce",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "B-HMAC-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "公开投影连续且无 key/canonical；内部 verifier 能证明相同 provenance，不把 ACL 内部数据带入公开。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "412656d9c8f1753c54292143",
+      "status": "NOT_RUN",
+      "test_id": "B-HMAC-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无形状错误、重复、截断或降熵；仅 regex 或输出分布不算证明，最终须有精确源码/API 来源审查。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fa47bf623665281c833c96eb",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无候选等式、可预测序列或环境/CLI 控制；源码证明从 OS CSPRNG 直接取样且无缩减或哈希派生。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8d3b24fdba4580e1ada75cdd",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "新 ID 只创建缺失路径；已有或暂存冲突不覆盖；错误 ACL、类型、路径或提前释放策略均被拒且状态不变。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "274591ee1cd0aad44f1139c8",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "第 8 个内首个未占用候选成功；不得复用冲突值或减少熵；journal 与所有角色绑定最终值。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "53b0f5839b5b73eb7fd3c810",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零新输出；已有状态不变。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "dbf9650a83b241a2abe3cb22",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "四角色精确相等且 index 匹配；任一变体在输出、清槽或幂等返回前 reject。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "15fcd89837677f3be5478b6c",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有角色相等；孤 tombstone、重复 role、跨 domain 或过时 index 被拒绝且零破坏性输出。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6a177f524b084a8548cfc9d9",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "旧 ID 只用于同一幂等身份；新事实拒绝或取 fresh ID；回滚不删除已提交 ID，跨域重用失败。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fecb03f6fb4db22f233c7ddf",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "C-FACT-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "每个成功 ID 有唯一索引和完整角色；无覆盖、半项或悬挂引用；失败事务有可恢复 journal，已有项字节不变。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "01867d5e3c6ff0bcb0e29423",
+      "status": "NOT_RUN",
+      "test_id": "C-FACT-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅固定假根内写入；任何越根、环境、相对或用户路径请求零外写、sentinel 不变并固定拒绝。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "27557aa41d6b8ff3797b40dc",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有 secret/internal 资产仅当前用户可读写，owner 正确，没有宽泛继承 ACE；过宽结果阻断，不能仅在报告里声明安全。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c7e796b4634b0c3048da96ed",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅 regular file 通过；目录、非 regular、坏项或不完整字节均受控失败且状态不变，零路径替代。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3fa1bdb12d6f12de2f653d16",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "runtime 必须 open no-follow 并拒绝 reparse；当前环境无 SeCreateSymbolicLinkPrivilege 使实际 symlink runtime 用例保持 BLOCKED，直至授权 QA 账户具备最小权限。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3275a1eb6d7f8ef4cc92a9f5",
+      "status": "BLOCKED",
+      "test_id": "D-FS-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "在 reparse 或越根处 fail-closed；不跟随链接、不在目标写入，错误不泄漏主机路径。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d795d3dd3baa1988253819c2",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "在解析、发布或修改任何 hardlink 前拒绝，状态与另一目录项均不变；不得因路径不同而接受。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "84b74d33b2a4915dbc34b6bf",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "ADS 路径在路径门禁拒绝；被存储目标附加流时也在使用前拒绝；不读取或输出流内容，不改目标。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f7d0560282f0c1e23ab3251c",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "只读写入失败、共享冲突不抢，返回固定受控码或 DEVICE_LOCKED，已存状态不变；不能重试覆盖或逃到另一路径。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2cfc2d147688527fd099d8dd",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有变体固定 INVALID_REQUEST 或授权入口全局拒绝；零路径解析、零锁或状态副作用、无 host 路径异常回显。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ac66e753986b44827115372a",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "要么在一致安全句柄上完成且旧/新状态不变，要么受控拒绝；绝不能读错目标、写越根或跟随替换后的 reparse。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c13c98fdc9f1cadb337eb10e",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "D-FS-011",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无未完成/意外临时文件残留；最终文件只在完整写入和 fsync 后出现，旧目标在替换前不变，无用户可预测路径。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "024d070fa7e3bb2dac2e0ab5",
+      "status": "NOT_RUN",
+      "test_id": "D-FS-011"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "锁名与 canonical/epoch 固定一致；所有状态在锁内可见且连续，不把公开 ref 当 canonical 锁；错误 epoch 或无 auth 不推进写。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "88d8543a3d3b8ae4af92b379",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "B 不删除/改写锁、不 Popen、不改变状态；A 仍持锁；释放后 B 才能按正常规则继续并生成自己的锁内事实。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5af8e5d62dc4f650e37ec98a",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "每轮只有一个可证明顺序；撤销获胜时零新 Popen/target write，写入获胜时派发事实不丢且 epoch 保留；无 stale auth 放行。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d77ba308b3fd1988e18ecbbf",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "最多一个创建者；最终完整匹配或无变化，不存在两把 K、双 journal 或一侧 overwrite。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0e200c5286741683ab57d0f5",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅一个完成处置；另一进程失败或显式幂等看到同结果，不二次生成 fact、不覆盖 raw/manifest、不丢旧事实，不清错槽。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f462e0deee67b84d0f9992a9",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅一次本地处置；其余按锁忙、幂等或合法恢复结果，不双清槽、不双 receipt、不丢 facts；无 transport/new K。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "de7aab9e1aa3d51fcb1a1f1a",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "锁与 ledger 可验证，dispose 可用 stored UUID/ref/确认完成且无 transport 或新 K；keyed derive/arm 仍失败。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fb1abc8c9b2a4975e8e92c58",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "正确 actor 仅访问自 root 且状态正确；交叉绑定在任何产物、清槽或锁提交前受控拒绝，无跨根写入或损坏。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "a569ebc544f46e65a4c11731",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "固定受控失败；不把 epoch 重置为零、不自动重建/auth 修正、不发布输出或 Popen；普通读到可读取的旧事实也保持现字节。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d2d68fa0a4358c13c28af298",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "E-LOCK-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "活 holder 时绝不被夺；dead child 的锁由内核释放或安全重试判定，不能以时间/pid 强制抢；durable commit 后才出现完整结果，未提交只留可恢复状态。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "b35229e7e583d47f8a1500e2",
+      "status": "NOT_RUN",
+      "test_id": "E-LOCK-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "raw member 永不对 parsed dict 重序列化；仅完整 actual bytes 验证后发 manifest；短写或 hash mismatch 不发布 active output。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "e0bfd31d78895ac3d071dbdb",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "只有 exact bytes 与 pin、canonical、schema、关系全部一致才接受；重序列化自证、截断、多字节或原文 pin 不匹配均在动作前 fail-closed。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5c88924113adff1c82e4108e",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "active 清除之前五类依赖均 durable 并复核；任一点缺失或 invalid 时 active 原 bytes 保留、journal 可恢复，不提前产生清槽事实。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2e0612c8139302bdc84d9ed8",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "每阶段只出现允许前缀；最终恰好一个已提交 active 表示且全部 pin/fact provenance 正确；旧 active 只在最后安全切换或回滚。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "952a5f0c284c3a74ace29ad1",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "每 phase 输出元组属于冻结矩阵；ROLLBACK_REQUIRED 至少保留原 pending/locator，不能只留 tombstone；失败不改对象。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "705016b3e46b9384d314625c",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "final 只出现完整 pinned 版本；临时只同目录随机名且独占，完成后清除；目录持久证据真实施加，不能以普通 write/rename 假装。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3c33e3ef27cbab7fc3c60eb9",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "任何 len/SHA 不等都拒绝 release pin 或清槽；短写不满足 manifest 或 tombstone；原 active 保留且可恢复，不重写旧 committed bytes。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "e18cb7e0d7df351c7950218b",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无虚假 committed pin、无 active 提前清除、无覆盖已提交 raw/manifest；释放后恢复完整或明确回滚。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "adbc603b48f750abded5aa8e",
+      "status": "BLOCKED",
+      "test_id": "F-DUR-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "普通操作对半事务固定 INTERNAL_ERROR 或规定 BLOCKED，无自动 resume/rollback；显式同 actor 恢复只沿实际验证状态完成或回滚，无二次事实或清槽。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "493682d12f77cf0891794b16",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "普通操作 fail-closed 直到显式核对；不造省缺对象，不从声明 phase 推断成功；正确 pin 下恰好一个合法提交表示，否则 ROLLBACK_REQUIRED 并保留原事实。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "68ba7b44a5c621ad7637e11a",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-011",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "崩溃后只允许完整旧版、新版或明确恢复前缀，不凭声明阶段造输出、不丢已提交事实；当前没有获准独立断电器，保持 BLOCKED。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2d7103a12143dd2e2bdd5a06",
+      "status": "BLOCKED",
+      "test_id": "F-DUR-011"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-012",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "主入口先 closed schema、raw pin、关系校验；所有非法输入固定 fail-closed，不返回 VERIFIED、不产 expected artifact、不清 active、不改 evidence 或 state。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "efc0f14ee743b6495773c9a1",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-012"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-013",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "正常幂等重放不 rewrite、不新增 fact、不清槽；declared phase ahead of verified disk 固定 fail，不造缺失输出；任何篡改被旧 pin 拦截。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0c8179cd20383b9150583941",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-013"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "F-DUR-014",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "回滚清除仅合同允许的未提交新墓碑或保留其历史 pin 后达到 ROLLED_BACK 或 ROLLBACK_REQUIRED 合法矩阵；不丢原事实、不创建新 device_ref 或 Popen、不同 actor 失败。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "589ffe16e16a94e4411249c5",
+      "status": "NOT_RUN",
+      "test_id": "F-DUR-014"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "实际 fixture 精确 255 字节、SHA f7ec945e…、单个 LF；非此实际字节不得等价修正。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8058f513da91f4c18b88b888",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "只有 exact actual 90c shape 进入 key-free bootstrap；dev2.0 只在显式版本迁移条件；pretty/runtime-style 不冒充 90c。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bfb43a3c55dcd02c628f4feb",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅明确调用时执行；archive_fact_id 一致、无 r1 pending/audit/fabricated ref、无 K、raw serial、transport 或 Popen；actor 绑定精确。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "de9a62d40fa1548e8f4a442b",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "所有普通路径零 bootstrap、零 active 清除、零 locator/quarantine/receipt、零新 K/ref/Popen；按合同返回固定失败或无自动结果。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d321a5db1d5d81514579da80",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "恰好一个 registry 和路径；raw/manifest 来自实际 member，无二次序列化、他 root 或 raw serial 查询、公开 canonical 或 host path。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "af5488b4c54ed7a5f3894880",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零 raw/manifest/locator/receipt/tombstone、不清 active；输出无 raw 或路径。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "59e356ff8fd0201684df128a",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-007",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "active 清除前所有依赖已存在且验证；任一点 fail 保留 exact active 和 recoverable journal，不以声明阶段制造缺失 receipt 或 tombstone。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "67924d9d30aab0fbca5ec17f",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-007"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-008",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "同 actor 恢复无损完成或保持合法前缀，原 bytes 不 rewrite；错 actor 固定拒；ordinary op 不自动续跑或清槽。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "4b2b8a42cedb867a3cebbf4f",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-008"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-009",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "不双处置、不覆盖 raw/manifest/receipt/tombstone、不丢 intents、phase、dispatched、verified、time；结果符合冻结阶段矩阵，不静默恢复。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2d471668af72aa1d2ac4f0de",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-009"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-010",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "bootstrap 固定拒绝且零输出；migration 只有授权链完整才产出 r1 pending 与 provenance，不把有效 K 作为弃 K 许可。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "42cf99918271632fa10b9892",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-010"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-011",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "全部受控拒绝且原 state 不变；不能把古旧弱显示、不完整 key、已有备份或已有 quarantine 当授权或 virgin。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "717858ff3d074596ff1341f7",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-011"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "G-BOOT-012",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无 r1 pending 或 audit、不伪造 ref、不提升弱显示；public receipt 无 canonical、raw bytes、SHA、len、path、commitment 或 host path，archive ID 多角色一致。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "47620af74812018efa15164c",
+      "status": "NOT_RUN",
+      "test_id": "G-BOOT-012"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "只按 stored UUID、可选 stored ref 和本地确认处置；无 K、无 raw serial、无 transport、无新 ref 或 audit；legacy receipt ref=null，原 facts 与历史保留。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "eb2ce3669e84b6a1d16bc97f",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅正确存储标识和确认匹配才处置；其他固定拒绝且零状态变化，不写 credentials、不扩 authorization、不调用 transport。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3e5dd7cbeac7ded6d949dfcb",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "armed 投影 write_dispatched=false，dispatched=true；无 updated_at 时取 created_at；observed_transition=false、verified=null、scope=NONE、placeholder display 标未记录；原 facts、时间与 bytes 不丢。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "4d6e11df1263150281f0dce3",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-004",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "成功只产版本化 r1 pending，phase、dispatched、observed、verified、scope、times、original display 原样保留并标 LEGACY_UNTRUSTED_DISPLAY；不能自动新写或获信。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "945826fa1530283855681a67",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-004"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-005",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "原 dispatched=true 保持不可逆，无第二 dispatch；只有 trusted provenance 才能新写；弱或 legacy display 永不提升，Popen=0。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ded990357ed8d82435499e30",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-005"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-MIG-006",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "合法 owner、QA、BL03 可验；schema extra、required loss、错误 role、root、task、anchor、source、expiry、binding 都在摘要、expected artifact、K 或 commitment 使用、active clear 前拒绝。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "7e30d79336b44cc08a6e13f2",
+      "status": "NOT_RUN",
+      "test_id": "H-MIG-006"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-TIME-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "无 fraction 或 1 到 6 位有效；空小数、7 位以上、naive、hour24、sec60、非法日历或 offset 24 在 parser、schema、runtime 全拒，绝无截断。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "a39a03caa0662abff03e355f",
+      "status": "NOT_RUN",
+      "test_id": "H-TIME-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-TIME-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "边界内合法 offset 与等价 UTC 接受；越界归一化固定 ContractError 或 schema、runtime 拒绝，不出现原始 OverflowError、不写状态；原始 spelling 和 pins 不改。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bfd79d57e035f6076ae06168",
+      "status": "NOT_RUN",
+      "test_id": "H-TIME-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-TIME-003",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "等价 instant 接受，一微秒差或错误方向拒绝；校验和 pin 不把 timestamp 归一后重写，bytes、pins、compare 证据保持 input fidelity。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "259406ea11fdac64c848e480",
+      "status": "NOT_RUN",
+      "test_id": "H-TIME-003"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-CONS-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅全 sibling 合法与 exact bytes 相符返回 NEW_SUBJECT_CONSUMED；省略 raw、None、伪造 ID、hash、length、错字节都不产生消费或接受结果。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "cbc88aa26d43c95e05cfbbea",
+      "status": "NOT_RUN",
+      "test_id": "H-CONS-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-CONS-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "同一 journal 精确幂等不新增事件；已消费 proof 换 journal、错 actor、actor evidence、root、anchor、subject 或缺 raw 均拒绝，rollback 不释放，账本不删改。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "9ebdd51bde21d65121a6cb4b",
+      "status": "NOT_RUN",
+      "test_id": "H-CONS-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-PUB-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "公开结构 discriminator 正确、ref 按类型处理、digest 只在 r1 audit 指定位置；不得出现 canonical、old digest 名、raw member SHA、byte length、raw/manifest path、K、commitment 或 host path。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0320ec33511da299049d2742",
+      "status": "NOT_RUN",
+      "test_id": "H-PUB-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-CLEAN-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "仅冻结矩阵的 phase tuple 被接受；CLEARED=(0,0,1,1)，ROLLBACK_REQUIRED 只三组合法，tombstone-only 与不匹配 active pair 全拒且 state 不变。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5d01de55cc4ff7c6b3763688",
+      "status": "NOT_RUN",
+      "test_id": "H-CLEAN-001"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-CLEAN-002",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "exact pin 与闭 schema、variant、actor、root、task、epoch、phase 全通过前只拒绝或合法幂等返回；不造缺失对象、不清 active、不改 archive history。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "30cf7c79b572c4e210c81df2",
+      "status": "NOT_RUN",
+      "test_id": "H-CLEAN-002"
+    },
+    {
+      "actual": {
+        "product_runtime_pass": false,
+        "reason": "NEEDS_RUNTIME_SEAM",
+        "runtime_process_invoked": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "runtime",
+        "--test",
+        "H-KEY-001",
+        "--seed",
+        "m7-v21-item178-preparation"
+      ],
+      "duration_ms": 0,
+      "expected": "正例同 key 配对恢复，无自动轮换；任何 r1 rotation 或 rebuild 固定拒绝，错误对不重写历史、不抹除旧 pending、不能将 ref 换成新 key 值，公开仍只持 stored 旧 ref。",
+      "harness_sha": "a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42",
+      "rc": null,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6e77eea57f3e968d0a464f0d",
+      "status": "NOT_RUN",
+      "test_id": "H-KEY-001"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+  "scope_boundary": "Only an authorized synthetic fake-root against the exact candidate can contribute to RUNTIME_FAKE_ROOT_CANDIDATE results.",
+  "seed": "m7-v21-item178-preparation",
+  "started_at": "2026-12-29T17:43:13Z"
+}

@@ -1,0 +1,55 @@
+{
+  "authority_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+  "authority_tree": "0258de812450f0782a76f10add8bbe48f1eb0f79",
+  "files": [
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/contract-v2.md",
+      "authority_path": "docs/phase1/contract-v2.md",
+      "git_blob": "d396a238e412682205bfedddcbf5aa8625ff3118",
+      "sha256": "57aba54e348d13f3c2bcad4227712cf8727d9d7e767776c0af6410b49cfdf67e",
+      "size": 292406
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/contract-v2-m7-device-ref-r1-memo.md",
+      "authority_path": "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+      "git_blob": "0fee0d8f8d3e9e7725944d1dd0c9e10a2ce40ee4",
+      "sha256": "d9f064a9009a997311094cc40a4f8b4fae46f95f5c994e59d2471079992edb60",
+      "size": 16123
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/contract-v2-candidate-review.md",
+      "authority_path": "docs/phase1/contract-v2-candidate-review.md",
+      "git_blob": "5fbea3027358d390099f6aa3e5358fd005d6b526",
+      "sha256": "f2d1a26f88a6bf775d1b99c395358d2b75e87ffc3b88f53576ee01b58adbbd3d",
+      "size": 32272
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/contract_v2.json",
+      "authority_path": "src/adbflow/contract_v2.json",
+      "git_blob": "c5980cefeacc106109cf9cca445a0a85fbd14b84",
+      "sha256": "0ef43512ede693ab0fc648a6e0a01231c5075f71441cb133daf212ae21110d13",
+      "size": 547463
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/contract_v2.schema.json",
+      "authority_path": "src/adbflow/contract_v2.schema.json",
+      "git_blob": "b5a7469303d802a33230eaca1ff219ff4f170b06",
+      "sha256": "b82819e9410ca6dd23e17fdf62a7385449018069dd2b395c13d548f5076a3d1f",
+      "size": 233121
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/validate_contract_v2.py",
+      "authority_path": "tools/validate_contract_v2.py",
+      "git_blob": "ad759738cbf201883de94395eab54c283f3d4e93",
+      "sha256": "59a6913d757d8061d8753e733421f1e70f79cef72cdc7b977853547e3194a114",
+      "size": 544556
+    },
+    {
+      "archive_path": "docs/qa/m7-v21/authority/freeze-5b650c9122ea00ec695f8596ef7fb967d375467a/render_contract_v2_doc.py",
+      "authority_path": "tools/render_contract_v2_doc.py",
+      "git_blob": "6e77c0ae603c4f661214b233a02105b581b6e901",
+      "sha256": "24f50aa08036529e54f68afefea06a2658cf71d0724e382cd2738b5b5a8cf584",
+      "size": 39692
+    }
+  ]
+}

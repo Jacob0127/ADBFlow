@@ -1,0 +1,105 @@
+# AdbFlow M7 v2.1 fake-root/runtime QA 计划
+
+| 项 | 值 |
+|---|---|
+| 文档 ID / 版本 | QA-PLAN-ADBFLOW-M7-V21-RUNTIME-ITEM178 / 1.0 |
+| 当前状态 | PREPARED_NOT_RUNTIME_EXECUTED |
+| 产品范围 | 仅 future authorized Windows fake-root 的 M7 runtime 不变量；不授权真机、ADB、认证、API37 或 release |
+| 权威合同 | `adbflow-phase1-v2-hardened-r1` / schema `2.1` / `APPROVED_FROZEN_AUTHORITATIVE` |
+| 权威对象 | commit `5b650c9122ea00ec695f8596ef7fb967d375467a`，tree `0258de812450f0782a76f10add8bbe48f1eb0f79` |
+| 规范来源 | 冻结 contract_v2.json、contract_v2.schema.json、contract-v2.md、r1 memo、candidate review、validator/renderer 的原字节归档；QA 只从合同/公开规范构造期望 |
+| 矩阵 | 93 项：A 12、B 10、C 9、D 11、E 10、F 14、G 12、H 15；P0 85、P1 8 |
+| 当前执行 | `HARNESS_SELF_TEST` 与 Windows 能力预演单独计；runtime 0 PASS、0 FAIL、90 NOT_RUN、3 BLOCKED |
+
+## 1. 权威边界与禁止继承
+
+本计划固定在精确 freeze 对象，不从 runtime 实现 worktree、候选代码或开发者测试反推较低期望。checkout 的 QA 基线是 `d7440f3d1b28cd931f597900ced90587eb5b6e3f`；代码只写 QA 自有 branch/worktree。归档的 `validate_contract_v2.py` 与 `render_contract_v2_doc.py` 是冻结规范材料，不能作为独立计算 oracle，也不能用其通过给 runtime PASS。
+
+freeze 的静态通过只允许声明合同/schema/oracle 一致。它没有实现 OS CSPRNG、keyed HMAC provenance、ACL/no-follow、真实锁、journal 持久化、崩溃恢复或 disk-full 行为。legacy runtime 行为由精确 90c IntentStore serializer 的六字段字节期望验证；不读取当前候选代码借用行为。历史 QA v1/v2 报告只作 v1.3 状态、证据与纯本地处置设计参考，不继承任何 product PASS。
+
+## 2. 状态、计数与停止线
+
+- `NOT_RUN`：没有执行 exact runtime；必须有原因，当前为 `NEEDS_RUNTIME_SEAM`。rc=null，不能当 PASS。
+- `BLOCKED`：adapter、OS 或受权故障资源缺失。写出所需最小条件；不静默 skip，不能当 PASS。
+- `PASS`：只对 exact candidate SHA/tree 和本 harness 生成的授权空 fake root，由真实 runtime 子进程输出和外部文件观测支持。
+- `FAIL`：任一 P0 或 P1 断言不满足即阻断。P0 是秘密、身份、文件边界、并发、持久化、事实完整性的直接安全门槛；P1 是本 M7 处置仍必需的多实例、完整性或可用性补充，不能用“非安全”为它豁免。
+- 一个域只要仍有 `FAIL`、未说明的 `BLOCKED` 或需要执行的 `NOT_RUN`，该域不得签核。只有全部适用 93 项 PASS 才形成 future authorized fake-root runtime QA PASS。
+
+harness 精确退出码：仅全 PASS 为 0；有 FAIL 为 1；无 FAIL 但有 BLOCKED 为 2；只有 NOT_RUN 为 3；调用/证据契约错误为 4。当前未绑定运行因有 3 个 BLOCKED 而 rc=2，计数仍是 0 PASS、90 NOT_RUN、3 BLOCKED。
+
+## 3. 独立 oracle、fixture 与 mutation
+
+QA 自有 `qa/m7_v21/oracle.py` 不导入 candidate。公开合成向量 K=`000102…1e1f`、serial=`ADBFLOW-VECTOR-01` 给出 canonical `29642c54…`、device_ref `593ad053…`、第二安装 ref `6aa6746e…`、commitment `50fb91a8…`、identity digest `6e60d456…`；display oracle 将 digest[0:16] 放 masked、digest[16:26] 放 alias，匹配冻结静态 conformance fixture。所有 NUL、域、密钥长度、全宽 lowercase hex、canonical/unsalted/process/alias 替代均有独立负控。
+
+事实 ID 只验证 shape/version/variant、真实多进程输出去重和源码来源。输出频数不能证明熵；C-FACT-001/002 要求 exact candidate 的 OS CSPRNG 数据流审查。8 次重试上限和 cleanup phase 到 output 的组合均由纯 oracle 穷举。RFC3339 oracle 用整数 UTC 微秒，检查 1–6 位小数、闰日、offset、等 instant 与 0001/9999 溢出；不能把 Python datetime 的微秒截断或 OverflowError 放行。
+
+90c builder 固定字段为 schema_version、canonical_device_key、operation、intent_id、phase、created_at；serializer 为 ensure_ascii=True、sort_keys=True、compact separators、ASCII bytes 加单个 LF。冻结 armed 向量长 255 字节，SHA-256 `f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f`。mutation 改变 timestamp、换 pretty、错 LF 或改变版本必须改变字节/schema 判定。
+
+`py -3.14 -m qa.m7_v21.selftest` 用 mutation 证明 oracle 抓住错误。当前 23/23 是 `HARNESS_SELF_TEST`，范围不含 candidate 实现；由 harness 生成的证据也保持这个 scope。
+
+## 4. 八域可观察不变量
+
+### A 密钥与身份
+
+virgin 首次授权仅生成 `auth/authority-map.key` 的 exact 32 raw CSPRNG bytes 和 ACL 私有 matching commitment/journal；不能创建冗余安装密钥，也不从正则或用户 seed 产生熵。已有 key 的 create-if-absent 不覆盖；missing、zero/short/long、unreadable、wrong ACL/owner、symlink/junction/reparse、hardlink、ADS 和歧义/逃根路径在任何 ref 派生、arm、Popen、write、pending 前受控失败。同安装复用相同 K；backup 同时恢复 raw K 与 commitment 并保持 ref；wrong exact-32 不能 hash 自己获得信任；r1 禁止 rotation/rebuild/fallback。provisioning journal 每阶段只允许同一对材料恢复，普通启动不修。
+
+### B HMAC 与 provenance
+
+device_ref 是 K 对 ASCII domain `adbflow.install.device_ref.v1` + NUL + 64 ASCII canonical 的 full HMAC-SHA-256 lowercase hex。commitment 与 identity domain 分离；alias/masked 只是 display，不替代 ref。native write 必须同时有正确 per-install keyed provenance、ref/alias/masked 与 original_device 一致性。Inventory placeholder 可 discovery 但 ref=null 且不得持久化/arm/Popen；shape-only、wrong-domain、placeholder+nonnull ref 均拒绝。公开 CLI/stdout/stderr/log/envelope/pending/history/audit/export 不得包含 raw key 的任何编码、canonical、commitment 或内部路径字段。
+
+### C Fact ID、索引与绑定
+
+migration 和 archive fact ID 为锁定创建点 fresh OS CSPRNG UUIDv4，不来自 serial、canonical、K、ref、时间、counter、prior hash、CLI/env。ACL index 位于 `auth/opaque-fact-id-index/<domain>/<uuid>.json`，只 create-if-absent、不可覆盖、提交后不释放。碰撞丢弃候选、最多 8 个 fresh 值，耗尽固定 INTERNAL_ERROR 且无新输出。migration ID 跨 pending/locator/manifest/journal，archive ID 跨 receipt 两处/archive manifest/cleanup journal/tombstone 精确相等；并发、跨域、回滚、重放不能重用旧 ID 或留下悬挂角色。
+
+### D Windows 文件安全
+
+假根、所有父段、目标、临时路径均在已解析 canonical root 内且当前用户保护 ACL；只接受 regular file，handle link count=1、无 reparse/ADS。文件 symlink、目录 junction/mount reparse、hardlink、alternate stream、用户提供/畸形 UUID 路径、点段、盘符、UNC、percent、colon、尾缀在 Lstat/open 前后及 handle identity 检查中拒绝实际创建或访问。读权限不足、只读和另一真实进程 no-share handle 冲突必须不写、不抢、不 path fallback。临时名只 lowercase hex 随机、同目录同卷、O_EXCL、文件与目录持久屏障、原子 rename、清理。
+
+OS 能力由真实临时根预演登记：当前 ACL、directory-handle FlushFileBuffers、hardlink、junction、ADS、read-only、oshare violation、O_EXCL/fsync/rename 可用；symlink 创建 WinError 1314，D-FS-004 保持 BLOCKED，最小资源为授权隔离 QA 账户启用 Developer Mode 或 SeCreateSymbolicLinkPrivilege。不能用 junction 代替 symlink 结论。
+
+### E 锁、epoch 与并发
+
+canonical 锁从 ACL 内部 canonical 派生，不是公开 ref；锁内 auth/approval/revocation epoch、事实与其 journal 线性化。真实独立子进程持锁并 barrier 时，竞争者固定 DEVICE_LOCKED、不删/改锁、不 Popen/write；释放后才重试。并发 provision 只有一个 key/journal，migration 不双处置或丢 facts，dispose/bootstrap 只一次清槽，多 actor/root/task 不交叉授权。缺 K 不阻使用已存 canonical 的安全锁/ledger 与 stored UUID/ref 的本地 dispose。损坏/陈旧 epoch 不自动归零；死亡 holder 的锁不能被 pid/时间猜测强夺。
+
+### F 原子持久化与崩溃
+
+所有 raw-first：quarantine .original.bin exact bytes、实际 len/SHA、fsync 后才独立 manifest；journal 原件与 immutable committed pin 均由 supplied raw bytes 重算，不能对 mutable parsed dict reserialize 自签。bootstrap/migration/cleanup 的 raw、manifest、locator/receipt/history、tombstone/journal 依合同依赖发布，active 清除最后。文件与目录持久证据真实，rename 原子但不等同掉电证明。短写、ENOSPC、父子进程强杀、两个/零个 active 槽和 rename ambiguity 都不创造缺失输出或授权新写。相同 actor 显式 resume 幂等且已提交 bytes 不改写；rollback 保留原 active/raw/facts。未知 phase/fault、extra/missing bytes、错 actor/evidence/journal、非 canonical/截断输入均在动作前拒。
+
+真掉电需授权隔离 VM/可切断 QA 假卷，当前 F-DUR-011 BLOCKED；ENOSPC 需授权隔离容量，当前 F-DUR-008 BLOCKED。进程 kill 和合成 adapter 只覆盖各自明确 fault，不能冒充掉电。若某能力需要生产后门，禁止弱化生产；该项保持 BLOCKED 直到外部授权资源具备。
+
+### G 真实 90c key-free bootstrap
+
+从 exact 六字段 schema 1.0 compact ASCII sorted JSON + LF active 起步，只由 state-root owner 或匹配 `task_<hex>` QA operator 的显式确认触发；普通 startup/list/read/write/auth/只读 recovery 不自动执行。无 K、无 locator、无既有 quarantine，唯一 registry/path/raw bytes；重复/歧义/逃逸/篡改/截断在输出前拒。至少 raw、manifest、journal、legacy locator、canonical-free receipt、tombstone 与 exact archive ID 已 durable/verify 后才清 active。同 actor 显式幂等重跑/回滚不双处置、不丢 facts、不静默恢复；effective valid K+commitment 禁 bootstrap，改走授权 migration。弱/generic display 不提升，public receipt 的 ref=null 且不产 r1 pending/audit 或新 ref。
+
+### H dispose、迁移、时间与消费
+
+缺 K 的 local dispose 只需 stored UUID/ref+显式确认与 ACL locator，不读 raw serial/transport/new K，不伪造 ref，不写 r1 audit；legacy 输出 canonical-free receipt。有效 K migration 必须显式授权、匹配 backup evidence、configured anchor 与 single-use consumption，保留 90c 六事实/明确 absence 投影或 dev2.0 原 facts，不把迁移的 weak display 升为 trusted，不给 new arm/Popen 资格。
+
+trust timestamp 严格 RFC3339 Z/z/offset、1–6 位小数秒；比较按 exact UTC 微秒，raw spelling/pins 原样保留。registry 所有 sibling 都闭 schema、UUID 唯一、role/source/actor/root/task/window 匹配。fresh consumption 显式 subject_raw，exact len/SHA；append-only ledger 同 journal 只可精确幂等，跨 journal、rollback、错 actor 不释放/不重放。cleanup 四元组 pending/locator/history/tombstone 按冻结矩阵；ROLLBACK_REQUIRED 的 tombstone-only 非法。r1 不自动 rotation，backup restore 原 key/commitment/ref 连续。
+
+## 5. 每个测试的机器字段、失败与证据
+
+`qa/m7_v21/matrix.json` 对每项给：稳定 ID、域、P0/P1、合同条款、QA-PLAN v1.3 §2.1/§4.3/§4.5/§6 映射、单一可观察不变量、合成 fixture、顺序步骤、期望安全结果、证据字段、symbolic runtime seam、当前状态/原因。`docs/qa/m7-v21/runtime-qa-matrix.md` 是同源渲染。
+
+正式运行每条结果包含 test_id、candidate SHA/tree、harness bundle SHA、实际命令（绝对 host 路径脱敏）、seed、candidate rc、PASS/FAIL/BLOCKED/NOT_RUN、scope、显式 expected、脱敏 actual、duration_ms。报告含 UTC start/end、authority、seed、命令、计数、exit code。`evidence.schema.json` 关闭顶层形状，mutation 证明 product_runtime_pass=true、缺 results、空 seed、非法 status 或 extra 字段会拒绝。
+
+FAIL 的最小复现必须包括 exact test ID、matrix/oracle/harness source hashes、candidate exact SHA/tree、固定 seed、实际调用与 fake-root fixture ID、前置/后置文件 len/SHA 和 rc/状态、期望与首个偏离的不变量、清理结果。证据不得持久化 K raw/hex/base64、canonical、commitment、真实 serial、真实 auth/authority map、凭据、真实用户状态根或绝对 host path；raw 只用长度/hash，scanner finding 只存 path/kind。合成秘密仅测试一次性使用，在本地运行根结束后清理。
+
+## 6. exact candidate 到达后的最小公开 seam 证据
+
+lead 必须给完整 40 位 candidate commit/tree 和 clean archive/SHA-256，并证明它是在 H0 上仅叠加权威 v2.1 contract、BL01/02/03 集成所需变更新干净 integrated P0 对象；不接受短 SHA、脏树、浮动分支或 runtime 开发者测试。QA 在独立归档解包只读 candidate root 上审查公开入口与实际行为，不读其他实现 worktree。
+
+adapter 绑定至少需要：
+
+1. 精确公共入口（普通 14 操作不加隐藏 M7 fake operation；受保护本地入口的公开 composition 调用/path 规则）、argv/env/stdin、输入/输出 envelope、stdout/stderr 边界、exit/rc 与二次验证方法。
+2. 授权 exact SHA 的 runtime 进程如何选择 harness 创建的 fake root；不接受用户路径/环境覆盖、不连接真实 ADB/网络/凭据、不读真实 OS 安装根。
+3. 可观测的 secret-safe 证据：退出结果、公开 JSON、ACL 私有文件的独立读取/重算、process/Popen spy、阶段/rename/fsync 观测；不得要求打印 K/canonical/commitment。
+4. 受保护 provisioning、local dispose、explicit migration、key-free bootstrap、resume/rollback 与 trust consumption 的真实可调用 public seam；名称是冻结合同中列出的受保护语义入口，具体 CLI/ABI 由 lead 给，不在本计划猜测。
+5. exact candidate 的 OS CSPRNG 数据流与锁/文件原语源码审查范围，以及真实子进程 barrier/强制终止控制。适配器只能包装真实 public process；mock、内存 candidate validator、同进程假锁、复制 oracle 输出均不合格。
+6. 故障资源：隔离 ENOSPC 卷/配额、授权 VM 断电、symlink 最小权限。缺少时 adapter 如实返回 BLOCKED，harness 不降为 PASS。
+
+## 7. 后续正式门禁
+
+future exact candidate 的 authorized Windows fake-root runtime 报告可以支持该范围内“M7 runtime QA 适用项全 PASS”的结论。它仍不授权或证明真机/API37/认证/release/最终产品，也不能替代最终的 integrated G1/G2。
+
+通过后必须从 H0 叠加权威契约和 BL01/02/03 集成产生新的、干净 integrated P0 SHA，由 lead 钉死完整 commit/tree/archive；QA 再对该精确对象执行正式 G1/G2、边界、原始证据与签名/归档核验。本准备交付不签 G1/G2、不签 release、不发送外部消息。

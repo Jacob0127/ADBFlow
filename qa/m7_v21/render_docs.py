@@ -1,0 +1,81 @@
+"""Render the human-readable matrix from matrix.json without changing semantics."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MATRIX = ROOT / "qa/m7_v21/matrix.json"
+OUTPUT = ROOT / "docs/qa/m7-v21/runtime-qa-matrix.md"
+BT = chr(96)
+
+
+def code(value: object) -> str:
+    return BT + str(value).replace(BT, "") + BT
+
+
+def main() -> int:
+    matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
+    cases = matrix["cases"]
+    priority = Counter(case["priority"] for case in cases)
+    status = Counter(case["current_status"] for case in cases)
+    lines = [
+        "# AdbFlow M7 v2.1 runtime QA matrix",
+        "",
+        "本文件由 [matrix.json](../../../qa/m7_v21/matrix.json) 生成；机器文件是逐项步骤、fixture、证据字段和合同映射的规范投影。当前只有 QA preparation，未执行候选 runtime。",
+        "",
+        "| 项目 | 值 |",
+        "|---|---|",
+        f"| authority | {code(matrix['authority']['commit'])} / tree {code(matrix['authority']['tree'])} |",
+        f"| count | {matrix['test_count']}；P0 {priority['P0']}，P1 {priority['P1']} |",
+        f"| current status | {dict(sorted(status.items()))} |",
+        "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
+        "",
+        "## 覆盖总览",
+        "",
+        "| 域 | 数量 | 当前 FINAL 结果口径 |",
+        "|---|---:|---|",
+    ]
+    names = {
+        "A": "密钥与身份",
+        "B": "HMAC/域/provenance",
+        "C": "事实 ID/索引/碰撞",
+        "D": "Windows 文件安全",
+        "E": "锁/epoch/并发",
+        "F": "原子持久化/崩溃",
+        "G": "Legacy bootstrap",
+        "H": "dispose/迁移/时间/消费",
+    }
+    for domain in "ABCDEFGH":
+        subset = [case for case in cases if case["domain"] == domain]
+        lines.append(f"| {domain} {names[domain]} | {len(subset)} | 尚无 runtime PASS；逐项保留 PASS/FAIL/BLOCKED/NOT_RUN |")
+    for domain in "ABCDEFGH":
+        lines.extend(["", f"## {domain} {names[domain]}", ""])
+        for case in (item for item in cases if item["domain"] == domain):
+            lines.extend(
+                [
+                    f"### {case['id']} · {case['priority']} · {case['current_status']}",
+                    "",
+                    f"**{case['title']}**",
+                    "",
+                    f"- QA-PLAN v1.3 映射：{'; '.join(case['qa_plan_v1_3_refs'])}",
+                    f"- 合同条款：{', '.join(code(item) for item in case['contract_clauses'])}",
+                    f"- 可观察不变量：{case['observable_invariant']}",
+                    f"- 合成 fixture：{case['synthetic_fixture']}",
+                    "- 操作步骤：" + " → ".join(case["operation_steps"]),
+                    f"- 期望安全结果：{case['expected_safe_result']}",
+                    f"- 证据字段：{', '.join(code(item) for item in case['evidence_fields'])}",
+                    f"- runtime 公开入口需求（symbolic）：{', '.join(code(item) for item in case['required_runtime_seams'])}",
+                    f"- 当前原因：{code(case['current_reason'])}",
+                    "",
+                ]
+            )
+    OUTPUT.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps({"output": str(OUTPUT.relative_to(ROOT)), "cases": len(cases)}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

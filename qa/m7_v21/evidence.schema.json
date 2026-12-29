@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adbflow.invalid/qa/m7-v21/evidence.schema.json",
+  "title": "AdbFlow M7 v2.1 QA harness evidence report",
+  "$ref": "#/$defs/run_report",
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha_or_null": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id",
+        "candidate_sha",
+        "candidate_tree",
+        "harness_sha",
+        "command",
+        "seed",
+        "rc",
+        "status",
+        "scope",
+        "expected",
+        "actual",
+        "duration_ms"
+      ],
+      "properties": {
+        "test_id": {
+          "type": "string",
+          "pattern": "^(?:[A-H]-[A-Z0-9]+-[0-9]{3}|QA-ST-[0-9]{3}-[A-Z0-9-]+|ENV-WIN-[A-Z0-9_]+)$"
+        },
+        "candidate_sha": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "candidate_tree": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "harness_sha": {
+          "$ref": "#/$defs/hex64"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rc": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "scope": {
+          "enum": [
+            "RUNTIME_FAKE_ROOT_CANDIDATE",
+            "HARNESS_SELF_TEST",
+            "HARNESS_ENVIRONMENT_PREFLIGHT"
+          ]
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "actual": {
+          "type": "object"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_id",
+        "schema_version",
+        "commit",
+        "tree"
+      ],
+      "properties": {
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r1"
+        },
+        "schema_version": {
+          "const": "2.1"
+        },
+        "commit": {
+          "const": "5b650c9122ea00ec695f8596ef7fb967d375467a"
+        },
+        "tree": {
+          "const": "0258de812450f0782a76f10add8bbe48f1eb0f79"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha",
+        "tree",
+        "adapter"
+      ],
+      "properties": {
+        "sha": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "tree": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "adapter": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN"
+      ],
+      "properties": {
+        "PASS": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "FAIL": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "BLOCKED": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "NOT_RUN": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "run_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "scope",
+        "started_at",
+        "finished_at",
+        "harness_sha",
+        "command",
+        "seed",
+        "authority",
+        "candidate",
+        "scope_boundary",
+        "product_runtime_pass",
+        "counts",
+        "exit_code",
+        "results"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "m7_v21_harness_report"
+        },
+        "scope": {
+          "enum": [
+            "RUNTIME_FAKE_ROOT_CANDIDATE",
+            "HARNESS_SELF_TEST",
+            "HARNESS_ENVIRONMENT_PREFLIGHT"
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "harness_sha": {
+          "$ref": "#/$defs/hex64"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        },
+        "scope_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "product_runtime_pass": {
+          "const": false
+        },
+        "cleanup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "performed",
+            "succeeded"
+          ],
+          "properties": {
+            "performed": {
+              "const": true
+            },
+            "succeeded": {
+              "type": "boolean"
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "exit_code": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          }
+        }
+      }
+    }
+  }
+}
