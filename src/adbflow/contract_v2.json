@@ -11273,7 +11273,7 @@
       "ordinary_cleanup_actor_contract"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1",
+    "r2_semantic_projection_sha256": "ce1bf45e71c0c48c0d1f268ebbd32b465a749d567c3f21234fea8fe291fbdcac",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -16539,7 +16539,7 @@
         "expected_qa_harness_ref",
         "expected_authorization_token"
       ],
-      "consumption_dispatch_rule": "oracle_trust_consumption accepts only a closed protected_context plus subject_raw and a subject-kind-closed subject_context. It has no validation callback, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at or subject_not_after parameter. It derives schema, subject ID and exact raw length/SHA internally from the canonical raw proof/evidence and fixed-dispatches oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence.",
+      "consumption_dispatch_rule": "Public oracle_trust_consumption accepts only keyword-only sealed trust_composition, sealed authorization_context, full_schema, subject_raw and subject-kind-closed subject_context; it builds its exact closed protected_context internally from the sealed composition/context. It has no validation callback, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at or subject_not_after parameter. It derives schema, subject ID and exact raw length/SHA internally from the canonical raw proof/evidence and fixed-dispatches oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence.",
       "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance.",
       "closed_schema_gate": "Every standalone and integrated authorization, proof, backup, consumption and provisioning/bootstrap main entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
       "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, fractional seconds beyond 6 digits, out-of-range UTC normalization, invalid epoch pair or time order fails closed with zero transition/zero success summary.",
@@ -16764,7 +16764,7 @@
       "both operation journals pin authorization evidence exact bytes length+SHA256 and configured trust-anchor registry ID/exact digest"
     ],
     "fresh_decision_subject_raw": "A fresh consumption decision requires actual subject_raw bytes. The oracle selects the closed proof/evidence schema and compiled validator solely from candidate subject_kind, recomputes raw length/SHA, parses exact canonical JSON V1 bytes, derives subject_id from the verified raw record, validates the proof/evidence against configured trust and protected binding context, and only then may return NEW_SUBJECT_CONSUMED. No caller-supplied validation callback, schema name, subject ID, raw length/SHA or subject timestamp can override internal dispatch. Arbitrary nonempty bytes or a caller-self-consistent digest/identity is insufficient. An idempotent same-journal replay may omit raw bytes only after exact candidate equality with the existing immutable consumption record is established.",
-    "subject_validation_rule": "oracle_trust_consumption has only keyword-only closed protected_context, subject_raw and closed subject_context parameters. protected_context supplies now/schema/configured registry and validated journal/current-epoch/key/actor bindings; subject_context supplies protected verification artifacts only and is closed per subject kind. Any extra key, including subject_validator or a replacement validator, is rejected. Fresh decisions dispatch internally by subject_kind to oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence; both verify raw length/SHA, identity, issuer/source anchors, root, authorization hash, key/backup/legacy bindings and time before create-if-absent.",
+    "subject_validation_rule": "Public oracle_trust_consumption has only keyword-only sealed trust_composition, sealed authorization_context, full_schema, subject_raw and closed subject_context parameters; it internally constructs the exact closed protected_context from the sealed composition/context. subject_context supplies protected verification artifacts only and is closed per subject kind. Any extra key, including subject_validator or a replacement validator, is rejected. Fresh decisions dispatch internally by subject_kind to oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence; both verify raw length/SHA, identity, issuer/source anchors, root, authorization hash, key/backup/legacy bindings and time before create-if-absent.",
     "protected_context_fields": [
       "now",
       "full_schema",
@@ -16800,7 +16800,7 @@
       "PRE_R1_KEY_UPGRADE_PROOF": "oracle_pre_r1_upgrade_proof",
       "MIGRATION_BACKUP_EVIDENCE": "oracle_migration_backup_evidence"
     },
-    "callback_or_expectation_injection": "FAIL_CLOSED: subject_validator, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at and subject_not_after are not public oracle parameters; adding any of them to protected_context or subject_context is rejected by the closed exact-field gate."
+    "callback_or_expectation_injection": "FAIL_CLOSED: subject_validator, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at and subject_not_after are not public oracle parameters; public callers cannot supply protected_context or any validation callback, and adding extra keys to subject_context is rejected by the closed exact-field gate."
   },
   "trust_time_policy": {
     "policy_id": "F1_STRICT_RFC3339_AND_BOUNDARIES",
@@ -17174,7 +17174,7 @@
     ],
     "reviewed_candidate_commit": null,
     "reviewed_candidate_tree": null,
-    "semantic_projection_sha256": "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1",
+    "semantic_projection_sha256": "ce1bf45e71c0c48c0d1f268ebbd32b465a749d567c3f21234fea8fe291fbdcac",
     "blocked_until": "ARCHITECT_SIGNS_AND_FREEZES_EXACT_R2_OBJECT_AND_INDEPENDENT_QA_REVIEWS_THAT_OBJECT",
     "scope": "No runtime migration, runtime authority, release, certification, API37, real-device validation or product PASS is authorized by this unsigned candidate.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
@@ -18661,7 +18661,10 @@
       "version": "R1_OPTION1_EXACT32_HMAC_SHA256",
       "path": "auth/authority-map.commitment.json",
       "comparison": "CONSTANT_TIME_FULL_32_BYTES",
-      "planned_exact_bytes_before_write": true
+      "planned_exact_bytes_before_write": true,
+      "planned_commitment_record_schema_ref": "#/installation_key_commitment_schema",
+      "pre_publish_hmac_rule": "Before KEY_WRITE_PENDING may forward after staged or published key visibility, and in every later KEY_COMMITTED/COMMITMENT_WRITE_PENDING/COMMITTED/VERIFIER_VERIFIED/COMPLETED state, recompute oracle_key_commitment(exact protected K) and compare full-width planned_commitment_hex, planned_key_sha256, domain and version. A wrong commitment plan fails closed before K publication; after K is visible only exact verified forward is allowed.",
+      "published_raw_rule": "Any visible commitment temp/final must equal the immutable planned raw byte length/SHA, parse as the closed installation_identity_key_commitment schema, use exact canonical bytes, and carry the same commitment hex/source relationship as protected K and journal authorization context."
     },
     "phase_order": [
       "VIRGIN_PREPARED",
@@ -18803,7 +18806,10 @@
         "noncanonical_truncated_journal",
         "different_actor_task_recovery",
         "ordinary_auto_recovery",
-        "stale_epoch_or_missing_lock"
+        "stale_epoch_or_missing_lock",
+        "wrong_planned_commitment_hex_at_KEY_WRITE_PENDING_staged_or_final",
+        "wrong_planned_commitment_hex_at_KEY_COMMITTED_or_COMMITMENT_WRITE_PENDING",
+        "wrong_planned_commitment_raw_sha256_before_commitment_publication"
       ]
     },
     "public_protected_runtime_entry": {
@@ -20094,7 +20100,66 @@
           ]
         }
       ],
-      "idempotent": "Same actor/journal/pins re-verifies exact terminal state/facts and returns same result without duplicate output."
+      "idempotent": "Same actor/journal/pins re-verifies exact terminal state/facts and returns same result without duplicate output.",
+      "role_set": [
+        "LEGACY_ACTIVE_SLOT",
+        "MIGRATED_PENDING",
+        "R1_LOCATOR",
+        "PAIR_COMMIT_POINTER"
+      ],
+      "step_role_matrix": [
+        {
+          "step": "ROLLBACK_PLAN_PERSISTED",
+          "old": "exact current 00/10/01/11 pending/locator subset; original active exact; pointer absent",
+          "new": "identical exact raw pins; no mutation"
+        },
+        {
+          "step": "ROLLBACK_NEW_PENDING_CLEAR_PENDING",
+          "old": "pending PRESENT or ABSENT; locator preserved exact",
+          "new": "pending ABSENT; locator/original active pins preserved exact"
+        },
+        {
+          "step": "ROLLBACK_NEW_PENDING_CLEARED",
+          "old": "pending ABSENT exact; locator preserved",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING",
+          "old": "pending ABSENT; locator PRESENT or ABSENT",
+          "new": "pending and locator ABSENT; original active exact"
+        },
+        {
+          "step": "ROLLBACK_NEW_LOCATOR_CLEARED",
+          "old": "pending/locator ABSENT exact",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_OLD_ACTIVE_RESTORE_PENDING",
+          "old": "old-only exact original active",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_OLD_ACTIVE_RESTORED",
+          "old": "old-only exact original active",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_LEGACY_ACTIVE_RESTORE_PENDING",
+          "old": "old-only exact original active",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_LEGACY_ACTIVE_RESTORED",
+          "old": "old-only exact original active",
+          "new": "identical exact raw pins"
+        },
+        {
+          "step": "ROLLBACK_FACTS_VERIFIED",
+          "old": "old-only exact original active terminal",
+          "new": "identical exact raw pins"
+        }
+      ],
+      "step_execution_rule": "Every step pins all four closed roles and exact raw old/new bytes or absence. Write-pending plan steps accept exact old or exact new observed state only; result and final steps require exact new observed state only. Original legacy active raw is retained/preserved exact and new pair pointer remains absent at every rollback step. Same-step label re-use with different raw pins or any partial mismatch fails closed."
     },
     "migrated_pending_write_slot": "The migrated r2 pending is written only inside a hidden immutable generation at intents/pair-generations/<intent-id>/<generation>/pending.json, together with locator and manifest. The sole current pointer intents/.pairs/<intent-id>.current.json publishes the device_ref-bound pair. Direct intents/<device_ref>.json and direct canonical r2 slots are forbidden; legacy frozen 90c intents/<canonical>.json is an input cleared last and never overwritten.",
     "backup_consumption_before_journal_forbidden": true,
@@ -20300,7 +20365,18 @@
         }
       ],
       "partial_new_pair": "REJECTED",
-      "rule": "Quarantine raw/manifest must be durable; active/current pointer transition must close via exact raw pins. Both absent rename ambiguity never reports forward success."
+      "rule": "Quarantine raw/manifest must be durable; active/current pointer transition must close via exact raw pins. Both absent rename ambiguity never reports ordinary/forward success; only protected explicit rollback is allowed and there is no forward successor."
+    },
+    "oracle_cases": {
+      "positive": [
+        "rollback_plan_partial_00_10_01_11_exact_raw_pins",
+        "full_ten_step_raw_pin_rollback_walk_to_old_only_terminal"
+      ],
+      "negative": [
+        "rollback_partial_mismatched_raw_pins",
+        "rollback_plan_reused_pins_for_different_state",
+        "rollback_result_step_retains_cleared_output"
+      ]
     }
   },
   "native_pending_transaction_policy": {
@@ -20377,7 +20453,8 @@
           ],
           "history_only_terminal_success": false
         }
-      }
+      },
+      "ordinary_planned_raw_rule": "Ordinary R1 cleanup uses the same closed planned old/new raw pin and pointer/manifest closure oracle as protected recovery; discriminator choice never weakens exact history/tombstone/generation-manifest/current-pointer raw verification."
     },
     "ordinary_cleanup_actor": {
       "schema_ref": "#/ordinary_r1_cleanup_actor_schema",
@@ -20421,7 +20498,9 @@
         "revoked_epoch_healthy",
         "old_epoch_healthy",
         "ordinary_auto_repair",
-        "raw_secret_or_canonical_in_journal"
+        "raw_secret_or_canonical_in_journal",
+        "ordinary_cleanup_missing_cleared_manifest_raw_pin",
+        "ordinary_cleanup_wrong_cleared_current_pointer_raw"
       ]
     },
     "native_output_role_matrix": {
@@ -20557,7 +20636,16 @@
       "original_device",
       "provenance"
     ],
-    "rollback_step_sequence_ref": "#/journal_transition_tables_policy/profiles/NATIVE_PENDING/rollback_steps"
+    "rollback_step_sequence_ref": "#/journal_transition_tables_policy/profiles/NATIVE_PENDING/rollback_steps",
+    "planned_epoch_authority_rule": "epoch_state/planned_epoch_state and their pins must equal the independently observed protected authority epoch on every native transition. A caller-supplied observed_epoch boolean/string or journal self-assertion is not authority.",
+    "new_locator_closure_rule": "Every visible planned new pending and locator raw must parse as the complete closed schemas and pass semantic validation: native pending identity/provenance/display; locator intent/device_ref, exact pending raw length/SHA, provenance equality, origin, epoch/pin and updated_at. Pair closure cannot accept type/id/version/hash-only pending or locator.",
+    "oracle_cases_negative_required": [
+      "planned_epoch_differs_from_independent_authority",
+      "re_pinned_locator_wrong_origin",
+      "re_pinned_locator_stale_updated_at",
+      "re_pinned_locator_stale_epoch",
+      "invalid_pending_re_pinned_with_matching_locator_digest"
+    ]
   },
   "read_key_independence_and_health_policy": {
     "policy_id": "R2_KEY_INDEPENDENT_READ_ONLY_LIST_AND_LIVE_LOCATOR_HEALTH",
@@ -20660,7 +20748,65 @@
     "harness_scope": "Fake-root harness injection is test-scoped only; never production composition/runtime proof.",
     "independent_of_state_root": true,
     "not_present_in_virgin_state_root": true,
-    "virgin_footprint_requires_no_registry_copy": true
+    "virgin_footprint_requires_no_registry_copy": true,
+    "compiled_pin_fields": [
+      "registry_id",
+      "registry_sha256",
+      "config_root",
+      "relative_path",
+      "deployment_binding_digest"
+    ],
+    "protected_registry_observation_fields": [
+      "config_root",
+      "relative_path",
+      "root_mode",
+      "root_confined",
+      "acl_current_user_only",
+      "current_user_owner",
+      "regular_file",
+      "link_count",
+      "ads_count",
+      "reparse",
+      "pre_post_identity_match",
+      "raw_bytes"
+    ],
+    "executable_loader": "oracle_load_production_trust_composition(observation, compiled_pin, full_schema): validate independent ACL config root path/no-link/no-ADS, parse exact bounded canonical registry bytes, validate complete closed registry schema/all siblings, and compare registry ID/raw SHA to the independently compiled deployment pin before constructing a sealed ProductionTrustComposition.",
+    "sealed_object_boundary": "Production authorization, proof, backup-evidence, consumption, migration/cleanup/bootstrap/virgin integrated entries accept only a module-sealed ProductionTrustComposition plus module-sealed ProtectedAuthorizationContext. Raw registry dictionaries/bytes, expected digest arguments and caller-forged composition seals are rejected.",
+    "public_entries": [
+      "oracle_authorization_with_anchor",
+      "oracle_authorization_for_scope",
+      "oracle_pre_r1_upgrade_proof",
+      "oracle_migration_backup_evidence",
+      "oracle_trust_consumption",
+      "oracle_key_provisioning_journal_integrated",
+      "oracle_migration_journal_pins",
+      "oracle_recovery_integrated",
+      "oracle_cleanup_recovery_integrated",
+      "oracle_bootstrap_run",
+      "oracle_bootstrap_resume",
+      "oracle_virgin_key_provisioning_state",
+      "oracle_planned_transition"
+    ],
+    "test_only_low_level_rule": "Only functions explicitly prefixed _test_only_ accept raw registry/expected-ID/SHA inputs for direct low-level regression. They are never production entry points or coverage for caller authority.",
+    "oracle_cases": {
+      "positive": [
+        "sealed_composition_from_valid_independent_root",
+        "public_authorization_proof_consumption_migration_with_sealed_context"
+      ],
+      "negative": [
+        "weak_acl_root",
+        "wrong_owner",
+        "ads_on_registry",
+        "reparse_registry",
+        "hardlink_registry",
+        "root_escape",
+        "state_root_registry_copy",
+        "wrong_compiled_registry_digest",
+        "self_consistent_replacement_registry",
+        "raw_caller_registry_injection",
+        "forged_or_copied_unsealed_composition"
+      ]
+    }
   },
   "protected_file_read_policy": {
     "policy_id": "R2_PROTECTED_KEY_AND_STATE_READ_REVALIDATION",
@@ -20890,7 +21036,42 @@
     "cross_root_or_installation_reuse": "REJECT fail-closed: the same authorization/consumption context or subject cannot authorize or consume under another root, installation, task, epoch or operation.",
     "fresh_consumption": "Requires explicit exact subject_raw; the oracle derives closed proof/evidence schema, subject ID, raw length and raw SHA-256 internally, then compiled fixed dispatch validates configured registry/anchor and protected actor/root/epoch/key/backup bindings before create-if-absent consumption. Arbitrary nonempty bytes, caller-supplied expected digest or any injected validation callback are insufficient and the latter is not accepted by the public signature or closed context.",
     "idempotent_replay": "Only the same journal, same registers all binding fields and exact existing immutable record may replay without raw bytes; cross-journal/rollback/root/task/epoch/operation replay is rejected and never releases consumption.",
-    "independent_production_registry": "Candidate subject bytes cannot supply or override their own expected identity, schema, digest or validator. protected_context is assembled by trusted production composition from the configured registry, validated operation journal, current verified epoch and protected installation key; subject_context contains only protected key/backup/legacy artifacts selected by fixed subject-kind dispatch."
+    "independent_production_registry": "Candidate subject bytes cannot supply or override their own expected identity, schema, digest or validator. protected_context is assembled by trusted production composition from the configured registry, validated operation journal, current verified epoch and protected installation key; subject_context contains only protected key/backup/legacy artifacts selected by fixed subject-kind dispatch.",
+    "protected_authorization_context_oracle": "oracle_resolve_protected_authorization_context(handle_axes, trust_composition, expected_operation_scope): derive and seal operation scope, actor kind/binding, state-root binding, installation binding, QA task, current epoch/pin, non-revocation and exact authorization evidence hashes from protected runtime handles/axes, never from the candidate proof/evidence/journal.",
+    "protected_handle_axis_fields": [
+      "handle_kind",
+      "handle_identity_verified",
+      "root_confined",
+      "acl_current_user_only",
+      "state_root_binding_digest",
+      "actor_kind",
+      "actor_binding_digest",
+      "qa_harness_ref",
+      "installation_binding_digest",
+      "epoch_state",
+      "epoch_pin",
+      "epoch_revoked",
+      "authorization_source",
+      "operation_scope",
+      "authorization_evidence_raw_sha256",
+      "upstream_authorization_token",
+      "observed_at"
+    ],
+    "public_context_rule": "Public authorizations/proofs/evidence/consumption/recovery/transition entries require the sealed ProtectedAuthorizationContext. Candidate or journal strings are compared against it and never establish it. A revoked epoch is rejected during context resolution; a stale epoch or a second actual state root is rejected before consumption or state change.",
+    "oracle_cases": {
+      "positive": [
+        "protected_handle_axes_resolve_exact_context",
+        "same_journal_same_root_active_epoch_consumption"
+      ],
+      "negative": [
+        "same_proof_or_journal_across_two_actual_roots",
+        "stale_epoch_before_consumption_or_change",
+        "revoked_epoch",
+        "wrong_installation_binding",
+        "wrong_qa_task",
+        "caller_raw_context_injection"
+      ]
+    }
   },
   "fact_id_index_persistence_policy": {
     "policy_id": "QA_CFC_DQ_009_DURABLE_FACT_ID_INDEX",
@@ -20919,7 +21100,51 @@
       "asymmetric object_refs/object_sha256 or roles -> reject before journal"
     ],
     "uniqueness_scope": "A local index blocks reuse across domains, actors and task bindings within the same protected state root and is retained forever. It does not coordinate or promise blocking across independent roots/installations; cross-root uniqueness relies on fresh 256-bit OS-CSPRNG UUIDv4 collision resistance and each root independently enforces its local index.",
-    "slot_binding_rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal."
+    "slot_binding_rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal.",
+    "phase_entry_matrix": {
+      "PREPARED_ACL_ENFORCED": [
+        "ABSENT"
+      ],
+      "RESERVATION_WRITE_PENDING": [
+        "ABSENT",
+        "EXACT_PLANNED_PRESENT"
+      ],
+      "ENTRY_CREATE_PENDING": [
+        "ABSENT",
+        "EXACT_PLANNED_PRESENT"
+      ],
+      "ENTRY_COMMITTED": [
+        "EXACT_PLANNED_PRESENT"
+      ],
+      "COMPLETED": [
+        "EXACT_PLANNED_PRESENT"
+      ],
+      "ROLLBACK_REQUIRED": [
+        "ABSENT_BEFORE_OUTPUT"
+      ],
+      "ROLLED_BACK": [
+        "ABSENT_BEFORE_OUTPUT"
+      ]
+    },
+    "pre_create_recovery_rule": "A durable PREPARED/RESERVATION_WRITE_PENDING/ENTRY_CREATE_PENDING revision may recover with entry absent. Exact planned entry present is accepted while create is pending/result not yet appended after full schema/object validation. Partial/mismatched entry, unknown bytes, or committed/rollback contradictions fail closed.",
+    "present_entry_validation_rule": "Whenever FACT_INDEX_ENTRY bytes are present, they must equal immutable planned raw bytes, parse as the closed opaque_fact_id_index_entry, bind domain/fact ID/slot/roles/equal refs/hashes/journal/root/actor and all actual object raw bytes. An entry once visible is permanent: rollback is allowed only before output when entry is absent.",
+    "oracle_cases": {
+      "positive": [
+        "prepared_entry_absent",
+        "reservation_write_pending_absent_or_exact_planned",
+        "entry_create_pending_absent_or_exact_planned",
+        "entry_committed_completed_exact",
+        "rollback_before_output_absent_terminal"
+      ],
+      "negative": [
+        "prepared_entry_present",
+        "partial_or_malformed_entry",
+        "entry_committed_or_completed_absent",
+        "rollback_after_entry_visible",
+        "wrong_domain_fact_slot",
+        "unbound_object_bytes"
+      ]
+    }
   },
   "durability_and_windows_flush_policy": {
     "policy_id": "QA_CFC_DQ_007_REAL_WINDOWS_DURABILITY",
@@ -21149,17 +21374,66 @@
     ],
     "required_recheck": "After architect freeze and authorized runtime implementation, run the same 93-ID matrix against the new exact runtime SHA and report fresh PASS/FAIL/BLOCKED/NOT_RUN without inheriting cfc results.",
     "rework_disposition": {
-      "prior_b966_qa_counts": {
-        "COVERED_STATIC": 44,
-        "CONTRACT_GAP": 1,
+      "current_contract_mapping": "All 45 cfc FAIL IDs have directly executable contract/schema/pin/validator-oracle mappings and direct static regressions; zero remain contract gaps. The seven cfc BLOCKED IDs remain RUNTIME_ONLY_PENDING and are not PASS.",
+      "runtime_status": "cfc remains 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN and was not rerun by this contract-only revision. No cfc runtime PASS is inherited; all static results are IN_MEMORY_CONTRACT_ORACLE_ONLY.",
+      "prior_589c_unaligned_counts": {
+        "COVERED_STATIC": 41,
+        "CONTRACT_GAP": 4,
         "RUNTIME_ONLY_PENDING": 7
       },
-      "prior_uncovered_contract_gap_ids": [
-        "A-KEY-005"
-      ],
-      "static_closure_for_prior_gap": "A-KEY-005 is now represented and negatively tested by key_material_provenance_and_rejection_policy and oracle_install_key: zero/nonzero single-byte fills, short periods, low distinct-byte entropy, zero padding, weak ASCII/C0 fills are rejected; provenance remains required.",
-      "current_contract_mapping": "All 45 cfc FAIL IDs have contract/schema/pin/oracle/new-runtime locations. The prior single contract gap is closed at static contract/oracle level; none is a runtime PASS.",
-      "runtime_status": "cfc was not rerun by this contract-only revision; 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN remain the old cfc runtime results and 7 BLOCKED items remain not PASS."
+      "current_static_absorption_matrix": {
+        "COVERED_STATIC": 45,
+        "CONTRACT_GAP": 0,
+        "RUNTIME_ONLY_PENDING": 7
+      },
+      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and a direct positive and/or negative regression. Policy prose alone counts as zero coverage. Static coverage never counts as runtime or OS PASS.",
+      "per_fail_id_static_mapping": {
+        "A-KEY-001": "virgin_key_provisioning_policy + oracle_virgin_key_provisioning_state protected entry/phase walk",
+        "A-KEY-003": "virgin/oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
+        "A-KEY-004": "oracle_install_key/oracle_protected_key_read key-absent arm denial",
+        "A-KEY-005": "oracle_install_key + key_material_provenance_and_rejection_policy weak-key structural denial",
+        "A-KEY-006": "oracle_protected_key_read ACL revalidation and oracle_protected_key_read/consumer tests",
+        "A-KEY-007": "oracle_protected_key_read ADS rejection",
+        "A-KEY-009": "virgin_key_provisioning_journal_schema + oracle_virgin_key_provisioning_state revisions 1..7",
+        "A-KEY-010": "virgin recovery scope/phases/previous raw pin tests",
+        "A-KEY-011": "oracle_key_provisioning_journal_integrated + oracle_pre_r1_upgrade_proof + public sealed-context positive",
+        "B-HMAC-004": "oracle_keyed_identity_proof recomputed MAC/wrong-key rejection",
+        "B-HMAC-006": "runtime_trusted_display_gate_policy + oracle_inventory_or_auth_trust + oracle_keyed_identity_proof",
+        "C-FACT-003": "fact_index_reservation_journal_schema + oracle_fact_index_reserve",
+        "C-FACT-006": "fact_id_index_persistence_policy + oracle_fact_index_entry_ok ACL index entry closure",
+        "C-FACT-007": "oracle_fact_index_entry_ok + oracle_fact_index_reserve wrong-domain/object tests",
+        "C-FACT-008": "fact_id_index_persistence_policy uniqueness_scope + oracle_fact_index_reserve collision",
+        "C-FACT-009": "oracle_fact_index_reserve collision retry + fact-index revision/phase-entry recovery tests",
+        "D-FS-002": "oracle_protected_key_read current-user-only ACL model + production composition ACL root loader",
+        "D-FS-007": "oracle_protected_key_read ADS rejection + production composition ADS rejection",
+        "D-FS-010": "oracle_protected_key_read handle identity/link/reparse model + production composition handle loader",
+        "D-FS-011": "durability_and_windows_flush_policy + oracle_planned_transition directory flush pins (static model only)",
+        "E-LOCK-003": "oracle_locator_ok + oracle_intent_list_profile_entry stale/revoked epoch health denial",
+        "E-LOCK-004": "virgin provisioning exclusive locks/phase chain and concurrent provision phase tests",
+        "E-LOCK-007": "oracle_intent_list_profile_entry missing-K stored-ref read-only behavior",
+        "E-LOCK-008": "oracle_resolve_protected_authorization_context + sealed public recovery/consumption cross-root/stale-epoch rejection",
+        "F-DUR-002": "journal_commit_pin_schema + oracle_journal_commit_pin exact raw bytes/pin",
+        "F-DUR-004": "identifier_and_path_policy generated pair slot + oracle_migrate_legacy_pending/device_ref slot tests",
+        "F-DUR-005": "locator_cleanup_journal_schema + native cleanup planned phases/evidence",
+        "F-DUR-006": "durability_and_windows_flush_policy real Windows flush remains runtime evidence (static contract coverage only)",
+        "F-DUR-009": "oracle_virgin_key_provisioning_state + oracle_planned_transition migration/native/cleanup recovery walks",
+        "F-DUR-010": "migration planned consumption-before-journal ordering + oracle_migration_journal_pins",
+        "F-DUR-013": "virgin/migration/native/cleanup recovery oracle matrices",
+        "F-DUR-014": "oracle_migration_rollback_matrix + explicit protected rollback step raw-pin walk",
+        "G-BOOT-002": "oracle_frozen_90c_pending vs oracle_dev_v2_contract_pending + bootstrap direct dev2 rejection",
+        "G-BOOT-007": "oracle_bootstrap_run/resume immutable revision pins + oracle_bootstrap_expected_artifacts raw verification",
+        "G-BOOT-008": "oracle_bootstrap_run/resume interrupted pairing/active clear recovery",
+        "G-BOOT-009": "oracle_bootstrap_resume rollback paired-output restoration",
+        "G-BOOT-011": "oracle_bootstrap_run footprint/prefix rejection",
+        "H-MIG-002": "local_disposition_policy explicit confirmation + oracle_ordinary_locator_cleanup confirmation gate",
+        "H-MIG-003": "oracle_migrated_pending_slot + oracle_migrate_legacy_pending pair generation/current pointer relation",
+        "H-MIG-004": "oracle_dev_v2_contract_pending + oracle_migrate_legacy_pending explicit dev2 branch",
+        "H-MIG-006": "oracle_load_production_trust_composition + sealed public authorizations/proof/evidence/consumption/recovery",
+        "H-CONS-001": "oracle_trust_consumption internal fixed dispatch + sealed composition/context/raw-derived identity",
+        "H-PUB-001": "record_provenance_schema + oracle_r1_audit_ok 90c legacy token/schema rule",
+        "H-CLEAN-001": "oracle_ordinary_locator_cleanup + native cleanup planned raw pin oracle",
+        "H-CLEAN-002": "native cleanup/phase/planned raw pins + protected recovery role closure"
+      }
     }
   },
   "r2_oracle_case_matrix": {
@@ -21302,8 +21576,10 @@
       "entry_byte_length",
       "entry_sha256",
       "phase",
+      "planned_transition_id",
       "planned_old_outputs",
       "planned_new_outputs",
+      "rollback_step",
       "planned_directory_flush_state",
       "created_at",
       "updated_at",
@@ -21435,6 +21711,10 @@
           "ROLLED_BACK"
         ]
       },
+      "planned_transition_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
       "planned_old_outputs": {
         "type": "array",
         "minItems": 1,
@@ -21450,6 +21730,13 @@
         "items": {
           "$ref": "#/$defs/raw_output_pin"
         }
+      },
+      "rollback_step": {
+        "enum": [
+          "NONE",
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ]
       },
       "planned_directory_flush_state": {
         "const": "REQUIRED_AFTER_CREATE_IF_ABSENT_BEFORE_COMPLETED"
@@ -22160,7 +22447,7 @@
       "tombstone_count",
       "rollback_step"
     ],
-    "rename_rule": "ACTIVE_SWITCH_WRITE_PENDING accepts old-only, complete new pair with old retained, and complete new pair after old clear (rename observed as new-only). Both-present and old-absent/new-complete are exact recoverable states; partial pair or neither complete is fail-closed.",
+    "rename_rule": "ACTIVE_SWITCH_WRITE_PENDING accepts old-only, complete new pair with old retained, and complete new pair after old clear. Both old and new absent is ordinary/forward fail-closed rename ambiguity; only protected explicit rollback is allowed and there is no forward successor. Partial new pair is fail-closed.",
     "rollback_rule": "ROLLBACK_REQUIRED accepts original active plus any exact subset of new pending/locator (00/10/01/11) and one ordered rollback_step sequence; ROLLED_BACK requires original active, no new pending/locator and ROLLBACK_FACTS_VERIFIED.",
     "list_subcheck": "oracle_intent_list_read is an IN_MEMORY_SUBCHECK_ONLY over already observed row fields. oracle_intent_list_profile_entry performs closed pointer/manifest/locator/pending raw closure and missing-K read-only behavior."
   }
