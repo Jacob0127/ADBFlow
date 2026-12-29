@@ -3854,7 +3854,11 @@
         "prepared_pair_pointer_byte_length",
         "prepared_pair_pointer_sha256",
         "active_switch_old_legacy_absent",
-        "active_switch_current_pointer_verified"
+        "active_switch_current_pointer_verified",
+        "planned_consumption_ref",
+        "planned_consumption_byte_length",
+        "planned_consumption_sha256",
+        "planned_consumption_digest_input"
       ],
       "properties": {
         "record_type": {
@@ -4168,6 +4172,7 @@
         "consumption_binding_state": {
           "enum": [
             "PLANNED_BEFORE_CONSUMPTION",
+            "CONSUMPTION_WRITE_PENDING",
             "CONSUMPTION_AUTHORED",
             "NOT_APPLICABLE_ROLLBACK"
           ]
@@ -4314,6 +4319,21 @@
             "boolean",
             "null"
           ]
+        },
+        "planned_consumption_ref": {
+          "type": "string",
+          "pattern": "^auth/trust-consumption/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+        },
+        "planned_consumption_byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planned_consumption_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "planned_consumption_digest_input": {
+          "const": "EXACT_COMMITTED_CONSUMPTION_JSON_V1_BYTES_SHA256"
         }
       },
       "allOf": [
@@ -4432,30 +4452,81 @@
         {
           "if": {
             "properties": {
-              "revision": {
-                "const": 1
+              "consumption_binding_state": {
+                "const": "PLANNED_BEFORE_CONSUMPTION"
               }
             },
             "required": [
-              "revision"
+              "consumption_binding_state"
             ]
           },
           "then": {
             "properties": {
-              "phase": {
-                "const": "PREPARED_ACL_ENFORCED"
+              "planned_consumption_event_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
               },
-              "previous_journal_pin": {
+              "planned_consumption_subject_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authored_consumption_event_id": {
+                "type": "null"
+              },
+              "authored_consumption_sha256": {
+                "type": "null"
+              },
+              "authored_consumption_byte_length": {
                 "type": "null"
               }
-            }
-          },
-          "else": {
+            },
+            "required": [
+              "planned_consumption_event_id",
+              "planned_consumption_subject_sha256",
+              "authored_consumption_event_id",
+              "authored_consumption_sha256",
+              "authored_consumption_byte_length"
+            ]
+          }
+        },
+        {
+          "if": {
             "properties": {
-              "previous_journal_pin": {
-                "$ref": "#/$defs/journal_revision_pin"
+              "consumption_binding_state": {
+                "const": "CONSUMPTION_WRITE_PENDING"
               }
-            }
+            },
+            "required": [
+              "consumption_binding_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "planned_consumption_event_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "planned_consumption_subject_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authored_consumption_event_id": {
+                "type": "null"
+              },
+              "authored_consumption_sha256": {
+                "type": "null"
+              },
+              "authored_consumption_byte_length": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "planned_consumption_event_id",
+              "planned_consumption_subject_sha256",
+              "authored_consumption_event_id",
+              "authored_consumption_sha256",
+              "authored_consumption_byte_length"
+            ]
           }
         },
         {
@@ -4505,7 +4576,7 @@
           "if": {
             "properties": {
               "consumption_binding_state": {
-                "const": "PLANNED_BEFORE_CONSUMPTION"
+                "const": "NOT_APPLICABLE_ROLLBACK"
               }
             },
             "required": [
@@ -4539,6 +4610,35 @@
               "authored_consumption_sha256",
               "authored_consumption_byte_length"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "const": 1
+              }
+            },
+            "required": [
+              "revision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "const": "PREPARED_ACL_ENFORCED"
+              },
+              "previous_journal_pin": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous_journal_pin": {
+                "$ref": "#/$defs/journal_revision_pin"
+              }
+            }
           }
         },
         {
@@ -5032,7 +5132,9 @@
         "object_sha256",
         "journal_id",
         "created_at",
-        "never_public"
+        "never_public",
+        "state_root_binding_digest",
+        "actor_binding_digest"
       ],
       "properties": {
         "record_type": {
@@ -5060,26 +5162,45 @@
         "roles": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "^[A-Z0-9_]{3,80}$"
-          }
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR",
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR",
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            }
+          ],
+          "items": false
         },
         "object_refs": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9._/-]{3,240}$"
+            "minLength": 20,
+            "maxLength": 240
           }
         },
         "object_sha256": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "items": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
@@ -5096,9 +5217,86 @@
         },
         "never_public": {
           "const": true
+        },
+        "state_root_binding_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actor_binding_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       },
-      "x-access-boundary": "Current-user ACL-protected internal index only; no CLI, envelope, log, evidence or public read."
+      "x-access-boundary": "Current-user ACL-protected internal index only; no CLI, envelope, log, evidence or public read.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "fact_domain": {
+                "const": "migration_fact_id"
+              }
+            },
+            "required": [
+              "fact_domain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "roles": {
+                "const": [
+                  "MIGRATED_PENDING",
+                  "R1_LOCATOR"
+                ]
+              },
+              "object_refs": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "object_sha256": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fact_domain": {
+                "const": "archive_fact_id"
+              }
+            },
+            "required": [
+              "fact_domain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "roles": {
+                "const": [
+                  "HISTORY_AUDIT",
+                  "TOMBSTONE"
+                ]
+              },
+              "object_refs": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "object_sha256": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      ],
+      "x-role-closure": "Domain fixes roles and cardinality exactly: migration_fact_id=[MIGRATED_PENDING,R1_LOCATOR]; archive_fact_id=[HISTORY_AUDIT,TOMBSTONE]. Entry also binds state root and actor. Roles/refs/hashes are positional; oracle decodes every bound raw object and verifies identity."
     },
     "pre_r1_key_upgrade_proof": {
       "title": "ACL-protected closed pre-r1 installation key upgrade proof",
@@ -8005,7 +8203,7 @@
           ]
         },
         "local_confirmation_observed": {
-          "type": "boolean"
+          "const": true
         },
         "recovery_authorization_evidence_required": {
           "const": false
@@ -8062,28 +8260,9 @@
               }
             }
           }
-        },
-        {
-          "if": {
-            "properties": {
-              "authorization_basis": {
-                "const": "ORDINARY_EXPLICIT_LOCAL_DISPOSITION"
-              }
-            },
-            "required": [
-              "authorization_basis"
-            ]
-          },
-          "then": {
-            "properties": {
-              "local_confirmation_observed": {
-                "const": true
-              }
-            }
-          }
         }
       ],
-      "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and explicit confirmation switch. Legal ordinary cleanup never requires recovery proof or consumption evidence.",
+      "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and an observed explicit local confirmation. Every ordinary basis (explicit disposition, trusted post-write cleanup, verified finalization) requires local_confirmation_observed=true; no basis has a confirmation exemption. Legal ordinary cleanup never requires recovery proof or consumption evidence.",
       "x-discriminator": "authorization_variant=ORDINARY_R1_CLEANUP must be present only on cleanup journal revisions whose phase is a normal ordinary phase. It is rejected on bootstrap and recovery-only rollback phases."
     },
     "virgin_key_provisioning_revision_pin": {
@@ -9976,7 +10155,9 @@
         "planned_directory_flush_state",
         "created_at",
         "updated_at",
-        "never_public"
+        "never_public",
+        "state_root_binding_digest",
+        "actor_binding_digest"
       ],
       "properties": {
         "record_type": {
@@ -10035,24 +10216,45 @@
         "roles": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^[A-Z0-9_]{3,80}$"
-          }
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR",
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            },
+            {
+              "type": "string",
+              "enum": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR",
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            }
+          ],
+          "items": false
         },
         "object_refs": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 20,
+            "maxLength": 240
           }
         },
         "object_sha256": {
           "type": "array",
           "minItems": 2,
+          "maxItems": 2,
           "items": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
@@ -10112,9 +10314,83 @@
         },
         "never_public": {
           "const": true
+        },
+        "state_root_binding_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actor_binding_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "fact_domain": {
+                "const": "migration_fact_id"
+              }
+            },
+            "required": [
+              "fact_domain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "roles": {
+                "const": [
+                  "MIGRATED_PENDING",
+                  "R1_LOCATOR"
+                ]
+              },
+              "object_refs": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "object_sha256": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fact_domain": {
+                "const": "archive_fact_id"
+              }
+            },
+            "required": [
+              "fact_domain"
+            ]
+          },
+          "then": {
+            "properties": {
+              "roles": {
+                "const": [
+                  "HISTORY_AUDIT",
+                  "TOMBSTONE"
+                ]
+              },
+              "object_refs": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "object_sha256": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -10142,7 +10418,341 @@
           }
         }
       ],
-      "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only."
+      "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only.",
+      "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects."
+    },
+    "pair_generation_manifest": {
+      "title": "Closed immutable pair generation manifest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "intent_id",
+        "generation_ref",
+        "state",
+        "pending_presence",
+        "pending_ref",
+        "pending_byte_length",
+        "pending_sha256",
+        "locator_presence",
+        "locator_ref",
+        "locator_byte_length",
+        "locator_sha256",
+        "tombstone_presence",
+        "tombstone_ref",
+        "tombstone_byte_length",
+        "tombstone_sha256",
+        "never_public"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "pair_generation_manifest"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "intent_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "generation_ref": {
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+        },
+        "state": {
+          "enum": [
+            "ACTIVE_PAIR",
+            "CLEARED_TOMBSTONE_ONLY"
+          ]
+        },
+        "pending_presence": {
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "pending_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending\\.json$"
+            }
+          ]
+        },
+        "pending_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "pending_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "locator_presence": {
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "locator_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator\\.json$"
+            }
+          ]
+        },
+        "locator_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "locator_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "tombstone_presence": {
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "tombstone_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/tombstone\\.json$"
+            }
+          ]
+        },
+        "tombstone_byte_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "tombstone_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "never_public": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ACTIVE_PAIR"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "pending_presence": {
+                "const": "PRESENT"
+              },
+              "locator_presence": {
+                "const": "PRESENT"
+              },
+              "tombstone_presence": {
+                "const": "ABSENT"
+              },
+              "pending_ref": {
+                "type": "string",
+                "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending\\.json$"
+              },
+              "pending_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "pending_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "locator_ref": {
+                "type": "string",
+                "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator\\.json$"
+              },
+              "locator_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "locator_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "tombstone_ref": {
+                "type": "null"
+              },
+              "tombstone_byte_length": {
+                "type": "null"
+              },
+              "tombstone_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "CLEARED_TOMBSTONE_ONLY"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "pending_presence": {
+                "const": "ABSENT"
+              },
+              "locator_presence": {
+                "const": "ABSENT"
+              },
+              "tombstone_presence": {
+                "const": "PRESENT"
+              },
+              "pending_ref": {
+                "type": "null"
+              },
+              "pending_byte_length": {
+                "type": "null"
+              },
+              "pending_sha256": {
+                "type": "null"
+              },
+              "locator_ref": {
+                "type": "null"
+              },
+              "locator_byte_length": {
+                "type": "null"
+              },
+              "locator_sha256": {
+                "type": "null"
+              },
+              "tombstone_ref": {
+                "type": "string",
+                "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/tombstone\\.json$"
+              },
+              "tombstone_byte_length": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      ],
+      "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target."
+    },
+    "pair_current_pointer": {
+      "title": "Closed sole authoritative pair current pointer",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "intent_id",
+        "generation_ref",
+        "manifest_ref",
+        "manifest_byte_length",
+        "manifest_sha256",
+        "state",
+        "never_public"
+      ],
+      "properties": {
+        "record_type": {
+          "const": "pair_current_pointer"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "intent_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "generation_ref": {
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+        },
+        "manifest_ref": {
+          "type": "string",
+          "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest\\.json$"
+        },
+        "manifest_byte_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "ACTIVE_PAIR",
+            "CLEARED_TOMBSTONE_ONLY"
+          ]
+        },
+        "never_public": {
+          "const": true
+        }
+      },
+      "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record."
     }
   },
   "allOf": [
@@ -12361,9 +12971,9 @@
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
     "implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW",
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
-    "candidate_iteration": "item186-r2-f0f-hold-corrections",
+    "candidate_iteration": "item186-r2-b966-hold-corrections",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "d84b2efc19aa435349148d24e008578eb11428a423babee885f2b696abfdd5f0",
+    "semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",

@@ -9090,13 +9090,13 @@
       "INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT"
     ],
     "unsigned": true,
-    "candidate_iteration": "item186-r2-f0f-hold-corrections",
-    "supersedes_candidate_commit": "f0f219edd90e998a9fd93573a1854e304a9a0c62",
-    "supersedes_candidate_role": "PREVIOUS_UNSIGNED_R2_CANDIDATE_HOLD_CORRECTIONS_REQUIRED",
+    "candidate_iteration": "item186-r2-b966-hold-corrections",
+    "supersedes_candidate_commit": "b96653c039b714856ee733f1ceb578e7f0f2e059",
+    "supersedes_candidate_role": "PREVIOUS_UNSIGNED_R2_CANDIDATE_HELD_CE01_CE10_CORRECTIONS_REQUIRED",
     "metadata_only_freeze_commit": false,
     "freeze_hash_scope_verification": "NOT_APPLICABLE_UNSIGNED_R2_CANDIDATE",
-    "previous_held_candidate_tree": "b3e657ec396150e459fd6f390d284326e8fbc4d6",
-    "previous_held_candidate_disposition": "ARCHITECT_HOLD_CORRECTIONS_REQUIRED_NOT_SIGNED"
+    "previous_held_candidate_tree": "c8e28f66b0c26543dac3aba6c33af486ddbee307",
+    "previous_held_candidate_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_CORRECTIONS_REQUIRED_NOT_SIGNED"
   },
   "record_provenance_schema": {
     "type": "object",
@@ -11229,6 +11229,10 @@
       {
         "commit": "f0f219edd90e998a9fd93573a1854e304a9a0c62",
         "disposition": "ARCHITECT_HOLD_CORRECTIONS_REQUIRED_NOT_SIGNED"
+      },
+      {
+        "commit": "b96653c039b714856ee733f1ceb578e7f0f2e059",
+        "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_CORRECTIONS_REQUIRED_NOT_SIGNED"
       }
     ],
     "r2_change_summary": [
@@ -11242,7 +11246,7 @@
       "ordinary_cleanup_actor_contract"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "d84b2efc19aa435349148d24e008578eb11428a423babee885f2b696abfdd5f0",
+    "r2_semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -12408,7 +12412,11 @@
       "prepared_pair_pointer_byte_length",
       "prepared_pair_pointer_sha256",
       "active_switch_old_legacy_absent",
-      "active_switch_current_pointer_verified"
+      "active_switch_current_pointer_verified",
+      "planned_consumption_ref",
+      "planned_consumption_byte_length",
+      "planned_consumption_sha256",
+      "planned_consumption_digest_input"
     ],
     "properties": {
       "record_type": {
@@ -12722,6 +12730,7 @@
       "consumption_binding_state": {
         "enum": [
           "PLANNED_BEFORE_CONSUMPTION",
+          "CONSUMPTION_WRITE_PENDING",
           "CONSUMPTION_AUTHORED",
           "NOT_APPLICABLE_ROLLBACK"
         ]
@@ -12868,6 +12877,21 @@
           "boolean",
           "null"
         ]
+      },
+      "planned_consumption_ref": {
+        "type": "string",
+        "pattern": "^auth/trust-consumption/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+      },
+      "planned_consumption_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "planned_consumption_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "planned_consumption_digest_input": {
+        "const": "EXACT_COMMITTED_CONSUMPTION_JSON_V1_BYTES_SHA256"
       }
     },
     "allOf": [
@@ -12986,30 +13010,81 @@
       {
         "if": {
           "properties": {
-            "revision": {
-              "const": 1
+            "consumption_binding_state": {
+              "const": "PLANNED_BEFORE_CONSUMPTION"
             }
           },
           "required": [
-            "revision"
+            "consumption_binding_state"
           ]
         },
         "then": {
           "properties": {
-            "phase": {
-              "const": "PREPARED_ACL_ENFORCED"
+            "planned_consumption_event_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             },
-            "previous_journal_pin": {
+            "planned_consumption_subject_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "authored_consumption_event_id": {
+              "type": "null"
+            },
+            "authored_consumption_sha256": {
+              "type": "null"
+            },
+            "authored_consumption_byte_length": {
               "type": "null"
             }
-          }
-        },
-        "else": {
+          },
+          "required": [
+            "planned_consumption_event_id",
+            "planned_consumption_subject_sha256",
+            "authored_consumption_event_id",
+            "authored_consumption_sha256",
+            "authored_consumption_byte_length"
+          ]
+        }
+      },
+      {
+        "if": {
           "properties": {
-            "previous_journal_pin": {
-              "$ref": "#/$defs/journal_revision_pin"
+            "consumption_binding_state": {
+              "const": "CONSUMPTION_WRITE_PENDING"
             }
-          }
+          },
+          "required": [
+            "consumption_binding_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "planned_consumption_event_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "planned_consumption_subject_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "authored_consumption_event_id": {
+              "type": "null"
+            },
+            "authored_consumption_sha256": {
+              "type": "null"
+            },
+            "authored_consumption_byte_length": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "planned_consumption_event_id",
+            "planned_consumption_subject_sha256",
+            "authored_consumption_event_id",
+            "authored_consumption_sha256",
+            "authored_consumption_byte_length"
+          ]
         }
       },
       {
@@ -13059,7 +13134,7 @@
         "if": {
           "properties": {
             "consumption_binding_state": {
-              "const": "PLANNED_BEFORE_CONSUMPTION"
+              "const": "NOT_APPLICABLE_ROLLBACK"
             }
           },
           "required": [
@@ -13093,6 +13168,35 @@
             "authored_consumption_sha256",
             "authored_consumption_byte_length"
           ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "revision": {
+              "const": 1
+            }
+          },
+          "required": [
+            "revision"
+          ]
+        },
+        "then": {
+          "properties": {
+            "phase": {
+              "const": "PREPARED_ACL_ENFORCED"
+            },
+            "previous_journal_pin": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "previous_journal_pin": {
+              "$ref": "#/$defs/journal_revision_pin"
+            }
+          }
         }
       },
       {
@@ -13739,7 +13843,9 @@
       "object_sha256",
       "journal_id",
       "created_at",
-      "never_public"
+      "never_public",
+      "state_root_binding_digest",
+      "actor_binding_digest"
     ],
     "properties": {
       "record_type": {
@@ -13767,26 +13873,45 @@
       "roles": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "uniqueItems": true,
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[A-Z0-9_]{3,80}$"
-        }
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "MIGRATED_PENDING",
+              "R1_LOCATOR",
+              "HISTORY_AUDIT",
+              "TOMBSTONE"
+            ]
+          },
+          {
+            "type": "string",
+            "enum": [
+              "MIGRATED_PENDING",
+              "R1_LOCATOR",
+              "HISTORY_AUDIT",
+              "TOMBSTONE"
+            ]
+          }
+        ],
+        "items": false
       },
       "object_refs": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "uniqueItems": true,
         "items": {
           "type": "string",
-          "minLength": 1,
-          "pattern": "^[A-Za-z0-9._/-]{3,240}$"
+          "minLength": 20,
+          "maxLength": 240
         }
       },
       "object_sha256": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "items": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -13803,9 +13928,86 @@
       },
       "never_public": {
         "const": true
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
-    "x-access-boundary": "Current-user ACL-protected internal index only; no CLI, envelope, log, evidence or public read."
+    "x-access-boundary": "Current-user ACL-protected internal index only; no CLI, envelope, log, evidence or public read.",
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "fact_domain": {
+              "const": "migration_fact_id"
+            }
+          },
+          "required": [
+            "fact_domain"
+          ]
+        },
+        "then": {
+          "properties": {
+            "roles": {
+              "const": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR"
+              ]
+            },
+            "object_refs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "object_sha256": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "fact_domain": {
+              "const": "archive_fact_id"
+            }
+          },
+          "required": [
+            "fact_domain"
+          ]
+        },
+        "then": {
+          "properties": {
+            "roles": {
+              "const": [
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            },
+            "object_refs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "object_sha256": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    ],
+    "x-role-closure": "Domain fixes roles and cardinality exactly: migration_fact_id=[MIGRATED_PENDING,R1_LOCATOR]; archive_fact_id=[HISTORY_AUDIT,TOMBSTONE]. Entry also binds state root and actor. Roles/refs/hashes are positional; oracle decodes every bound raw object and verifies identity."
   },
   "pre_r1_key_upgrade_proof_schema": {
     "title": "ACL-protected closed pre-r1 installation key upgrade proof",
@@ -16614,7 +16816,8 @@
     "raw_journal_pin_required": true,
     "raw_journal_pin_rule": "Every cleanup/bootstrap committed journal revision is supplied as exact raw bytes with its immutable committed_journal_pin; recovery validates raw length/SHA, parsed equality, canonical bytes, closed schema, epoch/time, relationships and phase before any transition or idempotent return.",
     "authorization_variant_rule": "ORDINARY_R1_CLEANUP is the only normal ordinary cleanup path and carries ordinary_actor_context from current OS user/ACL plus confirmation. ROLLBACK_REQUIRED/ROLLED_BACK and all protected recovery use PROTECTED_OPERATOR_RECOVERY with local_operator_authorization_evidence. KEY_FREE bootstrap uses KEY_FREE_PROTECTED_OPERATOR. Normal cleanup never injects or fabricates recovery evidence.",
-    "cleared_role_rule": "Every CLEAR_WRITE_PENDING/CLEARED cleanup plan, for R1 or legacy locator variants, pins exact old/new complete outputs including history/audit/receipt, tombstone, cleared generation manifest and current pointer state. History-only or missing manifest/pointer/tombstone roles are rejected before terminal success."
+    "cleared_role_rule": "Every CLEAR_WRITE_PENDING/CLEARED cleanup plan, for R1 or legacy locator variants, pins exact old/new complete outputs including history/audit/receipt, tombstone, cleared generation manifest and current pointer state. History-only or missing manifest/pointer/tombstone roles are rejected before terminal success.",
+    "ordinary_confirmation_rule": "ORDINARY_R1_CLEANUP requires local_confirmation_observed=true for ORDINARY_EXPLICIT_LOCAL_DISPOSITION, ORDINARY_TRUSTED_POST_WRITE_CLEANUP and ORDINARY_VERIFIED_FINALIZATION alike."
   },
   "frozen_90c_runtime_pending_intent_schema": {
     "title": "Actual frozen 90c runtime IntentStore persisted intent v1.0",
@@ -16865,7 +17068,7 @@
     ],
     "reviewed_candidate_commit": null,
     "reviewed_candidate_tree": null,
-    "semantic_projection_sha256": "d84b2efc19aa435349148d24e008578eb11428a423babee885f2b696abfdd5f0",
+    "semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
     "blocked_until": "ARCHITECT_SIGNS_AND_FREEZES_EXACT_R2_OBJECT_AND_INDEPENDENT_QA_REVIEWS_THAT_OBJECT",
     "scope": "No runtime migration, runtime authority, release, certification, API37, real-device validation or product PASS is authorized by this unsigned candidate.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
@@ -17250,7 +17453,7 @@
         ]
       },
       "local_confirmation_observed": {
-        "type": "boolean"
+        "const": true
       },
       "recovery_authorization_evidence_required": {
         "const": false
@@ -17307,28 +17510,9 @@
             }
           }
         }
-      },
-      {
-        "if": {
-          "properties": {
-            "authorization_basis": {
-              "const": "ORDINARY_EXPLICIT_LOCAL_DISPOSITION"
-            }
-          },
-          "required": [
-            "authorization_basis"
-          ]
-        },
-        "then": {
-          "properties": {
-            "local_confirmation_observed": {
-              "const": true
-            }
-          }
-        }
       }
     ],
-    "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and explicit confirmation switch. Legal ordinary cleanup never requires recovery proof or consumption evidence.",
+    "x-authorization-rule": "Runtime composes this from current OS user/ACL handle and an observed explicit local confirmation. Every ordinary basis (explicit disposition, trusted post-write cleanup, verified finalization) requires local_confirmation_observed=true; no basis has a confirmation exemption. Legal ordinary cleanup never requires recovery proof or consumption evidence.",
     "x-discriminator": "authorization_variant=ORDINARY_R1_CLEANUP must be present only on cleanup journal revisions whose phase is a normal ordinary phase. It is rejected on bootstrap and recovery-only rollback phases."
   },
   "virgin_key_provisioning_revision_pin_schema": {
@@ -19529,7 +19713,10 @@
     "immutable_revision_path_rule": "Every revision is stored at journal_revision_ref containing journal ID and monotonic revision; overwrite is forbidden. External committed_journal_revision_pin hashes exact raw bytes and carries previous_revision_pin_sha256 computed from the canonical previous pin bytes.",
     "dummy_chain_forbidden": "Length-1, all-zero, placeholder or reserialized previous pins are never valid positive evidence. Tests and oracle accept only actual prior revision raw bytes and actual prior pin bytes.",
     "no_partial_pointer_commit": "Any pending revision naming manifest/pointer publishes success only after exact pointer raw pin and directory flush. Hidden generation files remain noncommitted until current pointer switch.",
-    "oracle_model_scope": "Validator transition tests are in-memory contract/model oracles. They do not prove Windows DACL, ADS, reparse/hardlink handle identity, FlushFileBuffers, MoveFileExW, real process kill, power cut or storage reorder behavior."
+    "oracle_model_scope": "Validator transition tests are in-memory contract/model oracles. They do not prove Windows DACL, ADS, reparse/hardlink handle identity, FlushFileBuffers, MoveFileExW, real process kill, power cut or storage reorder behavior.",
+    "transition_tables_ref": "#/journal_transition_tables_policy",
+    "consumption_planned_write_rule": "Migration consumption first persists PLANNED_BEFORE_CONSUMPTION with exact planned_consumption_ref/length/SHA plus event/subject, then a CONSUMPTION_WRITE_PENDING revision before create-if-absent append. A crash in either planned or write-pending may observe no consumption bytes (old) or the exact planned bytes (new) and an authorized actor completes forward; authored result requires exact bytes/event/subject/journal. Once consumption is written, rollback must retain CONSUMPTION_AUTHORED exact bytes and never releases it.",
+    "native_high_watermark_rule": "Native planning decodes old/new pending bytes and previous revision state. write_dispatched, observed_transition, verified/verified_scope, phase/dispatch marker, pending/device_ref/original_device and durable device facts are monotone across every revision. No later revision may return to armed/false or drop pending."
   },
   "recoverable_migration_transition_policy": {
     "policy_id": "R2_LEGACY_MIGRATION_COMPLETE_PLANNED_EIGHT_PHASE_AND_ROLLBACK_RECOVERY",
@@ -20061,7 +20248,8 @@
       "legal_dispose_not_blocked": "Valid stored pending/matching locator/current epoch/current-user ACL actor/explicit confirmation supply every actor field; no missing recovery role blocks legal cleanup.",
       "journal_field": "ordinary_actor_context",
       "ordinary_phase_rule": "PREPARED_ACL_ENFORCED through CLEARED use authorization_variant=ORDINARY_R1_CLEANUP and ordinary_actor_context; no local_operator_authorization_evidence field is required, accepted as substitute or fabricated.",
-      "recovery_phase_rule": "ROLLBACK_REQUIRED, ROLLED_BACK and any explicit recovery run use authorization_variant=PROTECTED_OPERATOR_RECOVERY and closed local_operator_authorization_evidence with configured anchor/time."
+      "recovery_phase_rule": "ROLLBACK_REQUIRED, ROLLED_BACK and any explicit recovery run use authorization_variant=PROTECTED_OPERATOR_RECOVERY and closed local_operator_authorization_evidence with configured anchor/time.",
+      "confirmation_rule": "All three ordinary authorization_basis values require local_confirmation_observed=true in schema and oracle; trusted post-write/finalization do not waive confirmation."
     },
     "read_health": "intent.list reads stored IDs/refs without K derivation; missing K never strands listing. Health only after locator active epoch/origin/updated_at/raw pending relation pass; revoked/old epoch never healthy.",
     "oracle_cases": {
@@ -20212,7 +20400,22 @@
       },
       "hidden_pair_rule": "When planned new pending+locator bytes exist only in staging and current pointer still selects old/absent, oracle returns AUTHORIZED_APPEND_RESULT_REVISION_ONLY at most; it never returns PAIR_COMMITTED/COMPLETED or allows another mutation revision.",
       "directory_flush_rule": "Pointer visibility requires file fsync for pointer bytes and actual parent directory metadata flush after atomic no-clobber/replace. A failure is durable-journal ambiguity and never success."
-    }
+    },
+    "manifest_schema_ref": "#/pair_generation_manifest_schema",
+    "current_pointer_schema_ref": "#/pair_current_pointer_schema",
+    "closed_pointer_chain_rule": "Pointer raw must be canonical closed pair_current_pointer and select exactly generation_ref/manifest_ref with exact manifest length/SHA. Manifest raw must be canonical closed pair_generation_manifest for the same intent/generation/state; every PRESENT pending/locator/tombstone role then resolves to exact canonical raw bytes with matching length/SHA and identity, and every ABSENT role has no bytes. Native, migration, cleanup and list use this same closure.",
+    "historical_high_watermark_fields": [
+      "phase",
+      "write_dispatched",
+      "observed_transition",
+      "verified",
+      "verified_scope",
+      "updated_at",
+      "device_ref",
+      "original_device",
+      "provenance"
+    ],
+    "rollback_step_sequence_ref": "#/journal_transition_tables_policy/profiles/NATIVE_PENDING/rollback_steps"
   },
   "read_key_independence_and_health_policy": {
     "policy_id": "R2_KEY_INDEPENDENT_READ_ONLY_LIST_AND_LIVE_LOCATOR_HEALTH",
@@ -20235,7 +20438,9 @@
       "no duplicate/orphan/mismatched journal"
     ],
     "revoked_or_old_epoch": "NEVER_HEALTHY_FAIL_CLOSED_EXPLICIT_AUTHORIZED_RECOVERY_ONLY",
-    "incomplete_journal_or_orphan": "Ordinary read/list never repairs; closed INTERNAL_ERROR points only to protected explicit recovery; zero state change."
+    "incomplete_journal_or_orphan": "Ordinary read/list never repairs; closed INTERNAL_ERROR points only to protected explicit recovery; zero state change.",
+    "oracle_entry": "oracle_intent_list_profile_entry",
+    "subcheck_only": "oracle_intent_list_read"
   },
   "authorization_role_separation_policy": {
     "policy_id": "R2_ORDINARY_CLEANUP_VERSUS_OPERATOR_RECOVERY_ROLES",
@@ -20255,7 +20460,8 @@
       "requires_upgrade_or_migration_proof": false,
       "requires_consumption": false,
       "journal_discriminator": "authorization_variant=ORDINARY_R1_CLEANUP",
-      "ordinary_actor_field": "ordinary_actor_context"
+      "ordinary_actor_field": "ordinary_actor_context",
+      "confirmation_rule": "EXPLICIT_LOCAL_CONFIRMATION_REQUIRED_FOR_ALL_BASES"
     },
     "operator_recovery": {
       "operations": [
@@ -20390,7 +20596,26 @@
       "open confined below a protected directory handle; compare pre/post volume serial, file index, attributes, link count, ACL/security descriptor and stream enumeration",
       "read-after identity/link check; any swap or newly added link/ACL change fails closed before bytes are used"
     ],
-    "no_key_action_policy": "When K is absent/corrupt, no arm or creation of trusted r2 pending is allowed and no device_ref is fabricated. Only explicit key-free legacy bootstrap/local disposition paths remain reachable."
+    "no_key_action_policy": "When K is absent/corrupt, no arm or creation of trusted r2 pending is allowed and no device_ref is fabricated. Only explicit key-free legacy bootstrap/local disposition paths remain reachable.",
+    "minimum_distinct_byte_values": 8,
+    "minimum_shannon_entropy_bits_per_byte": 3.0,
+    "maximum_single_byte_occurrences": 27,
+    "forbidden_exact_periods_dividing_32": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "reject_byte_postures": [
+      "single-byte repetition for any nonzero or zero byte",
+      "any exact period 1/2/4/8/16",
+      "zero padding or dominant fill where one byte occurs at least 28 times",
+      "all bytes printable ASCII or all bytes C0 controls 0x00-0x1f",
+      "fewer than 8 distinct byte values or entropy below 3.0 bits per byte"
+    ],
+    "known_denylist_note": "The closed structural weak-key rule rejects all-zero, repeated nonzero single byte (for example 01x32 or a5x32), ASCII A x32, 31 zero bytes plus 01, and all periodic/common test fills without relying on a shape boolean. Fresh OS CSPRNG provenance is still required; recovery and pre-r1 upgrade/restore validate the same weak-key denial and may not launder low entropy bytes as proven K.",
+    "provenance_rule": "Only fresh OS CSPRNG under protected virgin provisioning or independently proven authorized pre-r1 upgrade/restore provenance can establish K. All accepted/recovered keys pass the same closed weak-key denial."
   },
   "keyed_identity_arm_gate_policy": {
     "policy_id": "QA_CFC_DQ_002_003_RUNTIME_KEYED_PROVENANCE_ARM_GATE",
@@ -20565,7 +20790,8 @@
       "post-publish raw length/SHA verification"
     ],
     "failure_injection": "Every file flush, short write, directory flush, rename/replace and close failure propagates into the closed outcome/journal; a failed directory flush never returns success.",
-    "static_boundary": "Source review or boolean oracle cannot prove Windows durability; authorized QA must observe real handles, short-write and isolated volume behavior."
+    "static_boundary": "Source review or boolean oracle cannot prove Windows durability; authorized QA must observe real handles, short-write and isolated volume behavior.",
+    "evidence_boundary": "Boolean ACL/ADS/link/epoch/fsync inputs fed to validator oracles are IN_MEMORY_CONTRACT_ORACLE_ONLY. They do not prove Windows handle identity, FlushFileBuffers, MoveFileExW, kill, power loss or storage reorder."
   },
   "testability_and_fault_injection_policy": {
     "policy_id": "QA_CFC_7_BLOCKED_AUTHORIZED_TEST_SEAM_BOUNDARY",
@@ -20637,9 +20863,10 @@
         "r2_contract": [
           "key_material_provenance_and_rejection_policy",
           "protected_file_read_policy",
-          "device_identity_policy.installation_identity_key.validation"
+          "device_identity_policy.installation_identity_key.validation",
+          "key_material_provenance_and_rejection_policy.weak_key_denial"
         ],
-        "required_new_runtime_evidence": "Zero key, missing key arm, preexisting ACL weaken, ADS, no handle identity all fail closed in live window."
+        "required_new_runtime_evidence": "Zero key, all low-entropy/repeated/periodic/ASCII/zero-padding weak keys, missing key arm, preexisting ACL weaken, ADS and no handle identity all fail closed in the live window."
       },
       {
         "defect": "DQ-CFC-003",
@@ -20776,7 +21003,20 @@
       "F-DUR-008",
       "F-DUR-011"
     ],
-    "required_recheck": "After architect freeze and authorized runtime implementation, run the same 93-ID matrix against the new exact runtime SHA and report fresh PASS/FAIL/BLOCKED/NOT_RUN without inheriting cfc results."
+    "required_recheck": "After architect freeze and authorized runtime implementation, run the same 93-ID matrix against the new exact runtime SHA and report fresh PASS/FAIL/BLOCKED/NOT_RUN without inheriting cfc results.",
+    "rework_disposition": {
+      "prior_b966_qa_counts": {
+        "COVERED_STATIC": 44,
+        "CONTRACT_GAP": 1,
+        "RUNTIME_ONLY_PENDING": 7
+      },
+      "prior_uncovered_contract_gap_ids": [
+        "A-KEY-005"
+      ],
+      "static_closure_for_prior_gap": "A-KEY-005 is now represented and negatively tested by key_material_provenance_and_rejection_policy and oracle_install_key: zero/nonzero single-byte fills, short periods, low distinct-byte entropy, zero padding, weak ASCII/C0 fills are rejected; provenance remains required.",
+      "current_contract_mapping": "All 45 cfc FAIL IDs have contract/schema/pin/oracle/new-runtime locations. The prior single contract gap is closed at static contract/oracle level; none is a runtime PASS.",
+      "runtime_status": "cfc was not rerun by this contract-only revision; 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN remain the old cfc runtime results and 7 BLOCKED items remain not PASS."
+    }
   },
   "r2_oracle_case_matrix": {
     "status": "STATIC_EXECUTABLE_SELF_TESTS_REQUIRED_BY_VALIDATOR_NOT_RUNTIME_PROOF",
@@ -20923,7 +21163,9 @@
       "planned_directory_flush_state",
       "created_at",
       "updated_at",
-      "never_public"
+      "never_public",
+      "state_root_binding_digest",
+      "actor_binding_digest"
     ],
     "properties": {
       "record_type": {
@@ -20982,24 +21224,45 @@
       "roles": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "uniqueItems": true,
-        "items": {
-          "type": "string",
-          "pattern": "^[A-Z0-9_]{3,80}$"
-        }
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "MIGRATED_PENDING",
+              "R1_LOCATOR",
+              "HISTORY_AUDIT",
+              "TOMBSTONE"
+            ]
+          },
+          {
+            "type": "string",
+            "enum": [
+              "MIGRATED_PENDING",
+              "R1_LOCATOR",
+              "HISTORY_AUDIT",
+              "TOMBSTONE"
+            ]
+          }
+        ],
+        "items": false
       },
       "object_refs": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "uniqueItems": true,
         "items": {
           "type": "string",
-          "minLength": 1
+          "minLength": 20,
+          "maxLength": 240
         }
       },
       "object_sha256": {
         "type": "array",
         "minItems": 2,
+        "maxItems": 2,
         "items": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -21059,9 +21322,83 @@
       },
       "never_public": {
         "const": true
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
     "allOf": [
+      {
+        "if": {
+          "properties": {
+            "fact_domain": {
+              "const": "migration_fact_id"
+            }
+          },
+          "required": [
+            "fact_domain"
+          ]
+        },
+        "then": {
+          "properties": {
+            "roles": {
+              "const": [
+                "MIGRATED_PENDING",
+                "R1_LOCATOR"
+              ]
+            },
+            "object_refs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "object_sha256": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "fact_domain": {
+              "const": "archive_fact_id"
+            }
+          },
+          "required": [
+            "fact_domain"
+          ]
+        },
+        "then": {
+          "properties": {
+            "roles": {
+              "const": [
+                "HISTORY_AUDIT",
+                "TOMBSTONE"
+              ]
+            },
+            "object_refs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": true
+            },
+            "object_sha256": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      },
       {
         "if": {
           "properties": {
@@ -21089,6 +21426,586 @@
         }
       }
     ],
-    "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only."
+    "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only.",
+    "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects."
+  },
+  "pair_generation_manifest_schema": {
+    "title": "Closed immutable pair generation manifest",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "intent_id",
+      "generation_ref",
+      "state",
+      "pending_presence",
+      "pending_ref",
+      "pending_byte_length",
+      "pending_sha256",
+      "locator_presence",
+      "locator_ref",
+      "locator_byte_length",
+      "locator_sha256",
+      "tombstone_presence",
+      "tombstone_ref",
+      "tombstone_byte_length",
+      "tombstone_sha256",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "pair_generation_manifest"
+      },
+      "schema_version": {
+        "const": "2.2"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r2"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "generation_ref": {
+        "type": "string",
+        "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+      },
+      "state": {
+        "enum": [
+          "ACTIVE_PAIR",
+          "CLEARED_TOMBSTONE_ONLY"
+        ]
+      },
+      "pending_presence": {
+        "enum": [
+          "PRESENT",
+          "ABSENT"
+        ]
+      },
+      "pending_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending\\.json$"
+          }
+        ]
+      },
+      "pending_byte_length": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      },
+      "pending_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "locator_presence": {
+        "enum": [
+          "PRESENT",
+          "ABSENT"
+        ]
+      },
+      "locator_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator\\.json$"
+          }
+        ]
+      },
+      "locator_byte_length": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      },
+      "locator_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "tombstone_presence": {
+        "enum": [
+          "PRESENT",
+          "ABSENT"
+        ]
+      },
+      "tombstone_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/tombstone\\.json$"
+          }
+        ]
+      },
+      "tombstone_byte_length": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 1
+      },
+      "tombstone_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "state": {
+              "const": "ACTIVE_PAIR"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "pending_presence": {
+              "const": "PRESENT"
+            },
+            "locator_presence": {
+              "const": "PRESENT"
+            },
+            "tombstone_presence": {
+              "const": "ABSENT"
+            },
+            "pending_ref": {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/pending\\.json$"
+            },
+            "pending_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pending_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "locator_ref": {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/locator\\.json$"
+            },
+            "locator_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "locator_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "tombstone_ref": {
+              "type": "null"
+            },
+            "tombstone_byte_length": {
+              "type": "null"
+            },
+            "tombstone_sha256": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "state": {
+              "const": "CLEARED_TOMBSTONE_ONLY"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "pending_presence": {
+              "const": "ABSENT"
+            },
+            "locator_presence": {
+              "const": "ABSENT"
+            },
+            "tombstone_presence": {
+              "const": "PRESENT"
+            },
+            "pending_ref": {
+              "type": "null"
+            },
+            "pending_byte_length": {
+              "type": "null"
+            },
+            "pending_sha256": {
+              "type": "null"
+            },
+            "locator_ref": {
+              "type": "null"
+            },
+            "locator_byte_length": {
+              "type": "null"
+            },
+            "locator_sha256": {
+              "type": "null"
+            },
+            "tombstone_ref": {
+              "type": "string",
+              "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/tombstone\\.json$"
+            },
+            "tombstone_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tombstone_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    ],
+    "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target."
+  },
+  "pair_current_pointer_schema": {
+    "title": "Closed sole authoritative pair current pointer",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "intent_id",
+      "generation_ref",
+      "manifest_ref",
+      "manifest_byte_length",
+      "manifest_sha256",
+      "state",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "pair_current_pointer"
+      },
+      "schema_version": {
+        "const": "2.2"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r2"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "generation_ref": {
+        "type": "string",
+        "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+      },
+      "manifest_ref": {
+        "type": "string",
+        "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest\\.json$"
+      },
+      "manifest_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "manifest_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state": {
+        "enum": [
+          "ACTIVE_PAIR",
+          "CLEARED_TOMBSTONE_ONLY"
+        ]
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record."
+  },
+  "journal_transition_tables_policy": {
+    "policy_id": "R2_CLOSED_JOURNAL_PHASE_EDGE_AND_ROLLBACK_STEP_TABLES",
+    "profiles": {
+      "R1_LEGACY_MIGRATION": {
+        "forward": {
+          "PREPARED_ACL_ENFORCED": [
+            "QUARANTINE_RAW_WRITE_PENDING"
+          ],
+          "QUARANTINE_RAW_WRITE_PENDING": [
+            "QUARANTINE_RAW_WRITTEN"
+          ],
+          "QUARANTINE_RAW_WRITTEN": [
+            "QUARANTINE_MANIFEST_WRITE_PENDING"
+          ],
+          "QUARANTINE_MANIFEST_WRITE_PENDING": [
+            "QUARANTINE_MANIFEST_WRITTEN"
+          ],
+          "QUARANTINE_MANIFEST_WRITTEN": [
+            "MIGRATION_PENDING_WRITE_PENDING"
+          ],
+          "MIGRATION_PENDING_WRITE_PENDING": [
+            "MIGRATION_PENDING_WRITTEN"
+          ],
+          "MIGRATION_PENDING_WRITTEN": [
+            "LOCATOR_WRITE_PENDING"
+          ],
+          "LOCATOR_WRITE_PENDING": [
+            "LOCATOR_WRITTEN"
+          ],
+          "LOCATOR_WRITTEN": [
+            "ACTIVE_SWITCH_WRITE_PENDING"
+          ],
+          "ACTIVE_SWITCH_WRITE_PENDING": [
+            "ACTIVE_SWITCHED"
+          ]
+        },
+        "rollback_steps": [
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_NEW_PENDING_CLEAR_PENDING",
+          "ROLLBACK_NEW_PENDING_CLEARED",
+          "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING",
+          "ROLLBACK_NEW_LOCATOR_CLEARED",
+          "ROLLBACK_OLD_ACTIVE_RESTORE_PENDING",
+          "ROLLBACK_OLD_ACTIVE_RESTORED",
+          "ROLLBACK_LEGACY_ACTIVE_RESTORE_PENDING",
+          "ROLLBACK_LEGACY_ACTIVE_RESTORED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ],
+        "terminals": [
+          "ACTIVE_SWITCHED",
+          "ROLLED_BACK"
+        ],
+        "consumption_states": [
+          "PLANNED_BEFORE_CONSUMPTION",
+          "CONSUMPTION_WRITE_PENDING",
+          "CONSUMPTION_AUTHORED",
+          "NOT_APPLICABLE_ROLLBACK"
+        ]
+      },
+      "NATIVE_PENDING": {
+        "forward": {
+          "PREPARED_ACL_ENFORCED": [
+            "PLAN_PERSISTED",
+            "OUTCOME_UNKNOWN"
+          ],
+          "PLAN_PERSISTED": [
+            "PAIR_PUBLICATION_PENDING",
+            "PAIR_COMMITTED",
+            "FACT_COMMITTED",
+            "COMPLETED",
+            "OUTCOME_UNKNOWN"
+          ],
+          "PAIR_PUBLICATION_PENDING": [
+            "PAIR_COMMITTED",
+            "FACT_COMMITTED",
+            "COMPLETED",
+            "OUTCOME_UNKNOWN"
+          ],
+          "PAIR_COMMITTED": [
+            "FACT_COMMITTED",
+            "COMPLETED",
+            "PLAN_PERSISTED",
+            "OUTCOME_UNKNOWN"
+          ],
+          "FACT_COMMITTED": [
+            "COMPLETED",
+            "PLAN_PERSISTED",
+            "OUTCOME_UNKNOWN"
+          ],
+          "OUTCOME_UNKNOWN": [
+            "PAIR_COMMITTED",
+            "COMPLETED"
+          ]
+        },
+        "rollback_steps": [
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_NEW_PENDING_CLEAR_PENDING",
+          "ROLLBACK_NEW_PENDING_CLEARED",
+          "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING",
+          "ROLLBACK_NEW_LOCATOR_CLEARED",
+          "ROLLBACK_OLD_ACTIVE_RESTORE_PENDING",
+          "ROLLBACK_OLD_ACTIVE_RESTORED",
+          "ROLLBACK_LEGACY_ACTIVE_RESTORE_PENDING",
+          "ROLLBACK_LEGACY_ACTIVE_RESTORED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ],
+        "terminals": [
+          "COMPLETED",
+          "ROLLED_BACK"
+        ],
+        "no_terminal_rollback": [
+          "COMPLETED",
+          "ROLLED_BACK"
+        ],
+        "terminal_rule": "COMPLETED and ROLLED_BACK have no outgoing edge, including no rollback, mutation plan or reopen. A new logical operation after completion uses a new journal identity."
+      },
+      "LOCATOR_CLEANUP": {
+        "forward": {
+          "PREPARED_ACL_ENFORCED": [
+            "HISTORY_WRITE_PENDING"
+          ],
+          "HISTORY_WRITE_PENDING": [
+            "HISTORY_WRITTEN"
+          ],
+          "HISTORY_WRITTEN": [
+            "TOMBSTONE_WRITE_PENDING"
+          ],
+          "TOMBSTONE_WRITE_PENDING": [
+            "LOCATOR_TOMBSTONE_COMMITTED"
+          ],
+          "LOCATOR_TOMBSTONE_COMMITTED": [
+            "CLEAR_WRITE_PENDING"
+          ],
+          "CLEAR_WRITE_PENDING": [
+            "CLEARED"
+          ]
+        },
+        "rollback_steps": [
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ],
+        "terminals": [
+          "CLEARED",
+          "ROLLED_BACK"
+        ]
+      },
+      "KEY_FREE_BOOTSTRAP_DISPOSITION": {
+        "forward": {
+          "BOOTSTRAP_PREPARED_ACL_ENFORCED": [
+            "BOOTSTRAP_RAW_WRITE_PENDING"
+          ],
+          "BOOTSTRAP_RAW_WRITE_PENDING": [
+            "BOOTSTRAP_RAW_WRITTEN"
+          ],
+          "BOOTSTRAP_RAW_WRITTEN": [
+            "BOOTSTRAP_MANIFEST_WRITE_PENDING"
+          ],
+          "BOOTSTRAP_MANIFEST_WRITE_PENDING": [
+            "BOOTSTRAP_MANIFEST_WRITTEN"
+          ],
+          "BOOTSTRAP_MANIFEST_WRITTEN": [
+            "BOOTSTRAP_LOCATOR_RECEIPT_WRITE_PENDING"
+          ],
+          "BOOTSTRAP_LOCATOR_RECEIPT_WRITE_PENDING": [
+            "BOOTSTRAP_LOCATOR_RECEIPT_WRITTEN"
+          ],
+          "BOOTSTRAP_LOCATOR_RECEIPT_WRITTEN": [
+            "BOOTSTRAP_TOMBSTONE_WRITE_PENDING"
+          ],
+          "BOOTSTRAP_TOMBSTONE_WRITE_PENDING": [
+            "BOOTSTRAP_TOMBSTONE_WRITTEN"
+          ],
+          "BOOTSTRAP_TOMBSTONE_WRITTEN": [
+            "BOOTSTRAP_ACTIVE_CLEAR_PENDING"
+          ],
+          "BOOTSTRAP_ACTIVE_CLEAR_PENDING": [
+            "BOOTSTRAP_ACTIVE_CLEARED"
+          ]
+        },
+        "rollback_steps": [
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ],
+        "terminals": [
+          "BOOTSTRAP_ACTIVE_CLEARED",
+          "ROLLED_BACK"
+        ],
+        "rolled_back_retry": [
+          "BOOTSTRAP_RAW_WRITE_PENDING",
+          "BOOTSTRAP_MANIFEST_WRITE_PENDING",
+          "BOOTSTRAP_LOCATOR_RECEIPT_WRITE_PENDING",
+          "BOOTSTRAP_TOMBSTONE_WRITE_PENDING",
+          "BOOTSTRAP_ACTIVE_CLEAR_PENDING"
+        ]
+      },
+      "FACT_INDEX_RESERVATION": {
+        "forward": {
+          "PREPARED_ACL_ENFORCED": [
+            "RESERVATION_WRITE_PENDING"
+          ],
+          "RESERVATION_WRITE_PENDING": [
+            "ENTRY_CREATE_PENDING"
+          ],
+          "ENTRY_CREATE_PENDING": [
+            "ENTRY_COMMITTED"
+          ],
+          "ENTRY_COMMITTED": [
+            "COMPLETED"
+          ]
+        },
+        "rollback_steps": [
+          "ROLLBACK_PLAN_PERSISTED",
+          "ROLLBACK_FACTS_VERIFIED"
+        ],
+        "terminals": [
+          "COMPLETED",
+          "ROLLED_BACK"
+        ]
+      }
+    },
+    "transition_rule": "Previous raw bytes must be strict JSON canonical V1 identical to the previous committed pin and decode as the same closed profile. Current and previous journal IDs/profiles must match. Forward edges are exactly the frozen table; no backwards, skip, terminal reopen or terminal rollback edge exists. ROLLBACK_REQUIRED may be entered only from a nonterminal state with rollback_step=ROLLBACK_PLAN_PERSISTED. Multi-step rollback advances exactly one listed rollback_step per immutable revision; ROLLED_BACK requires ROLLBACK_FACTS_VERIFIED and is idempotent terminal."
+  },
+  "recovery_integrated_matrix_policy": {
+    "oracle": "oracle_recovery_integrated",
+    "scope": "IN_MEMORY_CONTRACT_ORACLE_ONLY",
+    "covered_pending_phases": [
+      "QUARANTINE_RAW_WRITE_PENDING",
+      "QUARANTINE_MANIFEST_WRITE_PENDING",
+      "MIGRATION_PENDING_WRITE_PENDING",
+      "LOCATOR_WRITE_PENDING",
+      "ACTIVE_SWITCH_WRITE_PENDING"
+    ],
+    "state_inputs": [
+      "old_active_present",
+      "new_pending_present",
+      "new_locator_present",
+      "quarantine_raw_present",
+      "quarantine_manifest_present",
+      "history_count",
+      "tombstone_count",
+      "rollback_step"
+    ],
+    "rename_rule": "ACTIVE_SWITCH_WRITE_PENDING accepts old-only, complete new pair with old retained, and complete new pair after old clear (rename observed as new-only). Both-present and old-absent/new-complete are exact recoverable states; partial pair or neither complete is fail-closed.",
+    "rollback_rule": "ROLLBACK_REQUIRED accepts original active plus any exact subset of new pending/locator (00/10/01/11) and one ordered rollback_step sequence; ROLLED_BACK requires original active, no new pending/locator and ROLLBACK_FACTS_VERIFIED.",
+    "list_subcheck": "oracle_intent_list_read is an IN_MEMORY_SUBCHECK_ONLY over already observed row fields. oracle_intent_list_profile_entry performs closed pointer/manifest/locator/pending raw closure and missing-K read-only behavior."
   }
 }
