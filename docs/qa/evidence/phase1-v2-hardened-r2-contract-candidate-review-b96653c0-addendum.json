@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "review_id": "QA-ADBFLOW-B96653C0-ADDENDUM-HOLD-REWORK",
+  "decision": "HOLD_REWORK_CORRECTIONS_REQUIRED",
+  "supersedes_prior_gate": "Prior QA acceptance is qualified and no longer supports architecture sign/freeze of b96653c0.",
+  "candidate": "b96653c039b714856ee733f1ceb578e7f0f2e059",
+  "qa_parent_head": "cb5b3c35ac30c4b9310a43012dede0e4bfc6d823",
+  "positive_reproduced": {
+    "parent_chain": "b966 -> f0f -> historic 5b65; unsigned N; six allowed files",
+    "tar": {"bytes": 2785280, "sha256": "599f30a52dff54978246e45337717c50e2c13cde62b6c3825746b2e47ae1f5a3"},
+    "zip": {"bytes": 572228, "sha256": "e0e2e18c27630e4ded55b1166ab7c96231934c4f2ea752314fbadc748a054018"},
+    "members": "73 regular members; Git/TSV/report match; unsafe/missing/extra/mismatch 0",
+    "archive_entries": "73 regular + 10 dirs including prefix root (9 below root)",
+    "v1_raw": "46858 bytes SHA-256 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e unchanged",
+    "projection": {"sha256": "d84b2efc19aa435349148d24e008578eb11428a423babee885f2b696abfdd5f0", "actual_keys": 94, "actual_bytes": 515336, "correction": "delivery prose/validator must say 94 keys including status"},
+    "selftest": "971/971 unique PASS; parent f0f historical 961/961 and 5b65 860/860 replay",
+    "label_retention": {"vs_f0f": "892 of 961 exact labels retained", "vs_5b65": "854 of 860 exact labels retained", "renamed_or_replaced": 69, "new_added": 79}
+  },
+  "qa_executed_evidence": {
+    "previous_round_artifacts": "artifacts/b96653c039b7/archive-audit.json, semantic-audit.json, selftest-audit.json, qa-probes.json, extra-probes.json",
+    "actual_offline_runs": {"renderer": "rc0/290.518ms", "validator": "rc0/792.205ms", "self_test": "rc0/21301.794ms/971 PASS"},
+    "f0_replay": "001-006,009,012 rejected; 010/011 legitimate scopes accepted; stale 007/008 flags are non-defects",
+    "extra_mutations": "QA-R2-EXTRA-001..004 current-plan role/consumption identity removals all rejected",
+    "limit_discovered": "These local checks did not exercise cross-revision transition closure, real crash-window representation, historical monotonic high-water, closed manifest/pointer/fact-entry semantics or weak nonzero keys."
+  },
+  "architect_direct_oracle_counterexamples": [
+    {"id": "CE02/F1", "severity": "HIGH", "observed": "native dispatched -> PREPARED rollback accepted", "cause": "revision chain does not decode previous raw; no total transition table", "fix": "profile transition table plus closed previous raw phase/ref/hash validation; terminal/backward edges reject"},
+    {"id": "CE03/F1", "severity": "HIGH", "observed": "previous pin phase forged to ROLLED_BACK accepted", "cause": "only partial pin identity checked", "fix": "decode and field-bind prior revision"},
+    {"id": "CE08/F1", "severity": "HIGH", "observed": "new ROLLBACK_REQUIRED after ACTIVE_SWITCHED accepted", "cause": "no terminal no-outgoing enforcement", "fix": "terminal set and total edges"},
+    {"id": "CE01/CE04/F2", "severity": "HIGH", "observed": "exact visible consumption during planned phase rejected while NOT_APPLICABLE_ROLLBACK bypass allows terminal without authored consumption", "fix": "planned consumption raw pin plus WRITE_PENDING/result states; preserve exact authored record on terminal and rollback"},
+    {"id": "CE06/CE07/F3", "severity": "HIGH", "observed": "published planned key/commitment before result append rejected", "fix": "accept absent or exact final plus temp/ACL/identity checks and forward-only result"},
+    {"id": "CE09/F4", "severity": "HIGH", "observed": "durable dispatched history can be reset by new armed false plan", "fix": "decode history high-water monotonic booleans/device/pending"},
+    {"id": "CE10/F5", "severity": "HIGH", "observed": "receipt-only paired crash rejected while locator-only supported", "fix": "model both crash cuts with exact forward/rollback or prove impossibility and narrow contract"},
+    {"id": "F6", "severity": "HIGH", "observed": "manifest/pointer ad hoc and partial cross-validation", "fix": "closed schemas and raw canonical semantic chain through pointer/manifest/pending/locator/tombstone/list/cleanup"},
+    {"id": "CE05/F7", "severity": "HIGH", "observed": "arbitrary uppercase fact roles accepted without parsing entry raw or domain mapping", "fix": "domain-specific closed role enums/cardinality/mapping and full entry/provenance cross-binding"},
+    {"id": "F8", "severity": "MEDIUM", "observed": "ordinary cleanup confirmation differs between prose/schema/oracle and only one basis tested", "fix": "branch-specific schema/oracle/permission matrix for all three authorization bases"},
+    {"id": "F9", "severity": "HIGH", "observed": "integrated recovery incomplete/fallthrough for all WRITE_PENDING and rollback combinations; list depends on preformed health booleans", "fix": "closed full matrix including rename ambiguity; profile-close pointer/manifest/locator/pending/K absence"},
+    {"id": "P1-weak-key", "severity": "MEDIUM", "observed": "32x01, 32xa5, ASCII-Ax32, 31zero+01 accepted", "fix": "fresh CSPRNG provenance and closed weak/repeat/periodic/padding rejection for new and upgrade paths"}
+  ],
+  "cfc_mapping": {"counts": "41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN", "static_classification": "44 COVERED_STATIC / 1 CONTRACT_GAP / 7 RUNTIME_ONLY_PENDING", "contract_gap": "A-KEY-005 low-entropy nonzero key", "boundary": "no runtime PASS inherited; cfc runtime defects are not fixed by contract"},
+  "delivery_corrections": ["projection 94 keys/515336 bytes/d84b and validator count assertion", "test lineage must state f0f 892/961 and 5b65 854/860 exact labels retained; 69 renamed/replaced, 79 added", "archive 73 regular + 10 dirs including root", "label boolean-fed models IN_MEMORY_CONTRACT_ORACLE_ONLY"],
+  "remaining_runtime": ["new reworked candidate and re-review", "new signed/frozen exact object QA review", "authorized new runtime SHA real fake-root/Windows 93-item rerun", "7 BLOCKED resources remain pending"]
+}
