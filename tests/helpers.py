@@ -70,6 +70,14 @@ class FakeTransport(AdbTransport):
         self.default_handlers: dict[str, TransportResult | Handler] = {}
         self.verify_trust_error: Exception | None = None
         self.verify_count = 0
+        self._popen_admission: Callable[[], None] | None = None
+        self._popen_resume_commit: Callable[[], None] | None = None
+
+    def set_popen_admission(self, callback: Callable[[], None] | None) -> None:
+        self._popen_admission = callback
+
+    def set_popen_resume_commit(self, callback: Callable[[], None] | None) -> None:
+        self._popen_resume_commit = callback
 
     def verify_trust(self) -> None:
         self.verify_count += 1
@@ -106,7 +114,28 @@ class FakeTransport(AdbTransport):
         full = ("-s", serial, *args)
         self.device_calls.append(full)
         self.calls.append(full)
-        return self._execute(key, serial, tuple(args), cancel)
+        gated = "connect-network" in args and self._popen_admission is not None
+        try:
+            result = self._execute(key, serial, tuple(args), cancel)
+        except BaseException:
+            if gated:
+                # The simulated mutation handler runs after its Popen boundary;
+                # an exception here is a post-resume adapter fault.
+                self._popen_admission()
+                if self._popen_resume_commit is not None:
+                    try:
+                        self._popen_resume_commit()
+                    except BaseException:
+                        pass
+            raise
+        if gated and result.initiated:
+            self._popen_admission()
+            if self._popen_resume_commit is not None:
+                try:
+                    self._popen_resume_commit()
+                except BaseException:
+                    pass
+        return result
 
     def mutation_calls(self) -> list[tuple[str, ...]]:
         return [call for call in self.device_calls if "connect-network" in call]
@@ -134,7 +163,17 @@ def wifi_status_text(ssid: str | None = None, *, ip: str | None = None, enabled:
     return header + f'WifiInfo: SSID: "{ssid}", BSSID: 02:00:00:00:00:01, MAC: 02:00:00:00:00:02, IP: /{ip or "0.0.0.0"}, Supplicant state: {state}\n'
 
 
-def conflict_responses(transport: FakeTransport, *, airplane: str = "0", proxy: str = "null", connectivity: str = "NetworkAgentInfo transports: WIFI\n") -> None:
+def conflict_responses(
+    transport: FakeTransport,
+    *,
+    airplane: str = "0",
+    proxy: str = "null",
+    connectivity: str = (
+        "NetworkAgentInfo transports: WIFI\n"
+        "VPN transport: CLEAR\n"
+        "Captive portal: CLEAR\n"
+    ),
+) -> None:
     transport.always(("shell", "cmd", "wifi", "help"), ok("status\nconnect-network <ssid> open|owe|wpa2|wpa3 [<passphrase>]\n"))
     transport.always(("shell", "settings", "get", "global", "airplane_mode_on"), ok(airplane + "\n"))
     transport.always(("shell", "settings", "get", "global", "http_proxy"), ok(proxy + "\n"))
@@ -173,6 +212,12 @@ def make_harness(*, register_serial: str | None = SERIAL, actions: list[str] | N
     transport = FakeTransport()
     clock = FakeClock()
     cancel = CancelToken()
+    if register_serial is not None:
+        from adbflow.m7 import commitment_sidecar
+        import hashlib
+        installation_key = hashlib.sha256(temp.name.encode("utf-8")).digest()
+        root.atomic_bytes_new("auth", "authority-map.key", installation_key)
+        root.atomic_json("auth", "authority-map.commitment.json", commitment_sidecar(installation_key, created_at=clock.now()))
     matrix = CertifiedMatrix.for_tests([{"sdk": 34, "oem": "LabOEM"}]) if certify else CertifiedMatrix(frozenset())
     service = AdbFlowService(transport=transport, clock=clock, state_root=root, certified=matrix, cancel=cancel)
     if register_serial is not None:
@@ -183,3 +228,17 @@ def make_harness(*, register_serial: str | None = SERIAL, actions: list[str] | N
         )
         identity_responses(transport)
     return Harness(temp, root, store, transport, clock, cancel, service)
+
+
+def pending_device(h: Harness, serial: str = SERIAL) -> dict[str, object]:
+    record = h.store.raw_lookup(serial)
+    if record is None:
+        raise RuntimeError("test authority record missing")
+    from adbflow.intents import IntentStore
+    from adbflow.redaction import canonical_device_key
+    key = canonical_device_key(serial)
+    model = IntentStore(h.root)._authenticated_model(key, record["observed"]["model"])
+    return {
+        "device_ref": record["device_ref"], "alias": record["alias"], "masked_serial": record["masked_serial"],
+        "transport": "usb", "model": model, "identity_verified": False,
+    }

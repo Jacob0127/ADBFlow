@@ -35,8 +35,8 @@ def run_mutant(name: str, relative: str, old: str, new: str, target: str) -> boo
 
 
 def main() -> int:
-    current = '        text = clean_text(result.stdout)\n        explicit_reject = text is not None and "connection failed" in text.lower()'
-    unsafe = '        text = clean_text(result.stdout)\n        if result.status is ResultStatus.EXITED and result.returncode == 0:\n            return self._out(req, Reason.WIFI_ASSOCIATION_AND_IP_OBSERVED, device=device, write_dispatched=True, observed_transition=True, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP")\n        explicit_reject = text is not None and "connection failed" in text.lower()'
+    current = '        if not (result.initiated or admitted["value"]):\n'
+    unsafe = '        if result.status is ResultStatus.EXITED and result.returncode == 0:\n            return self._out(req, Reason.WIFI_ASSOCIATION_AND_IP_OBSERVED, catalog_id="wifi.connect.post_positive", device=device, pending_intent_id=intent["intent_id"], write_dispatched=True, observed_transition=True, verified=True, verified_scope="ASSOCIATION_AND_USABLE_IP")\n'
     checks = [
         run_mutant("exit0_is_pass", "workflow.py", current, unsafe, "tests.test_workflow.ConnectStateMachineTests.test_f02_exit_zero_and_initiated_text_are_not_success_by_themselves"),
         run_mutant("missing_os_lock", "locking.py", "handle = self._os_lock.try_acquire(path)", "handle = _OsHandle(None)", "tests.test_locks.CanonicalLockTests.test_f10_cross_process_contention_and_kill_release"),

@@ -54,6 +54,10 @@ class RealSubprocessBoundaryTests(unittest.TestCase):
         root = SecureStateRoot(self.work / "state")
         store = AuthorizationStore(root)
         clock = SystemClock()
+        from adbflow.m7 import commitment_sidecar
+        installation_key = bytes(range(32))
+        root.atomic_bytes_new("auth", "authority-map.key", installation_key)
+        root.atomic_json("auth", "authority-map.commitment.json", commitment_sidecar(installation_key, created_at=clock.now()))
         store.register(serial=SERIAL, alias="lab-a", ttl_minutes=30, purpose="phase1-acceptance", actions=["check"], observed_inventory={"model": "LabModel", "product": "LabProduct", "device": "labdev"}, now=clock.now())
         service = AdbFlowService(transport=self.transport, clock=clock, state_root=root, certified=CertifiedMatrix.for_tests([{"sdk": 34, "oem": "LabOEM"}]), cancel=CancelToken())
         out, err = io.StringIO(), io.StringIO()
@@ -134,7 +138,7 @@ class SecretSurfaceTests(unittest.TestCase):
         raw = ("LabOEM " + PASSWORD_SENTINEL + " " + TOKEN_SENTINEL + "\n").encode("utf-8")
         h.transport.always(("shell", "getprop", "ro.product.manufacturer"), ok(raw))
         rc, env, stdout, stderr = h.cli(["check", "--serial", SERIAL])
-        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "VERIFY_UNAVAILABLE"))
+        self.assertEqual((rc, env["state"], env["reason_code"]), (20, "BLOCKED", "OBSERVATION_UNAVAILABLE"))
         self.assertNotIn(PASSWORD_SENTINEL, stdout + stderr)
         self.assertNotIn(TOKEN_SENTINEL, stdout + stderr)
         for path in Path(h.temp.name).rglob("*"):

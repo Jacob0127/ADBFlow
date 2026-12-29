@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from adbflow.cli import CLIContext, run_cli
+from adbflow.runtime_contract import fixed_diagnostics
 from tests.helpers import PASSWORD_SENTINEL, SERIAL, SSID, TOKEN_SENTINEL, make_harness
 from tests.validators import validate_envelope
 
@@ -33,7 +34,7 @@ class ClosedCLIParserTests(unittest.TestCase):
         self.assertFalse(env["ok"])
         self.assertFalse(env["write_dispatched"])
         self.assertFalse(env["observed_transition"])
-        self.assertEqual(env["observations"], {})
+        self.assertEqual(env["observations"], fixed_diagnostics())
         self.assertEqual(env["data"], {})
         self.assertEqual(stderr, "")
         self.assertEqual(len(self.h.transport.calls), before_calls)
