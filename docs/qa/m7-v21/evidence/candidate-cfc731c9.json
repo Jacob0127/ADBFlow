@@ -6,9 +6,12 @@
     "archive_members": 86,
     "archive_sha256": "22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02",
     "branch": "Xiaowei/adbflow-v21-m7-runtime",
-    "candidate_worktree_clean": true,
+    "candidate_worktree_clean_at_final_recheck": false,
+    "candidate_worktree_clean_at_initial_check": true,
     "commit": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+    "concurrent_worktree_drift_after_qa_run": true,
     "parent": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "qa_wrote_candidate_worktree": false,
     "tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e"
   },
   "harness": {

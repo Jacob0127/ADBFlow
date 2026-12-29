@@ -15,7 +15,7 @@
 
 ## 1. 对象核验与结论
 
-Git 对象独立核验得到 commit、tree、唯一父均与 lead 给定一致。candidate worktree 只读 status 为 clean。QA 以 `git -c core.autocrlf=false archive --format=tar` 从精确 commit 导出到 QA ignored `artifacts/`，再对 86 个 regular member 逐个重算 Git blob SHA-1；预期 86、实际 86、missing 0、extra 0、content mismatch 0。candidate 与 archive 未修改。
+Git 对象独立核验得到 commit、tree、唯一父均与 lead 给定一致。candidate worktree 只读 status 为 clean。QA 以 `git -c core.autocrlf=false archive --format=tar` 从精确 commit 导出到 QA ignored `artifacts/`，再对 86 个 regular member 逐个重算 Git blob SHA-1；预期 86、实际 86、missing 0、extra 0、content mismatch 0。candidate 与 archive 未修改。 QA 执行结束后再做只读 status 时，candidate worktree 已出现并发改动（intents.py、m7_migration.py、state.py、workflow.py、helpers/tests 及新 m7_cleanup.py）；这不是 QA 写入，QA archive 与全部运行仍只针对 ⁋cfc731c98b16d58d6773869c263410ffb7d8bf30⁋ 的不可变已校验 object。后续集成不得把移动工作树当成该精确 archive；需重新钉死新 commit。
 
 架构师已正式裁定 cfc 为 valuable partial WIP，并非可验收/可集成最终 runtime/H0，并要求在 5b65 历史上以新 signed v2.2 r2 处理 virgin provisioning、migration recovery 与 native multi-record journal。本报告不把该裁定当运行时证据；下面的 93 项来自独立 QA adapter 对精确归档的真实调用与实际文件/进程观察，独立确认了该裁定中的主要技术阻断，并发现了额外 fail-open。
 
