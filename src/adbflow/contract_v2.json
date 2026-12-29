@@ -8883,8 +8883,8 @@
       "INDEPENDENT_QA_VALIDATION"
     ],
     "unsigned": true,
-    "candidate_iteration": "r1-review-rework-5",
-    "supersedes_candidate_commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
+    "candidate_iteration": "r1-review-rework-6",
+    "supersedes_candidate_commit": "03372d8df34ef783e795bab090cd345a43a1e6df",
     "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY"
   },
   "record_provenance_schema": {
@@ -10825,9 +10825,9 @@
       "Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations."
     ],
     "prior_candidate_review": {
-      "commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
+      "commit": "03372d8df34ef783e795bab090cd345a43a1e6df",
       "role": "UNSIGNED_PRIOR_CANDIDATE_SUPERSEDED_BY_THIS_REWORK",
-      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_01_HOLD_2",
+      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_02_ARRAY_ITEMS_CONSUMPTION_RAW",
       "used_for_runtime_or_product_signoff": false
     },
     "prior_candidate_history": [
@@ -10850,6 +10850,10 @@
       {
         "commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
         "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_01_HOLD_2"
+      },
+      {
+        "commit": "03372d8df34ef783e795bab090cd345a43a1e6df",
+        "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_02_ARRAY_ITEMS_CONSUMPTION_RAW"
       }
     ]
   },
@@ -11086,7 +11090,8 @@
           "integer",
           "null"
         ],
-        "minimum": 0
+        "minimum": 0,
+        "description": "Nullable nonnegative integer. minimum applies only when the JSON instance is numeric (boolean and null excluded). UNINITIALIZED_VERIFIED permits only null; PINNED requires a nonnegative integer."
       },
       "created_at": {
         "type": "string",
@@ -14776,7 +14781,8 @@
         "const": true
       }
     },
-    "x-access-boundary": "Independently configured ACL/internal registry. Proofs and evidence may identify an anchor ID but never establish or replace the registry or its bindings."
+    "x-access-boundary": "Independently configured ACL/internal registry. Proofs and evidence may identify an anchor ID but never establish or replace the registry or its bindings.",
+    "x-entry-validation-rule": "Every entry, selected or sibling, must satisfy this closed item schema. anchor_id values must be registry-wide unique, anchor_binding_digest must be nonzero, and active_from must be strictly before active_until. The oracle validates all entries before returning any selected anchor digest."
   },
   "trust_anchor_policy": {
     "policy_id": "F1_CONFIGURED_ANCHORS_NOT_SELF_REPORTED_DIGESTS",
@@ -14837,7 +14843,10 @@
       ],
       "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance.",
       "closed_schema_gate": "Every standalone and integrated authorization, proof, backup, consumption and provisioning/bootstrap main entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
-      "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, invalid epoch pair or time order fails closed with zero transition/zero success summary."
+      "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, invalid epoch pair or time order fails closed with zero transition/zero success summary.",
+      "schema_array_items_rule": "The shared closed-schema checker recursively validates every array item against its items schema, including nested arrays and objects, and enforces every supported type/required/additionalProperties/pattern/enum/const/numeric/conditional constraint on every item.",
+      "registry_sibling_validation": "oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry, not only the selected anchor. Any missing or extra field, invalid UUID/kind, zero binding digest, invalid active window or duplicate anchor_id blocks authorization, proof/evidence, consumption, provisioning, migration, cleanup and bootstrap before any transition.",
+      "schema_numeric_instance_scope": "Numeric keywords minimum/maximum/exclusiveMinimum/exclusiveMaximum/multipleOf apply only to numeric JSON instances and never to boolean or null. Null is governed by the field's nullable type and conditional schema: UNINITIALIZED_VERIFIED with epoch_pin=null is valid, while PINNED with null is rejected."
     }
   },
   "trust_consumption_record_schema": {
@@ -14991,11 +15000,12 @@
       "proof journal pins proof ID/exact bytes digest, proof consumption event ID/exact bytes length+SHA256/consumed_at",
       "migration journal pins backup evidence ID/exact bytes length+SHA256, consumption event ID/exact bytes length+SHA256/consumed_at",
       "both operation journals pin authorization evidence exact bytes length+SHA256 and configured trust-anchor registry ID/exact digest"
-    ]
+    ],
+    "fresh_decision_subject_raw": "A fresh consumption decision requires explicit exact subject_raw bytes and rejects omitted, None, wrong-length or wrong-digest bytes before returning NEW_SUBJECT_CONSUMED. An idempotent same-journal replay may pass subject_raw=None only after closed-schema, immutable pin and authorization checks confirm the candidate exactly equals the existing consumption record."
   },
   "trust_time_policy": {
     "policy_id": "F1_STRICT_RFC3339_AND_BOUNDARIES",
-    "format": "strict RFC3339 timestamp with date, T/t, seconds and Z or explicit numeric timezone offset; malformed or naive local timestamps rejected",
+    "format": "strict RFC3339 timestamp with date, T/t, seconds and Z/z or explicit numeric timezone offset; offsets are parsed and normalized to the same UTC instant before all ordering and boundary comparisons; malformed or naive local timestamps rejected",
     "validity": "verified_at <= now < not_after; not_after must be strictly after verified_at. Equality at verified_at is allowed; equality at not_after is expired; future verified_at and already expired are rejected.",
     "anchor_window": "configured anchor active_from <= now < active_until and anchor status ACTIVE",
     "consumed_at": "verified_at <= consumed_at < not_after and consumed_at is compared under the locked clock",

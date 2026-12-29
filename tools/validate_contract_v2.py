@@ -61,8 +61,21 @@ def json_type(value: object) -> str:
     return type(value).__name__
 
 
+def json_equal(left: object, right: object) -> bool:
+    """Compare JSON instances without Python's bool/int coercion."""
+    if type(left) is bool or type(right) is bool:
+        return type(left) is type(right) and left == right
+    if type(left) in {int, float} and type(right) in {int, float}:
+        return left == right
+    if type(left) is list and type(right) is list:
+        return len(left) == len(right) and all(json_equal(a, b) for a, b in zip(left, right))
+    if type(left) is dict and type(right) is dict:
+        return set(left) == set(right) and all(json_equal(left[key], right[key]) for key in left)
+    return type(left) is type(right) and left == right
+
+
 def schema_instance_valid(value: object, schema: dict[str, Any], root: dict[str, Any]) -> bool:
-    """Dependency-free checker for the closed journal/object keywords used by this candidate."""
+    """Dependency-free checker for the closed Draft 2020-12 keyword subset used by this candidate."""
     if "$ref" in schema:
         ref = schema["$ref"]
         if not ref.startswith("#/"):
@@ -72,37 +85,68 @@ def schema_instance_valid(value: object, schema: dict[str, Any], root: dict[str,
             if not isinstance(target, dict) or part not in target:
                 return False
             target = target[part]
-        return isinstance(target, dict) and schema_instance_valid(value, target, root)
+        if not isinstance(target, dict) or not schema_instance_valid(value, target, root):
+            return False
     if "type" in schema:
         expected = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         actual = json_type(value)
         if actual not in expected and not (actual == "integer" and "number" in expected):
             return False
-    if "const" in schema and value != schema["const"]:
+    if "const" in schema and not json_equal(value, schema["const"]):
         return False
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(json_equal(value, option) for option in schema["enum"]):
         return False
-    if "pattern" in schema and (type(value) is not str or re.search(schema["pattern"], value) is None):
-        return False
-    if "minLength" in schema and (type(value) is not str or len(value) < schema["minLength"]):
-        return False
-    if "maxLength" in schema and (type(value) is not str or len(value) > schema["maxLength"]):
-        return False
-    if schema.get("format") == "date-time":
-        try:
-            parse_rfc3339(value)
-        except ContractError:
+    if type(value) is str:
+        if "pattern" in schema and re.search(schema["pattern"], value) is None:
             return False
-    if "minimum" in schema and (type(value) not in {int, float} or value < schema["minimum"]):
-        return False
-    if "exclusiveMinimum" in schema and (type(value) not in {int, float} or value <= schema["exclusiveMinimum"]):
-        return False
-    if "minItems" in schema and (type(value) is not list or len(value) < schema["minItems"]):
-        return False
-    if "maxItems" in schema and (type(value) is not list or len(value) > schema["maxItems"]):
-        return False
-    if schema.get("uniqueItems") is True and type(value) is list and len({json.dumps(x, sort_keys=True) for x in value}) != len(value):
-        return False
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            return False
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            return False
+        if schema.get("format") == "date-time":
+            try:
+                parse_rfc3339(value)
+            except ContractError:
+                return False
+    if type(value) in {int, float}:
+        if "minimum" in schema and value < schema["minimum"]:
+            return False
+        if "maximum" in schema and value > schema["maximum"]:
+            return False
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            return False
+        if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]:
+            return False
+        if "multipleOf" in schema:
+            divisor = schema["multipleOf"]
+            if type(divisor) not in {int, float} or divisor <= 0:
+                return False
+            quotient = value / divisor
+            if abs(quotient - round(quotient)) > 1e-9:
+                return False
+    if type(value) is list:
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            return False
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            return False
+        if schema.get("uniqueItems") is True and len({json.dumps(x, sort_keys=True) for x in value}) != len(value):
+            return False
+        prefix_length = 0
+        if "prefixItems" in schema:
+            prefix = schema["prefixItems"]
+            if not isinstance(prefix, list):
+                return False
+            prefix_length = min(len(prefix), len(value))
+            for index in range(prefix_length):
+                if not schema_instance_valid(value[index], prefix[index], root):
+                    return False
+        if "items" in schema:
+            item_schema = schema["items"]
+            for item in value[prefix_length:]:
+                if item_schema is False:
+                    return False
+                if isinstance(item_schema, dict) and not schema_instance_valid(item, item_schema, root):
+                    return False
     if "oneOf" in schema and sum(1 for child in schema["oneOf"] if schema_instance_valid(value, child, root)) != 1:
         return False
     if "allOf" in schema and not all(schema_instance_valid(value, child, root) for child in schema["allOf"]):
@@ -111,12 +155,20 @@ def schema_instance_valid(value: object, schema: dict[str, Any], root: dict[str,
         return False
     if "not" in schema and schema_instance_valid(value, schema["not"], root):
         return False
-    if "if" in schema and schema_instance_valid(value, schema["if"], root) and "then" in schema and not schema_instance_valid(value, schema["then"], root):
-        return False
+    if "if" in schema:
+        condition = schema_instance_valid(value, schema["if"], root)
+        if condition and "then" in schema and not schema_instance_valid(value, schema["then"], root):
+            return False
+        if not condition and "else" in schema and not schema_instance_valid(value, schema["else"], root):
+            return False
     if type(value) is dict:
         properties = schema.get("properties", {})
         required = schema.get("required", [])
         if any(key not in value for key in required):
+            return False
+        if "minProperties" in schema and len(value) < schema["minProperties"]:
+            return False
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
             return False
         if schema.get("additionalProperties") is False and any(key not in properties for key in value):
             return False
@@ -133,8 +185,8 @@ def oracle_closed_schema(record: object, full_schema: dict[str, Any], def_name: 
 
 V1_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
 V1_WORKTREE_CRLF_AUXILIARY_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
-SEMANTIC_PROJECTION_SHA256 = "261c523a9d5fd4d19d3993aba7c4370aa136b2d15e8d61587f37c69e89a3d05f"
-REWORKED_CANDIDATE_COMMIT = "ffa5c7a9530b4437bac2445e4438acbae52b8061"
+SEMANTIC_PROJECTION_SHA256 = "62c719af7222f27f44ff5ea8c01121a58247821da7f8943f98f7696a918fe27d"
+REWORKED_CANDIDATE_COMMIT = "03372d8df34ef783e795bab090cd345a43a1e6df"
 OLD_COMMIT = "90c5b5f0fec5406e94a8342a12598a680a63aec1"
 OLD_CONTRACT_ID = "adbflow-phase1-v2-hardened"
 NEW_CONTRACT_ID = "adbflow-phase1-v2-hardened-r1"
@@ -905,9 +957,28 @@ def oracle_anchor_lookup(registry: dict[str, Any], registry_bytes: bytes, *, ful
         raise ContractError("configured trust-anchor registry raw bytes invalid JSON")
     if registry_from_bytes != registry or registry_bytes != canonical_v1_bytes(registry) or registry.get("never_public") is not True:
         raise ContractError("configured trust-anchor registry parsed/raw/non-public binding mismatch")
+    entries = registry.get("entries")
+    if type(entries) is not list or not entries:
+        raise ContractError("configured trust-anchor registry entries missing")
     if type(anchor_id) is not str or re.fullmatch(UUID4, anchor_id) is None:
         raise ContractError("configured trust-anchor id required")
-    matches = [x for x in registry.get("entries", []) if x.get("anchor_id") == anchor_id]
+    seen_anchor_ids: set[str] = set()
+    for sibling in entries:
+        sibling_id = sibling.get("anchor_id") if type(sibling) is dict else None
+        sibling_digest = sibling.get("anchor_binding_digest") if type(sibling) is dict else None
+        if type(sibling_id) is not str or re.fullmatch(UUID4, sibling_id) is None:
+            raise ContractError("configured trust-anchor sibling entry UUID invalid")
+        if sibling_id in seen_anchor_ids:
+            raise ContractError("configured trust-anchor registry duplicate anchor IDs")
+        seen_anchor_ids.add(sibling_id)
+        if sibling_id != anchor_id:
+            if type(sibling_digest) is not str or re.fullmatch(HEX64, sibling_digest) is None or sibling_digest == "0" * 64:
+                raise ContractError("configured trust-anchor sibling binding missing/zero/invalid")
+            start = parse_rfc3339(sibling.get("active_from"))
+            end = parse_rfc3339(sibling.get("active_until"))
+            if not (start < end):
+                raise ContractError("configured trust-anchor sibling active window invalid")
+    matches = [x for x in entries if x.get("anchor_id") == anchor_id]
     if len(matches) != 1:
         raise ContractError("trust-anchor id absent/not unique in configured registry")
     entry = matches[0]
@@ -1120,7 +1191,7 @@ def oracle_migration_backup_evidence(evidence: dict[str, Any], backup_manifest_b
     return "VERIFIED_DURABLE_BACKUP_MATCH"
 
 
-def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None = None) -> str:
+def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None) -> str:
     oracle_closed_schema(candidate, full_schema, "trust_consumption_record", "trust consumption record")
     if existing is not None:
         oracle_closed_schema(existing, full_schema, "trust_consumption_record", "existing trust consumption record")
@@ -1154,6 +1225,10 @@ def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[st
     if candidate.get("rollback_releases_consumption") is not False:
         raise ContractError("trust consumption rollback must never release single-use")
     if existing is None:
+        if type(subject_raw) is not bytes:
+            raise ContractError("trust consumption fresh decision requires explicit subject raw bytes")
+        if len(subject_raw) != candidate["subject_raw_byte_length"] or hashlib.sha256(subject_raw).hexdigest() != candidate["subject_raw_sha256"]:
+            raise ContractError("trust consumption subject exact raw bytes mismatch")
         return "NEW_SUBJECT_CONSUMED"
     if existing.get("subject_id") != candidate.get("subject_id") or existing.get("subject_kind") != candidate.get("subject_kind") or existing.get("journal_id") != candidate.get("journal_id"):
         raise ContractError("trust proof/evidence replay across new journal or rollback")
@@ -2059,6 +2134,14 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     prov_tx = contract["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["provisioning_transaction"]
     require("actor_trust_anchor_id" in prov_journal_schema["required"] and "authorization_source" in prov_journal_schema["required"] and prov_tx.get("journal_commit_pin_schema_ref") == "#/journal_commit_pin_schema" and prov_tx.get("raw_journal_pin_required") is True and "KEY_PROVISIONING" in journal_pin["properties"]["journal_kind"]["enum"], "QA-FFA-01 provisioning closed schema and committed raw journal pin policy")
     require(contract["trust_anchor_policy"]["oracle_api_contract"].get("closed_schema_gate", "").startswith("Every standalone and integrated"), "QA-FFA-01 all-main-entry closed-schema gate policy")
+    api_contract = contract["trust_anchor_policy"]["oracle_api_contract"]
+    require(api_contract.get("schema_array_items_rule", "").startswith("The shared closed-schema checker recursively validates every array item"), "QA-FFA-03 recursive array items schema policy")
+    require(api_contract.get("registry_sibling_validation", "").startswith("oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry"), "QA-FFA-03 registry sibling validation policy")
+    require("apply only to numeric JSON instances" in api_contract.get("schema_numeric_instance_scope", "") and "UNINITIALIZED_VERIFIED with epoch_pin=null is valid" in api_contract.get("schema_numeric_instance_scope", ""), "QA-FFA-02 numeric keyword instance scope policy")
+    require("explicit exact subject_raw bytes" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", ""), "QA-FFA-03 fresh consumption subject raw bytes policy")
+    require("normalized to the same UTC instant" in contract["trust_time_policy"]["format"], "RFC3339 offset normalization policy")
+    require(contract["installation_key_provisioning_journal_schema"]["properties"]["epoch_pin"].get("description", "").startswith("Nullable nonnegative integer. minimum applies only when the JSON instance is numeric"), "QA-FFA-02 nullable epoch schema description")
+    require(contract["configured_trust_anchor_registry_schema"].get("x-entry-validation-rule", "").startswith("Every entry, selected or sibling, must satisfy this closed item schema"), "QA-FFA-03 registry sibling schema rule")
     frozen_matrix = {p: [list(t) for t in sorted(v)] for p, v in CLEANUP_PHASE_OUTPUT_MATRIX.items()}
     require(all(sorted(contract["local_disposition_policy"]["cleanup_phase_output_matrix"][p]) == sorted(v) for p, v in frozen_matrix.items()) and set(contract["local_disposition_policy"]["cleanup_phase_output_matrix"]) == set(frozen_matrix), "HOLD-2 cleanup phase/output matrix contract drift")
     migration_dispatch = contract["legacy_2_0_migration_policy"]["authorization_and_trigger"]["record_version_dispatch"]
@@ -2098,7 +2181,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "delivery_scope": "Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.",
         "required_review_before_authority": ["ARCHITECT_SEMANTIC_SIGNOFF", "ARCHITECT_RELEASE_DECISION", "INDEPENDENT_QA_VALIDATION"],
         "unsigned": True,
-        "candidate_iteration": "r1-review-rework-5",
+        "candidate_iteration": "r1-review-rework-6",
         "supersedes_candidate_commit": REWORKED_CANDIDATE_COMMIT,
         "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY",
     }, "revision metadata")
@@ -2109,7 +2192,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(review["architect_signoff"] == "PENDING_NOT_SIGNED" and review["independent_qa_signoff"] == "PENDING_NOT_SIGNED", "architect and QA pending")
     require(review["product_pass"] == "NOT_CLAIMED_NOT_AUTHORIZED" and review["release_status"] == "NOT_RELEASED_NOT_AUTHORIZED", "no product/release claim")
     require(review["implementation_status"] == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "no implementation authorization claim")
-    require(review["prior_candidate_review"]["commit"] == REWORKED_CANDIDATE_COMMIT and review["prior_candidate_review"]["used_for_runtime_or_product_signoff"] is False, "prior 7939 candidate remains unsigned/non-runtime")
+    require(review["prior_candidate_review"]["commit"] == REWORKED_CANDIDATE_COMMIT and review["prior_candidate_review"]["architect_disposition"] == "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_02_ARRAY_ITEMS_CONSUMPTION_RAW" and review["prior_candidate_review"]["used_for_runtime_or_product_signoff"] is False, "prior candidate remains unsigned/HOLD/non-runtime")
     owner = review["owner_decision"]
     require(owner["item"] == "Item132" and owner["decision"] == "APPROVED_OPTION1_PUBLIC_DEVICE_IDENTITY_GOVERNANCE_HARDENING" and owner["selected_option"] == "Option1", "Owner Item132 Option1 decision")
     require(review["architect_direction"] == {
@@ -2568,7 +2651,7 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "schema no release/implementation claim")
     require(candidate_meta.get("supersedes_historical_commit") == OLD_COMMIT and candidate_meta.get("canonical_v1_lf_sha256") == V1_SHA256, "schema historical commit/v1 hash")
     require(candidate_meta.get("public_schema_forbidden_canonical_device_key") is True and candidate_meta.get("public_device_ref_full_width_keyed_hmac_sha256") is True and candidate_meta.get("legacy_2_0_records_are_versioned_and_never_silently_rewritten") is True, "schema Option1 metadata")
-    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-5" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True, "schema rework5 metadata")
+    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-6" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True and candidate_meta.get("recursive_schema_array_items_validated") is True and candidate_meta.get("nullable_numeric_schema_keywords_instance_scoped") is True and candidate_meta.get("fresh_consumption_requires_subject_raw_bytes") is True and candidate_meta.get("registry_all_sibling_entries_validated") is True and candidate_meta.get("rfc3339_offsets_normalized_to_utc") is True, "schema rework6 metadata")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
     require(set(schema["required"]) == set(contract["envelope_fields"]) and len(schema["required"]) == len(set(schema["required"])), "schema required field drift")
@@ -2842,6 +2925,91 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         else:
             record(name, expected, "NO_EXCEPTION")
 
+    def schema_matrix_case(name: str, value: object, node: dict[str, Any], expected: bool, *, root: dict[str, Any] | None = None) -> None:
+        actual = schema_instance_valid(value, node, schema if root is None else root)
+        record(name, "ACCEPT" if expected else "REJECT", "ACCEPT" if actual else "REJECT")
+
+    # QA-FFA-02: numeric keywords apply only to numeric instances (never bool/null).
+    nullable_numeric_nodes = [
+        ("package_entry.version_code", schema["$defs"]["package_entry"]["properties"]["version_code"]),
+        ("quarantine_manifest.epoch_pin", schema["$defs"]["legacy_2_0_quarantine_envelope"]["properties"]["epoch_pin"]),
+        ("protected_internal_locator.epoch_pin", schema["$defs"]["protected_internal_intent_locator"]["properties"]["epoch_pin"]),
+        ("provisioning_journal.epoch_pin", schema["$defs"]["installation_key_provisioning_journal"]["properties"]["epoch_pin"]),
+        ("legacy_locator.epoch_pin", schema["$defs"]["protected_internal_legacy_intent_locator"]["properties"]["epoch_pin"]),
+        ("migration_journal.epoch_pin", schema["$defs"]["legacy_migration_journal"]["properties"]["epoch_pin"]),
+        ("cleanup_journal.epoch_pin", schema["$defs"]["locator_cleanup_journal"]["properties"]["epoch_pin"]),
+    ]
+    for node_name, node in nullable_numeric_nodes:
+        for instance, expected in ((None, True), (0, True), (1, True), (True, False), (False, False), (-1, False), (1.0, False), ("0", False), ({}, False), ([], False)):
+            schema_matrix_case(f"QA-FFA-02 nullable numeric {node_name} {instance!r}", instance, node, expected)
+    numeric_keyword_schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["n"],
+        "properties": {
+            "n": {"type": "integer", "minimum": 0, "maximum": 10, "exclusiveMinimum": -1, "exclusiveMaximum": 11, "multipleOf": 2},
+        },
+    }
+    for instance, expected in ((0, True), (2, True), (10, True), (-2, False), (12, False), (3, False), (True, False), (None, False)):
+        schema_matrix_case(f"QA-FFA-02 numeric keyword instance scope {instance!r}", {"n": instance}, numeric_keyword_schema, expected)
+
+    # Architecture finding: recursive array items and nested object/array keywords.
+    nested_items_schema = {
+        "$defs": {
+            "leaf": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["name", "weight"],
+                "properties": {"name": {"type": "string", "pattern": "^[a-z]{2,4}$"}, "weight": {"type": "integer", "minimum": 0, "maximum": 5}},
+            }
+        },
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "items": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/leaf"}},
+    }
+    nested_valid = [[{"name": "abc", "weight": 0}, {"name": "abcd", "weight": 5}]]
+    schema_matrix_case("QA-FFA-03 recursive items accepts nested valid objects", nested_valid, nested_items_schema, True, root=nested_items_schema)
+    for label, bad_value in (
+        ("empty outer", []),
+        ("empty nested", [[]]),
+        ("nonarray group", [{"name": "abc", "weight": 0}]),
+        ("nested extra property", [[{"name": "abc", "weight": 1, "extra": "x"}]]),
+        ("nested missing required", [[{"name": "abc"}]]),
+        ("nested wrong pattern", [[{"name": "A", "weight": 1}]]),
+        ("nested negative minimum", [[{"name": "abc", "weight": -1}]]),
+        ("nested maximum", [[{"name": "abc", "weight": 6}]]),
+        ("nested boolean integer", [[{"name": "abc", "weight": True}]]),
+        ("nested noninteger float", [[{"name": "abc", "weight": 1.0}]]),
+        ("too many outer groups", [nested_valid[0], nested_valid[0], nested_valid[0]]),
+        ("too many nested items", [[{"name": "ab", "weight": 1}, {"name": "cd", "weight": 2}, {"name": "ef", "weight": 3}]]),
+    ):
+        schema_matrix_case(f"QA-FFA-03 recursive items rejects {label}", bad_value, nested_items_schema, False, root=nested_items_schema)
+    schema_matrix_case("QA-FFA-03 items false accepts empty array", [], {"type": "array", "items": False}, True, root=nested_items_schema)
+    schema_matrix_case("QA-FFA-03 items false rejects any item", [1], {"type": "array", "items": False}, False, root=nested_items_schema)
+    conditional_schema = {"type": "integer", "if": {"minimum": 0}, "then": {"maximum": 10}, "else": {"minimum": -5}}
+    for instance, expected in ((5, True), (11, False), (-3, True), (-6, False)):
+        schema_matrix_case(f"QA-FFA-03 if/then/else {instance}", instance, conditional_schema, expected)
+    schema_matrix_case("QA-FFA-02 enum distinguishes boolean from integer", False, {"enum": [0]}, False)
+    schema_matrix_case("QA-FFA-02 const distinguishes boolean from integer", 0, {"const": False}, False)
+    schema_matrix_case("QA-FFA-02 const accepts exact boolean", False, {"const": False}, True)
+
+    def require_schema_invalid(record: dict[str, Any], def_name: str) -> None:
+        if schema_instance_valid(record, schema["$defs"][def_name], schema):
+            raise ContractError("SCHEMA_ACCEPTED")
+        raise ContractError("SCHEMA_REJECTED")
+
+    def check_epoch_pin_matrix(label: str, record: dict[str, Any], def_name: str) -> None:
+        uninitialized = copy.deepcopy(record); uninitialized["epoch_state"] = "UNINITIALIZED_VERIFIED"; uninitialized["epoch_pin"] = None
+        expect_ok(f"QA-FFA-02 {label} UNINITIALIZED_VERIFIED + epoch_pin=null accepted by schema", lambda j=uninitialized: None if schema_instance_valid(j, schema["$defs"][def_name], schema) else False)
+        pinned_null = copy.deepcopy(record); pinned_null["epoch_state"] = "PINNED"; pinned_null["epoch_pin"] = None
+        expect_reject(f"QA-FFA-02 {label} PINNED + epoch_pin=null rejected by schema", "SCHEMA_REJECTED", lambda j=pinned_null: require_schema_invalid(j, def_name))
+        uninitialized_nonnull = copy.deepcopy(record); uninitialized_nonnull["epoch_state"] = "UNINITIALIZED_VERIFIED"; uninitialized_nonnull["epoch_pin"] = 0
+        expect_reject(f"QA-FFA-02 {label} UNINITIALIZED_VERIFIED + epoch_pin=0 rejected by schema", "SCHEMA_REJECTED", lambda j=uninitialized_nonnull: require_schema_invalid(j, def_name))
+        for bad_value, bad_label in ((True, "boolean true"), (False, "boolean false"), (-1, "negative"), (1.0, "float 1.0"), ("0", "string")):
+            bad = copy.deepcopy(uninitialized); bad["epoch_pin"] = bad_value
+            expect_reject(f"QA-FFA-02 {label} epoch_pin {bad_label} rejected by schema", "SCHEMA_REJECTED", lambda j=bad: require_schema_invalid(j, def_name))
+
     def cleanup_with_tombstone_pin(tomb: dict[str, Any], journal: dict[str, Any], history: dict[str, Any], pending: dict[str, Any] | bytes, locator: dict[str, Any], *, manifest_bytes: bytes | None = None) -> None:
         tomb_bytes = canonical_v1_bytes(tomb)
         updated = copy.deepcopy(journal)
@@ -3085,6 +3253,33 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         record("F1 standalone authorization omitted expected auth token rejected", "TypeError", f"TypeError: {exc}")
     else:
         record("F1 standalone authorization omitted expected auth token rejected", "TypeError", "NO_EXCEPTION")
+    qa_auth = copy.deepcopy(owner_auth); qa_auth.update({"actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "qa_harness_ref": "task_da1e04f3b99b"})
+    qa_auth_expected = {**auth_expected, "expected_actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "expected_actor_binding": d2, "expected_qa_harness_ref": "task_da1e04f3b99b"}
+    expect_ok("F1 configured task-bound QA local authorization anchor accepted", lambda: None if oracle_authorization_with_anchor(copy.deepcopy(qa_auth), registry, registry_bytes, **qa_auth_expected) == d2 else False)
+
+    def registry_repinned(mutate):
+        bad_reg = copy.deepcopy(registry)
+        mutate(bad_reg["entries"])
+        bad_reg_bytes = canonical_v1_bytes(bad_reg)
+        bad_reg_sha = hashlib.sha256(bad_reg_bytes).hexdigest()
+        bad_auth = copy.deepcopy(owner_auth)
+        bad_auth["trust_anchor_registry_sha256"] = bad_reg_sha
+        bad_expected = {**auth_expected, "expected_registry_sha256": bad_reg_sha}
+        return bad_reg, bad_reg_bytes, bad_reg_sha, bad_auth, bad_expected
+
+    def registry_auth_case(label: str, mutate, expected: str) -> None:
+        bad_reg, bad_reg_bytes, _bad_sha, bad_auth, bad_expected = registry_repinned(mutate)
+        expect_reject(f"QA-FFA-03 registry {label} rejected by authorization before digest", expected, lambda r=bad_reg, b=bad_reg_bytes, a=bad_auth, e=bad_expected: oracle_authorization_with_anchor(a, r, b, **e))
+
+    registry_auth_case("selected entry extra property", lambda es: es[0].__setitem__("unexpected_extra", "garbage"), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("selected entry missing required never_public", lambda es: es[0].pop("never_public"), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("sibling entry extra property", lambda es: es[1].__setitem__("unexpected_extra", "garbage"), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("sibling entry missing required never_public", lambda es: es[2].pop("never_public"), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("invalid UUID sibling/extra entry appended", lambda es: es.append({"anchor_id": "not-a-uuid", "anchor_kind": "ISSUER", "extra": "garbage"}), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("sibling invalid anchor kind", lambda es: es[3].__setitem__("anchor_kind", "ROOT"), "configured trust-anchor registry closed schema invalid")
+    registry_auth_case("duplicate anchor_id sibling", lambda es: es.append({**copy.deepcopy(es[1]), "anchor_binding_digest": "7" * 64}), "configured trust-anchor registry duplicate anchor IDs")
+    registry_auth_case("zero sibling binding digest", lambda es: es[1].__setitem__("anchor_binding_digest", "0" * 64), "configured trust-anchor sibling binding missing/zero/invalid")
+    registry_auth_case("sibling inverted active window", lambda es: es[1].__setitem__("active_until", es[1]["active_from"]), "configured trust-anchor sibling active window invalid")
 
     key_sha = hashlib.sha256(key1).hexdigest()
     backup_manifest_bytes = canonical_v1_bytes({"record_type": "trusted_backup_manifest", "key_sha256": key_sha, "source": "verified-owner"})
@@ -3129,6 +3324,13 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("F1 proof malformed timestamp rejected", "pre-r1 upgrade proof closed schema invalid", lambda: oracle_pre_r1_upgrade_proof(malformed_proof, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common))
     naive_proof = copy.deepcopy(proof_base); naive_proof["verified_at"] = "2026-12-29T00:10:00"
     expect_reject("F1 proof naive timestamp rejected", "pre-r1 upgrade proof closed schema invalid", lambda: oracle_pre_r1_upgrade_proof(naive_proof, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common))
+    expect_ok("RFC3339 offset +08:00 normalizes to same UTC instant as Z", lambda: None if parse_rfc3339("2026-12-29T08:00:00+08:00") == parse_rfc3339("2026-12-29T00:00:00Z") else False)
+    expect_reject("RFC3339 missing offset rejected", "strict RFC3339 timestamp with timezone required", lambda: parse_rfc3339("2026-12-29T08:00:00"))
+    offset_proof = copy.deepcopy(proof_base); offset_proof["verified_at"] = "2026-12-29T08:10:00+08:00"; offset_proof["not_after"] = "2026-12-30T08:00:00+08:00"
+    expect_ok("F1 proof equivalent +08:00 verified_at/not_after boundary accepted", lambda: None if oracle_pre_r1_upgrade_proof(copy.deepcopy(offset_proof), key1, canonical, alias, masked, ref1, now=datetime(2026, 12, 29, 0, 10, tzinfo=timezone.utc), **proof_common) == "AUTHORIZED_PRE_R1_UPGRADE_VERIFIED" else False)
+    expect_reject("F1 proof +08:00 not_after equality boundary expired", "proof/evidence future-issued expired or at not_after boundary", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(offset_proof), key1, canonical, alias, masked, ref1, now=datetime(2026, 12, 30, 0, 0, tzinfo=timezone.utc), **proof_common))
+    future_offset_proof = copy.deepcopy(proof_base); future_offset_proof["verified_at"] = "2026-12-29T09:00:00+08:00"; future_offset_proof["not_after"] = "2026-12-30T09:00:00+08:00"
+    expect_reject("F1 proof future +08:00 verified_at normalized and rejected", "proof/evidence future-issued expired or at not_after boundary", lambda: oracle_pre_r1_upgrade_proof(future_offset_proof, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common))
     expect_reject("F1 proof wrong K rejected", "pre-r1 proof key identity/length mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key2, canonical, alias, masked, ref1, now=now_dt, **proof_common))
     expect_reject("F1 proof wrong K length rejected", "pre-r1 proof key identity/length mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1[:31], canonical, alias, masked, ref1, now=now_dt, **proof_common))
     bad_proof = copy.deepcopy(proof_base); bad_proof["canonical_device_key_internal"] = oracle_canonical_device_key("OTHER-SERIAL")
@@ -3185,25 +3387,67 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     proof_consumption = {"record_type": "trust_consumption_record", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "consumption_event_id": consumption_id, "subject_kind": "PRE_R1_KEY_UPGRADE_PROOF", "subject_id": proof_id, "subject_raw_byte_length": len(canonical_v1_bytes(proof_base)), "subject_raw_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "subject_digest_input": "EXACT_PROOF_OR_EVIDENCE_JSON_V1_BYTES_SHA256", "journal_id": journal_consumption_id, "operation_kind": "R1_KEY_COMMITMENT_UPGRADE", "consumed_at": "2026-12-29T00:20:00Z", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "state_root_binding_digest": root_binding, "actor_trust_anchor_id": anchor_ids["owner_proof"], "qa_harness_ref": None, "authorization_evidence_sha256": owner_auth_sha, "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha, "rollback_releases_consumption": False, "never_public": True}
     consume_common = {"full_schema": schema, "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "expected_actor_binding": d1, "expected_root_binding": root_binding, "expected_authorization_evidence_sha256": owner_auth_sha, "subject_verified_at": verified_time, "subject_not_after": not_after_time}
     proof_consumption_raw = canonical_v1_bytes(proof_consumption)
-    expect_ok("F1 fresh proof consumption record accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=canonical_v1_bytes(proof_base), **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
+    proof_base_bytes = canonical_v1_bytes(proof_base)
+    expect_ok("F1 fresh proof consumption record accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
     extra_consumption = copy.deepcopy(proof_consumption); extra_consumption["unexpected_extra"] = "must-fail-closed"
-    expect_reject("QA-FFA-01 consumption record extra property rejected by closed schema", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, extra_consumption, subject_raw=canonical_v1_bytes(proof_base), **consume_common))
-    expect_ok("F1 same journal existing consumption idempotent accepted", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
+    expect_reject("QA-FFA-01 consumption record extra property rejected by closed schema", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, extra_consumption, subject_raw=proof_base_bytes, **consume_common))
+    bad_owner_len = copy.deepcopy(proof_consumption); bad_owner_len["subject_raw_byte_length"] += 1
+    expect_reject("QA-FFA-03 owner consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
+    bad_owner_hash = copy.deepcopy(proof_consumption); bad_owner_hash["subject_raw_sha256"] = "e" * 64
+    expect_reject("QA-FFA-03 owner consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
+    consumption_signature = inspect.signature(oracle_trust_consumption)
+    expect_ok("QA-FFA-03 consumption oracle subject_raw has no default skip", lambda: None if consumption_signature.parameters["subject_raw"].default is inspect.Parameter.empty else False)
+    try:
+        oracle_trust_consumption(None, copy.deepcopy(proof_consumption), **consume_common)
+    except TypeError as exc:
+        record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", f"TypeError: {exc}")
+    else:
+        record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", "NO_EXCEPTION")
+    expect_reject("QA-FFA-03 fresh consumption None subject_raw rejected", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=None, **consume_common))
+    forged_consumption = copy.deepcopy(proof_consumption); forged_consumption["subject_id"] = "67676767-6767-4767-8767-676767676767"; forged_consumption["subject_raw_byte_length"] = 1; forged_consumption["subject_raw_sha256"] = "f" * 64
+    expect_reject("QA-FFA-03 forged subject without bytes cannot report new consumption", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, forged_consumption, subject_raw=None, **consume_common))
+    expect_ok("F1 same journal existing consumption idempotent accepted with None raw only after closed checks", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=None, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
+    expect_ok("F1 same journal existing consumption idempotent accepts matching supplied bytes", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
+    expect_reject("F1 same journal existing consumption wrong supplied bytes rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes[:-1], **consume_common))
     replay_new_journal = copy.deepcopy(proof_consumption); replay_new_journal["journal_id"] = "93939393-9393-4393-8393-939393939393"
-    expect_reject("F1 cross-journal proof replay after rollback rejected", "trust proof/evidence replay across new journal or rollback", lambda: oracle_trust_consumption(copy.deepcopy(proof_consumption), replay_new_journal, **consume_common))
+    expect_reject("F1 cross-journal proof replay after rollback rejected", "trust proof/evidence replay across new journal or rollback", lambda: oracle_trust_consumption(copy.deepcopy(proof_consumption), replay_new_journal, subject_raw=None, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["rollback_releases_consumption"] = True
-    expect_reject("F1 rollback releasing consumption rejected", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 rollback releasing consumption rejected", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["consumed_at"] = not_after_time
-    expect_reject("F1 consumption at not_after boundary rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 consumption at not_after boundary rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["consumed_at"] = "2026-12-29T00:00:00Z"
-    expect_reject("F1 consumption before verified_at rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 consumption before verified_at rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["actor_trust_anchor_id"] = anchor_ids["qa_proof"]
-    expect_reject("F1 consumption wrong configured actor anchor rejected", "configured trust-anchor actor/source role mismatch", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 consumption wrong configured actor anchor rejected", "configured trust-anchor actor/source role mismatch", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["consumed_at"] = "2026-12-29T00:40:00Z"
-    expect_reject("F1 future consumption timestamp rejected", "trust consumption future timestamp rejected", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 future consumption timestamp rejected", "trust consumption future timestamp rejected", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_consumption = copy.deepcopy(proof_consumption); bad_consumption["authorization_evidence_sha256"] = "e" * 64
-    expect_reject("F1 consumption authorization evidence binding tamper rejected", "trust consumption authorization evidence binding mismatch", lambda: oracle_trust_consumption(None, bad_consumption, **consume_common))
+    expect_reject("F1 consumption authorization evidence binding tamper rejected", "trust consumption authorization evidence binding mismatch", lambda: oracle_trust_consumption(None, bad_consumption, subject_raw=proof_base_bytes, **consume_common))
     expect_reject("F1 consumption exact proof raw bytes tamper rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_consumption_raw.replace(b'"STATE_ROOT_OWNER"', b'"STATE_ROOT_OWNER" '), **consume_common))
+    offset_consumption = copy.deepcopy(proof_consumption); offset_consumption["consumed_at"] = "2026-12-29T08:20:00+08:00"
+    expect_ok("RFC3339 consumption +08:00 consumed_at equals UTC instant accepted", lambda: None if oracle_trust_consumption(None, offset_consumption, subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
+    qa_consumption = copy.deepcopy(proof_consumption); qa_consumption.update({"consumption_event_id": "95959595-9595-4595-8595-959595959595", "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "qa_harness_ref": "task_da1e04f3b99b"})
+    qa_consume_expected = {**consume_common, "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "expected_actor_binding": d2}
+    expect_ok("QA-FFA-03 configured QA consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes, **qa_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
+    bl03_consumption = copy.deepcopy(proof_consumption); bl03_consumption.update({"consumption_event_id": "96969696-9696-4696-8696-969696969696", "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "actor_binding_digest": d3, "actor_trust_anchor_id": anchor_ids["bl03_issuer"], "qa_harness_ref": None})
+    bl03_consume_expected = {**consume_common, "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "qa_ref": None, "authorization_source": "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE", "expected_actor_binding": d3}
+    expect_ok("QA-FFA-03 configured BL03 consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes, **bl03_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **bl03_consume_expected))
+    bad_bl03_len = copy.deepcopy(bl03_consumption); bad_bl03_len["subject_raw_byte_length"] += 1
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_len, subject_raw=proof_base_bytes, **bl03_consume_expected))
+    bad_bl03_hash = copy.deepcopy(bl03_consumption); bad_bl03_hash["subject_raw_sha256"] = "e" * 64
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_hash, subject_raw=proof_base_bytes, **bl03_consume_expected))
+    expect_reject("QA-FFA-03 QA consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **qa_consume_expected))
+    bad_qa_len = copy.deepcopy(qa_consumption); bad_qa_len["subject_raw_byte_length"] += 1
+    expect_reject("QA-FFA-03 QA consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_len, subject_raw=proof_base_bytes, **qa_consume_expected))
+    bad_qa_hash = copy.deepcopy(qa_consumption); bad_qa_hash["subject_raw_sha256"] = "e" * 64
+    expect_reject("QA-FFA-03 QA consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_hash, subject_raw=proof_base_bytes, **qa_consume_expected))
+    bad_reg_cons, bad_reg_cons_bytes, bad_reg_cons_sha, _bad_auth, _bad_auth_expected = registry_repinned(lambda es: es[1].__setitem__("unexpected_extra", "garbage"))
+    bad_cons_registry = copy.deepcopy(proof_consumption); bad_cons_registry["trust_anchor_registry_sha256"] = bad_reg_cons_sha
+    expect_reject("QA-FFA-03 registry sibling extra blocks consumption", "configured trust-anchor registry closed schema invalid", lambda: oracle_trust_consumption(None, bad_cons_registry, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_cons, "registry_bytes": bad_reg_cons_bytes, "expected_registry_sha256": bad_reg_cons_sha}))
+    bad_reg_dup, bad_reg_dup_bytes, bad_reg_dup_sha, _bad_auth_dup, _bad_expected_dup = registry_repinned(lambda es: es.append({**copy.deepcopy(es[1]), "anchor_binding_digest": "7" * 64}))
+    bad_cons_dup = copy.deepcopy(proof_consumption); bad_cons_dup["trust_anchor_registry_sha256"] = bad_reg_dup_sha
+    expect_reject("QA-FFA-03 registry duplicate sibling blocks consumption", "configured trust-anchor registry duplicate anchor IDs", lambda: oracle_trust_consumption(None, bad_cons_dup, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_dup, "registry_bytes": bad_reg_dup_bytes, "expected_registry_sha256": bad_reg_dup_sha}))
 
     provisioning_journal = {"record_type": "installation_key_provisioning_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal_consumption_id, "tool_id": "adbflow.install.key_provisioning", "tool_version": "r1", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "actor_trust_anchor_id": anchor_ids["owner_proof"], "state_root_binding_digest": root_binding, "authorization_evidence_sha256": owner_auth_sha, "authorization_evidence_byte_length": len(owner_auth_raw), "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "proof_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "proof_id": proof_id, "stage": "PREPARED_ACL_ENFORCED", "key_path": "auth/authority-map.key", "commitment_path": "auth/authority-map.commitment.json", "key_byte_length": 32, "epoch_state": "PINNED", "epoch_pin": 0, "created_at": verified_time, "updated_at": verified_time, "never_public": True, "qa_harness_ref": None, "proof_consumption_event_id": consumption_id, "proof_consumed_at": proof_consumption["consumed_at"], "proof_consumption_sha256": hashlib.sha256(proof_consumption_raw).hexdigest(), "proof_consumption_byte_length": len(proof_consumption_raw), "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha}
     def provisioning_pin_for(raw: bytes, journal_obj: dict[str, Any]) -> dict[str, Any]:
@@ -3217,8 +3461,31 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         raw = updates.get("journal_raw", canonical_v1_bytes(j))
         pin_obj = updates.get("journal_pin", provisioning_pin_for(raw, j))
         kwargs = copy.deepcopy(provisioning_common); kwargs.update({"journal": j, "journal_raw": raw, "journal_pin": pin_obj}); kwargs.update(updates)
+        before = copy.deepcopy(kwargs)
         expect_reject(name, expected, lambda k=kwargs: oracle_key_provisioning_journal_integrated(**k))
+        record(f"{name} input unchanged", "UNCHANGED", "UNCHANGED" if kwargs == before else "MUTATED")
     expect_ok("F1 provisioning journal integrated configured anchor/raw/pins/consumption accepted", lambda: None if oracle_key_provisioning_journal_integrated(**copy.deepcopy(provisioning_common)) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
+    uninit_prov = copy.deepcopy(provisioning_journal); uninit_prov["epoch_state"] = "UNINITIALIZED_VERIFIED"; uninit_prov["epoch_pin"] = None
+    uninit_prov_raw = canonical_v1_bytes(uninit_prov); uninit_prov_pin = provisioning_pin_for(uninit_prov_raw, uninit_prov)
+    uninit_prov_common = copy.deepcopy(provisioning_common); uninit_prov_common.update({"journal": uninit_prov, "journal_raw": uninit_prov_raw, "journal_pin": uninit_prov_pin, "current_epoch": ("UNINITIALIZED_VERIFIED", None)})
+    expect_ok("QA-FFA-02 provisioning integrated UNINITIALIZED_VERIFIED + epoch_pin=null accepted", lambda: None if oracle_key_provisioning_journal_integrated(**copy.deepcopy(uninit_prov_common)) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
+    expect_ok("QA-FFA-02 oracle_journal_epoch_time UNINITIALIZED_VERIFIED + epoch_pin=null accepted", lambda: oracle_journal_epoch_time(uninit_prov, ("UNINITIALIZED_VERIFIED", None), now_dt))
+    expect_reject("QA-FFA-02 oracle_journal_epoch_time UNINITIALIZED/null with stale pinned epoch rejected", "journal uninitialized epoch is not independently verified or pin is not null", lambda: oracle_journal_epoch_time(uninit_prov, ("PINNED", 0), now_dt))
+    offset_prov = copy.deepcopy(provisioning_journal); offset_prov["created_at"] = "2026-12-29T08:10:00+08:00"; offset_prov["updated_at"] = "2026-12-29T08:10:00+08:00"
+    offset_prov_raw = canonical_v1_bytes(offset_prov); offset_prov_pin = provisioning_pin_for(offset_prov_raw, offset_prov)
+    expect_ok("RFC3339 provisioning journal equivalent +08:00 timestamps accepted", lambda: None if oracle_key_provisioning_journal_integrated(**{**copy.deepcopy(provisioning_common), "journal": offset_prov, "journal_raw": offset_prov_raw, "journal_pin": offset_prov_pin}) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
+    expect_provisioning_reject("QA-FFA-02 provisioning UNINITIALIZED/null with stale pinned current epoch rejected", "journal uninitialized epoch is not independently verified or pin is not null", journal=uninit_prov, journal_raw=uninit_prov_raw, journal_pin=uninit_prov_pin)
+    expect_provisioning_reject("QA-FFA-02 provisioning PINNED/0 with uninitialized current epoch rejected", "journal pinned epoch does not match verified current epoch", current_epoch=("UNINITIALIZED_VERIFIED", None))
+    for bad_pin_value, bad_pin_label in ((True, "boolean true"), (False, "boolean false"), (-1, "negative"), (1.0, "float 1.0"), ("0", "string")):
+        bad_pin_journal = copy.deepcopy(provisioning_journal); bad_pin_journal["epoch_pin"] = bad_pin_value
+        expect_provisioning_reject(f"QA-FFA-02 provisioning epoch_pin {bad_pin_label} rejected by nullable schema", "committed journal closed schema invalid", journal=bad_pin_journal)
+    pinned_null_prov = copy.deepcopy(provisioning_journal); pinned_null_prov["epoch_pin"] = None
+    expect_provisioning_reject("QA-FFA-02 provisioning PINNED + epoch_pin=null rejected by schema", "committed journal closed schema invalid", journal=pinned_null_prov)
+    uninit_nonnull_prov = copy.deepcopy(provisioning_journal); uninit_nonnull_prov["epoch_state"] = "UNINITIALIZED_VERIFIED"; uninit_nonnull_prov["epoch_pin"] = 0
+    expect_provisioning_reject("QA-FFA-02 provisioning UNINITIALIZED_VERIFIED + epoch_pin=0 rejected by schema", "committed journal closed schema invalid", journal=uninit_nonnull_prov)
+    bad_epoch_state_prov = copy.deepcopy(provisioning_journal); bad_epoch_state_prov["epoch_state"] = "UNINITIALIZED"
+    expect_provisioning_reject("QA-FFA-02 provisioning unknown epoch_state rejected by schema", "committed journal closed schema invalid", journal=bad_epoch_state_prov)
+    check_epoch_pin_matrix("provisioning_journal", provisioning_journal, "installation_key_provisioning_journal")
     expect_provisioning_reject("QA-FFA-01 provisioning journal authorization extra rejected by closed schema", "authorization evidence closed schema invalid", authorization_evidence={**copy.deepcopy(owner_auth), "unexpected_extra": "x"})
     expect_provisioning_reject("QA-FFA-01 provisioning journal proof extra rejected by closed schema", "pre-r1 upgrade proof closed schema invalid", proof={**copy.deepcopy(proof_base), "unexpected_extra": "x"})
     missing_proof_type = copy.deepcopy(proof_base); missing_proof_type.pop("record_type")
@@ -3255,9 +3522,11 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     full_journal_id = "99999999-9999-4999-8999-999999999999"
     quarantine_manifest["journal_id"] = full_journal_id
     manifest_bytes = canonical_v1_bytes(quarantine_manifest)
+    check_epoch_pin_matrix("quarantine_manifest", quarantine_manifest, "legacy_2_0_quarantine_envelope")
     migration_pending_raw = canonical_v1_bytes(migrated)
     migrated_locator = {"record_type": "internal_intent_locator", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "intent_id": migrated["intent_id"], "device_ref": migrated["device_ref"], "canonical_device_key_internal": canonical, "pending_record_sha256": hashlib.sha256(migration_pending_raw).hexdigest(), "pending_record_byte_length": len(migration_pending_raw), "pending_digest_input": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256", "origin": "LEGACY_90C_RUNTIME_V1_MIGRATION", "provenance": copy.deepcopy(migrated["provenance"]), "epoch_state": "PINNED", "epoch_pin": 0, "never_public": True, "allowed_uses": ["KEYED_REF_LOCAL_LOOKUP", "PURE_LOCAL_DISPOSITION", "CANONICAL_LOCK_EPOCH_CHECK"], "forbidden_effects": ["TRANSPORT", "AUTH_REVIVAL", "TARGET_BINDING", "POPEN", "WRITE"], "raw_serial_or_key_present": False, "path_class": "ACL_PROTECTED_NO_FOLLOW_INTERNAL_INTENT_LOCATOR", "created_at": "2026-12-29T00:00:00Z", "updated_at": "2026-12-29T00:00:00Z"}
     locator_bytes = canonical_v1_bytes(migrated_locator)
+    check_epoch_pin_matrix("protected_internal_locator", migrated_locator, "protected_internal_intent_locator")
     backup_consumption_record = copy.deepcopy(migration_backup and proof_consumption)
     backup_consumption_record.update({"consumption_event_id": "94949494-9494-4494-8494-949494949494", "subject_kind": "MIGRATION_BACKUP_EVIDENCE", "subject_id": evidence_id, "subject_raw_byte_length": len(migration_backup_raw), "subject_raw_sha256": migration_backup_sha, "journal_id": full_journal_id, "operation_kind": "LEGACY_2_0_MIGRATION", "actor_binding_digest": d9, "actor_trust_anchor_id": anchor_ids["owner_local"], "authorization_evidence_sha256": owner_auth_mig_sha})
     backup_consumption_raw = canonical_v1_bytes(backup_consumption_record)
@@ -3268,6 +3537,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
 
     full_journal_raw = canonical_v1_bytes(full_journal)
     full_journal_pin = journal_pin_for(full_journal_raw, full_journal, "MIGRATION")
+    check_epoch_pin_matrix("migration_journal", full_journal, "legacy_migration_journal")
     journal_pin_common = {"journal_raw": full_journal_raw, "journal_pin": full_journal_pin, "full_schema": schema, "current_epoch": ("PINNED", 0), "key": key1, "manifest_raw": manifest_bytes, "manifest_record": quarantine_manifest, "pending_raw": migration_pending_raw, "pending_record": migrated, "locator_raw": locator_bytes, "locator_record": migrated_locator, "evidence_raw": migration_backup_raw, "evidence_record": migration_backup, "backup_manifest_raw": backup_manifest_bytes, "raw_legacy_bytes": raw_legacy_bytes, "legacy_record": legacy_pending, "consumption_raw": backup_consumption_raw, "consumption_record": backup_consumption_record, "existing_consumption": backup_consumption_record, "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "authorization_source": "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION"}
     def migration_pins(journal: dict[str, Any], **overrides: Any) -> None:
         raw = canonical_v1_bytes(journal); pin = journal_pin_for(raw, journal, "MIGRATION")
@@ -3470,7 +3740,22 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     boot_journal_id = "abababab-abab-4bab-8bab-abababababab"
     boot_fact = archive_fact
     boot_common = {"authority_snapshot": boot_snapshot, "installation_state": "KEY_ABSENT_OR_UNAVAILABLE_NO_R1_FOOTPRINT", "existing_locator_refs": [], "existing_quarantine_refs": [], "auth_evidence": bootstrap_auth, "expected_actor_kind": "STATE_ROOT_OWNER", "expected_actor_binding": d9, "expected_root_binding": root_binding, "expected_qa_harness_ref": None, "expected_authorization_token": bootstrap_auth["authorization_evidence_sha256"], "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "full_schema": schema, "current_epoch": ("PINNED", 0), "now": now_dt, "archive_fact_id": boot_fact, "journal_id": boot_journal_id}
+    bad_boot_reg = copy.deepcopy(registry); bad_boot_reg["entries"][1]["unexpected_extra"] = "garbage"; bad_boot_reg_bytes = canonical_v1_bytes(bad_boot_reg); bad_boot_reg_sha = hashlib.sha256(bad_boot_reg_bytes).hexdigest()
+    bad_boot_auth = copy.deepcopy(bootstrap_auth); bad_boot_auth["trust_anchor_registry_sha256"] = bad_boot_reg_sha; bad_boot_auth_before = copy.deepcopy(bad_boot_auth); bad_boot_snapshot_before = copy.deepcopy(boot_snapshot)
+    expect_reject("QA-FFA-03 registry sibling extra blocks bootstrap before generated artifacts or active clear", "configured trust-anchor registry closed schema invalid", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": bad_boot_auth, "registry": bad_boot_reg, "registry_bytes": bad_boot_reg_bytes, "expected_registry_sha256": bad_boot_reg_sha}))
+    expect_ok("QA-FFA-03 bootstrap invalid registry leaves evidence/snapshot unchanged and active present", lambda: None if bad_boot_auth == bad_boot_auth_before and boot_snapshot == bad_boot_snapshot_before and boot_snapshot["entries"][0]["raw_bytes"] == strict_raw else False)
+    missing_boot_reg = copy.deepcopy(registry); missing_boot_reg["entries"][0].pop("never_public"); missing_boot_reg_bytes = canonical_v1_bytes(missing_boot_reg); missing_boot_reg_sha = hashlib.sha256(missing_boot_reg_bytes).hexdigest()
+    missing_boot_auth = copy.deepcopy(bootstrap_auth); missing_boot_auth["trust_anchor_registry_sha256"] = missing_boot_reg_sha
+    expect_reject("QA-FFA-03 selected entry missing required never_public blocks bootstrap", "configured trust-anchor registry closed schema invalid", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": missing_boot_auth, "registry": missing_boot_reg, "registry_bytes": missing_boot_reg_bytes, "expected_registry_sha256": missing_boot_reg_sha}))
+    garbage_boot_reg = copy.deepcopy(registry); garbage_boot_reg["entries"].append({"anchor_id": "not-a-uuid", "anchor_kind": "ISSUER", "extra": "garbage"}); garbage_boot_reg_bytes = canonical_v1_bytes(garbage_boot_reg); garbage_boot_reg_sha = hashlib.sha256(garbage_boot_reg_bytes).hexdigest()
+    garbage_boot_auth = copy.deepcopy(bootstrap_auth); garbage_boot_auth["trust_anchor_registry_sha256"] = garbage_boot_reg_sha
+    expect_reject("QA-FFA-03 invalid sibling UUID/kind/extra registry entry blocks bootstrap", "configured trust-anchor registry closed schema invalid", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": garbage_boot_auth, "registry": garbage_boot_reg, "registry_bytes": garbage_boot_reg_bytes, "expected_registry_sha256": garbage_boot_reg_sha}))
+    duplicate_boot_reg = copy.deepcopy(registry); duplicate_boot_reg["entries"].append({**copy.deepcopy(duplicate_boot_reg["entries"][1]), "anchor_binding_digest": "7" * 64}); duplicate_boot_reg_bytes = canonical_v1_bytes(duplicate_boot_reg); duplicate_boot_reg_sha = hashlib.sha256(duplicate_boot_reg_bytes).hexdigest()
+    duplicate_boot_auth = copy.deepcopy(bootstrap_auth); duplicate_boot_auth["trust_anchor_registry_sha256"] = duplicate_boot_reg_sha
+    expect_reject("QA-FFA-03 duplicate sibling anchor blocks bootstrap", "configured trust-anchor registry duplicate anchor IDs", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": duplicate_boot_auth, "registry": duplicate_boot_reg, "registry_bytes": duplicate_boot_reg_bytes, "expected_registry_sha256": duplicate_boot_reg_sha}))
     boot_state = oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **boot_common)
+    check_epoch_pin_matrix("protected_internal_legacy_locator", boot_state["locator"], "protected_internal_legacy_intent_locator")
+    check_epoch_pin_matrix("cleanup_journal", boot_state["journal"], "locator_cleanup_journal")
     expect_ok("F3 owner six-phase bootstrap from actual runtime v1 raw accepted with raw-first active-clear-last", lambda: None if boot_state["phase"] == "BOOTSTRAP_ACTIVE_CLEARED" and boot_state["active_present"] is False and set(boot_state["outputs"]) == {"original.bin", "manifest.json", "locator.json", "receipt.json", "tombstone.json", "journal.json"} else False)
     extra_boot_auth = copy.deepcopy(bootstrap_auth); extra_boot_auth["unexpected_extra"] = "x"; boot_snapshot_before_bad_auth = copy.deepcopy(boot_snapshot); boot_auth_before_bad_schema = copy.deepcopy(extra_boot_auth)
     expect_reject("QA-FFA-01 bootstrap authorization extra rejected before expected artifacts or active clear", "authorization evidence closed schema invalid", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": extra_boot_auth}))

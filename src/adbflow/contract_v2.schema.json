@@ -2669,7 +2669,8 @@
             "integer",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Nullable nonnegative integer. minimum applies only when the JSON instance is numeric (boolean and null excluded). UNINITIALIZED_VERIFIED permits only null; PINNED requires a nonnegative integer."
         },
         "created_at": {
           "type": "string",
@@ -5941,7 +5942,8 @@
           "const": true
         }
       },
-      "x-access-boundary": "Independently configured ACL/internal registry. Proofs and evidence may identify an anchor ID but never establish or replace the registry or its bindings."
+      "x-access-boundary": "Independently configured ACL/internal registry. Proofs and evidence may identify an anchor ID but never establish or replace the registry or its bindings.",
+      "x-entry-validation-rule": "Every entry, selected or sibling, must satisfy this closed item schema. anchor_id values must be registry-wide unique, anchor_binding_digest must be nonzero, and active_from must be strictly before active_until. The oracle validates all entries before returning any selected anchor digest."
     },
     "trust_consumption_record": {
       "title": "ACL append-only single-use proof/evidence consumption record",
@@ -8517,8 +8519,8 @@
     "public_schema_forbidden_canonical_device_key": true,
     "public_device_ref_full_width_keyed_hmac_sha256": true,
     "legacy_2_0_records_are_versioned_and_never_silently_rewritten": true,
-    "candidate_iteration": "r1-review-rework-5",
-    "supersedes_candidate_commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
+    "candidate_iteration": "r1-review-rework-6",
+    "supersedes_candidate_commit": "03372d8df34ef783e795bab090cd345a43a1e6df",
     "no_active_release_confirmation": true,
     "acl_internal_key_commitment_required": true,
     "legacy_key_independent_disposition_receipt": true,
@@ -8547,6 +8549,11 @@
     "dev_v2_explicit_separate_migration_fixture": true,
     "closed_schema_gate_all_main_entries": true,
     "provisioning_committed_raw_journal_pin": true,
-    "cleanup_rollback_required_closed_count_matrix": true
+    "cleanup_rollback_required_closed_count_matrix": true,
+    "recursive_schema_array_items_validated": true,
+    "nullable_numeric_schema_keywords_instance_scoped": true,
+    "fresh_consumption_requires_subject_raw_bytes": true,
+    "registry_all_sibling_entries_validated": true,
+    "rfc3339_offsets_normalized_to_utc": true
   }
 }
