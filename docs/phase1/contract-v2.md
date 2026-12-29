@@ -1,32 +1,82 @@
-# AdbFlow v2 hardened 权威冻结契约（生成式可读索引）
+# AdbFlow v2.1 Option1 device_ref 候选契约（生成式可读索引）
 
 > 机器唯一权威：[contract_v2.json](../../src/adbflow/contract_v2.json)。结构性 companion：[contract_v2.schema.json](../../src/adbflow/contract_v2.schema.json)。本文由 `tools/render_contract_v2_doc.py` 从契约 JSON 生成；如有差异，以 JSON 为准。
 
-契约标识：`adbflow-phase1-v2-hardened`；schema：`2.0`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。
+契约标识：`adbflow-phase1-v2-hardened-r1`；schema：`2.1`；状态：`CANDIDATE_PENDING_ARCHITECT_SIGNOFF`。
 
-架构师已于 2026-12-28 签核候选 `6b42175667af180b807325bc9966b387db714469` 的 v2 语义，并对修正 freeze commit 作出 `ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED`；Owner Item105 与该项 architect release confirmation 共同允许启动生产实现。独立 QA 仍为 `PENDING_NOT_SIGNED`，本文件不冒充 QA 已签或产品 PASS，也不授权真机写入、真机登录、正例验证、认证、API37 生产或认证矩阵扩展。
+候选标识：`adbflow-v2-m7-option1-device-ref-r1`；父权威提交：`90c5b5f0fec5406e94a8342a12598a680a63aec1`，仅作历史证据。架构师签发：`PENDING_NOT_SIGNED`；独立 QA：`PENDING_NOT_SIGNED`；产品 PASS、发布、实现启动授权和真机执行均未宣称或授权。
 
-冻结 v1 权威 raw SHA-256（不可变 Git blob/LF archive 原始字节）：`3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`；Windows CRLF 工作树的 `ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38` 仅为辅助观察，不是权威或门禁。开发基线 H0=`1df61a00bd4ba8eb54853603d59335c385a6016a` 仅为开发基线，不是发布批准；v1 与历史 1df/证据不继承 PASS。
+冻结 v1 raw SHA-256（不可变 Git blob/LF archive 原始字节）：`3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`；Windows CRLF 工作树的 `ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38` 仅为辅助观察，不是权威或门禁。v1 与历史证据不继承 PASS。
 
-## 架构师签核、Owner 决定与发布门
+## 候选身份、Owner 决定与未签门
 
-- 签核角色/日期：`architect` / `2026-12-28`；来源候选：`6b42175667af180b807325bc9966b387db714469`。
-- Owner 决定：`{"item":"Item105","decision":"批准P0保守方案","selected_pending_policy":"Option A","zero_new_persistent_secret":true,"recorded_date":"2026-12-28"}`。
-- 签核计数：`{"reason_names":46,"exit_catalog_rows":230,"v1_operation_reason_mappings":142}`。
-- 已签核语义：
-  - Three-state POSITIVE/TRUSTED_NEGATIVE/UNKNOWN truth, verified true/false/null, and the two safe pre-write paths with dual-evidence observed_transition.
-  - USER_CANCELLED is reachable only in the nine approved operations before Popen success; cancellation after Popen success is OUTCOME_UNKNOWN with the irreversible dispatch fact retained.
-  - PRODUCTION_ADB_UNTRUSTED, UNSUPPORTED_OS/API37, OBSERVATION_UNAVAILABLE and all other frozen reason reachability rows.
-  - M2 intent.dispose is pure local with no transport/live-authorization requirement; LOCAL_DISPOSITION_RECORDED has PASS/0, verified=null, verified_scope=LOCAL_INTENT_METADATA, and preserves original pending facts in immutable redacted history/audit.
-  - Option A is the sole pending-target branch: no persistent target secret/tag, no cross-target automatic archive/verified; only same-live-invocation memory association confirms, except local finalization of an already durable verified=true fact.
-  - After Popen success, text markers have zero early-archive exceptions; pre/post authorization and dispatch facts follow the approved table.
-  - B3 uses the same canonical device lock plus a persistent monotonic revocation_epoch across auth RMW, final authorization check, pending arm, Popen-start decision and local disposition commit, with fail-closed lock ownership/CloseHandle handling.
-  - Open apply shell-safe and protected exact-byte SSID validators remain separate; canonical lowercase UUIDv4, root-confined no-follow/reparse path rules, and schema 2.0 extensions are frozen.
-  - P0/P1 tracking uses Items100-105; NOT_COVERED and pending QA/implementation cases are not closed by this contract freeze.
-- 开发基线：`{"h0":"1df61a00bd4ba8eb54853603d59335c385a6016a","role":"DEVELOPMENT_BASELINE_ONLY_NOT_RELEASE_APPROVAL","release_approved":false,"pass_inherited":false}`。
-- 架构师发布确认：`{"status":"ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED","confirmed_date":"2026-12-28","confirmation_type":"PRE_RELEASE_CONDITIONAL_REVIEW_CONFIRMED_BY_REQUIRED_CORRECTIVE_COMMIT_AND_PASSING_VALIDATION","confirmed_scope":"Corrected freeze commit derived from candidate semantics with approved tracking/QA/release metadata and unchanged semantic projection.","authorizes":"START_PRODUCTION_IMPLEMENTATION_UNDER_OWNER_APPROVAL_AND_THIS_ARCHITECT_RELEASE_CONFIRMATION","does_not_authorize_or_claim":["INDEPENDENT_QA_SIGNOFF","PRODUCT_PASS","REAL_DEVICE_WRITE","REAL_DEVICE_LOGIN","POSITIVE_VALIDATION","CERTIFICATION","API37_PRODUCTION"],"supersedes_freeze_commit":"c85afacfb8b8212dfe7d3c0d99036328bb498862","supersedes_status":"PRIOR_FREEZE_ON_HOLD_AND_SUPERSEDED_BY_THIS_CORRECTIVE_COMMIT"}`。
-- 发布门：`{"contract_semantic_freeze":"APPROVED_FROZEN_AUTHORITATIVE","architect_semantic_signoff":"APPROVED_2026-12-28","architect_release_confirmation":"APPROVED_2026-12-28","this_freeze_commit_release_confirmation":"ARCHITECT_SEMANTIC_AND_RELEASE_CONFIRMATION_APPROVED_2026-12-28","independent_qa_signoff":"PENDING_NOT_SIGNED","product_pass":"PENDING_INDEPENDENT_QA_NOT_CLAIMED","real_device_write":"FROZEN_NOT_AUTHORIZED","real_device_login":"FROZEN_NOT_AUTHORIZED","positive_validation":"FROZEN_NOT_AUTHORIZED","certification":"FROZEN_NOT_AUTHORIZED","api37_production":"NO_GO_NOT_AUTHORIZED","production_implementation_start":"AUTHORIZED_BY_OWNER_AND_ARCHITECT_RELEASE_CONFIRMATION","production_implementation_start_is_not_qa_or_product_pass":true}`。
-- 被替代的 HOLD 冻结：`{"commit":"c85afacfb8b8212dfe7d3c0d99036328bb498862","status":"HOLD_SUPERSEDED_BY_CORRECTIVE_FREEZE","not_valid_as_final_authority_or_production_start":true,"reasons":["Item mapping priorities and release confirmation metadata did not match the architect 2026-12-28 pre-release review.","Independent canonical-LF archive validation failed because the authority gate used a Windows CRLF worktree raw hash instead of the immutable Git blob LF hash."],"canonical_v1_sha256":"3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e","old_worktree_crlf_auxiliary_sha256":"ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38","superseded_by":"THIS_CORRECTIVE_FREEZE_COMMIT"}`。
+- 修订元数据：`{"revision_id":"adbflow-v2-m7-option1-device-ref-r1","candidate_status":"CANDIDATE_PENDING_ARCHITECT_SIGNOFF","parent_authority_commit":"90c5b5f0fec5406e94a8342a12598a680a63aec1","parent_contract_id":"adbflow-phase1-v2-hardened","parent_schema_version":"2.0","parent_role":"HISTORICAL_90C_EVIDENCE_ONLY_NOT_AUTHORITY_FOR_R1","delivery_scope":"Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.","required_review_before_authority":["ARCHITECT_SEMANTIC_SIGNOFF","ARCHITECT_RELEASE_DECISION","INDEPENDENT_QA_VALIDATION"],"unsigned":true}`。
+- Owner 决定：`{"item":"Item132","decision":"APPROVED_OPTION1_PUBLIC_DEVICE_IDENTITY_GOVERNANCE_HARDENING","selected_option":"Option1","scope":"SEPARATE_INTERNAL_CANONICAL_ANCHOR_AND_PER_INSTALL_KEYED_PUBLIC_DEVICE_REF","recorded_date":"2026-12-29"}`。
+- 架构师方向（待正式签发）：`{"received_date":"2026-12-29","status":"FORMAL_DIRECTION_FOR_UNSIGNED_CANDIDATE_NOT_SIGNOFF","selected_contract_id":"adbflow-phase1-v2-hardened-r1","selected_schema_version":"2.1","selected_option":"Option1"}`。
+- 从历史 90c 保留的语义：
+  - POSITIVE/TRUSTED_NEGATIVE/UNKNOWN truth, verified true/false/null and the two safe pre-write paths with dual-evidence observed_transition
+  - Option A with no persistent target binding or target-related pending secret
+  - M2 pure-local disposition with outer PASS/0, verified=null and LOCAL_INTENT_METADATA while preserving original pending facts
+  - irreversible Popen dispatch fact, zero post-Popen unauthenticated text-marker exceptions and commit/release separation
+  - same canonical lock plus persistent monotonic revocation epoch for B3
+  - open shell-safe and protected exact-byte SSID validators
+  - 46 reasons, 230 exit rows, 142 v1 mappings and the existing API/empty-certification/real-device freezes
+- 尚需架构师/QA 明确：`["Whether the ACL-protected internal intent locator is the approved mechanism for key-independent local disposition after the installation key is unavailable.","Whether a future signed revision or a stronger protected key-commitment record is required for wrong-but-exact-length key restore detection when no canonical-bearing authority record remains.","Which protected migration command or recovery trigger is authorized to perform explicit active 2.0-to-2.1 commits; r1 fixes the transaction and provenance, not a public operation name."]`。
+
+## M7 Option1：内部 canonical 锚与每安装 keyed device_ref
+
+- 策略：`M7_OPTION1_INSTALL_KEYED_DEVICE_REF_R1`。
+- 内部 canonical（仅 ACL 内部）：`{"name":"canonical_device_key","formula":"lowercase_hex(SHA-256(ASCII(\"adbflow.lock.v1:usb:\") || raw_serial_UTF8_bytes))","pattern":"^[0-9a-f]{64}$","boundary":"ACL_PROTECTED_INTERNAL_ONLY","allowed_uses":["canonical device lock identity","persistent monotonic revocation epoch and auth anchor","internal auth path derivation","ACL-protected legacy quarantine and internal intent locator lookup"],"forbidden_surfaces":["CLI argv/stdout/stderr","envelopes","logs or trace","evidence","public operation_data","v2.1 pending payload","intent.list items","archive or history payload","intent.dispose dispositions","local disposition audit","original_pending nested snapshot","any public or historical projection"],"copy_boundary":"Copies of ACL-protected internal state may retain the canonical anchor; those copies are not claimed to be unenumerable from a low-entropy serial."}`。
+- `K_install`：`auth/authority-map.key`，恰 32 CSPRNG bytes；复用现有 BL-03 key，不创建第二把；仅此安装密钥允许持久化。
+- 既有审批密钥边界：`{"path":"auth/open-approval.key","role":"EXISTING_BL03_OPEN_APPROVAL_DIGEST_KEY_ONLY","used_for_device_ref":false,"counts_as_second_or_redundant_device_identity_key":false,"may_replace_or_reseed_authority_map_key":false,"must_not_be_printed_or_embedded":true}`。
+- 创建：`{"allowed_point":"approved authorization/registration installation provisioning point only; no read-only discovery, listing, check, dry-run, recovery read or local dispose may create it","lock":"exclusive canonical device lock held across the virgin check and create-if-absent commit","atomic_create_if_absent":true,"overwrite_existing":false,"rebuild_missing_or_corrupt":false,"virgin_definition":"No K_install file and no established footprint: no auth record, auth anchor, revocation epoch ledger, approval digest, native/migrated active pending, internal locator, intent history, archive or disposition audit.","established_install_rule":"Any keyed auth, approval, anchor, ledger, pending, locator, history, archive or audit footprint establishes the installation; missing, unreadable or malformed K_install is corruption or UNKNOWN and can never be treated as virgin.","reuse_rule":"Once provisioned, reuse the exact existing key for every device and every authorized registration on that installation."}`。
+- 校验/fail-closed：`{"exact_length_only":true,"reject_missing":true,"reject_zero_length":true,"reject_wrong_length":true,"reject_unreadable":true,"reject_symlink_reparse_junction":true,"reject_ambiguous_or_nonregular":true,"reject_wrong_restored_key_by_existing_ref_consistency":true,"failure_reason_code":"INTERNAL_ERROR","failure_state":"FAIL","failure_exit_code":30,"failure_verified":null,"failure_verified_scope":"NONE","failure_write_dispatched":false,"failure_observed_transition":false,"failure_pending_effect":"EXISTING_UNCHANGED","must_fail_before":["device_ref derivation","new registration","pending arm","Popen","any target write"],"no_fallback":["canonical digest as device_ref","unsalted digest renamed device_ref","alias or masked slice","ephemeral process key","generic/null key","zero-length key","in-place key regeneration"],"local_dispose_exception":"Stored v2.1 pending/audit device_ref and ACL-protected internal locator are sufficient for explicit pure-local disposition by stored UUID+ref+confirmation; no new K_install, transport read or raw-serial derivation is required."}`。
+- 备份/恢复：`{"must_restore_same_exact_key":true,"goal":"preserve device_ref continuity for the same installation and canonical device identity","backup_must_preserve":["raw 32-byte K_install","installation provenance and ACL boundary","protected internal canonical/reference consistency evidence needed to validate the restore"],"restore_validation":"After restore, rederive only under lock and compare with existing protected/internal and public device_ref facts; any mismatch, wrong length, missing key or incompatible backup fails closed and does not overwrite, erase, rewrite pending/history/audit or create a replacement key.","wrong_key_ambiguity":"With no canonical-bearing protected authority or locator evidence, an arbitrary exact-32-byte replacement cannot be distinguished from the original key; restore provenance is mandatory and this residual is listed for architect decision.","failure_does_not_strand":["existing pending/history/audits remain byte-for-byte available internally","intent.list/auth.list return stored device_ref where present without rederiving","intent.dispose remains available by stored UUID and device_ref without transport or K_install"]}`。
+- 轮换：`{"supported_in_r1":false,"automatic_rotation":false,"replacement_in_place":false,"silent_key_regeneration":false,"future_revision_requirement":"Any rotation or replacement requires a future signed contract/schema revision defining versioned key generations, dual-read/migration of device_ref, audit provenance, rollback and fail-closed partial-rotation behavior; r1 refuses rather than mutates."}`。
+- 公开 `device_ref`：`lowercase_hex(HMAC-SHA-256(K_install, ASCII("adbflow.install.device_ref.v1") || 0x00 || canonical_device_key_ASCII_bytes))`；pattern `^[0-9a-f]{64}$`；完整 64 lowercase hex，不截短。
+- 域分离：`{"existing_display_domain":"adbflow.install.identity.v2\\x00 followed by raw serial UTF-8 bytes for the retained keyed alias/masked display","device_ref_domain_distinct_from_display_domain":true,"cross_domain_substitution_forbidden":true}`。
+- 保留的 keyed 显示：`{"alias":{"pattern":"^device-[0-9a-f]{10}$","meaning":"retained 10-hex keyed display suffix; never a device_ref substitute"},"masked_serial":{"pattern":"^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$","meaning":"retained 16-hex keyed display slice; never a device_ref substitute"},"new_write_acceptance":"A NATIVE_R1 arm/write must carry the top-level device_ref plus both approved keyed display fields generated from the current installation key and trusted current host/device metadata.","forbidden_new_write_display":["device is null","untrusted or generic device","[REDACTED]","[REDACTED_MAP_...]","[REDACTED_SHA256_...]","unsalted or key-slice alias","missing original_device"]}`。
+- 公开投影：`{"closed_projection_schemas":true,"canonical_forbidden_in":["envelope.device","envelope.device_ref","envelope.data.intents","envelope.data.dispositions","envelope.data.authorizations","original_pending","archive","history","local disposition audit","CLI serialization","logs","evidence","operation_data"],"envelope":"Top-level device_ref is null when no trusted device identity is involved, otherwise the full r1 ref. A non-null device object requires the same device_ref and approved keyed alias/masked metadata. Pure-local dispose copies the stored ref and does not rederive it.","pending":"schema 2.1 pending stores device_ref and no canonical field; native r1 requires trusted keyed original_device, while migrated 2.0 keeps its original legacy display with explicit untrusted provenance.","authorization":"Public authorizations include device_ref with retained keyed alias/masked metadata; internal auth records may retain canonical under ACL.","intent_list":"INTENT_LISTED returns only closed r1 pending items with device_ref; canonical or legacy unversioned payloads cause INTERNAL_ERROR rather than being serialized.","intent_dispose":"LOCAL_DISPOSITION_RECORDED returns the r1 audit with top-level and original_pending device_ref, original_pending_sha256 and no canonical/old digest name.","runtime_serialization":"Runtime validates the exact result before serialization and fails closed without redaction-by-omission or silently replacing a missing required field.","inventory":"Read-only discovery may retain approved display metadata; device_ref is null only for the explicit non-persistent discovery case and must never be replaced by a process-temporary value. No new arm/write may accept that discovery object as trusted identity metadata.","null_device_ref_never_satisfies_new_write":true}`。
+- 测试向量：`{"test_only":true,"raw_serial":"ADBFLOW-VECTOR-01","k_install_hex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","canonical_device_key":"29642c54d6459dc63e0ecea11f6dc606efa05167b06f72eb54fd57cb95bdf3eb","device_ref":"593ad053ec3c382af5262de0d85121394f52002049ff73827a756f2bf47263af","second_install_k_hex":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","second_device_ref":"6aa6746e4276707a503e83f67e6e6c6a7b7129d33cb810c94a8154138fa6a803","same_install_stability":"REF1 equals REF1 for the vector serial","cross_install_independence":"REF1 != REF2"}`。
+- 运行时/独立 oracle 接受负例：
+  - ACCEPT `same_install_same_device_stable` → `ACCEPT_SAME_DEVICE_REF`
+  - ACCEPT `different_install_keys_same_device_different_refs` → `ACCEPT_CROSS_INSTALL_INDEPENDENCE`
+  - ACCEPT `native_pending_with_keyed_device_ref` → `ACCEPT_R1_PENDING`
+  - ACCEPT `local_dispose_without_key_uses_stored_ref` → `ACCEPT_LOCAL_DISPOSITION`
+  - ACCEPT `legacy_active_migrates_with_provenance` → `ACCEPT_VERSIONED_MIGRATION`
+  - ACCEPT `legacy_history_remains_immutable_and_internal` → `ACCEPT_QUARANTINED_HISTORY`
+  - REJECT `canonical_in_pending` → `REJECT_PUBLIC_CANONICAL`
+  - REJECT `canonical_in_original_pending` → `REJECT_NESTED_PUBLIC_CANONICAL`
+  - REJECT `canonical_in_disposition_audit` → `REJECT_AUDIT_CANONICAL`
+  - REJECT `old_digest_name_in_r1_audit` → `REJECT_OLD_DIGEST_FIELD`
+  - REJECT `unsalted_digest_renamed_device_ref` → `REJECT_WRONG_DOMAIN`
+  - REJECT `short_alias_as_device_ref` → `REJECT_NONFULLWIDTH_REF`
+  - REJECT `process_temp_hmac_as_device_ref` → `REJECT_EPHEMERAL_REF`
+  - REJECT `generic_or_map_display_in_native_write` → `REJECT_LEGACY_DISPLAY_PRECONDITION`
+  - REJECT `missing_install_key` → `FAIL_CLOSED_KEY_UNAVAILABLE`
+  - REJECT `zero_or_wrong_length_key` → `FAIL_CLOSED_KEY_LENGTH`
+  - REJECT `symlink_or_reparse_key` → `FAIL_CLOSED_KEY_PATH`
+  - REJECT `legacy_record_treated_as_new_r1` → `REJECT_VERSION_CONFUSION`
+  - REJECT `legacy_facts_rewritten_or_dropped` → `REJECT_MIGRATION_FACT_LOSS`
+  - REJECT `migrated_legacy_display_promoted_to_trusted` → `REJECT_DISPLAY_PROMOTION`
+  - REJECT `key_rotation_or_rebuild_in_r1` → `REJECT_R1_ROTATION`
+
+## Legacy 2.0 隔离、版本化迁移与 provenance
+
+- 策略：`VERSIONED_LEGACY_2_0_QUARANTINE_AND_ACTIVE_MIGRATION`；`never`=`["reset, delete or silently rewrite unresolved active 2.0 pending","rewrite immutable old history/archive/local audit bytes in place","drop intent UUID, dispatch, verification, scope, timestamps, target-free Option A facts or provenance","promote generic, [REDACTED], [REDACTED_MAP_...], [REDACTED_SHA256_...] or key-slice legacy display into trusted keyed metadata","recreate or rotate K_install because a legacy record exists","emit canonical into CLI, envelope, list, history, audit or export"]`。
+- 读取边界：`{"exact_internal":"ACL-protected internal verification/quarantine may read the original 2.0 bytes and canonical anchor only within that protected boundary.","intent_list":"Only fully validated r1 pending records are public. If stored pending cannot be validated as native/migrated r1, INTENT_LISTED is not produced; fail closed as INTERNAL_ERROR without echoing canonical or raw legacy payload.","auth_list":"Returns only r1 authorization projections with device_ref; protected canonical remains internal.","history_archive_audit_export":"A versioned safe read may summarize immutable legacy existence/provenance/digest but must never serialize canonical, raw legacy bytes or old weak identifiers; without valid K_install, no new device_ref is fabricated.","local_dispose":"An explicit pure-local disposition by stored intent UUID and optional stored device_ref plus confirmation uses the ACL-protected locator/legacy canonical anchor; it needs neither transport nor K_install and never rewrites old history in place."}`。
+- quarantine：`{"schema_ref":"#/legacy_2_0_quarantine_schema","root":"legacy-quarantine","path_derivation":"legacy-quarantine/<active|history|audit>/<validated-intent-uuid>.<lowercase-original-sha256>.original.json","acl":"current-user ACL-protected internal storage only","public_export":false,"internal_canonical_allowed":true}`。
+- disposition digest：`{"field":"original_pending_sha256","algorithm":"SHA-256","preimage":"exact immutable redacted original_pending snapshot serialized as canonical UTF-8 JSON","serialization":"json.dumps(original_pending, ensure_ascii=False, sort_keys=True, separators=(',', ':')) then UTF-8 encode; no trailing newline","old_field_treatment":"original_pending_canonical_sha256 exists only in immutable 2.0 audit schema/quarantine and is never accepted or renamed in r1 public dispositions."}`。
+| legacy 状态 | 原子动作 | 输出/禁止 |
+|---|---|---|
+| `LEGACY_ACTIVE_2_0_VALID` | write exact original legacy record to ACL-protected legacy-quarantine/active/<intent_id>.<original_sha256>.original.json; derive device_ref from stored canonical and K_install with the r1 HMAC domain; construct r1 pending with schema_version 2.1, contract_id r1, device_ref and LEGACY_UNVERIFIED provenance; copy every original fact unchanged (intent id, phase, write_dispatched, observed_transition, verified, verified_scope, timestamps, original_device) except the versioned canonical-to-ref projection; commit quarantine + r1 pending + ACL-protected internal locator via recoverable atomic journal; remove or switch the old active slot only after durable confirmation; never alter the quarantined bytes | r1 pending at intents/<device_ref>.json with provenance.record_origin=LEGACY_2_0_MIGRATED；forbidden=`["new pending arm overwriting it","new Popen","promotion of legacy display","silent trust upgrade"]` |
+| `LEGACY_ACTIVE_2_0_DISPATCHED` | same quarantine/derive/locator commit; preserve phase dispatched and irreversible write_dispatched=true exactly | r1 pending with LEGACY_UNTRUSTED_DISPLAY_PRESERVED and unchanged dispatch fact；forbidden=`["rollback to armed","second dispatch","reconstruct verified without an existing durable fact"]` |
+| `LEGACY_ACTIVE_2_0_KEY_UNAVAILABLE_OR_CORRUPT` | leave exact legacy facts in place; no derivation, no key create, no overwrite | existing legacy active record unchanged internally; new derive/register/arm/write fail INTERNAL_ERROR before Popen with verified=null；forbidden=`[]` |
+| `LEGACY_IMMUTABLE_HISTORY_OR_ARCHIVE` | do not rewrite, rename in place or drop facts; retain exact internal bytes in protected history/quarantine | internal legacy version remains 2.0; public versioned read may return safe summary without canonical/old weak identifiers；forbidden=`["public canonical export","in-place 2.1 relabel","discarding original provenance"]` |
+| `LEGACY_LOCAL_DISPOSITION_AUDIT_2_0` | retain exact old audit bytes and old digest field inside protected evidence; do not rename old digest in place | new r1 disposition of an active legacy/migrated pending creates a separate new r1 audit with original_pending_sha256 over the immutable r1 snapshot; old audit remains historical；forbidden=`["silent relabel original_pending_canonical_sha256","drop old audit","emit canonical in r1 disposition data"]` |
+
+- 旧 2.0 pending 封闭 schema：`["record_type","schema_version","contract_id","canonical_device_key","operation","intent_id","phase","created_at","updated_at","write_dispatched","observed_transition","verified","verified_scope","original_device"]`，仅用于 ACL 内部 quarantine/migration。
+- 新 2.0 quarantine envelope schema ref：`#/legacy_2_0_quarantine_schema`；内部 locator ref：`#/protected_internal_intent_locator_schema`。
 
 ## 状态、verified 与 truth
 
@@ -109,8 +159,7 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 ## B3 授权线性化与撤销 epoch
 
 - `rule_id`：B3
-- `candidate_mechanism`：ONE_CANONICAL_DEVICE_LOCK_PLUS_PERSISTED_MONOTONIC_REVOCATION_EPOCH
-- `canonical_device_key`：sha256('adbflow.lock.v1:usb:' + raw serial bytes), lowercase 64-hex
+- `candidate_mechanism`：ONE_INTERNAL_CANONICAL_DEVICE_LOCK_PLUS_PERSISTED_MONOTONIC_REVOCATION_EPOCH
 - `covered_transaction`：["authorization RMW: register, approve-open, revoke","final authorization and epoch check","pending write-ahead arm and reservation","Popen-start decision","local disposition commit"]
   - authorization RMW: register, approve-open, revoke
   - final authorization and epoch check
@@ -127,6 +176,9 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 - `revocation_outcomes`：{"committed_before_popen":"Zero Popen/write calls. If no pending was armed, use the row-exact live-auth block; if the defensive final check occurs after arm, archive aborted when commit succeeds (or retain armed on commit failure) and use AUTHORIZATION_EXPIRED_BEFORE_WRITE with write_dispatched=false.","arrives_after_popen_success":"Never erase write_dispatched=true or original pending/device facts. The write outcome remains governed by trusted terminal evidence; the committed revoke blocks future writes and cannot be resurrected by a stale approval.","revocation_never_resurrects":true}
 - `lock_failures`：{"busy_or_wait_exhausted":"DEVICE_LOCKED, verified=null, zero write; wait is bounded by lock-wait-ms.","acquire_infrastructure":"INTERNAL_ERROR, verified=null, fail closed with zero write.","ownership_or_fence_loss_before_popen":"Do not issue Popen; INTERNAL_ERROR with zero write and conservatively retained pending if armed.","ownership_or_fence_loss_after_popen":"OUTCOME_UNKNOWN unless an already established terminal fact exists; retain irreversible dispatch fact and block future writes.","CloseHandle_or_release_exception":"Mark cleanup as failed/ownership unknown, do not retry unlocked work, and preserve the already committed result or unknown write fact."}
 - `linearization_proof_required`：Independent QA must show with real cross-process OS locks/handles and controlled interleavings that every observable approve/register/revoke/final-check/arm/Popen-start/dispose/cleanup interleaving has one valid serialization.
+- `canonical_device_key_internal`：{"formula":"lowercase_hex(SHA-256(ASCII(\"adbflow.lock.v1:usb:\") || raw_serial_UTF8_bytes))","pattern":"^[0-9a-f]{64}$","boundary":"ACL_INTERNAL_ONLY_LOCK_EPOCH_AUTH_AND_PROTECTED_LOCATOR"}
+- `public_projection`：All public/history/audit identities use device_ref from device_identity_policy; the canonical lock key is never serialized to those surfaces.
+- `missing_or_corrupt_install_key`：Any new derive/registration/arm/Popen owner fails INTERNAL_ERROR with verified=null after zero write. Pure-local disposition uses stored ref and ACL-protected locator without rederiving from K_install.
 
 ## Option A pending 绑定与 v2 记录
 
@@ -134,11 +186,13 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 - `sole_allowed_branch`：true
 - `persist_target_ssid`：false
 - `persist_target_dependent_tag`：false
-- `persist_new_secret`：false
+- `persist_pending_target_or_binding_secret`：false
+- `persist_credential`：false
+- `installation_identity_key_exception`：{"allowed":true,"only_path":"auth/authority-map.key","exact_bytes":32,"scope":"INSTALLATION_WIDE_DEVICE_REF_ONLY","is_pending_target_secret":false,"may_be_embedded_or_printed":false}
 - `cross_target_automatic_archive`：false
 - `cross_target_automatic_verified`：false
 - `later_target_satisfaction_cannot_confirm_earlier_intent`：true
-- `same_live_invocation_only`：{"association_holder":"ONE_SHOT_PROCESS_MEMORY_CAPABILITY","persisted":false,"reusable_after_return_or_restart":false,"binds":["canonical_device_key","intent_id","operation","target_bytes","invocation_nonce"],"confirmation_basis":"The exact target association exists only in the still-live invocation that armed the intent; trusted same-invocation pre/post evidence may archive that exact intent."}
+- `same_live_invocation_only`：{"association_holder":"ONE_SHOT_PROCESS_MEMORY_CAPABILITY","persisted":false,"reusable_after_return_or_restart":false,"binds":["device_ref","intent_id","operation","target_bytes","invocation_nonce"],"confirmation_basis":"The exact target association exists only in the still-live invocation that armed the intent; trusted same-invocation pre/post evidence may archive that exact intent.","association_must_match_existing_r1_device_ref":true}
 - `unresolved_after_restart_unknown_or_other_target`：{"truth":"UNKNOWN","verified":null,"pending":"RETAINED","usual_reason_code":"PENDING_INTENT","resolution":"EXPLICIT_LOCAL_DISPOSITION_ONLY","never_search_other_pending_targets":true}
 - `durable_preverified_exception`：If verified=true was already durably recorded before a crash or archive fault, a later read-only finalizer may move that fact to verified history without consulting a target; this finalizes an existing fact and creates no new verification.
 - `pending_schema_ref`：#/pending_intent_schema
@@ -147,14 +201,14 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 
 ```json
 {
-  "title": "AdbFlow v2 secret-free active pending write intent",
+  "title": "AdbFlow v2.1 secret-free active pending write intent with per-install keyed device_ref",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "record_type",
     "schema_version",
     "contract_id",
-    "canonical_device_key",
+    "device_ref",
     "operation",
     "intent_id",
     "phase",
@@ -164,19 +218,20 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
     "observed_transition",
     "verified",
     "verified_scope",
-    "original_device"
+    "original_device",
+    "provenance"
   ],
   "properties": {
     "record_type": {
       "const": "pending_write_intent"
     },
     "schema_version": {
-      "const": "2.0"
+      "const": "2.1"
     },
     "contract_id": {
-      "const": "adbflow-phase1-v2-hardened"
+      "const": "adbflow-phase1-v2-hardened-r1"
     },
-    "canonical_device_key": {
+    "device_ref": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
@@ -226,7 +281,89 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
       ]
     },
     "original_device": {
-      "$ref": "#/$defs/device_object"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/keyed_device_object"
+        },
+        {
+          "$ref": "#/$defs/legacy_device_object"
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance_version",
+        "record_origin",
+        "origin_contract_id",
+        "origin_schema_version",
+        "original_record_sha256",
+        "quarantine_ref",
+        "display_trust",
+        "device_ref_derivation",
+        "migration_tool_version"
+      ],
+      "properties": {
+        "provenance_version": {
+          "const": "1"
+        },
+        "record_origin": {
+          "enum": [
+            "NATIVE_R1",
+            "LEGACY_2_0_MIGRATED"
+          ]
+        },
+        "origin_contract_id": {
+          "enum": [
+            "adbflow-phase1-v2-hardened-r1",
+            "adbflow-phase1-v2-hardened"
+          ]
+        },
+        "origin_schema_version": {
+          "enum": [
+            "2.1",
+            "2.0"
+          ]
+        },
+        "original_record_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "quarantine_ref": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.json$"
+            }
+          ]
+        },
+        "display_trust": {
+          "enum": [
+            "TRUSTED_KEYED_METADATA_V1",
+            "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+          ]
+        },
+        "device_ref_derivation": {
+          "enum": [
+            "CURRENT_CANONICAL_PLUS_VALID_K_INSTALL",
+            "STORED_CANONICAL_PLUS_VALID_K_INSTALL"
+          ]
+        },
+        "migration_tool_version": {
+          "const": "r1"
+        }
+      }
     }
   },
   "allOf": [
@@ -339,24 +476,148 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "provenance": {
+            "properties": {
+              "record_origin": {
+                "const": "NATIVE_R1"
+              }
+            },
+            "required": [
+              "record_origin"
+            ]
+          }
+        },
+        "required": [
+          "provenance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "original_device": {
+            "$ref": "#/$defs/keyed_device_object"
+          },
+          "provenance": {
+            "properties": {
+              "origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened-r1"
+              },
+              "origin_schema_version": {
+                "const": "2.1"
+              },
+              "original_record_sha256": {
+                "type": "null"
+              },
+              "quarantine_ref": {
+                "type": "null"
+              },
+              "display_trust": {
+                "const": "TRUSTED_KEYED_METADATA_V1"
+              },
+              "device_ref_derivation": {
+                "const": "CURRENT_CANONICAL_PLUS_VALID_K_INSTALL"
+              }
+            },
+            "required": [
+              "origin_contract_id",
+              "origin_schema_version",
+              "original_record_sha256",
+              "quarantine_ref",
+              "display_trust",
+              "device_ref_derivation"
+            ]
+          }
+        },
+        "required": [
+          "original_device",
+          "provenance"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "provenance": {
+            "properties": {
+              "record_origin": {
+                "const": "LEGACY_2_0_MIGRATED"
+              }
+            },
+            "required": [
+              "record_origin"
+            ]
+          }
+        },
+        "required": [
+          "provenance"
+        ]
+      },
+      "then": {
+        "properties": {
+          "original_device": {
+            "$ref": "#/$defs/legacy_device_object"
+          },
+          "provenance": {
+            "properties": {
+              "origin_contract_id": {
+                "const": "adbflow-phase1-v2-hardened"
+              },
+              "origin_schema_version": {
+                "const": "2.0"
+              },
+              "original_record_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "quarantine_ref": {
+                "type": "string",
+                "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.json$"
+              },
+              "display_trust": {
+                "const": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+              },
+              "device_ref_derivation": {
+                "const": "STORED_CANONICAL_PLUS_VALID_K_INSTALL"
+              }
+            },
+            "required": [
+              "origin_contract_id",
+              "origin_schema_version",
+              "original_record_sha256",
+              "quarantine_ref",
+              "display_trust",
+              "device_ref_derivation"
+            ]
+          }
+        },
+        "required": [
+          "original_device",
+          "provenance"
+        ]
+      }
     }
   ],
   "x-runtime-invariants": [
     "write_dispatched changes only false to true after Popen success and never back.",
     "verified=true and observed_transition=true record an already established same-invocation fact; persistence failure cannot erase the in-memory response fact.",
-    "No SSID, credential, raw serial, target-dependent binding value, or newly persisted secret is a field or nested value.",
-    "A durable armed record recovered without its live invocation capability is unresolved possible-dispatch, never proof of no write."
+    "No SSID, credential, raw serial, target-dependent binding value or target-related persistent secret is a field or nested value; only auth/authority-map.key may retain the installation identity key outside this record.",
+    "A durable armed record recovered without its live invocation capability is unresolved possible-dispatch, never proof of no write.",
+    "schema 2.1 requires a full 64-lowercase-hex device_ref derived with the r1 installation domain; canonical_device_key is rejected by additionalProperties=false and by every public projection validator.",
+    "A NATIVE_R1 record requires trusted keyed alias/masked metadata whose device_ref matches the top-level device_ref; a LEGACY_2_0_MIGRATED record preserves untrusted legacy display and never satisfies a new Popen/write precondition."
   ]
 }
 ```
 
-该 schema 不含目标绑定字段或任何新持久秘密。`armed` 只表示写前记录；`dispatched` 只表示 Popen 成功事实已持久；未知观测保持 `verified=null`，不是 `verified=false`。
+该 schema 不含目标绑定字段或任何目标相关持久秘密；仅 `auth/authority-map.key` 的安装身份密钥在记录外获准持久化。`armed` 只表示写前记录；`dispatched` 只表示 Popen 成功事实已持久；未知观测保持 `verified=null`，不是 `verified=false`。
 
 ## M2 纯本地 disposition
 
 - `operation`：intent.dispose
 - `semantics`：M2_PURE_LOCAL_EXPLICIT_DISPOSITION
-- `requires`：["REQUIRED_VALUELESS_CONFIRM_LOCAL_DISPOSITION_SWITCH","VALID_CANONICAL_LOWERCASE_UUID_V4","CANONICAL_DEVICE_LOCK","CONSISTENT_EPOCH_PIN","MATCHING_ACTIVE_PENDING"]
+- `requires`：["REQUIRED_VALUELESS_CONFIRM_LOCAL_DISPOSITION_SWITCH","VALID_CANONICAL_LOWERCASE_UUID_V4","STORED_PENDING_LOOKUP_BY_UUID_AND_OR_STORED_DEVICE_REF","ACL_PROTECTED_INTERNAL_LOCATOR_FOR_CANONICAL_LOCK_AND_EPOCH","CONSISTENT_EPOCH_PIN","MATCHING_ACTIVE_PENDING"]
 - `explicit_confirmation`：Presence of the required valueless switch is the complete confirmation signal; a following value is invalid, no original input is read or retained for this switch, and absence is global INVALID_REQUEST.
 - `forbidden_dependencies`：["ADB","DEVICE_TRANSPORT","TARGET_READ","CREDENTIAL_READ","LIVE_AUTHORIZATION_OK","TIMEOUT_OR_BACKGROUND_DISPOSAL"]
 - `allowed_local_auth_states`：["OFFLINE","EXPIRED","REVOKED","ACTIVE","UNREACHABLE","LOCAL_AUTH_RECORD_ABSENT"]
@@ -365,15 +626,18 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 - `no_device_write`：true
 - `no_credential_or_target_read`：true
 - `outcome`：{"reason_code":"LOCAL_DISPOSITION_RECORDED","status":"PASS","exit_code":0,"verified":null,"verified_scope":"LOCAL_INTENT_METADATA","write_dispatched":false,"observed_transition":false}
-- `durable_commit`：{"model":"ONE_RECOVERABLE_ATOMIC_LOCAL_TRANSITION_FROM_ACTIVE_PENDING_TO_IMMUTABLE_HISTORY_AUDIT","active_slot_after_commit":"CLEARED","history_filename":"intent-history/<intent-uuid>.local-disposition-recorded.json","original_pending":"Copied as a nested original_pending object without changing original write_dispatched, original_device, phase, provenance, verified, observed_transition, intent id, timestamps, or other pending facts; its canonical UTF-8 JSON digest is recorded.","history_audit":"The outer local_disposition audit is the immutable redacted history record. Its verified is JSON null and records zero transport/device/credential/write calls and no authorization revival.","atomicity":"A durable intent-disposition journal or equivalent recoverable single commit must ensure that recovery observes either the original active pending record or the complete history audit, never silent loss. Temporary names are generated below the canonical root, fsynced, and recovered idempotently before the active slot is cleared.","failure":"Before commit, any fault leaves the original active pending facts intact and returns INTERNAL_ERROR with verified=null and zero current-invocation write. After commit, lock-release or optional-result failures cannot change the committed LOCAL_DISPOSITION_RECORDED outcome.","audit_redaction":"Only fixed confirmation channel metadata, opaque canonical key, already-sanitized original device, original pending facts, timestamps, and zero-effect counters are retained; no raw serial, target string, credential, confirmation value, raw output, or exception text is stored."}
+- `durable_commit`：{"model":"ONE_RECOVERABLE_ATOMIC_LOCAL_TRANSITION_FROM_ACTIVE_PENDING_TO_IMMUTABLE_HISTORY_AUDIT","active_slot_after_commit":"CLEARED","history_filename":"intent-history/<intent-uuid>.local-disposition-recorded.json","original_pending":"Copied as a nested original_pending object without changing original schema_version 2.1, record_origin provenance, device_ref, write_dispatched, original_device, phase, verified, observed_transition, intent id, timestamps or other pending facts; original_pending_sha256 records the exact canonical UTF-8 JSON digest of that immutable redacted snapshot.","history_audit":"The outer local_disposition audit is the immutable redacted history record. Its verified is JSON null and records zero transport/device/credential/write calls and no authorization revival.","atomicity":"A durable intent-disposition journal or equivalent recoverable single commit must ensure that recovery observes either the original active pending record or the complete history audit, never silent loss. Temporary names are generated below the canonical root, fsynced, and recovered idempotently before the active slot is cleared.","failure":"Before commit, any fault leaves the original active pending facts intact and returns INTERNAL_ERROR with verified=null and zero current-invocation write. After commit, lock-release or optional-result failures cannot change the committed LOCAL_DISPOSITION_RECORDED outcome.","audit_redaction":"Only fixed confirmation metadata, device_ref, approved keyed display metadata when trustworthy, original pending facts/provenance, timestamps and zero-effect counters are retained; canonical_device_key, raw serial, target string, credential, key bytes, raw output and exception text are forbidden."}
 - `reason_whitelist`：["LOCAL_DISPOSITION_RECORDED","NO_PENDING_INTENT","DEVICE_LOCKED","INTERNAL_ERROR"]
 - `forbidden_reason_prefixes_or_tokens`：["AUTHORIZATION_EXPIRED","AUTHORIZATION_EXPIRED_BEFORE_WRITE","DEVICE_UNAUTHORIZED","USER_CANCELLED","OUTCOME_UNKNOWN","OBSERVATION_UNAVAILABLE","TRANSPORT_DISCONNECTED","READ_TIMEOUT"]
+- `key_independent_after_arm`：true
+- `requires_install_key_for_dispose`：false
+- `requires_raw_serial_rederive`：false
 
 封闭审计/history 对象：
 
 ```json
 {
-  "title": "AdbFlow v2 immutable redacted local-disposition history and audit record",
+  "title": "AdbFlow v2.1 immutable redacted local-disposition history and audit record with device_ref",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -381,27 +645,33 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
     "schema_version",
     "contract_id",
     "intent_id",
+    "device_ref",
     "resolution",
     "recorded_at",
     "locally_confirmed",
     "confirmation_channel",
     "original_pending",
-    "original_pending_canonical_sha256",
-    "local_disposition"
+    "original_pending_sha256",
+    "local_disposition",
+    "audit_provenance"
   ],
   "properties": {
     "record_type": {
       "const": "local_disposition_audit"
     },
     "schema_version": {
-      "const": "2.0"
+      "const": "2.1"
     },
     "contract_id": {
-      "const": "adbflow-phase1-v2-hardened"
+      "const": "adbflow-phase1-v2-hardened-r1"
     },
     "intent_id": {
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "device_ref": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "resolution": {
       "const": "LOCAL_DISPOSITION_RECORDED"
@@ -419,7 +689,7 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
     "original_pending": {
       "$ref": "#/$defs/pending_intent"
     },
-    "original_pending_canonical_sha256": {
+    "original_pending_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
@@ -489,19 +759,62 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
           ]
         }
       }
+    },
+    "audit_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance_version",
+        "history_shape_version",
+        "digest_field",
+        "digest_algorithm",
+        "digest_basis",
+        "digest_encoding",
+        "original_pending_provenance_copied",
+        "source_pending_record_origin"
+      ],
+      "properties": {
+        "provenance_version": {
+          "const": "1"
+        },
+        "history_shape_version": {
+          "const": "local_disposition_audit.r1"
+        },
+        "digest_field": {
+          "const": "original_pending_sha256"
+        },
+        "digest_algorithm": {
+          "const": "SHA-256"
+        },
+        "digest_basis": {
+          "const": "CANONICAL_UTF8_JSON_OF_IMMUTABLE_REDACTED_ORIGINAL_PENDING_SNAPSHOT"
+        },
+        "digest_encoding": {
+          "const": "json.dumps(original_pending,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')"
+        },
+        "original_pending_provenance_copied": {
+          "const": true
+        },
+        "source_pending_record_origin": {
+          "enum": [
+            "NATIVE_R1",
+            "LEGACY_2_0_MIGRATED"
+          ]
+        }
+      }
     }
   }
 }
 ```
 
-本地语义：{"current_invocation_target_fact":"write_dispatched describes only whether this invocation's Popen open-apply call succeeded. A durable pending's original write_dispatched is preserved as a nested audit fact and is never copied into the current disposal invocation's top-level write_dispatched.","observed_transition":"Only a same-invocation trusted pre-negative/post-positive open-apply pair sets true. Local archive, finalized prior verified facts, dispose, and read-only recover never set true.","history":"Atomic move into intent-history under generated validated names; archived bytes/facts remain immutable and are not new target writes. Redacted audit is the history record for local disposition.","finalized_prior_verified_fact":{"state":"PASS","reason_code":"INTENT_VERIFIED_SATISFIED","verified":true,"verified_scope":"ASSOCIATION_AND_USABLE_IP","write_dispatched":false,"observed_transition":false,"basis":"Pending already durably recorded verified=true from the earlier same-live invocation; this invocation confirms no new target association."},"local_disposition":{"state":"PASS","reason_code":"LOCAL_DISPOSITION_RECORDED","verified":null,"verified_scope":"LOCAL_INTENT_METADATA","write_dispatched":false,"observed_transition":false,"basis":"Explicitly confirmed local history/audit commit only; outer verified is null while original_pending.verified remains unchanged."}}
+本地语义：{"current_invocation_target_fact":"write_dispatched describes only whether this invocation's Popen open-apply call succeeded. A durable pending's original write_dispatched is preserved as a nested audit fact and is never copied into the current disposal invocation's top-level write_dispatched.","observed_transition":"Only a same-invocation trusted pre-negative/post-positive open-apply pair sets true. Local archive, finalized prior verified facts, dispose, and read-only recover never set true.","history":"Atomic move into intent-history under generated validated names; archived bytes/facts remain immutable and are not new target writes. Redacted audit is the history record for local disposition.","finalized_prior_verified_fact":{"state":"PASS","reason_code":"INTENT_VERIFIED_SATISFIED","verified":true,"verified_scope":"ASSOCIATION_AND_USABLE_IP","write_dispatched":false,"observed_transition":false,"basis":"Pending already durably recorded verified=true from the earlier same-live invocation; this invocation confirms no new target association."},"local_disposition":{"state":"PASS","reason_code":"LOCAL_DISPOSITION_RECORDED","verified":null,"verified_scope":"LOCAL_INTENT_METADATA","write_dispatched":false,"observed_transition":false,"basis":"Explicitly confirmed local history/audit commit only; outer verified is null, device_ref is copied from the stored pending and must match original_pending.device_ref, original_pending.verified remains unchanged, and no K_install/transport access is needed."}}
 
 ## UUID、根与路径约束
 
-- `identifiers`：{"request_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"pending_intent_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"user_intent_id":"Parsed only by the same complete anchor pattern as intent-id. Uppercase, braces, missing/extra hyphens, version/variant mismatch, trailing data, percent/escape text, a dot or path suffix, slash, backslash, colon, or non-string is global INVALID_REQUEST; it is never normalized.","canonical_device_key":{"formula":"sha256('adbflow.lock.v1:usb:' + raw serial bytes), lowercase 64-hex","pattern":"^[0-9a-f]{64}$"}}
-- `canonical_root`：{"selection":"The production composition selects one current-user OS known state root and exposes no CLI, environment, file-content, symlink, or relative-path override.","acl":"Root and subdirectories are restricted to the current OS user before use.","allowed_subdirectories":["auth","locks","intents","intent-history"],"all_parent_components":"Every selected root, intermediate directory, target, and temporary path must resolve beneath the already-resolved canonical root and be checked with an OS no-follow/reparse-safe primitive on open where supported; pre/post lstat-style symlink and reparse checks cover stale-entry and replacement races. Any escape, swap, link, junction, mount/reparse redirection, or non-directory is rejected closed."}
-- `path_derivation`：{"authority":"auth/<canonical-device-key>.json","lock":"locks/<canonical-device-key>.lock","active_pending":"intents/<canonical-device-key>.json","history":"intent-history/<validated-record-intent-uuid>.<closed-resolution-token>.json","local_disposition":"intent-history/<validated-record-intent-uuid>.local-disposition-recorded.json","closed_resolution_tokens":["aborted","rejected","mismatch","verified","local-disposition-recorded"],"rule":"Every final basename is derived only from a generated or strictly validated canonical lowercase identifier and a closed literal; no user-controlled path segment is joined.","temporary":"Random lowercase-hex-only hidden temporary basename in the same allowed directory and volume as the final path; O_EXCL/no-follow semantics, fsync, atomic replacement/rename, and link/reparse recheck before and after replacement."}
-- `reject`：["absolute path","drive-qualified or UNC path","either slash direction","colon or alternate stream","dot or dotdot segment","percent/escape decoding","trailing suffix","uppercase/brace/malformed UUID","symlink","junction or other reparse point","path resolving outside canonical root","path-to-path race or swap"]
+- `identifiers`：{"request_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"pending_intent_id":{"format":"canonical lowercase RFC 4122 UUID version 4 with lowercase hex and hyphens","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$","generated":true},"user_intent_id":"Parsed only by the same complete anchor pattern as intent-id. Uppercase, braces, missing/extra hyphens, version/variant mismatch, trailing data, percent/escape text, a dot or path suffix, slash, backslash, colon, or non-string is global INVALID_REQUEST; it is never normalized.","device_ref":{"formula_ref":"#/device_identity_policy/device_ref/formula","pattern":"^[0-9a-f]{64}$","public":true},"canonical_device_key_internal":{"formula_ref":"#/device_identity_policy/internal_canonical_device_key/formula","pattern":"^[0-9a-f]{64}$","public":false,"boundary":"ACL_PROTECTED_INTERNAL_ONLY"}}
+- `canonical_root`：{"selection":"The production composition selects one current-user OS known state root and exposes no CLI, environment, file-content, symlink, or relative-path override.","acl":"Root and subdirectories are restricted to the current OS user before use.","allowed_subdirectories":["auth","locks","intents","intent-history","legacy-quarantine"],"all_parent_components":"Every selected root, intermediate directory, target, and temporary path must resolve beneath the already-resolved canonical root and be checked with an OS no-follow/reparse-safe primitive on open where supported; pre/post lstat-style symlink and reparse checks cover stale-entry and replacement races. Any escape, swap, link, junction, mount/reparse redirection, or non-directory is rejected closed."}
+- `path_derivation`：{"authority":"auth/<canonical-device-key-internal>.json","lock":"locks/<canonical-device-key-internal>.lock","active_pending":"intents/<device_ref>.json","history":"intent-history/<validated-record-intent-uuid>.<closed-resolution-token>.json","local_disposition":"intent-history/<validated-record-intent-uuid>.local-disposition-recorded.json","closed_resolution_tokens":["aborted","rejected","mismatch","verified","local-disposition-recorded"],"rule":"Public active/history paths use only validated device_ref or intent UUID plus closed literals. ACL-protected internal auth/lock/locator/quarantine paths may use canonical_device_key_internal. No user-controlled or raw-serial path segment is joined, and canonical is never printed or serialized publicly.","temporary":"Random lowercase-hex-only hidden temporary basename in the same allowed directory and volume as the final path; O_EXCL/no-follow semantics, fsync, atomic replacement/rename, and link/reparse recheck before and after replacement.","internal_intent_locator":"intents/.locators/<validated-record-intent-uuid>.json","legacy_active_quarantine":"legacy-quarantine/active/<validated-intent-uuid>.<lowercase-original-sha256>.original.json","legacy_history_quarantine":"legacy-quarantine/history/<validated-intent-uuid>.<lowercase-original-sha256>.original.json","legacy_audit_quarantine":"legacy-quarantine/audit/<validated-intent-uuid>.<lowercase-original-sha256>.original.json"}
+- `reject`：["absolute path","drive-qualified or UNC path","either slash direction","colon or alternate stream","dot or dotdot segment","percent/escape decoding","trailing suffix","uppercase/brace/malformed UUID","symlink","junction or other reparse point","path resolving outside canonical root","path-to-path race or swap","short or malformed device_ref used as a path segment"]
 - `errors`：Return fixed INTERNAL_ERROR/INVALID_REQUEST rows only; never echo the controllable identifier/path, resolved path, OS exception, or raw value.
 
 ## SSID 校验器与零泄漏面
@@ -538,18 +851,19 @@ Target-changing operation wifi.connect apply security=open only; zero ADB writes
 | `auth revoke` | `auth.revoke` | `local_mutation` | `serial` |
 | `auth approve-open` | `auth.approve-open` | `local_mutation` | `serial`, `ssid-stdin`, `approval-ref` |
 | `intent list` | `intent.list` | `local_read_only` | — |
-| `intent dispose` | `intent.dispose` | `local_mutation` | `serial`, `intent-id`, `confirm-local-disposition` |
+| `intent dispose` | `intent.dispose` | `local_mutation` | `intent-id`, `serial`, `device-ref`, `confirm-local-disposition` |
 
-全局解析哨兵：{"reason_code":"INVALID_REQUEST","scope":"all operations and unknown commands, including confirmation absence and every SSID/path/identifier validation failure","never_reaches_operation_dispatch":true,"zero_adb_zero_lock_zero_state":true,"envelope_identity":{"operation":"invalid_request","mode":"invalid_request","device":null,"write_dispatched":false,"observed_transition":false,"verified":null}}
+全局解析哨兵：{"reason_code":"INVALID_REQUEST","scope":"all operations and unknown commands, including confirmation absence and every SSID/path/identifier validation failure","never_reaches_operation_dispatch":true,"zero_adb_zero_lock_zero_state":true,"envelope_identity":{"operation":"invalid_request","mode":"invalid_request","device_ref":null,"device":null,"write_dispatched":false,"observed_transition":false,"verified":null}}
 
 ## Envelope 封闭字段
 
-- `schema_version`：constant string 2.0
-- `contract_id`：constant string adbflow-phase1-v2-hardened
+- `schema_version`：constant string 2.1
+- `contract_id`：constant string adbflow-phase1-v2-hardened-r1
 - `request_id`：new canonical lowercase UUID version 4 for this invocation or parse-rejection envelope
 - `operation`：one executable operation key, or literal invalid_request only for the global parse-rejection envelope
 - `mode`：an executable mode allowed for its operation, or literal invalid_request only for that sentinel
-- `device`：null when no device identity is involved, otherwise the original sanitized {alias, masked_serial, transport:usb, model:string|null, identity_verified:boolean}; pending disposal and all post-dispatch faults preserve it
+- `device_ref`：null when no trusted device identity is involved or an established-install key failure prevents deriving a new reference; otherwise the complete 64-lowercase-hex r1 per-install keyed device_ref. When device is non-null it must equal device.device_ref. Pure-local dispose copies the stored reference without K_install rederivation.
+- `device`：null when no trusted current metadata is involved or only an untrusted migrated legacy display is being preserved; otherwise the approved keyed {device_ref, alias, masked_serial, transport:usb, model:string|null, identity_verified:boolean}. Generic/[REDACTED]/[REDACTED_MAP_...]/key-slice alias or discovery-only metadata is forbidden for a new arm/write.
 - `state`：one of PASS, MANUAL_REQUIRED, BLOCKED, FAIL, NOT_RUN
 - `ok`：boolean, true exactly when state is PASS; a local-disposition PASS does not imply device verification
 - `write_dispatched`：monotonic boolean fact for this invocation; true exactly after its open-apply Popen call succeeded, including when pending/intent persistence or later cleanup failed; false for a pure-local dispose even when the original pending fact nested in its audit record was true
@@ -570,11 +884,15 @@ Observations：{"allowed_keys":{"wifi_enabled":["boolean","null"],"airplane_mode
 ## 数据 shape 与 operation data
 
 - `object`：{"type":"object","additionalProperties":false,"properties":["items","packages","authorizations","intents","dispositions"],"absent_field":"omit","null_fields":"forbidden"}
-- `inventory_item`：{"additionalProperties":false,"required":["alias","masked_serial","state","model","product","device","usb_eligible"],"properties":{"alias":{"type":"opaque_serial_alias"},"masked_serial":{"type":"masked_serial"},"state":{"enum":["device","offline","unauthorized","no permissions","authorizing","recovery","sideload","bootloader","host","unknown"]},"model":{"type":"safe_model|null","null_when":"descriptor absent or rejected by whitelist"},"product":{"type":"safe_model|null"},"device":{"type":"safe_model|null"},"usb_eligible":{"type":"boolean","true_rule":"state=device and serial matches canonical USB pattern"}}}
+- `inventory_item`：{"additionalProperties":false,"required":["device_ref","alias","masked_serial","state","model","product","device","usb_eligible"],"properties":{"device_ref":{"type":"device_ref|null","null_rule":"null only for explicit non-persistent discovery when no valid installation identity is available; never a process-temp substitute"},"alias":{"type":"opaque_serial_alias"},"masked_serial":{"type":"masked_serial"},"state":{"enum":["device","offline","unauthorized","no permissions","authorizing","recovery","sideload","bootloader","host","unknown"]},"model":{"type":"safe_model|null","null_when":"descriptor absent or rejected by whitelist"},"product":{"type":"safe_model|null"},"device":{"type":"safe_model|null"},"usb_eligible":{"type":"boolean","true_rule":"state=device and serial matches canonical USB pattern"}}}
 - `packages`：{"additionalProperties":false,"optional_keys":["gms","gsf","vending"],"each":{"additionalProperties":false,"required":["present","version","version_code"],"properties":{"present":{"type":"boolean"},"version":{"type":"safe_version|null","null_when":"not observed or untrusted whitelist"},"version_code":{"type":"nonnegative_integer|null","null_when":"not observed"}}}}
-- `authorization`：{"additionalProperties":false,"required":["alias","masked_serial","transport","created_at","expires_at","revoked","purpose","actions","not_timeprice","approved_open_refs"],"properties":{"alias":{"type":"alias"},"masked_serial":{"type":"masked_serial"},"transport":{"const":"usb"},"created_at":{"type":"utc_iso8601"},"expires_at":{"type":"utc_iso8601"},"revoked":{"type":"boolean"},"purpose":{"enum":["phase1-readonly","phase1-open-wifi","phase1-google-readonly","phase1-acceptance"]},"actions":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"enum":["check","wifi_status","wifi_open_apply","wifi_protected_verify","wifi_recover","google_guide","google_verify"]}},"not_timeprice":{"const":true},"approved_open_refs":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"type":"approval-ref"}}}}
+- `authorization`：{"additionalProperties":false,"required":["device_ref","alias","masked_serial","transport","created_at","expires_at","revoked","purpose","actions","not_timeprice","approved_open_refs"],"properties":{"device_ref":{"type":"device_ref","pattern":"^[0-9a-f]{64}$"},"alias":{"type":"alias"},"masked_serial":{"type":"masked_serial"},"transport":{"const":"usb"},"created_at":{"type":"utc_iso8601"},"expires_at":{"type":"utc_iso8601"},"revoked":{"type":"boolean"},"purpose":{"enum":["phase1-readonly","phase1-open-wifi","phase1-google-readonly","phase1-acceptance"]},"actions":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"enum":["check","wifi_status","wifi_open_apply","wifi_protected_verify","wifi_recover","google_guide","google_verify"]}},"not_timeprice":{"const":true},"approved_open_refs":{"type":"array","uniqueItems":true,"order":"lexicographic","items":{"type":"approval-ref"}}}}
 - `pending_intent`：{"schema_ref":"#/pending_intent_schema","runtime_validator":"Reject every missing/extra field and every phase/write/verified invariant violation before list or use."}
 - `local_disposition_audit`：{"schema_ref":"#/local_disposition_audit_schema","immutable":true}
+- `legacy_2_0_pending`：{"schema_ref":"#/legacy_2_0_pending_intent_schema","internal_quarantine_only":true,"forbidden_in_public_envelope":true}
+- `legacy_2_0_local_disposition_audit`：{"schema_ref":"#/legacy_2_0_local_disposition_audit_schema","internal_quarantine_only":true,"forbidden_in_public_envelope":true}
+- `legacy_2_0_quarantine_envelope`：{"schema_ref":"#/legacy_2_0_quarantine_schema","internal_quarantine_only":true,"forbidden_in_public_envelope":true}
+- `protected_internal_intent_locator`：{"schema_ref":"#/protected_internal_intent_locator_schema","internal_only":true,"forbidden_in_public_envelope":true}
 
 - `inventory`：{"items":{"required":true,"array":true,"shape":"inventory_item","empty_allowed":true,"present_on_reason_codes":["INVENTORY_OBSERVED"]}}
 - `check`：{"packages":{"required":false,"array":false,"shape":"packages","present_on_reason_codes":["DEVICE_BASELINE_VERIFIED"]}}
@@ -588,8 +906,8 @@ Observations：{"allowed_keys":{"wifi_enabled":["boolean","null"],"airplane_mode
 - `auth.list`：{"authorizations":{"required":true,"array":true,"shape":"authorization","empty_allowed":true,"present_on_reason_codes":["AUTHORIZATION_LISTED"]}}
 - `auth.revoke`：{"authorizations":{"required":true,"array":true,"shape":"authorization","length":1,"present_on_reason_codes":["AUTHORIZATION_REVOKED"]}}
 - `auth.approve-open`：{"authorizations":{"required":true,"array":true,"shape":"authorization","length":1,"present_on_reason_codes":["OPEN_NETWORK_APPROVED"]}}
-- `intent.list`：{"intents":{"required":true,"array":true,"shape":"pending_intent","empty_allowed":true,"present_on_reason_codes":["INTENT_LISTED"]}}
-- `intent.dispose`：{"dispositions":{"required":true,"array":true,"shape":"local_disposition_audit","length":1,"present_on_reason_codes":["LOCAL_DISPOSITION_RECORDED"]}}
+- `intent.list`：{"intents":{"required":true,"array":true,"shape":"pending_intent","empty_allowed":true,"schema_version":"2.1","present_on_reason_codes":["INTENT_LISTED"],"required_item_field":"device_ref","forbidden_item_fields":["canonical_device_key"],"legacy_2_0_present":"FAIL_CLOSED_INTERNAL_ERROR_NEVER_SERIALIZE"}}
+- `intent.dispose`：{"dispositions":{"required":true,"array":true,"shape":"local_disposition_audit","length":1,"schema_version":"2.1","present_on_reason_codes":["LOCAL_DISPOSITION_RECORDED"],"required_item_fields":["device_ref","original_pending.device_ref","original_pending_sha256","audit_provenance"],"forbidden_item_fields":["canonical_device_key","original_pending_canonical_sha256"],"stored_ref_without_key":true}}
 
 Local state writes：{"inventory":[],"check":[],"wifi.status":[],"wifi.manual":[],"google.guide":[],"google.verify":[],"wifi.connect":{"dry_run":[],"apply":["arm_secret_free_pending_before_popen_start","persist_dispatched_fact_after_popen_success","persist_verified_true_or_false_fact_when_established","archive_aborted_when_popen_not_started","archive_rejected_or_mismatch_after_trusted_terminal_negative","archive_verified_same_invocation_positive_or_already_durable_verified_true"]},"wifi.recover":["finalize_only_an_already_durable_verified_true_fact_without_new_target_inference"],"auth.register":["locked_authorization_rmw_preserving_monotonic_epoch"],"auth.revoke":["locked_authorization_rmw_and_exactly_once_epoch_increment"],"auth.approve-open":["locked_authorization_and_approval_metadata_rmw_preserving_monotonic_epoch"],"auth.list":[],"intent.list":[],"intent.dispose":["locked_atomic_local_disposition_archive_and_redacted_audit"]}
 
@@ -1191,8 +1509,8 @@ google.verify waiting → `MANUAL_REQUIRED/GOOGLE_HUMAN_REPORT_WAITING`；cancel
 
 ## Item 映射与未覆盖面
 
-- 映射状态：`APPROVED_FROZEN_TRACKING_MAPPING`；总览：`[100, 101, 102, 103, 104, 105]`（仅总览，下方给出权威分组）。
-- 分组：`{"P0":{"tracking_items":[100,101,102],"contract_mapping":"APPROVED_FROZEN","implementation_and_qa_closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},"P1":{"tracking_items":[103,104],"contract_mapping":"APPROVED_FROZEN","implementation_and_qa_closure":"PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"}}`；`{"tracking_items":[105],"bl_id":null,"role":"OWNER_DECISION_AND_RELEASE_GATE_NOT_AN_ADDITIONAL_BL_ITEM","closure":"RELEASE_AND_QA_GATES_PENDING"}`。
+- 映射状态：`HISTORICAL_90C_TRACKING_MAPPING_PRESERVED_NOT_AUTHORITY_FOR_R1`；总览：`[100, 101, 102, 103, 104, 105]`（仅总览，下方给出权威分组）。
+- 分组：`{"P0":{"tracking_items":[100,101,102],"contract_mapping":"HISTORICAL_90C_MAPPING_PRESERVED","implementation_and_qa_closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},"P1":{"tracking_items":[103,104],"contract_mapping":"HISTORICAL_90C_MAPPING_PRESERVED","implementation_and_qa_closure":"PENDING_IMPLEMENTATION_AND_QA_NOT_COVERED"}}`；`{"tracking_items":[105],"bl_id":null,"role":"OWNER_DECISION_AND_RELEASE_GATE_NOT_AN_ADDITIONAL_BL_ITEM","closure":"R1_ARCHITECT_SIGNOFF_AND_QA_GATES_PENDING"}`。
 - 策略：P0 tracking uses Items100-102; P1 tracking uses Items103-104; Item105 records the Owner decision and release gate without a BL number. This metadata does not claim independent QA signoff, product PASS or NOT_COVERED closure.
 - `Item100` / `P0` / BL=`BL-01`：truth_model, verified semantics, two safe pre-write paths, UNKNOWN/OBSERVATION_UNAVAILABLE；QA=`QA-P0-OBSERVATION-TRUTH-01`；closure=`NOT_CLOSED_BY_CONTRACT_FREEZE`。
 - `Item101` / `P0` / BL=`BL-02`：dispatch irreversibility, Option A pending, M2 local disposition, UUID/path, Popen marker boundary；QA=`QA-P0-POSTDISPATCH-BOOKKEEPING-01, QA-CONTRACT-M2-REASON-01, QA-ARCH-B2-CROSS-TARGET-01, QA-P0-PENDING-ID-PATH-01, QA-P0-EARLY-REJECT-MARKER-01`；closure=`NOT_CLOSED_BY_CONTRACT_FREEZE`。
@@ -1203,20 +1521,22 @@ google.verify waiting → `MANUAL_REQUIRED/GOOGLE_HUMAN_REPORT_WAITING`；cancel
 - QA defect join keys：`[{"qa_defect_id":"QA-P0-OBSERVATION-TRUTH-01","item":"Item100","bl_id":"BL-01","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-POSTDISPATCH-BOOKKEEPING-01","item":"Item101","bl_id":"BL-02","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-CONTRACT-M2-REASON-01","item":"Item101","bl_id":"BL-02","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-ARCH-B2-CROSS-TARGET-01","item":"Item101","bl_id":"BL-02","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-PENDING-ID-PATH-01","item":"Item101","bl_id":"BL-02","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-EARLY-REJECT-MARKER-01","item":"Item101","bl_id":"BL-02","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-TRUST-WHITELIST-01","item":"Item102","bl_id":"BL-03","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-UNKNOWN-VERIFIED-01","item":"Item102","bl_id":"BL-03","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"},{"qa_defect_id":"QA-P0-AUTH-RACE-01","item":"Item102","bl_id":"BL-03","closure":"NOT_CLOSED_BY_CONTRACT_FREEZE"}]`。
 - 关闭规则：Contract mapping freeze never changes an Item tracking status to implemented, verified, signed off, product PASS or released.
 
-NOT_COVERED/PENDING：{"status":"PENDING_NOT_COVERED_DOES_NOT_CLOSE_ON_FREEZE","freeze_does_not_close_not_covered_or_pending":true,"independent_qa_signoff":{"status":"PENDING_NOT_SIGNED","independent_qa_required":true,"signed":false,"claimed_product_pass":false},"surfaces":[{"id":"INDEPENDENT_QA_SIGNOFF","status":"PENDING_NOT_SIGNED","meaning":"Independent QA has not signed; production implementation start does not mean QA signoff or product PASS."},{"id":"P1","status":"PENDING_NOT_COVERED","meaning":"P1 mapping is preserved for Items100-105 tracking; no positive P1 coverage or closure is claimed."},{"id":"BL-03","status":"CONTRACT_SEMANTICS_FROZEN_QA_COVERAGE_PENDING_NOT_COVERED","meaning":"B3/auth/trust semantics are approved; implementation and independent QA coverage remain open."},{"id":"BL-04","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"BL-05","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"API37_PRODUCTION_AND_CERTIFICATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"Only the approved zero-write UNSUPPORTED_OS boundary is frozen; API37 production/certification coverage is not claimed or authorized."},{"id":"REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"No real-device write, login, positive validation or certification authority is granted."},{"id":"V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE","status":"PENDING_NOT_COVERED","meaning":"v1 history and the development H0 do not become v2 product PASS or certification acceptance."}],"pending_cases_remain_pending":true,"release_no_go_until_required_gates":true,"items":[]}
+NOT_COVERED/PENDING：{"status":"PENDING_ARCHITECT_SIGNOFF_QA_AND_NOT_COVERED_DOES_NOT_CLOSE_BY_CANDIDATE","freeze_does_not_close_not_covered_or_pending":true,"independent_qa_signoff":{"status":"PENDING_NOT_SIGNED","independent_qa_required":true,"signed":false,"claimed_product_pass":false},"surfaces":[{"id":"INDEPENDENT_QA_SIGNOFF","status":"PENDING_NOT_SIGNED","meaning":"Independent QA has not signed this r1 candidate; no architect signoff, release, implementation start, product PASS or real-device authority is claimed."},{"id":"P1","status":"PENDING_NOT_COVERED","meaning":"P1 mapping is preserved for Items100-105 tracking; no positive P1 coverage or closure is claimed."},{"id":"BL-03","status":"CONTRACT_SEMANTICS_FROZEN_QA_COVERAGE_PENDING_NOT_COVERED","meaning":"BL-03 semantics are preserved, but r1 M7 Option1 implementation and independent QA coverage remain open."},{"id":"BL-04","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"BL-05","status":"PENDING_NOT_COVERED","meaning":"The contract freeze does not claim implementation or QA closure."},{"id":"API37_PRODUCTION_AND_CERTIFICATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"Only the previously evidenced zero-write UNSUPPORTED_OS boundary is preserved; API37 production/certification is not claimed or authorized."},{"id":"REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION","status":"NOT_COVERED_FROZEN_NOT_AUTHORIZED","meaning":"No real-device write, login, positive validation or certification authority is granted."},{"id":"V2_PRODUCT_AND_CERTIFICATION_ACCEPTANCE","status":"PENDING_NOT_COVERED","meaning":"v1 history and the development H0 do not become v2 product PASS or certification acceptance."}],"pending_cases_remain_pending":true,"release_no_go_until_required_gates":true,"items":[]}
 
 ## 治理、QA 与执行冻结边界
 
-- `document_status`：APPROVED_FROZEN_AUTHORITATIVE
+- `document_status`：CANDIDATE_PENDING_ARCHITECT_SIGNOFF
 - `authoritative_runtime_replacement`：false
-- `implementation_authorized_by_this_file`：true
-- `formal_decision_required_from`：["independent QA"]
-- `owner_policy_input`：Owner Item 105 approved the conservative P0 Option A plan on 2026-12-28; the architect signed candidate 6b42175667af180b807325bc9966b387db714469 semantics and released this corrected freeze commit. Production implementation may start, but independent QA remains PENDING_NOT_SIGNED and is not replaced by product PASS or execution authority.
+- `implementation_authorized_by_this_file`：false
+- `formal_decision_required_from`：["architect","independent QA"]
+- `owner_policy_input`：Owner Item132 approved Option1 public/internal identity governance hardening. The r1 candidate remains unsigned and does not authorize implementation, QA signoff, product PASS, release, certification or real-device execution.
 - `historical_v1`：{"schema_version":"1.0","contract_id":"adbflow-phase1-v1-closed","sha256":"3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e","bytes_preserved":true,"inherited_pass":false,"hash_basis":"CANONICAL_ARCHIVE_LF_BYTES_FROM_IMMUTABLE_GIT_BLOB","canonical_byte_length":46858,"worktree_crlf_auxiliary_sha256":"ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"}
 - `historical_candidates`：["1df61a00bd4ba8eb54853603d59335c385a6016a remains NO-GO at its own scope; no PASS is inherited.","Historical v1 G1 66/66 and read-only G2 9/9 retain only their original runner scope and counts; they do not become v2 coverage or sign-off."]
-- `frozen`：{"real_device_write_authorized":false,"real_device_login_authorized":false,"positive_validation_authorized":false,"certification_authorized":false,"api37_production_or_certification_authorized":false,"product_pass_claimed":false,"v1_or_historical_evidence_changed":false,"production_code_or_official_tests_changed_by_this_commit":false}
-- `current_certified_matrix`：{"combos":[],"note":"No v2 product PASS or certification coverage is claimed; DEVICE_BASELINE_VERIFIED remains conditional on separate future authority."}
-- `architect_semantic_review_complete`：true
-- `release_confirmation_status`：ARCHITECT_APPROVED_INDEPENDENT_QA_PENDING_NOT_SIGNED
+- `frozen`：{"real_device_write_authorized":false,"real_device_login_authorized":false,"positive_validation_authorized":false,"certification_authorized":false,"api37_production_or_certification_authorized":false,"product_pass_claimed":false,"v1_or_historical_evidence_changed":false,"production_code_or_official_tests_changed_by_this_candidate":false,"candidate_authorizes_implementation":false,"candidate_authorizes_release":false,"candidate_claims_qa_signoff":false}
+- `current_certified_matrix`：{"combos":[],"note":"No r1 or v2 product PASS or certification coverage is claimed."}
+- `architect_semantic_review_complete`：false
+- `release_confirmation_status`：NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED
 - `architect_release_confirmation`：APPROVED_2026-12-28
-- `implementation_start_authority`：OWNER_ITEM105_APPROVAL_AND_ARCHITECT_RELEASE_CONFIRMATION_2026-12-28
+- `implementation_start_authority`：NONE_PENDING_ARCHITECT_SIGNOFF_AND_FUTURE_RELEASE_DECISION
+- `architect_signoff_status`：PENDING_NOT_SIGNED
+- `historical_90c`：{"commit":"90c5b5f0fec5406e94a8342a12598a680a63aec1","contract_id":"adbflow-phase1-v2-hardened","schema_version":"2.0","role":"HISTORICAL_EVIDENCE_ONLY_NOT_AUTHORITY_FOR_R1","historically_signed_semantics_are_inputs_not_r1_signoff":true}
