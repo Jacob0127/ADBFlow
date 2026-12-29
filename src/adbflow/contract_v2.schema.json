@@ -13020,7 +13020,7 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "item186-r2-f2b-hold-corrections",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
+    "semantic_projection_sha256": "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",

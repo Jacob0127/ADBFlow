@@ -206,15 +206,16 @@ FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
 CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
 BASELINE_COMMIT = "5b650c9122ea00ec695f8596ef7fb967d375467a"
 BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
-R2_SEMANTIC_PROJECTION_SHA256 = "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088"
+R2_SEMANTIC_PROJECTION_SHA256 = "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1"
 R2_PROJECTION_KEY_COUNT = 98
-R2_PROJECTION_UTF8_BYTES = 539344
-SELF_TEST_EXPECTED_TOTAL = 1093
-SELF_TEST_EXPECTED_NAME_SET_SHA256 = "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"
+R2_PROJECTION_UTF8_BYTES = 541845
+SELF_TEST_EXPECTED_TOTAL = 1106
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "aaa69d15f50ee00d626918fc25b021252fcd8968a8ad430926af28b4f70b53bc"
 PARENT_SELF_TEST_LABEL_ACCOUNTING = {
-    "b96653c0": {"parent_total": 971, "retained": 966, "absent_or_replaced": 5, "new_only": 127, "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"},
-    "f0f219ed": {"parent_total": 961, "retained": 889, "absent_or_replaced": 72, "new_only": 204, "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"},
-    "5b650c91": {"parent_total": 860, "retained": 853, "absent_or_replaced": 7, "new_only": 240, "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"},
+    "99d9b0f2": {"parent_total": 1093, "retained": 1083, "absent_or_replaced": 10, "new_only": 23, "parent_name_set_sha256": "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"},
+    "b96653c0": {"parent_total": 971, "retained": 963, "absent_or_replaced": 8, "new_only": 143, "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"},
+    "f0f219ed": {"parent_total": 961, "retained": 886, "absent_or_replaced": 75, "new_only": 220, "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"},
+    "5b650c91": {"parent_total": 860, "retained": 850, "absent_or_replaced": 10, "new_only": 256, "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"},
 }
 R1 = REVIEWED_FROZEN_CANDIDATE_COMMIT
 AUTHORITY_STATUS = CANDIDATE_STATUS
@@ -914,7 +915,18 @@ def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes
             raise ContractError("journal actor anchor pin mismatch")
         if consumption_record.get("subject_raw_sha256") != hashlib.sha256(evidence_raw).hexdigest() or consumption_record.get("subject_raw_byte_length") != len(evidence_raw) or consumption_record.get("subject_id") != evidence_record.get("evidence_id"):
             raise ContractError("consumption record subject proof/evidence bytes mismatch")
-        oracle_trust_consumption(existing_consumption, consumption_record, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), authorization_source=authorization_source, subject_verified_at=evidence_record.get("verified_at"), subject_not_after=evidence_record.get("not_after"), subject_raw=evidence_raw, subject_schema_def="migration_backup_evidence", expected_subject_id=journal.get("backup_evidence_id"), expected_subject_raw_sha256=hashlib.sha256(evidence_raw).hexdigest(), expected_subject_raw_byte_length=len(evidence_raw), subject_validator=lambda obj, raw: oracle_migration_backup_evidence(obj, backup_manifest_raw, legacy_record, raw_legacy_bytes, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest")))
+        protected_context = {
+            "now": now, "full_schema": full_schema, "registry": registry, "registry_bytes": registry_bytes,
+            "registry_id": expected_registry_id, "registry_sha256": expected_registry_sha256,
+            "actor_kind": journal.get("actor_kind"), "qa_ref": journal.get("qa_harness_ref"),
+            "authorization_source": authorization_source,
+            "actor_binding_digest": journal.get("actor_binding_digest"),
+            "root_binding_digest": journal.get("state_root_binding_digest"),
+            "installation_binding_digest": oracle_installation_binding(key),
+            "epoch_state": current_epoch[0], "epoch_pin": current_epoch[1],
+            "authorization_evidence_sha256": journal.get("authorization_evidence_sha256"),
+        }
+        oracle_trust_consumption(existing_consumption, consumption_record, protected_context=protected_context, subject_raw=evidence_raw, subject_context={"backup_manifest_raw": backup_manifest_raw, "raw_legacy_bytes": raw_legacy_bytes})
 
     if state == "CONSUMPTION_AUTHORED":
         if type(consumption_raw) is not bytes or type(consumption_record) is not dict:
@@ -977,7 +989,19 @@ def oracle_key_provisioning_journal_integrated(*, journal: dict[str, Any], journ
         raise ContractError("provisioning journal authorization evidence/actor/root/task/anchor/registry mismatch")
     oracle_authorization_with_anchor(authorization_evidence, registry, registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, expected_actor_kind=journal.get("actor_kind"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_qa_harness_ref=journal.get("qa_harness_ref"), expected_authorization_token=expected_authorization_token, now=now)
     oracle_pre_r1_upgrade_proof(proof, key, canonical, alias, masked, ref, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), backup_manifest_bytes=backup_manifest_bytes)
-    oracle_trust_consumption(existing_consumption, consumption, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_source=journal.get("authorization_source"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), subject_verified_at=proof.get("verified_at"), subject_not_after=proof.get("not_after"), subject_raw=proof_raw, subject_schema_def="pre_r1_key_upgrade_proof", expected_subject_id=journal.get("proof_id"), expected_subject_raw_sha256=hashlib.sha256(proof_raw).hexdigest(), expected_subject_raw_byte_length=len(proof_raw), subject_validator=lambda obj, raw: oracle_pre_r1_upgrade_proof(obj, key, canonical, alias, masked, ref, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), backup_manifest_bytes=backup_manifest_bytes))
+    protected_context = {
+        "now": now, "full_schema": full_schema, "registry": registry, "registry_bytes": registry_bytes,
+        "registry_id": expected_registry_id, "registry_sha256": expected_registry_sha256,
+        "actor_kind": journal.get("actor_kind"), "qa_ref": journal.get("qa_harness_ref"),
+        "authorization_source": journal.get("authorization_source"),
+        "actor_binding_digest": journal.get("actor_binding_digest"),
+        "root_binding_digest": journal.get("state_root_binding_digest"),
+        "installation_binding_digest": oracle_installation_binding(key),
+        "epoch_state": current_epoch[0], "epoch_pin": current_epoch[1],
+        "authorization_evidence_sha256": journal.get("authorization_evidence_sha256"),
+    }
+    subject_context = {"key": key, "canonical": canonical, "alias": alias, "masked": masked, "ref": ref, "backup_manifest_bytes": backup_manifest_bytes}
+    oracle_trust_consumption(existing_consumption, consumption, protected_context=protected_context, subject_raw=proof_raw, subject_context=subject_context)
     if consumption.get("actor_trust_anchor_id") != journal.get("actor_trust_anchor_id") or consumption.get("authorization_evidence_sha256") != journal.get("authorization_evidence_sha256"):
         raise ContractError("provisioning journal consumption actor anchor/auth evidence binding mismatch")
     return "PROVISIONING_JOURNAL_PINS_VERIFIED"
@@ -1437,50 +1461,116 @@ def oracle_migration_backup_evidence(evidence: dict[str, Any], backup_manifest_b
     return "VERIFIED_DURABLE_BACKUP_MATCH"
 
 
-def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_installation_binding: str, expected_epoch_state: str, expected_epoch_pin: int | None, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None, subject_schema_def: str, expected_subject_id: str, expected_subject_raw_sha256: str, expected_subject_raw_byte_length: int, subject_validator: Callable[[dict[str, Any], bytes], object]) -> str:
-    now = oracle_utc_now(now)
+def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, protected_context: dict[str, Any], subject_raw: bytes | None, subject_context: dict[str, Any]) -> str:
+    protected_keys = {
+        "now", "full_schema", "registry", "registry_bytes", "registry_id", "registry_sha256",
+        "actor_kind", "qa_ref", "authorization_source", "actor_binding_digest",
+        "root_binding_digest", "installation_binding_digest", "epoch_state", "epoch_pin",
+        "authorization_evidence_sha256",
+    }
+    if type(protected_context) is not dict or set(protected_context) != protected_keys:
+        raise ContractError("trust consumption protected composition context closed exact fields required")
+    now = oracle_utc_now(protected_context["now"])
+    full_schema = protected_context["full_schema"]
+    registry = protected_context["registry"]
+    registry_bytes = protected_context["registry_bytes"]
+    expected_registry_id = protected_context["registry_id"]
+    expected_registry_sha256 = protected_context["registry_sha256"]
+    actor_kind = protected_context["actor_kind"]
+    qa_ref = protected_context["qa_ref"]
+    authorization_source = protected_context["authorization_source"]
+    expected_actor_binding = protected_context["actor_binding_digest"]
+    expected_root_binding = protected_context["root_binding_digest"]
+    expected_installation_binding = protected_context["installation_binding_digest"]
+    expected_epoch_state = protected_context["epoch_state"]
+    expected_epoch_pin = protected_context["epoch_pin"]
+    expected_authorization_evidence_sha256 = protected_context["authorization_evidence_sha256"]
+    if type(full_schema) is not dict or type(registry) is not dict or type(registry_bytes) is not bytes or type(expected_registry_id) is not str or re.fullmatch(UUID4, expected_registry_id) is None or type(expected_registry_sha256) is not str or re.fullmatch(HEX64, expected_registry_sha256) is None:
+        raise ContractError("trust consumption protected registry/schema context invalid")
+    if type(actor_kind) is not str or type(authorization_source) is not str or (qa_ref is not None and (type(qa_ref) is not str or re.fullmatch(r"^task_[0-9a-f]{8,32}$", qa_ref) is None)):
+        raise ContractError("trust consumption protected actor/task/source context invalid")
+    for binding_name, binding_value in (("actor", expected_actor_binding), ("root", expected_root_binding), ("installation", expected_installation_binding), ("authorization evidence", expected_authorization_evidence_sha256)):
+        if type(binding_value) is not str or re.fullmatch(HEX64, binding_value) is None:
+            raise ContractError(f"trust consumption protected {binding_name} binding invalid")
+    if expected_epoch_state == "PINNED":
+        if type(expected_epoch_pin) is not int or expected_epoch_pin < 0:
+            raise ContractError("trust consumption protected PINNED epoch context invalid")
+    elif expected_epoch_state == "UNINITIALIZED_VERIFIED":
+        if expected_epoch_pin is not None:
+            raise ContractError("trust consumption protected UNINITIALIZED epoch context invalid")
+    else:
+        raise ContractError("trust consumption protected epoch state invalid")
     oracle_closed_schema(candidate, full_schema, "trust_consumption_record", "trust consumption record")
     if existing is not None:
         oracle_closed_schema(existing, full_schema, "trust_consumption_record", "existing trust consumption record")
     if candidate.get("record_type") != "trust_consumption_record" or candidate.get("subject_kind") not in {"PRE_R1_KEY_UPGRADE_PROOF", "MIGRATION_BACKUP_EVIDENCE"}:
         raise ContractError("trust consumption closed record/subject kind required")
+    subject_kind = candidate["subject_kind"]
     if candidate.get("schema_version") != NEW_SCHEMA_VERSION or candidate.get("contract_id") != NEW_CONTRACT_ID or candidate.get("never_public") is not True:
         raise ContractError("trust consumption closed r1/private record required")
     for field in ("consumption_event_id", "subject_id", "journal_id", "actor_trust_anchor_id"):
         if type(candidate.get(field)) is not str or re.fullmatch(UUID4, candidate[field]) is None:
             raise ContractError(f"trust consumption {field} UUIDv4 required")
-    expected_operation = {"PRE_R1_KEY_UPGRADE_PROOF": "R1_KEY_COMMITMENT_UPGRADE", "MIGRATION_BACKUP_EVIDENCE": "LEGACY_2_0_MIGRATION"}[candidate["subject_kind"]]
+    expected_operation = {"PRE_R1_KEY_UPGRADE_PROOF": "R1_KEY_COMMITMENT_UPGRADE", "MIGRATION_BACKUP_EVIDENCE": "LEGACY_2_0_MIGRATION"}[subject_kind]
     if candidate.get("operation_kind") != expected_operation or candidate.get("subject_digest_input") != "EXACT_PROOF_OR_EVIDENCE_JSON_V1_BYTES_SHA256":
         raise ContractError("trust consumption operation/subject byte-stream mismatch")
     if type(candidate.get("subject_raw_sha256")) is not str or re.fullmatch(HEX64, candidate["subject_raw_sha256"]) is None or type(candidate.get("subject_raw_byte_length")) is not int or candidate["subject_raw_byte_length"] < 1:
         raise ContractError("trust consumption subject raw length/SHA pin invalid")
-    subject_schema_for_kind = {"PRE_R1_KEY_UPGRADE_PROOF": "pre_r1_key_upgrade_proof", "MIGRATION_BACKUP_EVIDENCE": "migration_backup_evidence"}[candidate["subject_kind"]]
-    if subject_schema_def != subject_schema_for_kind or type(expected_subject_id) is not str or re.fullmatch(UUID4, expected_subject_id) is None or type(expected_subject_raw_sha256) is not str or re.fullmatch(HEX64, expected_subject_raw_sha256) is None or type(expected_subject_raw_byte_length) is not int or expected_subject_raw_byte_length < 1 or not callable(subject_validator):
-        raise ContractError("trust consumption independent expected subject schema/ID/digest/length/validator required")
-    if candidate.get("subject_id") != expected_subject_id or candidate.get("subject_raw_sha256") != expected_subject_raw_sha256 or candidate.get("subject_raw_byte_length") != expected_subject_raw_byte_length:
-        raise ContractError("trust consumption candidate differs from independent expected subject identity/digest/length")
+    subject_schema_for_kind = {"PRE_R1_KEY_UPGRADE_PROOF": "pre_r1_key_upgrade_proof", "MIGRATION_BACKUP_EVIDENCE": "migration_backup_evidence"}[subject_kind]
+    subject_context_keys = {
+        "PRE_R1_KEY_UPGRADE_PROOF": {"key", "canonical", "alias", "masked", "ref", "backup_manifest_bytes"},
+        "MIGRATION_BACKUP_EVIDENCE": {"backup_manifest_raw", "raw_legacy_bytes"},
+    }[subject_kind]
+    if type(subject_context) is not dict or set(subject_context) != subject_context_keys:
+        raise ContractError("trust consumption subject verification context closed exact fields required")
     if existing is None and type(subject_raw) is not bytes:
         raise ContractError("trust consumption fresh decision requires explicit subject raw bytes")
+    consumed_at = parse_rfc3339(candidate.get("consumed_at"))
     if subject_raw is not None:
         if type(subject_raw) is not bytes or len(subject_raw) != candidate["subject_raw_byte_length"] or hashlib.sha256(subject_raw).hexdigest() != candidate["subject_raw_sha256"]:
             raise ContractError("trust consumption subject exact raw bytes mismatch")
-        if len(subject_raw) != expected_subject_raw_byte_length or hashlib.sha256(subject_raw).hexdigest() != expected_subject_raw_sha256:
-            raise ContractError("trust consumption subject raw differs from independent expected digest/length")
         try:
             subject_obj = strict_json(subject_raw.decode("utf-8"), "trust-consumption-subject")
         except (UnicodeDecodeError, ContractError) as exc:
             raise ContractError("trust consumption subject raw bytes invalid canonical JSON") from exc
         if type(subject_obj) is not dict or subject_raw != canonical_v1_bytes(subject_obj):
             raise ContractError("trust consumption subject raw bytes must be exact canonical JSON V1 proof/evidence")
-        oracle_closed_schema(subject_obj, full_schema, subject_schema_def, "trust consumption subject closed proof/evidence")
-        id_field = "proof_id" if subject_schema_def == "pre_r1_key_upgrade_proof" else "evidence_id"
-        if subject_obj.get(id_field) != expected_subject_id:
-            raise ContractError("trust consumption subject schema ID differs from independent expected identity")
-        validation_result = subject_validator(subject_obj, subject_raw)
-        if validation_result is None or validation_result is False:
-            raise ContractError("trust consumption subject proof/evidence validator rejected")
-    consumed_at = parse_rfc3339(candidate.get("consumed_at"))
-    oracle_trust_time({"verified_at": subject_verified_at, "not_after": subject_not_after}, now, consumed_at=candidate.get("consumed_at"))
+        oracle_closed_schema(subject_obj, full_schema, subject_schema_for_kind, "trust consumption subject closed proof/evidence")
+        id_field = "proof_id" if subject_kind == "PRE_R1_KEY_UPGRADE_PROOF" else "evidence_id"
+        if candidate.get("subject_id") != subject_obj.get(id_field):
+            raise ContractError("trust consumption candidate differs from internally verified subject identity")
+        if subject_kind == "PRE_R1_KEY_UPGRADE_PROOF":
+            key = subject_context["key"]
+            canonical = subject_context["canonical"]
+            alias = subject_context["alias"]
+            masked = subject_context["masked"]
+            ref = subject_context["ref"]
+            backup_manifest_bytes = subject_context["backup_manifest_bytes"]
+            oracle_install_key(key)
+            if any(type(value) is not str for value in (canonical, alias, masked, ref)) or (backup_manifest_bytes is not None and type(backup_manifest_bytes) is not bytes):
+                raise ContractError("trust consumption pre-r1 subject verification context types invalid")
+            oracle_pre_r1_upgrade_proof(subject_obj, key, canonical, alias, masked, ref, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=actor_kind, qa_ref=qa_ref, authorization_evidence_sha256=expected_authorization_evidence_sha256, expected_actor_binding=expected_actor_binding, expected_root_binding=expected_root_binding, backup_manifest_bytes=backup_manifest_bytes)
+        else:
+            backup_manifest_raw = subject_context["backup_manifest_raw"]
+            raw_legacy_bytes = subject_context["raw_legacy_bytes"]
+            if type(backup_manifest_raw) is not bytes or type(raw_legacy_bytes) is not bytes:
+                raise ContractError("trust consumption migration subject verification context types invalid")
+            try:
+                legacy_obj = strict_json(raw_legacy_bytes.decode("utf-8"), "trust-consumption-legacy")
+            except (UnicodeDecodeError, ContractError) as exc:
+                raise ContractError("trust consumption migration legacy raw bytes invalid JSON") from exc
+            if type(legacy_obj) is not dict:
+                raise ContractError("trust consumption migration legacy raw bytes must be an object")
+            if legacy_obj.get("schema_version") == "1.0":
+                oracle_frozen_90c_pending_shape(legacy_obj)
+            elif legacy_obj.get("schema_version") == "2.0":
+                oracle_dev_v2_contract_pending_shape(legacy_obj)
+            else:
+                raise ContractError("trust consumption migration legacy version classification invalid")
+            if raw_legacy_bytes != frozen_90c_atomic_json_bytes(legacy_obj):
+                raise ContractError("trust consumption migration legacy raw bytes must be exact runtime-style atomic JSON + LF")
+            oracle_migration_backup_evidence(subject_obj, backup_manifest_raw, legacy_obj, raw_legacy_bytes, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=actor_kind, qa_ref=qa_ref, authorization_evidence_sha256=expected_authorization_evidence_sha256, expected_actor_binding=expected_actor_binding, expected_root_binding=expected_root_binding)
+        oracle_trust_time({"verified_at": subject_obj.get("verified_at"), "not_after": subject_obj.get("not_after")}, now, consumed_at=candidate.get("consumed_at"))
     if consumed_at > now:
         raise ContractError("trust consumption future timestamp rejected")
     if candidate.get("authorization_evidence_sha256") != expected_authorization_evidence_sha256:
@@ -1499,10 +1589,6 @@ def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[st
     if candidate.get("rollback_releases_consumption") is not False:
         raise ContractError("trust consumption rollback must never release single-use")
     if existing is None:
-        if type(subject_raw) is not bytes:
-            raise ContractError("trust consumption fresh decision requires explicit subject raw bytes")
-        if len(subject_raw) != candidate["subject_raw_byte_length"] or hashlib.sha256(subject_raw).hexdigest() != candidate["subject_raw_sha256"]:
-            raise ContractError("trust consumption subject exact raw bytes mismatch")
         return "NEW_SUBJECT_CONSUMED"
     if existing.get("subject_id") != candidate.get("subject_id") or existing.get("subject_kind") != candidate.get("subject_kind") or existing.get("journal_id") != candidate.get("journal_id"):
         raise ContractError("trust proof/evidence replay across new journal or rollback")
@@ -3321,7 +3407,18 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     require(api_contract.get("registry_sibling_validation", "").startswith("oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry"), "QA-FFA-03 registry sibling validation policy")
     require(api_contract.get("cross_record_timestamp_rule", "").startswith("All timestamp identity/binding/order checks across journals, consumption records, backup evidence, migrated pending facts and cleanup history compare normalized UTC microsecond instants"), "cross-record timestamp instant comparison policy")
     require("apply only to numeric JSON instances" in api_contract.get("schema_numeric_instance_scope", "") and "UNINITIALIZED_VERIFIED with epoch_pin=null is valid" in api_contract.get("schema_numeric_instance_scope", ""), "QA-FFA-02 numeric keyword instance scope policy")
-    require("requires actual subject_raw bytes" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", "") and "independent expected subject schema kind" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", ""), "QA-FFA-03 fresh consumption subject raw bytes policy")
+    protected_consumption_fields = [
+        "now", "full_schema", "registry", "registry_bytes", "registry_id", "registry_sha256",
+        "actor_kind", "qa_ref", "authorization_source", "actor_binding_digest",
+        "root_binding_digest", "installation_binding_digest", "epoch_state", "epoch_pin",
+        "authorization_evidence_sha256",
+    ]
+    require("requires actual subject_raw bytes" in consume_policy.get("fresh_decision_subject_raw", "") and "solely from candidate subject_kind" in consume_policy.get("fresh_decision_subject_raw", "") and "derives subject_id" in consume_policy.get("fresh_decision_subject_raw", "") and "No caller-supplied validation callback" in consume_policy.get("fresh_decision_subject_raw", ""), "H-CONS fresh consumption derives schema/identity/digest/length from canonical raw bytes")
+    require("has only keyword-only closed protected_context" in consume_policy.get("subject_validation_rule", "") and "subject_validator" in consume_policy.get("callback_or_expectation_injection", "") and consume_policy.get("callback_or_expectation_injection", "").startswith("FAIL_CLOSED") and consume_policy.get("protected_context_fields") == protected_consumption_fields and consume_policy.get("subject_verification_context") == {"PRE_R1_KEY_UPGRADE_PROOF": ["key", "canonical", "alias", "masked", "ref", "backup_manifest_bytes"], "MIGRATION_BACKUP_EVIDENCE": ["backup_manifest_raw", "raw_legacy_bytes"]} and consume_policy.get("trusted_dispatch") == {"PRE_R1_KEY_UPGRADE_PROOF": "oracle_pre_r1_upgrade_proof", "MIGRATION_BACKUP_EVIDENCE": "oracle_migration_backup_evidence"}, "H-CONS closed protected/subject contexts and fixed trusted dispatch policy")
+    consumption_api = api_contract.get("consumption_dispatch_rule", "")
+    require("no validation callback" in consumption_api and "fixed-dispatches oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence" in consumption_api and "derives schema, subject ID and exact raw length/SHA internally" in consumption_api, "H-CONS public oracle policy forbids callback/caller-supplied expectations")
+    auth_binding_policy = contract["authorization_context_and_consumption_binding_policy"]
+    require("derives closed proof/evidence schema, subject ID, raw length and raw SHA-256 internally" in auth_binding_policy.get("fresh_consumption", "") and "cannot supply or override their own expected identity, schema, digest or validator" in auth_binding_policy.get("independent_production_registry", "") and "assembled by trusted production composition" in auth_binding_policy.get("independent_production_registry", ""), "H-CONS protected composition supplies independent bindings without candidate self-proof")
     require("normalized to the same UTC instant" in contract["trust_time_policy"]["format"] and "1-6 digits" in contract["trust_time_policy"]["format"] and "7+ fractional digits" in contract["trust_time_policy"]["format"], "RFC3339 offset normalization/fractional digit policy")
     timestamp_nodes: list[tuple[str, dict[str, Any]]] = []
     def collect_datetime_schemas(node: object, path: str) -> None:
@@ -4666,20 +4763,68 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("F1 migration backup wrong subject raw bytes rejected", "migration backup subject raw bytes mismatch", lambda: oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes[:20], now=now_dt, **backup_common))
     expect_reject("F1 migration backup wrong actor binding rejected", "migration backup actor binding mismatch", lambda: oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, now=now_dt, **{**backup_common, "expected_actor_binding": d1}))
 
+    # Direct migration consumption dispatch uses only exact protected context and raw evidence/legacy artifacts.
+    migration_consumption_id = "98989898-9898-4898-8898-989898989898"
+    migration_consumption = {
+        "record_type": "trust_consumption_record", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID,
+        "consumption_event_id": migration_consumption_id, "subject_kind": "MIGRATION_BACKUP_EVIDENCE",
+        "subject_id": evidence_id, "subject_raw_byte_length": len(migration_backup_raw),
+        "subject_raw_sha256": migration_backup_sha, "subject_digest_input": "EXACT_PROOF_OR_EVIDENCE_JSON_V1_BYTES_SHA256",
+        "journal_id": "97979797-9797-4797-8797-979797979797", "operation_kind": "LEGACY_2_0_MIGRATION",
+        "consumed_at": "2026-12-29T00:20:00Z", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d9,
+        "state_root_binding_digest": root_binding, "actor_trust_anchor_id": anchor_ids["owner_local"],
+        "qa_harness_ref": None, "authorization_evidence_sha256": owner_auth_mig_sha,
+        "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha,
+        "installation_binding_digest": oracle_installation_binding(key1), "authority_epoch_state": "PINNED",
+        "authority_epoch_pin": 0, "rollback_releases_consumption": False, "never_public": True,
+    }
+    migration_consume_protected = {
+        "now": now_dt, "full_schema": schema, "registry": registry, "registry_bytes": registry_bytes,
+        "registry_id": registry_id, "registry_sha256": registry_sha, "actor_kind": "STATE_ROOT_OWNER",
+        "qa_ref": None, "authorization_source": "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+        "actor_binding_digest": d9, "root_binding_digest": root_binding,
+        "installation_binding_digest": oracle_installation_binding(key1), "epoch_state": "PINNED", "epoch_pin": 0,
+        "authorization_evidence_sha256": owner_auth_mig_sha,
+    }
+    migration_consume_subject = {"backup_manifest_raw": backup_manifest_bytes, "raw_legacy_bytes": raw_legacy_bytes}
+    expect_ok("H-CONS-001 exact migration backup evidence dispatches internally to migration oracle", lambda: None if oracle_trust_consumption(None, copy.deepcopy(migration_consumption), protected_context=migration_consume_protected, subject_raw=migration_backup_raw, subject_context=migration_consume_subject) == "NEW_SUBJECT_CONSUMED" else False)
+    expect_ok("H-CONS-001 same-journal migration consumption idempotence preserves one ledger edge", lambda: None if oracle_trust_consumption(copy.deepcopy(migration_consumption), copy.deepcopy(migration_consumption), protected_context=migration_consume_protected, subject_raw=None, subject_context=migration_consume_subject) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
+    forged_backup = copy.deepcopy(migration_backup); forged_backup["issuer_binding_digest"] = "0" * 64
+    forged_backup_raw = canonical_v1_bytes(forged_backup)
+    forged_backup_consumption = copy.deepcopy(migration_consumption); forged_backup_consumption.update({"subject_raw_byte_length": len(forged_backup_raw), "subject_raw_sha256": hashlib.sha256(forged_backup_raw).hexdigest()})
+    expect_reject("H-CONS-001 closed-shape semantically forged migration evidence rejected internally", "migration backup self-reported issuer/source anchor mismatch", lambda: oracle_trust_consumption(None, forged_backup_consumption, protected_context=migration_consume_protected, subject_raw=forged_backup_raw, subject_context=migration_consume_subject))
+    wrong_backup_id = copy.deepcopy(migration_consumption); wrong_backup_id["subject_id"] = "67676767-6767-4767-8767-676767676767"
+    expect_reject("H-CONS-001 migration consumption caller-chosen subject ID differing from raw evidence rejected", "internally verified subject identity", lambda: oracle_trust_consumption(None, wrong_backup_id, protected_context=migration_consume_protected, subject_raw=migration_backup_raw, subject_context=migration_consume_subject))
+    expect_reject("H-CONS-001 migration backup evidence subject context tampered manifest bytes rejected", "migration backup manifest bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(migration_consumption), protected_context=migration_consume_protected, subject_raw=migration_backup_raw, subject_context={**migration_consume_subject, "backup_manifest_raw": backup_manifest_bytes + b"x"}))
     consumption_id = "91919191-9191-4191-8191-919191919191"
     journal_consumption_id = "92929292-9292-4292-8292-929292929292"
     proof_consumption = {"record_type": "trust_consumption_record", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "consumption_event_id": consumption_id, "subject_kind": "PRE_R1_KEY_UPGRADE_PROOF", "subject_id": proof_id, "subject_raw_byte_length": len(canonical_v1_bytes(proof_base)), "subject_raw_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "subject_digest_input": "EXACT_PROOF_OR_EVIDENCE_JSON_V1_BYTES_SHA256", "journal_id": journal_consumption_id, "operation_kind": "R1_KEY_COMMITMENT_UPGRADE", "consumed_at": "2026-12-29T00:20:00Z", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "state_root_binding_digest": root_binding, "actor_trust_anchor_id": anchor_ids["owner_proof"], "qa_harness_ref": None, "authorization_evidence_sha256": owner_auth_sha, "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha, "installation_binding_digest": oracle_installation_binding(key1), "authority_epoch_state": "PINNED", "authority_epoch_pin": 0, "rollback_releases_consumption": False, "never_public": True}
-    consume_common = {"full_schema": schema, "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "expected_actor_binding": d1, "expected_root_binding": root_binding, "expected_installation_binding": oracle_installation_binding(key1), "expected_epoch_state": "PINNED", "expected_epoch_pin": 0, "expected_authorization_evidence_sha256": owner_auth_sha, "subject_verified_at": verified_time, "subject_not_after": not_after_time, "subject_schema_def": "pre_r1_key_upgrade_proof", "expected_subject_id": proof_id, "expected_subject_raw_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "expected_subject_raw_byte_length": len(canonical_v1_bytes(proof_base)), "subject_validator": lambda obj, raw: oracle_pre_r1_upgrade_proof(obj, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common)}
+    consume_protected = {
+        "now": now_dt, "full_schema": schema, "registry": registry, "registry_bytes": registry_bytes,
+        "registry_id": registry_id, "registry_sha256": registry_sha,
+        "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None,
+        "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+        "actor_binding_digest": d1, "root_binding_digest": root_binding,
+        "installation_binding_digest": oracle_installation_binding(key1),
+        "epoch_state": "PINNED", "epoch_pin": 0,
+        "authorization_evidence_sha256": owner_auth_sha,
+    }
+    consume_subject = {"key": key1, "canonical": canonical, "alias": alias, "masked": masked, "ref": ref1, "backup_manifest_bytes": backup_manifest_bytes}
+    consume_common = {"protected_context": consume_protected, "subject_context": consume_subject}
     proof_consumption_raw = canonical_v1_bytes(proof_consumption)
     proof_base_bytes = canonical_v1_bytes(proof_base)
-    expect_ok("F1 fresh proof consumption record accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
+    migration_raw_as_proof = copy.deepcopy(proof_consumption); migration_raw_as_proof.update({"subject_raw_byte_length": len(migration_backup_raw), "subject_raw_sha256": migration_backup_sha})
+    expect_reject("H-CONS-001 migration evidence raw under proof subject kind rejected by fixed schema dispatch", "closed proof/evidence", lambda: oracle_trust_consumption(None, migration_raw_as_proof, protected_context=consume_protected, subject_raw=migration_backup_raw, subject_context=consume_subject))
+    expect_ok("F1 fresh proof consumption record accepted with internally dispatched exact proof validator", lambda: None if oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
     extra_consumption = copy.deepcopy(proof_consumption); extra_consumption["unexpected_extra"] = "must-fail-closed"
     expect_reject("QA-FFA-01 consumption record extra property rejected by closed schema", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, extra_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_owner_len = copy.deepcopy(proof_consumption); bad_owner_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 owner consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("QA-FFA-03 owner consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
     bad_owner_hash = copy.deepcopy(proof_consumption); bad_owner_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 owner consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("QA-FFA-03 owner consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
     consumption_signature = inspect.signature(oracle_trust_consumption)
+    forbidden_consumption_parameters = {"subject_validator", "subject_schema_def", "expected_subject_id", "expected_subject_raw_sha256", "expected_subject_raw_byte_length", "subject_verified_at", "subject_not_after"}
+    expect_ok("H-CONS public consumption oracle removes callback and caller-supplied subject expectations", lambda: None if not (forbidden_consumption_parameters & set(consumption_signature.parameters)) and all(consumption_signature.parameters[name].default is inspect.Parameter.empty for name in ("protected_context", "subject_context", "subject_raw")) else False)
     expect_ok("QA-FFA-03 consumption oracle subject_raw has no default skip", lambda: None if consumption_signature.parameters["subject_raw"].default is inspect.Parameter.empty else False)
     try:
         oracle_trust_consumption(None, copy.deepcopy(proof_consumption), **consume_common)
@@ -4689,7 +4834,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", "NO_EXCEPTION")
     expect_reject("QA-FFA-03 fresh consumption None subject_raw rejected", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=None, **consume_common))
     forged_consumption = copy.deepcopy(proof_consumption); forged_consumption["subject_id"] = "67676767-6767-4767-8767-676767676767"; forged_consumption["subject_raw_byte_length"] = 1; forged_consumption["subject_raw_sha256"] = "f" * 64
-    expect_reject("QA-FFA-03 forged subject without bytes cannot report new consumption", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, forged_consumption, subject_raw=None, **consume_common))
+    expect_reject("QA-FFA-03 forged subject without bytes cannot report new consumption", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, forged_consumption, subject_raw=None, **consume_common))
     expect_ok("F1 same journal existing consumption idempotent accepted with None raw only after closed checks", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=None, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
     expect_ok("F1 same journal existing consumption idempotent accepts matching supplied bytes", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
     expect_reject("F1 same journal existing consumption wrong supplied bytes rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes[:-1], **consume_common))
@@ -4710,17 +4855,23 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("F1 consumption exact proof raw bytes tamper rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_consumption_raw.replace(b'"STATE_ROOT_OWNER"', b'"STATE_ROOT_OWNER" '), **consume_common))
     offset_consumption = copy.deepcopy(proof_consumption); offset_consumption["consumed_at"] = "2026-12-29T08:20:00+08:00"
     expect_ok("RFC3339 consumption +08:00 consumed_at equals UTC instant accepted", lambda: None if oracle_trust_consumption(None, offset_consumption, subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
-    micro_consume_common = {**consume_common, "subject_verified_at": "2026-12-29T00:10:00.000009Z", "subject_not_after": "2026-12-29T00:20:00.000009Z", "now": datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc)}
-    micro_before = copy.deepcopy(proof_consumption); micro_before["consumed_at"] = "2026-12-29T00:10:00.000001Z"
-    expect_reject("QA-FFA-04 consumption before verified_at by 8 microseconds rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, micro_before, subject_raw=proof_base_bytes, **micro_consume_common))
-    micro_equal = copy.deepcopy(proof_consumption); micro_equal["consumed_at"] = "2026-12-29T00:10:00.000009Z"
-    expect_ok("QA-FFA-04 consumption equals verified_at microsecond boundary accepted", lambda: None if oracle_trust_consumption(None, micro_equal, subject_raw=proof_base_bytes, **micro_consume_common) == "NEW_SUBJECT_CONSUMED" else False)
-    micro_after = copy.deepcopy(proof_consumption); micro_after["consumed_at"] = "2026-12-29T00:10:00.000010Z"
-    expect_ok("QA-FFA-04 consumption 1 microsecond after verified_at accepted", lambda: None if oracle_trust_consumption(None, micro_after, subject_raw=proof_base_bytes, **micro_consume_common) == "NEW_SUBJECT_CONSUMED" else False)
-    micro_reverse_common = {**micro_consume_common, "subject_verified_at": "2026-12-29T00:10:00.000001Z"}
-    expect_ok("QA-FFA-04 consumption reverse verified_at .000001Z < consumed_at .000009Z accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(micro_equal), subject_raw=proof_base_bytes, **micro_reverse_common) == "NEW_SUBJECT_CONSUMED" else False)
-    micro_boundary_common = {**micro_consume_common, "subject_verified_at": "2026-12-29T00:10:00.000001Z", "subject_not_after": "2026-12-29T00:10:00.000009Z", "now": datetime(2026, 12, 29, 0, 10, 0, 10, tzinfo=timezone.utc)}
-    expect_reject("QA-FFA-04 consumption at not_after microsecond equality rejected", "proof/evidence future-issued expired or at not_after boundary", lambda: oracle_trust_consumption(None, copy.deepcopy(micro_equal), subject_raw=proof_base_bytes, **micro_boundary_common))
+
+    def proof_time_consumption(verified_at: str, not_after: str, consumed_at: str, now: datetime) -> tuple[dict[str, Any], bytes, dict[str, Any]]:
+        timed_proof = copy.deepcopy(proof_base); timed_proof.update({"verified_at": verified_at, "not_after": not_after})
+        timed_proof_raw = canonical_v1_bytes(timed_proof)
+        timed_consumption = copy.deepcopy(proof_consumption); timed_consumption.update({"consumed_at": consumed_at, "subject_raw_byte_length": len(timed_proof_raw), "subject_raw_sha256": hashlib.sha256(timed_proof_raw).hexdigest()})
+        timed_common = {"protected_context": {**consume_protected, "now": now}, "subject_context": consume_subject}
+        return timed_consumption, timed_proof_raw, timed_common
+    micro_before, micro_before_raw, micro_before_common = proof_time_consumption("2026-12-29T00:10:00.000009Z", "2026-12-29T00:20:00.000009Z", "2026-12-29T00:10:00.000001Z", datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc))
+    expect_reject("QA-FFA-04 consumption before verified_at by 8 microseconds rejected", "consumption time outside verified_at/not_after window", lambda: oracle_trust_consumption(None, micro_before, subject_raw=micro_before_raw, **micro_before_common))
+    micro_equal, micro_equal_raw, micro_equal_common = proof_time_consumption("2026-12-29T00:10:00.000009Z", "2026-12-29T00:20:00.000009Z", "2026-12-29T00:10:00.000009Z", datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc))
+    expect_ok("QA-FFA-04 consumption equals verified_at microsecond boundary accepted", lambda: None if oracle_trust_consumption(None, micro_equal, subject_raw=micro_equal_raw, **micro_equal_common) == "NEW_SUBJECT_CONSUMED" else False)
+    micro_after, micro_after_raw, micro_after_common = proof_time_consumption("2026-12-29T00:10:00.000009Z", "2026-12-29T00:20:00.000009Z", "2026-12-29T00:10:00.000010Z", datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc))
+    expect_ok("QA-FFA-04 consumption 1 microsecond after verified_at accepted", lambda: None if oracle_trust_consumption(None, micro_after, subject_raw=micro_after_raw, **micro_after_common) == "NEW_SUBJECT_CONSUMED" else False)
+    micro_reverse, micro_reverse_raw, micro_reverse_common = proof_time_consumption("2026-12-29T00:10:00.000001Z", "2026-12-29T00:20:00.000009Z", "2026-12-29T00:10:00.000009Z", datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc))
+    expect_ok("QA-FFA-04 consumption reverse verified_at .000001Z < consumed_at .000009Z accepted", lambda: None if oracle_trust_consumption(None, micro_reverse, subject_raw=micro_reverse_raw, **micro_reverse_common) == "NEW_SUBJECT_CONSUMED" else False)
+    micro_boundary, micro_boundary_raw, micro_boundary_common = proof_time_consumption("2026-12-29T00:10:00.000001Z", "2026-12-29T00:10:00.000009Z", "2026-12-29T00:10:00.000009Z", datetime(2026, 12, 29, 0, 10, 0, 10, tzinfo=timezone.utc))
+    expect_reject("QA-FFA-04 consumption at not_after microsecond equality rejected", "proof/evidence future-issued expired or at not_after boundary", lambda: oracle_trust_consumption(None, micro_boundary, subject_raw=micro_boundary_raw, **micro_boundary_common))
     frac7_consumption = copy.deepcopy(proof_consumption); frac7_consumption["consumed_at"] = "2026-12-29T00:10:00.0000009Z"; frac7_consumption_before = copy.deepcopy(frac7_consumption)
     expect_reject("QA-FFA-04 consumption 7-digit fraction rejected fail-closed", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, frac7_consumption, subject_raw=proof_base_bytes, **consume_common))
     expect_ok("QA-FFA-04 consumption 7-digit fraction failure leaves input unchanged", lambda: None if frac7_consumption == frac7_consumption_before else False)
@@ -4729,46 +4880,67 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     overflow_consumption = copy.deepcopy(proof_consumption); overflow_consumption["consumed_at"] = "9999-12-31T23:59:59-23:59"; overflow_consumption_before = copy.deepcopy(overflow_consumption)
     expect_reject("QA-FFA-05 consumption UTC normalization overflow rejected controlled", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, overflow_consumption, subject_raw=proof_base_bytes, **consume_common))
     expect_ok("QA-FFA-05 consumption overflow failure leaves input unchanged", lambda: None if overflow_consumption == overflow_consumption_before else False)
-    qa_consumption = copy.deepcopy(proof_consumption); qa_consumption.update({"consumption_event_id": "95959595-9595-4595-8595-959595959595", "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "qa_harness_ref": "task_da1e04f3b99b"})
-    qa_consume_expected = {**consume_common, "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "expected_actor_binding": d2}
-    expect_ok("QA-FFA-03 configured QA consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes, **qa_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
-    bl03_consumption = copy.deepcopy(proof_consumption); bl03_consumption.update({"consumption_event_id": "96969696-9696-4696-8696-969696969696", "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "actor_binding_digest": d3, "actor_trust_anchor_id": anchor_ids["bl03_issuer"], "qa_harness_ref": None})
-    bl03_consume_expected = {**consume_common, "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "qa_ref": None, "authorization_source": "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE", "expected_actor_binding": d3}
-    expect_ok("QA-FFA-03 configured BL03 consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes, **bl03_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
-    expect_reject("QA-FFA-03 BL03 consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **bl03_consume_expected))
-    bad_bl03_len = copy.deepcopy(bl03_consumption); bad_bl03_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 BL03 consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_bl03_len, subject_raw=proof_base_bytes, **bl03_consume_expected))
-    bad_bl03_hash = copy.deepcopy(bl03_consumption); bad_bl03_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 BL03 consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_bl03_hash, subject_raw=proof_base_bytes, **bl03_consume_expected))
-    expect_reject("QA-FFA-03 QA consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **qa_consume_expected))
-    bad_qa_len = copy.deepcopy(qa_consumption); bad_qa_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 QA consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_qa_len, subject_raw=proof_base_bytes, **qa_consume_expected))
-    bad_qa_hash = copy.deepcopy(qa_consumption); bad_qa_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 QA consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_qa_hash, subject_raw=proof_base_bytes, **qa_consume_expected))
-    bad_reg_cons, bad_reg_cons_bytes, bad_reg_cons_sha, _bad_auth, _bad_auth_expected = registry_repinned(lambda es: es[1].__setitem__("unexpected_extra", "garbage"))
-    bad_cons_registry = copy.deepcopy(proof_consumption); bad_cons_registry["trust_anchor_registry_sha256"] = bad_reg_cons_sha
-    expect_reject("QA-FFA-03 registry sibling extra blocks consumption", "configured trust-anchor registry closed schema invalid", lambda: oracle_trust_consumption(None, bad_cons_registry, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_cons, "registry_bytes": bad_reg_cons_bytes, "expected_registry_sha256": bad_reg_cons_sha}))
-    bad_reg_dup, bad_reg_dup_bytes, bad_reg_dup_sha, _bad_auth_dup, _bad_expected_dup = registry_repinned(lambda es: es.append({**copy.deepcopy(es[1]), "anchor_binding_digest": "7" * 64}))
-    bad_cons_dup = copy.deepcopy(proof_consumption); bad_cons_dup["trust_anchor_registry_sha256"] = bad_reg_dup_sha
-    expect_reject("QA-FFA-03 registry duplicate sibling blocks consumption", "configured trust-anchor registry duplicate anchor IDs", lambda: oracle_trust_consumption(None, bad_cons_dup, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_dup, "registry_bytes": bad_reg_dup_bytes, "expected_registry_sha256": bad_reg_dup_sha}))
 
-    # H-CONS-001: arbitrary bytes or caller-self-consistent identity/digest cannot create consumption.
+    qa_proof_raw = canonical_v1_bytes(proof_qa)
+    qa_consumption = copy.deepcopy(proof_consumption); qa_consumption.update({"consumption_event_id": "95959595-9595-4595-8595-959595959595", "subject_raw_byte_length": len(qa_proof_raw), "subject_raw_sha256": hashlib.sha256(qa_proof_raw).hexdigest(), "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "qa_harness_ref": "task_da1e04f3b99b"})
+    qa_consume_common = {"protected_context": {**consume_protected, "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "actor_binding_digest": d2}, "subject_context": consume_subject}
+    expect_ok("QA-FFA-03 configured QA consumption exact matching proof bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=qa_proof_raw, **qa_consume_common) == "NEW_SUBJECT_CONSUMED" else False)
+    bl03_proof_raw = canonical_v1_bytes(proof_bl03)
+    bl03_consumption = copy.deepcopy(proof_consumption); bl03_consumption.update({"consumption_event_id": "96969696-9696-4696-8696-969696969696", "subject_raw_byte_length": len(bl03_proof_raw), "subject_raw_sha256": hashlib.sha256(bl03_proof_raw).hexdigest(), "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "actor_binding_digest": d3, "actor_trust_anchor_id": anchor_ids["bl03_issuer"], "qa_harness_ref": None})
+    bl03_consume_common = {"protected_context": {**consume_protected, "actor_kind": "AUTHORIZED_BL03_MIGRATION_SOURCE", "qa_ref": None, "authorization_source": "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE", "actor_binding_digest": d3}, "subject_context": consume_subject}
+    expect_ok("QA-FFA-03 configured BL03 consumption exact matching proof bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=bl03_proof_raw, **bl03_consume_common) == "NEW_SUBJECT_CONSUMED" else False)
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=bl03_proof_raw[:-1] + b"!", **bl03_consume_common))
+    bad_bl03_len = copy.deepcopy(bl03_consumption); bad_bl03_len["subject_raw_byte_length"] += 1
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_len, subject_raw=bl03_proof_raw, **bl03_consume_common))
+    bad_bl03_hash = copy.deepcopy(bl03_consumption); bad_bl03_hash["subject_raw_sha256"] = "e" * 64
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_hash, subject_raw=bl03_proof_raw, **bl03_consume_common))
+    expect_reject("QA-FFA-03 QA consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=qa_proof_raw[:-1] + b"!", **qa_consume_common))
+    bad_qa_len = copy.deepcopy(qa_consumption); bad_qa_len["subject_raw_byte_length"] += 1
+    expect_reject("QA-FFA-03 QA consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_len, subject_raw=qa_proof_raw, **qa_consume_common))
+    bad_qa_hash = copy.deepcopy(qa_consumption); bad_qa_hash["subject_raw_sha256"] = "e" * 64
+    expect_reject("QA-FFA-03 QA consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_hash, subject_raw=qa_proof_raw, **qa_consume_common))
+    bad_reg_cons, bad_reg_cons_bytes, bad_reg_cons_sha, _bad_auth, _bad_auth_expected = registry_repinned(lambda es: es[1].__setitem__("unexpected_extra", "garbage"))
+    bad_reg_proof = copy.deepcopy(proof_base); bad_reg_proof["trust_anchor_registry_sha256"] = bad_reg_cons_sha
+    bad_reg_proof_raw = canonical_v1_bytes(bad_reg_proof)
+    bad_cons_registry = copy.deepcopy(proof_consumption); bad_cons_registry.update({"trust_anchor_registry_sha256": bad_reg_cons_sha, "subject_raw_byte_length": len(bad_reg_proof_raw), "subject_raw_sha256": hashlib.sha256(bad_reg_proof_raw).hexdigest()})
+    bad_reg_context = {**consume_protected, "registry": bad_reg_cons, "registry_bytes": bad_reg_cons_bytes, "registry_sha256": bad_reg_cons_sha}
+    expect_reject("QA-FFA-03 registry sibling extra blocks consumption", "configured trust-anchor registry closed schema invalid", lambda: oracle_trust_consumption(None, bad_cons_registry, subject_raw=bad_reg_proof_raw, protected_context=bad_reg_context, subject_context=consume_subject))
+    bad_reg_dup, bad_reg_dup_bytes, bad_reg_dup_sha, _bad_auth_dup, _bad_expected_dup = registry_repinned(lambda es: es.append({**copy.deepcopy(es[1]), "anchor_binding_digest": "7" * 64}))
+    bad_dup_proof = copy.deepcopy(proof_base); bad_dup_proof["trust_anchor_registry_sha256"] = bad_reg_dup_sha
+    bad_dup_proof_raw = canonical_v1_bytes(bad_dup_proof)
+    bad_cons_dup = copy.deepcopy(proof_consumption); bad_cons_dup.update({"trust_anchor_registry_sha256": bad_reg_dup_sha, "subject_raw_byte_length": len(bad_dup_proof_raw), "subject_raw_sha256": hashlib.sha256(bad_dup_proof_raw).hexdigest()})
+    bad_dup_context = {**consume_protected, "registry": bad_reg_dup, "registry_bytes": bad_reg_dup_bytes, "registry_sha256": bad_reg_dup_sha}
+    expect_reject("QA-FFA-03 registry duplicate sibling blocks consumption", "configured trust-anchor registry duplicate anchor IDs", lambda: oracle_trust_consumption(None, bad_cons_dup, subject_raw=bad_dup_proof_raw, protected_context=bad_dup_context, subject_context=consume_subject))
+
+    # H-CONS-001: validation is internally dispatched and no caller-supplied callback or expected subject identity is accepted.
     arbitrary_subject = b"arbitrary-non-proof-consumption-bytes"
     arbitrary_cons = copy.deepcopy(proof_consumption); arbitrary_cons["subject_raw_byte_length"] = len(arbitrary_subject); arbitrary_cons["subject_raw_sha256"] = hashlib.sha256(arbitrary_subject).hexdigest()
-    arbitrary_common = {**consume_common, "expected_subject_raw_byte_length": len(arbitrary_subject), "expected_subject_raw_sha256": hashlib.sha256(arbitrary_subject).hexdigest()}
-    expect_reject("H-CONS-001 arbitrary nonempty bytes with caller-self-consistent digest rejected", "invalid canonical JSON", lambda: oracle_trust_consumption(None, arbitrary_cons, subject_raw=arbitrary_subject, **arbitrary_common))
+    expect_reject("H-CONS-001 arbitrary nonempty bytes with self-consistent digest rejected", "invalid canonical JSON", lambda: oracle_trust_consumption(None, arbitrary_cons, subject_raw=arbitrary_subject, **consume_common))
     fake_subject_obj = {"proof_id": proof_id}; fake_subject_raw = canonical_v1_bytes(fake_subject_obj)
     fake_subject_cons = copy.deepcopy(proof_consumption); fake_subject_cons["subject_raw_byte_length"] = len(fake_subject_raw); fake_subject_cons["subject_raw_sha256"] = hashlib.sha256(fake_subject_raw).hexdigest()
-    fake_subject_common = {**consume_common, "expected_subject_raw_byte_length": len(fake_subject_raw), "expected_subject_raw_sha256": hashlib.sha256(fake_subject_raw).hexdigest()}
-    expect_reject("H-CONS-001 canonical arbitrary JSON with self-consistent digest rejected by closed proof schema", "closed proof/evidence", lambda: oracle_trust_consumption(None, fake_subject_cons, subject_raw=fake_subject_raw, **fake_subject_common))
-    expect_reject("H-CONS-001 expected subject schema mismatch rejected", "independent expected subject schema", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_schema_def": "migration_backup_evidence"}))
-    expect_reject("H-CONS-001 independent expected subject ID mismatch rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_subject_id": "67676767-6767-4767-8767-676767676767"}))
-    expect_reject("H-CONS-001 independent expected subject digest mismatch rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_subject_raw_sha256": "e" * 64}))
-    expect_reject("H-CONS-001 wrong expected root rejected", "actor/task/root binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_root_binding": "e" * 64}))
-    expect_reject("H-CONS-001 wrong expected epoch rejected", "authority epoch binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_epoch_pin": 1}))
-    def reject_subject(obj, raw):
-        raise ContractError("subject oracle rejected proof contents")
-    expect_reject("H-CONS-001 subject proof oracle rejection blocks consumption", "subject oracle rejected proof contents", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_validator": reject_subject}))
+    expect_reject("H-CONS-001 canonical arbitrary JSON with self-consistent digest rejected by closed proof schema", "closed proof/evidence", lambda: oracle_trust_consumption(None, fake_subject_cons, subject_raw=fake_subject_raw, **consume_common))
+    wrong_subject_kind = copy.deepcopy(proof_consumption); wrong_subject_kind.update({"subject_kind": "MIGRATION_BACKUP_EVIDENCE", "operation_kind": "LEGACY_2_0_MIGRATION"})
+    expect_reject("H-CONS-001 proof raw under migration subject kind rejected by fixed schema dispatch", "closed proof/evidence", lambda: oracle_trust_consumption(None, wrong_subject_kind, subject_raw=proof_base_bytes, protected_context=consume_protected, subject_context=migration_consume_subject))
+    wrong_subject_id = copy.deepcopy(proof_consumption); wrong_subject_id["subject_id"] = "67676767-6767-4767-8767-676767676767"
+    expect_reject("H-CONS-001 candidate subject ID differing from verified raw proof ID rejected", "internally verified subject identity", lambda: oracle_trust_consumption(None, wrong_subject_id, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("H-CONS-001 candidate subject digest differing from verified raw proof rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("H-CONS-001 candidate subject length differing from verified raw proof rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("H-CONS-001 wrong protected root binding rejected before consumption", "pre-r1 proof root binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context={**consume_protected, "root_binding_digest": "e" * 64}, subject_context=consume_subject))
+    expect_reject("H-CONS-001 wrong protected epoch binding rejected", "authority epoch binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context={**consume_protected, "epoch_pin": 1}, subject_context=consume_subject))
+    expect_reject("H-CONS-001 wrong protected registry digest rejected", "pre-r1 proof configured trust registry mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context={**consume_protected, "registry_sha256": "0" * 64}, subject_context=consume_subject))
+    expect_reject("H-CONS-001 wrong protected actor context rejected before proof verification", "pre-r1 proof actor/task mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context={**consume_protected, "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b", "actor_binding_digest": d2, "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"}, subject_context=consume_subject))
+    try:
+        oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_validator": lambda obj, raw: True})
+    except TypeError as exc:
+        record("H-CONS-001 malicious subject_validator callback injection cannot bind to public oracle", "TypeError", f"TypeError: {exc}")
+    else:
+        record("H-CONS-001 malicious subject_validator callback injection cannot bind to public oracle", "TypeError", "NO_EXCEPTION")
+    expect_reject("H-CONS-001 subject_context extra validator callback rejected by closed context", "subject verification context closed exact fields required", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context=consume_protected, subject_context={**consume_subject, "subject_validator": lambda obj, raw: True}))
+    expect_reject("H-CONS-001 protected_context injected validation override rejected by closed context", "protected composition context closed exact fields required", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context={**consume_protected, "subject_validator": lambda obj, raw: True}, subject_context=consume_subject))
+    forged_proof = copy.deepcopy(proof_base); forged_proof["key_sha256"] = hashlib.sha256(key2).hexdigest()
+    forged_proof_raw = canonical_v1_bytes(forged_proof)
+    forged_proof_cons = copy.deepcopy(proof_consumption); forged_proof_cons.update({"subject_raw_byte_length": len(forged_proof_raw), "subject_raw_sha256": hashlib.sha256(forged_proof_raw).hexdigest()})
+    expect_reject("H-CONS-001 closed-shape semantically forged proof key binding rejected internally", "pre-r1 proof key identity/length mismatch", lambda: oracle_trust_consumption(None, forged_proof_cons, subject_raw=forged_proof_raw, **consume_common))
 
     provisioning_journal = {"record_type": "installation_key_provisioning_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal_consumption_id, "tool_id": "adbflow.install.key_provisioning", "tool_version": "r2", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "actor_trust_anchor_id": anchor_ids["owner_proof"], "state_root_binding_digest": root_binding, "authorization_evidence_sha256": owner_auth_sha, "authorization_evidence_byte_length": len(owner_auth_raw), "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "proof_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "proof_id": proof_id, "stage": "PREPARED_ACL_ENFORCED", "key_path": "auth/authority-map.key", "commitment_path": "auth/authority-map.commitment.json", "key_byte_length": 32, "epoch_state": "PINNED", "epoch_pin": 0, "created_at": verified_time, "updated_at": verified_time, "never_public": True, "qa_harness_ref": None, "proof_consumption_event_id": consumption_id, "proof_consumed_at": proof_consumption["consumed_at"], "proof_consumption_sha256": hashlib.sha256(proof_consumption_raw).hexdigest(), "proof_consumption_byte_length": len(proof_consumption_raw), "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha}
     def provisioning_pin_for(raw: bytes, journal_obj: dict[str, Any]) -> dict[str, Any]:

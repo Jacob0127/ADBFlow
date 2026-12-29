@@ -11273,7 +11273,7 @@
       "ordinary_cleanup_actor_contract"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
+    "r2_semantic_projection_sha256": "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -16539,6 +16539,7 @@
         "expected_qa_harness_ref",
         "expected_authorization_token"
       ],
+      "consumption_dispatch_rule": "oracle_trust_consumption accepts only a closed protected_context plus subject_raw and a subject-kind-closed subject_context. It has no validation callback, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at or subject_not_after parameter. It derives schema, subject ID and exact raw length/SHA internally from the canonical raw proof/evidence and fixed-dispatches oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence.",
       "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance.",
       "closed_schema_gate": "Every standalone and integrated authorization, proof, backup, consumption and provisioning/bootstrap main entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
       "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, fractional seconds beyond 6 digits, out-of-range UTC normalization, invalid epoch pair or time order fails closed with zero transition/zero success summary.",
@@ -16762,8 +16763,44 @@
       "migration journal pins backup evidence ID/exact bytes length+SHA256, consumption event ID/exact bytes length+SHA256/consumed_at",
       "both operation journals pin authorization evidence exact bytes length+SHA256 and configured trust-anchor registry ID/exact digest"
     ],
-    "fresh_decision_subject_raw": "A fresh consumption decision requires actual subject_raw bytes plus independent expected subject schema kind, subject ID, raw length and raw SHA-256. The oracle parses canonical raw bytes, validates their closed proof/evidence schema and configured proof/evidence validation callback, and only then may return NEW_SUBJECT_CONSUMED. Arbitrary nonempty bytes or caller-supplied self-consistent digest/identity is insufficient. An idempotent same-journal replay may omit raw bytes only after candidate exact equality with existing immutable consumption record is established.",
-    "subject_validation_rule": "oracle_trust_consumption must receive subject_schema_def, expected_subject_id, expected_subject_raw_byte_length, expected_subject_raw_sha256 and subject_validator; fresh records require raw bytes and run oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence before create-if-absent."
+    "fresh_decision_subject_raw": "A fresh consumption decision requires actual subject_raw bytes. The oracle selects the closed proof/evidence schema and compiled validator solely from candidate subject_kind, recomputes raw length/SHA, parses exact canonical JSON V1 bytes, derives subject_id from the verified raw record, validates the proof/evidence against configured trust and protected binding context, and only then may return NEW_SUBJECT_CONSUMED. No caller-supplied validation callback, schema name, subject ID, raw length/SHA or subject timestamp can override internal dispatch. Arbitrary nonempty bytes or a caller-self-consistent digest/identity is insufficient. An idempotent same-journal replay may omit raw bytes only after exact candidate equality with the existing immutable consumption record is established.",
+    "subject_validation_rule": "oracle_trust_consumption has only keyword-only closed protected_context, subject_raw and closed subject_context parameters. protected_context supplies now/schema/configured registry and validated journal/current-epoch/key/actor bindings; subject_context supplies protected verification artifacts only and is closed per subject kind. Any extra key, including subject_validator or a replacement validator, is rejected. Fresh decisions dispatch internally by subject_kind to oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence; both verify raw length/SHA, identity, issuer/source anchors, root, authorization hash, key/backup/legacy bindings and time before create-if-absent.",
+    "protected_context_fields": [
+      "now",
+      "full_schema",
+      "registry",
+      "registry_bytes",
+      "registry_id",
+      "registry_sha256",
+      "actor_kind",
+      "qa_ref",
+      "authorization_source",
+      "actor_binding_digest",
+      "root_binding_digest",
+      "installation_binding_digest",
+      "epoch_state",
+      "epoch_pin",
+      "authorization_evidence_sha256"
+    ],
+    "subject_verification_context": {
+      "PRE_R1_KEY_UPGRADE_PROOF": [
+        "key",
+        "canonical",
+        "alias",
+        "masked",
+        "ref",
+        "backup_manifest_bytes"
+      ],
+      "MIGRATION_BACKUP_EVIDENCE": [
+        "backup_manifest_raw",
+        "raw_legacy_bytes"
+      ]
+    },
+    "trusted_dispatch": {
+      "PRE_R1_KEY_UPGRADE_PROOF": "oracle_pre_r1_upgrade_proof",
+      "MIGRATION_BACKUP_EVIDENCE": "oracle_migration_backup_evidence"
+    },
+    "callback_or_expectation_injection": "FAIL_CLOSED: subject_validator, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at and subject_not_after are not public oracle parameters; adding any of them to protected_context or subject_context is rejected by the closed exact-field gate."
   },
   "trust_time_policy": {
     "policy_id": "F1_STRICT_RFC3339_AND_BOUNDARIES",
@@ -17137,7 +17174,7 @@
     ],
     "reviewed_candidate_commit": null,
     "reviewed_candidate_tree": null,
-    "semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
+    "semantic_projection_sha256": "f4d4ec76520deb2eb2d9134afb084410ccdb86081dfdbc3d5968ebe7f845e1f1",
     "blocked_until": "ARCHITECT_SIGNS_AND_FREEZES_EXACT_R2_OBJECT_AND_INDEPENDENT_QA_REVIEWS_THAT_OBJECT",
     "scope": "No runtime migration, runtime authority, release, certification, API37, real-device validation or product PASS is authorized by this unsigned candidate.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
@@ -20851,9 +20888,9 @@
     ],
     "installation_binding_formula": "lowercase_hex(SHA-256(ASCII(\"adbflow.authorization.installation_binding.v1\") || 0x00 || exact32 valid K)) stored only ACL internally",
     "cross_root_or_installation_reuse": "REJECT fail-closed: the same authorization/consumption context or subject cannot authorize or consume under another root, installation, task, epoch or operation.",
-    "fresh_consumption": "Requires explicit exact subject_raw; closed validation of the actual proof/evidence schema, compiled independent registry/anchor, expected raw digest/identity and exact content before create-if-absent consumption. Arbitrary nonempty bytes or caller-supplied expected digest are insufficient.",
+    "fresh_consumption": "Requires explicit exact subject_raw; the oracle derives closed proof/evidence schema, subject ID, raw length and raw SHA-256 internally, then compiled fixed dispatch validates configured registry/anchor and protected actor/root/epoch/key/backup bindings before create-if-absent consumption. Arbitrary nonempty bytes, caller-supplied expected digest or any injected validation callback are insufficient and the latter is not accepted by the public signature or closed context.",
     "idempotent_replay": "Only the same journal, same registers all binding fields and exact existing immutable record may replay without raw bytes; cross-journal/rollback/root/task/epoch/operation replay is rejected and never releases consumption.",
-    "independent_production_registry": "Caller cannot simultaneously provide registry bytes and expected digest as self-authority; production composition loads and pins them independently as specified by production_trust_composition_policy."
+    "independent_production_registry": "Candidate subject bytes cannot supply or override their own expected identity, schema, digest or validator. protected_context is assembled by trusted production composition from the configured registry, validated operation journal, current verified epoch and protected installation key; subject_context contains only protected key/backup/legacy artifacts selected by fixed subject-kind dispatch."
   },
   "fact_id_index_persistence_policy": {
     "policy_id": "QA_CFC_DQ_009_DURABLE_FACT_ID_INDEX",
