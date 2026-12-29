@@ -30,24 +30,25 @@ def render(contract: dict[str, Any]) -> str:
     def w(line: str = "") -> None:
         out.append(line)
 
-    w("# AdbFlow v2.1 Option1 device_ref 候选契约（生成式可读索引）")
+    w("# AdbFlow v2.1 Option1 device_ref 权威冻结契约（生成式可读索引）")
     w()
     w("> 机器唯一权威：[contract_v2.json](../../src/adbflow/contract_v2.json)。结构性 companion：[contract_v2.schema.json](../../src/adbflow/contract_v2.schema.json)。本文由 `tools/render_contract_v2_doc.py` 从契约 JSON 生成；如有差异，以 JSON 为准。")
     w()
     w(f"契约标识：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。")
     w()
     review = contract["candidate_review"]
-    w(f"候选标识：`{contract['revision']['revision_id']}`；父权威提交：`{contract['revision']['parent_authority_commit']}`，仅作历史证据。架构师签发：`{review['architect_signoff']}`；独立 QA：`{review['independent_qa_signoff']}`；产品 PASS、发布、实现启动授权和真机执行均未宣称或授权。")
-    w(f"返工迭代：`{contract['revision']['candidate_iteration']}`；被替代未签候选 `{contract['revision']['supersedes_candidate_commit']}` 保持 HOLD/unsigned，不作为 runtime、最终 H0 或产品依据。")
+    w(f"权威修订：`{contract['revision']['revision_id']}`；父权威提交：`{contract['revision']['parent_authority_commit']}`，仅作历史证据。架构 freeze 签核：`{compact(review['architect_signoff'])}`；独立 QA：`{review['independent_qa_signoff']}`；产品 PASS、发布、最终 G1/G2、认证与真机执行均未宣称或授权。")
+    w(f"冻结迭代：`{contract['revision']['candidate_iteration']}`；被冻结的 reviewed unsigned 语义基线 `{contract['revision']['supersedes_candidate_commit']}` 仅作为历史 unsigned 对象，不单独构成最终权威；metadata-only freeze 不改变其语义投影。")
     w()
     w(f"冻结 v1 raw SHA-256（不可变 Git blob/LF archive 原始字节）：`{contract['v1_preservation_and_mapping']['v1_sha256']}`；Windows CRLF 工作树的 `{contract['v1_preservation_and_mapping']['worktree_crlf_auxiliary_sha256']}` 仅为辅助观察，不是权威或门禁。v1 与历史证据不继承 PASS。")
     w()
 
-    w("## 候选身份、Owner 决定与未签门")
+    w("## 权威冻结身份、Owner 决定与实现门")
     w()
     w(f"- 修订元数据：`{compact(contract['revision'])}`。")
     w(f"- Owner 决定：`{compact(review['owner_decision'])}`。")
-    w(f"- 架构师方向（待正式签发）：`{compact(review['architect_direction'])}`。")
+    w(f"- 历史架构师方向：`{compact(review['architect_direction'])}`。")
+    w(f"- 后续实现门：`{compact(contract['production_implementation_start'])}`。")
     w("- 从历史 90c 保留的语义：")
     for item in review["preserved_90c_semantics"]:
         w(f"  - {item}")
@@ -381,13 +382,13 @@ def render_review(contract: dict[str, Any]) -> str:
     def w(line: str = "") -> None:
         out.append(line)
 
-    w("# AdbFlow v2.1 Option1 device_ref 候选审阅与架构师待签报告")
+    w("# AdbFlow v2.1 Option1 device_ref 权威冻结与架构师签发报告")
     w()
-    w(f"候选：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。这是未签候选，不是当前权威、发布或实现授权。")
+    w(f"权威契约：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。架构师已批准 metadata-only freeze；独立 QA 最终签核仍待定，产品 PASS、发布、最终 G1/G2、认证与真机权限均未声明。")
     w()
     review = contract["candidate_review"]
-    w(f"父提交 `{contract['revision']['parent_authority_commit']}` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严，架构师提供正式候选方向但尚未签发 r1。架构师与独立 QA 均为 `{review['architect_signoff']}` / `{review['independent_qa_signoff']}`；未宣称产品 PASS、发布、实现启动或真机权限。")
-    w(f"本返工覆盖架构与独立 QA 对 `{review['prior_candidate_review']['commit']}` 的 HOLD（QA-FFA-05/06）：在保留 QA-FFA-04 全部 1-6 位分数秒拒绝、精确微秒排序与 801 回归，以及 QA-FFA-01/02/03、HOLD-1/HOLD-2、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 静态边界的基础上，所有跨记录 timestamp 身份/绑定/排序统一比较归一化 UTC 微秒 instant，绝不按字面字符串比较；UTC 边界归一化溢出以受控 ContractError/schema 拒绝，绝不泄漏 OverflowError。")
+    w(f"父提交 `{contract['revision']['parent_authority_commit']}` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严。架构师于 2026-12-30 对 reviewed unsigned candidate `{review['architect_signoff']['reviewed_candidate_commit']}` 给出 APPROVED_FOR_FREEZE / 语义签发批准（projection `{review['architect_signoff']['semantic_projection_sha256']}`，counts 14/46/230/142）；独立 QA 对同一 unsigned 静态内容接受并解除静态 HOLD（QA HEAD `{review['independent_qa_static_review']['qa_branch_head']}`），但正式 independent_qa_signoff 仍为 PENDING_NOT_SIGNED。合同技术复核不等同产品、运行时或真机签核。")
+    w("被冻结的 9ef7 语义基线已保留 QA-FFA-04 全部 1-6 位分数秒拒绝、精确微秒排序、QA-FFA-05 跨记录 instant 等价与 QA-FFA-06 边界溢出受控拒绝，以及 QA-FFA-01/02/03、HOLD-1/HOLD-2、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 静态边界；本次 commit 仅追加 freeze 元数据与生成状态文本，不修改任何语义、schema 语义或测试向量。")
     w()
     w("## M7 精确变更与 90c 不变语义")
     w()
@@ -462,11 +463,11 @@ def render_review(contract: dict[str, Any]) -> str:
     for case in oracle["reject_cases"]:
         w(f"| REJECT | `{case['id']}` | `{case['expected']}` |")
     w()
-    w("## 架构师待签与未决点")
+    w("## 权威 freeze 记录、独立 QA 待签与未来门禁")
     w()
     for item in review["remaining_signoff_questions"]:
         w(f"- {item}")
-    w("- r1 候选未签；任何签发必须明确合约字节、语义投影、修订元数据与剩余规则的裁决，并保留独立 QA 与所有真机/认证冻结。")
+    w("- 本 metadata-only freeze commit 已提交；仍待架构对精确 freeze commit 做哈希/范围核验，之后才可启动 M7 runtime/隔离集成。独立 QA 最终签核、产品 PASS、最终 G1/G2、认证、API37 与真机执行保持 pending/frozen。")
     w()
     w("## 可复现生成、校验与损坏注入")
     w()

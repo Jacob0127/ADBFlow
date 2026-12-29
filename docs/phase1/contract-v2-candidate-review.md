@@ -1,9 +1,9 @@
-# AdbFlow v2.1 Option1 device_ref 候选审阅与架构师待签报告
+# AdbFlow v2.1 Option1 device_ref 权威冻结与架构师签发报告
 
-候选：`adbflow-phase1-v2-hardened-r1`；schema：`2.1`；状态：`CANDIDATE_PENDING_ARCHITECT_SIGNOFF`。这是未签候选，不是当前权威、发布或实现授权。
+权威契约：`adbflow-phase1-v2-hardened-r1`；schema：`2.1`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。架构师已批准 metadata-only freeze；独立 QA 最终签核仍待定，产品 PASS、发布、最终 G1/G2、认证与真机权限均未声明。
 
-父提交 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严，架构师提供正式候选方向但尚未签发 r1。架构师与独立 QA 均为 `PENDING_NOT_SIGNED` / `PENDING_NOT_SIGNED`；未宣称产品 PASS、发布、实现启动或真机权限。
-本返工覆盖架构与独立 QA 对 `b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d` 的 HOLD（QA-FFA-05/06）：在保留 QA-FFA-04 全部 1-6 位分数秒拒绝、精确微秒排序与 801 回归，以及 QA-FFA-01/02/03、HOLD-1/HOLD-2、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 静态边界的基础上，所有跨记录 timestamp 身份/绑定/排序统一比较归一化 UTC 微秒 instant，绝不按字面字符串比较；UTC 边界归一化溢出以受控 ContractError/schema 拒绝，绝不泄漏 OverflowError。
+父提交 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 的 90c v2.0 仅作历史证据保留；Owner Item132 批准 Option1 公开/内部身份治理加严。架构师于 2026-12-30 对 reviewed unsigned candidate `9ef7c29161770e0446014316e20e1fa33f91ae18` 给出 APPROVED_FOR_FREEZE / 语义签发批准（projection `b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4`，counts 14/46/230/142）；独立 QA 对同一 unsigned 静态内容接受并解除静态 HOLD（QA HEAD `d7440f3d1b28cd931f597900ced90587eb5b6e3f`），但正式 independent_qa_signoff 仍为 PENDING_NOT_SIGNED。合同技术复核不等同产品、运行时或真机签核。
+被冻结的 9ef7 语义基线已保留 QA-FFA-04 全部 1-6 位分数秒拒绝、精确微秒排序、QA-FFA-05 跨记录 instant 等价与 QA-FFA-06 边界溢出受控拒绝，以及 QA-FFA-01/02/03、HOLD-1/HOLD-2、QA-B077-01 至 QA-B077-08、F1/F4、真实 90c fixture、H1/H2 与 QA-84D-03 静态边界；本次 commit 仅追加 freeze 元数据与生成状态文本，不修改任何语义、schema 语义或测试向量。
 
 ## M7 精确变更与 90c 不变语义
 
@@ -113,12 +113,12 @@
 | REJECT | `placeholder_with_trusted_nonnull_ref` | `REJECT_PLACEHOLDER_TRUSTED_COMBINATION` |
 | REJECT | `shape_only_alias_claimed_runtime_trusted` | `REJECT_SHAPE_ONLY_TRUST` |
 
-## 架构师待签与未决点
+## 权威 freeze 记录、独立 QA 待签与未来门禁
 
-- Architect semantic and release signoff decision on this reworked unsigned candidate bytes.
-- Independent QA validation of the closed state machines, crash recovery, raw-byte fidelity and public projections.
-- Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations.
-- r1 候选未签；任何签发必须明确合约字节、语义投影、修订元数据与剩余规则的裁决，并保留独立 QA 与所有真机/认证冻结。
+- Architect final hash/scope verification of this exact metadata-only freeze commit before M7 runtime implementation start.
+- Independent QA final signoff remains pending; its static technical review accepted the exact unsigned 9ef7c291 content and lifted the static HOLD only.
+- Concrete production operator/recovery command binding remains for authorized runtime implementation; this contract keeps the protected non-public entry outside the 14 ordinary ADB operations.
+- 本 metadata-only freeze commit 已提交；仍待架构对精确 freeze commit 做哈希/范围核验，之后才可启动 M7 runtime/隔离集成。独立 QA 最终签核、产品 PASS、最终 G1/G2、认证、API37 与真机执行保持 pending/frozen。
 
 ## 可复现生成、校验与损坏注入
 

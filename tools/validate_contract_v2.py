@@ -186,12 +186,51 @@ def oracle_closed_schema(record: object, full_schema: dict[str, Any], def_name: 
 V1_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
 V1_WORKTREE_CRLF_AUXILIARY_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
 SEMANTIC_PROJECTION_SHA256 = "b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4"
-REWORKED_CANDIDATE_COMMIT = "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d"
+REVIEWED_FROZEN_CANDIDATE_COMMIT = "9ef7c29161770e0446014316e20e1fa33f91ae18"
+REVIEWED_FROZEN_CANDIDATE_TREE = "5856dd2dd2def803ad330dc7e5447c4c53083512"
+QA_STATIC_REVIEW_HEAD = "d7440f3d1b28cd931f597900ced90587eb5b6e3f"
 OLD_COMMIT = "90c5b5f0fec5406e94a8342a12598a680a63aec1"
 OLD_CONTRACT_ID = "adbflow-phase1-v2-hardened"
 NEW_CONTRACT_ID = "adbflow-phase1-v2-hardened-r1"
 NEW_SCHEMA_VERSION = "2.1"
-CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
+FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
+AUTHORITY_STATUS = FROZEN_STATUS
+ARCHITECT_SIGNOFF = {
+    "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+    "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+    "reviewed_candidate_commit": REVIEWED_FROZEN_CANDIDATE_COMMIT,
+    "reviewed_candidate_tree": REVIEWED_FROZEN_CANDIDATE_TREE,
+    "semantic_projection_sha256": SEMANTIC_PROJECTION_SHA256,
+    "approved_date": "2026-12-30",
+    "approved_counts": {"operations": 14, "reasons": 46, "rows": 230, "v1_pairs": 142},
+    "scope": "v2.1 Option1 static contract, schema, generated docs, renderer and validator/oracle semantics",
+}
+QA_STATIC_REVIEW = {
+    "reviewer": "workflow-qa-eng",
+    "reviewed_unsigned_candidate_commit": REVIEWED_FROZEN_CANDIDATE_COMMIT,
+    "technical_review_status": "STATIC_CONTRACT_AND_TOOLS_CONTENT_TECHNICAL_REVIEW_ACCEPTED_HOLD_LIFTED",
+    "qa_branch_head": QA_STATIC_REVIEW_HEAD,
+    "report_reference": "workflow-qa-eng independent static review of exact unsigned candidate 9ef7c29161770e0446014316e20e1fa33f91ae18 relayed by coordinator 2026-12-30",
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+    "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+    "scope": "static contract and tools technical review only; no runtime, product, release, certification or real-device signoff",
+}
+PRODUCTION_IMPLEMENTATION_START = {
+    "status": "CONDITIONALLY_AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+    "authorization_basis": ["OWNER_ITEM132_OPTION1_APPROVAL_2026-12-29", "ARCHITECT_APPROVED_FOR_FREEZE_REVIEWED_CANDIDATE_9EF7_2026-12-30"],
+    "reviewed_candidate_commit": REVIEWED_FROZEN_CANDIDATE_COMMIT,
+    "semantic_projection_sha256": SEMANTIC_PROJECTION_SHA256,
+    "blocked_until": "ARCHITECT_CONFIRMS_EXACT_FREEZE_COMMIT_HASH_AND_METADATA_ONLY_SCOPE",
+    "scope": "M7 runtime implementation and isolated integration only after architect freeze commit hash/scope verification; no runtime implementation is started by this metadata-only freeze commit",
+    "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
+    "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+    "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+}
 HEX64 = "^[0-9a-f]{64}$"
 KEY_COMMITMENT_VECTOR = "50fb91a8129dd3179fe391356b8acba5bb69ae119b2a6f789acea14ae9d285f3"
 RAW_FIXTURE_SHA = "466a7f68a45aedb020abc8777325b0f162ee559dcaf1cb65ddfcddccc7c44a27"
@@ -2220,35 +2259,41 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
 def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any], *, check_doc: bool = True) -> dict[str, object]:
     require(contract.get("contract_id") == NEW_CONTRACT_ID, "r1 contract_id")
     require(contract.get("schema_version") == NEW_SCHEMA_VERSION, "r1 schema_version")
-    require(contract.get("status") == CANDIDATE_STATUS, "unsigned candidate status")
+    require(contract.get("status") == AUTHORITY_STATUS, "frozen authoritative status")
     authority = contract.get("authority", {})
-    require(authority.get("candidate_only") is True and authority.get("normative_for_current_candidate_review") is True, "candidate authority scope")
-    require(authority.get("normative_for_frozen_v2_contract") is False, "r1 not normative for frozen v2")
-    require(authority.get("final_authority") is False and authority.get("authoritative_runtime_contract") is False, "r1 final/runtime authority must be false")
+    require(authority.get("candidate_only") is False and authority.get("normative_for_current_candidate_review") is False, "frozen authority candidate scope")
+    require(authority.get("normative_for_frozen_v2_contract") is True, "frozen r1 contract must be normative")
+    require(authority.get("final_authority") is True and authority.get("authoritative_runtime_contract") is True, "frozen final/runtime authority must be true")
+    require("Architect-approved metadata-only freeze" in authority.get("source", "") and REVIEWED_FROZEN_CANDIDATE_COMMIT in authority.get("source", "") and SEMANTIC_PROJECTION_SHA256 in authority.get("source", ""), "freeze authority source must bind reviewed candidate and projection")
     require("architect_signoff" not in contract, "historical approval block must not be carried as r1 signoff")
     revision = contract["revision"]
     require(revision == {
         "revision_id": "adbflow-v2-m7-option1-device-ref-r1",
-        "candidate_status": CANDIDATE_STATUS,
+        "candidate_status": AUTHORITY_STATUS,
         "parent_authority_commit": OLD_COMMIT,
         "parent_contract_id": OLD_CONTRACT_ID,
         "parent_schema_version": "2.0",
         "parent_role": "HISTORICAL_90C_EVIDENCE_ONLY_NOT_AUTHORITY_FOR_R1",
-        "delivery_scope": "Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.",
+        "delivery_scope": "Authoritative static v2.1 Option1 contract, schema, generated readable docs, renderer and validator/oracle freeze baseline; metadata-only freeze commit over reviewed unsigned candidate 9ef7c29161770e0446014316e20e1fa33f91ae18; no production runtime, official tests, README, certification, QA, v1, historical evidence or real-device change.",
         "required_review_before_authority": ["ARCHITECT_SEMANTIC_SIGNOFF", "ARCHITECT_RELEASE_DECISION", "INDEPENDENT_QA_VALIDATION"],
-        "unsigned": True,
-        "candidate_iteration": "r1-review-rework-8",
-        "supersedes_candidate_commit": REWORKED_CANDIDATE_COMMIT,
-        "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY",
+        "unsigned": False,
+        "candidate_iteration": "r1-authoritative-freeze-metadata-only",
+        "supersedes_candidate_commit": REVIEWED_FROZEN_CANDIDATE_COMMIT,
+        "supersedes_candidate_role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+        "metadata_only_freeze_commit": True,
+        "freeze_hash_scope_verification": "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT",
     }, "revision metadata")
     require(OLD_COMMIT in contract.get("supersedes", "") and "historical evidence only" in contract.get("supersedes", ""), "90c supersession/historical role")
 
     review = contract["candidate_review"]
-    require(review["candidate_status"] == CANDIDATE_STATUS, "candidate review status")
-    require(review["architect_signoff"] == "PENDING_NOT_SIGNED" and review["independent_qa_signoff"] == "PENDING_NOT_SIGNED", "architect and QA pending")
+    require(review["candidate_status"] == AUTHORITY_STATUS, "candidate review status")
+    require(review["architect_signoff"] == ARCHITECT_SIGNOFF, "architect freeze signoff metadata")
+    require(review["independent_qa_signoff"] == "PENDING_NOT_SIGNED" and review["independent_qa_static_review"] == QA_STATIC_REVIEW, "independent QA static review accepted but final signoff pending")
     require(review["product_pass"] == "NOT_CLAIMED_NOT_AUTHORIZED" and review["release_status"] == "NOT_RELEASED_NOT_AUTHORIZED", "no product/release claim")
-    require(review["implementation_status"] == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "no implementation authorization claim")
-    require(review["prior_candidate_review"]["commit"] == REWORKED_CANDIDATE_COMMIT and review["prior_candidate_review"]["architect_disposition"] == "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_05_06_CROSS_RECORD_INSTANTS_UTC_OVERFLOW" and review["prior_candidate_review"]["used_for_runtime_or_product_signoff"] is False, "prior candidate remains unsigned/HOLD/non-runtime")
+    require(review["implementation_status"] == "AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_FOR_M7_RUNTIME_AFTER_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION", "conditional M7 runtime implementation authorization status")
+    require(contract.get("production_implementation_start") == PRODUCTION_IMPLEMENTATION_START, "conditional production implementation start metadata")
+    require(review["prior_candidate_review"] == {"commit": REVIEWED_FROZEN_CANDIDATE_COMMIT, "role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT", "architect_disposition": "ARCHITECT_APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF", "used_for_runtime_or_product_signoff": False}, "reviewed unsigned baseline remains non-authority metadata")
+    require(any(x == {"commit": REVIEWED_FROZEN_CANDIDATE_COMMIT, "disposition": "ARCHITECT_APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF"} for x in review["prior_candidate_history"]) and any(x == {"commit": "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d", "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_05_06_CROSS_RECORD_INSTANTS_UTC_OVERFLOW"} for x in review["prior_candidate_history"]), "prior unsigned candidate history preserved")
     owner = review["owner_decision"]
     require(owner["item"] == "Item132" and owner["decision"] == "APPROVED_OPTION1_PUBLIC_DEVICE_IDENTITY_GOVERNANCE_HARDENING" and owner["selected_option"] == "Option1", "Owner Item132 Option1 decision")
     require(review["architect_direction"] == {
@@ -2262,7 +2307,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     preserved = " ".join(review["preserved_90c_semantics"])
     for token in ("POSITIVE/TRUSTED_NEGATIVE/UNKNOWN", "Option A", "M2", "Popen", "B3", "SSID", "46 reasons", "230 exit rows"):
         require(token in preserved, f"preserved 90c semantics missing {token}")
-    require(len(review["remaining_signoff_questions"]) == 3 and any("signoff" in x.lower() for x in review["remaining_signoff_questions"]), "architect/QA signoff questions pending")
+    require(len(review["remaining_signoff_questions"]) == 3 and any("signoff" in x.lower() for x in review["remaining_signoff_questions"]) and any("hash/scope verification" in x for x in review["remaining_signoff_questions"]), "architect hash verification and QA final signoff questions pending")
 
     semantic_keys = [
         "contract_id", "schema_version", "supersedes", "state_exit", "modes", "operations", "exit_catalog",
@@ -2302,7 +2347,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require("does not claim independent QA signoff" in mappings["policy"] and "Contract mapping freeze never changes" in mappings["closure_rule"], "item mapping non-closure policy")
 
     not_covered = contract["not_covered"]
-    require(not_covered["status"] == "PENDING_ARCHITECT_SIGNOFF_QA_AND_NOT_COVERED_DOES_NOT_CLOSE_BY_CANDIDATE", "not-covered status")
+    require(not_covered["status"] == "FROZEN_STATIC_CONTRACT_QA_AND_NOT_COVERED_SURFACES_REMAIN_PENDING", "not-covered frozen status")
     require(not_covered["freeze_does_not_close_not_covered_or_pending"] is True, "not-covered candidate boundary")
     require(not_covered["independent_qa_signoff"] == {"status": "PENDING_NOT_SIGNED", "independent_qa_required": True, "signed": False, "claimed_product_pass": False}, "independent QA must remain pending/unsigned")
     surface_ids = {x["id"] for x in not_covered["surfaces"]}
@@ -2311,13 +2356,13 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(not_covered["pending_cases_remain_pending"] is True and not_covered["release_no_go_until_required_gates"] is True, "pending/NO-GO boundaries")
 
     governance = contract["governance_boundaries"]
-    require(governance["implementation_authorized_by_this_file"] is False and governance["implementation_start_authority"] == "NONE_PENDING_ARCHITECT_SIGNOFF_AND_FUTURE_RELEASE_DECISION" and governance["formal_decision_required_from"] == ["architect", "independent QA"], "no r1 production implementation start authority")
+    require(governance["implementation_authorized_by_this_file"] is False and governance["implementation_start_authority"] == "OWNER_ITEM132_OPTION1_AND_ARCHITECT_SEMANTIC_FREEZE_APPROVAL_CONDITIONAL_ON_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION" and governance["production_implementation_start"] == "SEE_TOP_LEVEL_PRODUCTION_IMPLEMENTATION_START_CONDITIONAL_PENDING_FREEZE_HASH_SCOPE_VERIFICATION" and governance["formal_decision_required_from"] == ["architect", "independent QA"], "conditional r1 production implementation start authority")
     frozen = governance["frozen"]
     for flag in ("real_device_write_authorized", "real_device_login_authorized", "positive_validation_authorized", "certification_authorized", "api37_production_or_certification_authorized", "product_pass_claimed", "v1_or_historical_evidence_changed", "production_code_or_official_tests_changed_by_this_candidate", "candidate_authorizes_implementation", "candidate_authorizes_release", "candidate_claims_qa_signoff"):
         require(frozen[flag] is False, f"r1 freeze/non-authorization flag {flag}")
-    require(governance["document_status"] == CANDIDATE_STATUS, "governance document status")
+    require(governance["document_status"] == AUTHORITY_STATUS, "governance document status")
     require("candidate_ready_for_review" not in governance, "stale candidate readiness field")
-    require(governance["architect_semantic_review_complete"] is False and governance["architect_signoff_status"] == "PENDING_NOT_SIGNED", "r1 architect signoff pending")
+    require(governance["architect_semantic_review_complete"] is True and governance["architect_signoff_status"] == "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF" and governance["architect_signoff_record"] == ARCHITECT_SIGNOFF, "r1 architect freeze signoff recorded")
     require(governance["release_confirmation_status"] == "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED", "r1 release not requested")
     require("architect_release_confirmation" not in governance, "no active legacy architect release confirmation in r1 governance")
     historical_trace = governance["historical_90c"]["historical_release_confirmation_trace"]
@@ -2699,15 +2744,16 @@ def validate_v1_mapping(contract: dict[str, Any], v1: dict[str, Any]) -> str:
 
 def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any], rows: list[dict[str, Any]]) -> None:
     require(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema", "schema draft")
-    require(CANDIDATE_STATUS in schema.get("description", "") and "unsigned" in schema.get("description", "").lower() and "Architect signoff, independent QA" in schema.get("description", ""), "schema unsigned candidate/QA description")
-    require("Unsigned candidate structural companion" in schema.get("x-authority", "") and "does not authorize implementation" in schema.get("x-authority", ""), "schema candidate authority metadata")
+    require(AUTHORITY_STATUS in schema.get("description", "") and REVIEWED_FROZEN_CANDIDATE_COMMIT in schema.get("description", "") and SEMANTIC_PROJECTION_SHA256 in schema.get("description", "") and "PENDING_NOT_SIGNED" in schema.get("description", "") and "forbidden" in schema.get("description", ""), "schema frozen baseline/QA description")
+    require("Authoritative frozen structural companion" in schema.get("x-authority", "") and "may start only after architect verifies the exact metadata-only freeze commit hash and scope" in schema.get("x-authority", "") and "does not authorize independent QA signoff" in schema.get("x-authority", ""), "schema frozen authority metadata")
     require("x-frozen-authority" not in schema, "schema must not carry historical frozen-authority block")
     candidate_meta = schema.get("x-candidate-authority", {})
-    require(candidate_meta.get("contract_status") == CANDIDATE_STATUS and candidate_meta.get("architect_signoff") == "PENDING_NOT_SIGNED" and candidate_meta.get("independent_qa_signoff") == "PENDING_NOT_SIGNED", "schema signoff metadata")
-    require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "schema no release/implementation claim")
+    require(candidate_meta.get("contract_status") == AUTHORITY_STATUS and candidate_meta.get("architect_signoff") == ARCHITECT_SIGNOFF and candidate_meta.get("independent_qa_signoff") == "PENDING_NOT_SIGNED" and candidate_meta.get("independent_qa_static_review") == {"reviewer": "workflow-qa-eng", "reviewed_unsigned_candidate_commit": REVIEWED_FROZEN_CANDIDATE_COMMIT, "technical_review_status": "STATIC_CONTRACT_AND_TOOLS_CONTENT_TECHNICAL_REVIEW_ACCEPTED_HOLD_LIFTED", "qa_branch_head": QA_STATIC_REVIEW_HEAD, "formal_independent_qa_signoff": "PENDING_NOT_SIGNED", "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED", "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION"}, "schema freeze/QA signoff metadata")
+    require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_FOR_M7_RUNTIME_AFTER_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION", "schema conditional implementation/product/release metadata")
+    require(candidate_meta.get("reviewed_candidate_commit") == REVIEWED_FROZEN_CANDIDATE_COMMIT and candidate_meta.get("semantic_projection_sha256") == SEMANTIC_PROJECTION_SHA256 and candidate_meta.get("approved_date") == "2026-12-30" and candidate_meta.get("approved_counts") == {"operations": 14, "reasons": 46, "rows": 230, "v1_pairs": 142} and candidate_meta.get("metadata_only_freeze_commit") is True and candidate_meta.get("production_implementation_start_status") == "CONDITIONALLY_AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION" and candidate_meta.get("real_device_write_login_positive_validation") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("certification") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("api37_production") == "FROZEN_NOT_AUTHORIZED_NO_GO", "schema freeze authority boundary metadata")
     require(candidate_meta.get("supersedes_historical_commit") == OLD_COMMIT and candidate_meta.get("canonical_v1_lf_sha256") == V1_SHA256, "schema historical commit/v1 hash")
     require(candidate_meta.get("public_schema_forbidden_canonical_device_key") is True and candidate_meta.get("public_device_ref_full_width_keyed_hmac_sha256") is True and candidate_meta.get("legacy_2_0_records_are_versioned_and_never_silently_rewritten") is True, "schema Option1 metadata")
-    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-8" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True and candidate_meta.get("recursive_schema_array_items_validated") is True and candidate_meta.get("nullable_numeric_schema_keywords_instance_scoped") is True and candidate_meta.get("fresh_consumption_requires_subject_raw_bytes") is True and candidate_meta.get("registry_all_sibling_entries_validated") is True and candidate_meta.get("rfc3339_offsets_normalized_to_utc") is True and candidate_meta.get("rfc3339_fractional_seconds_limited_1_to_6") is True and candidate_meta.get("rfc3339_no_microsecond_truncation") is True and candidate_meta.get("cross_record_timestamps_compare_normalized_instants") is True and candidate_meta.get("utc_boundary_overflow_rejected_controlled") is True, "schema rework8 metadata")
+    require(candidate_meta.get("candidate_iteration") == "r1-authoritative-freeze-metadata-only" and candidate_meta.get("supersedes_candidate_commit") == REVIEWED_FROZEN_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True and candidate_meta.get("recursive_schema_array_items_validated") is True and candidate_meta.get("nullable_numeric_schema_keywords_instance_scoped") is True and candidate_meta.get("fresh_consumption_requires_subject_raw_bytes") is True and candidate_meta.get("registry_all_sibling_entries_validated") is True and candidate_meta.get("rfc3339_offsets_normalized_to_utc") is True and candidate_meta.get("rfc3339_fractional_seconds_limited_1_to_6") is True and candidate_meta.get("rfc3339_no_microsecond_truncation") is True and candidate_meta.get("cross_record_timestamps_compare_normalized_instants") is True and candidate_meta.get("utc_boundary_overflow_rejected_controlled") is True, "schema freeze metadata")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
     require(set(schema["required"]) == set(contract["envelope_fields"]) and len(schema["required"]) == len(set(schema["required"])), "schema required field drift")
@@ -2828,9 +2874,9 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     run("cross-target Option A flag changed rejected", "Option A prohibition failed: cross_target_automatic_archive", lambda c, s: c["pending_binding_policy"].__setitem__("cross_target_automatic_archive", True))
 
     # Option1 lifecycle/formula/public/legacy structural damage injections.
-    run("candidate self-sign status rejected", "unsigned candidate status", lambda c, s: c.__setitem__("status", "APPROVED_FROZEN_AUTHORITATIVE"))
-    run("candidate final authority true rejected", "r1 final/runtime authority must be false", lambda c, s: c["authority"].__setitem__("final_authority", True))
-    run("candidate implementation authorization rejected", "no r1 production implementation start authority", lambda c, s: c["governance_boundaries"].__setitem__("implementation_authorized_by_this_file", True))
+    run("frozen status rollback to unsigned candidate rejected", "frozen authoritative status", lambda c, s: c.__setitem__("status", "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"))
+    run("frozen final authority false rejected", "frozen final/runtime authority must be true", lambda c, s: c["authority"].__setitem__("final_authority", False))
+    run("metadata file direct implementation authorization rejected", "conditional r1 production implementation start authority", lambda c, s: c["governance_boundaries"].__setitem__("implementation_authorized_by_this_file", True))
     run("pending canonical_device_key injected rejected", "pending field set drift", lambda c, s: c["pending_intent_schema"]["properties"].__setitem__("canonical_device_key", {"type": "string", "pattern": HEX64}))
     run("pending missing device_ref rejected", "pending field set drift", lambda c, s: c["pending_intent_schema"]["properties"].pop("device_ref"))
     run("pending short device_ref accepted rejected", "pending full-width device_ref", lambda c, s: c["pending_intent_schema"]["properties"].__setitem__("device_ref", {"type": "string", "pattern": "^[0-9a-f]{10}$"}))

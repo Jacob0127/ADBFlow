@@ -1,14 +1,14 @@
 {
   "contract_id": "adbflow-phase1-v2-hardened-r1",
   "schema_version": "2.1",
-  "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+  "status": "APPROVED_FROZEN_AUTHORITATIVE",
   "authority": {
-    "candidate_only": true,
-    "normative_for_current_candidate_review": true,
-    "normative_for_frozen_v2_contract": false,
-    "final_authority": false,
-    "authoritative_runtime_contract": false,
-    "source": "Unsigned adbflow v2.1 Option1 candidate for architect signoff and independent QA validation. Owner Item132 approved the public/internal device identity governance hardening; the formal architect direction selects contract_id adbflow-phase1-v2-hardened-r1, schema 2.1 and the per-install keyed device_ref rules. This candidate does not sign itself, authorize release or implementation, or claim QA, product PASS, certification or real-device authority."
+    "candidate_only": false,
+    "normative_for_current_candidate_review": false,
+    "normative_for_frozen_v2_contract": true,
+    "final_authority": true,
+    "authoritative_runtime_contract": true,
+    "source": "Architect-approved metadata-only freeze of reviewed unsigned candidate 9ef7c29161770e0446014316e20e1fa33f91ae18 (semantic projection b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4) on 2026-12-30 under Owner Item132 Option1. This is the authoritative static contract baseline for subsequent M7 runtime implementation only after architect verifies the exact freeze commit hash and metadata-only scope. It does not claim independent QA signoff, product PASS, release, final integrated G1/G2, certification, real-device authority or runtime/filesystem proof."
   },
   "supersedes": "90c5b5f0fec5406e94a8342a12598a680a63aec1 (historical adbflow-phase1-v2-hardened, schema 2.0); historical evidence only, not the authority for this unsigned r1 candidate; frozen v1 and historical evidence remain unchanged",
   "state_exit": {
@@ -8747,7 +8747,7 @@
     "closure_rule": "Contract mapping freeze never changes an Item tracking status to implemented, verified, signed off, product PASS or released."
   },
   "not_covered": {
-    "status": "PENDING_ARCHITECT_SIGNOFF_QA_AND_NOT_COVERED_DOES_NOT_CLOSE_BY_CANDIDATE",
+    "status": "FROZEN_STATIC_CONTRACT_QA_AND_NOT_COVERED_SURFACES_REMAIN_PENDING",
     "freeze_does_not_close_not_covered_or_pending": true,
     "independent_qa_signoff": {
       "status": "PENDING_NOT_SIGNED",
@@ -8759,7 +8759,7 @@
       {
         "id": "INDEPENDENT_QA_SIGNOFF",
         "status": "PENDING_NOT_SIGNED",
-        "meaning": "Independent QA has not signed this r1 candidate; no architect signoff, release, implementation start, product PASS or real-device authority is claimed."
+        "meaning": "Architect freeze signoff is recorded on reviewed unsigned candidate 9ef7c291; independent QA final signoff remains pending and no product PASS, release, certification or real-device authority is claimed."
       },
       {
         "id": "P1",
@@ -8783,12 +8783,12 @@
       },
       {
         "id": "API37_PRODUCTION_AND_CERTIFICATION",
-        "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED",
+        "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED_NO_GO",
         "meaning": "Only the previously evidenced zero-write UNSUPPORTED_OS boundary is preserved; API37 production/certification is not claimed or authorized."
       },
       {
         "id": "REAL_DEVICE_WRITE_LOGIN_POSITIVE_VALIDATION",
-        "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED",
+        "status": "NOT_COVERED_FROZEN_NOT_AUTHORIZED_NO_GO",
         "meaning": "No real-device write, login, positive validation or certification authority is granted."
       },
       {
@@ -8802,14 +8802,14 @@
     "items": []
   },
   "governance_boundaries": {
-    "document_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+    "document_status": "APPROVED_FROZEN_AUTHORITATIVE",
     "authoritative_runtime_replacement": false,
     "implementation_authorized_by_this_file": false,
     "formal_decision_required_from": [
       "architect",
       "independent QA"
     ],
-    "owner_policy_input": "Owner Item132 approved Option1 public/internal identity governance hardening. The r1 candidate remains unsigned and does not authorize implementation, QA signoff, product PASS, release, certification or real-device execution.",
+    "owner_policy_input": "Owner Item132 approved Option1 public/internal identity governance hardening. Architect approved metadata-only freeze of reviewed unsigned candidate 9ef7c291 on 2026-12-30. M7 runtime implementation may start only after architect verifies this exact freeze commit hash and metadata-only scope; independent QA final signoff, product PASS, release, final integrated G1/G2, certification, API37 production and real-device execution remain pending, frozen or not authorized.",
     "historical_v1": {
       "schema_version": "1.0",
       "contract_id": "adbflow-phase1-v1-closed",
@@ -8839,12 +8839,12 @@
     },
     "current_certified_matrix": {
       "combos": [],
-      "note": "No r1 or v2 product PASS or certification coverage is claimed."
+      "note": "No r1 or v2 product PASS, final integrated G1/G2, certification or real-device coverage is claimed by this freeze."
     },
-    "architect_semantic_review_complete": false,
+    "architect_semantic_review_complete": true,
     "release_confirmation_status": "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED",
-    "implementation_start_authority": "NONE_PENDING_ARCHITECT_SIGNOFF_AND_FUTURE_RELEASE_DECISION",
-    "architect_signoff_status": "PENDING_NOT_SIGNED",
+    "implementation_start_authority": "OWNER_ITEM132_OPTION1_AND_ARCHITECT_SEMANTIC_FREEZE_APPROVAL_CONDITIONAL_ON_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+    "architect_signoff_status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
     "historical_90c": {
       "commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
       "contract_id": "adbflow-phase1-v2-hardened",
@@ -8857,7 +8857,23 @@
         "applies_to_r1": false,
         "source_commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1"
       }
-    }
+    },
+    "architect_signoff_record": {
+      "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+      "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+      "reviewed_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+      "reviewed_candidate_tree": "5856dd2dd2def803ad330dc7e5447c4c53083512",
+      "semantic_projection_sha256": "b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4",
+      "approved_date": "2026-12-30",
+      "approved_counts": {
+        "operations": 14,
+        "reasons": 46,
+        "rows": 230,
+        "v1_pairs": 142
+      },
+      "scope": "v2.1 Option1 static contract, schema, generated docs, renderer and validator/oracle semantics"
+    },
+    "production_implementation_start": "SEE_TOP_LEVEL_PRODUCTION_IMPLEMENTATION_START_CONDITIONAL_PENDING_FREEZE_HASH_SCOPE_VERIFICATION"
   },
   "prior_freeze_hold": {
     "commit": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
@@ -8874,21 +8890,23 @@
   },
   "revision": {
     "revision_id": "adbflow-v2-m7-option1-device-ref-r1",
-    "candidate_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+    "candidate_status": "APPROVED_FROZEN_AUTHORITATIVE",
     "parent_authority_commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
     "parent_contract_id": "adbflow-phase1-v2-hardened",
     "parent_schema_version": "2.0",
     "parent_role": "HISTORICAL_90C_EVIDENCE_ONLY_NOT_AUTHORITY_FOR_R1",
-    "delivery_scope": "Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.",
+    "delivery_scope": "Authoritative static v2.1 Option1 contract, schema, generated readable docs, renderer and validator/oracle freeze baseline; metadata-only freeze commit over reviewed unsigned candidate 9ef7c29161770e0446014316e20e1fa33f91ae18; no production runtime, official tests, README, certification, QA, v1, historical evidence or real-device change.",
     "required_review_before_authority": [
       "ARCHITECT_SEMANTIC_SIGNOFF",
       "ARCHITECT_RELEASE_DECISION",
       "INDEPENDENT_QA_VALIDATION"
     ],
-    "unsigned": true,
-    "candidate_iteration": "r1-review-rework-8",
-    "supersedes_candidate_commit": "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d",
-    "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY"
+    "unsigned": false,
+    "candidate_iteration": "r1-authoritative-freeze-metadata-only",
+    "supersedes_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+    "supersedes_candidate_role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+    "metadata_only_freeze_commit": true,
+    "freeze_hash_scope_verification": "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT"
   },
   "record_provenance_schema": {
     "type": "object",
@@ -10799,12 +10817,26 @@
     }
   },
   "candidate_review": {
-    "candidate_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
-    "architect_signoff": "PENDING_NOT_SIGNED",
+    "candidate_status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "architect_signoff": {
+      "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+      "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+      "reviewed_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+      "reviewed_candidate_tree": "5856dd2dd2def803ad330dc7e5447c4c53083512",
+      "semantic_projection_sha256": "b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4",
+      "approved_date": "2026-12-30",
+      "approved_counts": {
+        "operations": 14,
+        "reasons": 46,
+        "rows": 230,
+        "v1_pairs": 142
+      },
+      "scope": "v2.1 Option1 static contract, schema, generated docs, renderer and validator/oracle semantics"
+    },
     "independent_qa_signoff": "PENDING_NOT_SIGNED",
     "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
-    "implementation_status": "NOT_AUTHORIZED_BY_THIS_CANDIDATE",
+    "implementation_status": "AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_FOR_M7_RUNTIME_AFTER_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
     "owner_decision": {
       "item": "Item132",
       "decision": "APPROVED_OPTION1_PUBLIC_DEVICE_IDENTITY_GOVERNANCE_HARDENING",
@@ -10829,14 +10861,14 @@
       "46 reasons, 230 exit rows, 142 v1 mappings and the existing API/empty-certification/real-device freezes"
     ],
     "remaining_signoff_questions": [
-      "Architect semantic and release signoff decision on this reworked unsigned candidate bytes.",
-      "Independent QA validation of the closed state machines, crash recovery, raw-byte fidelity and public projections.",
-      "Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations."
+      "Architect final hash/scope verification of this exact metadata-only freeze commit before M7 runtime implementation start.",
+      "Independent QA final signoff remains pending; its static technical review accepted the exact unsigned 9ef7c291 content and lifted the static HOLD only.",
+      "Concrete production operator/recovery command binding remains for authorized runtime implementation; this contract keeps the protected non-public entry outside the 14 ordinary ADB operations."
     ],
     "prior_candidate_review": {
-      "commit": "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d",
-      "role": "UNSIGNED_PRIOR_CANDIDATE_SUPERSEDED_BY_THIS_REWORK",
-      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_05_06_CROSS_RECORD_INSTANTS_UTC_OVERFLOW",
+      "commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+      "role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+      "architect_disposition": "ARCHITECT_APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
       "used_for_runtime_or_product_signoff": false
     },
     "prior_candidate_history": [
@@ -10871,8 +10903,23 @@
       {
         "commit": "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d",
         "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_05_06_CROSS_RECORD_INSTANTS_UTC_OVERFLOW"
+      },
+      {
+        "commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+        "disposition": "ARCHITECT_APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF"
       }
-    ]
+    ],
+    "independent_qa_static_review": {
+      "reviewer": "workflow-qa-eng",
+      "reviewed_unsigned_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+      "technical_review_status": "STATIC_CONTRACT_AND_TOOLS_CONTENT_TECHNICAL_REVIEW_ACCEPTED_HOLD_LIFTED",
+      "qa_branch_head": "d7440f3d1b28cd931f597900ced90587eb5b6e3f",
+      "report_reference": "workflow-qa-eng independent static review of exact unsigned candidate 9ef7c29161770e0446014316e20e1fa33f91ae18 relayed by coordinator 2026-12-30",
+      "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+      "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+      "scope": "static contract and tools technical review only; no runtime, product, release, certification or real-device signoff"
+    }
   },
   "installation_key_commitment_schema": {
     "title": "ACL-protected internal installation identity key commitment sidecar; never public",
@@ -15372,5 +15419,23 @@
       }
     ],
     "x-access-boundary": "ACL internal only. Each committed journal phase has an immutable pin over the exact canonical V1 bytes of that revision; transitions update journal bytes and pin atomically. Recovery receives the committed raw bytes and pin from durable storage rather than regenerating them from a mutable parsed dict."
+  },
+  "production_implementation_start": {
+    "status": "CONDITIONALLY_AUTHORIZED_BY_OWNER_OPTION1_AND_ARCHITECT_SIGNOFF_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION",
+    "authorization_basis": [
+      "OWNER_ITEM132_OPTION1_APPROVAL_2026-12-29",
+      "ARCHITECT_APPROVED_FOR_FREEZE_REVIEWED_CANDIDATE_9EF7_2026-12-30"
+    ],
+    "reviewed_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
+    "semantic_projection_sha256": "b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4",
+    "blocked_until": "ARCHITECT_CONFIRMS_EXACT_FREEZE_COMMIT_HASH_AND_METADATA_ONLY_SCOPE",
+    "scope": "M7 runtime implementation and isolated integration only after architect freeze commit hash/scope verification; no runtime implementation is started by this metadata-only freeze commit",
+    "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
+    "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+    "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION"
   }
 }

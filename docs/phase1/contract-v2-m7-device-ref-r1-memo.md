@@ -1,8 +1,16 @@
-# AdbFlow v2.1 Option1 device_ref r1 审阅返工决定备忘（unsigned）
+# AdbFlow v2.1 Option1 device_ref r1 权威 freeze 决定备忘（metadata-only freeze）
 
-本文件是返工候选的审阅与决策备忘，不是架构师签发、独立 QA、发布、实现、认证、产品 PASS 或真机授权。合同身份仍为 adbflow-phase1-v2-hardened-r1 / schema 2.1；状态为 CANDIDATE_PENDING_ARCHITECT_SIGNOFF，final_authority=false，authoritative_runtime_contract=false，架构师与独立 QA 均 PENDING_NOT_SIGNED。
+本文件记录架构师在 reviewed unsigned candidate 上批准、并以 metadata-only commit 落地的 v2.1 Option1 静态契约 freeze。合同身份为 adbflow-phase1-v2-hardened-r1 / schema 2.1；状态为 APPROVED_FROZEN_AUTHORITATIVE，final_authority=true，authoritative_runtime_contract=true。独立 QA 最终签核仍为 PENDING_NOT_SIGNED；产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证均未声明或授权。
 
-修订元数据：candidate_iteration=r1-review-rework-8，直接替代 unsigned/HOLD 的 b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d。b5b32c5b、3e51139f、03372、ffa5、b077、42a9、84d、7939 均仅保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+修订元数据：candidate_iteration=r1-authoritative-freeze-metadata-only，直接位于冻结语义基线 9ef7c29161770e0446014316e20e1fa33f91ae18（tree 5856dd2dd2def803ad330dc7e5447c4c53083512，semantic projection b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4）之上的 metadata-only freeze commit。9ef7、b5b32c5b、3e51139f、03372、ffa5、b077、42a9、84d、7939 均仅保留为历史 reviewed/unsigned/HOLD 对象，不单独构成最终权威。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+
+## 架构条件授权、metadata-only freeze 与后续门禁
+
+架构师审查精确 9ef7c29161770e0446014316e20e1fa33f91ae18 后于 2026-12-30 决定 APPROVED_FOR_FREEZE / 语义签发批准：v2.1 Option 1 合同、schema、生成文档、renderer、validator/oracle 静态语义无剩余阻塞，批准为权威 freeze 语义基线与后续 M7 runtime 实现合同；approved counts 为 14 operations / 46 reasons / 230 exit rows / 142 v1 mappings。QA 对同一完整 unsigned SHA 的静态合同/工具技术内容 HOLD 解除，QA branch HEAD 为 d7440f3d1b28cd931f597900ced90587eb5b6e3f；但正式 independent_qa_signoff 如实保持 PENDING_NOT_SIGNED，静态技术复核绝不写成产品 PASS、运行时 QA 签核、最终集成 G1/G2 或真机授权。
+
+本次 freeze commit 仅修改 authority/status/signoff/release/实现门禁元数据、生成式状态文本与 validator 元数据断言，未修改任何语义 projection 键、schema 语义、reason/exit/v1 mapping、oracle 行为、测试向量或生产 runtime/官方 tests/README/认证/v1/历史/QA/main；semantic projection 精确保持 b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4，v1 canonical LF SHA-256 精确保持 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e。production_implementation_start 仅登记 Owner Item132 Option1 与 architect signoff 的条件授权，必须待架构对精确 freeze commit 的哈希/范围核验完成后才可启动 M7 runtime/隔离集成；当前未启动或修改 runtime。真实设备写入/登录/正例验证/认证/API37 生产仍为 FROZEN_NOT_AUTHORIZED / NO_GO，product PASS 与 QA 最终签核继续 pending。
+
+以下历史返工章节保留为被冻结 9ef7 语义基线的来源与回归说明；其中的 unsigned 表述仅指当时候选，不改变本次 metadata-only freeze 的权威状态。
 
 ## 架构与 QA 对 b5b32c5b HOLD：QA-FFA-05 跨记录 instant 等价与 QA-FFA-06 边界归一化溢出
 
