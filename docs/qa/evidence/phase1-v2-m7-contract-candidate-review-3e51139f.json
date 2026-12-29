@@ -47575,5 +47575,24 @@
       "seven_and_nine_digit_fraction_rejection": "FAIL",
       "submicrosecond_reverse_consumption": "FAIL"
     }
+  },
+  "candidate_immutable_identity": {
+    "branch": "contract/adbflow-v2-m7-device-ref",
+    "head": "3e51139ffa30e4f08187509264755a26c226aa8f",
+    "tree": "4cfbf3993fbef18e98d092b2c5bad3755daa8830",
+    "parents": [
+      "03372d8df34ef783e795bab090cd345a43a1e6df"
+    ],
+    "commit_type": "commit",
+    "status": "",
+    "subject": "contract: fix nullable schema validation and trusted anchor closure"
+  },
+  "candidate_worktree_final_observation": {
+    "observed_after_qa_commit": true,
+    "head": "3e51139ffa30e4f08187509264755a26c226aa8f",
+    "tree": "4cfbf3993fbef18e98d092b2c5bad3755daa8830",
+    "status": "M docs/phase1/contract-v2-candidate-review.md; M docs/phase1/contract-v2-m7-device-ref-r1-memo.md; M docs/phase1/contract-v2.md; M src/adbflow/contract_v2.json; M src/adbflow/contract_v2.schema.json; M tools/render_contract_v2_doc.py; M tools/validate_contract_v2.py",
+    "interpretation": "Other party began next-round WIP in the shared candidate worktree after QA bound all evidence to the immutable Git commit. QA did not write the candidate worktree; HEAD/tree are unchanged and all QA hashes, extraction, reruns and probes use the captured Git object.",
+    "observation_note": "The other worker's next-round WIP expanded from four to seven modified allowlisted files during final QA observation; HEAD/tree remained immutable."
   }
 }

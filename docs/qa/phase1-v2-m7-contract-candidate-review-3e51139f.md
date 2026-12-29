@@ -13,7 +13,7 @@
 ## 2. 精确 Git 对象、范围、双 tar 与 PAX
 
 - QA 起点：Xiaowei/adbflow-qa-stage1，HEAD a986f0d3ffa9f4377154762253d2851d612e8120，tree ec61b82c705455817a2fedf078b56cc059bd112b，初始 status --porcelain=v1 --untracked-files=all 为空；最终新 HEAD 由 worker 回执报告。
-- 候选：contract/adbflow-v2-m7-device-ref，HEAD 3e51139ffa30e4f08187509264755a26c226aa8f，tree 4cfbf3993fbef18e98d092b2c5bad3755daa8830，commit 类型，唯一父 03372d8df34ef783e795bab090cd345a43a1e6df；03372 与 90c5b5f0fec5406e94a8342a12598a680a63aec1 均为祖先，merge-base(90c,HEAD)=90c；初始与最终候选 status 均 clean。
+- 候选：contract/adbflow-v2-m7-device-ref，HEAD 3e51139ffa30e4f08187509264755a26c226aa8f，tree 4cfbf3993fbef18e98d092b2c5bad3755daa8830，commit 类型，唯一父 03372d8df34ef783e795bab090cd345a43a1e6df；03372 与 90c5b5f0fec5406e94a8342a12598a680a63aec1 均为祖先，merge-base(90c,HEAD)=90c；初始捕获 status clean。QA 所有哈希、解包、重跑和探针绑定先捕获的不可变 Git commit，不读后续工作区 WIP 作证；QA 完成后最终观察候选 worktree 为其他 worker 开始下一轮 WIP，七个允许路径均出现 modified（观察从四个文件扩展到七个），HEAD/tree 未变。本 QA 未写候选工作区。
 - 相对 03372 与 90c 均恰为七允许路径：docs/phase1/contract-v2-candidate-review.md、docs/phase1/contract-v2-m7-device-ref-r1-memo.md、docs/phase1/contract-v2.md、src/adbflow/contract_v2.json、src/adbflow/contract_v2.schema.json、tools/render_contract_v2_doc.py、tools/validate_contract_v2.py。无 runtime/tests/README/认证/v1 路径；v1 blob a3486ef9c1443b40993709e0331bde953f830c3f 与 90c 相同，state/intents/redaction blob 相同。
 
 Git 2.51.2.windows.1 实跑 git -c core.autocrlf=false archive --format=tar 到 QA ignored artifacts：
