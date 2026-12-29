@@ -2,7 +2,15 @@
 
 本文件是返工候选的审阅与决策备忘，不是架构师签发、独立 QA、发布、实现、认证、产品 PASS 或真机授权。合同身份仍为 adbflow-phase1-v2-hardened-r1 / schema 2.1；状态为 CANDIDATE_PENDING_ARCHITECT_SIGNOFF，final_authority=false，authoritative_runtime_contract=false，架构师与独立 QA 均 PENDING_NOT_SIGNED。
 
-修订元数据：candidate_iteration=r1-review-rework-7，直接替代 unsigned/HOLD 的 3e51139ffa30e4f08187509264755a26c226aa8f。3e51139f、03372、ffa5、b077、42a9、84d、7939 均仅保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+修订元数据：candidate_iteration=r1-review-rework-8，直接替代 unsigned/HOLD 的 b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d。b5b32c5b、3e51139f、03372、ffa5、b077、42a9、84d、7939 均仅保留为历史未签 HOLD 对象，不能用于 runtime、最终 H0、产品签收或集成。父权威 90c5b5f0fec5406e94a8342a12598a680a63aec1 与 v1 只作历史证据，未修改、未继承 PASS。
+
+## 架构与 QA 对 b5b32c5b HOLD：QA-FFA-05 跨记录 instant 等价与 QA-FFA-06 边界归一化溢出
+
+架构与独立 QA 复核确认 QA-FFA-04 的 14 类非法时间、1-6 位分数秒、精确微秒排序、7/9 位拒绝与 801 回归全部通过，但发现两项剩余缺陷：QA-FFA-05，provisioning journal↔proof consumption、migration journal↔backup evidence/consumption、迁移事实复制到 pending 的 created_at/updated_at 等跨记录检查仍按字面字符串比较，合法 Z/z/+08:00/-05:00 等价 instant 被误拒；QA-FFA-06，pattern 允许 year 0001–9999 与 ±23:59 offset，但极端合法字典边界归一化跨出 UTC year 0001/9999 时 astimezone 抛出未捕获 OverflowError。
+
+候选新增统一 UTC microsecond instant helper：所有跨字段 timestamp 身份、绑定与排序关系在 raw bytes/SHA pins 与 closed schema 先验后解析为 UTC 微秒 instant 比较，绝不直接对原始字符串使用 ==；raw bytes 保留原始 timestamp spellings，不归一化存储或重写。覆盖 provisioning journal proof_consumed_at↔consumption consumed_at、migration journal backup_verified_at/not_after/backup_consumed_at↔backup evidence/consumption、migrated pending created_at/updated_at 与 legacy facts、legacy receipt facts、R1 cleanup audit original_pending↔last pending，以及 bootstrap journal 期望关系。测试覆盖 Z/z/+08:00/-05:00 双端等价正例、不同 instant 的 1 微秒差拒绝、offset 改写但 pin 不变拒绝与 raw 原始偏移保留断言。
+
+UTC 归一化 profile 现明确限定在 [0001-01-01T00:00:00Z, 9999-12-31T23:59:59.999999Z]；timestamp pattern 年份收窄为 0001–9999。parse_rfc3339、oracle_utc_now 与 schema format 校验统一捕获 OverflowError 并转为受控 ContractError/schema 拒绝；min/max UTC 边界与合法边界 offset 正例通过，year 0001 正向 offset 下溢与 year 9999 负向 offset 上溢在 parser、schema、trust-time、consumption 与 integrated provisioning journal 路径均受控拒绝且输入零变化，绝不泄漏原始 OverflowError。
 
 ## 架构 3e51139f HOLD：RFC3339 分数秒限制 1-6 位与精确微秒时间顺序
 
@@ -43,7 +51,7 @@ cleanup recovery 与 presence helper 现由单一 CLEANUP_PHASE_OUTPUT_MATRIX �
 
 QA-B077-01..08 全部保留：standalone/integrated expected trust/actor/root/auth token 无默认必填；迁移跨对象关系与全 phase count/schema/raw pin；active-slot 与 cleanup-presence 分支；legacy raw/manifest/receipt 与 R1 真 pending 绑定；registry 全局 UUID 唯一；bootstrap raw-first resume/fault/output guards；实际冻结 90c 六字段 schema 1.0 compact ASCII sorted JSON+LF 255-byte fixture（SHA256 f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f）与独立 dev2.0 fixture。
 
-H1 public raw-record digest 封闭、H2 OS CSPRNG opaque fact ID/跨记录等值/索引、F4 cleanup journal 三族交叉矩阵、QA-84D-03 runtime trusted provenance 门禁、Option A、M2 纯本地 dispose、三态/verified、Popen 不可逆、marker 零例外、B3 canonical lock/epoch、SSID、14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节保持不变。新 semantic projection 由当前契约重算并 pin 为 0269d98878a3a73c49bcc8c436af58dd51a2d4b20761e0cbf405c193c37262c6。
+H1 public raw-record digest 封闭、H2 OS CSPRNG opaque fact ID/跨记录等值/索引、F4 cleanup journal 三族交叉矩阵、QA-84D-03 runtime trusted provenance 门禁、Option A、M2 纯本地 dispose、三态/verified、Popen 不可逆、marker 零例外、B3 canonical lock/epoch、SSID、14 操作、46 reason、230 exit rows、142 v1 mappings 与 v1 字节保持不变。新 semantic projection 由当前契约重算并 pin 为 b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4。
 
 仅变更 src/adbflow/contract_v2.json、contract_v2.schema.json、生成 docs/phase1/contract-v2.md、生成候选 review、本 memo、renderer 与 validator；未改生产 runtime、官方 tests、README、v1、认证、QA、历史报告、真机、main 或其它 worktree，也未 push/merge/rebase/reset/amend。
 

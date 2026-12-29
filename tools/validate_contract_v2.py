@@ -185,8 +185,8 @@ def oracle_closed_schema(record: object, full_schema: dict[str, Any], def_name: 
 
 V1_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
 V1_WORKTREE_CRLF_AUXILIARY_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
-SEMANTIC_PROJECTION_SHA256 = "0269d98878a3a73c49bcc8c436af58dd51a2d4b20761e0cbf405c193c37262c6"
-REWORKED_CANDIDATE_COMMIT = "3e51139ffa30e4f08187509264755a26c226aa8f"
+SEMANTIC_PROJECTION_SHA256 = "b842c1235b712562e58429a8d533db436df27f82311f59ed847e7ba6060f72a4"
+REWORKED_CANDIDATE_COMMIT = "b5b32c5beeb0a5afdc326a1d1439edfaad86cf2d"
 OLD_COMMIT = "90c5b5f0fec5406e94a8342a12598a680a63aec1"
 OLD_CONTRACT_ID = "adbflow-phase1-v2-hardened"
 NEW_CONTRACT_ID = "adbflow-phase1-v2-hardened-r1"
@@ -204,7 +204,8 @@ DEV_V2_PRETTY_SHA = "75bdcad38ee05de24ab0a3f944a344bf05206e6a8995fbefd4584a11d73
 DEV_V2_RUNTIME_STYLE_LENGTH = 607
 DEV_V2_RUNTIME_STYLE_SHA = "60442633cf67655c157f9e6770e3e8bcdc98f74be3ef32540a354ddb1440bea3"
 UUID4 = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-RFC3339_TIMESTAMP_PATTERN = r"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+RFC3339_TIMESTAMP_PATTERN = r"^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+TIMESTAMP_INSTANT_FIELDS = frozenset({"created_at", "updated_at", "recorded_at", "quarantined_at", "cleared_at", "issued_at", "verified_at", "not_after", "backup_verified_at", "backup_not_after", "backup_consumed_at", "consumed_at", "proof_consumed_at", "active_from", "active_until", "configured_at", "expires_at", "observed_at"})
 
 VERIFIED_EXPECTED: dict[str, tuple[str, object]] = {
     "INVENTORY_OBSERVED": ("PASS", True), "DEVICE_BASELINE_VERIFIED": ("PASS", True),
@@ -496,7 +497,7 @@ def oracle_migrated_pending_ok(record: dict[str, Any]) -> None:
     if prov.get("record_origin") == "LEGACY_90C_RUNTIME_V1_MIGRATED":
         sentinel = "[NOT_RECORDED_IN_FROZEN_90C_V1]"
         expected_display = {"alias": sentinel, "masked_serial": sentinel, "transport": "usb", "model": None, "identity_verified": False}
-        if prov.get("origin_contract_id") != OLD_CONTRACT_ID or prov.get("origin_schema_version") != "1.0" or display != expected_display or record.get("updated_at") != record.get("created_at") or record.get("write_dispatched") is not (record.get("phase") == "dispatched") or record.get("observed_transition") is not False or record.get("verified") is not None or record.get("verified_scope") != "NONE":
+        if prov.get("origin_contract_id") != OLD_CONTRACT_ID or prov.get("origin_schema_version") != "1.0" or display != expected_display or not oracle_instants_equal(record.get("updated_at"), record.get("created_at")) or record.get("write_dispatched") is not (record.get("phase") == "dispatched") or record.get("observed_transition") is not False or record.get("verified") is not None or record.get("verified_scope") != "NONE":
             raise ContractError("frozen 90c runtime v1 migration projection mismatch/fabricated facts rejected")
     elif prov.get("origin_contract_id") != OLD_CONTRACT_ID or prov.get("origin_schema_version") != "2.0":
         raise ContractError("dev contract v2.0 migration provenance origin mismatch")
@@ -509,18 +510,23 @@ def oracle_validate_migration(legacy: dict[str, Any], migrated: dict[str, Any]) 
     if version == "1.0":
         oracle_frozen_90c_pending_shape(legacy)
         oracle_migrated_pending_ok(migrated)
-        for field in ("operation", "intent_id", "phase", "created_at"):
+        for field in ("operation", "intent_id", "phase"):
             if migrated.get(field) != legacy.get(field):
                 raise ContractError(f"migration v1 recorded fact lost: {field}")
+        if not oracle_instants_equal(migrated.get("created_at"), legacy.get("created_at")):
+            raise ContractError("migration v1 recorded fact lost: created_at")
         sentinel = "[NOT_RECORDED_IN_FROZEN_90C_V1]"
-        if migrated.get("updated_at") != legacy["created_at"] or migrated.get("write_dispatched") is not (legacy["phase"] == "dispatched") or migrated.get("observed_transition") is not False or migrated.get("verified") is not None or migrated.get("verified_scope") != "NONE" or migrated.get("original_device") != {"alias": sentinel, "masked_serial": sentinel, "transport": "usb", "model": None, "identity_verified": False}:
+        if not oracle_instants_equal(migrated.get("updated_at"), legacy["created_at"]) or migrated.get("write_dispatched") is not (legacy["phase"] == "dispatched") or migrated.get("observed_transition") is not False or migrated.get("verified") is not None or migrated.get("verified_scope") != "NONE" or migrated.get("original_device") != {"alias": sentinel, "masked_serial": sentinel, "transport": "usb", "model": None, "identity_verified": False}:
             raise ContractError("migration v1 fail-closed absence projection mismatch")
         expected_origin = "LEGACY_90C_RUNTIME_V1_MIGRATED"
     elif version == "2.0":
         oracle_dev_v2_contract_pending_shape(legacy)
         oracle_migrated_pending_ok(migrated)
-        for field in ("operation", "intent_id", "phase", "created_at", "updated_at", "write_dispatched", "observed_transition", "verified", "verified_scope", "original_device"):
+        for field in ("operation", "intent_id", "phase", "write_dispatched", "observed_transition", "verified", "verified_scope", "original_device"):
             if migrated.get(field) != legacy.get(field):
+                raise ContractError(f"dev v2 migration fact lost: {field}")
+        for field in ("created_at", "updated_at"):
+            if not oracle_instants_equal(migrated.get(field), legacy.get(field)):
                 raise ContractError(f"dev v2 migration fact lost: {field}")
         expected_origin = "LEGACY_2_0_MIGRATED"
     else:
@@ -669,13 +675,16 @@ def oracle_legacy_receipt_ok(receipt: dict[str, Any], legacy: dict[str, Any]) ->
     if version == "1.0":
         oracle_frozen_90c_pending_shape(legacy)
         expected_facts = {"phase": legacy["phase"], "created_at": legacy["created_at"], "dispatch_phase_observation": "PHASE_DISPATCHED_BY_FROZEN_90C_V1_STATE" if legacy["phase"] == "dispatched" else "PHASE_ARMED_NOT_DISPATCHED", "verified_status": "NOT_RECORDED_IN_FROZEN_90C_V1", "original_device_display_status": "ABSENT_IN_FROZEN_90C_V1_RUNTIME"}
-        if facts != expected_facts:
+        if set(facts) != set(expected_facts) or not oracle_timestamp_aware_equal(facts, expected_facts):
             raise ContractError("legacy runtime v1 receipt safe facts/projection lost or fabricated")
         expected_origin_type = "frozen_90c_runtime_intent_v1"
     elif version == "2.0":
         oracle_dev_v2_contract_pending_shape(legacy)
-        for field in ("write_dispatched", "observed_transition", "verified", "verified_scope", "phase"):
-            if facts.get(field) != legacy.get(field):
+        expected_fields = {"phase", "created_at", "updated_at", "write_dispatched", "observed_transition", "verified", "verified_scope"}
+        if type(facts) is not dict or set(facts) != expected_fields:
+            raise ContractError("legacy receipt safe facts closed field set invalid")
+        for field in ("write_dispatched", "observed_transition", "verified", "verified_scope", "phase", "created_at", "updated_at"):
+            if not oracle_timestamp_aware_equal(facts.get(field), legacy.get(field)):
                 raise ContractError(f"legacy receipt safe fact lost: {field}")
         expected_origin_type = "pending_write_intent"
     else:
@@ -758,7 +767,7 @@ def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes
     else:
         raise ContractError("migration legacy version classification invalid")
     expected_pending = oracle_migrate_legacy_pending(legacy_record, key, raw_legacy_bytes, journal.get("migration_fact_id"))
-    if pending_record != expected_pending:
+    if not oracle_timestamp_aware_equal(pending_record, expected_pending):
         raise ContractError("migration pending differs from exact legacy/key/device_ref/projection")
     raw_legacy_sha = hashlib.sha256(raw_legacy_bytes).hexdigest()
     expected_member_ref = f"legacy-quarantine/active/{legacy_record['intent_id']}.{raw_legacy_sha}.original.bin"
@@ -775,14 +784,14 @@ def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes
         raise ContractError("migration locator/journal epoch relationship mismatch")
     if journal.get("prepared_locator_ref") != f"intents/.locators/{legacy_record['intent_id']}.json":
         raise ContractError("migration prepared locator path relationship mismatch")
-    if journal.get("backup_evidence_id") != evidence_record.get("evidence_id") or journal.get("backup_verified_status") != evidence_record.get("verification_result") or journal.get("backup_verified_at") != evidence_record.get("verified_at") or journal.get("backup_not_after") != evidence_record.get("not_after"):
+    if journal.get("backup_evidence_id") != evidence_record.get("evidence_id") or journal.get("backup_verified_status") != evidence_record.get("verification_result") or not oracle_instants_equal(journal.get("backup_verified_at"), evidence_record.get("verified_at")) or not oracle_instants_equal(journal.get("backup_not_after"), evidence_record.get("not_after")):
         raise ContractError("migration journal backup evidence ID/status/time relationship mismatch")
     expected_fact = journal.get("migration_fact_id")
     for value in (pending_record.get("provenance", {}).get("migration_fact_id"), locator_record.get("provenance", {}).get("migration_fact_id"), manifest_record.get("migration_fact_id")):
         if value != expected_fact:
             raise ContractError("migration_fact_id cross-record mismatch")
     consumption_sha = hashlib.sha256(consumption_raw).hexdigest()
-    if journal.get("backup_consumption_event_id") != consumption_record.get("consumption_event_id") or journal.get("backup_consumption_sha256") != consumption_sha or journal.get("backup_consumed_at") != consumption_record.get("consumed_at") or consumption_record.get("journal_id") != journal.get("journal_id"):
+    if journal.get("backup_consumption_event_id") != consumption_record.get("consumption_event_id") or journal.get("backup_consumption_sha256") != consumption_sha or not oracle_instants_equal(journal.get("backup_consumed_at"), consumption_record.get("consumed_at")) or consumption_record.get("journal_id") != journal.get("journal_id"):
         raise ContractError("journal backup consumption exact immutable pin mismatch")
     if journal.get("backup_consumption_byte_length") != len(consumption_raw):
         raise ContractError("journal backup consumption exact byte-length pin mismatch")
@@ -824,7 +833,7 @@ def oracle_key_provisioning_journal_integrated(*, journal: dict[str, Any], journ
         raise ContractError("provisioning journal proof parsed/raw/ID relation mismatch")
     if type(consumption_raw) is not bytes or len(consumption_raw) != journal.get("proof_consumption_byte_length") or hashlib.sha256(consumption_raw).hexdigest() != journal.get("proof_consumption_sha256") or consumption_raw != canonical_v1_bytes(consumption):
         raise ContractError("provisioning journal proof consumption exact raw pin mismatch")
-    if consumption.get("consumption_event_id") != journal.get("proof_consumption_event_id") or consumption.get("subject_id") != journal.get("proof_id") or consumption.get("journal_id") != journal.get("journal_id") or consumption.get("consumed_at") != journal.get("proof_consumed_at") or consumption.get("subject_kind") != "PRE_R1_KEY_UPGRADE_PROOF" or consumption.get("operation_kind") != "R1_KEY_COMMITMENT_UPGRADE":
+    if consumption.get("consumption_event_id") != journal.get("proof_consumption_event_id") or consumption.get("subject_id") != journal.get("proof_id") or consumption.get("journal_id") != journal.get("journal_id") or not oracle_instants_equal(consumption.get("consumed_at"), journal.get("proof_consumed_at")) or consumption.get("subject_kind") != "PRE_R1_KEY_UPGRADE_PROOF" or consumption.get("operation_kind") != "R1_KEY_COMMITMENT_UPGRADE":
         raise ContractError("provisioning journal proof consumption ID/journal/operation/time binding mismatch")
     if type(authorization_evidence_raw) is not bytes or len(authorization_evidence_raw) != journal.get("authorization_evidence_byte_length") or hashlib.sha256(authorization_evidence_raw).hexdigest() != journal.get("authorization_evidence_sha256"):
         raise ContractError("provisioning journal authorization evidence exact raw length/SHA mismatch")
@@ -939,17 +948,51 @@ def parse_rfc3339(value: object) -> datetime:
         raise ContractError("strict RFC3339 timestamp with timezone required; fractional seconds must be 1-6 digits")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00").replace("z", "+00:00"))
-    except ValueError as exc:
+    except (ValueError, OverflowError) as exc:
         raise ContractError("malformed RFC3339 timestamp") from exc
     if parsed.tzinfo is None:
         raise ContractError("naive RFC3339 timestamp rejected")
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise ContractError("RFC3339 timestamp UTC normalization out of supported year 0001-9999 range") from exc
+
+
+def oracle_utc_now(now: object) -> datetime:
+    if type(now) is not datetime or now.tzinfo is None:
+        raise ContractError("trust oracle requires timezone-aware now")
+    try:
+        return now.astimezone(timezone.utc)
+    except (OverflowError, ValueError) as exc:
+        raise ContractError("trust oracle now UTC normalization out of supported year 0001-9999 range") from exc
+
+
+def oracle_instants_equal(left: object, right: object) -> bool:
+    return parse_rfc3339(left) == parse_rfc3339(right)
+
+
+def oracle_timestamp_aware_equal(left: object, right: object) -> bool:
+    if type(left) is dict and type(right) is dict:
+        if set(left) != set(right):
+            return False
+        for key in left:
+            if key in TIMESTAMP_INSTANT_FIELDS:
+                if type(left[key]) is str and type(right[key]) is str:
+                    if not oracle_instants_equal(left[key], right[key]):
+                        return False
+                elif not json_equal(left[key], right[key]):
+                    return False
+            elif not oracle_timestamp_aware_equal(left[key], right[key]):
+                return False
+        return True
+    if type(left) is list and type(right) is list:
+        return len(left) == len(right) and all(oracle_timestamp_aware_equal(a, b) for a, b in zip(left, right))
+    return json_equal(left, right)
 
 
 def oracle_anchor_lookup(registry: dict[str, Any], registry_bytes: bytes, *, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, anchor_id: object, kind: str, actor_kind: str, source: str, qa_ref: str | None, backup_kind: str | None, now: datetime) -> str:
     oracle_closed_schema(registry, full_schema, "configured_trust_anchor_registry", "configured trust-anchor registry")
-    if type(now) is not datetime or now.tzinfo is None:
-        raise ContractError("trust oracle requires timezone-aware now")
+    now = oracle_utc_now(now)
     if type(registry_bytes) is not bytes or registry.get("record_type") != "configured_trust_anchor_registry" or registry.get("registry_id") != expected_registry_id or hashlib.sha256(registry_bytes).hexdigest() != expected_registry_sha256:
         raise ContractError("configured trust-anchor registry identity/raw digest mismatch")
     try:
@@ -1001,8 +1044,7 @@ def oracle_anchor_lookup(registry: dict[str, Any], registry_bytes: bytes, *, ful
 
 
 def oracle_trust_time(record: dict[str, Any], now: datetime, *, consumed_at: object = None) -> None:
-    if type(now) is not datetime or now.tzinfo is None:
-        raise ContractError("trust oracle requires timezone-aware now")
+    now = oracle_utc_now(now)
     verified_at = parse_rfc3339(record.get("verified_at"))
     not_after = parse_rfc3339(record.get("not_after"))
     if not (verified_at < not_after and verified_at <= now < not_after):
@@ -1016,11 +1058,10 @@ def oracle_trust_time(record: dict[str, Any], now: datetime, *, consumed_at: obj
 def oracle_journal_epoch_time(record: dict[str, Any], current_epoch: tuple[str, int | None], now: datetime) -> None:
     if type(current_epoch) is not tuple or len(current_epoch) != 2 or current_epoch[0] not in {"PINNED", "UNINITIALIZED_VERIFIED"}:
         raise ContractError("journal current verified epoch observation invalid")
-    if type(now) is not datetime or now.tzinfo is None:
-        raise ContractError("journal oracle requires timezone-aware now")
+    now = oracle_utc_now(now)
     created = parse_rfc3339(record.get("created_at"))
     updated = parse_rfc3339(record.get("updated_at"))
-    if not (created <= updated <= now.astimezone(timezone.utc)):
+    if not (created <= updated <= now):
         raise ContractError("journal created_at/updated_at time order or future timestamp invalid")
     epoch_state = record.get("epoch_state")
     epoch_pin = record.get("epoch_pin")
@@ -1066,14 +1107,13 @@ def oracle_journal_commit_pin(journal_raw: bytes, journal: dict[str, Any], pin: 
 
 def oracle_authorization_with_anchor(evidence: dict[str, Any], registry: dict[str, Any], registry_bytes: bytes, *, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, expected_actor_kind: str, expected_actor_binding: str, expected_root_binding: str, expected_qa_harness_ref: str | None, expected_authorization_token: str, now: datetime) -> str:
     oracle_closed_schema(evidence, full_schema, "local_operator_authorization_evidence", "authorization evidence")
-    if type(now) is not datetime or now.tzinfo is None:
-        raise ContractError("trust oracle requires timezone-aware now")
+    now = oracle_utc_now(now)
     if evidence.get("record_type") != "local_operator_authorization_evidence" or evidence.get("schema_version") != NEW_SCHEMA_VERSION or evidence.get("contract_id") != NEW_CONTRACT_ID:
         raise ContractError("authorization evidence closed r1 record type/version mismatch")
     if evidence.get("explicit_local_selection") is not True or evidence.get("single_transaction") is not True or evidence.get("never_public") is not True:
         raise ContractError("authorization evidence explicit single local non-public confirmation required")
     issued_at = parse_rfc3339(evidence.get("issued_at"))
-    if issued_at > now.astimezone(timezone.utc):
+    if issued_at > now:
         raise ContractError("authorization evidence future-issued timestamp rejected")
     if evidence.get("operation_scope") not in {"R1_KEY_COMMITMENT_UPGRADE", "LEGACY_2_0_MIGRATION", "AUTHORIZED_LOCATOR_RECOVERY", "AUTHORIZED_KEY_PROVISIONING_RECOVERY", "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"}:
         raise ContractError("authorization evidence operation scope invalid")
@@ -1193,6 +1233,7 @@ def oracle_migration_backup_evidence(evidence: dict[str, Any], backup_manifest_b
 
 
 def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None) -> str:
+    now = oracle_utc_now(now)
     oracle_closed_schema(candidate, full_schema, "trust_consumption_record", "trust consumption record")
     if existing is not None:
         oracle_closed_schema(existing, full_schema, "trust_consumption_record", "existing trust consumption record")
@@ -1212,7 +1253,7 @@ def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[st
         raise ContractError("trust consumption subject exact raw bytes mismatch")
     consumed_at = parse_rfc3339(candidate.get("consumed_at"))
     oracle_trust_time({"verified_at": subject_verified_at, "not_after": subject_not_after}, now, consumed_at=candidate.get("consumed_at"))
-    if consumed_at > now.astimezone(timezone.utc):
+    if consumed_at > now:
         raise ContractError("trust consumption future timestamp rejected")
     if candidate.get("authorization_evidence_sha256") != expected_authorization_evidence_sha256:
         raise ContractError("trust consumption authorization evidence binding mismatch")
@@ -1339,9 +1380,9 @@ def oracle_cleanup_bundle_ok(tombstone_raw: bytes, tombstone: dict[str, Any], jo
         oracle_locator_ok(locator, last_pending_obj, (journal.get("epoch_state"), journal.get("epoch_pin")))
         if journal.get("last_pending_record_ref") != f"intents/{last_pending_obj['device_ref']}.json" or last_pending_obj.get("intent_id") != journal.get("intent_id"):
             raise ContractError("R1 cleanup journal path/intent/last-pending relationship mismatch")
-        if tombstone.get("history_record_type") == "local_disposition_audit" and history_record.get("original_pending") != last_pending_obj:
+        if tombstone.get("history_record_type") == "local_disposition_audit" and not oracle_timestamp_aware_equal(history_record.get("original_pending"), last_pending_obj):
             raise ContractError("R1 cleanup audit original_pending differs from exact last pending facts")
-        if tombstone.get("history_record_type") == "pending_write_intent" and history_record != last_pending_obj:
+        if tombstone.get("history_record_type") == "pending_write_intent" and not oracle_timestamp_aware_equal(history_record, last_pending_obj):
             raise ContractError("R1 cleanup pending history differs from exact last pending facts")
     elif tombstone.get("locator_variant") == "LEGACY_KEY_INDEPENDENT_LOCATOR":
         if tombstone.get("history_record_type") != "legacy_local_disposition_receipt" or journal.get("operation_kind") not in {"LOCATOR_CLEANUP", "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"}:
@@ -1596,7 +1637,7 @@ def oracle_bootstrap_state_integrity(state: dict[str, Any], *, committed_journal
         raise ContractError("bootstrap active-slot state/raw ambiguity")
     expected_journal = copy.deepcopy(expected["journal"])
     expected_journal["phase"] = phase
-    if state["journal"] != expected_journal:
+    if not oracle_timestamp_aware_equal(state["journal"], expected_journal):
         raise ContractError("bootstrap journal fields differ from immutable original/auth/fact relationships")
     oracle_journal_epoch_time(state["journal"], current_epoch, now)
     return expected
@@ -2126,7 +2167,7 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     kj = contract["installation_key_provisioning_journal_schema"]
     require("proof_consumption_event_id" in kj["required"] and "backup_consumption_event_id" in mj["required"] and "backup_consumption_sha256" in mj["required"] and "trust_anchor_registry_sha256" in mj["required"], "F1 consumption/registry pins in provisioning and migration journals")
     time_policy = contract["trust_time_policy"]
-    require(time_policy["policy_id"] == "F1_STRICT_RFC3339_AND_BOUNDARIES" and time_policy.get("pattern") == RFC3339_TIMESTAMP_PATTERN and "1 to 6" in time_policy.get("fractional_seconds", "") and "never truncated" in time_policy.get("fractional_seconds", "") and "microsecond-exact" in time_policy.get("instant_precision", "").lower() and "verified_at <= now < not_after" in time_policy["validity"] and "verified_at <= consumed_at < not_after" in time_policy["consumed_at"] and "No single numeric cutoff" in time_policy["no_magic_now"] and "active_from <= now < active_until" in time_policy["anchor_window"], "F1 strict RFC3339/order/anchor-window policy")
+    require(time_policy["policy_id"] == "F1_STRICT_RFC3339_AND_BOUNDARIES" and time_policy.get("pattern") == RFC3339_TIMESTAMP_PATTERN and "1 to 6" in time_policy.get("fractional_seconds", "") and "never truncated" in time_policy.get("fractional_seconds", "") and "microsecond-exact" in time_policy.get("instant_precision", "").lower() and "0001-01-01T00:00:00Z" in time_policy.get("utc_normalization_range", "") and "9999-12-31T23:59:59.999999Z" in time_policy.get("utc_normalization_range", "") and "never leaking OverflowError" in time_policy.get("utc_normalization_range", "") and "raw bytes retain original timestamp spellings" in time_policy.get("cross_record_binding", "") and "verified_at <= now < not_after" in time_policy["validity"] and "verified_at <= consumed_at < not_after" in time_policy["consumed_at"] and "No single numeric cutoff" in time_policy["no_magic_now"] and "active_from <= now < active_until" in time_policy["anchor_window"], "F1 strict RFC3339/order/anchor-window policy")
     journal_pin = contract["journal_commit_pin_schema"]
     require(journal_pin["additionalProperties"] is False and journal_pin["properties"]["digest_input"] == {"const": "EXACT_COMMITTED_JOURNAL_JSON_V1_BYTES_SHA256"} and set(journal_pin["properties"]["journal_kind"]["enum"]) == {"MIGRATION", "LOCATOR_CLEANUP", "KEY_FREE_BOOTSTRAP_DISPOSITION", "KEY_PROVISIONING"} and all(x in journal_pin["required"] for x in ("raw_byte_length", "raw_sha256", "journal_id", "journal_phase", "never_public")), "F2 immutable committed journal raw-byte pin schema")
     require(contract["legacy_2_0_migration_policy"]["authorization_and_trigger"]["journal"].get("journal_commit_pin_schema_ref") == "#/journal_commit_pin_schema" and contract["legacy_2_0_migration_policy"]["authorization_and_trigger"]["journal"].get("raw_journal_pin_required") is True and contract["legacy_2_0_migration_policy"]["authorization_and_trigger"]["journal"].get("no_reserialized_self_pin", "") != "", "F2 migration journal immutable raw pin/no self-reserialization policy")
@@ -2138,6 +2179,7 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     api_contract = contract["trust_anchor_policy"]["oracle_api_contract"]
     require(api_contract.get("schema_array_items_rule", "").startswith("The shared closed-schema checker recursively validates every array item"), "QA-FFA-03 recursive array items schema policy")
     require(api_contract.get("registry_sibling_validation", "").startswith("oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry"), "QA-FFA-03 registry sibling validation policy")
+    require(api_contract.get("cross_record_timestamp_rule", "").startswith("All timestamp identity/binding/order checks across journals, consumption records, backup evidence, migrated pending facts and cleanup history compare normalized UTC microsecond instants"), "cross-record timestamp instant comparison policy")
     require("apply only to numeric JSON instances" in api_contract.get("schema_numeric_instance_scope", "") and "UNINITIALIZED_VERIFIED with epoch_pin=null is valid" in api_contract.get("schema_numeric_instance_scope", ""), "QA-FFA-02 numeric keyword instance scope policy")
     require("explicit exact subject_raw bytes" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", ""), "QA-FFA-03 fresh consumption subject raw bytes policy")
     require("normalized to the same UTC instant" in contract["trust_time_policy"]["format"] and "1-6 digits" in contract["trust_time_policy"]["format"] and "7+ fractional digits" in contract["trust_time_policy"]["format"], "RFC3339 offset normalization/fractional digit policy")
@@ -2195,7 +2237,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "delivery_scope": "Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.",
         "required_review_before_authority": ["ARCHITECT_SEMANTIC_SIGNOFF", "ARCHITECT_RELEASE_DECISION", "INDEPENDENT_QA_VALIDATION"],
         "unsigned": True,
-        "candidate_iteration": "r1-review-rework-7",
+        "candidate_iteration": "r1-review-rework-8",
         "supersedes_candidate_commit": REWORKED_CANDIDATE_COMMIT,
         "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY",
     }, "revision metadata")
@@ -2206,7 +2248,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(review["architect_signoff"] == "PENDING_NOT_SIGNED" and review["independent_qa_signoff"] == "PENDING_NOT_SIGNED", "architect and QA pending")
     require(review["product_pass"] == "NOT_CLAIMED_NOT_AUTHORIZED" and review["release_status"] == "NOT_RELEASED_NOT_AUTHORIZED", "no product/release claim")
     require(review["implementation_status"] == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "no implementation authorization claim")
-    require(review["prior_candidate_review"]["commit"] == REWORKED_CANDIDATE_COMMIT and review["prior_candidate_review"]["architect_disposition"] == "ARCHITECT_HOLD_REWORK_RFC3339_FRACTIONAL_SECONDS" and review["prior_candidate_review"]["used_for_runtime_or_product_signoff"] is False, "prior candidate remains unsigned/HOLD/non-runtime")
+    require(review["prior_candidate_review"]["commit"] == REWORKED_CANDIDATE_COMMIT and review["prior_candidate_review"]["architect_disposition"] == "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_05_06_CROSS_RECORD_INSTANTS_UTC_OVERFLOW" and review["prior_candidate_review"]["used_for_runtime_or_product_signoff"] is False, "prior candidate remains unsigned/HOLD/non-runtime")
     owner = review["owner_decision"]
     require(owner["item"] == "Item132" and owner["decision"] == "APPROVED_OPTION1_PUBLIC_DEVICE_IDENTITY_GOVERNANCE_HARDENING" and owner["selected_option"] == "Option1", "Owner Item132 Option1 decision")
     require(review["architect_direction"] == {
@@ -2665,7 +2707,7 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "schema no release/implementation claim")
     require(candidate_meta.get("supersedes_historical_commit") == OLD_COMMIT and candidate_meta.get("canonical_v1_lf_sha256") == V1_SHA256, "schema historical commit/v1 hash")
     require(candidate_meta.get("public_schema_forbidden_canonical_device_key") is True and candidate_meta.get("public_device_ref_full_width_keyed_hmac_sha256") is True and candidate_meta.get("legacy_2_0_records_are_versioned_and_never_silently_rewritten") is True, "schema Option1 metadata")
-    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-7" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True and candidate_meta.get("recursive_schema_array_items_validated") is True and candidate_meta.get("nullable_numeric_schema_keywords_instance_scoped") is True and candidate_meta.get("fresh_consumption_requires_subject_raw_bytes") is True and candidate_meta.get("registry_all_sibling_entries_validated") is True and candidate_meta.get("rfc3339_offsets_normalized_to_utc") is True and candidate_meta.get("rfc3339_fractional_seconds_limited_1_to_6") is True and candidate_meta.get("rfc3339_no_microsecond_truncation") is True, "schema rework7 metadata")
+    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-8" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True and candidate_meta.get("configured_trust_anchors_required") is True and candidate_meta.get("append_only_consumption_ledger") is True and candidate_meta.get("strict_rfc3339_boundaries") is True and candidate_meta.get("exhaustive_cleanup_cross_products") is True and candidate_meta.get("integrated_exact_raw_cleanup_recovery") is True and candidate_meta.get("real_frozen_90c_bootstrap_preflight") is True and candidate_meta.get("migration_cross_object_relationships_required") is True and candidate_meta.get("committed_journal_raw_pin_required") is True and candidate_meta.get("closed_journal_schema_on_recovery") is True and candidate_meta.get("actual_frozen_90c_v1_six_field_runtime_fixture") is True and candidate_meta.get("dev_v2_explicit_separate_migration_fixture") is True and candidate_meta.get("closed_schema_gate_all_main_entries") is True and candidate_meta.get("provisioning_committed_raw_journal_pin") is True and candidate_meta.get("cleanup_rollback_required_closed_count_matrix") is True and candidate_meta.get("recursive_schema_array_items_validated") is True and candidate_meta.get("nullable_numeric_schema_keywords_instance_scoped") is True and candidate_meta.get("fresh_consumption_requires_subject_raw_bytes") is True and candidate_meta.get("registry_all_sibling_entries_validated") is True and candidate_meta.get("rfc3339_offsets_normalized_to_utc") is True and candidate_meta.get("rfc3339_fractional_seconds_limited_1_to_6") is True and candidate_meta.get("rfc3339_no_microsecond_truncation") is True and candidate_meta.get("cross_record_timestamps_compare_normalized_instants") is True and candidate_meta.get("utc_boundary_overflow_rejected_controlled") is True, "schema rework8 metadata")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
     require(set(schema["required"]) == set(contract["envelope_fields"]) and len(schema["required"]) == len(set(schema["required"])), "schema required field drift")
@@ -3049,6 +3091,16 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("oracle migrated legacy audit with preserved provenance accepted", lambda: oracle_r1_audit_ok(copy.deepcopy(migrated_audit)))
     expect_ok("oracle active legacy migrates with provenance", lambda: (oracle_validate_migration(legacy_pending, migrated), oracle_native_pending_ok.__name__ and None)[1])
     expect_ok("oracle migrated legacy facts preserved", lambda: oracle_validate_migration(legacy_pending, migrated))
+    offset_migrated = copy.deepcopy(migrated); offset_migrated["created_at"] = "2026-12-28T00:00:00+00:00"; offset_migrated["updated_at"] = "2026-12-28T08:00:00+08:00"
+    expect_ok("QA-FFA-05 migrated pending created_at +00:00 and updated_at +08:00 equivalent accepted", lambda: oracle_validate_migration(legacy_pending, copy.deepcopy(offset_migrated)))
+    offset_migrated_minus = copy.deepcopy(offset_migrated); offset_migrated_minus["created_at"] = "2026-12-27T19:00:00-05:00"
+    expect_ok("QA-FFA-05 migrated pending -05:00 created_at equivalent accepted", lambda: oracle_validate_migration(legacy_pending, copy.deepcopy(offset_migrated_minus)))
+    offset_migrated_z = copy.deepcopy(offset_migrated); offset_migrated_z["created_at"] = "2026-12-28T00:00:00z"
+    expect_ok("QA-FFA-05 migrated pending lowercase z created_at equivalent accepted", lambda: oracle_validate_migration(legacy_pending, copy.deepcopy(offset_migrated_z)))
+    bad_migrated_time = copy.deepcopy(offset_migrated); bad_migrated_time["updated_at"] = "2026-12-28T08:00:00.000001+08:00"
+    expect_reject("QA-FFA-05 migrated pending updated_at 1 microsecond after created_at rejected", "frozen 90c runtime v1 migration projection mismatch/fabricated facts rejected", lambda: oracle_validate_migration(legacy_pending, bad_migrated_time))
+    bad_migrated_created = copy.deepcopy(offset_migrated); bad_migrated_created["created_at"] = "2026-12-28T00:00:00.000001+00:00"; bad_migrated_created["updated_at"] = "2026-12-28T00:00:00.000001+00:00"
+    expect_reject("QA-FFA-05 migrated pending created_at 1 microsecond after legacy rejected", "migration v1 recorded fact lost: created_at", lambda: oracle_validate_migration(legacy_pending, bad_migrated_created))
 
     expect_reject("oracle missing install key fails closed", "installation identity key unavailable: missing", lambda: oracle_device_ref(None, canonical))
     expect_reject("oracle zero-length install key fails closed", "installation identity key unavailable: exact 32 bytes required", lambda: oracle_device_ref(b"", canonical))
@@ -3151,6 +3203,10 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     receipt_dispatched = oracle_legacy_disposition_receipt(dispatch_legacy, archive_fact)
     expect_ok("oracle missing-K armed legacy canonical-free receipt accepted", lambda: oracle_legacy_receipt_ok(copy.deepcopy(receipt_armed), legacy_pending))
     expect_ok("oracle missing-K dispatched legacy receipt preserves facts", lambda: oracle_legacy_receipt_ok(copy.deepcopy(receipt_dispatched), dispatch_legacy))
+    offset_receipt = copy.deepcopy(receipt_armed); offset_receipt["legacy_facts"]["created_at"] = "2026-12-28T08:00:00+08:00"
+    expect_ok("QA-FFA-05 legacy receipt created_at offset-equivalent instant accepted", lambda: oracle_legacy_receipt_ok(copy.deepcopy(offset_receipt), legacy_pending))
+    bad_offset_receipt = copy.deepcopy(offset_receipt); bad_offset_receipt["legacy_facts"]["created_at"] = "2026-12-28T08:00:00.000001+08:00"
+    expect_reject("QA-FFA-05 legacy receipt timestamp 1 microsecond off rejected", "legacy runtime v1 receipt safe facts/projection lost or fabricated", lambda: oracle_legacy_receipt_ok(bad_offset_receipt, legacy_pending))
     bad_receipt = copy.deepcopy(receipt_armed); bad_receipt["device_ref"] = ref1
     expect_reject("oracle legacy receipt fabricated device_ref rejected", "legacy receipt must remain device_ref null", lambda: oracle_legacy_receipt_ok(bad_receipt, legacy_pending))
     bad_receipt = copy.deepcopy(receipt_armed); bad_receipt["legacy_origin"]["raw_member_sha256"] = hashlib.sha256(raw_legacy_bytes).hexdigest()
@@ -3380,6 +3436,19 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("QA-FFA-04 proof 9-digit fraction rejected fail-closed", "pre-r1 upgrade proof closed schema invalid", lambda: oracle_pre_r1_upgrade_proof(frac9_proof, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common))
     bad_calendar_proof = copy.deepcopy(proof_base); bad_calendar_proof["verified_at"] = "2026-02-30T00:10:00Z"
     expect_reject("QA-FFA-04 proof invalid calendar timestamp rejected by closed schema", "pre-r1 upgrade proof closed schema invalid", lambda: oracle_pre_r1_upgrade_proof(bad_calendar_proof, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common))
+    utc_min = datetime.min.replace(tzinfo=timezone.utc); utc_max = datetime.max.replace(tzinfo=timezone.utc)
+    expect_ok("QA-FFA-05 year 0001 minimum UTC boundary accepted", lambda: None if parse_rfc3339("0001-01-01T00:00:00Z") == utc_min and parse_rfc3339("0001-01-01T05:30:00+05:30") == utc_min else False)
+    expect_ok("QA-FFA-05 year 9999 maximum UTC boundary accepted", lambda: None if parse_rfc3339("9999-12-31T23:59:59.999999Z") == utc_max and parse_rfc3339("9999-12-31T18:29:59.999999-05:30") == utc_max else False)
+    expect_ok("QA-FFA-05 boundary dates with in-range nonzero offsets normalized accepted", lambda: None if parse_rfc3339("0001-01-01T23:59:59.999999-23:59") == datetime(1, 1, 2, 23, 58, 59, 999999, tzinfo=timezone.utc) and parse_rfc3339("9999-12-31T00:00:00+23:59") == datetime(9999, 12, 30, 0, 1, tzinfo=timezone.utc) else False)
+    expect_reject("QA-FFA-05 year 0000 rejected by restricted pattern", "strict RFC3339 timestamp with timezone required", lambda: parse_rfc3339("0000-12-31T23:59:59Z"))
+    for overflow_ts, label in (("0001-01-01T00:00:00+00:01", "year 0001 underflow by positive offset"), ("0001-01-01T00:00:00+23:59", "year 0001 underflow by max offset"), ("9999-12-31T23:59:59-00:01", "year 9999 overflow by negative offset"), ("9999-12-31T23:59:59.999999-23:59", "year 9999 overflow by max offset")):
+        expect_reject(f"QA-FFA-05 {label} rejected controlled", "UTC normalization out of supported year 0001-9999 range", lambda value=overflow_ts: parse_rfc3339(value))
+        schema_matrix_case(f"QA-FFA-05 schema rejects {label} controlled", overflow_ts, schema["$defs"]["pre_r1_key_upgrade_proof"]["properties"]["verified_at"], False)
+    schema_matrix_case("QA-FFA-05 schema accepts minimum UTC boundary", "0001-01-01T00:00:00Z", schema["$defs"]["pre_r1_key_upgrade_proof"]["properties"]["verified_at"], True)
+    schema_matrix_case("QA-FFA-05 schema accepts maximum UTC boundary", "9999-12-31T23:59:59.999999Z", schema["$defs"]["pre_r1_key_upgrade_proof"]["properties"]["verified_at"], True)
+    expect_reject("QA-FFA-05 oracle_trust_time normalized overflow controlled ContractError", "UTC normalization out of supported year 0001-9999 range", lambda: oracle_trust_time({"verified_at": "9999-12-31T23:59:59-23:59", "not_after": "9999-12-31T23:59:59Z"}, utc_max))
+    overflow_now = datetime.fromisoformat("9999-12-31T23:59:59-23:59")
+    expect_reject("QA-FFA-05 oracle_trust_time now normalization overflow controlled", "trust oracle now UTC normalization out of supported year 0001-9999 range", lambda: oracle_trust_time({"verified_at": "2026-12-29T00:10:00Z", "not_after": "2026-12-30T00:00:00Z"}, overflow_now))
     micro_anchor_registry = copy.deepcopy(registry); micro_anchor_registry["entries"][0]["active_from"] = "2026-12-29T00:10:00.000001Z"; micro_anchor_registry["entries"][0]["active_until"] = "2026-12-29T00:10:00.000009Z"
     micro_anchor_bytes = canonical_v1_bytes(micro_anchor_registry); micro_anchor_sha = hashlib.sha256(micro_anchor_bytes).hexdigest(); micro_anchor_auth = copy.deepcopy(owner_auth); micro_anchor_auth["trust_anchor_registry_sha256"] = micro_anchor_sha
     micro_anchor_expected = {**auth_expected, "expected_registry_sha256": micro_anchor_sha, "now": datetime(2026, 12, 29, 0, 10, 0, 5, tzinfo=timezone.utc)}
@@ -3497,6 +3566,9 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("QA-FFA-04 consumption 7-digit fraction failure leaves input unchanged", lambda: None if frac7_consumption == frac7_consumption_before else False)
     frac9_consumption = copy.deepcopy(proof_consumption); frac9_consumption["consumed_at"] = "2026-12-29T00:10:00.000000009Z"
     expect_reject("QA-FFA-04 consumption 9-digit fraction rejected fail-closed", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, frac9_consumption, subject_raw=proof_base_bytes, **consume_common))
+    overflow_consumption = copy.deepcopy(proof_consumption); overflow_consumption["consumed_at"] = "9999-12-31T23:59:59-23:59"; overflow_consumption_before = copy.deepcopy(overflow_consumption)
+    expect_reject("QA-FFA-05 consumption UTC normalization overflow rejected controlled", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, overflow_consumption, subject_raw=proof_base_bytes, **consume_common))
+    expect_ok("QA-FFA-05 consumption overflow failure leaves input unchanged", lambda: None if overflow_consumption == overflow_consumption_before else False)
     qa_consumption = copy.deepcopy(proof_consumption); qa_consumption.update({"consumption_event_id": "95959595-9595-4595-8595-959595959595", "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "qa_harness_ref": "task_da1e04f3b99b"})
     qa_consume_expected = {**consume_common, "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "expected_actor_binding": d2}
     expect_ok("QA-FFA-03 configured QA consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes, **qa_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
@@ -3536,6 +3608,24 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         expect_reject(name, expected, lambda k=kwargs: oracle_key_provisioning_journal_integrated(**k))
         record(f"{name} input unchanged", "UNCHANGED", "UNCHANGED" if kwargs == before else "MUTATED")
     expect_ok("F1 provisioning journal integrated configured anchor/raw/pins/consumption accepted", lambda: None if oracle_key_provisioning_journal_integrated(**copy.deepcopy(provisioning_common)) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
+    def provisioning_offset_case(consumed_ts: str, journal_ts: str) -> tuple[dict[str, Any], bytes, bytes]:
+        cons = copy.deepcopy(proof_consumption); cons["consumed_at"] = consumed_ts
+        cons_raw = canonical_v1_bytes(cons)
+        j = copy.deepcopy(provisioning_journal); j["proof_consumed_at"] = journal_ts; j["proof_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest(); j["proof_consumption_byte_length"] = len(cons_raw)
+        raw = canonical_v1_bytes(j); pin_obj = provisioning_pin_for(raw, j)
+        kwargs = copy.deepcopy(provisioning_common); kwargs.update({"journal": j, "journal_raw": raw, "journal_pin": pin_obj, "consumption": cons, "consumption_raw": cons_raw, "existing_consumption": cons})
+        return kwargs, cons_raw, raw
+    for label, consumed_ts, journal_ts in (("+08:00 vs Z", "2026-12-29T08:20:00+08:00", "2026-12-29T00:20:00Z"), ("lowercase z vs Z", "2026-12-29T00:20:00z", "2026-12-29T00:20:00Z"), ("-05:00 vs Z", "2026-12-28T19:20:00-05:00", "2026-12-29T00:20:00Z"), ("Z vs +08:00", "2026-12-29T00:20:00Z", "2026-12-29T08:20:00+08:00")):
+        offset_kw, offset_cons_raw, offset_journal_raw = provisioning_offset_case(consumed_ts, journal_ts)
+        expect_ok(f"QA-FFA-05 provisioning journal/consumption cross-record offset equivalence {label} accepted", lambda k=offset_kw: None if oracle_key_provisioning_journal_integrated(**copy.deepcopy(k)) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
+        expect_ok(f"QA-FFA-05 provisioning cross-record {label} retains original raw timestamp spellings", lambda cr=offset_cons_raw, jr=offset_journal_raw, ct=consumed_ts, jt=journal_ts: None if ct.encode("ascii") in cr and jt.encode("ascii") in jr else False)
+    diff_prov_kw, _, _ = provisioning_offset_case("2026-12-29T08:20:00.000001+08:00", "2026-12-29T00:20:00Z")
+    expect_reject("QA-FFA-05 provisioning journal/consumption different instant by 1 microsecond rejected", "provisioning journal proof consumption ID/journal/operation/time binding mismatch", lambda: oracle_key_provisioning_journal_integrated(**copy.deepcopy(diff_prov_kw)))
+    rewrite_prov_kw, rewrite_cons_raw, _ = provisioning_offset_case("2026-12-29T08:20:00+08:00", "2026-12-29T00:20:00Z")
+    rewrite_prov_kw["journal"] = copy.deepcopy(provisioning_journal); rewrite_prov_kw["journal_raw"] = provisioning_raw; rewrite_prov_kw["journal_pin"] = provisioning_pin
+    expect_reject("QA-FFA-05 provisioning equivalent offset consumption raw rewrite without pin update rejected", "provisioning journal proof consumption exact raw pin mismatch", lambda: oracle_key_provisioning_journal_integrated(**copy.deepcopy(rewrite_prov_kw)))
+    parsed_rewrite_prov = copy.deepcopy(provisioning_common); parsed_rewrite_prov["journal"]["proof_consumed_at"] = "2026-12-29T08:20:00+08:00"
+    expect_reject("QA-FFA-05 provisioning parsed journal equivalent offset rewrite without raw/pin update rejected", "committed journal raw bytes do not match parsed journal", lambda: oracle_key_provisioning_journal_integrated(**copy.deepcopy(parsed_rewrite_prov)))
     uninit_prov = copy.deepcopy(provisioning_journal); uninit_prov["epoch_state"] = "UNINITIALIZED_VERIFIED"; uninit_prov["epoch_pin"] = None
     uninit_prov_raw = canonical_v1_bytes(uninit_prov); uninit_prov_pin = provisioning_pin_for(uninit_prov_raw, uninit_prov)
     uninit_prov_common = copy.deepcopy(provisioning_common); uninit_prov_common.update({"journal": uninit_prov, "journal_raw": uninit_prov_raw, "journal_pin": uninit_prov_pin, "current_epoch": ("UNINITIALIZED_VERIFIED", None)})
@@ -3547,6 +3637,12 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("RFC3339 provisioning journal equivalent +08:00 timestamps accepted", lambda: None if oracle_key_provisioning_journal_integrated(**{**copy.deepcopy(provisioning_common), "journal": offset_prov, "journal_raw": offset_prov_raw, "journal_pin": offset_prov_pin}) == "PROVISIONING_JOURNAL_PINS_VERIFIED" else False)
     micro_journal = copy.deepcopy(provisioning_journal); micro_journal["created_at"] = "2026-12-29T00:10:00.000001Z"; micro_journal["updated_at"] = "2026-12-29T00:10:00.000009Z"
     expect_ok("QA-FFA-04 journal created_at/updated_at microsecond order accepted", lambda: oracle_journal_epoch_time(micro_journal, ("PINNED", 0), datetime(2026, 12, 29, 0, 10, 0, 9, tzinfo=timezone.utc)))
+    max_boundary_journal = copy.deepcopy(provisioning_journal); max_boundary_journal["created_at"] = "9999-12-31T23:59:59Z"; max_boundary_journal["updated_at"] = "9999-12-31T23:59:59.999999Z"
+    min_boundary_journal = copy.deepcopy(provisioning_journal); min_boundary_journal["created_at"] = "0001-01-01T00:00:00Z"; min_boundary_journal["updated_at"] = "0001-01-01T00:00:00Z"
+    expect_ok("QA-FFA-05 journal maximum UTC boundary accepted", lambda: oracle_journal_epoch_time(max_boundary_journal, ("PINNED", 0), utc_max))
+    expect_ok("QA-FFA-05 journal minimum UTC boundary accepted", lambda: oracle_journal_epoch_time(min_boundary_journal, ("PINNED", 0), utc_min))
+    overflow_prov_journal = copy.deepcopy(provisioning_journal); overflow_prov_journal["created_at"] = "9999-12-31T23:59:59-23:59"
+    expect_provisioning_reject("QA-FFA-05 provisioning integrated journal UTC normalization overflow rejected controlled with zero mutation", "committed journal closed schema invalid", journal=overflow_prov_journal)
     expect_reject("QA-FFA-04 journal updated_at future by 1 microsecond rejected", "journal created_at/updated_at time order or future timestamp invalid", lambda: oracle_journal_epoch_time(micro_journal, ("PINNED", 0), datetime(2026, 12, 29, 0, 10, 0, 8, tzinfo=timezone.utc)))
     reverse_micro_journal = copy.deepcopy(provisioning_journal); reverse_micro_journal["created_at"] = "2026-12-29T00:10:00.000009Z"; reverse_micro_journal["updated_at"] = "2026-12-29T00:10:00.000001Z"
     expect_reject("QA-FFA-04 journal created_at after updated_at microsecond order rejected", "journal created_at/updated_at time order or future timestamp invalid", lambda: oracle_journal_epoch_time(reverse_micro_journal, ("PINNED", 0), datetime(2026, 12, 29, 0, 10, 0, 10, tzinfo=timezone.utc)))
@@ -3635,6 +3731,30 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         return oracle_recovery_integrated(journal=copy.deepcopy(journal), **kwargs)
 
     expect_ok("F2 actual frozen-90c runtime v1 migration journal exact raw/pins/relationships accepted", lambda: migration_pins(full_journal))
+    offset_pending = copy.deepcopy(migrated); offset_pending["created_at"] = "2026-12-28T00:00:00+00:00"; offset_pending["updated_at"] = "2026-12-28T08:00:00+08:00"
+    offset_pending_raw = canonical_v1_bytes(offset_pending)
+    offset_locator = copy.deepcopy(migrated_locator); offset_locator["pending_record_sha256"] = hashlib.sha256(offset_pending_raw).hexdigest(); offset_locator["pending_record_byte_length"] = len(offset_pending_raw)
+    offset_locator_raw = canonical_v1_bytes(offset_locator)
+    offset_pending_journal = copy.deepcopy(full_journal); offset_pending_journal["prepared_pending_byte_length"] = len(offset_pending_raw); offset_pending_journal["prepared_pending_sha256"] = hashlib.sha256(offset_pending_raw).hexdigest(); offset_pending_journal["prepared_locator_byte_length"] = len(offset_locator_raw); offset_pending_journal["prepared_locator_sha256"] = hashlib.sha256(offset_locator_raw).hexdigest()
+    expect_ok("QA-FFA-05 migration journal prepared pending equivalent timestamp offsets accepted with re-pinned pending/locator", lambda: migration_pins(offset_pending_journal, pending_raw=offset_pending_raw, pending_record=offset_pending, locator_raw=offset_locator_raw, locator_record=offset_locator))
+    expect_ok("QA-FFA-05 migration raw pending/locator retain original timestamp spellings", lambda: None if b"+08:00" in offset_pending_raw and b"+00:00" in offset_pending_raw and b"2026-12-29T00:00:00Z" in offset_locator_raw else False)
+    for label, ev_verified, ev_not_after, cons_at in (("+08:00 evidence and consumption vs Z journal", "2026-12-29T08:10:00+08:00", "2026-12-30T08:00:00+08:00", "2026-12-29T08:20:00+08:00"), ("lowercase z evidence and consumption vs Z journal", "2026-12-29T00:10:00z", "2026-12-30T00:00:00z", "2026-12-29T00:20:00z"), ("-05:00 evidence and consumption vs Z journal", "2026-12-28T19:10:00-05:00", "2026-12-29T19:00:00-05:00", "2026-12-28T19:20:00-05:00")):
+        ev = copy.deepcopy(migration_backup); ev["verified_at"] = ev_verified; ev["not_after"] = ev_not_after
+        ev_raw = canonical_v1_bytes(ev); ev_sha = hashlib.sha256(ev_raw).hexdigest()
+        cons = copy.deepcopy(backup_consumption_record); cons["subject_raw_byte_length"] = len(ev_raw); cons["subject_raw_sha256"] = ev_sha; cons["consumed_at"] = cons_at
+        cons_raw = canonical_v1_bytes(cons)
+        j = copy.deepcopy(full_journal); j["backup_evidence_byte_length"] = len(ev_raw); j["backup_evidence_sha256"] = ev_sha; j["backup_consumption_byte_length"] = len(cons_raw); j["backup_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest()
+        expect_ok(f"QA-FFA-05 migration journal/evidence/consumption cross-record offset equivalence {label} accepted", lambda jj=j, er=ev_raw, e=ev, cr=cons_raw, c=cons: migration_pins(jj, evidence_raw=er, evidence_record=e, consumption_raw=cr, consumption_record=c, existing_consumption=c))
+        expect_ok(f"QA-FFA-05 migration cross-record {label} raw bytes preserve original offsets", lambda er=ev_raw, cr=cons_raw, evt=ev_verified, cat=cons_at: None if evt.encode("ascii") in er and cat.encode("ascii") in cr else False)
+    bad_ev = copy.deepcopy(migration_backup); bad_ev["verified_at"] = "2026-12-29T08:10:00.000001+08:00"; bad_ev_raw = canonical_v1_bytes(bad_ev); bad_ev_sha = hashlib.sha256(bad_ev_raw).hexdigest()
+    bad_ev_cons = copy.deepcopy(backup_consumption_record); bad_ev_cons["subject_raw_byte_length"] = len(bad_ev_raw); bad_ev_cons["subject_raw_sha256"] = bad_ev_sha; bad_ev_cons_raw = canonical_v1_bytes(bad_ev_cons)
+    bad_ev_j = copy.deepcopy(full_journal); bad_ev_j["backup_evidence_byte_length"] = len(bad_ev_raw); bad_ev_j["backup_evidence_sha256"] = bad_ev_sha; bad_ev_j["backup_consumption_byte_length"] = len(bad_ev_cons_raw); bad_ev_j["backup_consumption_sha256"] = hashlib.sha256(bad_ev_cons_raw).hexdigest()
+    expect_reject("QA-FFA-05 migration evidence verified_at 1 microsecond after Z journal rejected", "migration journal backup evidence ID/status/time relationship mismatch", lambda: migration_pins(bad_ev_j, evidence_raw=bad_ev_raw, evidence_record=bad_ev, consumption_raw=bad_ev_cons_raw, consumption_record=bad_ev_cons, existing_consumption=bad_ev_cons))
+    bad_cons_time_j = copy.deepcopy(full_journal); bad_cons_time_j["backup_consumed_at"] = "2026-12-29T00:20:00.000001Z"
+    expect_reject("QA-FFA-05 migration consumption 1 microsecond after Z journal rejected", "journal backup consumption exact immutable pin mismatch", lambda: migration_pins(bad_cons_time_j))
+    offset_cons_only = copy.deepcopy(backup_consumption_record); offset_cons_only["consumed_at"] = "2026-12-29T08:20:00+08:00"; offset_cons_only_raw = canonical_v1_bytes(offset_cons_only)
+    expect_reject("QA-FFA-05 migration equivalent offset consumption rewrite without journal pin update rejected", "journal backup consumption exact immutable pin mismatch", lambda: migration_pins(full_journal, consumption_raw=offset_cons_only_raw, consumption_record=offset_cons_only, existing_consumption=offset_cons_only))
+    expect_reject("QA-FFA-05 migration equivalent offset evidence rewrite without journal pin update rejected", "backup evidence exact committed bytes length/SHA pin mismatch", lambda: migration_pins(full_journal, evidence_raw=bad_ev_raw, evidence_record=bad_ev))
     extra_mig_backup = copy.deepcopy(migration_backup); extra_mig_backup["unexpected_extra"] = "x"
     extra_mig_backup_raw = canonical_v1_bytes(extra_mig_backup); extra_mig_journal = copy.deepcopy(full_journal); extra_mig_journal["backup_evidence_byte_length"] = len(extra_mig_backup_raw); extra_mig_journal["backup_evidence_sha256"] = hashlib.sha256(extra_mig_backup_raw).hexdigest()
     expect_reject("QA-FFA-01 migration journal backup evidence extra rejected by closed schema", "migration backup evidence closed schema invalid", lambda: migration_pins(extra_mig_journal, evidence_raw=extra_mig_backup_raw, evidence_record=extra_mig_backup))
@@ -3764,6 +3884,18 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("HOLD-2 ROLLBACK_REQUIRED rejects tombstone-only history=0 tombstone=1", "ROLLBACK_REQUIRED requires complete original active plus one of (0,0),(1,0),(1,1) history/tombstone outputs", lambda: cleanup_recovery({**native_cleanup_journal, "phase": "ROLLBACK_REQUIRED"}, pending_present=True, locator_present=True, history_count=0, tombstone_count=1))
     expect_ok("HOLD-2 ROLLBACK_REQUIRED accepts explicit 0/0, 1/0 and 1/1 only", lambda: None if [cleanup_recovery({**native_cleanup_journal, "phase": "ROLLBACK_REQUIRED"}, pending_present=True, locator_present=True, history_count=h, tombstone_count=t) for h, t in ((0, 0), (1, 0), (1, 1))] == [cleanup_return_by_phase["ROLLBACK_REQUIRED"]] * 3 else False)
     expect_ok("F2/M1 integrated CLEARED exact cleanup same-journal idempotent accepted", lambda: None if cleanup_recovery(native_cleanup_journal) == "IDEMPOTENT_CLEARED_SAME_JOURNAL" else False)
+    offset_native = copy.deepcopy(native); offset_native["created_at"] = "2026-12-29T08:00:00+08:00"; offset_native["updated_at"] = "2026-12-28T19:00:00-05:00"
+    offset_audit = copy.deepcopy(native_audit); offset_audit["original_pending"] = copy.deepcopy(offset_native); offset_audit["original_pending_sha256"] = snapshot_digest(offset_native)
+    offset_hist_raw = canonical_v1_bytes(offset_audit)
+    offset_tomb = copy.deepcopy(native_tomb); offset_tomb["history_record_sha256"] = hashlib.sha256(offset_hist_raw).hexdigest(); offset_tomb["history_record_byte_length"] = len(offset_hist_raw); offset_tomb_raw = canonical_v1_bytes(offset_tomb)
+    offset_cleanup_journal = copy.deepcopy(native_cleanup_journal); offset_cleanup_journal["history_record_sha256"] = hashlib.sha256(offset_hist_raw).hexdigest(); offset_cleanup_journal["history_record_byte_length"] = len(offset_hist_raw); offset_cleanup_journal["tombstone_sha256"] = hashlib.sha256(offset_tomb_raw).hexdigest(); offset_cleanup_journal["tombstone_byte_length"] = len(offset_tomb_raw)
+    expect_ok("QA-FFA-05 cleanup audit original_pending equivalent timestamp offsets integrated accepted", lambda: None if cleanup_recovery(offset_cleanup_journal, tombstone_raw=offset_tomb_raw, tombstone=offset_tomb, history_raw=offset_hist_raw, history_record=offset_audit) == "IDEMPOTENT_CLEARED_SAME_JOURNAL" else False)
+    expect_ok("QA-FFA-05 cleanup history raw retains original offset timestamp spellings", lambda: None if b"+08:00" in offset_hist_raw and b"-05:00" in offset_hist_raw else False)
+    bad_offset_native = copy.deepcopy(offset_native); bad_offset_native["updated_at"] = "2026-12-29T08:00:00.000001+08:00"
+    bad_offset_audit = copy.deepcopy(offset_audit); bad_offset_audit["original_pending"] = bad_offset_native; bad_offset_audit["original_pending_sha256"] = snapshot_digest(bad_offset_native); bad_offset_hist_raw = canonical_v1_bytes(bad_offset_audit)
+    bad_offset_tomb = copy.deepcopy(native_tomb); bad_offset_tomb["history_record_sha256"] = hashlib.sha256(bad_offset_hist_raw).hexdigest(); bad_offset_tomb["history_record_byte_length"] = len(bad_offset_hist_raw); bad_offset_tomb_raw = canonical_v1_bytes(bad_offset_tomb)
+    bad_offset_journal = copy.deepcopy(native_cleanup_journal); bad_offset_journal["history_record_sha256"] = hashlib.sha256(bad_offset_hist_raw).hexdigest(); bad_offset_journal["history_record_byte_length"] = len(bad_offset_hist_raw); bad_offset_journal["tombstone_sha256"] = hashlib.sha256(bad_offset_tomb_raw).hexdigest(); bad_offset_journal["tombstone_byte_length"] = len(bad_offset_tomb_raw)
+    expect_reject("QA-FFA-05 cleanup audit original_pending 1 microsecond off rejected", "R1 cleanup audit original_pending differs from exact last pending facts", lambda: cleanup_recovery(bad_offset_journal, tombstone_raw=bad_offset_tomb_raw, tombstone=bad_offset_tomb, history_raw=bad_offset_hist_raw, history_record=bad_offset_audit))
     extra_cleanup_auth = copy.deepcopy(cleanup_auth); extra_cleanup_auth["unexpected_extra"] = "x"
     expect_reject("QA-FFA-01 cleanup recovery authorization extra rejected before settled result", "authorization evidence closed schema invalid", lambda: cleanup_recovery(native_cleanup_journal, evidence_record=extra_cleanup_auth))
     expect_reject("F2/M1 settled cleanup wrong actor checked before idempotent", "cleanup recovery actor/task/root does not match journal", lambda: cleanup_recovery(native_cleanup_journal, current_actor_binding=d1))
@@ -3812,6 +3944,10 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("dev contract v2.0 separate compact runtime-style 607-byte fixture accepted only as dev branch", lambda: oracle_dev_v2_contract_pending(dev_v20_pending, dev_v20_runtime_raw, strict_path, vector["raw_serial"]))
     dev_v20_migrated = oracle_migrate_legacy_pending(dev_v20_pending, key1, dev_v20_runtime_raw, migration_fact_id)
     expect_ok("dev contract v2.0 explicit separate migration condition preserves fourteen-field facts", lambda: oracle_validate_migration(dev_v20_pending, dev_v20_migrated))
+    offset_dev_v2 = copy.deepcopy(dev_v20_migrated); offset_dev_v2["created_at"] = "2026-12-28T08:00:00+08:00"; offset_dev_v2["updated_at"] = "2026-12-27T19:00:00-05:00"
+    expect_ok("QA-FFA-05 dev v2 migrated created_at/updated_at offset-equivalent instants accepted", lambda: oracle_validate_migration(dev_v20_pending, copy.deepcopy(offset_dev_v2)))
+    bad_dev_v2_time = copy.deepcopy(offset_dev_v2); bad_dev_v2_time["updated_at"] = "2026-12-28T00:00:00.000001Z"
+    expect_reject("QA-FFA-05 dev v2 migrated updated_at 1 microsecond off rejected", "dev v2 migration fact lost: updated_at", lambda: oracle_validate_migration(dev_v20_pending, bad_dev_v2_time))
     expect_reject("F3 handwritten pretty dev v2.0 696-byte source rejected even as dev artifact", "dev contract v2.0 explicit runtime-style compact fixture bytes required", lambda: oracle_dev_v2_contract_pending(dev_v20_pending, dev_v20_pretty_raw, strict_path, vector["raw_serial"]))
     expect_reject("F3 fourteen-field dev v2.0 shape cannot impersonate actual frozen runtime", "frozen 90c runtime v1 six-field strict closed set required", lambda: oracle_frozen_90c_pending(dev_v20_pending, dev_v20_runtime_raw, strict_path, vector["raw_serial"]))
     toy_legacy = {"schema_version": "1.0", "canonical_device_key": canonical, "intent_id": legacy_pending["intent_id"]}
@@ -3930,6 +4066,15 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     no_qa_task = copy.deepcopy(qa_boot_auth); no_qa_task["qa_harness_ref"] = None
     expect_reject("F3 bootstrap QA actor missing task rejected against expected task", "authorization evidence closed schema invalid", lambda: oracle_bootstrap_run(strict_legacy, strict_raw, strict_path, vector["raw_serial"], **{**boot_common, "auth_evidence": no_qa_task, "expected_actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "expected_actor_binding": d8, "expected_qa_harness_ref": "task_da1e04f3b99b"}))
     expect_ok("F3 bootstrap same-journal settled rerun does not duplicate outputs", lambda: None if resume_boot(boot_state)["outputs"] == boot_state["outputs"] else False)
+    offset_boot_journal = copy.deepcopy(boot_state["journal"]); offset_boot_journal["created_at"] = "2026-12-29T08:00:00+08:00"; offset_boot_journal["updated_at"] = "2026-12-29T00:00:00z"
+    offset_boot_raw = canonical_v1_bytes(offset_boot_journal); offset_boot_pin = oracle_bootstrap_journal_pin(offset_boot_raw, offset_boot_journal, ("PINNED", 0), now_dt)
+    offset_boot_state = copy.deepcopy(boot_state); offset_boot_state.update({"journal": offset_boot_journal, "journal_raw": offset_boot_raw, "journal_pin": offset_boot_pin}); offset_boot_state["outputs"]["journal.json"] = offset_boot_raw
+    offset_boot_resumed = resume_boot(offset_boot_state)
+    expect_ok("QA-FFA-05 bootstrap journal equivalent offset timestamps accepted with supplied raw pin", lambda: None if offset_boot_resumed["phase"] == "BOOTSTRAP_ACTIVE_CLEARED" and offset_boot_resumed["active_present"] is False and b"+08:00" in offset_boot_resumed["journal_raw"] and b"z" in offset_boot_resumed["journal_raw"] else False)
+    bad_offset_boot_journal = copy.deepcopy(offset_boot_journal); bad_offset_boot_journal["updated_at"] = "2026-12-29T00:00:00.000001z"
+    bad_offset_boot_raw = canonical_v1_bytes(bad_offset_boot_journal); bad_offset_boot_pin = oracle_bootstrap_journal_pin(bad_offset_boot_raw, bad_offset_boot_journal, ("PINNED", 0), now_dt)
+    bad_offset_boot_state = copy.deepcopy(boot_state); bad_offset_boot_state.update({"journal": bad_offset_boot_journal, "journal_raw": bad_offset_boot_raw, "journal_pin": bad_offset_boot_pin}); bad_offset_boot_state["outputs"]["journal.json"] = bad_offset_boot_raw
+    expect_reject("QA-FFA-05 bootstrap journal updated_at 1 microsecond off rejected", "bootstrap journal fields differ from immutable original/auth/fact relationships", lambda: resume_boot(bad_offset_boot_state))
 
     # F4 exhaustive operation_kind x locator_variant x phase x required/null matrix through the actual JSON Schema.
     cleanup_schema = schema["$defs"]["locator_cleanup_journal"]
