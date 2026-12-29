@@ -4072,17 +4072,38 @@
           ]
         },
         "backup_consumption_event_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          ]
         },
         "backup_consumed_at": {
-          "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+            }
+          ]
         },
         "backup_consumption_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
         },
         "trust_anchor_registry_id": {
           "type": "string",
@@ -4108,8 +4129,15 @@
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "backup_consumption_byte_length": {
-          "type": "integer",
-          "minimum": 1
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
         },
         "authorization_evidence_byte_length": {
           "type": "integer",
@@ -4173,8 +4201,7 @@
           "enum": [
             "PLANNED_BEFORE_CONSUMPTION",
             "CONSUMPTION_WRITE_PENDING",
-            "CONSUMPTION_AUTHORED",
-            "NOT_APPLICABLE_ROLLBACK"
+            "CONSUMPTION_AUTHORED"
           ]
         },
         "planned_consumption_event_id": {
@@ -4478,6 +4505,18 @@
               },
               "authored_consumption_byte_length": {
                 "type": "null"
+              },
+              "backup_consumption_event_id": {
+                "type": "null"
+              },
+              "backup_consumed_at": {
+                "type": "null"
+              },
+              "backup_consumption_sha256": {
+                "type": "null"
+              },
+              "backup_consumption_byte_length": {
+                "type": "null"
               }
             },
             "required": [
@@ -4485,7 +4524,11 @@
               "planned_consumption_subject_sha256",
               "authored_consumption_event_id",
               "authored_consumption_sha256",
-              "authored_consumption_byte_length"
+              "authored_consumption_byte_length",
+              "backup_consumption_event_id",
+              "backup_consumed_at",
+              "backup_consumption_sha256",
+              "backup_consumption_byte_length"
             ]
           }
         },
@@ -4518,6 +4561,18 @@
               },
               "authored_consumption_byte_length": {
                 "type": "null"
+              },
+              "backup_consumption_event_id": {
+                "type": "null"
+              },
+              "backup_consumed_at": {
+                "type": "null"
+              },
+              "backup_consumption_sha256": {
+                "type": "null"
+              },
+              "backup_consumption_byte_length": {
+                "type": "null"
               }
             },
             "required": [
@@ -4525,7 +4580,11 @@
               "planned_consumption_subject_sha256",
               "authored_consumption_event_id",
               "authored_consumption_sha256",
-              "authored_consumption_byte_length"
+              "authored_consumption_byte_length",
+              "backup_consumption_event_id",
+              "backup_consumed_at",
+              "backup_consumption_sha256",
+              "backup_consumption_byte_length"
             ]
           }
         },
@@ -4561,46 +4620,23 @@
               "authored_consumption_byte_length": {
                 "type": "integer",
                 "minimum": 1
-              }
-            },
-            "required": [
-              "planned_consumption_event_id",
-              "planned_consumption_subject_sha256",
-              "authored_consumption_event_id",
-              "authored_consumption_sha256",
-              "authored_consumption_byte_length"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "consumption_binding_state": {
-                "const": "NOT_APPLICABLE_ROLLBACK"
-              }
-            },
-            "required": [
-              "consumption_binding_state"
-            ]
-          },
-          "then": {
-            "properties": {
-              "planned_consumption_event_id": {
+              },
+              "backup_consumption_event_id": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
               },
-              "planned_consumption_subject_sha256": {
+              "backup_consumed_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+              },
+              "backup_consumption_sha256": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{64}$"
               },
-              "authored_consumption_event_id": {
-                "type": "null"
-              },
-              "authored_consumption_sha256": {
-                "type": "null"
-              },
-              "authored_consumption_byte_length": {
-                "type": "null"
+              "backup_consumption_byte_length": {
+                "type": "integer",
+                "minimum": 1
               }
             },
             "required": [
@@ -4608,7 +4644,11 @@
               "planned_consumption_subject_sha256",
               "authored_consumption_event_id",
               "authored_consumption_sha256",
-              "authored_consumption_byte_length"
+              "authored_consumption_byte_length",
+              "backup_consumption_event_id",
+              "backup_consumed_at",
+              "backup_consumption_sha256",
+              "backup_consumption_byte_length"
             ]
           }
         },
@@ -4707,7 +4747,8 @@
             ]
           }
         }
-      ]
+      ],
+      "x-consumption-raw-rule": "PLANNED_BEFORE_CONSUMPTION and CONSUMPTION_WRITE_PENDING require actual authored/backup consumption fields null; planned_consumption_ref/len/SHA pins always name exact future record. CONSUMPTION_AUTHORED requires exact authored/backup pins. NOT_APPLICABLE_ROLLBACK is forbidden."
     },
     "legacy_local_disposition_receipt": {
       "title": "AdbFlow r1 canonical-free immutable receipt for explicit pure-local disposition of an unmigrated legacy 2.0 pending",
@@ -8582,8 +8623,13 @@
             "revocation",
             "migration-journal",
             "native-pending-journals",
-            "intent-history"
-          ]
+            "intent-history",
+            "auth/.virgin-key-staging",
+            "intents/.pairs",
+            "intents/pair-generations"
+          ],
+          "minItems": 18,
+          "maxItems": 18
         },
         "key_path": {
           "const": "auth/authority-map.key"
@@ -10419,7 +10465,8 @@
         }
       ],
       "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only.",
-      "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects."
+      "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects.",
+      "x-entry-slot-rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal."
     },
     "pair_generation_manifest": {
       "title": "Closed immutable pair generation manifest",
@@ -12971,9 +13018,9 @@
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
     "implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW",
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
-    "candidate_iteration": "item186-r2-b966-hold-corrections",
+    "candidate_iteration": "item186-r2-f2b-hold-corrections",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
+    "semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",

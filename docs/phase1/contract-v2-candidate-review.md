@@ -1,8 +1,8 @@
 # AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）
 
 候选契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`CANDIDATE_PENDING_ARCHITECT_SIGNOFF`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。
-权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `b96653c039b714856ee733f1ceb578e7f0f2e059` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。
-候选语义投影：`0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a`；架构状态：`{"status":"NOT_SIGNED_R2_CANDIDATE_REQUIRES_EXACT_OBJECT_REVIEW","signed":false,"reviewed_candidate_commit":null,"reviewed_candidate_tree":null}`；独立 QA：`PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。
+权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `01203b159dbc0732eadf07df1cdfd386f04b9791` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。
+候选语义投影：`335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088`；架构状态：`{"status":"NOT_SIGNED_R2_CANDIDATE_REQUIRES_EXACT_OBJECT_REVIEW","signed":false,"reviewed_candidate_commit":null,"reviewed_candidate_tree":null}`；独立 QA：`PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。
 产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证保持未宣称、未授权或冻结。
 
 ## 受控修订范围

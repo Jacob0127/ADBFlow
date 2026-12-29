@@ -5847,6 +5847,12 @@
           1,
           0,
           0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
         ]
       ],
       "TOMBSTONE_WRITE_PENDING": [
@@ -5855,6 +5861,12 @@
           1,
           1,
           0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
         ]
       ],
       "CLEAR_WRITE_PENDING": [
@@ -5863,9 +5875,16 @@
           1,
           1,
           1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
         ]
       ]
-    }
+    },
+    "cleanup_pending_raw_role_rule": "HISTORY_WRITE_PENDING, TOMBSTONE_WRITE_PENDING and CLEAR_WRITE_PENDING each accept exact old image or exact planned new image, verified against raw role pins. CLEARED requires supplied cleared generation manifest/current pointer raw bytes and pointer-to-manifest-to-tombstone closure."
   },
   "local_disposition_audit_schema": {
     "title": "AdbFlow v2.1 immutable redacted local-disposition history and audit record with device_ref",
@@ -9090,13 +9109,13 @@
       "INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT"
     ],
     "unsigned": true,
-    "candidate_iteration": "item186-r2-b966-hold-corrections",
-    "supersedes_candidate_commit": "b96653c039b714856ee733f1ceb578e7f0f2e059",
-    "supersedes_candidate_role": "PREVIOUS_UNSIGNED_R2_CANDIDATE_HELD_CE01_CE10_CORRECTIONS_REQUIRED",
+    "candidate_iteration": "item186-r2-f2b-hold-corrections",
+    "supersedes_candidate_commit": "01203b159dbc0732eadf07df1cdfd386f04b9791",
+    "supersedes_candidate_role": "PREVIOUS_UNSIGNED_LABEL_FIX_INHERITS_F2B_BC_H_CONS_HOLD",
     "metadata_only_freeze_commit": false,
     "freeze_hash_scope_verification": "NOT_APPLICABLE_UNSIGNED_R2_CANDIDATE",
-    "previous_held_candidate_tree": "c8e28f66b0c26543dac3aba6c33af486ddbee307",
-    "previous_held_candidate_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_CORRECTIONS_REQUIRED_NOT_SIGNED"
+    "previous_held_candidate_tree": "067bd9a86d91a69945bb8f0ab1833195616d3df7",
+    "previous_held_candidate_disposition": "ARCHITECT_AND_QA_HOLD_BC01_BC11_H_CONS_REQUIRED_NOT_SIGNED"
   },
   "record_provenance_schema": {
     "type": "object",
@@ -11233,6 +11252,14 @@
       {
         "commit": "b96653c039b714856ee733f1ceb578e7f0f2e059",
         "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_CORRECTIONS_REQUIRED_NOT_SIGNED"
+      },
+      {
+        "commit": "f2b35c43d72f42c9c93e52551b3c326b11a29e77",
+        "disposition": "ARCHITECT_AND_QA_HOLD_BC01_BC11_H_CONS_REQUIRED_NOT_SIGNED"
+      },
+      {
+        "commit": "01203b159dbc0732eadf07df1cdfd386f04b9791",
+        "disposition": "LABEL_ACCOUNTING_ONLY_HOLD_INHERITED_SEMANTIC_P0"
       }
     ],
     "r2_change_summary": [
@@ -11246,7 +11273,7 @@
       "ordinary_cleanup_actor_contract"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
+    "r2_semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -12630,17 +12657,38 @@
         ]
       },
       "backup_consumption_event_id": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        ]
       },
       "backup_consumed_at": {
-        "type": "string",
-        "format": "date-time",
-        "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          }
+        ]
       },
       "backup_consumption_sha256": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
       },
       "trust_anchor_registry_id": {
         "type": "string",
@@ -12666,8 +12714,15 @@
         "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
       },
       "backup_consumption_byte_length": {
-        "type": "integer",
-        "minimum": 1
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer",
+            "minimum": 1
+          }
+        ]
       },
       "authorization_evidence_byte_length": {
         "type": "integer",
@@ -12731,8 +12786,7 @@
         "enum": [
           "PLANNED_BEFORE_CONSUMPTION",
           "CONSUMPTION_WRITE_PENDING",
-          "CONSUMPTION_AUTHORED",
-          "NOT_APPLICABLE_ROLLBACK"
+          "CONSUMPTION_AUTHORED"
         ]
       },
       "planned_consumption_event_id": {
@@ -13036,6 +13090,18 @@
             },
             "authored_consumption_byte_length": {
               "type": "null"
+            },
+            "backup_consumption_event_id": {
+              "type": "null"
+            },
+            "backup_consumed_at": {
+              "type": "null"
+            },
+            "backup_consumption_sha256": {
+              "type": "null"
+            },
+            "backup_consumption_byte_length": {
+              "type": "null"
             }
           },
           "required": [
@@ -13043,7 +13109,11 @@
             "planned_consumption_subject_sha256",
             "authored_consumption_event_id",
             "authored_consumption_sha256",
-            "authored_consumption_byte_length"
+            "authored_consumption_byte_length",
+            "backup_consumption_event_id",
+            "backup_consumed_at",
+            "backup_consumption_sha256",
+            "backup_consumption_byte_length"
           ]
         }
       },
@@ -13076,6 +13146,18 @@
             },
             "authored_consumption_byte_length": {
               "type": "null"
+            },
+            "backup_consumption_event_id": {
+              "type": "null"
+            },
+            "backup_consumed_at": {
+              "type": "null"
+            },
+            "backup_consumption_sha256": {
+              "type": "null"
+            },
+            "backup_consumption_byte_length": {
+              "type": "null"
             }
           },
           "required": [
@@ -13083,7 +13165,11 @@
             "planned_consumption_subject_sha256",
             "authored_consumption_event_id",
             "authored_consumption_sha256",
-            "authored_consumption_byte_length"
+            "authored_consumption_byte_length",
+            "backup_consumption_event_id",
+            "backup_consumed_at",
+            "backup_consumption_sha256",
+            "backup_consumption_byte_length"
           ]
         }
       },
@@ -13119,46 +13205,23 @@
             "authored_consumption_byte_length": {
               "type": "integer",
               "minimum": 1
-            }
-          },
-          "required": [
-            "planned_consumption_event_id",
-            "planned_consumption_subject_sha256",
-            "authored_consumption_event_id",
-            "authored_consumption_sha256",
-            "authored_consumption_byte_length"
-          ]
-        }
-      },
-      {
-        "if": {
-          "properties": {
-            "consumption_binding_state": {
-              "const": "NOT_APPLICABLE_ROLLBACK"
-            }
-          },
-          "required": [
-            "consumption_binding_state"
-          ]
-        },
-        "then": {
-          "properties": {
-            "planned_consumption_event_id": {
+            },
+            "backup_consumption_event_id": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             },
-            "planned_consumption_subject_sha256": {
+            "backup_consumed_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+            },
+            "backup_consumption_sha256": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$"
             },
-            "authored_consumption_event_id": {
-              "type": "null"
-            },
-            "authored_consumption_sha256": {
-              "type": "null"
-            },
-            "authored_consumption_byte_length": {
-              "type": "null"
+            "backup_consumption_byte_length": {
+              "type": "integer",
+              "minimum": 1
             }
           },
           "required": [
@@ -13166,7 +13229,11 @@
             "planned_consumption_subject_sha256",
             "authored_consumption_event_id",
             "authored_consumption_sha256",
-            "authored_consumption_byte_length"
+            "authored_consumption_byte_length",
+            "backup_consumption_event_id",
+            "backup_consumed_at",
+            "backup_consumption_sha256",
+            "backup_consumption_byte_length"
           ]
         }
       },
@@ -13265,7 +13332,8 @@
           ]
         }
       }
-    ]
+    ],
+    "x-consumption-raw-rule": "PLANNED_BEFORE_CONSUMPTION and CONSUMPTION_WRITE_PENDING require actual authored/backup consumption fields null; planned_consumption_ref/len/SHA pins always name exact future record. CONSUMPTION_AUTHORED requires exact authored/backup pins. NOT_APPLICABLE_ROLLBACK is forbidden."
   },
   "byte_stream_digest_policy": {
     "policy_id": "NAMED_EXACT_BYTE_STREAMS_NO_RESERIALIZATION_CONFUSION",
@@ -16129,8 +16197,8 @@
       "planned_revision_schema_ref": "#/locator_cleanup_journal_schema",
       "planned_revision_pin_schema_ref": "#/journal_revision_pin_schema",
       "raw_first_plan_rule": "Each phase appends a new immutable raw journal revision at journal_revision_ref with a real previous pin hash. Pending revisions pin exact old/new outputs before write; result revisions pin the same transition after raw verification. Parsed-dict mutation of prior bytes or dummy/all-zero previous pins is forbidden.",
-      "rolled_back_retry_edge_rule": "Rollback itself is idempotent at ROLLED_BACK and can never reopen a rollback. A fresh explicit same-author forward retry may append one new immutable planned revision from ROLLED_BACK only to the next bootstrap pending phase matching the exact retained raw-first output prefix; it reuses already durable quarantine bytes, rewrites none of them, and settles forward once.",
-      "paired_stage_rule": "Locator+receipt are a paired output. After locator-only crash, explicit same-author recovery either completes the exact missing receipt bytes or rolls the uncommitted locator/receipt pair back and removes them. Count=3 partial state is never an unrecoverable dead end and is never ordinary-healthy."
+      "paired_stage_rule": "Locator+receipt are a paired output. After locator-only crash, explicit same-author recovery either completes the exact missing receipt bytes or rolls the uncommitted locator/receipt pair back and removes them. Count=3 partial state is never an unrecoverable dead end and is never ordinary-healthy.",
+      "rolled_back_terminal_rule": "ROLLED_BACK is immutable terminal for its journal ID and revision chain. No same-journal revision may leave ROLLED_BACK. A later retry requires a new protected journal identity/transaction after verifying the previous rolled-back state."
     },
     "recovery": {
       "only_actor": "same authorized owner or task-bound QA operator that authored the journal",
@@ -16164,7 +16232,7 @@
         "new write/Popen"
       ],
       "lock_busy": "DEVICE_LOCKED; never steal or overwrite",
-      "rollback_rule": "ROLLBACK_REQUIRED append-only raw-first; restore only exact original legacy active bytes, retain immutable quarantine, never fabricate R1/device_ref/audit, never auto-run, idempotent at exact ROLLED_BACK. Only an uncommitted locator-only/receipt-only partial pair may be removed during rollback; complete durable quarantine outputs are never deleted. After ROLLED_BACK an explicit same-author forward retry appends fresh immutable revisions from that verified retained prefix.",
+      "rollback_rule": "ROLLBACK_REQUIRED append-only raw-first; restore exact original legacy active bytes, retain immutable quarantine, never fabricate R1/device_ref/audit, never auto-run, idempotent at exact ROLLED_BACK terminal. Only an uncommitted locator-only/receipt-only partial pair may be removed. A new journal is required for any later retry.",
       "intermediate_states": [
         "locator+receipt present, tombstone absent while planned",
         "tombstone present, active legacy not clear",
@@ -16694,7 +16762,8 @@
       "migration journal pins backup evidence ID/exact bytes length+SHA256, consumption event ID/exact bytes length+SHA256/consumed_at",
       "both operation journals pin authorization evidence exact bytes length+SHA256 and configured trust-anchor registry ID/exact digest"
     ],
-    "fresh_decision_subject_raw": "A fresh consumption decision requires explicit exact subject_raw bytes and rejects omitted, None, wrong-length or wrong-digest bytes before returning NEW_SUBJECT_CONSUMED. An idempotent same-journal replay may pass subject_raw=None only after closed-schema, immutable pin and authorization checks confirm the candidate exactly equals the existing consumption record."
+    "fresh_decision_subject_raw": "A fresh consumption decision requires actual subject_raw bytes plus independent expected subject schema kind, subject ID, raw length and raw SHA-256. The oracle parses canonical raw bytes, validates their closed proof/evidence schema and configured proof/evidence validation callback, and only then may return NEW_SUBJECT_CONSUMED. Arbitrary nonempty bytes or caller-supplied self-consistent digest/identity is insufficient. An idempotent same-journal replay may omit raw bytes only after candidate exact equality with existing immutable consumption record is established.",
+    "subject_validation_rule": "oracle_trust_consumption must receive subject_schema_def, expected_subject_id, expected_subject_raw_byte_length, expected_subject_raw_sha256 and subject_validator; fresh records require raw bytes and run oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence before create-if-absent."
   },
   "trust_time_policy": {
     "policy_id": "F1_STRICT_RFC3339_AND_BOUNDARIES",
@@ -17068,7 +17137,7 @@
     ],
     "reviewed_candidate_commit": null,
     "reviewed_candidate_tree": null,
-    "semantic_projection_sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a",
+    "semantic_projection_sha256": "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088",
     "blocked_until": "ARCHITECT_SIGNS_AND_FREEZES_EXACT_R2_OBJECT_AND_INDEPENDENT_QA_REVIEWS_THAT_OBJECT",
     "scope": "No runtime migration, runtime authority, release, certification, API37, real-device validation or product PASS is authorized by this unsigned candidate.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
@@ -17832,8 +17901,13 @@
           "revocation",
           "migration-journal",
           "native-pending-journals",
-          "intent-history"
-        ]
+          "intent-history",
+          "auth/.virgin-key-staging",
+          "intents/.pairs",
+          "intents/pair-generations"
+        ],
+        "minItems": 18,
+        "maxItems": 18
       },
       "key_path": {
         "const": "auth/authority-map.key"
@@ -18541,7 +18615,8 @@
       ],
       "any_nonempty_or_unknown_entry": "NOT_VIRGIN_FAIL_CLOSED_ZERO_CHANGE",
       "missing_corrupt_unreadable_or_partial_install": "ESTABLISHED_INSTALL_CORRUPTION_OR_UNKNOWN_NEVER_VIRGIN",
-      "snapshot_rule": "All observations occur before ACL/journal preparation; exact protected directory/file identity, ACL, link/reparse and presence observations are bound by virgin_footprint_snapshot_sha256. Any change before key create fails closed."
+      "snapshot_rule": "All observations occur before ACL/journal preparation; exact protected directory/file identity, ACL, link/reparse and presence observations are bound by virgin_footprint_snapshot_sha256. Any change before key create fails closed.",
+      "unknown_protected_entry_rule": "Every unknown entry under protected roots including staging, pair generations, pointers, journals, ledgers and trust registry copies makes footprint non-virgin and fails closed with zero state change."
     },
     "commitment": {
       "formula": "lowercase_hex(HMAC-SHA-256(K_install, ASCII(\"adbflow.install.key_commitment.v1\") || 0x00))",
@@ -19715,7 +19790,7 @@
     "no_partial_pointer_commit": "Any pending revision naming manifest/pointer publishes success only after exact pointer raw pin and directory flush. Hidden generation files remain noncommitted until current pointer switch.",
     "oracle_model_scope": "Validator transition tests are in-memory contract/model oracles. They do not prove Windows DACL, ADS, reparse/hardlink handle identity, FlushFileBuffers, MoveFileExW, real process kill, power cut or storage reorder behavior.",
     "transition_tables_ref": "#/journal_transition_tables_policy",
-    "consumption_planned_write_rule": "Migration consumption first persists PLANNED_BEFORE_CONSUMPTION with exact planned_consumption_ref/length/SHA plus event/subject, then a CONSUMPTION_WRITE_PENDING revision before create-if-absent append. A crash in either planned or write-pending may observe no consumption bytes (old) or the exact planned bytes (new) and an authorized actor completes forward; authored result requires exact bytes/event/subject/journal. Once consumption is written, rollback must retain CONSUMPTION_AUTHORED exact bytes and never releases it.",
+    "consumption_planned_write_rule": "Migration persists PLANNED_BEFORE_CONSUMPTION with exact planned consumption ref/length/SHA plus event/subject and null authored/backup pins, then CONSUMPTION_WRITE_PENDING with null authored/backup pins and optional exact planned visible bytes before create-if-absent append. CONSUMPTION_AUTHORED requires exact authored/backup bytes. Terminal or rollback is forbidden without exact authored consumption; rollback never releases it. NOT_APPLICABLE_ROLLBACK bypass is forbidden.",
     "native_high_watermark_rule": "Native planning decodes old/new pending bytes and previous revision state. write_dispatched, observed_transition, verified/verified_scope, phase/dispatch marker, pending/device_ref/original_device and durable device facts are monotone across every revision. No later revision may return to armed/false or drop pending."
   },
   "recoverable_migration_transition_policy": {
@@ -20159,7 +20234,37 @@
         "pending_only_success": false
       }
     },
-    "prepared_consumption_positive": "Revision PREPARED_ACL_ENFORCED pins consumption_binding_state=PLANNED_BEFORE_CONSUMPTION and exact planned event/subject before any consumption record exists. A later immutable revision pins CONSUMPTION_AUTHORED and exact authored raw bytes/event. Recovery after crash between those states accepts only planned-no-consumption or exact authored bytes; rollback retains authored consumption."
+    "prepared_consumption_positive": "Revision PREPARED_ACL_ENFORCED pins consumption_binding_state=PLANNED_BEFORE_CONSUMPTION and exact planned event/subject before any consumption record exists. A later immutable revision pins CONSUMPTION_AUTHORED and exact authored raw bytes/event. Recovery after crash between those states accepts only planned-no-consumption or exact authored bytes; rollback retains authored consumption.",
+    "recovery_integrated_switch_matrix": {
+      "ACTIVE_SWITCH_WRITE_PENDING": [
+        {
+          "old_active": true,
+          "new_pending": true,
+          "new_locator": true,
+          "outcome": "COMPLETE_FORWARD_OR_EXPLICIT_ROLLBACK"
+        },
+        {
+          "old_active": false,
+          "new_pending": true,
+          "new_locator": true,
+          "outcome": "COMPLETE_FORWARD_AFTER_OLD_CLEARED"
+        },
+        {
+          "old_active": true,
+          "new_pending": false,
+          "new_locator": false,
+          "outcome": "COMPLETE_FORWARD_FROM_OLD_ACTIVE_ONLY"
+        },
+        {
+          "old_active": false,
+          "new_pending": false,
+          "new_locator": false,
+          "outcome": "EXPLICIT_ROLLBACK_ONLY_UNLESS_OLD_ACTIVE_PROVEN"
+        }
+      ],
+      "partial_new_pair": "REJECTED",
+      "rule": "Quarantine raw/manifest must be durable; active/current pointer transition must close via exact raw pins. Both absent rename ambiguity never reports forward success."
+    }
   },
   "native_pending_transaction_policy": {
     "policy_id": "ITEM186_NATIVE_PENDING_CREATE_MUTATE_CLEANUP_PAIR_RECOVERY",
@@ -20776,7 +20881,8 @@
       "partial/mismatched entry or unknown directory flush -> fail closed, no fact output",
       "asymmetric object_refs/object_sha256 or roles -> reject before journal"
     ],
-    "uniqueness_scope": "A local index blocks reuse across domains, actors and task bindings within the same protected state root and is retained forever. It does not coordinate or promise blocking across independent roots/installations; cross-root uniqueness relies on fresh 256-bit OS-CSPRNG UUIDv4 collision resistance and each root independently enforces its local index."
+    "uniqueness_scope": "A local index blocks reuse across domains, actors and task bindings within the same protected state root and is retained forever. It does not coordinate or promise blocking across independent roots/installations; cross-root uniqueness relies on fresh 256-bit OS-CSPRNG UUIDv4 collision resistance and each root independently enforces its local index.",
+    "slot_binding_rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal."
   },
   "durability_and_windows_flush_policy": {
     "policy_id": "QA_CFC_DQ_007_REAL_WINDOWS_DURABILITY",
@@ -20791,7 +20897,8 @@
     ],
     "failure_injection": "Every file flush, short write, directory flush, rename/replace and close failure propagates into the closed outcome/journal; a failed directory flush never returns success.",
     "static_boundary": "Source review or boolean oracle cannot prove Windows durability; authorized QA must observe real handles, short-write and isolated volume behavior.",
-    "evidence_boundary": "Boolean ACL/ADS/link/epoch/fsync inputs fed to validator oracles are IN_MEMORY_CONTRACT_ORACLE_ONLY. They do not prove Windows handle identity, FlushFileBuffers, MoveFileExW, kill, power loss or storage reorder."
+    "evidence_boundary": "Boolean ACL/ADS/link/epoch/fsync inputs fed to validator oracles are IN_MEMORY_CONTRACT_ORACLE_ONLY. They do not prove Windows handle identity, FlushFileBuffers, MoveFileExW, kill, power loss or storage reorder.",
+    "test_prefix_accounting": "Self-test label prefix is present on only a subset of named rows; all rows are governed by validator self-test run-level IN_MEMORY_CONTRACT_ORACLE_ONLY scope. Reports must state both individually prefixed count and run-level remainder rather than claiming every row carries the prefix."
   },
   "testability_and_fault_injection_policy": {
     "policy_id": "QA_CFC_7_BLOCKED_AUTHORIZED_TEST_SEAM_BOUNDARY",
@@ -21427,7 +21534,8 @@
       }
     ],
     "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only.",
-    "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects."
+    "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects.",
+    "x-entry-slot-rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal."
   },
   "pair_generation_manifest_schema": {
     "title": "Closed immutable pair generation manifest",
@@ -21817,21 +21925,17 @@
         "consumption_states": [
           "PLANNED_BEFORE_CONSUMPTION",
           "CONSUMPTION_WRITE_PENDING",
-          "CONSUMPTION_AUTHORED",
-          "NOT_APPLICABLE_ROLLBACK"
+          "CONSUMPTION_AUTHORED"
         ]
       },
       "NATIVE_PENDING": {
         "forward": {
           "PREPARED_ACL_ENFORCED": [
-            "PLAN_PERSISTED",
-            "OUTCOME_UNKNOWN"
+            "PLAN_PERSISTED"
           ],
           "PLAN_PERSISTED": [
             "PAIR_PUBLICATION_PENDING",
             "PAIR_COMMITTED",
-            "FACT_COMMITTED",
-            "COMPLETED",
             "OUTCOME_UNKNOWN"
           ],
           "PAIR_PUBLICATION_PENDING": [
@@ -21842,14 +21946,10 @@
           ],
           "PAIR_COMMITTED": [
             "FACT_COMMITTED",
-            "COMPLETED",
-            "PLAN_PERSISTED",
-            "OUTCOME_UNKNOWN"
+            "COMPLETED"
           ],
           "FACT_COMMITTED": [
-            "COMPLETED",
-            "PLAN_PERSISTED",
-            "OUTCOME_UNKNOWN"
+            "COMPLETED"
           ],
           "OUTCOME_UNKNOWN": [
             "PAIR_COMMITTED",
@@ -21876,7 +21976,32 @@
           "COMPLETED",
           "ROLLED_BACK"
         ],
-        "terminal_rule": "COMPLETED and ROLLED_BACK have no outgoing edge, including no rollback, mutation plan or reopen. A new logical operation after completion uses a new journal identity."
+        "terminal_rule": "COMPLETED and ROLLED_BACK are immutable terminals with no outgoing edge. No committed PAIR_COMMITTED/FACT_COMMITTED may return to PLAN_PERSISTED; no plan may skip directly to FACT_COMMITTED or COMPLETED; OUTCOME_UNKNOWN only forwards to committed/terminal result.",
+        "operation_specific_forward": {
+          "PREPARED_ACL_ENFORCED->PLAN_PERSISTED": [
+            "all native mutation operations"
+          ],
+          "PLAN_PERSISTED->PAIR_COMMITTED": [
+            "MARK_WRITE_DISPATCHED",
+            "RECORD_TERMINAL_VERIFIED"
+          ],
+          "PLAN_PERSISTED->PAIR_PUBLICATION_PENDING": [
+            "CREATE_ARM",
+            "MUTATE_ARMED",
+            "MARK_WRITE_DISPATCHED",
+            "RECORD_TERMINAL_VERIFIED",
+            "RECORD_SCOPE_PHASE_EPOCH"
+          ],
+          "PLAN_PERSISTED->OUTCOME_UNKNOWN": [
+            "MARK_WRITE_DISPATCHED",
+            "RECORD_TERMINAL_VERIFIED"
+          ],
+          "PAIR_COMMITTED->COMPLETED": [
+            "MARK_WRITE_DISPATCHED",
+            "RECORD_TERMINAL_VERIFIED",
+            "RECORD_SCOPE_PHASE_EPOCH"
+          ]
+        }
       },
       "LOCATOR_CLEANUP": {
         "forward": {
@@ -21949,13 +22074,7 @@
           "BOOTSTRAP_ACTIVE_CLEARED",
           "ROLLED_BACK"
         ],
-        "rolled_back_retry": [
-          "BOOTSTRAP_RAW_WRITE_PENDING",
-          "BOOTSTRAP_MANIFEST_WRITE_PENDING",
-          "BOOTSTRAP_LOCATOR_RECEIPT_WRITE_PENDING",
-          "BOOTSTRAP_TOMBSTONE_WRITE_PENDING",
-          "BOOTSTRAP_ACTIVE_CLEAR_PENDING"
-        ]
+        "rolled_back_retry_policy": "NEW_JOURNAL_IDENTITY_AFTER_VERIFIED_TERMINAL_ONLY"
       },
       "FACT_INDEX_RESERVATION": {
         "forward": {

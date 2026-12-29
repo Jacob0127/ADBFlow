@@ -206,15 +206,15 @@ FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
 CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
 BASELINE_COMMIT = "5b650c9122ea00ec695f8596ef7fb967d375467a"
 BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
-R2_SEMANTIC_PROJECTION_SHA256 = "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a"
+R2_SEMANTIC_PROJECTION_SHA256 = "335959af8d6f8e7c2aa0c660e47c74a839957d59617b7483dc8a20d846c44088"
 R2_PROJECTION_KEY_COUNT = 98
-R2_PROJECTION_UTF8_BYTES = 535594
-SELF_TEST_EXPECTED_TOTAL = 1052
-SELF_TEST_EXPECTED_NAME_SET_SHA256 = "cd98377c08e012e834a1c146cc6a7c0053cd1946e1addcf7e5904869a8c7bf78"
+R2_PROJECTION_UTF8_BYTES = 539344
+SELF_TEST_EXPECTED_TOTAL = 1093
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"
 PARENT_SELF_TEST_LABEL_ACCOUNTING = {
-    "b96653c0": {"parent_total": 971, "retained": 969, "absent_or_replaced": 2, "new_only": 83, "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"},
-    "f0f219ed": {"parent_total": 961, "retained": 892, "absent_or_replaced": 69, "new_only": 160, "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"},
-    "5b650c91": {"parent_total": 860, "retained": 854, "absent_or_replaced": 6, "new_only": 198, "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"},
+    "b96653c0": {"parent_total": 971, "retained": 966, "absent_or_replaced": 5, "new_only": 127, "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"},
+    "f0f219ed": {"parent_total": 961, "retained": 889, "absent_or_replaced": 72, "new_only": 204, "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"},
+    "5b650c91": {"parent_total": 860, "retained": 853, "absent_or_replaced": 7, "new_only": 240, "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"},
 }
 R1 = REVIEWED_FROZEN_CANDIDATE_COMMIT
 AUTHORITY_STATUS = CANDIDATE_STATUS
@@ -306,11 +306,11 @@ BANNED_TARGET_FIELDS = {"target_binding_hmac", "binding_key_generation", "bindin
 
 CLEANUP_PHASE_OUTPUT_MATRIX = {
     "PREPARED_ACL_ENFORCED": {(1, 1, 0, 0)},
-    "HISTORY_WRITE_PENDING": {(1, 1, 0, 0)},
+    "HISTORY_WRITE_PENDING": {(1, 1, 0, 0), (1, 1, 1, 0)},
     "HISTORY_WRITTEN": {(1, 1, 1, 0)},
-    "TOMBSTONE_WRITE_PENDING": {(1, 1, 1, 0)},
+    "TOMBSTONE_WRITE_PENDING": {(1, 1, 1, 0), (1, 1, 1, 1)},
     "LOCATOR_TOMBSTONE_COMMITTED": {(1, 1, 1, 1)},
-    "CLEAR_WRITE_PENDING": {(1, 1, 1, 1)},
+    "CLEAR_WRITE_PENDING": {(1, 1, 1, 1), (0, 0, 1, 1)},
     "CLEARED": {(0, 0, 1, 1)},
     "ROLLBACK_REQUIRED": {(1, 1, 0, 0), (1, 1, 1, 0), (1, 1, 1, 1)},
     "ROLLED_BACK": {(1, 1, 0, 0)},
@@ -821,7 +821,7 @@ def oracle_exact_raw(raw: bytes, parsed: dict[str, Any], expected_len: int, expe
         raise ContractError(f"{label} noncanonical committed JSON V1 bytes rejected")
 
 
-def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes, journal_pin: dict[str, Any], full_schema: dict[str, Any], current_epoch: tuple[str, int | None], key: bytes, manifest_raw: bytes, manifest_record: dict[str, Any], pending_raw: bytes, pending_record: dict[str, Any], locator_raw: bytes, locator_record: dict[str, Any], evidence_raw: bytes, evidence_record: dict[str, Any], backup_manifest_raw: bytes, raw_legacy_bytes: bytes, legacy_record: dict[str, Any], consumption_raw: bytes, consumption_record: dict[str, Any], existing_consumption: dict[str, Any] | None, now: datetime, registry: dict[str, Any], registry_bytes: bytes, expected_registry_id: str, expected_registry_sha256: str, authorization_source: str) -> None:
+def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes, journal_pin: dict[str, Any], full_schema: dict[str, Any], current_epoch: tuple[str, int | None], key: bytes, manifest_raw: bytes, manifest_record: dict[str, Any], pending_raw: bytes, pending_record: dict[str, Any], locator_raw: bytes, locator_record: dict[str, Any], evidence_raw: bytes, evidence_record: dict[str, Any], backup_manifest_raw: bytes, raw_legacy_bytes: bytes, legacy_record: dict[str, Any], consumption_raw: bytes | None, consumption_record: dict[str, Any] | None, existing_consumption: dict[str, Any] | None, now: datetime, registry: dict[str, Any], registry_bytes: bytes, expected_registry_id: str, expected_registry_sha256: str, authorization_source: str) -> None:
     oracle_journal_commit_pin(journal_raw, journal, journal_pin, expected_kind="MIGRATION", schema_def_name="legacy_migration_journal", full_schema=full_schema)
     oracle_journal_epoch_time(journal, current_epoch, now)
     oracle_exact_raw(manifest_raw, manifest_record, journal.get("manifest_byte_length"), journal.get("manifest_sha256"), "manifest")
@@ -838,7 +838,6 @@ def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes
         (pending_record, "pending_intent", "migrated prepared pending"),
         (locator_record, "protected_internal_intent_locator", "migration locator"),
         (evidence_record, "migration_backup_evidence", "migration backup evidence"),
-        (consumption_record, "trust_consumption_record", "migration backup consumption"),
     )
     for record_obj, def_name, label in checks:
         oracle_closed_schema(record_obj, full_schema, def_name, label)
@@ -880,16 +879,57 @@ def oracle_migration_journal_pins(journal: dict[str, Any], *, journal_raw: bytes
     for value in (pending_record.get("provenance", {}).get("migration_fact_id"), locator_record.get("provenance", {}).get("migration_fact_id"), manifest_record.get("migration_fact_id")):
         if value != expected_fact:
             raise ContractError("migration_fact_id cross-record mismatch")
-    consumption_sha = hashlib.sha256(consumption_raw).hexdigest()
-    if journal.get("backup_consumption_event_id") != consumption_record.get("consumption_event_id") or journal.get("backup_consumption_sha256") != consumption_sha or not oracle_instants_equal(journal.get("backup_consumed_at"), consumption_record.get("consumed_at")) or consumption_record.get("journal_id") != journal.get("journal_id"):
-        raise ContractError("journal backup consumption exact immutable pin mismatch")
-    if journal.get("backup_consumption_byte_length") != len(consumption_raw):
-        raise ContractError("journal backup consumption exact byte-length pin mismatch")
-    if journal.get("authorization_source") != authorization_source or journal.get("actor_trust_anchor_id") != consumption_record.get("actor_trust_anchor_id"):
-        raise ContractError("journal authorization source/actor anchor pin mismatch")
-    if consumption_record.get("subject_raw_sha256") != hashlib.sha256(evidence_raw).hexdigest() or consumption_record.get("subject_raw_byte_length") != len(evidence_raw) or consumption_record.get("subject_id") != evidence_record.get("evidence_id"):
-        raise ContractError("consumption record subject proof/evidence bytes mismatch")
-    oracle_trust_consumption(existing_consumption, consumption_record, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), authorization_source=authorization_source, subject_verified_at=evidence_record.get("verified_at"), subject_not_after=evidence_record.get("not_after"), subject_raw=evidence_raw)
+    state = journal.get("consumption_binding_state")
+    planned_event = journal.get("planned_consumption_event_id")
+    planned_sha = journal.get("planned_consumption_sha256")
+    planned_len = journal.get("planned_consumption_byte_length")
+    if journal.get("planned_consumption_ref") != f"auth/trust-consumption/{journal.get('backup_evidence_id')}.json" or journal.get("planned_consumption_digest_input") != "EXACT_COMMITTED_CONSUMPTION_JSON_V1_BYTES_SHA256" or journal.get("planned_consumption_subject_sha256") != journal.get("backup_evidence_sha256") or type(planned_event) is not str or type(planned_sha) is not str or type(planned_len) is not int or planned_len < 1:
+        raise ContractError("journal planned consumption raw ref/event/subject pin invalid")
+    if state not in {"PLANNED_BEFORE_CONSUMPTION", "CONSUMPTION_WRITE_PENDING", "CONSUMPTION_AUTHORED"}:
+        raise ContractError("migration consumption binding state not closed")
+    if journal.get("authorization_source") != authorization_source:
+        raise ContractError("journal authorization source pin mismatch")
+    if journal.get("backup_evidence_id") != evidence_record.get("evidence_id") or journal.get("backup_verified_status") != evidence_record.get("verification_result") or not oracle_instants_equal(journal.get("backup_verified_at"), evidence_record.get("verified_at")) or not oracle_instants_equal(journal.get("backup_not_after"), evidence_record.get("not_after")):
+        raise ContractError("migration journal backup evidence ID/status/time relationship mismatch")
+    expected_fact = journal.get("migration_fact_id")
+    for value in (pending_record.get("provenance", {}).get("migration_fact_id"), locator_record.get("provenance", {}).get("migration_fact_id"), manifest_record.get("migration_fact_id")):
+        if value != expected_fact:
+            raise ContractError("migration_fact_id cross-record mismatch")
+
+    def validate_consumption_record() -> None:
+        if type(consumption_raw) is not bytes or type(consumption_record) is not dict:
+            raise ContractError("migration consumption requires exact raw bytes and closed record")
+        oracle_closed_schema(consumption_record, full_schema, "trust_consumption_record", "migration backup consumption")
+        consumption_sha = hashlib.sha256(consumption_raw).hexdigest()
+        if state == "CONSUMPTION_AUTHORED":
+            if journal.get("backup_consumption_event_id") != consumption_record.get("consumption_event_id") or journal.get("backup_consumption_sha256") != consumption_sha or not oracle_instants_equal(journal.get("backup_consumed_at"), consumption_record.get("consumed_at")) or consumption_record.get("journal_id") != journal.get("journal_id"):
+                raise ContractError("journal backup consumption exact immutable pin mismatch")
+            if journal.get("backup_consumption_byte_length") != len(consumption_raw):
+                raise ContractError("journal backup consumption exact byte-length pin mismatch")
+        if len(consumption_raw) != planned_len or consumption_sha != planned_sha:
+            raise ContractError("migration consumption bytes differ from immutable planned length/SHA")
+        if state != "CONSUMPTION_AUTHORED" and (consumption_record.get("consumption_event_id") != planned_event or consumption_record.get("journal_id") != journal.get("journal_id")):
+            raise ContractError("visible pre-authoring consumption differs from immutable planned event/journal")
+        if journal.get("actor_trust_anchor_id") != consumption_record.get("actor_trust_anchor_id"):
+            raise ContractError("journal actor anchor pin mismatch")
+        if consumption_record.get("subject_raw_sha256") != hashlib.sha256(evidence_raw).hexdigest() or consumption_record.get("subject_raw_byte_length") != len(evidence_raw) or consumption_record.get("subject_id") != evidence_record.get("evidence_id"):
+            raise ContractError("consumption record subject proof/evidence bytes mismatch")
+        oracle_trust_consumption(existing_consumption, consumption_record, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), authorization_source=authorization_source, subject_verified_at=evidence_record.get("verified_at"), subject_not_after=evidence_record.get("not_after"), subject_raw=evidence_raw, subject_schema_def="migration_backup_evidence", expected_subject_id=journal.get("backup_evidence_id"), expected_subject_raw_sha256=hashlib.sha256(evidence_raw).hexdigest(), expected_subject_raw_byte_length=len(evidence_raw), subject_validator=lambda obj, raw: oracle_migration_backup_evidence(obj, backup_manifest_raw, legacy_record, raw_legacy_bytes, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest")))
+
+    if state == "CONSUMPTION_AUTHORED":
+        if type(consumption_raw) is not bytes or type(consumption_record) is not dict:
+            raise ContractError("CONSUMPTION_AUTHORED requires exact authored consumption raw bytes and closed record")
+        if journal.get("authored_consumption_event_id") != planned_event or journal.get("authored_consumption_sha256") != planned_sha or journal.get("authored_consumption_byte_length") != planned_len:
+            raise ContractError("authored consumption event/raw pins differ from prior planned exact bytes")
+        validate_consumption_record()
+    else:
+        if consumption_raw is None:
+            if consumption_record is not None or existing_consumption is not None:
+                raise ContractError(f"{state} absent consumption cannot carry record/existing ledger value")
+        elif type(consumption_raw) is not bytes or type(consumption_record) is not dict:
+            raise ContractError(f"{state} visible consumption requires exact raw bytes and closed record")
+        else:
+            validate_consumption_record()
 
 
 def oracle_key_provisioning_journal_integrated(*, journal: dict[str, Any], journal_raw: bytes, journal_pin: dict[str, Any], proof_raw: bytes, proof: dict[str, Any], consumption_raw: bytes, consumption: dict[str, Any], existing_consumption: dict[str, Any] | None, authorization_evidence_raw: bytes, authorization_evidence: dict[str, Any], expected_authorization_token: str, key: bytes, canonical: str, alias: str, masked: str, ref: str, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], current_epoch: tuple[str, int | None], expected_registry_id: str, expected_registry_sha256: str, backup_manifest_bytes: bytes | None = None) -> str:
@@ -937,7 +977,7 @@ def oracle_key_provisioning_journal_integrated(*, journal: dict[str, Any], journ
         raise ContractError("provisioning journal authorization evidence/actor/root/task/anchor/registry mismatch")
     oracle_authorization_with_anchor(authorization_evidence, registry, registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, expected_actor_kind=journal.get("actor_kind"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_qa_harness_ref=journal.get("qa_harness_ref"), expected_authorization_token=expected_authorization_token, now=now)
     oracle_pre_r1_upgrade_proof(proof, key, canonical, alias, masked, ref, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), backup_manifest_bytes=backup_manifest_bytes)
-    oracle_trust_consumption(existing_consumption, consumption, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_source=journal.get("authorization_source"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), subject_verified_at=proof.get("verified_at"), subject_not_after=proof.get("not_after"), subject_raw=proof_raw)
+    oracle_trust_consumption(existing_consumption, consumption, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_source=journal.get("authorization_source"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), expected_installation_binding=oracle_installation_binding(key), expected_epoch_state=current_epoch[0], expected_epoch_pin=current_epoch[1], expected_authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), subject_verified_at=proof.get("verified_at"), subject_not_after=proof.get("not_after"), subject_raw=proof_raw, subject_schema_def="pre_r1_key_upgrade_proof", expected_subject_id=journal.get("proof_id"), expected_subject_raw_sha256=hashlib.sha256(proof_raw).hexdigest(), expected_subject_raw_byte_length=len(proof_raw), subject_validator=lambda obj, raw: oracle_pre_r1_upgrade_proof(obj, key, canonical, alias, masked, ref, now=now, registry=registry, registry_bytes=registry_bytes, full_schema=full_schema, expected_registry_id=expected_registry_id, expected_registry_sha256=expected_registry_sha256, actor_kind=journal.get("actor_kind"), qa_ref=journal.get("qa_harness_ref"), authorization_evidence_sha256=journal.get("authorization_evidence_sha256"), expected_actor_binding=journal.get("actor_binding_digest"), expected_root_binding=journal.get("state_root_binding_digest"), backup_manifest_bytes=backup_manifest_bytes))
     if consumption.get("actor_trust_anchor_id") != journal.get("actor_trust_anchor_id") or consumption.get("authorization_evidence_sha256") != journal.get("authorization_evidence_sha256"):
         raise ContractError("provisioning journal consumption actor anchor/auth evidence binding mismatch")
     return "PROVISIONING_JOURNAL_PINS_VERIFIED"
@@ -1005,9 +1045,17 @@ def oracle_recovery_integrated(*, journal: dict[str, Any], journal_raw: bytes, j
             raise ContractError("migration LOCATOR_WRITE_PENDING accepts old or exact planned locator with pending")
         return "RECOVERABLE_EXACT_OLD_OR_NEW_WRITE_PENDING"
     if phase == "ACTIVE_SWITCH_WRITE_PENDING":
-        if not (new_pending_present and new_locator_present and qr and qm) or history_count or tombstone_count:
-            raise ContractError("migration ACTIVE_SWITCH_WRITE_PENDING requires complete new pair/quarantine and old complete or exact renamed/cleared")
-        return "RECOVERABLE_SWITCH_PENDING_OLD_AND_NEW_COMPLETE_RENAME_AMBIGUITY" if old_active_present else "RECOVERABLE_SWITCH_PENDING_NEW_COMPLETE_OLD_CLEARED_RENAME_AMBIGUITY"
+        if not (qr and qm) or history_count or tombstone_count or (new_pending_present != new_locator_present):
+            raise ContractError("migration ACTIVE_SWITCH_WRITE_PENDING output matrix invalid")
+        if new_pending_present and new_locator_present:
+            return "RECOVERABLE_SWITCH_PENDING_OLD_AND_NEW_COMPLETE_RENAME_AMBIGUITY" if old_active_present else "RECOVERABLE_SWITCH_PENDING_NEW_COMPLETE_OLD_CLEARED_RENAME_AMBIGUITY"
+        if not new_pending_present and not new_locator_present and old_active_present:
+            return "RECOVERABLE_SWITCH_PENDING_OLD_ACTIVE_ONLY"
+        if not old_active_present:
+            if explicit_rollback:
+                return "RECOVERABLE_SWITCH_PENDING_BOTH_ABSENT_ROLLBACK_ONLY"
+            raise ContractError("migration ACTIVE_SWITCH_WRITE_PENDING both absent rename ambiguity requires explicit rollback unless old active is proven")
+        raise ContractError("migration ACTIVE_SWITCH_WRITE_PENDING partial new pair rejected")
     if phase == "ACTIVE_SWITCHED":
         if old_active_present or not (new_pending_present and new_locator_present) or not qr or not qm or history_count or tombstone_count:
             raise ContractError("migration active-switch rollback/rerun state mismatch")
@@ -1389,7 +1437,7 @@ def oracle_migration_backup_evidence(evidence: dict[str, Any], backup_manifest_b
     return "VERIFIED_DURABLE_BACKUP_MATCH"
 
 
-def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_installation_binding: str, expected_epoch_state: str, expected_epoch_pin: int | None, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None) -> str:
+def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[str, Any], *, now: datetime, registry: dict[str, Any], registry_bytes: bytes, full_schema: dict[str, Any], expected_registry_id: str, expected_registry_sha256: str, actor_kind: str, qa_ref: str | None, authorization_source: str, expected_actor_binding: str, expected_root_binding: str, expected_installation_binding: str, expected_epoch_state: str, expected_epoch_pin: int | None, expected_authorization_evidence_sha256: str, subject_verified_at: object, subject_not_after: object, subject_raw: bytes | None, subject_schema_def: str, expected_subject_id: str, expected_subject_raw_sha256: str, expected_subject_raw_byte_length: int, subject_validator: Callable[[dict[str, Any], bytes], object]) -> str:
     now = oracle_utc_now(now)
     oracle_closed_schema(candidate, full_schema, "trust_consumption_record", "trust consumption record")
     if existing is not None:
@@ -1406,8 +1454,31 @@ def oracle_trust_consumption(existing: dict[str, Any] | None, candidate: dict[st
         raise ContractError("trust consumption operation/subject byte-stream mismatch")
     if type(candidate.get("subject_raw_sha256")) is not str or re.fullmatch(HEX64, candidate["subject_raw_sha256"]) is None or type(candidate.get("subject_raw_byte_length")) is not int or candidate["subject_raw_byte_length"] < 1:
         raise ContractError("trust consumption subject raw length/SHA pin invalid")
-    if subject_raw is not None and (type(subject_raw) is not bytes or len(subject_raw) != candidate["subject_raw_byte_length"] or hashlib.sha256(subject_raw).hexdigest() != candidate["subject_raw_sha256"]):
-        raise ContractError("trust consumption subject exact raw bytes mismatch")
+    subject_schema_for_kind = {"PRE_R1_KEY_UPGRADE_PROOF": "pre_r1_key_upgrade_proof", "MIGRATION_BACKUP_EVIDENCE": "migration_backup_evidence"}[candidate["subject_kind"]]
+    if subject_schema_def != subject_schema_for_kind or type(expected_subject_id) is not str or re.fullmatch(UUID4, expected_subject_id) is None or type(expected_subject_raw_sha256) is not str or re.fullmatch(HEX64, expected_subject_raw_sha256) is None or type(expected_subject_raw_byte_length) is not int or expected_subject_raw_byte_length < 1 or not callable(subject_validator):
+        raise ContractError("trust consumption independent expected subject schema/ID/digest/length/validator required")
+    if candidate.get("subject_id") != expected_subject_id or candidate.get("subject_raw_sha256") != expected_subject_raw_sha256 or candidate.get("subject_raw_byte_length") != expected_subject_raw_byte_length:
+        raise ContractError("trust consumption candidate differs from independent expected subject identity/digest/length")
+    if existing is None and type(subject_raw) is not bytes:
+        raise ContractError("trust consumption fresh decision requires explicit subject raw bytes")
+    if subject_raw is not None:
+        if type(subject_raw) is not bytes or len(subject_raw) != candidate["subject_raw_byte_length"] or hashlib.sha256(subject_raw).hexdigest() != candidate["subject_raw_sha256"]:
+            raise ContractError("trust consumption subject exact raw bytes mismatch")
+        if len(subject_raw) != expected_subject_raw_byte_length or hashlib.sha256(subject_raw).hexdigest() != expected_subject_raw_sha256:
+            raise ContractError("trust consumption subject raw differs from independent expected digest/length")
+        try:
+            subject_obj = strict_json(subject_raw.decode("utf-8"), "trust-consumption-subject")
+        except (UnicodeDecodeError, ContractError) as exc:
+            raise ContractError("trust consumption subject raw bytes invalid canonical JSON") from exc
+        if type(subject_obj) is not dict or subject_raw != canonical_v1_bytes(subject_obj):
+            raise ContractError("trust consumption subject raw bytes must be exact canonical JSON V1 proof/evidence")
+        oracle_closed_schema(subject_obj, full_schema, subject_schema_def, "trust consumption subject closed proof/evidence")
+        id_field = "proof_id" if subject_schema_def == "pre_r1_key_upgrade_proof" else "evidence_id"
+        if subject_obj.get(id_field) != expected_subject_id:
+            raise ContractError("trust consumption subject schema ID differs from independent expected identity")
+        validation_result = subject_validator(subject_obj, subject_raw)
+        if validation_result is None or validation_result is False:
+            raise ContractError("trust consumption subject proof/evidence validator rejected")
     consumed_at = parse_rfc3339(candidate.get("consumed_at"))
     oracle_trust_time({"verified_at": subject_verified_at, "not_after": subject_not_after}, now, consumed_at=candidate.get("consumed_at"))
     if consumed_at > now:
@@ -1590,7 +1661,7 @@ def oracle_cleanup_bundle_ok(tombstone_raw: bytes, tombstone: dict[str, Any], jo
         raise ContractError("tombstone locator variant invalid")
 
 
-def oracle_cleanup_recovery_integrated(*, journal: dict[str, Any], journal_raw: bytes, journal_pin: dict[str, Any], full_schema: dict[str, Any], current_epoch: tuple[str, int | None], tombstone_raw: bytes, tombstone: dict[str, Any], history_raw: bytes, history_record: dict[str, Any], last_pending_raw: bytes, locator_raw: bytes, locator: dict[str, Any], manifest_raw: bytes | None, evidence_raw: bytes, evidence_record: dict[str, Any], expected_authorization_token: str, now: datetime, registry: dict[str, Any], registry_bytes: bytes, expected_registry_id: str, expected_registry_sha256: str, current_actor_kind: str, current_actor_binding: str, current_root_binding: str, current_qa_ref: str | None, explicit_recovery_run: bool, explicit_rollback: bool, phase: str, pending_present: bool, locator_present: bool, history_count: int, tombstone_count: int) -> str:
+def oracle_cleanup_recovery_integrated(*, journal: dict[str, Any], journal_raw: bytes, journal_pin: dict[str, Any], full_schema: dict[str, Any], current_epoch: tuple[str, int | None], tombstone_raw: bytes, tombstone: dict[str, Any], history_raw: bytes, history_record: dict[str, Any], last_pending_raw: bytes, locator_raw: bytes, locator: dict[str, Any], manifest_raw: bytes | None, evidence_raw: bytes, evidence_record: dict[str, Any], expected_authorization_token: str, now: datetime, registry: dict[str, Any], registry_bytes: bytes, expected_registry_id: str, expected_registry_sha256: str, current_actor_kind: str, current_actor_binding: str, current_root_binding: str, current_qa_ref: str | None, explicit_recovery_run: bool, explicit_rollback: bool, phase: str, pending_present: bool, locator_present: bool, history_count: int, tombstone_count: int, old_generation_manifest_raw: bytes | None = None, old_current_pointer_raw: bytes | None = None, cleared_generation_manifest_raw: bytes | None = None, cleared_current_pointer_raw: bytes | None = None, previous_pin: dict[str, Any] | None = None, previous_journal_raw: bytes | None = None) -> str:
     oracle_closed_schema(evidence_record, full_schema, "local_operator_authorization_evidence", "authorization evidence")
     if any(type(x) is not bool for x in (explicit_recovery_run, explicit_rollback, pending_present, locator_present)) or type(history_count) is not int or type(tombstone_count) is not int or history_count < 0 or tombstone_count < 0:
         raise ContractError("cleanup recovery structured state flags/counts invalid")
@@ -1646,6 +1717,31 @@ def oracle_cleanup_recovery_integrated(*, journal: dict[str, Any], journal_raw: 
             "ROLLED_BACK": "ROLLED_BACK must retain complete original active and no active new output",
         }
         raise ContractError(phase_errors.get(phase, "cleanup recovery phase not closed"))
+    if journal.get("locator_variant") == "R1_KEYED_LOCATOR":
+        if phase in {"CLEAR_WRITE_PENDING", "CLEARED"} and (type(cleared_generation_manifest_raw) is not bytes or type(cleared_current_pointer_raw) is not bytes):
+            raise ContractError("cleanup recovery requires exact cleared generation manifest and current pointer raw bytes")
+        if phase != "CLEARED" and (type(old_generation_manifest_raw) is not bytes or type(old_current_pointer_raw) is not bytes):
+            raise ContractError("cleanup recovery requires exact old generation manifest and current pointer raw bytes")
+        def cleanup_role_raw(role: str, ref: str) -> bytes | None:
+            if role == "ACTIVE_PENDING": return last_pending_raw if pending_present else None
+            if role == "ACTIVE_LOCATOR": return locator_raw if locator_present else None
+            if role in {"HISTORY_AUDIT", "HISTORY_RECEIPT"}: return history_raw if history_count == 1 else None
+            if role == "TOMBSTONE": return tombstone_raw if tombstone_count == 1 else None
+            if role == "PAIR_GENERATION_MANIFEST": return (cleared_generation_manifest_raw if not pending_present else None) if ref == journal.get("planned_generation_manifest_ref") else (old_generation_manifest_raw if pending_present else None)
+            if role == "PAIR_COMMIT_POINTER": return old_current_pointer_raw if pending_present else cleared_current_pointer_raw
+            raise ContractError("cleanup recovery unknown planned output role")
+        observed_roles: dict[str, bytes | None] = {}
+        for pin_field in ("planned_old_outputs", "planned_new_outputs"):
+            pins_list = journal.get(pin_field)
+            if type(pins_list) is not list or not pins_list:
+                raise ContractError("cleanup recovery planned role pins missing")
+            for pin_item in pins_list:
+                if type(pin_item) is not dict or not isinstance(pin_item.get("output_role"), str) or not isinstance(pin_item.get("output_ref"), str):
+                    raise ContractError("cleanup recovery planned role pin shape invalid")
+                observed_roles[pin_item["output_ref"]] = cleanup_role_raw(pin_item["output_role"], pin_item["output_ref"])
+        prev_sha = hashlib.sha256(canonical_v1_bytes(journal["previous_journal_pin"])).hexdigest() if isinstance(journal.get("previous_journal_pin"), dict) else None
+        revision_pin = {"record_type": "committed_journal_revision_pin", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal["journal_id"], "journal_kind": "LOCATOR_CLEANUP", "revision": journal["revision"], "journal_phase": journal["phase"], "journal_revision_ref": journal["journal_revision_ref"], "previous_revision_pin_sha256": prev_sha, "raw_byte_length": len(journal_raw), "raw_sha256": hashlib.sha256(journal_raw).hexdigest(), "digest_input": "EXACT_COMMITTED_JOURNAL_JSON_V1_BYTES_SHA256", "never_public": True}
+        oracle_planned_transition(journal, journal_raw, revision_pin, full_schema=full_schema, schema_def_name="locator_cleanup_journal", expected_kind="LOCATOR_CLEANUP", observed=observed_roles, previous_pin=previous_pin if previous_pin is not None else journal.get("previous_journal_pin"), previous_journal_raw=previous_journal_raw, explicit_recovery=True, rollback=phase in {"ROLLBACK_REQUIRED", "ROLLED_BACK"})
     return {
         "CLEARED": "IDEMPOTENT_CLEARED_SAME_JOURNAL",
         "PREPARED_ACL_ENFORCED": "RECOVERABLE_PREPARED_ACTIVE_ONLY",
@@ -2077,16 +2173,7 @@ def oracle_bootstrap_resume(state: dict[str, Any], *, committed_journal_raw: byt
     if phase == "BOOTSTRAP_ACTIVE_CLEARED":
         return working
     if phase == "ROLLED_BACK":
-        # Explicit same-author forward retry after rollback reuses every exact quarantine byte and appends
-        # fresh immutable revisions from the retained raw-first prefix. Rollback itself remains idempotent.
-        present_count = sum(1 for name in BOOTSTRAP_ARTIFACTS if name in working["outputs"])
-        retry_index = {0: 0, 1: 1, 2: 2, 4: 3, 5: 4}.get(present_count)
-        if retry_index is None:
-            raise ContractError("bootstrap ROLLED_BACK output prefix cannot resume forward")
-        retry_pairing = BOOTSTRAP_PAIRS[retry_index]
-        retry_old, retry_new = bootstrap_plan(expected, retry_pairing)
-        append_working(retry_pairing[0], retry_old, retry_new)
-        phase = retry_pairing[0]
+        raise ContractError("bootstrap ROLLED_BACK is immutable terminal; a new journal is required for retry")
     if phase in BOOTSTRAP_PHASES and (phase.endswith("_WRITE_PENDING") or phase == "BOOTSTRAP_ACTIVE_CLEAR_PENDING"):
         pairing = next(p for p in BOOTSTRAP_PAIRS if p[0] == phase); _old, new_pins = bootstrap_plan(expected, pairing); result = pairing[1]
         if phase == "BOOTSTRAP_RAW_WRITE_PENDING": working["outputs"]["original.bin"] = state["last_pending_raw"]
@@ -2285,11 +2372,11 @@ JOURNAL_FORWARD_EDGES: dict[str, dict[str, set[str]]] = {
         "ACTIVE_SWITCH_WRITE_PENDING": {"ACTIVE_SWITCHED"},
     },
     "NATIVE_PENDING": {
-        "PREPARED_ACL_ENFORCED": {"PLAN_PERSISTED", "OUTCOME_UNKNOWN"},
-        "PLAN_PERSISTED": {"PAIR_PUBLICATION_PENDING", "PAIR_COMMITTED", "FACT_COMMITTED", "COMPLETED", "OUTCOME_UNKNOWN"},
+        "PREPARED_ACL_ENFORCED": {"PLAN_PERSISTED"},
+        "PLAN_PERSISTED": {"PAIR_PUBLICATION_PENDING", "PAIR_COMMITTED", "OUTCOME_UNKNOWN"},
         "PAIR_PUBLICATION_PENDING": {"PAIR_COMMITTED", "FACT_COMMITTED", "COMPLETED", "OUTCOME_UNKNOWN"},
-        "PAIR_COMMITTED": {"FACT_COMMITTED", "COMPLETED", "PLAN_PERSISTED", "OUTCOME_UNKNOWN"},
-        "FACT_COMMITTED": {"COMPLETED", "PLAN_PERSISTED", "OUTCOME_UNKNOWN"},
+        "PAIR_COMMITTED": {"FACT_COMMITTED", "COMPLETED"},
+        "FACT_COMMITTED": {"COMPLETED"},
         "OUTCOME_UNKNOWN": {"PAIR_COMMITTED", "COMPLETED"},
     },
     "LOCATOR_CLEANUP": {
@@ -2336,8 +2423,8 @@ def oracle_journal_transition(kind: str, previous: dict[str, Any], current: dict
         raise ContractError("r2 journal revision chain journal_id changed across revisions")
     if previous.get("revision") != current.get("revision", 0) - 1:
         raise ContractError("r2 journal revision chain revision is not monotonic +1")
-    if kind == "KEY_FREE_BOOTSTRAP_DISPOSITION" and prev_phase == "ROLLED_BACK" and phase in {"BOOTSTRAP_RAW_WRITE_PENDING", "BOOTSTRAP_MANIFEST_WRITE_PENDING", "BOOTSTRAP_LOCATOR_RECEIPT_WRITE_PENDING", "BOOTSTRAP_TOMBSTONE_WRITE_PENDING", "BOOTSTRAP_ACTIVE_CLEAR_PENDING"}:
-        return
+    if kind == "R1_LEGACY_MIGRATION" and phase in {"ROLLBACK_REQUIRED", "ROLLED_BACK"} and current.get("consumption_binding_state") != "CONSUMPTION_AUTHORED":
+        raise ContractError("migration rollback requires exact CONSUMPTION_AUTHORED; NOT_APPLICABLE_ROLLBACK bypass removed")
     steps = LONG_ROLLBACK_STEPS if kind in {"R1_LEGACY_MIGRATION", "NATIVE_PENDING"} else SHORT_ROLLBACK_STEPS
     if phase == "ROLLBACK_REQUIRED":
         if prev_phase == "ROLLBACK_REQUIRED":
@@ -2368,6 +2455,10 @@ def oracle_journal_transition(kind: str, previous: dict[str, Any], current: dict
     allowed = JOURNAL_FORWARD_EDGES[kind].get(prev_phase, set())
     if phase not in allowed:
         raise ContractError(f"r2 journal transition not in closed table: {prev_phase} -> {phase}")
+    if kind == "NATIVE_PENDING" and prev_phase == "PLAN_PERSISTED" and phase == "PAIR_COMMITTED" and current.get("operation_kind") not in {"MARK_WRITE_DISPATCHED", "RECORD_TERMINAL_VERIFIED"}:
+        raise ContractError("r2 native PLAN_PERSISTED -> PAIR_COMMITTED not approved for operation")
+    if kind == "NATIVE_PENDING" and prev_phase == "PLAN_PERSISTED" and phase == "OUTCOME_UNKNOWN" and current.get("operation_kind") not in {"MARK_WRITE_DISPATCHED", "RECORD_TERMINAL_VERIFIED"}:
+        raise ContractError("r2 native PLAN_PERSISTED -> OUTCOME_UNKNOWN not approved for operation")
     if kind == "R1_LEGACY_MIGRATION":
         prev_state, state = previous.get("consumption_binding_state"), current.get("consumption_binding_state")
         if prev_state == "CONSUMPTION_AUTHORED" and state != "CONSUMPTION_AUTHORED":
@@ -2437,10 +2528,11 @@ def r2_role_state(roles: dict[str, dict[str, Any]], expected: dict[str, str], la
             raise ContractError(f"r2 {label} role {role} must be {presence}")
 
 
-def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: dict[str, Any], *, full_schema: dict[str, Any], schema_def_name: str, expected_kind: str, observed: dict[str, bytes | None], previous_pin: dict[str, Any] | None = None, previous_journal_raw: bytes | None = None, explicit_recovery: bool = False, rollback: bool = False, consumption_raw: bytes | None = None, fact_objects: dict[str, bytes] | None = None) -> str:
+def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: dict[str, Any], *, full_schema: dict[str, Any], schema_def_name: str, expected_kind: str, observed: dict[str, bytes | None], previous_pin: dict[str, Any] | None = None, previous_journal_raw: bytes | None = None, explicit_recovery: bool = False, rollback: bool = False, consumption_raw: bytes | None = None, fact_objects: dict[str, bytes] | None = None, old_observed: dict[str, bytes | None] | None = None) -> str:
     oracle_journal_revision_chain(journal, journal_raw, pin, full_schema=full_schema, schema_def_name=schema_def_name, expected_kind=expected_kind, previous_pin=previous_pin, previous_journal_raw=previous_journal_raw)
     old_roles = r2_role_pins(journal, "planned_old_outputs")
     new_roles = r2_role_pins(journal, "planned_new_outputs")
+    old_observed_map = observed if old_observed is None else old_observed
     def matches(item: dict[str, Any], raw: bytes | None) -> bool:
         if item["presence"] == "ABSENT":
             return raw is None
@@ -2490,7 +2582,7 @@ def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: 
         def watermark(obj: dict[str, Any]) -> tuple[int, int, int, int, int]:
             scope_rank = {"NONE": 0, "PLAN_ONLY": 1, "AUTHORIZATION_METADATA": 2, "LOCAL_INTENT_METADATA": 2, "HOST_INVENTORY": 3, "DEVICE_BASELINE": 4, "ACCOUNT_PRESENCE_ONLY": 5, "ASSOCIATION_AND_USABLE_IP": 6}
             return (1 if obj.get("phase") == "dispatched" else 0, 1 if obj.get("write_dispatched") is True else 0, 1 if obj.get("observed_transition") is True else 0, {None: 0, False: 1, True: 2}.get(obj.get("verified"), -1), scope_rank.get(obj.get("verified_scope"), -1))
-        old_pending_raw = observed.get(old_roles["ACTIVE_PENDING"]["output_ref"])
+        old_pending_raw = old_observed_map.get(old_roles["ACTIVE_PENDING"]["output_ref"])
         planned_pending = decode_native_pending(new_pending_raw, "native planned pending")
         old_pending = decode_native_pending(old_pending_raw, "native old pending")
         previous_native = None
@@ -2529,9 +2621,15 @@ def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: 
         elif phase in {"PAIR_COMMITTED", "FACT_COMMITTED", "COMPLETED"}:
             raise ContractError("native committed phase requires exact closed pointer->manifest->pending/locator closure")
         if journal.get("operation_kind") != "CREATE_ARM":
-            old_pair_objects = {old_roles[name]["output_ref"]: observed.get(old_roles[name]["output_ref"]) for name in ("ACTIVE_PENDING", "ACTIVE_LOCATOR", "PAIR_GENERATION_MANIFEST", "PAIR_COMMIT_POINTER")}
-            if all(v is not None for v in old_pair_objects.values()):
-                oracle_pair_generation_closure(observed.get(old_roles["PAIR_GENERATION_MANIFEST"]["output_ref"]), observed.get(old_roles["PAIR_COMMIT_POINTER"]["output_ref"]), full_schema=full_schema, objects={old_roles["ACTIVE_PENDING"]["output_ref"]: old_pair_objects[old_roles["ACTIVE_PENDING"]["output_ref"]], old_roles["ACTIVE_LOCATOR"]["output_ref"]: old_pair_objects[old_roles["ACTIVE_LOCATOR"]["output_ref"]]}, expected_intent_id=journal.get("pending_intent_id"), expected_state="ACTIVE_PAIR")
+            old_pair_objects = {old_roles[name]["output_ref"]: old_observed_map.get(old_roles[name]["output_ref"]) for name in ("ACTIVE_PENDING", "ACTIVE_LOCATOR", "PAIR_GENERATION_MANIFEST", "PAIR_COMMIT_POINTER")}
+            if not all(type(v) is bytes for v in old_pair_objects.values()):
+                raise ContractError("native non-CREATE requires exact complete old pending/locator/manifest/pointer raw observation")
+            oracle_pair_generation_closure(old_pair_objects[old_roles["PAIR_GENERATION_MANIFEST"]["output_ref"]], old_pair_objects[old_roles["PAIR_COMMIT_POINTER"]["output_ref"]], full_schema=full_schema, objects={old_roles["ACTIVE_PENDING"]["output_ref"]: old_pair_objects[old_roles["ACTIVE_PENDING"]["output_ref"]], old_roles["ACTIVE_LOCATOR"]["output_ref"]: old_pair_objects[old_roles["ACTIVE_LOCATOR"]["output_ref"]]}, expected_intent_id=journal.get("pending_intent_id"), expected_state="ACTIVE_PAIR")
+            try:
+                old_locator_obj = strict_json(old_pair_objects[old_roles["ACTIVE_LOCATOR"]["output_ref"]].decode("utf-8"), "native-old-locator")
+            except (UnicodeDecodeError, ContractError) as exc:
+                raise ContractError("native old locator raw invalid JSON") from exc
+            oracle_locator_ok(old_locator_obj, old_pending, (journal.get("epoch_state"), journal.get("epoch_pin")))
     if schema_def_name == "legacy_migration_journal" and phase == "ACTIVE_SWITCHED":
         r2_role_state(old_roles, {"LEGACY_ACTIVE_SLOT": "ABSENT"}, "migration ACTIVE_SWITCHED old")
         r2_role_state(new_roles, {"MIGRATED_PENDING": "PRESENT", "R1_LOCATOR": "PRESENT", "PAIR_GENERATION_MANIFEST": "PRESENT", "PAIR_COMMIT_POINTER": "PRESENT", "QUARANTINE_RAW": "PRESENT", "QUARANTINE_MANIFEST": "PRESENT"}, "migration ACTIVE_SWITCHED new")
@@ -2553,18 +2651,22 @@ def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: 
             oracle_pair_generation_closure(cleaned_manifest_raw, cleaned_pointer_raw, full_schema=full_schema, objects={new_roles["ACTIVE_PENDING"]["output_ref"]: observed.get(new_roles["ACTIVE_PENDING"]["output_ref"]), new_roles["ACTIVE_LOCATOR"]["output_ref"]: observed.get(new_roles["ACTIVE_LOCATOR"]["output_ref"]), new_roles["TOMBSTONE"]["output_ref"]: observed.get(new_roles["TOMBSTONE"]["output_ref"])}, expected_intent_id=journal.get("intent_id"), expected_state="CLEARED_TOMBSTONE_ONLY")
         old_manifest_raw = observed.get(old_roles["PAIR_GENERATION_MANIFEST"]["output_ref"])
         old_pointer_raw = observed.get(old_roles["PAIR_COMMIT_POINTER"]["output_ref"])
-        if type(old_manifest_raw) is bytes and type(old_pointer_raw) is bytes:
-            oracle_pair_generation_closure(old_manifest_raw, old_pointer_raw, full_schema=full_schema, objects={old_roles["ACTIVE_PENDING"]["output_ref"]: observed.get(old_roles["ACTIVE_PENDING"]["output_ref"]), old_roles["ACTIVE_LOCATOR"]["output_ref"]: observed.get(old_roles["ACTIVE_LOCATOR"]["output_ref"])}, expected_intent_id=journal.get("intent_id"), expected_state="ACTIVE_PAIR")
+        old_pending_probe = observed.get(old_roles["ACTIVE_PENDING"]["output_ref"])
+        if type(old_pending_probe) is bytes and type(old_manifest_raw) is bytes and type(old_pointer_raw) is bytes:
+            oracle_pair_generation_closure(old_manifest_raw, old_pointer_raw, full_schema=full_schema, objects={old_roles["ACTIVE_PENDING"]["output_ref"]: old_pending_probe, old_roles["ACTIVE_LOCATOR"]["output_ref"]: observed.get(old_roles["ACTIVE_LOCATOR"]["output_ref"])}, expected_intent_id=journal.get("intent_id"), expected_state="ACTIVE_PAIR")
     if schema_def_name == "fact_index_reservation_journal":
         r2_role_state(old_roles, {"FACT_INDEX_ENTRY": "ABSENT"}, "fact index old")
         r2_role_state(new_roles, {"FACT_INDEX_ENTRY": "PRESENT"}, "fact index new")
         item = new_roles["FACT_INDEX_ENTRY"]
         if item["output_ref"] != journal.get("entry_ref") or item["raw_byte_length"] != journal.get("entry_byte_length") or item["raw_sha256"] != journal.get("entry_sha256"):
             raise ContractError("fact index entry role pin differs from journal entry pin")
+        expected_slot_ref = f"auth/opaque-fact-id-index/{journal.get('fact_domain')}/{journal.get('fact_id')}.json"
+        if journal.get("entry_ref") != expected_slot_ref or item.get("output_ref") != expected_slot_ref:
+            raise ContractError("fact index entry_ref/actual slot must bind exact fact_domain and fact_id")
         entry_raw = observed.get(journal["entry_ref"])
         if type(entry_raw) is not bytes:
             raise ContractError("fact reservation requires actual canonical entry raw bytes for the planned FACT_INDEX_ENTRY")
-        oracle_fact_index_entry_ok(entry_raw, full_schema=full_schema, bound_objects=fact_objects, expected_fact_domain=journal.get("fact_domain"), expected_fact_id=journal.get("fact_id"), expected_generation_source=journal.get("generation_source"), expected_roles=journal.get("roles"), expected_object_refs=journal.get("object_refs"), expected_object_sha256=journal.get("object_sha256"), expected_journal_id=journal.get("journal_id"), expected_root_binding=journal.get("state_root_binding_digest"), expected_actor_binding=journal.get("actor_binding_digest"))
+        oracle_fact_index_entry_ok(entry_raw, full_schema=full_schema, bound_objects=fact_objects, expected_fact_domain=journal.get("fact_domain"), expected_fact_id=journal.get("fact_id"), expected_generation_source=journal.get("generation_source"), expected_roles=journal.get("roles"), expected_object_refs=journal.get("object_refs"), expected_object_sha256=journal.get("object_sha256"), expected_journal_id=journal.get("journal_id"), expected_root_binding=journal.get("state_root_binding_digest"), expected_actor_binding=journal.get("actor_binding_digest"), actual_slot_ref=expected_slot_ref)
         if hashlib.sha256(entry_raw).hexdigest() != journal.get("entry_sha256") or len(entry_raw) != journal.get("entry_byte_length"):
             raise ContractError("fact index entry exact raw length/SHA differs from journal pin")
     if schema_def_name == "legacy_migration_journal":
@@ -2581,14 +2683,8 @@ def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: 
                 raise ContractError(f"{label} raw is not strict JSON") from exc
             if type(consumed) is not dict or raw != canonical_v1_bytes(consumed) or consumed.get("record_type") != "trust_consumption_record" or consumed.get("consumption_event_id") != event_id or consumed.get("journal_id") != journal.get("journal_id") or consumed.get("operation_kind") != "LEGACY_2_0_MIGRATION" or consumed.get("subject_id") != journal.get("backup_evidence_id") or consumed.get("subject_raw_byte_length") != journal.get("backup_evidence_byte_length") or consumed.get("subject_raw_sha256") != journal.get("backup_evidence_sha256") or consumed.get("authorization_evidence_sha256") != journal.get("authorization_evidence_sha256") or consumed.get("actor_binding_digest") != journal.get("actor_binding_digest") or consumed.get("state_root_binding_digest") != journal.get("state_root_binding_digest") or consumed.get("actor_trust_anchor_id") != journal.get("actor_trust_anchor_id") or consumed.get("trust_anchor_registry_id") != journal.get("trust_anchor_registry_id") or consumed.get("trust_anchor_registry_sha256") != journal.get("trust_anchor_registry_sha256") or consumed.get("rollback_releases_consumption") is not False:
                 raise ContractError(f"{label} consumption record identity/evidence/subject/journal relation mismatch")
-        previous_consumption_state = None
-        if previous_journal_raw is not None:
-            try:
-                prev_consumption_obj = strict_json(previous_journal_raw.decode("utf-8"), "migration-previous-consumption")
-                if type(prev_consumption_obj) is dict and prev_consumption_obj.get("record_type") == "protected_legacy_migration_journal":
-                    previous_consumption_state = prev_consumption_obj.get("consumption_binding_state")
-            except (UnicodeDecodeError, ContractError):
-                pass
+        if phase in {"ROLLBACK_REQUIRED", "ROLLED_BACK"} and state != "CONSUMPTION_AUTHORED":
+            raise ContractError("migration rollback requires exact CONSUMPTION_AUTHORED; NOT_APPLICABLE_ROLLBACK bypass removed")
         if state in {"PLANNED_BEFORE_CONSUMPTION", "CONSUMPTION_WRITE_PENDING"}:
             if consumption_raw is not None:
                 if type(consumption_raw) is not bytes or len(consumption_raw) != planned_len or hashlib.sha256(consumption_raw).hexdigest() != planned_sha:
@@ -2600,20 +2696,17 @@ def oracle_planned_transition(journal: dict[str, Any], journal_raw: bytes, pin: 
             if journal.get("authored_consumption_event_id") != planned_event or journal.get("authored_consumption_sha256") != planned_sha or journal.get("authored_consumption_byte_length") != planned_len:
                 raise ContractError("authored consumption event/raw pins differ from prior planned exact bytes")
             validate_consumed(consumption_raw, journal.get("authored_consumption_event_id"), "authored-consumption")
-        elif state == "NOT_APPLICABLE_ROLLBACK":
-            if phase not in {"ROLLBACK_REQUIRED", "ROLLED_BACK"} or consumption_raw is not None:
-                raise ContractError("NOT_APPLICABLE_ROLLBACK bypass forbidden outside unconsumed rollback")
-            if previous_consumption_state in {"CONSUMPTION_WRITE_PENDING", "CONSUMPTION_AUTHORED"}:
-                raise ContractError("rollback from consumption write/authored must retain exact authored consumption")
         else:
             raise ContractError("migration consumption binding state not closed")
         if phase == "ACTIVE_SWITCHED" and state != "CONSUMPTION_AUTHORED":
             raise ContractError("ACTIVE_SWITCHED terminal requires CONSUMPTION_AUTHORED exact raw bytes")
     old_ok = all(matches(x, observed.get(x["output_ref"])) for x in journal["planned_old_outputs"])
     for item in journal["planned_new_outputs"]:
+        if schema_def_name == "locator_cleanup_journal" and phase == "CLEAR_WRITE_PENDING" and item["output_role"] in {"HISTORY_AUDIT", "HISTORY_RECEIPT", "TOMBSTONE"}:
+            continue
         prior = old_roles.get(item["output_role"])
         if prior is not None and prior != item:
-            old_ok = old_ok and matches(prior, observed.get(item["output_ref"]))
+            old_ok = old_ok and matches(prior, observed.get(prior["output_ref"] if prior["presence"] == "PRESENT" and prior["output_ref"] != item["output_ref"] else item["output_ref"]))
         elif prior is None and item["presence"] == "PRESENT":
             old_ok = old_ok and observed.get(item["output_ref"]) is None
     new_ok = all(matches(x, observed.get(x["output_ref"])) for x in journal["planned_new_outputs"])
@@ -2798,7 +2891,7 @@ def oracle_keyed_identity_proof(proof: dict[str, Any], *, key: object, canonical
 FACT_DOMAIN_ROLES = {"migration_fact_id": ["MIGRATED_PENDING", "R1_LOCATOR"], "archive_fact_id": ["HISTORY_AUDIT", "TOMBSTONE"]}
 
 
-def oracle_fact_index_entry_ok(raw: bytes, *, full_schema: dict[str, Any], bound_objects: dict[str, bytes] | None, expected_fact_domain: str | None = None, expected_fact_id: str | None = None, expected_generation_source: str | None = None, expected_roles: list[str] | None = None, expected_object_refs: list[str] | None = None, expected_object_sha256: list[str] | None = None, expected_journal_id: str | None = None, expected_root_binding: str | None = None, expected_actor_binding: str | None = None) -> dict[str, Any]:
+def oracle_fact_index_entry_ok(raw: bytes, *, full_schema: dict[str, Any], bound_objects: dict[str, bytes] | None, actual_slot_ref: str | None = None, expected_fact_domain: str | None = None, expected_fact_id: str | None = None, expected_generation_source: str | None = None, expected_roles: list[str] | None = None, expected_object_refs: list[str] | None = None, expected_object_sha256: list[str] | None = None, expected_journal_id: str | None = None, expected_root_binding: str | None = None, expected_actor_binding: str | None = None) -> dict[str, Any]:
     if type(raw) is not bytes:
         raise ContractError("opaque fact index requires exact raw entry bytes")
     try:
@@ -2813,6 +2906,9 @@ def oracle_fact_index_entry_ok(raw: bytes, *, full_schema: dict[str, Any], bound
     if roles_expected is None or entry.get("roles") != roles_expected:
         raise ContractError("opaque fact index domain-specific closed roles invalid")
     oracle_fact_id(entry.get("fact_id"), domain=domain, generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION")
+    expected_slot_ref = f"auth/opaque-fact-id-index/{domain}/{entry.get('fact_id')}.json"
+    if actual_slot_ref is not None and actual_slot_ref != expected_slot_ref:
+        raise ContractError("opaque fact index actual slot differs from entry fact_domain/fact_id")
     for field, expected in (("fact_domain", expected_fact_domain), ("fact_id", expected_fact_id), ("generation_source", expected_generation_source), ("roles", expected_roles), ("object_refs", expected_object_refs), ("object_sha256", expected_object_sha256), ("journal_id", expected_journal_id), ("state_root_binding_digest", expected_root_binding), ("actor_binding_digest", expected_actor_binding)):
         if expected is not None and entry.get(field) != expected:
             raise ContractError(f"opaque fact index entry {field} differs from reservation/expected binding")
@@ -2851,8 +2947,8 @@ def oracle_fact_index_entry_ok(raw: bytes, *, full_schema: dict[str, Any], bound
     return entry
 
 
-def oracle_fact_index_reserve(entry: dict[str, Any], raw: bytes, *, reserved: set[str], attempt: int, full_schema: dict[str, Any], bound_objects: dict[str, bytes] | None = None) -> dict[str, Any]:
-    oracle_fact_index_entry_ok(raw, full_schema=full_schema, bound_objects=bound_objects)
+def oracle_fact_index_reserve(entry: dict[str, Any], raw: bytes, *, reserved: set[str], attempt: int, full_schema: dict[str, Any], actual_slot_ref: str, bound_objects: dict[str, bytes] | None = None) -> dict[str, Any]:
+    oracle_fact_index_entry_ok(raw, full_schema=full_schema, bound_objects=bound_objects, actual_slot_ref=actual_slot_ref)
     if entry != strict_json(raw.decode("utf-8"), "expected-fact-entry"):
         raise ContractError("opaque fact index parsed entry differs from raw")
     if entry["fact_id"] in reserved:
@@ -3225,7 +3321,7 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     require(api_contract.get("registry_sibling_validation", "").startswith("oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry"), "QA-FFA-03 registry sibling validation policy")
     require(api_contract.get("cross_record_timestamp_rule", "").startswith("All timestamp identity/binding/order checks across journals, consumption records, backup evidence, migrated pending facts and cleanup history compare normalized UTC microsecond instants"), "cross-record timestamp instant comparison policy")
     require("apply only to numeric JSON instances" in api_contract.get("schema_numeric_instance_scope", "") and "UNINITIALIZED_VERIFIED with epoch_pin=null is valid" in api_contract.get("schema_numeric_instance_scope", ""), "QA-FFA-02 numeric keyword instance scope policy")
-    require("explicit exact subject_raw bytes" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", ""), "QA-FFA-03 fresh consumption subject raw bytes policy")
+    require("requires actual subject_raw bytes" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", "") and "independent expected subject schema kind" in contract["trust_consumption_policy"].get("fresh_decision_subject_raw", ""), "QA-FFA-03 fresh consumption subject raw bytes policy")
     require("normalized to the same UTC instant" in contract["trust_time_policy"]["format"] and "1-6 digits" in contract["trust_time_policy"]["format"] and "7+ fractional digits" in contract["trust_time_policy"]["format"], "RFC3339 offset normalization/fractional digit policy")
     timestamp_nodes: list[tuple[str, dict[str, Any]]] = []
     def collect_datetime_schemas(node: object, path: str) -> None:
@@ -3239,7 +3335,7 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
                 collect_datetime_schemas(value, f"{path}[{index}]")
     collect_datetime_schemas(contract, "contract")
     collect_datetime_schemas(schema, "schema")
-    require(len(timestamp_nodes) == 93 and all(node.get("pattern") == RFC3339_TIMESTAMP_PATTERN for _path, node in timestamp_nodes), "all contract/schema RFC3339 timestamp fields require exact 1-6 fractional digit pattern")
+    require(len(timestamp_nodes) == 95 and all(node.get("pattern") == RFC3339_TIMESTAMP_PATTERN for _path, node in timestamp_nodes), "all contract/schema RFC3339 timestamp fields require exact 1-6 fractional digit pattern")
     require(contract["installation_key_provisioning_journal_schema"]["properties"]["epoch_pin"].get("description", "").startswith("Nullable nonnegative integer. minimum applies only when the JSON instance is numeric"), "QA-FFA-02 nullable epoch schema description")
     require(contract["configured_trust_anchor_registry_schema"].get("x-entry-validation-rule", "").startswith("Every entry, selected or sibling, must satisfy this closed item schema"), "QA-FFA-03 registry sibling schema rule")
     frozen_matrix = {p: [list(t) for t in sorted(v)] for p, v in CLEANUP_PHASE_OUTPUT_MATRIX.items()}
@@ -3279,7 +3375,8 @@ def validate_r2_policy(contract: dict[str, Any], schema: dict[str, Any]) -> None
     mp = contract["recoverable_migration_transition_policy"]
     require(mp["frozen_logical_eight_phases"] == ["PREPARED_ACL_ENFORCED", "QUARANTINE_RAW_WRITTEN", "QUARANTINE_MANIFEST_WRITTEN", "MIGRATION_PENDING_WRITTEN", "LOCATOR_WRITTEN", "ACTIVE_SWITCHED", "ROLLBACK_REQUIRED", "ROLLED_BACK"], "migration frozen eight phases retained")
     require(mp["terminal_rules"]["ACTIVE_SWITCHED"]["committed_terminal"] is True and mp["terminal_rules"]["ACTIVE_SWITCHED"]["finish_allowed"] is False and mp["terminal_rules"]["ACTIVE_SWITCHED"]["rollback_allowed"] is False and "Direct intents/<device_ref>.json and direct canonical r2 slots are forbidden" in mp["migrated_pending_write_slot"], "migration terminal/device_ref slot")
-    require(contract["local_disposition_policy"]["cleanup_phase_output_matrix"]["HISTORY_WRITE_PENDING"] == [[1, 1, 0, 0]] and contract["local_disposition_policy"]["cleanup_phase_output_matrix"]["CLEAR_WRITE_PENDING"] == [[1, 1, 1, 1]], "cleanup planned presence matrix")
+    cm = contract["local_disposition_policy"]["cleanup_phase_output_matrix"]
+    require(cm["HISTORY_WRITE_PENDING"] == [[1, 1, 0, 0], [1, 1, 1, 0]] and cm["TOMBSTONE_WRITE_PENDING"] == [[1, 1, 1, 0], [1, 1, 1, 1]] and cm["CLEAR_WRITE_PENDING"] == [[1, 1, 1, 1], [0, 0, 1, 1]], "cleanup planned presence matrix")
     np = contract["native_pending_transaction_policy"]
     require(np["popen_monotonicity"]["after_popen"].startswith("Any crash/ambiguity may only complete forward") and "are never committed/healthy" in np["pair_publication"]["visibility_invariant"] and np["cleanup"]["phase_order"][0] == "PREPARED_ACL_ENFORCED" and np["cleanup"]["phase_order"][-1] == "ROLLED_BACK", "native pending/Popen/pair/cleanup policy")
     require(all(x not in contract["native_pending_journal_schema"]["properties"] for x in ("canonical_device_key", "raw_serial", "raw_ssid", "credential", "key_bytes")), "native journal closed no-secret fields")
@@ -3761,7 +3858,7 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     candidate_meta = schema.get("x-candidate-authority", {})
     require(candidate_meta.get("contract_status") == AUTHORITY_STATUS and candidate_meta.get("architect_signoff", {}).get("signed") is False and candidate_meta.get("independent_qa_signoff") == "PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED", "schema r2 unsigned signoff metadata")
     require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW" and candidate_meta.get("production_implementation_start_status") == "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA", "schema r2 blocked/product/release metadata")
-    require(candidate_meta.get("supersedes_historical_commit") == BASELINE_COMMIT and candidate_meta.get("candidate_iteration") == "item186-r2-b966-hold-corrections" and candidate_meta.get("metadata_only_freeze_commit") is False and candidate_meta.get("semantic_projection_sha256") == R2_SEMANTIC_PROJECTION_SHA256, "schema r2 baseline/projection metadata")
+    require(candidate_meta.get("supersedes_historical_commit") == BASELINE_COMMIT and candidate_meta.get("candidate_iteration") == "item186-r2-f2b-hold-corrections" and candidate_meta.get("metadata_only_freeze_commit") is False and candidate_meta.get("semantic_projection_sha256") == R2_SEMANTIC_PROJECTION_SHA256, "schema r2 baseline/projection metadata")
     require(candidate_meta.get("real_device_write_login_positive_validation") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("certification") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("api37_production") == "FROZEN_NOT_AUTHORIZED_NO_GO", "schema r2 frozen external gates")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
@@ -4572,16 +4669,16 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     consumption_id = "91919191-9191-4191-8191-919191919191"
     journal_consumption_id = "92929292-9292-4292-8292-929292929292"
     proof_consumption = {"record_type": "trust_consumption_record", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "consumption_event_id": consumption_id, "subject_kind": "PRE_R1_KEY_UPGRADE_PROOF", "subject_id": proof_id, "subject_raw_byte_length": len(canonical_v1_bytes(proof_base)), "subject_raw_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "subject_digest_input": "EXACT_PROOF_OR_EVIDENCE_JSON_V1_BYTES_SHA256", "journal_id": journal_consumption_id, "operation_kind": "R1_KEY_COMMITMENT_UPGRADE", "consumed_at": "2026-12-29T00:20:00Z", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "state_root_binding_digest": root_binding, "actor_trust_anchor_id": anchor_ids["owner_proof"], "qa_harness_ref": None, "authorization_evidence_sha256": owner_auth_sha, "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha, "installation_binding_digest": oracle_installation_binding(key1), "authority_epoch_state": "PINNED", "authority_epoch_pin": 0, "rollback_releases_consumption": False, "never_public": True}
-    consume_common = {"full_schema": schema, "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "expected_actor_binding": d1, "expected_root_binding": root_binding, "expected_installation_binding": oracle_installation_binding(key1), "expected_epoch_state": "PINNED", "expected_epoch_pin": 0, "expected_authorization_evidence_sha256": owner_auth_sha, "subject_verified_at": verified_time, "subject_not_after": not_after_time}
+    consume_common = {"full_schema": schema, "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "expected_actor_binding": d1, "expected_root_binding": root_binding, "expected_installation_binding": oracle_installation_binding(key1), "expected_epoch_state": "PINNED", "expected_epoch_pin": 0, "expected_authorization_evidence_sha256": owner_auth_sha, "subject_verified_at": verified_time, "subject_not_after": not_after_time, "subject_schema_def": "pre_r1_key_upgrade_proof", "expected_subject_id": proof_id, "expected_subject_raw_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "expected_subject_raw_byte_length": len(canonical_v1_bytes(proof_base)), "subject_validator": lambda obj, raw: oracle_pre_r1_upgrade_proof(obj, key1, canonical, alias, masked, ref1, now=now_dt, **proof_common)}
     proof_consumption_raw = canonical_v1_bytes(proof_consumption)
     proof_base_bytes = canonical_v1_bytes(proof_base)
     expect_ok("F1 fresh proof consumption record accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "NEW_SUBJECT_CONSUMED" else False)
     extra_consumption = copy.deepcopy(proof_consumption); extra_consumption["unexpected_extra"] = "must-fail-closed"
     expect_reject("QA-FFA-01 consumption record extra property rejected by closed schema", "trust consumption record closed schema invalid", lambda: oracle_trust_consumption(None, extra_consumption, subject_raw=proof_base_bytes, **consume_common))
     bad_owner_len = copy.deepcopy(proof_consumption); bad_owner_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 owner consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("QA-FFA-03 owner consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_owner_len, subject_raw=proof_base_bytes, **consume_common))
     bad_owner_hash = copy.deepcopy(proof_consumption); bad_owner_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 owner consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
+    expect_reject("QA-FFA-03 owner consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_owner_hash, subject_raw=proof_base_bytes, **consume_common))
     consumption_signature = inspect.signature(oracle_trust_consumption)
     expect_ok("QA-FFA-03 consumption oracle subject_raw has no default skip", lambda: None if consumption_signature.parameters["subject_raw"].default is inspect.Parameter.empty else False)
     try:
@@ -4592,7 +4689,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", "NO_EXCEPTION")
     expect_reject("QA-FFA-03 fresh consumption None subject_raw rejected", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=None, **consume_common))
     forged_consumption = copy.deepcopy(proof_consumption); forged_consumption["subject_id"] = "67676767-6767-4767-8767-676767676767"; forged_consumption["subject_raw_byte_length"] = 1; forged_consumption["subject_raw_sha256"] = "f" * 64
-    expect_reject("QA-FFA-03 forged subject without bytes cannot report new consumption", "trust consumption fresh decision requires explicit subject raw bytes", lambda: oracle_trust_consumption(None, forged_consumption, subject_raw=None, **consume_common))
+    expect_reject("QA-FFA-03 forged subject without bytes cannot report new consumption", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, forged_consumption, subject_raw=None, **consume_common))
     expect_ok("F1 same journal existing consumption idempotent accepted with None raw only after closed checks", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=None, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
     expect_ok("F1 same journal existing consumption idempotent accepts matching supplied bytes", lambda: None if oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **consume_common) == "IDEMPOTENT_EXISTING_SAME_JOURNAL" else False)
     expect_reject("F1 same journal existing consumption wrong supplied bytes rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(copy.deepcopy(proof_consumption), copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes[:-1], **consume_common))
@@ -4640,20 +4737,38 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("QA-FFA-03 configured BL03 consumption exact subject bytes accepted", lambda: None if oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes, **bl03_consume_expected) == "NEW_SUBJECT_CONSUMED" else False)
     expect_reject("QA-FFA-03 BL03 consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(bl03_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **bl03_consume_expected))
     bad_bl03_len = copy.deepcopy(bl03_consumption); bad_bl03_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 BL03 consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_len, subject_raw=proof_base_bytes, **bl03_consume_expected))
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_bl03_len, subject_raw=proof_base_bytes, **bl03_consume_expected))
     bad_bl03_hash = copy.deepcopy(bl03_consumption); bad_bl03_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 BL03 consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_bl03_hash, subject_raw=proof_base_bytes, **bl03_consume_expected))
+    expect_reject("QA-FFA-03 BL03 consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_bl03_hash, subject_raw=proof_base_bytes, **bl03_consume_expected))
     expect_reject("QA-FFA-03 QA consumption wrong subject byte rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(qa_consumption), subject_raw=proof_base_bytes[:-1] + b"!", **qa_consume_expected))
     bad_qa_len = copy.deepcopy(qa_consumption); bad_qa_len["subject_raw_byte_length"] += 1
-    expect_reject("QA-FFA-03 QA consumption wrong subject length rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_len, subject_raw=proof_base_bytes, **qa_consume_expected))
+    expect_reject("QA-FFA-03 QA consumption wrong subject length rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_qa_len, subject_raw=proof_base_bytes, **qa_consume_expected))
     bad_qa_hash = copy.deepcopy(qa_consumption); bad_qa_hash["subject_raw_sha256"] = "e" * 64
-    expect_reject("QA-FFA-03 QA consumption wrong subject hash rejected", "trust consumption subject exact raw bytes mismatch", lambda: oracle_trust_consumption(None, bad_qa_hash, subject_raw=proof_base_bytes, **qa_consume_expected))
+    expect_reject("QA-FFA-03 QA consumption wrong subject hash rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, bad_qa_hash, subject_raw=proof_base_bytes, **qa_consume_expected))
     bad_reg_cons, bad_reg_cons_bytes, bad_reg_cons_sha, _bad_auth, _bad_auth_expected = registry_repinned(lambda es: es[1].__setitem__("unexpected_extra", "garbage"))
     bad_cons_registry = copy.deepcopy(proof_consumption); bad_cons_registry["trust_anchor_registry_sha256"] = bad_reg_cons_sha
     expect_reject("QA-FFA-03 registry sibling extra blocks consumption", "configured trust-anchor registry closed schema invalid", lambda: oracle_trust_consumption(None, bad_cons_registry, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_cons, "registry_bytes": bad_reg_cons_bytes, "expected_registry_sha256": bad_reg_cons_sha}))
     bad_reg_dup, bad_reg_dup_bytes, bad_reg_dup_sha, _bad_auth_dup, _bad_expected_dup = registry_repinned(lambda es: es.append({**copy.deepcopy(es[1]), "anchor_binding_digest": "7" * 64}))
     bad_cons_dup = copy.deepcopy(proof_consumption); bad_cons_dup["trust_anchor_registry_sha256"] = bad_reg_dup_sha
     expect_reject("QA-FFA-03 registry duplicate sibling blocks consumption", "configured trust-anchor registry duplicate anchor IDs", lambda: oracle_trust_consumption(None, bad_cons_dup, subject_raw=proof_base_bytes, **{**consume_common, "registry": bad_reg_dup, "registry_bytes": bad_reg_dup_bytes, "expected_registry_sha256": bad_reg_dup_sha}))
+
+    # H-CONS-001: arbitrary bytes or caller-self-consistent identity/digest cannot create consumption.
+    arbitrary_subject = b"arbitrary-non-proof-consumption-bytes"
+    arbitrary_cons = copy.deepcopy(proof_consumption); arbitrary_cons["subject_raw_byte_length"] = len(arbitrary_subject); arbitrary_cons["subject_raw_sha256"] = hashlib.sha256(arbitrary_subject).hexdigest()
+    arbitrary_common = {**consume_common, "expected_subject_raw_byte_length": len(arbitrary_subject), "expected_subject_raw_sha256": hashlib.sha256(arbitrary_subject).hexdigest()}
+    expect_reject("H-CONS-001 arbitrary nonempty bytes with caller-self-consistent digest rejected", "invalid canonical JSON", lambda: oracle_trust_consumption(None, arbitrary_cons, subject_raw=arbitrary_subject, **arbitrary_common))
+    fake_subject_obj = {"proof_id": proof_id}; fake_subject_raw = canonical_v1_bytes(fake_subject_obj)
+    fake_subject_cons = copy.deepcopy(proof_consumption); fake_subject_cons["subject_raw_byte_length"] = len(fake_subject_raw); fake_subject_cons["subject_raw_sha256"] = hashlib.sha256(fake_subject_raw).hexdigest()
+    fake_subject_common = {**consume_common, "expected_subject_raw_byte_length": len(fake_subject_raw), "expected_subject_raw_sha256": hashlib.sha256(fake_subject_raw).hexdigest()}
+    expect_reject("H-CONS-001 canonical arbitrary JSON with self-consistent digest rejected by closed proof schema", "closed proof/evidence", lambda: oracle_trust_consumption(None, fake_subject_cons, subject_raw=fake_subject_raw, **fake_subject_common))
+    expect_reject("H-CONS-001 expected subject schema mismatch rejected", "independent expected subject schema", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_schema_def": "migration_backup_evidence"}))
+    expect_reject("H-CONS-001 independent expected subject ID mismatch rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_subject_id": "67676767-6767-4767-8767-676767676767"}))
+    expect_reject("H-CONS-001 independent expected subject digest mismatch rejected", "candidate differs from independent expected subject identity/digest/length", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_subject_raw_sha256": "e" * 64}))
+    expect_reject("H-CONS-001 wrong expected root rejected", "actor/task/root binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_root_binding": "e" * 64}))
+    expect_reject("H-CONS-001 wrong expected epoch rejected", "authority epoch binding mismatch", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "expected_epoch_pin": 1}))
+    def reject_subject(obj, raw):
+        raise ContractError("subject oracle rejected proof contents")
+    expect_reject("H-CONS-001 subject proof oracle rejection blocks consumption", "subject oracle rejected proof contents", lambda: oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_validator": reject_subject}))
 
     provisioning_journal = {"record_type": "installation_key_provisioning_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal_consumption_id, "tool_id": "adbflow.install.key_provisioning", "tool_version": "r2", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": d1, "actor_trust_anchor_id": anchor_ids["owner_proof"], "state_root_binding_digest": root_binding, "authorization_evidence_sha256": owner_auth_sha, "authorization_evidence_byte_length": len(owner_auth_raw), "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "proof_sha256": hashlib.sha256(canonical_v1_bytes(proof_base)).hexdigest(), "proof_id": proof_id, "stage": "PREPARED_ACL_ENFORCED", "key_path": "auth/authority-map.key", "commitment_path": "auth/authority-map.commitment.json", "key_byte_length": 32, "epoch_state": "PINNED", "epoch_pin": 0, "created_at": verified_time, "updated_at": verified_time, "never_public": True, "qa_harness_ref": None, "proof_consumption_event_id": consumption_id, "proof_consumed_at": proof_consumption["consumed_at"], "proof_consumption_sha256": hashlib.sha256(proof_consumption_raw).hexdigest(), "proof_consumption_byte_length": len(proof_consumption_raw), "trust_anchor_registry_id": registry_id, "trust_anchor_registry_sha256": registry_sha}
     def provisioning_pin_for(raw: bytes, journal_obj: dict[str, Any]) -> dict[str, Any]:
@@ -4787,7 +4902,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     r2_pair_pointer_raw = canonical_v1_bytes(r2_pair_pointer_obj)
     full_journal.update({"prepared_pending_ref": f"{r2_pair_generation}/pending.json", "prepared_locator_ref": f"{r2_pair_generation}/locator.json", "prepared_generation_ref": r2_pair_generation, "prepared_generation_manifest_ref": f"{r2_pair_generation}/manifest.json", "prepared_generation_manifest_byte_length": len(r2_pair_manifest_raw), "prepared_generation_manifest_sha256": hashlib.sha256(r2_pair_manifest_raw).hexdigest(), "prepared_pair_pointer_ref": r2_pair_pointer, "prepared_pair_pointer_byte_length": len(r2_pair_pointer_raw), "prepared_pair_pointer_sha256": hashlib.sha256(r2_pair_pointer_raw).hexdigest(), "active_switch_old_legacy_absent": True, "active_switch_current_pointer_verified": True, "planned_old_outputs": [r2_raw_pin("LEGACY_ACTIVE_SLOT", f"intents/{legacy_pending['canonical_device_key']}.json", None, "EXACT_RAW_BYTES_SHA256")], "planned_new_outputs": [r2_raw_pin("MIGRATED_PENDING", f"{r2_pair_generation}/pending.json", migration_pending_raw), r2_raw_pin("R1_LOCATOR", f"{r2_pair_generation}/locator.json", locator_bytes), r2_raw_pin("PAIR_GENERATION_MANIFEST", f"{r2_pair_generation}/manifest.json", r2_pair_manifest_raw), r2_raw_pin("PAIR_COMMIT_POINTER", r2_pair_pointer, r2_pair_pointer_raw), r2_raw_pin("QUARANTINE_RAW", full_journal["source_member_ref"], raw_legacy_bytes, "EXACT_RAW_BYTES_SHA256"), r2_raw_pin("QUARANTINE_MANIFEST", full_journal["manifest_ref"], manifest_bytes)], "planned_transition_id": hashlib.sha256(f"migration-terminal:{full_journal_id}".encode("ascii")).hexdigest(), "rollback_step": "NONE"})
     previous_revision = copy.deepcopy(full_journal)
-    previous_revision.update({"revision": 1, "previous_journal_pin": None, "phase": "PREPARED_ACL_ENFORCED", "consumption_binding_state": "PLANNED_BEFORE_CONSUMPTION", "authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None, "planned_old_outputs": [r2_raw_pin("LEGACY_ACTIVE_SLOT", f"intents/{legacy_pending['canonical_device_key']}.json", raw_legacy_bytes, "EXACT_RAW_BYTES_SHA256")], "planned_new_outputs": [r2_raw_pin("LEGACY_ACTIVE_SLOT", f"intents/{legacy_pending['canonical_device_key']}.json", raw_legacy_bytes, "EXACT_RAW_BYTES_SHA256")], "planned_transition_id": hashlib.sha256(f"migration-prepared:{full_journal_id}".encode("ascii")).hexdigest(), "rollback_step": "NONE"})
+    previous_revision.update({"revision": 1, "previous_journal_pin": None, "phase": "PREPARED_ACL_ENFORCED", "consumption_binding_state": "PLANNED_BEFORE_CONSUMPTION", "backup_consumption_event_id": None, "backup_consumed_at": None, "backup_consumption_sha256": None, "backup_consumption_byte_length": None, "authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None, "planned_old_outputs": [r2_raw_pin("LEGACY_ACTIVE_SLOT", f"intents/{legacy_pending['canonical_device_key']}.json", raw_legacy_bytes, "EXACT_RAW_BYTES_SHA256")], "planned_new_outputs": [r2_raw_pin("LEGACY_ACTIVE_SLOT", f"intents/{legacy_pending['canonical_device_key']}.json", raw_legacy_bytes, "EXACT_RAW_BYTES_SHA256")], "planned_transition_id": hashlib.sha256(f"migration-prepared:{full_journal_id}".encode("ascii")).hexdigest(), "rollback_step": "NONE"})
     previous_revision_token = hashlib.sha256(f"migration-revision:1:{full_journal_id}".encode("ascii")).hexdigest()
     previous_revision["journal_revision_ref"] = f"auth/journal-revisions/{full_journal_id}/1-{previous_revision_token}.json"
     previous_revision_raw = canonical_v1_bytes(previous_revision)
@@ -4827,7 +4942,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
         ev_raw = canonical_v1_bytes(ev); ev_sha = hashlib.sha256(ev_raw).hexdigest()
         cons = copy.deepcopy(backup_consumption_record); cons["subject_raw_byte_length"] = len(ev_raw); cons["subject_raw_sha256"] = ev_sha; cons["consumed_at"] = cons_at
         cons_raw = canonical_v1_bytes(cons)
-        j = copy.deepcopy(full_journal); j["backup_evidence_byte_length"] = len(ev_raw); j["backup_evidence_sha256"] = ev_sha; j["backup_consumption_byte_length"] = len(cons_raw); j["backup_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest()
+        j = copy.deepcopy(full_journal); j["backup_evidence_byte_length"] = len(ev_raw); j["backup_evidence_sha256"] = ev_sha; j["backup_consumption_byte_length"] = len(cons_raw); j["backup_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest(); j["planned_consumption_byte_length"] = len(cons_raw); j["planned_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest(); j["planned_consumption_subject_sha256"] = ev_sha; j["authored_consumption_byte_length"] = len(cons_raw); j["authored_consumption_sha256"] = hashlib.sha256(cons_raw).hexdigest()
         expect_ok(f"QA-FFA-05 migration journal/evidence/consumption cross-record offset equivalence {label} accepted", lambda jj=j, er=ev_raw, e=ev, cr=cons_raw, c=cons: migration_pins(jj, evidence_raw=er, evidence_record=e, consumption_raw=cr, consumption_record=c, existing_consumption=c))
         expect_ok(f"QA-FFA-05 migration cross-record {label} raw bytes preserve original offsets", lambda er=ev_raw, cr=cons_raw, evt=ev_verified, cat=cons_at: None if evt.encode("ascii") in er and cat.encode("ascii") in cr else False)
     bad_ev = copy.deepcopy(migration_backup); bad_ev["verified_at"] = "2026-12-29T08:10:00.000001+08:00"; bad_ev_raw = canonical_v1_bytes(bad_ev); bad_ev_sha = hashlib.sha256(bad_ev_raw).hexdigest()
@@ -4934,8 +5049,8 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("F2 cleanup presence ROLLED_BACK partial output rejected", "cleanup ROLLED_BACK presence violates closed phase-to-output matrix", lambda: oracle_cleanup_presence("ROLLED_BACK", True, True, True, False))
 
     # HOLD-2: one closed phase-to-output table drives cleanup recovery and presence.
-    expected_matrix = {"PREPARED_ACL_ENFORCED": [[1, 1, 0, 0]], "HISTORY_WRITE_PENDING": [[1, 1, 0, 0]], "HISTORY_WRITTEN": [[1, 1, 1, 0]], "TOMBSTONE_WRITE_PENDING": [[1, 1, 1, 0]], "LOCATOR_TOMBSTONE_COMMITTED": [[1, 1, 1, 1]], "CLEAR_WRITE_PENDING": [[1, 1, 1, 1]], "CLEARED": [[0, 0, 1, 1]], "ROLLBACK_REQUIRED": [[1, 1, 0, 0], [1, 1, 1, 0], [1, 1, 1, 1]], "ROLLED_BACK": [[1, 1, 0, 0]]}
-    expect_ok("HOLD-2 validator cleanup matrix exactly matches frozen contract phase-output table", lambda: None if {p: [list(t) for t in sorted(v)] for p, v in CLEANUP_PHASE_OUTPUT_MATRIX.items()} == expected_matrix and contract["local_disposition_policy"]["cleanup_phase_output_matrix"] == expected_matrix else False)
+    expected_matrix = {"PREPARED_ACL_ENFORCED": [[1, 1, 0, 0]], "HISTORY_WRITE_PENDING": [[1, 1, 0, 0], [1, 1, 1, 0]], "HISTORY_WRITTEN": [[1, 1, 1, 0]], "TOMBSTONE_WRITE_PENDING": [[1, 1, 1, 0], [1, 1, 1, 1]], "LOCATOR_TOMBSTONE_COMMITTED": [[1, 1, 1, 1]], "CLEAR_WRITE_PENDING": [[0, 0, 1, 1], [1, 1, 1, 1]], "CLEARED": [[0, 0, 1, 1]], "ROLLBACK_REQUIRED": [[1, 1, 0, 0], [1, 1, 1, 0], [1, 1, 1, 1]], "ROLLED_BACK": [[1, 1, 0, 0]]}
+    expect_ok("HOLD-2 validator cleanup matrix exactly matches frozen contract phase-output table", lambda: None if {p: [list(t) for t in sorted(v)] for p, v in CLEANUP_PHASE_OUTPUT_MATRIX.items()} == expected_matrix and {p: sorted(v) for p, v in contract["local_disposition_policy"]["cleanup_phase_output_matrix"].items()} == expected_matrix else False)
 
     # F2/M1 cleanup exact raw bytes, closed schema, schema relationships and integrated recovery.
     cleanup_journal_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -4956,10 +5071,31 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     native_cleanup_journal.update({"authorization_variant": "PROTECTED_OPERATOR_RECOVERY", "ordinary_actor_context": None, "locator_ref": f"{cleanup_generation}/locator.json", "tombstone_ref": f"{cleanup_generation}/tombstone.json", "last_pending_record_ref": f"{cleanup_generation}/pending.json", "planned_generation_ref": cleanup_generation, "planned_generation_manifest_ref": f"{cleanup_generation}/manifest.json", "planned_generation_manifest_byte_length": len(cleanup_manifest_raw), "planned_generation_manifest_sha256": hashlib.sha256(cleanup_manifest_raw).hexdigest(), "planned_current_pointer_ref": cleanup_pointer_ref, "planned_current_pointer_byte_length": len(cleanup_pointer_raw), "planned_current_pointer_sha256": hashlib.sha256(cleanup_pointer_raw).hexdigest(), "planned_pointer_state": "CLEARED_TOMBSTONE_ONLY", "planned_directory_flush_state": "REQUIRED_BEFORE_CURRENT_POINTER_VISIBLE", "planned_old_outputs": [r2_raw_pin("ACTIVE_PENDING", f"intents/pair-generations/{native['intent_id']}/1/pending.json", native_pending_raw), r2_raw_pin("ACTIVE_LOCATOR", f"intents/pair-generations/{native['intent_id']}/1/locator.json", native_loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", f"intents/pair-generations/{native['intent_id']}/1/manifest.json", cleanup_active_manifest_raw), r2_raw_pin("PAIR_COMMIT_POINTER", cleanup_pointer_ref, cleanup_active_pointer_raw)], "planned_new_outputs": [r2_raw_pin("ACTIVE_PENDING", f"{cleanup_generation}/pending.json", None), r2_raw_pin("ACTIVE_LOCATOR", f"{cleanup_generation}/locator.json", None), r2_raw_pin("HISTORY_AUDIT", native_cleanup_journal["history_record_ref"], native_hist_raw), r2_raw_pin("TOMBSTONE", f"{cleanup_generation}/tombstone.json", native_tomb_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", f"{cleanup_generation}/manifest.json", cleanup_manifest_raw), r2_raw_pin("PAIR_COMMIT_POINTER", cleanup_pointer_ref, cleanup_pointer_raw)]})
     native_cleanup_raw = canonical_v1_bytes(native_cleanup_journal)
     native_cleanup_pin = journal_pin_for(native_cleanup_raw, native_cleanup_journal, "LOCATOR_CLEANUP")
-    cleanup_call_common = {"journal": copy.deepcopy(native_cleanup_journal), "journal_raw": native_cleanup_raw, "journal_pin": native_cleanup_pin, "full_schema": schema, "current_epoch": ("PINNED", 0), "tombstone_raw": native_tomb_raw, "tombstone": native_tomb, "history_raw": native_hist_raw, "history_record": native_audit, "last_pending_raw": native_pending_raw, "locator_raw": native_loc_raw, "locator": locator_base, "manifest_raw": None, "evidence_raw": cleanup_auth_raw, "evidence_record": cleanup_auth, "expected_authorization_token": cleanup_auth["authorization_evidence_sha256"], "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "current_actor_kind": "STATE_ROOT_OWNER", "current_actor_binding": d9, "current_root_binding": root_binding, "current_qa_ref": None, "explicit_recovery_run": True, "explicit_rollback": False, "phase": "CLEARED", "pending_present": False, "locator_present": False, "history_count": 1, "tombstone_count": 1}
+    cleanup_call_common = {"journal": copy.deepcopy(native_cleanup_journal), "journal_raw": native_cleanup_raw, "journal_pin": native_cleanup_pin, "full_schema": schema, "current_epoch": ("PINNED", 0), "tombstone_raw": native_tomb_raw, "tombstone": native_tomb, "history_raw": native_hist_raw, "history_record": native_audit, "last_pending_raw": native_pending_raw, "locator_raw": native_loc_raw, "locator": locator_base, "manifest_raw": None, "evidence_raw": cleanup_auth_raw, "evidence_record": cleanup_auth, "expected_authorization_token": cleanup_auth["authorization_evidence_sha256"], "now": now_dt, "registry": registry, "registry_bytes": registry_bytes, "expected_registry_id": registry_id, "expected_registry_sha256": registry_sha, "current_actor_kind": "STATE_ROOT_OWNER", "current_actor_binding": d9, "current_root_binding": root_binding, "current_qa_ref": None, "explicit_recovery_run": True, "explicit_rollback": False, "phase": "CLEARED", "pending_present": False, "locator_present": False, "history_count": 1, "tombstone_count": 1, "old_generation_manifest_raw": cleanup_active_manifest_raw, "old_current_pointer_raw": cleanup_active_pointer_raw, "cleared_generation_manifest_raw": cleanup_manifest_raw, "cleared_current_pointer_raw": cleanup_pointer_raw}
     def cleanup_recovery(journal: dict[str, Any], **overrides: Any) -> str:
-        raw = canonical_v1_bytes(journal); pin = journal_pin_for(raw, journal, "LOCATOR_CLEANUP")
-        kwargs = copy.deepcopy(cleanup_call_common); kwargs.update({"journal": copy.deepcopy(journal), "journal_raw": raw, "journal_pin": pin, "phase": journal["phase"]}); kwargs.update(overrides)
+        j = copy.deepcopy(journal)
+        phase_now = overrides.get("phase", j["phase"])
+        kwargs = copy.deepcopy(cleanup_call_common)
+        kwargs.update({"phase": phase_now}); kwargs.update(overrides)
+        if j.get("locator_variant") == "R1_KEYED_LOCATOR" and phase_now not in {"CLEAR_WRITE_PENDING", "CLEARED"}:
+            pend = kwargs["pending_present"]; locp = kwargs["locator_present"]; hist = kwargs["history_count"]; tomb = kwargs["tombstone_count"]
+            def rv(role, raw, ref):
+                return r2_raw_pin(role, ref, raw if raw is not None else None)
+            old_ref = cleanup_active_generation
+            pins = [
+                rv("ACTIVE_PENDING", kwargs["last_pending_raw"] if pend else None, f"{old_ref}/pending.json"),
+                rv("ACTIVE_LOCATOR", kwargs["locator_raw"] if locp else None, f"{old_ref}/locator.json"),
+                rv("HISTORY_AUDIT", kwargs["history_raw"] if hist == 1 else None, j["history_record_ref"]),
+                rv("TOMBSTONE", kwargs["tombstone_raw"] if tomb == 1 else None, j["tombstone_ref"]),
+                rv("PAIR_GENERATION_MANIFEST", kwargs["old_generation_manifest_raw"], f"{old_ref}/manifest.json"),
+                rv("PAIR_COMMIT_POINTER", kwargs["old_current_pointer_raw"], cleanup_pointer_ref),
+            ]
+            j["planned_old_outputs"] = copy.deepcopy(pins); j["planned_new_outputs"] = copy.deepcopy(pins)
+            j["planned_generation_ref"] = old_ref
+            if phase_now == "ROLLBACK_REQUIRED": j["rollback_step"] = "ROLLBACK_PLAN_PERSISTED"
+            elif phase_now == "ROLLED_BACK": j["rollback_step"] = "ROLLBACK_FACTS_VERIFIED"
+        raw = canonical_v1_bytes(j); pin = journal_pin_for(raw, j, "LOCATOR_CLEANUP")
+        kwargs.update({"journal": j}); kwargs["journal_pin"] = overrides.get("journal_pin", pin); kwargs["phase"] = phase_now; kwargs["journal_raw"] = overrides.get("journal_raw", raw)
         return oracle_cleanup_recovery_integrated(**kwargs)
     cleanup_return_by_phase = {"PREPARED_ACL_ENFORCED": "RECOVERABLE_PREPARED_ACTIVE_ONLY", "HISTORY_WRITE_PENDING": "RECOVERABLE_PREPARED_ACTIVE_ONLY", "HISTORY_WRITTEN": "RECOVERABLE_HISTORY_ACTIVE_RETAINED", "TOMBSTONE_WRITE_PENDING": "RECOVERABLE_HISTORY_ACTIVE_RETAINED", "LOCATOR_TOMBSTONE_COMMITTED": "RECOVERABLE_TOMBSTONE_PENDING_CLEAR", "CLEAR_WRITE_PENDING": "RECOVERABLE_TOMBSTONE_PENDING_CLEAR", "CLEARED": "IDEMPOTENT_CLEARED_SAME_JOURNAL", "ROLLBACK_REQUIRED": "ROLLBACK_REQUIRED_ORIGINAL_ACTIVE_RETAINED", "ROLLED_BACK": "ROLLED_BACK_IDEMPOTENT_ORIGINAL_ACTIVE_ONLY"}
     for phase_name, allowed_states in CLEANUP_PHASE_OUTPUT_MATRIX.items():
@@ -4982,7 +5118,10 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     offset_hist_raw = canonical_v1_bytes(offset_audit)
     offset_tomb = copy.deepcopy(native_tomb); offset_tomb["history_record_sha256"] = hashlib.sha256(offset_hist_raw).hexdigest(); offset_tomb["history_record_byte_length"] = len(offset_hist_raw); offset_tomb_raw = canonical_v1_bytes(offset_tomb)
     offset_cleanup_journal = copy.deepcopy(native_cleanup_journal); offset_cleanup_journal["history_record_sha256"] = hashlib.sha256(offset_hist_raw).hexdigest(); offset_cleanup_journal["history_record_byte_length"] = len(offset_hist_raw); offset_cleanup_journal["tombstone_sha256"] = hashlib.sha256(offset_tomb_raw).hexdigest(); offset_cleanup_journal["tombstone_byte_length"] = len(offset_tomb_raw)
-    expect_ok("QA-FFA-05 cleanup audit original_pending equivalent timestamp offsets integrated accepted", lambda: None if cleanup_recovery(offset_cleanup_journal, tombstone_raw=offset_tomb_raw, tombstone=offset_tomb, history_raw=offset_hist_raw, history_record=offset_audit) == "IDEMPOTENT_CLEARED_SAME_JOURNAL" else False)
+    offset_clean_manifest_obj = json.loads(cleanup_manifest_raw.decode("utf-8")); offset_clean_manifest_obj.update({"tombstone_byte_length": len(offset_tomb_raw), "tombstone_sha256": hashlib.sha256(offset_tomb_raw).hexdigest()}); offset_clean_manifest_raw = canonical_v1_bytes(offset_clean_manifest_obj)
+    offset_clean_pointer_obj = json.loads(cleanup_pointer_raw.decode("utf-8")); offset_clean_pointer_obj.update({"manifest_byte_length": len(offset_clean_manifest_raw), "manifest_sha256": hashlib.sha256(offset_clean_manifest_raw).hexdigest()}); offset_clean_pointer_raw = canonical_v1_bytes(offset_clean_pointer_obj)
+    offset_cleanup_journal["planned_generation_manifest_byte_length"] = len(offset_clean_manifest_raw); offset_cleanup_journal["planned_generation_manifest_sha256"] = hashlib.sha256(offset_clean_manifest_raw).hexdigest(); offset_cleanup_journal["planned_current_pointer_byte_length"] = len(offset_clean_pointer_raw); offset_cleanup_journal["planned_current_pointer_sha256"] = hashlib.sha256(offset_clean_pointer_raw).hexdigest(); offset_cleanup_journal["planned_new_outputs"] = [({**p, "raw_byte_length": len(offset_hist_raw), "raw_sha256": hashlib.sha256(offset_hist_raw).hexdigest()} if p["output_role"] == "HISTORY_AUDIT" else ({**p, "raw_byte_length": len(offset_tomb_raw), "raw_sha256": hashlib.sha256(offset_tomb_raw).hexdigest()} if p["output_role"] == "TOMBSTONE" else ({**p, "raw_byte_length": len(offset_clean_manifest_raw), "raw_sha256": hashlib.sha256(offset_clean_manifest_raw).hexdigest()} if p["output_role"] == "PAIR_GENERATION_MANIFEST" else ({**p, "raw_byte_length": len(offset_clean_pointer_raw), "raw_sha256": hashlib.sha256(offset_clean_pointer_raw).hexdigest()} if p["output_role"] == "PAIR_COMMIT_POINTER" else p)))) for p in offset_cleanup_journal["planned_new_outputs"]]
+    expect_ok("QA-FFA-05 cleanup audit original_pending equivalent timestamp offsets integrated accepted", lambda: None if cleanup_recovery(offset_cleanup_journal, tombstone_raw=offset_tomb_raw, tombstone=offset_tomb, history_raw=offset_hist_raw, history_record=offset_audit, cleared_generation_manifest_raw=offset_clean_manifest_raw, cleared_current_pointer_raw=offset_clean_pointer_raw) == "IDEMPOTENT_CLEARED_SAME_JOURNAL" else False)
     expect_ok("QA-FFA-05 cleanup history raw retains original offset timestamp spellings", lambda: None if b"+08:00" in offset_hist_raw and b"-05:00" in offset_hist_raw else False)
     bad_offset_native = copy.deepcopy(offset_native); bad_offset_native["updated_at"] = "2026-12-29T08:00:00.000001+08:00"
     bad_offset_audit = copy.deepcopy(offset_audit); bad_offset_audit["original_pending"] = bad_offset_native; bad_offset_audit["original_pending_sha256"] = snapshot_digest(bad_offset_native); bad_offset_hist_raw = canonical_v1_bytes(bad_offset_audit)
@@ -5126,8 +5265,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_ok("F3 bootstrap explicit same-actor rollback retains active and all written facts", lambda: None if rolled["phase"] == "ROLLED_BACK" and rolled["active_present"] is True and all(rolled["outputs"][k] == clear_interrupted["outputs"][k] for k in ("original.bin", "manifest.json", "locator.json", "receipt.json", "tombstone.json")) else False)
     rolled_again = resume_boot(rolled, rollback=True)
     expect_ok("F3 bootstrap same-journal rollback idempotent without rewriting quarantine", lambda: None if rolled_again["phase"] == "ROLLED_BACK" and rolled_again["outputs"] == rolled["outputs"] else False)
-    rerun_from_rollback = resume_boot(rolled)
-    expect_ok("F3 bootstrap same-journal rerun after rollback reuses exact bytes and clears once", lambda: None if rerun_from_rollback["phase"] == "BOOTSTRAP_ACTIVE_CLEARED" and rerun_from_rollback["active_present"] is False and rerun_from_rollback["outputs"]["manifest.json"] == rolled["outputs"]["manifest.json"] else False)
+    expect_reject("BC09 F3 bootstrap ROLLED_BACK same-journal forward retry rejected as immutable terminal", "bootstrap ROLLED_BACK is immutable terminal", lambda: resume_boot(rolled))
     expect_reject("F3 bootstrap rollback after active clear forbidden", "bootstrap rollback after active clear/committed clear forbidden", lambda: resume_boot(boot_state, rollback=True))
     expect_reject("F3 bootstrap wrong actor rollback rejected", "bootstrap recovery actor/task/root does not match journal", lambda: resume_boot(clear_interrupted, rollback=True, actor_binding=d1))
 
@@ -5220,7 +5358,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("F4 rejects QA operator cleanup without task binding", "F4 illegal cleanup journal cross-product rejected by schema", lambda: require_f4_reject(invalid))
     invalid = copy.deepcopy(native_cleanup_journal); invalid.pop("actor_trust_anchor_id")
     expect_reject("F4 rejects cleanup journal missing configured actor anchor id", "F4 illegal cleanup journal cross-product rejected by schema", lambda: require_f4_reject(invalid))
-    r2_context = {"registry": registry, "registry_bytes": registry_bytes, "registry_id": registry_id, "registry_sha": registry_sha, "owner_auth": owner_auth, "owner_auth_raw": owner_auth_raw, "key1": key1, "key2": key2, "root_binding": root_binding, "proof_consumption": proof_consumption, "proof_base_bytes": proof_base_bytes, "consume_common": consume_common, "backup_consumption_raw": backup_consumption_raw, "migration_pending_raw": migration_pending_raw, "full_journal": full_journal, "previous_revision_raw": previous_revision_raw, "previous_revision_pin": previous_revision_pin, "r2_pair_manifest_raw": r2_pair_manifest_raw, "r2_pair_pointer_raw": r2_pair_pointer_raw, "raw_legacy_bytes": raw_legacy_bytes, "locator_bytes": locator_bytes, "manifest_bytes": manifest_bytes, "native": native, "native_pending_raw": native_pending_raw, "native_loc_raw": native_loc_raw, "native_cleanup_journal": native_cleanup_journal, "native_hist_raw": native_hist_raw, "native_audit": native_audit, "native_tomb": native_tomb, "native_tomb_raw": native_tomb_raw, "locator_base": locator_base, "cleanup_auth_raw": cleanup_auth_raw, "cleanup_auth": cleanup_auth, "cleanup_manifest_raw": cleanup_manifest_raw, "cleanup_pointer_raw": cleanup_pointer_raw, "cleanup_generation": cleanup_generation, "cleanup_pointer_ref": cleanup_pointer_ref, "actor_binding": d9, "dev_v20_pending": dev_v20_pending, "dev_v20_runtime_raw": dev_v20_runtime_raw, "strict_legacy": strict_legacy, "strict_raw": strict_raw, "strict_path": strict_path, "vector": vector, "boot_common": boot_common, "recovery_common": recovery_common}
+    r2_context = {"registry": registry, "registry_bytes": registry_bytes, "registry_id": registry_id, "registry_sha": registry_sha, "owner_auth": owner_auth, "owner_auth_raw": owner_auth_raw, "key1": key1, "key2": key2, "root_binding": root_binding, "proof_consumption": proof_consumption, "proof_base_bytes": proof_base_bytes, "consume_common": consume_common, "backup_consumption_raw": backup_consumption_raw, "migration_pending_raw": migration_pending_raw, "full_journal": full_journal, "previous_revision_raw": previous_revision_raw, "previous_revision_pin": previous_revision_pin, "r2_pair_manifest_raw": r2_pair_manifest_raw, "r2_pair_pointer_raw": r2_pair_pointer_raw, "raw_legacy_bytes": raw_legacy_bytes, "locator_bytes": locator_bytes, "manifest_bytes": manifest_bytes, "native": native, "native_pending_raw": native_pending_raw, "native_loc_raw": native_loc_raw, "native_cleanup_journal": native_cleanup_journal, "native_hist_raw": native_hist_raw, "native_audit": native_audit, "native_tomb": native_tomb, "native_tomb_raw": native_tomb_raw, "locator_base": locator_base, "cleanup_auth_raw": cleanup_auth_raw, "cleanup_auth": cleanup_auth, "cleanup_manifest_raw": cleanup_manifest_raw, "cleanup_pointer_raw": cleanup_pointer_raw, "cleanup_generation": cleanup_generation, "cleanup_pointer_ref": cleanup_pointer_ref, "actor_binding": d9, "dev_v20_pending": dev_v20_pending, "dev_v20_runtime_raw": dev_v20_runtime_raw, "strict_legacy": strict_legacy, "strict_raw": strict_raw, "strict_path": strict_path, "vector": vector, "boot_common": boot_common, "recovery_common": recovery_common, "cleanup_recovery": cleanup_recovery}
     results.extend(self_test_r2_contract_gates(contract, schema, r2_context))
     return results
 
@@ -5279,9 +5417,9 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
             oldpin, oldraw, oldphase = prevpin, prevraw, prevphase
             j, raw, pin = v_doc(ph, idx, prevpin, prevraw, mode); prevpin, prevraw, prevphase = pin, raw, ph
         return j, raw, pin, oldpin, oldraw, oldphase
-    def call_v(j: dict[str, Any], raw: bytes, pin: dict[str, Any], outputs: dict[str, bytes | None], actual: bytes | None, prevpin: dict[str, Any] | None, prevraw: bytes | None, prevphase: str | None, mode: str = "INITIAL_PROVISIONING", gen_new: bool = False) -> str:
+    def call_v(j: dict[str, Any], raw: bytes, pin: dict[str, Any], outputs: dict[str, bytes | None], actual: bytes | None, prevpin: dict[str, Any] | None, prevraw: bytes | None, prevphase: str | None, mode: str = "INITIAL_PROVISIONING", gen_new: bool = False, footprint_override: list[str] | None = None) -> str:
         auth, araw = v_auth(mode)
-        return oracle_virgin_key_provisioning_state(j, raw, pin, full_schema=schema, outputs=outputs, footprint=virgin_absent, acl_ok=True, locks_ok=True, actor_matches=True, explicit=True, actual_key=actual, previous_pin=prevpin, previous_journal_raw=prevraw, previous_phase=prevphase, authorization_evidence=auth, authorization_evidence_raw=araw, registry=registry, registry_bytes=registry_bytes, expected_registry_id=registry_id, expected_registry_sha256=registry_sha, now=now_dt, generate_new_key=gen_new)
+        return oracle_virgin_key_provisioning_state(j, raw, pin, full_schema=schema, outputs=outputs, footprint=virgin_absent if footprint_override is None else footprint_override, acl_ok=True, locks_ok=True, actor_matches=True, explicit=True, actual_key=actual, previous_pin=prevpin, previous_journal_raw=prevraw, previous_phase=prevphase, authorization_evidence=auth, authorization_evidence_raw=araw, registry=registry, registry_bytes=registry_bytes, expected_registry_id=registry_id, expected_registry_sha256=registry_sha, now=now_dt, generate_new_key=gen_new)
     trail = ["VIRGIN_PREPARED", "KEY_WRITE_PENDING", "KEY_COMMITTED", "COMMITMENT_WRITE_PENDING", "COMMITTED", "VERIFIER_VERIFIED", "COMPLETED"]
     for count, phase_name in enumerate(trail[1:], 2):
         j, raw, pin, pp, pr, pph = v_chain(trail[:count])
@@ -5327,9 +5465,9 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
         token = tag(f"migration-{rev}-{phase}-{state}-{step}-{hashlib.sha256(prev_raw).hexdigest()}")
         j.update({"revision": rev, "previous_journal_pin": prev_pin, "journal_revision_ref": f"auth/journal-revisions/{j['journal_id']}/{rev}-{token}.json", "phase": phase, "consumption_binding_state": state, "planned_old_outputs": copy.deepcopy(old_pins if old_pins is not None else [active_pin]), "planned_new_outputs": copy.deepcopy(new_pins if new_pins is not None else [active_pin]), "planned_transition_id": token, "rollback_step": step})
         if state == "CONSUMPTION_AUTHORED":
-            j.update({"authored_consumption_event_id": ctx["full_journal"]["authored_consumption_event_id"], "authored_consumption_sha256": hashlib.sha256(ctx["backup_consumption_raw"]).hexdigest(), "authored_consumption_byte_length": len(ctx["backup_consumption_raw"])})
+            j.update({"authored_consumption_event_id": ctx["full_journal"]["authored_consumption_event_id"], "authored_consumption_sha256": hashlib.sha256(ctx["backup_consumption_raw"]).hexdigest(), "authored_consumption_byte_length": len(ctx["backup_consumption_raw"]), "backup_consumption_event_id": ctx["full_journal"]["authored_consumption_event_id"], "backup_consumed_at": "2026-12-29T00:20:00Z", "backup_consumption_sha256": hashlib.sha256(ctx["backup_consumption_raw"]).hexdigest(), "backup_consumption_byte_length": len(ctx["backup_consumption_raw"])})
         else:
-            j.update({"authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None})
+            j.update({"authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None, "backup_consumption_event_id": None, "backup_consumed_at": None, "backup_consumption_sha256": None, "backup_consumption_byte_length": None})
         raw = canonical_v1_bytes(j)
         return j, raw, revpin("R1_LEGACY_MIGRATION", j)
     rev1 = (prev_doc, ctx["previous_revision_raw"], ctx["previous_revision_pin"])
@@ -5370,7 +5508,7 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     ok("CE01 consumption CONSUMPTION_WRITE_PENDING accepts exact planned bytes visible as legal crash state", lambda: None if mig_transition(planned_rev5, write_rev6, active_obs, cons=ctx["backup_consumption_raw"]) == "AUTHORIZED_COMPLETE_EXACT_PLAN_OR_CLOSED_ROLLBACK" else False)
     ok("CE01 consumption WRITE_PENDING exact bytes forward to AUTHORED result accepted", lambda: None if mig_transition(write_rev6, authored_rev7, active_obs, cons=ctx["backup_consumption_raw"]) == "AUTHORIZED_COMPLETE_EXACT_PLAN_OR_CLOSED_ROLLBACK" else False)
     bad("CE01 consumption WRITE_PENDING wrong raw bytes rejected", "exact planned consumption raw bytes", lambda: mig_transition(planned_rev5, write_rev6, active_obs, cons=ctx["backup_consumption_raw"] + b" "))
-    bad("CE04 ACTIVE_SWITCHED without CONSUMPTION_AUTHORED rejected", "ACTIVE_SWITCHED terminal requires", lambda: mig_call({**terminal_j, "consumption_binding_state": "PLANNED_BEFORE_CONSUMPTION", "authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None}, terminal_obs, cons=None))
+    bad("CE04 ACTIVE_SWITCHED without CONSUMPTION_AUTHORED rejected", "closed schema invalid", lambda: mig_call({**terminal_j, "consumption_binding_state": "PLANNED_BEFORE_CONSUMPTION", "authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None}, terminal_obs, cons=None))
     new_pending_ref = genref(ctx["full_journal"]["source_intent_id"], "2", "pending.json"); old_pending_ref = genref(ctx["full_journal"]["source_intent_id"], "1", "pending.json")
     mj_tuple = make_mig(chain[4], "MIGRATION_PENDING_WRITE_PENDING", "PLANNED_BEFORE_CONSUMPTION", old_pins=[r2_raw_pin("MIGRATED_PENDING", old_pending_ref, None)], new_pins=[r2_raw_pin("MIGRATED_PENDING", new_pending_ref, ctx["migration_pending_raw"])])
     mj, mj_raw, mj_pin = mj_tuple
@@ -5396,11 +5534,11 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
         return last_result, walked
     consumed_rb_result, consumed_rb_walk = rollback_walk(authored_rev7, "CONSUMPTION_AUTHORED")
     ok("CE04 migration positive full rollback_step walk retains exact authored consumption and original active", lambda: None if consumed_rb_result == "ROLLBACK_REQUIRED_AUTHORIZED_FACT_PRESERVING" and consumed_rb_walk[-1][0]["phase"] == "ROLLED_BACK" and consumed_rb_walk[-1][0]["consumption_binding_state"] == "CONSUMPTION_AUTHORED" else False)
-    unconsumed_rb_result, unconsumed_rb_walk = rollback_walk(chain[1], "NOT_APPLICABLE_ROLLBACK")
-    ok("CE04 unconsumed PLANNED rollback uses NOT_APPLICABLE_ROLLBACK and is fact-preserving", lambda: None if unconsumed_rb_result == "ROLLBACK_REQUIRED_AUTHORIZED_FACT_PRESERVING" and unconsumed_rb_walk[-1][0]["phase"] == "ROLLED_BACK" else False)
+    planned_rollback = make_mig(chain[1], "ROLLBACK_REQUIRED", "PLANNED_BEFORE_CONSUMPTION", step="ROLLBACK_PLAN_PERSISTED")
+    bad("BC01 rollback from PLANNED_BEFORE_CONSUMPTION without authored consumption rejected", "rollback requires exact CONSUMPTION_AUTHORED", lambda: mig_transition(chain[1], planned_rollback, active_obs, rollback=True, cons=None))
     first_rb = consumed_rb_walk[0]
     bypass_rb = copy.deepcopy(first_rb[0]); bypass_rb.update({"consumption_binding_state": "NOT_APPLICABLE_ROLLBACK", "authored_consumption_event_id": None, "authored_consumption_sha256": None, "authored_consumption_byte_length": None})
-    bad("CE04 NOT_APPLICABLE_ROLLBACK bypass from consumed state rejected", "must retain exact authored consumption", lambda: mig_transition(authored_rev7, (bypass_rb, canonical_v1_bytes(bypass_rb), revpin("R1_LEGACY_MIGRATION", bypass_rb)), active_obs, rollback=True, cons=None))
+    bad("BC01 NOT_APPLICABLE_ROLLBACK enum bypass rejected by closed schema", "closed schema invalid", lambda: mig_transition(authored_rev7, (bypass_rb, canonical_v1_bytes(bypass_rb), revpin("R1_LEGACY_MIGRATION", bypass_rb)), active_obs, rollback=True, cons=None))
     bad("CE08 ACTIVE_SWITCHED terminal followed by ROLLBACK_REQUIRED rejected", "terminal predecessor has no outgoing rollback edge", lambda: mig_transition(terminal_tuple, make_mig(terminal_tuple, "ROLLBACK_REQUIRED", "CONSUMPTION_AUTHORED", step="ROLLBACK_PLAN_PERSISTED"), active_obs, rollback=True, cons=ctx["backup_consumption_raw"]))
     skipped = make_mig(first_rb, "ROLLBACK_REQUIRED", "CONSUMPTION_AUTHORED", step="ROLLBACK_NEW_LOCATOR_CLEAR_PENDING")
     bad("CE04 rollback_step skip/reorder rejected", "rollback step skipped", lambda: mig_transition(first_rb, skipped, active_obs, rollback=True, cons=ctx["backup_consumption_raw"]))
@@ -5422,9 +5560,9 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     nj["planned_old_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "0", "pending.json"), None), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "0", "locator.json"), None), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "0", "manifest.json"), None), r2_raw_pin("PAIR_COMMIT_POINTER", np1, None)]
     nj["planned_new_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "1", "pending.json"), armed_raw), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "1", "locator.json"), loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "1", "manifest.json"), nm1), r2_raw_pin("PAIR_COMMIT_POINTER", np1, ptr1)]
     nj_raw = canonical_v1_bytes(nj); nj_pin = revpin("NATIVE_PENDING", nj); nobs = {nj["planned_new_outputs"][0]["output_ref"]: armed_raw, nj["planned_new_outputs"][1]["output_ref"]: loc_raw, nj["planned_new_outputs"][2]["output_ref"]: nm1, nj["planned_new_outputs"][3]["output_ref"]: ptr1}
-    def nat_call(j: dict[str, Any], obs: dict[str, Any], prevraw: bytes | None = None, prevpin: dict[str, Any] | None = None, rollback: bool = False) -> str:
+    def nat_call(j: dict[str, Any], obs: dict[str, Any], prevraw: bytes | None = None, prevpin: dict[str, Any] | None = None, rollback: bool = False, old_obs: dict[str, bytes | None] | None = None) -> str:
         raw = canonical_v1_bytes(j); pin = revpin("NATIVE_PENDING", j)
-        return oracle_planned_transition(j, raw, pin, full_schema=schema, schema_def_name="native_pending_journal", expected_kind="NATIVE_PENDING", observed=obs, previous_pin=prevpin if prevpin is not None else j.get("previous_journal_pin"), previous_journal_raw=prevraw, explicit_recovery=rollback, rollback=rollback)
+        return oracle_planned_transition(j, raw, pin, full_schema=schema, schema_def_name="native_pending_journal", expected_kind="NATIVE_PENDING", observed=obs, previous_pin=prevpin if prevpin is not None else j.get("previous_journal_pin"), previous_journal_raw=prevraw, explicit_recovery=rollback, rollback=rollback, old_observed=old_obs)
     ok("native CREATE_ARM complete pair+manifest+current pointer exact pins accepted", lambda: None if nat_call(nj, nobs) == "AUTHORIZED_APPEND_RESULT_REVISION_ONLY" else False)
     hidden_only = copy.deepcopy(nj); hidden_only["planned_new_outputs"] = hidden_only["planned_new_outputs"][:2]; bad("QA probe 008 native CREATE missing manifest/current pointer rejected", "output role set must be exactly", lambda: nat_call(hidden_only, {nj["planned_new_outputs"][0]["output_ref"]: armed_raw, nj["planned_new_outputs"][1]["output_ref"]: loc_raw}))
     hidden_obs = dict(nobs); hidden_obs.pop(np1); bad("native hidden pending+locator without visible current pointer is not committed", "partial or mismatched planned outputs", lambda: nat_call(nj, hidden_obs))
@@ -5434,10 +5572,12 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     nd["planned_old_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "1", "pending.json"), armed_raw), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "1", "locator.json"), loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "1", "manifest.json"), nm1), r2_raw_pin("PAIR_COMMIT_POINTER", np1, ptr1)]
     nd["planned_new_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "2", "pending.json"), dispatch_raw), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "2", "locator.json"), loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "2", "manifest.json"), nm2), r2_raw_pin("PAIR_COMMIT_POINTER", np1, ptr2)]
     nd_obs = {nd["planned_new_outputs"][0]["output_ref"]: dispatch_raw, nd["planned_new_outputs"][1]["output_ref"]: loc_raw, nd["planned_new_outputs"][2]["output_ref"]: nm2, nd["planned_new_outputs"][3]["output_ref"]: ptr2}
-    ok("native durable dispatched raw forward completion preserves irreversible facts", lambda: None if nat_call(nd, nd_obs, nj_raw, nj_pin) == "EXACT_PLANNED_NEW_STATE_DURABLE" else False)
+    nd_old_obs = {nd["planned_old_outputs"][0]["output_ref"]: armed_raw, nd["planned_old_outputs"][1]["output_ref"]: loc_raw, nd["planned_old_outputs"][2]["output_ref"]: nm1, nd["planned_old_outputs"][3]["output_ref"]: ptr1}
+    ok("native durable dispatched raw forward completion preserves irreversible facts", lambda: None if nat_call(nd, nd_obs, nj_raw, nj_pin, old_obs=nd_old_obs) == "EXACT_PLANNED_NEW_STATE_DURABLE" else False)
     armed_masquerade = dict(nd_obs); armed_masquerade[nd["planned_new_outputs"][0]["output_ref"]] = armed_raw
-    bad("QA probe 004 old armed pending cannot masquerade as dispatched new state", "native planned decoded pending state differs", lambda: nat_call(nd, armed_masquerade, nj_raw, nj_pin))
-    bad("native rollback after durable write_dispatched forbidden", "rollback requires authored", lambda: nat_call(nd, nd_obs, nj_raw, nj_pin, rollback=True))
+    bad("QA probe 004 old armed pending cannot masquerade as dispatched new state", "native planned decoded pending state differs", lambda: nat_call(nd, armed_masquerade, nj_raw, nj_pin, old_obs=nd_old_obs))
+    bad("BC08 native non-CREATE old pair observation omitted rejected", "native non-CREATE requires exact complete old", lambda: nat_call(nd, nd_obs, nj_raw, nj_pin))
+    bad("native rollback after durable write_dispatched forbidden", "rollback requires authored", lambda: nat_call(nd, nd_obs, nj_raw, nj_pin, rollback=True, old_obs=nd_old_obs))
 
     # ------------------------------------------------------------ cleanup roles, ordinary/recovery separation
     cj = ctx["native_cleanup_journal"]; cj_raw = canonical_v1_bytes(cj); cj_pin = revpin("LOCATOR_CLEANUP", cj)
@@ -5475,10 +5615,10 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     # ------------------------------------------------------------ fact-index reservation journal and actual object hashes
     fact_entry = {"record_type": "opaque_fact_id_index_entry", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "fact_domain": "migration_fact_id", "fact_id": "12121212-1212-4212-8212-121212121212", "generation_source": "OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION", "roles": ["MIGRATED_PENDING", "R1_LOCATOR"], "object_refs": [genref(nint, "1", "pending.json"), genref(nint, "1", "locator.json")], "object_sha256": [hashlib.sha256(armed_raw).hexdigest(), hashlib.sha256(loc_raw).hexdigest()], "journal_id": "71717171-7171-4171-8171-717171717171", "state_root_binding_digest": root, "actor_binding_digest": ctx["actor_binding"], "created_at": ts, "never_public": True}
     fact_raw = canonical_v1_bytes(fact_entry); fact_objects = {fact_entry["object_refs"][0]: armed_raw, fact_entry["object_refs"][1]: loc_raw}
-    ok("persistent fact index fresh entry with actual object refs/hashes accepted", lambda: None if oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, bound_objects=fact_objects)["status"] == "INDEX_RESERVED_CREATE_IF_ABSENT" else False)
-    ok("fact index collision schedules retry below cap", lambda: None if oracle_fact_index_reserve(fact_entry, fact_raw, reserved={fact_entry["fact_id"]}, attempt=0, full_schema=schema, bound_objects=fact_objects) == {"status": "COLLISION_RETRY", "next_attempt": 1} else False)
-    bad("QA probe 009 fact index fake object hashes rejected", "not bound to actual raw object bytes", lambda: oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, bound_objects={fact_entry["object_refs"][0]: b"x", fact_entry["object_refs"][1]: b"y"}))
-    asym = copy.deepcopy(fact_entry); asym["object_sha256"] = [fact_entry["object_sha256"][0]]; bad("fact index unequal object refs/hashes rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(asym, canonical_v1_bytes(asym), reserved=set(), attempt=0, full_schema=schema, bound_objects=fact_objects))
+    ok("persistent fact index fresh entry with actual object refs/hashes accepted", lambda: None if oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", bound_objects=fact_objects)["status"] == "INDEX_RESERVED_CREATE_IF_ABSENT" else False)
+    ok("fact index collision schedules retry below cap", lambda: None if oracle_fact_index_reserve(fact_entry, fact_raw, reserved={fact_entry["fact_id"]}, attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", bound_objects=fact_objects) == {"status": "COLLISION_RETRY", "next_attempt": 1} else False)
+    bad("QA probe 009 fact index fake object hashes rejected", "not bound to actual raw object bytes", lambda: oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", bound_objects={fact_entry["object_refs"][0]: b"x", fact_entry["object_refs"][1]: b"y"}))
+    asym = copy.deepcopy(fact_entry); asym["object_sha256"] = [fact_entry["object_sha256"][0]]; bad("fact index unequal object refs/hashes rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(asym, canonical_v1_bytes(asym), reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{asym['fact_domain']}/{asym['fact_id']}.json", bound_objects=fact_objects))
     fj = {"record_type": "fact_index_reservation_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": "71717171-7171-4171-8171-717171717171", "revision": 1, "previous_journal_pin": None, "journal_kind": "FACT_INDEX_RESERVATION", "journal_revision_ref": f"auth/journal-revisions/71717171-7171-4171-8171-717171717171/1-{tag('fact-index')}.json", "tool_id": "adbflow.protected.fact_index_reservation", "tool_version": "r2", "fact_domain": fact_entry["fact_domain"], "fact_id": fact_entry["fact_id"], "generation_source": fact_entry["generation_source"], "roles": fact_entry["roles"], "object_refs": fact_entry["object_refs"], "object_sha256": fact_entry["object_sha256"], "entry_ref": f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", "state_root_binding_digest": root, "actor_binding_digest": ctx["actor_binding"], "entry_byte_length": len(fact_raw), "entry_sha256": hashlib.sha256(fact_raw).hexdigest(), "phase": "RESERVATION_WRITE_PENDING", "planned_old_outputs": [r2_raw_pin("FACT_INDEX_ENTRY", f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", None)], "planned_new_outputs": [r2_raw_pin("FACT_INDEX_ENTRY", f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", fact_raw)], "planned_directory_flush_state": "REQUIRED_AFTER_CREATE_IF_ABSENT_BEFORE_COMPLETED", "created_at": ts, "updated_at": ts, "never_public": True}
     fj_raw = canonical_v1_bytes(fj); fj_pin = revpin("FACT_INDEX_RESERVATION", fj)
     ok("fact-index reservation journal pins entry raw and actual paired object refs/hashes", lambda: None if oracle_planned_transition(fj, fj_raw, fj_pin, full_schema=schema, schema_def_name="fact_index_reservation_journal", expected_kind="FACT_INDEX_RESERVATION", observed={fj["entry_ref"]: fact_raw}, fact_objects=fact_objects) == "AUTHORIZED_APPEND_RESULT_REVISION_ONLY" else False)
@@ -5528,7 +5668,7 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     na["planned_old_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "2", "pending.json"), dispatch_raw), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "2", "locator.json"), loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "2", "manifest.json"), nm2), r2_raw_pin("PAIR_COMMIT_POINTER", np1, ptr2)]
     na["planned_new_outputs"] = [r2_raw_pin("ACTIVE_PENDING", genref(nint, "3", "pending.json"), armed_raw), r2_raw_pin("ACTIVE_LOCATOR", genref(nint, "3", "locator.json"), loc_raw), r2_raw_pin("PAIR_GENERATION_MANIFEST", genref(nint, "3", "manifest.json"), nm3), r2_raw_pin("PAIR_COMMIT_POINTER", np1, ptr3)]
     na_obs = {na["planned_new_outputs"][0]["output_ref"]: armed_raw, na["planned_new_outputs"][1]["output_ref"]: loc_raw, na["planned_new_outputs"][2]["output_ref"]: nm3, na["planned_new_outputs"][3]["output_ref"]: ptr3}
-    bad("CE09/F4 native dispatched generation cannot be followed by armed=false plan", "historical high-watermark downgrade", lambda: nat_call(na, na_obs, nd_raw, nd_pin))
+    bad("CE09/F4 native dispatched generation cannot be followed by armed=false plan", "closed table", lambda: nat_call(na, na_obs, nd_raw, nd_pin))
     nback = copy.deepcopy(nd); nback.update({"revision": 3, "previous_journal_pin": nd_pin, "journal_revision_ref": f"auth/journal-revisions/{nj['journal_id']}/3-{tag('native-back-prepared')}.json", "phase": "PREPARED_ACL_ENFORCED"})
     bad("CE02/F1 native dispatched/committed -> PREPARED backward phase rejected by closed table", "closed table", lambda: nat_call(nback, nd_obs, nd_raw, nd_pin))
 
@@ -5551,16 +5691,16 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
 
     # F7/CE05: domain-fixed fact roles, full decoded entry/object binding and root/actor/journal binding.
     bad_roles = copy.deepcopy(fact_entry); bad_roles["roles"] = ["ARBITRARY_ONE", "ARBITRARY_TWO"]
-    bad("F7/CE05 arbitrary uppercase fact roles rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(bad_roles, canonical_v1_bytes(bad_roles), reserved=set(), attempt=0, full_schema=schema, bound_objects=fact_objects))
+    bad("F7/CE05 arbitrary uppercase fact roles rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(bad_roles, canonical_v1_bytes(bad_roles), reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{bad_roles['fact_domain']}/{bad_roles['fact_id']}.json", bound_objects=fact_objects))
     swapped_roles = copy.deepcopy(fact_entry); swapped_roles["roles"] = ["R1_LOCATOR", "MIGRATED_PENDING"]
-    bad("F7/CE05 wrong domain role order/mapping rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(swapped_roles, canonical_v1_bytes(swapped_roles), reserved=set(), attempt=0, full_schema=schema, bound_objects=fact_objects))
+    bad("F7/CE05 wrong domain role order/mapping rejected", "closed schema invalid", lambda: oracle_fact_index_reserve(swapped_roles, canonical_v1_bytes(swapped_roles), reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{swapped_roles['fact_domain']}/{swapped_roles['fact_id']}.json", bound_objects=fact_objects))
     swapped_objects = {fact_entry["object_refs"][0]: loc_raw, fact_entry["object_refs"][1]: armed_raw}
-    bad("F7/CE05 roles paired with wrong decoded objects/hashes rejected", "not bound to actual raw object bytes", lambda: oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, bound_objects=swapped_objects))
+    bad("F7/CE05 roles paired with wrong decoded objects/hashes rejected", "not bound to actual raw object bytes", lambda: oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{fact_entry['fact_domain']}/{fact_entry['fact_id']}.json", bound_objects=swapped_objects))
     bad_actor_entry = copy.deepcopy(fact_entry); bad_actor_entry["actor_binding_digest"] = "7" * 64; bad_actor_raw = canonical_v1_bytes(bad_actor_entry)
     bad("F7/CE05 reservation entry actor binding differs journal rejected", "actor_binding_digest differs", lambda: oracle_planned_transition(fj, fj_raw, fj_pin, full_schema=schema, schema_def_name="fact_index_reservation_journal", expected_kind="FACT_INDEX_RESERVATION", observed={fj["entry_ref"]: bad_actor_raw}, fact_objects=fact_objects))
     archive_entry = copy.deepcopy(fact_entry); archive_entry.update({"fact_domain": "archive_fact_id", "fact_id": "13131313-1313-4313-8313-131313131313", "roles": ["HISTORY_AUDIT", "TOMBSTONE"], "object_refs": [f"intent-history/{nint}.local-disposition-recorded.json", genref(nint, "2", "tombstone.json")], "object_sha256": [hashlib.sha256(ctx["native_hist_raw"]).hexdigest(), hashlib.sha256(ctx["native_tomb_raw"]).hexdigest()]})
     archive_raw = canonical_v1_bytes(archive_entry); archive_objects = {archive_entry["object_refs"][0]: ctx["native_hist_raw"], archive_entry["object_refs"][1]: ctx["native_tomb_raw"]}
-    ok("F7/CE05 archive_fact_id fixed HISTORY_AUDIT+TOMBSTONE roles and decoded objects accepted", lambda: None if oracle_fact_index_reserve(archive_entry, archive_raw, reserved=set(), attempt=0, full_schema=schema, bound_objects=archive_objects)["status"] == "INDEX_RESERVED_CREATE_IF_ABSENT" else False)
+    ok("F7/CE05 archive_fact_id fixed HISTORY_AUDIT+TOMBSTONE roles and decoded objects accepted", lambda: None if oracle_fact_index_reserve(archive_entry, archive_raw, reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/{archive_entry['fact_domain']}/{archive_entry['fact_id']}.json", bound_objects=archive_objects)["status"] == "INDEX_RESERVED_CREATE_IF_ABSENT" else False)
 
     # F8: one confirmation rule across all three ordinary bases in schema and oracle.
     ordinary_closure = {"record_type": "ordinary_r2_cleanup_actor", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": ctx["actor_binding"], "state_root_binding_digest": root, "qa_harness_ref": None, "context_origin": "CURRENT_USER_ACL_HANDLE", "authorization_basis": "ORDINARY_EXPLICIT_LOCAL_DISPOSITION", "local_confirmation_observed": True, "recovery_authorization_evidence_required": False, "never_public": True}
@@ -5576,12 +5716,12 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
         bad(f"F8 ordinary cleanup {basis_name} schema rejects local_confirmation_observed=false", "r2 journal revision closed schema invalid", lambda jf=j_false, rf=raw_false, pf=pin_false, af=actor_false: oracle_ordinary_locator_cleanup(journal=jf, journal_raw=rf, journal_pin=pf, previous_pin=None, previous_journal_raw=None, full_schema=schema, current_epoch=("PINNED", 0), tombstone_raw=ctx["native_tomb_raw"], tombstone=ctx["native_tomb"], history_raw=ctx["native_hist_raw"], history_record=ctx["native_audit"], last_pending_raw=ctx["native_pending_raw"], locator_raw=ctx["native_loc_raw"], locator=ctx["locator_base"], manifest_raw=None, ordinary_actor_context=af, current_actor_kind="STATE_ROOT_OWNER", current_actor_binding=ctx["actor_binding"], current_root_binding=root, current_qa_ref=None, confirmation_observed=False, explicit_cleanup_command=True, pending_present=False, locator_present=False, history_count=1, tombstone_count=1, now=now_dt))
 
     # F9: every migration *_WRITE_PENDING accepts exact old/new state, rollback/rename matrix is closed.
-    def mstate(phase_name: str, old_active: bool, new_pending: bool, new_locator: bool, q_raw: bool, q_manifest: bool, step_value: str = "NONE") -> str:
+    def mstate(phase_name: str, old_active: bool, new_pending: bool, new_locator: bool, q_raw: bool, q_manifest: bool, step_value: str = "NONE", explicit_rollback: bool = False) -> str:
         jx = {**ctx["full_journal"], "phase": phase_name, "rollback_step": step_value}
         raw_j = canonical_v1_bytes(jx)
         pin_j = {"record_type": "committed_journal_pin", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": jx["journal_id"], "journal_kind": "MIGRATION", "journal_phase": jx["phase"], "raw_byte_length": len(raw_j), "raw_sha256": hashlib.sha256(raw_j).hexdigest(), "digest_input": "EXACT_COMMITTED_JOURNAL_JSON_V1_BYTES_SHA256", "never_public": True}
         kwargs = copy.deepcopy(ctx["recovery_common"])
-        kwargs.update({"journal_raw": raw_j, "journal_pin": pin_j, "phase": phase_name, "old_active_present": old_active, "new_pending_present": new_pending, "new_locator_present": new_locator, "quarantine_raw_present": q_raw, "quarantine_manifest_present": q_manifest})
+        kwargs.update({"journal_raw": raw_j, "journal_pin": pin_j, "phase": phase_name, "old_active_present": old_active, "new_pending_present": new_pending, "new_locator_present": new_locator, "quarantine_raw_present": q_raw, "quarantine_manifest_present": q_manifest, "explicit_rollback": explicit_rollback})
         return oracle_recovery_integrated(journal=copy.deepcopy(jx), **kwargs)
     ok("F9 migration QUARANTINE_RAW_WRITE_PENDING old raw absent accepted", lambda: None if mstate("QUARANTINE_RAW_WRITE_PENDING", True, False, False, False, False) == "RECOVERABLE_EXACT_OLD_OR_NEW_WRITE_PENDING" else False)
     ok("F9 migration QUARANTINE_RAW_WRITE_PENDING exact new raw present accepted", lambda: None if mstate("QUARANTINE_RAW_WRITE_PENDING", True, False, False, True, False) == "RECOVERABLE_EXACT_OLD_OR_NEW_WRITE_PENDING" else False)
@@ -5593,7 +5733,7 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     ok("F9 migration LOCATOR_WRITE_PENDING exact new locator present accepted", lambda: None if mstate("LOCATOR_WRITE_PENDING", True, True, True, True, True) == "RECOVERABLE_EXACT_OLD_OR_NEW_WRITE_PENDING" else False)
     ok("F9 migration ACTIVE_SWITCH_WRITE_PENDING old+new complete rename ambiguity accepted", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", True, True, True, True, True) == "RECOVERABLE_SWITCH_PENDING_OLD_AND_NEW_COMPLETE_RENAME_AMBIGUITY" else False)
     ok("F9 migration ACTIVE_SWITCH_WRITE_PENDING new complete old cleared rename ambiguity accepted", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", False, True, True, True, True) == "RECOVERABLE_SWITCH_PENDING_NEW_COMPLETE_OLD_CLEARED_RENAME_AMBIGUITY" else False)
-    bad("F9 migration ACTIVE_SWITCH_WRITE_PENDING partial pair rejected", "ACTIVE_SWITCH_WRITE_PENDING requires complete new pair", lambda: mstate("ACTIVE_SWITCH_WRITE_PENDING", True, True, False, True, True))
+    bad("F9 migration ACTIVE_SWITCH_WRITE_PENDING partial pair rejected", "ACTIVE_SWITCH_WRITE_PENDING output matrix invalid", lambda: mstate("ACTIVE_SWITCH_WRITE_PENDING", True, True, False, True, True))
     for pending_flag, locator_flag in ((False, False), (True, False), (False, True), (True, True)):
         ok(f"F9 migration ROLLBACK_REQUIRED exact hidden new state {int(pending_flag)}/{int(locator_flag)} accepted", lambda p=pending_flag, l=locator_flag: None if mstate("ROLLBACK_REQUIRED", True, p, l, True, True, "ROLLBACK_PLAN_PERSISTED") == "ROLLBACK_REQUIRED_ORIGINAL_ACTIVE_PLUS_PARTIAL_NEW" else False)
     bad("F9 migration ROLLBACK_REQUIRED unresolved rollback_step=NONE rejected", "ROLLBACK_REQUIRED requires", lambda: mstate("ROLLBACK_REQUIRED", True, True, False, True, True, "NONE"))
@@ -5611,8 +5751,46 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     # P1: weak-key structural denial covers nonzero fills, periods, zero padding, ASCII/C0 fills.
     for weak_label, weak_key in (("nonzero 01 x32", bytes([1]) * 32), ("nonzero a5 x32", bytes([0xa5]) * 32), ("ASCII A x32", b"A" * 32), ("31 zero + 01", bytes([0]) * 31 + bytes([1])), ("period-2 01/02", bytes([1, 2]) * 16), ("period-4", bytes([0x10, 0x21, 0x32, 0x43]) * 8), ("C0 ascending", bytes(range(32))), ("printable ASCII fill", bytes(range(0x21, 0x41)))):
         bad(f"P1 weak key rejected: {weak_label}", "installation identity key unavailable", lambda k=weak_key: oracle_install_key(k))
-    ok("P1 strong nonperiodic fixture keys with CSPRNG provenance accepted", lambda: None if oracle_install_key(key1) == key1 and oracle_install_key(key2) == key2 and len(set(key1)) >= 8 and len(set(key2)) >= 8 else False)
+    ok("P1 strong nonperiodic fixture keys accepted by structural policy; OS CSPRNG provenance runtime-only", lambda: None if oracle_install_key(key1) == key1 and oracle_install_key(key2) == key2 and len(set(key1)) >= 8 and len(set(key2)) >= 8 else False)
     ok("P1 closed weak-key contract rule installed and oracle aligned", lambda: None if contract["key_material_provenance_and_rejection_policy"]["forbidden_exact_periods_dividing_32"] == [1, 2, 4, 8, 16] and contract["key_material_provenance_and_rejection_policy"]["minimum_distinct_byte_values"] == 8 else False)
+
+    # ------------------------------------------------------------ BC-01..BC-11 direct HOLD closure
+    cleanup_recovery = ctx["cleanup_recovery"]; native_cleanup_journal = ctx["native_cleanup_journal"]
+    def mig_recovery_r2(journal: dict[str, Any], **overrides: Any) -> str:
+        raw_j = canonical_v1_bytes(journal)
+        pin_j = {"record_type": "committed_journal_pin", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal["journal_id"], "journal_kind": "MIGRATION", "journal_phase": journal["phase"], "raw_byte_length": len(raw_j), "raw_sha256": hashlib.sha256(raw_j).hexdigest(), "digest_input": "EXACT_COMMITTED_JOURNAL_JSON_V1_BYTES_SHA256", "never_public": True}
+        kwargs = copy.deepcopy(ctx["recovery_common"])
+        kwargs.update({"journal_raw": raw_j, "journal_pin": pin_j, "phase": journal["phase"], "old_active_present": True, "new_pending_present": False, "new_locator_present": False})
+        kwargs.update(overrides)
+        return oracle_recovery_integrated(journal=copy.deepcopy(journal), **kwargs)
+    ok("BC02 integrated PLANNED_BEFORE_CONSUMPTION recovers with absent consumption raw/record", lambda: None if mig_recovery_r2(prev_doc, consumption_raw=None, consumption_record=None, existing_consumption=None) == "RECOVERABLE_PRE_SWITCH_ACTIVE_ONLY" else False)
+    ok("BC02 integrated CONSUMPTION_WRITE_PENDING recovers before visible write", lambda: None if mig_recovery_r2(chain[5][0], consumption_raw=None, consumption_record=None, existing_consumption=None) in {"RECOVERABLE_PRE_SWITCH_ACTIVE_ONLY", "RECOVERABLE_EXACT_OLD_OR_NEW_WRITE_PENDING"} else False)
+    ok("BC02 integrated CONSUMPTION_WRITE_PENDING accepts exact planned visible bytes and forward validates subject", lambda: None if mig_recovery_r2(chain[5][0]) == "RECOVERABLE_PRE_SWITCH_ACTIVE_ONLY" else False)
+    ok("BC03 integrated healthy LOCATOR_WRITTEN old active plus complete hidden pending/locator accepted", lambda: None if mstate("LOCATOR_WRITTEN", True, True, True, True, True) == "RECOVERABLE_PARTIAL_OUTPUT_ORIGINAL_ACTIVE_RETAINED" else False)
+    bad("BC03 integrated partial LOCATOR_WRITTEN missing pending rejected", "migration locator partial-output recovery requires original active plus pending/locator pair", lambda: mstate("LOCATOR_WRITTEN", True, False, True, True, True))
+    ok("BC04 ACTIVE_SWITCH_WRITE_PENDING old active only/new hidden accepted for forward completion", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", True, False, False, True, True) == "RECOVERABLE_SWITCH_PENDING_OLD_ACTIVE_ONLY" else False)
+    ok("BC04 ACTIVE_SWITCH_WRITE_PENDING old+new complete rename ambiguity accepted", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", True, True, True, True, True) == "RECOVERABLE_SWITCH_PENDING_OLD_AND_NEW_COMPLETE_RENAME_AMBIGUITY" else False)
+    ok("BC04 ACTIVE_SWITCH_WRITE_PENDING new complete old cleared accepted", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", False, True, True, True, True) == "RECOVERABLE_SWITCH_PENDING_NEW_COMPLETE_OLD_CLEARED_RENAME_AMBIGUITY" else False)
+    ok("BC04 ACTIVE_SWITCH_WRITE_PENDING both absent rename ambiguity explicit rollback-only accepted", lambda: None if mstate("ACTIVE_SWITCH_WRITE_PENDING", False, False, False, True, True, explicit_rollback=True) == "RECOVERABLE_SWITCH_PENDING_BOTH_ABSENT_ROLLBACK_ONLY" else False)
+    bad("BC04 ACTIVE_SWITCH_WRITE_PENDING both absent rename ambiguity forward rejected", "requires explicit rollback", lambda: mstate("ACTIVE_SWITCH_WRITE_PENDING", False, False, False, True, True))
+    for state_tuple in ((False, False, 1, 1), (True, True, 1, 1)):
+        ok(f"BC05 CLEAR_WRITE_PENDING accepts exact {'post-clear' if state_tuple[0] is False else 'planned-new'} image {state_tuple}", lambda st=state_tuple: None if cleanup_recovery({**native_cleanup_journal, "phase": "CLEAR_WRITE_PENDING"}, pending_present=st[0], locator_present=st[1], history_count=st[2], tombstone_count=st[3]) == "RECOVERABLE_TOMBSTONE_PENDING_CLEAR" else False)
+    ok("BC05 HISTORY_WRITE_PENDING exact post-write history image accepted", lambda: None if cleanup_recovery({**native_cleanup_journal, "phase": "HISTORY_WRITE_PENDING"}, pending_present=True, locator_present=True, history_count=1, tombstone_count=0) != "" else False)
+    ok("BC05 TOMBSTONE_WRITE_PENDING exact post-write tombstone image accepted", lambda: None if cleanup_recovery({**native_cleanup_journal, "phase": "TOMBSTONE_WRITE_PENDING"}, pending_present=True, locator_present=True, history_count=1, tombstone_count=1) != "" else False)
+    bad("BC06 cleanup CLEARED without cleared pointer/manifest raw bytes rejected", "requires exact cleared generation manifest and current pointer raw bytes", lambda: cleanup_recovery(native_cleanup_journal, cleared_generation_manifest_raw=None, cleared_current_pointer_raw=None))
+    no_closure_plan = copy.deepcopy(native_cleanup_journal); no_closure_plan["planned_new_outputs"] = [x for x in no_closure_plan["planned_new_outputs"] if x["output_role"] in {"HISTORY_AUDIT", "ACTIVE_PENDING", "ACTIVE_LOCATOR"}]
+    bad("BC06 cleanup CLEARED count-only/history-only without pointer+manifest role closure rejected", "output role set must be exactly", lambda: cleanup_recovery(no_closure_plan))
+    for old_phase, new_phase, operation, expected in (("PLAN_PERSISTED", "COMPLETED", "RECORD_TERMINAL_VERIFIED", "closed table"), ("PLAN_PERSISTED", "FACT_COMMITTED", "RECORD_TERMINAL_VERIFIED", "closed table"), ("PAIR_COMMITTED", "PLAN_PERSISTED", "MUTATE_ARMED", "closed table"), ("FACT_COMMITTED", "PLAN_PERSISTED", "MUTATE_ARMED", "closed table"), ("PREPARED_ACL_ENFORCED", "OUTCOME_UNKNOWN", "MARK_WRITE_DISPATCHED", "closed table")):
+        prev_edge = copy.deepcopy(nd); prev_edge.update({"phase": old_phase, "revision": 4, "operation_kind": operation}); cur_edge = copy.deepcopy(nd); cur_edge.update({"phase": new_phase, "revision": 5, "operation_kind": operation, "previous_journal_pin": revpin("NATIVE_PENDING", prev_edge)})
+        bad(f"BC07 native illegal edge {old_phase}->{new_phase} rejected", expected, lambda p=prev_edge, c=cur_edge: oracle_journal_transition("NATIVE_PENDING", p, c))
+    for missing_path in ("auth/.virgin-key-staging", "intents/.pairs", "intents/pair-generations"):
+        shorter = [x for x in virgin_absent if x != missing_path]
+        bad(f"BC10 virgin footprint missing normative path {missing_path} rejected", "virgin footprint incomplete or tampered", lambda fl=shorter: call_v(jv, vraw, vpin, {}, None, None, None, None, footprint_override=fl))
+    bad("BC10 virgin footprint unknown protected entry rejected", "virgin footprint incomplete or tampered", lambda: call_v(jv, vraw, vpin, {}, None, None, None, None, footprint_override=[*virgin_absent, "auth/unknown-protected-entry"]))
+    ok("BC10 virgin footprint exposes all 18 normative paths in schema/oracle", lambda: None if len(virgin_absent) == 18 and set(virgin_absent) == set(contract["virgin_key_provisioning_policy"]["footprint"]["required_absent_paths"]) else False)
+    bad("BC11 fact-index actual slot with wrong domain/id rejected", "actual slot differs from entry fact_domain/fact_id", lambda: oracle_fact_index_reserve(fact_entry, fact_raw, reserved=set(), attempt=0, full_schema=schema, actual_slot_ref=f"auth/opaque-fact-id-index/archive_fact_id/{fact_entry['fact_id']}.json", bound_objects=fact_objects))
+    bad_slot_j = copy.deepcopy(fj); bad_slot_j["entry_ref"] = f"auth/opaque-fact-id-index/archive_fact_id/{fact_entry['fact_id']}.json"; bad_slot_j["planned_old_outputs"] = [r2_raw_pin("FACT_INDEX_ENTRY", bad_slot_j["entry_ref"], None)]; bad_slot_j["planned_new_outputs"] = [r2_raw_pin("FACT_INDEX_ENTRY", bad_slot_j["entry_ref"], fact_raw)]; bad_slot_raw = canonical_v1_bytes(bad_slot_j)
+    bad("BC11 fact-index journal entry_ref differs domain/fact_id slot rejected", "entry_ref/actual slot must bind exact fact_domain and fact_id", lambda: oracle_planned_transition(bad_slot_j, bad_slot_raw, revpin("FACT_INDEX_RESERVATION", bad_slot_j), full_schema=schema, schema_def_name="fact_index_reservation_journal", expected_kind="FACT_INDEX_RESERVATION", observed={bad_slot_j["entry_ref"]: fact_raw}, fact_objects=fact_objects))
 
     # ------------------------------------------------------------ policy closure/evidence scope assertions
     require_true = [contract["virgin_key_provisioning_policy"]["reuses_or_opens_proof_bound_upgrade_journal"] is False, contract["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["provisioning_transaction"]["virgin_only"] is False, contract["identifier_and_path_policy"]["path_derivation"]["current_pair_pointer"] == "intents/.pairs/<validated-intent-uuid>.current.json", contract["recoverable_migration_transition_policy"]["terminal_role_matrix"]["ACTIVE_SWITCHED"]["pending_only_success"] is False, contract["fact_id_index_persistence_policy"]["uniqueness_scope"].startswith("A local index"), contract["production_trust_composition_policy"]["independent_of_state_root"] is True and contract["production_trust_composition_policy"]["not_present_in_virgin_state_root"] is True, contract["qa_runtime_cfc731_failure_absorption"]["observed_matrix"] == {"PASS": 41, "FAIL": 45, "BLOCKED": 7, "NOT_RUN": 0}, len(contract["qa_runtime_cfc731_failure_absorption"]["blocked_preserved"]) == 7, contract["authority"]["final_authority"] is False and contract["revision"]["unsigned"] is True]
@@ -5715,7 +5893,8 @@ def main() -> int:
         label_set_sha = validate_self_test_label_accounting(test_names)
         verify_label_accounting_negative_guards(test_names)
         bounded = ", ".join(f"{parent}={row['retained']}+{row['new_only']}={row['retained'] + row['new_only']},absent={row['absent_or_replaced']}" for parent, row in PARENT_SELF_TEST_LABEL_ACCOUNTING.items())
-        print(f"SELF_TEST_LABEL_ACCOUNTING_OK total={len(test_names)} unique={len(set(test_names))} name_set_sha256={label_set_sha} {bounded} negative_guards=4")
+        individually_prefixed = sum(name.startswith("IN_MEMORY_CONTRACT_ORACLE_ONLY ") for name in test_names)
+        print(f"SELF_TEST_LABEL_ACCOUNTING_OK total={len(test_names)} unique={len(set(test_names))} name_set_sha256={label_set_sha} individually_prefixed={individually_prefixed} run_level_scope_only={len(test_names) - individually_prefixed} {bounded} negative_guards=4")
         print(f"SELF_TESTS_OK {len(tests)}/{len(tests)}")
     return 0
 
