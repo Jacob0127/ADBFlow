@@ -4,7 +4,7 @@
 
 ## 返工对象与范围
 
-本返工替代未签且 QA HOLD 的 `7939b3ea43f9d446935ff3df78d715f3871f4de9`，覆盖架构师 9 项修正、A/B/C 三点裁决和 QA 额外 4 项。7939 保持 unsigned/HOLD，不能用于 runtime、最终 H0、产品签收或集成。90c、v1、BL-01/02/03、生产 runtime、官方 tests、README、认证、QA 和历史证据均未改。
+本返工替代未签且架构师 HOLD 的 `84d223fedebcad96add64214a97be596b3f428ec`，并保留更早 `7939b3ea43f9d446935ff3df78d715f3871f4de9` 的 QA HOLD 历史；覆盖已闭合 9+4 项以及本次 H1-H4、M1、QA-84D-02 bootstrap、QA-84D-03 runtime 门禁。84 与 7939 均保持 unsigned/HOLD，不能用于 runtime、最终 H0、产品签收或集成。90c、v1、BL-01/02/03、生产 runtime、官方 tests、README、认证、QA 和历史证据均未改。
 
 变更仅限契约 JSON、结构 schema、生成的 `contract-v2.md`、生成的候选 review、本备忘、renderer 与 validator；最终完整提交/tree、成员原始字节哈希、归档命令与实际运行结果由交付回报记录，不在本备忘预填。
 
@@ -24,8 +24,18 @@
 12. **QA-EXTRA-3 planned display**：明确 `adbflow.install.identity.v2` keyed display 是 r1 runtime 待改要求，不是冻结 7939 已实现的 `redaction.py`（后者无盐/临时 MAP 显示仅 legacy/untrusted）；公开 schema 已封闭 HMAC 形状。
 13. **QA-EXTRA-4 归档口径**：最终采用完整 40 位提交和固定 prefix 的 `git -c core.autocrlf=false archive --format=tar --prefix=adbflow-v2-m7-device-ref-contract/ --output=<temp>`，同时报告 Git 版本、prefix、实际 tar 哈希与 bytes；成员原始 LF 字节哈希/长度和精确 commit/tree 才作内容锚定。无 prefix 与带 prefix 的 tar 容器哈希只作不同命令口径的构建观测，不互作复现门槛。
 
+## 84d H1-H4/M1 与 QA-84D 追加闭合
+
+14. **H1 全公开策略/读取关闭 raw 摘要**：除 schema 外，`durable_commit.legacy_receipt`、`public_projection.intent_dispose`、`history_archive_audit_export`、receipt basis 与 bootstrap archive 文案全部改为只含 opaque fact ID 与安全事实；raw-record SHA/长度/raw/manifest 路径只允许 ACL manifest/journal/locator。validator 对这些 policy/projection/read 文本逐句检查并注入旧指令负例。
+15. **H2 opaque fact ID**：`opaque_fact_id_policy` 要求锁内 OS CSPRNG 新采样 UUIDv4，禁止 raw/canonical/K/ref/时间/计数/既有摘要派生；closed ACL index create-if-absent，碰撞最多8次失败关闭，不覆盖。migration_fact_id 在 pending/locator/manifest/journal 等值；archive_fact_id 在 receipt 两副本/manifest/journal/tombstone 等值；shape 合法但 digest 派生/碰撞/跨记录不等/重放均拒绝。随机性本身仍待授权 runtime/QA 实证。
+16. **H3 proof 与备份证据**：新增 closed `pre_r1_key_upgrade_proof_schema` 与 `migration_backup_evidence_schema`，绑定 issuer/actor/root/任务/授权、可信 backup source、K SHA、canonical/ref、既有 keyed alias/mask、备份/对象原字节、验证工具/结果/时效/single-use。QA actor 必须非空 task_<hex> 且 kind/source 匹配；缺来源/错K-canonical-alias/错长/错actor/过期重放/验证失败均零写关闭。
+17. **H4 不可变 journal pin**：迁移 journal 在提交前钉住 manifest exact bytes length/SHA、pending/locator V1 bytes、backup evidence ID/exact bytes/status/not_after 与 migration/archive fact；恢复重算比对，重写后自洽 manifest 亦不匹配原 pin；disk-full/rename/active slot 歧义需同 actor 显式恢复，禁止双重迁移/新写。
+18. **M1 tombstone 条件/字节流**：R1 tombstone 必为非null device_ref、archive_fact_id=null，history 仅 audit/pending；legacy 必为 device_ref=null、archive_fact_id非null且 history 仅 legacy receipt。history、last pending、locator、tombstone 固定命名 V1 字节流和 length/SHA；新增 closed same-journal cleanup 输出 pin，oracle 实测读/比较摘要、factor/journal/variant 与 ROLLED_BACK/CLEARED 幂等状态。
+19. **QA-84D-02 key-free bootstrap**：新增明确受保护入口与 policy，只允许 owner 或匹配 task 的授权 QA 操作者在真实无 K、无 locator、无 quarantine 的 90c active pending 按 stored UUID+显式确认启动；ACL 内部唯一安全枚举/regular no-link checks，保持弱显示 untrusted，持久并验证 raw/manifest/locator/receipt/tombstone/journal字节 pin 后才清 active。普通入口不自动 bootstrap；K 有效时禁用并走授权迁移；中途失败原 active/journal 可恢复，同 actor 显式幂等重跑/回滚，锁冲突 DEVICE_LOCKED。
+20. **QA-84D-03 runtime 门禁**：新增 mandatory future runtime/fake-root QA policy；正则形状不能证明 per-install HMAC 来源。MAP/generic placeholder 只能出现在 device_ref=null 的 inventory discovery，placeholder+nonnull ref 或 untrusted/keyed-looking shape 不得获 trusted、不进 original_device/pending arm/Popen/write/持久化。候选契约/schema/oracle拒绝该组合，实际来源/HMAC域验证仍待下一授权 runtime 与独立 QA。
+
 ## 保留语义与未签门
 
-14 operation 名称/顺序保持，除 `intent.dispose` 已授权的可选 stored locator 外与 90c 相同；46 reason、230 行 exit、142 v1 mapping 逐对象保持（历史哈希 `399b…c1d2`、`956d…99d4`、`bcba…3a12`）。Option A、三态/verified、Popen 不可逆、post-Popen marker 零例外、M2 纯本地与 B3 canonical lock/epoch、SSID、API37 与真机/认证冻结不变。新 r1 semantic projection 由新契约重算并 pin 为 `cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6`；旧 7939 projection `2a93…61da5` 仅历史未签值。
+14 operation 名称/顺序保持，除 `intent.dispose` 已授权的可选 stored locator 外与 90c 相同；46 reason、230 行 exit、142 v1 mapping 逐对象保持（历史哈希 `399b…c1d2`、`956d…99d4`、`bcba…3a12`）。Option A、三态/verified、Popen 不可逆、post-Popen marker 零例外、M2 纯本地与 B3 canonical lock/epoch、SSID、API37 与真机/认证冻结不变。新 r1 semantic projection 由新契约重算并 pin 为 `63e6cf6f94e2f4d28c4b5c0ae8d3d438b14a869ad53f0ceaf8bcda920b319206`；旧 7939 projection `2a93…61da5` 仅历史未签值。
 
 架构师签发、独立 QA、release、实现启动、产品 PASS、认证和真机均保持 PENDING/未授权。运行本候选的 renderer/validator/自测只能证明静态候选与内存 oracle 一致，不能替代未来授权 fake-root 的 ACL、no-follow、原子 journal、崩溃恢复或真实设备证据。

@@ -61,8 +61,8 @@ def json_type(value: object) -> str:
 
 V1_SHA256 = "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
 V1_WORKTREE_CRLF_AUXILIARY_SHA256 = "ee9db2a122c5c5c76c6af1c7345e987cc501d4887334525d5ab5160829612b38"
-SEMANTIC_PROJECTION_SHA256 = "cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6"
-REWORKED_CANDIDATE_COMMIT = "7939b3ea43f9d446935ff3df78d715f3871f4de9"
+SEMANTIC_PROJECTION_SHA256 = "63e6cf6f94e2f4d28c4b5c0ae8d3d438b14a869ad53f0ceaf8bcda920b319206"
+REWORKED_CANDIDATE_COMMIT = "84d223fedebcad96add64214a97be596b3f428ec"
 OLD_COMMIT = "90c5b5f0fec5406e94a8342a12598a680a63aec1"
 OLD_CONTRACT_ID = "adbflow-phase1-v2-hardened"
 NEW_CONTRACT_ID = "adbflow-phase1-v2-hardened-r1"
@@ -289,6 +289,8 @@ def oracle_quarantine_manifest(legacy: dict[str, Any], raw_bytes: bytes, key: ob
         "capture_tool_version": "r1",
         "journal_id": journal_id,
         "migration_fact_id": migration_fact_id,
+        "fact_kind": "MIGRATION_2_0_TO_R1",
+        "archive_fact_id": None,
         "epoch_state": "PINNED",
         "epoch_pin": 0,
         "quarantined_at": "2026-12-29T00:00:00Z",
@@ -460,6 +462,8 @@ def oracle_legacy_receipt_ok(receipt: dict[str, Any], legacy: dict[str, Any]) ->
     origin = receipt.get("legacy_origin", {})
     if set(origin) != {"record_type", "source_contract_id", "source_schema_version", "archive_fact_id", "display_trust"} or re.fullmatch(UUID4, str(origin.get("archive_fact_id", ""))) is None:
         raise ContractError("legacy receipt public opaque origin only")
+    if receipt.get("receipt_provenance", {}).get("archive_fact_id") != origin.get("archive_fact_id"):
+        raise ContractError("legacy receipt archive_fact_id copies mismatch")
 
 
 def oracle_unique_legacy_lookup(records: list[dict[str, Any]], intent_id: str) -> dict[str, Any]:
@@ -497,22 +501,266 @@ def oracle_recover_journal(journal: dict[str, Any], evidence: dict[str, Any], cu
     return "AUTHORIZED_EXPLICIT_IDEMPOTENT_RECOVERY"
 
 
-def oracle_authorization_ok(record: dict[str, Any]) -> None:
+def oracle_fact_id(value: object, *, domain: str, generation_source: str, reserved: set[str] | None = None) -> str:
+    if type(value) is not str or re.fullmatch(UUID4, value) is None:
+        raise ContractError("opaque fact ID UUIDv4 lowercase shape required")
+    if generation_source != "OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION":
+        raise ContractError("deterministic/derived opaque fact ID forbidden")
+    if domain not in {"migration_fact_id", "archive_fact_id"}:
+        raise ContractError("opaque fact ID domain invalid")
+    if reserved and value in reserved:
+        raise ContractError("opaque fact ID collision/reuse fail closed")
+    return value
+
+
+def oracle_fact_binding(domain: str, expected: str, copies: dict[str, object]) -> None:
+    oracle_fact_id(expected, domain=domain, generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION")
+    roles = {"migration_fact_id": {"pending", "locator", "manifest", "journal"}, "archive_fact_id": {"receipt_origin", "receipt_provenance", "manifest", "journal", "tombstone"}}[domain]
+    if set(copies) != roles:
+        raise ContractError("opaque fact ID required roles missing/extra")
+    if any(v != expected for v in copies.values()):
+        raise ContractError("opaque fact ID cross-record mismatch")
+
+
+def oracle_fact_csprng_retry(candidate: str, reserved: set[str], *, entropy_source: str, attempt: int) -> str:
+    if entropy_source != "OS_CSPRNG":
+        raise ContractError("deterministic/derived opaque fact ID forbidden")
+    if attempt >= 8:
+        raise ContractError("opaque fact CSPRNG collision retry limit exceeded")
+    if candidate in reserved:
+        raise ContractError("opaque fact ID collision retry fresh candidate")
+    return oracle_fact_id(candidate, domain="archive_fact_id", generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION", reserved=reserved)
+
+
+def canonical_v1_bytes(record: dict[str, Any]) -> bytes:
+    return json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def oracle_pre_r1_upgrade_proof(proof: dict[str, Any], key: bytes, canonical: str, alias: str, masked: str, ref: str, *, now: int, consumed: set[str], actor_kind: str, qa_ref: str | None, backup_manifest_bytes: bytes | None = None, authorization_evidence_sha256: str | None = None, expected_actor_binding: str | None = None, expected_root_binding: str | None = None) -> str:
+    if proof.get("verification_result") != "VERIFIED_MATCH" or proof.get("trusted_source_policy_version") != "r1-authorized-upgrade-proof.v1" or proof.get("single_use") is not True:
+        raise ContractError("pre-r1 proof verification/trusted policy/single-use required")
+    if proof.get("issuer_kind") != actor_kind or proof.get("qa_harness_ref") != qa_ref:
+        raise ContractError("pre-r1 proof actor/task mismatch")
+    expected_source = {"STATE_ROOT_OWNER": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "AUTHORIZED_QA_HARNESS_OPERATOR": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "AUTHORIZED_BL03_MIGRATION_SOURCE": "AUTHORIZED_BL03_TRUSTED_MIGRATION_SOURCE"}.get(actor_kind)
+    if proof.get("proof_kind") == "PROTECTED_CANONICAL_CONSISTENCY":
+        expected_source = "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY"
+    if proof.get("authorization_source") != expected_source:
+        raise ContractError("pre-r1 proof issuer/source trust mismatch")
+    for binding in ("issuer_binding_digest", "actor_binding_digest", "state_root_binding_digest", "authorization_evidence_sha256"):
+        if type(proof.get(binding)) is not str or re.fullmatch(HEX64, proof[binding]) is None:
+            raise ContractError(f"pre-r1 proof binding invalid: {binding}")
+    if expected_actor_binding is not None and proof.get("actor_binding_digest") != expected_actor_binding:
+        raise ContractError("pre-r1 proof actor binding mismatch")
+    if expected_root_binding is not None and proof.get("state_root_binding_digest") != expected_root_binding:
+        raise ContractError("pre-r1 proof root binding mismatch")
+    if actor_kind == "AUTHORIZED_QA_HARNESS_OPERATOR" and (qa_ref is None or re.fullmatch("^task_[0-9a-f]{8,32}$", qa_ref) is None):
+        raise ContractError("pre-r1 QA proof missing/nonmatching task binding")
+    if authorization_evidence_sha256 is not None and proof.get("authorization_evidence_sha256") != authorization_evidence_sha256:
+        raise ContractError("pre-r1 proof authorization evidence mismatch")
+    if proof.get("key_byte_length") != 32 or proof.get("key_sha256") != hashlib.sha256(key).hexdigest():
+        raise ContractError("pre-r1 proof key identity/length mismatch")
+    if proof.get("canonical_device_key_internal") != canonical:
+        raise ContractError("pre-r1 proof canonical mismatch")
+    if proof.get("expected_existing_keyed_alias") != alias or proof.get("expected_existing_keyed_masked_serial") != masked or proof.get("expected_device_ref") != ref:
+        raise ContractError("pre-r1 proof alias/mask/device_ref consistency mismatch")
+    if not (proof.get("verified_at") is not None and proof.get("not_after") is not None) or now < 0 or proof.get("verified_at") == proof.get("not_after"):
+        raise ContractError("pre-r1 proof validity timestamps invalid")
+    if proof.get("consumed_at") is not None or proof.get("proof_id") in consumed:
+        raise ContractError("pre-r1 proof stale replay/consumed")
+    if now >= 1_000_000_000:
+        raise ContractError("pre-r1 proof expired/stale")
+    if proof.get("proof_kind") == "TRUSTED_BACKUP_SOURCE":
+        if backup_manifest_bytes is None or proof.get("backup_fact_id") is None or proof.get("backup_manifest_sha256") != hashlib.sha256(backup_manifest_bytes).hexdigest() or proof.get("backup_manifest_byte_length") != len(backup_manifest_bytes) or proof.get("protected_consistency_basis") is not None:
+            raise ContractError("pre-r1 trusted backup proof manifest/bytes mismatch")
+        oracle_fact_id(proof.get("backup_fact_id"), domain="archive_fact_id", generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION")
+    elif proof.get("proof_kind") == "PROTECTED_CANONICAL_CONSISTENCY":
+        if proof.get("issuer_kind") != "STATE_ROOT_OWNER" or proof.get("backup_fact_id") is not None or proof.get("backup_manifest_sha256") is not None or proof.get("protected_consistency_basis") != "EXISTING_PROTECTED_KEYED_ALIAS_MASK_AND_DEVICE_REF_MATCH":
+            raise ContractError("pre-r1 protected consistency proof scope mismatch")
+    else:
+        raise ContractError("pre-r1 proof kind invalid")
+    return "AUTHORIZED_PRE_R1_UPGRADE_VERIFIED"
+
+
+def oracle_migration_backup_evidence(evidence: dict[str, Any], backup_manifest_bytes: bytes, legacy: dict[str, Any], raw_legacy_bytes: bytes, *, now: int, used: set[str], actor_kind: str, qa_ref: str | None, authorization_evidence_sha256: str | None = None, expected_actor_binding: str | None = None, expected_root_binding: str | None = None) -> str:
+    if evidence.get("verification_result") != "VERIFIED_DURABLE_BACKUP_MATCH" or evidence.get("single_use") is not True:
+        raise ContractError("migration backup evidence untrusted/unverified")
+    if evidence.get("issuer_kind") != actor_kind or evidence.get("qa_harness_ref") != qa_ref:
+        raise ContractError("migration backup actor/task mismatch")
+    for binding in ("issuer_binding_digest", "actor_binding_digest", "state_root_binding_digest", "authorization_evidence_sha256", "backup_source_binding_digest"):
+        if type(evidence.get(binding)) is not str or re.fullmatch(HEX64, evidence[binding]) is None:
+            raise ContractError(f"migration backup binding invalid: {binding}")
+    if expected_actor_binding is not None and evidence.get("actor_binding_digest") != expected_actor_binding:
+        raise ContractError("migration backup actor binding mismatch")
+    if expected_root_binding is not None and evidence.get("state_root_binding_digest") != expected_root_binding:
+        raise ContractError("migration backup root binding mismatch")
+    if actor_kind == "AUTHORIZED_QA_HARNESS_OPERATOR" and (qa_ref is None or re.fullmatch("^task_[0-9a-f]{8,32}$", qa_ref) is None):
+        raise ContractError("migration QA backup missing/nonmatching task binding")
+    expected_source = "OWNER_TRUSTED_DURABLE_BACKUP" if actor_kind == "STATE_ROOT_OWNER" else "QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE"
+    if evidence.get("backup_source_kind") != expected_source:
+        raise ContractError("migration backup issuer/source trust mismatch")
+    if authorization_evidence_sha256 is not None and evidence.get("authorization_evidence_sha256") != authorization_evidence_sha256:
+        raise ContractError("migration backup authorization evidence mismatch")
+    if evidence.get("backup_manifest_sha256") != hashlib.sha256(backup_manifest_bytes).hexdigest() or evidence.get("backup_manifest_byte_length") != len(backup_manifest_bytes):
+        raise ContractError("migration backup manifest bytes mismatch")
+    if evidence.get("subject_intent_id") != legacy["intent_id"] or evidence.get("subject_original_bytes_sha256") != hashlib.sha256(raw_legacy_bytes).hexdigest() or evidence.get("subject_original_byte_length") != len(raw_legacy_bytes):
+        raise ContractError("migration backup subject raw bytes mismatch")
+    if evidence.get("evidence_id") in used or now >= 1_000_000_000 or evidence.get("verified_at") is None or evidence.get("not_after") is None:
+        raise ContractError("migration backup evidence stale/replayed")
+    oracle_fact_id(evidence.get("backup_fact_id"), domain="archive_fact_id", generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION")
+    return "VERIFIED_DURABLE_BACKUP_MATCH"
+
+
+def oracle_migration_journal_pins(journal: dict[str, Any], manifest: dict[str, Any], pending: dict[str, Any], locator: dict[str, Any], backup_evidence: dict[str, Any], backup_manifest_bytes: bytes, *, now: int) -> None:
+    if backup_evidence.get("verification_result") != "VERIFIED_DURABLE_BACKUP_MATCH" or backup_evidence.get("single_use") is not True:
+        raise ContractError("journal backup evidence unavailable/unverified")
+    manifest_bytes = canonical_v1_bytes(manifest)
+    locator_bytes = canonical_v1_bytes(locator)
+    pending_bytes = canonical_v1_bytes(pending)
+    evidence_bytes = canonical_v1_bytes(backup_evidence)
+    if journal.get("manifest_byte_length") != len(manifest_bytes) or journal.get("manifest_sha256") != hashlib.sha256(manifest_bytes).hexdigest():
+        raise ContractError("journal manifest immutable pin mismatch")
+    if journal.get("prepared_pending_byte_length") != len(pending_bytes) or journal.get("prepared_pending_sha256") != hashlib.sha256(pending_bytes).hexdigest():
+        raise ContractError("journal pending immutable pin mismatch")
+    if journal.get("prepared_locator_byte_length") != len(locator_bytes) or journal.get("prepared_locator_sha256") != hashlib.sha256(locator_bytes).hexdigest():
+        raise ContractError("journal locator immutable pin mismatch")
+    if journal.get("backup_evidence_id") != backup_evidence.get("evidence_id") or journal.get("backup_evidence_byte_length") != len(evidence_bytes) or journal.get("backup_evidence_sha256") != hashlib.sha256(evidence_bytes).hexdigest() or journal.get("backup_verified_status") != "VERIFIED_DURABLE_BACKUP_MATCH":
+        raise ContractError("journal backup evidence immutable pin mismatch")
+    if backup_evidence.get("backup_manifest_sha256") != hashlib.sha256(backup_manifest_bytes).hexdigest() or now >= 1_000_000_000 or journal.get("backup_not_after") != backup_evidence.get("not_after"):
+        raise ContractError("journal backup unavailable/expired/mismatch")
+    expected_fact = journal.get("migration_fact_id")
+    for value in (pending.get("provenance", {}).get("migration_fact_id"), locator.get("provenance", {}).get("migration_fact_id"), manifest.get("migration_fact_id")):
+        if value != expected_fact:
+            raise ContractError("journal migration_fact_id cross-record mismatch")
+    if journal.get("phase") in {"MIGRATION_PENDING_WRITTEN", "LOCATOR_WRITTEN", "ACTIVE_SWITCHED", "ROLLBACK_REQUIRED"}:
+        return
+    raise ContractError("journal partial/ambiguous phase requires explicit recovery")
+
+
+def oracle_migration_active_slot(old_active: bool, new_pending: bool, new_locator: bool, phase: str) -> None:
+    if phase == "ACTIVE_SWITCHED":
+        if old_active or not (new_pending and new_locator):
+            raise ContractError("old/new active slot ambiguity or missing migrated pair")
+    elif phase in {"PREPARED_ACL_ENFORCED", "QUARANTINE_RAW_WRITTEN", "QUARANTINE_MANIFEST_WRITTEN"}:
+        if not old_active or new_pending or new_locator:
+            raise ContractError("pre-switch active slot partial state")
+    elif phase in {"MIGRATION_PENDING_WRITTEN", "LOCATOR_WRITTEN"}:
+        if old_active and (new_pending or new_locator):
+            raise ContractError("old/new active slot ambiguity during journal recovery")
+
+
+def oracle_cleanup_bundle_ok(tombstone: dict[str, Any], journal: dict[str, Any], history_record: dict[str, Any], last_pending: dict[str, Any] | bytes, locator: dict[str, Any], *, manifest_bytes: bytes | None = None) -> None:
+    history_bytes = canonical_v1_bytes(history_record)
+    tomb_bytes = canonical_v1_bytes(tombstone)
+    locator_bytes = canonical_v1_bytes(locator)
+    pending_bytes = last_pending if type(last_pending) is bytes else canonical_v1_bytes(last_pending)
+    if tombstone.get("history_record_sha256") != hashlib.sha256(history_bytes).hexdigest() or tombstone.get("history_record_byte_length") != len(history_bytes):
+        raise ContractError("tombstone history exact bytes mismatch")
+    if tombstone.get("last_pending_record_sha256") != hashlib.sha256(pending_bytes).hexdigest() or tombstone.get("last_pending_record_byte_length") != len(pending_bytes):
+        raise ContractError("tombstone last pending exact bytes mismatch")
+    if journal.get("history_record_byte_length") != len(history_bytes) or journal.get("history_record_sha256") != hashlib.sha256(history_bytes).hexdigest() or journal.get("tombstone_byte_length") != len(tomb_bytes) or journal.get("tombstone_sha256") != hashlib.sha256(tomb_bytes).hexdigest() or journal.get("locator_byte_length") != len(locator_bytes) or journal.get("locator_sha256") != hashlib.sha256(locator_bytes).hexdigest():
+        raise ContractError("cleanup journal immutable history/tombstone/locator pin mismatch")
+    if journal.get("operation_kind") == "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION":
+        if manifest_bytes is None or journal.get("manifest_byte_length") != len(manifest_bytes) or journal.get("manifest_sha256") != hashlib.sha256(manifest_bytes).hexdigest():
+            raise ContractError("bootstrap cleanup journal manifest immutable pin mismatch")
+        if journal.get("bootstrap_source_byte_length") != len(pending_bytes) or journal.get("bootstrap_source_sha256") != hashlib.sha256(pending_bytes).hexdigest() or journal.get("bootstrap_raw_member_ref") != journal.get("last_pending_record_ref"):
+            raise ContractError("bootstrap cleanup journal source/raw member pin mismatch")
+    if tombstone.get("journal_id") != journal.get("journal_id"):
+        raise ContractError("cleanup tombstone/journal id mismatch")
+    if tombstone.get("locator_variant") != journal.get("locator_variant"):
+        raise ContractError("cleanup tombstone/journal variant mismatch")
+    if tombstone.get("history_record_type") != journal.get("history_record_type") or tombstone.get("history_record_type") != history_record.get("record_type"):
+        raise ContractError("cleanup tombstone history type mismatch")
+    if tombstone.get("locator_variant") == "R1_KEYED_LOCATOR":
+        if tombstone.get("device_ref") is None or tombstone.get("archive_fact_id") is not None or journal.get("device_ref") != tombstone.get("device_ref") or tombstone.get("last_pending_digest_input") != "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256":
+            raise ContractError("R1 tombstone variant/ref/archive mapping mismatch")
+    elif tombstone.get("locator_variant") == "LEGACY_KEY_INDEPENDENT_LOCATOR":
+        if tombstone.get("device_ref") is not None or tombstone.get("archive_fact_id") is None or journal.get("archive_fact_id") != tombstone.get("archive_fact_id") or tombstone.get("history_record_type") != "legacy_local_disposition_receipt" or tombstone.get("last_pending_digest_input") != "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256":
+            raise ContractError("legacy tombstone variant/ref/archive/history mapping mismatch")
+        if manifest_bytes is not None:
+            manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
+            if manifest_obj.get("archive_fact_id") != tombstone.get("archive_fact_id") or manifest_obj.get("fact_kind") != "LEGACY_KEY_INDEPENDENT_DISPOSITION" or manifest_obj.get("migration_fact_id") is not None:
+                raise ContractError("bootstrap manifest archive fact/domain binding mismatch")
+    else:
+        raise ContractError("tombstone locator variant invalid")
+
+
+def oracle_cleanup_presence(phase: str, pending_present: bool, locator_present: bool, history_present: bool, tombstone_present: bool) -> None:
+    if phase in {"PREPARED_ACL_ENFORCED", "HISTORY_WRITTEN"}:
+        if not (pending_present and locator_present and not tombstone_present):
+            raise ContractError("cleanup prepared/history phase lost active pair")
+    elif phase == "CLEARED":
+        if pending_present or locator_present or not (history_present and tombstone_present):
+            raise ContractError("cleanup cleared phase partial/missing tombstone")
+    elif phase in {"ROLLBACK_REQUIRED", "ROLLED_BACK"}:
+        if not (pending_present and locator_present and not tombstone_present):
+            raise ContractError("cleanup rollback phase active pair missing")
+    else:
+        raise ContractError("cleanup phase invalid")
+
+
+def oracle_bootstrap_start(candidates: list[dict[str, Any]], intent_id: str, *, key_valid: bool, locator_present: bool, quarantine_present: bool, path_safe: bool, acl_ok: bool) -> dict[str, Any]:
+    if not path_safe or not acl_ok:
+        raise ContractError("bootstrap root/ACL/no-follow path failure")
+    if key_valid:
+        raise ContractError("valid K present; bootstrap forbidden use authorized migration")
+    if locator_present:
+        raise ContractError("bootstrap start not frozen: locator already exists; ordinary cleanup only")
+    if quarantine_present:
+        raise ContractError("bootstrap start not frozen: quarantine already exists")
+    matches = [x for x in candidates if x.get("intent_id") == intent_id and x is not None]
+    if len(matches) != 1:
+        raise ContractError("bootstrap UUID absent/nonunique or duplicate registry")
+    legacy = matches[0]
+    if legacy.get("schema_version") != "2.0" or legacy.get("contract_id") != OLD_CONTRACT_ID or "canonical_device_key" not in legacy:
+        raise ContractError("bootstrap strict 90c legacy schema required")
+    if any(k in legacy for k in ("device_ref", "migration_fact_id", "archive_fact_id")):
+        raise ContractError("bootstrap legacy record tampered with r1/new fields")
+    return legacy
+
+
+def oracle_inventory_or_auth_trust(record: dict[str, Any], *, inventory: bool = False, provenance_verified: bool = True, runtime_verified: bool = True) -> str:
+    alias = record.get("alias")
+    masked = record.get("masked_serial") or ""
+    ref = record.get("device_ref")
+    placeholder = alias == "[REDACTED]" or str(masked).startswith(("[REDACTED]", "[REDACTED_MAP_", "[REDACTED_SHA256_")) or (type(alias) is str and not re.fullmatch(r"device-[0-9a-f]{10}", alias))
+    if placeholder:
+        if ref is not None:
+            raise ContractError("placeholder with trusted nonnull ref forbidden")
+        if inventory:
+            return "UNTRUSTED_DISCOVERY_ONLY"
+        raise ContractError("untrusted placeholder forbidden in trusted authorization")
+    oracle_authorization_ok(record, runtime_verified=runtime_verified, provenance_verified=provenance_verified)
+    return "TRUSTED_KEYED_PROJECTION"
+
+
+def oracle_authorization_ok(record: dict[str, Any], *, runtime_verified: bool = True, provenance_verified: bool = True) -> None:
     if not valid_device_ref(record.get("device_ref")):
         raise ContractError("authorization device_ref full width required")
     if type(record.get("alias")) is not str or re.fullmatch(r"device-[0-9a-f]{10}", record["alias"]) is None:
         raise ContractError("authorization alias trusted keyed HMAC shape required")
     if type(record.get("masked_serial")) is not str or re.fullmatch(r"\[REDACTED_HMAC_[0-9a-f]{16}\]", record["masked_serial"]) is None:
         raise ContractError("authorization masked_serial trusted keyed HMAC shape required")
+    if not provenance_verified or not runtime_verified:
+        raise ContractError("shape-only alias/masked not runtime-verified trusted provenance")
 
 
-def oracle_authorize_migration(evidence: dict[str, Any], *, current_actor_binding: str = "owner-a", requested_actor_binding: str = "owner-a", scope: str = "LEGACY_2_0_MIGRATION") -> None:
+def oracle_authorize_migration(evidence: dict[str, Any], *, current_actor_binding: str = "owner-a", requested_actor_binding: str = "owner-a", scope: str = "LEGACY_2_0_MIGRATION", current_actor_kind: str = "STATE_ROOT_OWNER", current_qa_ref: str | None = None) -> None:
     if evidence.get("explicit_local_selection") is not True or evidence.get("single_transaction") is not True:
         raise ContractError("explicit single local migration authorization required")
     if evidence.get("operation_scope") != scope:
         raise ContractError("migration authorization scope mismatch")
     if evidence.get("actor_binding_digest") != requested_actor_binding or current_actor_binding != requested_actor_binding:
         raise ContractError("unauthorized migration actor")
+    if evidence.get("actor_kind") != current_actor_kind or evidence.get("qa_harness_ref") != current_qa_ref:
+        raise ContractError("unauthorized migration actor kind/task binding")
+    if current_actor_kind == "STATE_ROOT_OWNER":
+        if current_qa_ref is not None or evidence.get("authorization_source") != "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION":
+            raise ContractError("migration owner authorization source/task mismatch")
+    elif current_actor_kind == "AUTHORIZED_QA_HARNESS_OPERATOR":
+        if current_qa_ref is None or re.fullmatch(r"^task_[0-9a-f]{8,32}$", current_qa_ref) is None or evidence.get("authorization_source") != "QA_TASK_OPERATOR_AUTHORIZED_HARNESS":
+            raise ContractError("QA migration task binding required and source must match")
+    else:
+        raise ContractError("unauthorized migration actor kind")
 
 
 def validate_device_identity_policy(contract: dict[str, Any], schema: dict[str, Any]) -> None:
@@ -639,7 +887,7 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     tx = key["commitment_lifecycle"]["provisioning_transaction"]
     require(tx["virgin_only"] is True and tx["key_and_verifier_same_recoverable_transaction"] is True and tx["no_auto_repair"] is True and tx["acl_metadata_first"].startswith("Before K_install") and tx["journal_path"] == "auth/authority-map.commitment.journal.json" and tx["stages"] == ["PREPARED_ACL_ENFORCED", "KEY_COMMITTED", "COMMITMENT_COMMITTED", "VERIFIER_VERIFIED", "CLEARED"], "key commitment contention/recoverable/ACL-first transaction")
     up = key["commitment_lifecycle"]["pre_r1_upgrade"]
-    require(up["hash_current_existing_key_to_self_authorize"] is False and up["ordinary_auth_or_derive_may_upgrade"] is False and any("trusted backup/source" in x for x in up["required"]), "pre-r1 key upgrade never self-blesses")
+    require(up["hash_current_existing_key_to_self_authorize"] is False and up["ordinary_auth_or_derive_may_upgrade"] is False and any("closed VERIFIED_MATCH proof from trusted/owner" in x for x in up["required"]) and up["proof_schema_ref"] == "#/pre_r1_key_upgrade_proof_schema" and up["proof_verification_required"] is True and "Expired, future-dated" in up["replay_and_expiry"], "pre-r1 key upgrade closed proof/no self-bless")
     restore = key["commitment_lifecycle"]["backup_restore"]
     require(restore["restore_key_and_verifier_as_pair"] is True and restore["verify_match_constant_time"] is True and restore["mismatch_or_missing_pair"].startswith("INTERNAL_ERROR fail-closed"), "backup validates key+commitment pair")
 
@@ -684,8 +932,10 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     require("double migration" in authorization["recovery"]["forbid"] and "new Popen/write" in authorization["recovery"]["forbid"] and authorization["recovery"]["idempotent"] is True, "migration recovery no double/new write")
     consent = contract["local_operator_authorization_evidence_schema"]
     mj = contract["legacy_migration_journal_schema"]
-    require(consent["properties"]["explicit_local_selection"] == {"const": True} and consent["properties"]["single_transaction"] == {"const": True} and consent["properties"]["never_public"] == {"const": True} and set(consent["properties"]["operation_scope"]["enum"]) == {"LEGACY_2_0_MIGRATION", "R1_KEY_COMMITMENT_UPGRADE", "AUTHORIZED_LOCATOR_RECOVERY", "AUTHORIZED_KEY_PROVISIONING_RECOVERY"}, "operator consent closed scopes")
+    require(consent["properties"]["explicit_local_selection"] == {"const": True} and consent["properties"]["single_transaction"] == {"const": True} and consent["properties"]["never_public"] == {"const": True} and set(consent["properties"]["operation_scope"]["enum"]) == {"LEGACY_2_0_MIGRATION", "R1_KEY_COMMITMENT_UPGRADE", "AUTHORIZED_LOCATOR_RECOVERY", "AUTHORIZED_KEY_PROVISIONING_RECOVERY", "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"}, "operator consent closed scopes")
     require(mj["properties"]["tool_id"] == {"const": "adbflow.protected.local.legacy_migration"} and mj["properties"]["tool_version"] == {"const": "r1"} and mj["properties"]["never_public"] == {"const": True} and "authorization_evidence_sha256" in mj["required"] and "source_original_bytes_sha256" in mj["required"] and "prepared_pending_sha256" in mj["required"] and "epoch_state" in mj["required"], "migration journal input/output/authorization hashes")
+    for pinned in ("manifest_byte_length", "manifest_sha256", "backup_evidence_id", "backup_evidence_sha256", "backup_verified_status", "prepared_locator_byte_length", "qa_harness_ref"):
+        require(pinned in mj["required"], f"migration journal missing pinned field {pinned}")
 
     q = contract["legacy_2_0_quarantine_schema"]
     require(q["additionalProperties"] is False and q["properties"]["record_type"] == {"const": "legacy_2_0_quarantine_manifest"} and "original_payload" not in q["properties"] and q["properties"]["never_public"] == {"const": True}, "quarantine manifest no embedded payload")
@@ -700,6 +950,94 @@ def validate_rework_policy(contract: dict[str, Any], schema: dict[str, Any]) -> 
     for obj in public_objects:
         for path, key in walk_property_names(obj, "public"):
             require(key not in forbidden_public_raw_keys, f"public raw-record digest/length/internal path forbidden at {path}.{key}")
+
+    # H1: policy/projection/read prose must not instruct a public raw digest side channel.
+    durable_text = contract["local_disposition_policy"]["durable_commit"]["legacy_receipt"]
+    dispose_text = identity["public_projection"]["intent_dispose"]
+    export_text = contract["legacy_2_0_migration_policy"]["reads"]["history_archive_audit_export"]
+    basis_text = contract["local_write_semantics"]["legacy_local_disposition"]["basis"]
+    require("opaque OS-CSPRNG archive_fact_id" in durable_text and "Raw member SHA-256, byte length and internal refs are ACL manifest/journal/locator only" in durable_text and "forbidden in receipts, public reads and exports" in durable_text, "public durable receipt policy carries opaque fact/safe facts only")
+    require("opaque archive_fact_id and safe legacy facts" in dispose_text and "Public projection never contains raw-record digest, raw byte length or internal raw/manifest refs" in dispose_text, "public disposition projection forbids raw digest/length/internal path")
+    require("opaque archive_fact_id" in export_text and "must never serialize canonical, raw legacy bytes, raw-record digest or byte length, internal raw/manifest paths" in export_text, "safe legacy export forbids raw digest/length/internal path")
+    require("carries only opaque archive_fact_id plus safe facts" in basis_text and "Exact raw bytes/digest/length/refs remain ACL-internal" in basis_text, "public legacy receipt basis only opaque fact/safe facts")
+    stale_public_instructions = (
+        "safe legacy dispatch/verification/timestamp facts, exact raw member digest/length/refs",
+        "safe legacy facts and exact raw quarantine digest",
+        "summarize immutable legacy existence/provenance/digest",
+        "receipt carries only intent UUID, safe legacy dispatch/verification/timestamp facts, exact raw",
+        "receipt carries only intent UUID, safe facts, exact raw member digest/length/refs",
+    )
+    for text in (durable_text, dispose_text, export_text, basis_text, contract["local_disposition_policy"]["key_absent_unmigrated_legacy"]["archive_transaction"]):
+        for bad_instruction in stale_public_instructions:
+            require(bad_instruction not in text, f"public raw digest/length/path instruction reintroduced: {bad_instruction}")
+
+    # H2: opaque fact IDs are OS-CSPRNG UUIDv4 values with uniqueness and cross-record equality.
+    fact_policy = contract["opaque_fact_id_policy"]
+    require(fact_policy["policy_id"] == "OS_CSPRNG_OPAQUE_FACT_ID_UNIQUENESS_AND_BINDING" and "schema regex alone is insufficient" in fact_policy["shape"] and "OS CSPRNG" in fact_policy["entropy_requirement"] and "No reduction, truncation or deterministic construction" in fact_policy["entropy_requirement"], "opaque fact CSPRNG provenance policy")
+    for derived in ("raw legacy bytes", "canonical_device_key", "plaintext K_install", "device_ref", "timestamp", "hash of any prior fact/journal/manifest"):
+        require(derived in fact_policy["forbidden_derivation"], f"opaque fact deterministic derivation forbidden missing {derived}")
+    require(fact_policy["domains"]["migration_fact_id"]["must_all_equal"] is True and fact_policy["domains"]["archive_fact_id"]["must_all_equal"] is True and fact_policy["index"]["create_if_absent"] is True and fact_policy["index"]["overwrite_or_replace"] is False and "retries at most 8 fresh OS CSPRNG UUIDv4" in fact_policy["index"]["collision_policy"], "opaque fact uniqueness index/collision fail-closed policy")
+    fi = contract["opaque_fact_id_index_entry_schema"]
+    require(fi["additionalProperties"] is False and fi["properties"]["fact_domain"]["enum"] == ["migration_fact_id", "archive_fact_id"] and fi["properties"]["generation_source"] == {"const": "OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION"} and fi["properties"]["never_public"] == {"const": True} and "roles" in fi["required"] and "object_refs" in fi["required"] and "object_sha256" in fi["required"], "closed ACL opaque fact index schema")
+    require("archive_fact_id" in receipt["legacy_origin"]["properties"] and "archive_fact_id" in receipt["receipt_provenance"]["properties"] and receipt["legacy_origin"]["properties"]["archive_fact_id"] == receipt["receipt_provenance"]["properties"]["archive_fact_id"], "archive_fact_id present in both receipt copies")
+    require(q["properties"].get("fact_kind", {}).get("enum") == ["MIGRATION_2_0_TO_R1", "LEGACY_KEY_INDEPENDENT_DISPOSITION"] and "migration_fact_id" in q["properties"] and "archive_fact_id" in q["properties"] and "fact_kind" in q["required"] and "archive_fact_id" in q["required"], "quarantine manifest fact domain binding")
+    require("migration_fact_id" in contract["legacy_migration_journal_schema"]["required"] and "migration_fact_id" in contract["protected_internal_intent_locator_schema"]["properties"]["provenance"]["required"] and "migration_fact_id" in contract["pending_intent_schema"]["properties"]["provenance"]["required"], "migration_fact_id bound across pending/locator/manifest/journal")
+
+    # H3/H4: closed proof/evidence schema and journal pins.
+    proof = contract["pre_r1_key_upgrade_proof_schema"]
+    backup_ev = contract["migration_backup_evidence_schema"]
+    require(proof["additionalProperties"] is False and proof["properties"]["proof_kind"]["enum"] == ["TRUSTED_BACKUP_SOURCE", "PROTECTED_CANONICAL_CONSISTENCY"] and proof["properties"]["verification_result"] == {"const": "VERIFIED_MATCH"} and proof["properties"]["trusted_source_policy_version"] == {"const": "r1-authorized-upgrade-proof.v1"} and proof["properties"]["single_use"] == {"const": True} and proof["properties"]["never_public"] == {"const": True}, "closed pre-r1 upgrade proof schema")
+    for bound in ("key_sha256", "canonical_device_key_internal", "expected_device_ref", "expected_existing_keyed_alias", "expected_existing_keyed_masked_serial", "actor_binding_digest", "state_root_binding_digest", "authorization_evidence_sha256", "verified_at", "not_after", "consumed_at"):
+        require(bound in proof["required"], f"pre-r1 proof missing verified binding {bound}")
+    require(proof["properties"]["expected_existing_keyed_alias"]["pattern"] == "^device-[0-9a-f]{10}$" and proof["properties"]["expected_existing_keyed_masked_serial"]["pattern"] == "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$", "pre-r1 proof closed keyed alias/mask consistency")
+    require(backup_ev["additionalProperties"] is False and backup_ev["properties"]["verification_result"] == {"const": "VERIFIED_DURABLE_BACKUP_MATCH"} and backup_ev["properties"]["single_use"] == {"const": True} and backup_ev["properties"]["never_public"] == {"const": True}, "closed migration backup evidence schema")
+    for bound in ("backup_fact_id", "backup_source_binding_digest", "backup_manifest_sha256", "backup_manifest_byte_length", "subject_intent_id", "subject_original_bytes_sha256", "subject_original_byte_length", "actor_binding_digest", "state_root_binding_digest", "authorization_evidence_sha256", "qa_harness_ref", "verified_at", "not_after"):
+        require(bound in backup_ev["required"], f"migration backup evidence missing {bound}")
+    require("AUTHORIZED_QA_HARNESS_OPERATOR" in json.dumps(consent["allOf"]) and '"qa_harness_ref":{"type":"string"' in json.dumps(consent["allOf"], separators=(",", ":")).replace(" ", ""), "QA authorization schema must require nonempty task binding")
+    require(contract["legacy_2_0_migration_policy"]["authorization_and_trigger"]["backup_evidence_schema_ref"] == "#/migration_backup_evidence_schema" and "verified backup evidence ID/exact bytes/status/not_after" in " ".join(authorization["recovery"]["must_verify"]), "migration backup evidence bound in authorization/recovery")
+    for pin in ("manifest_byte_length", "manifest_sha256", "backup_evidence_id", "backup_evidence_sha256", "backup_evidence_byte_length", "backup_verified_status", "backup_not_after", "prepared_pending_digest_input", "prepared_locator_byte_length", "prepared_locator_digest_input"):
+        require(pin in mj["required"], f"migration journal immutable pin missing {pin}")
+    require(mj["properties"]["manifest_digest_input"] == {"const": "EXACT_MANIFEST_JSON_V1_BYTES_SHA256"} and mj["properties"]["prepared_locator_digest_input"] == {"const": "EXACT_LOCATOR_JSON_V1_BYTES_SHA256"} and mj["properties"]["backup_verified_status"] == {"const": "VERIFIED_DURABLE_BACKUP_MATCH"}, "journal manifest/locator/backup digest inputs")
+    require("manifest exact committed byte length/SHA256 pinned before commit" in " ".join(authorization["recovery"]["must_verify"]) and "self-consistent rewritten artifact does not match the committed pin" in authorization["recovery"]["phase_compare"] and list(authorization["recovery"]["forbid"]) == ["double migration", "overwrite raw quarantine member/manifest", "fact loss", "fingerprint a new K", "new Popen/write"], "migration recovery recomputes immutable pins/no double/new write")
+    require("rename ambiguity after disk-full" in authorization["crash_phases"][5]["disk_possible"] and "exactly one committed active representation" in authorization["crash_phases"][5]["allowed"], "migration active-slot ambiguity explicit recovery")
+
+    # M1: conditioned tombstone and cleanup journal exact byte streams.
+    require(tomb["properties"]["history_digest_input"] == {"const": "EXACT_COMMITTED_HISTORY_RECORD_JSON_V1_BYTES_SHA256"} and "archive_fact_id" in tomb["required"] and "history_record_byte_length" in tomb["required"] and "last_pending_record_byte_length" in tomb["required"], "tombstone exact history/pending byte digest inputs")
+    tc = json.dumps(tomb["allOf"], ensure_ascii=False, separators=(",", ":"))
+    require("R1_KEYED_LOCATOR" in tc and "LEGACY_KEY_INDEPENDENT_LOCATOR" in tc and "local_disposition_audit" in tc and "legacy_local_disposition_receipt" in tc and "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256" in tc and "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256" in tc, "tombstone variant/device_ref/history/archive fact conditional mapping")
+    cj = contract["locator_cleanup_journal_schema"]
+    require(cj["additionalProperties"] is False and cj["properties"]["never_public"] == {"const": True} and "history_record_byte_length" in cj["required"] and "history_record_sha256" in cj["required"] and "tombstone_byte_length" in cj["required"] and "tombstone_sha256" in cj["required"] and "locator_sha256" in cj["required"] and "last_pending_record_sha256" in cj["required"], "cleanup journal closed exact history/tombstone/locator pins")
+    require(ilp["cleanup_transaction"]["journal_schema_ref"] == "#/locator_cleanup_journal_schema" and "journal pins exact committed history/receipt bytes" in ilp["cleanup_transaction"]["journal_pins"] and "same_journal_idempotence" in ilp["cleanup_transaction"], "locator cleanup same-journal pins/idempotence policy")
+
+    # QA-84D-02: explicit key-free bootstrap from the real no-K/no-locator/no-quarantine start state.
+    bootstrap_policy = contract["key_free_legacy_bootstrap_policy"]
+    bootstrap_entry = bootstrap_policy["entry"]
+    require(bootstrap_policy["policy_id"] == "QA84D_02_EXPLICIT_KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION" and bootstrap_entry["public_adb_operation"] is False and bootstrap_entry["in_14_operations_or_exit_catalog"] is False and bootstrap_entry["accepts_user_path"] is False and bootstrap_entry["explicit_local_selection"] is True, "protected explicit key-free bootstrap entry")
+    require(set(bootstrap_entry["not_available_through"]) >= {"startup", "ordinary intent.list/read/stat", "auth update", "ordinary write", "ordinary read-only recovery check"} and "raw serial" in bootstrap_entry["no_dependency_on"] and "K_install" in bootstrap_entry["no_dependency_on"] and "device_ref" in bootstrap_entry["no_dependency_on"] and "transport" in bootstrap_entry["no_dependency_on"], "bootstrap no-auto/no K/ref/transport dependency")
+    start_state = bootstrap_policy["start_state"]
+    start_text = " ".join(start_state["required"])
+    require("exact frozen 90c schema 2.0 active pending" in start_text and "no K_install or unavailable K_install" in start_text and "no existing r1/legacy internal locator required" in start_text and "no bootstrap quarantine/manifest/receipt/tombstone yet" in start_text and "unique strict legacy record" in start_text, "bootstrap exact no-K/no-locator/no-quarantine start state")
+    require("Do not use bootstrap" in start_state["effective_valid_K_present"] and "user path" in start_state["lookup"] and set(start_state["path_checks"]) >= {"root-confined canonical state root", "current-user ACL", "regular file", "no symlink/junction/reparse/hardlink/alternate stream"} and "generic/MAP/key-slice" in start_state["strict_record_validation"], "bootstrap valid-K boundary/internal safe path/untrusted display")
+    require(start_state["failure_outcome"] == {"reason_code": "INTERNAL_ERROR", "state": "FAIL", "exit_code": 30, "verified": None, "write_dispatched": False, "observed_transition": False, "pending_effect": "EXISTING_UNCHANGED"}, "bootstrap fail-closed outcome/pending unchanged")
+    btx = bootstrap_policy["transaction"]
+    require(btx["journal_schema_ref"] == "#/locator_cleanup_journal_schema" and btx["journal_operation_kind"] == "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION" and btx["normal_preexisting_locator_rule"].startswith("Ordinary operations still refuse missing/uninitialized locator") and btx["phases"] == ["BOOTSTRAP_PREPARED_ACL_ENFORCED", "BOOTSTRAP_RAW_WRITTEN", "BOOTSTRAP_MANIFEST_WRITTEN", "BOOTSTRAP_LOCATOR_RECEIPT_WRITTEN", "BOOTSTRAP_TOMBSTONE_WRITTEN", "BOOTSTRAP_ACTIVE_CLEARED"], "bootstrap single recoverable journal/phases")
+    require(btx["no_early_clear"] is True and len(btx["no_r1_output"]) == 5 and "no fabricated device_ref" in btx["no_r1_output"] and "no Popen/write" in btx["no_r1_output"] and "retains original active legacy facts" in btx["interruption"] and "OS-CSPRNG UUIDv4" in btx["fact_id"], "bootstrap persist-before-clear/no r1/no fake ref/fact policy")
+    brecovery = bootstrap_policy["recovery"]
+    require(brecovery["explicit_rerun_or_rollback"] is True and brecovery["idempotent"] is True and all(any(token in x for x in brecovery["must_verify"]) for token in ("raw original length/hash/ref", "manifest byte length/hash/ref", "locator byte length/hash/ref", "receipt byte length/hash/ref", "tombstone byte length/hash/ref", "archive_fact_id equality", "actor/task/root/evidence")), "bootstrap recovery verifies all pinned artifacts/actor/fact")
+    require(len(brecovery["forbid"]) == 6 and "double disposition" in brecovery["forbid"] and "silent auto recovery" in brecovery["forbid"] and brecovery["lock_busy"].startswith("DEVICE_LOCKED"), "bootstrap no double/silent/lock steal")
+    require(contract["local_disposition_policy"]["key_absent_unmigrated_legacy"]["bootstrap_policy_ref"] == "#/key_free_legacy_bootstrap_policy" and any("no legacy locator exists" in x for x in contract["local_disposition_policy"]["key_absent_unmigrated_legacy"]["requires"]), "key-free disposition references bootstrap only when locator absent")
+    require(set(cj["properties"]["operation_kind"]["enum"]) == {"LOCATOR_CLEANUP", "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"} and "BOOTSTRAP_ACTIVE_CLEARED" in cj["properties"]["phase"]["enum"] and "manifest_byte_length" in cj["required"] and "bootstrap_source_sha256" in cj["required"], "cleanup journal carries complete bootstrap pins/phases")
+
+    # QA-84D-03: mandatory runtime provenance gate, never schema shape alone.
+    gate = contract["runtime_trusted_display_gate_policy"]
+    require(gate["policy_id"] == "QA84D_03_RUNTIME_PROVENANCE_NOT_SCHEMA_SHAPE" and gate["status"] == "MANDATORY_FUTURE_AUTHORIZED_RUNTIME_AND_FAKE_ROOT_QA_GATE_NOT_CLAIMED_BY_THIS_CANDIDATE" and gate["rule"].startswith("A regex/shape match never proves trusted keyed identity"), "runtime provenance vs shape gate mandatory status")
+    require(gate["inventory_placeholder"]["trusted"] is False and gate["inventory_placeholder"]["device_ref_must_be_null"] is True and "[REDACTED_MAP_...]" in " ".join(gate["inventory_placeholder"]["forbidden_combinations"]) and "placeholder plus trusted-looking ref" in gate["forbidden_equivalence"], "inventory placeholder/ref exclusion policy")
+    require("placeholder with nonnull trusted ref is forbidden" in contract["data_shapes"]["inventory_item"]["properties"]["device_ref"]["placeholder_rule"] and "never satisfies trusted metadata or persistence" in contract["data_shapes"]["inventory_item"]["properties"]["device_ref"]["placeholder_rule"], "inventory placeholder schema/contract exclusion")
+    inv_x = json.dumps(schema["$defs"]["inventory_item"].get("allOf", []), ensure_ascii=False, separators=(",", ":"))
+    require("REDACTED_(?:MAP|SHA256)" in inv_x and "Inventory placeholder/MAP output is discovery-only and never co-occurs with a trusted nonnull device_ref" in inv_x, "inventory JSON Schema rejects placeholder plus trusted ref co-occurrence")
+    accept_ids_now = {x["id"] for x in identity["runtime_and_oracle_requirements"]["acceptance_cases"]}
+    reject_ids_now = {x["id"] for x in identity["runtime_and_oracle_requirements"]["reject_cases"]}
+    require({"placeholder_discovery_only_null_ref", "runtime_verified_trusted_hmac_provenance"} <= accept_ids_now and {"placeholder_with_trusted_nonnull_ref", "shape_only_alias_claimed_runtime_trusted"} <= reject_ids_now, "runtime provenance gate acceptance/rejection cases")
     auth_shape = contract["data_shapes"]["authorization"]["properties"]
     require(auth_shape["alias"]["pattern"] == "^device-[0-9a-f]{10}$" and auth_shape["masked_serial"]["pattern"] == "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$", "authorization contract trusted keyed display patterns")
     require(schema["$defs"]["authorization"]["properties"]["alias"]["pattern"] == "^device-[0-9a-f]{10}$" and schema["$defs"]["authorization"]["properties"]["masked_serial"]["pattern"] == "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$", "authorization schema trusted keyed display patterns")
@@ -727,7 +1065,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "delivery_scope": "Contract JSON, structural schema, generated readable contract/review, renderer and validator candidate only; no production runtime, official tests, certification, QA or real-device change.",
         "required_review_before_authority": ["ARCHITECT_SEMANTIC_SIGNOFF", "ARCHITECT_RELEASE_DECISION", "INDEPENDENT_QA_VALIDATION"],
         "unsigned": True,
-        "candidate_iteration": "r1-review-rework-1",
+        "candidate_iteration": "r1-review-rework-2",
         "supersedes_candidate_commit": REWORKED_CANDIDATE_COMMIT,
         "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY",
     }, "revision metadata")
@@ -770,6 +1108,9 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
         "legacy_migration_journal_schema", "legacy_local_disposition_receipt_schema",
         "protected_internal_legacy_intent_locator_schema", "internal_intent_locator_tombstone_schema",
         "internal_intent_locator_policy", "byte_stream_digest_policy",
+        "opaque_fact_id_policy", "opaque_fact_id_index_entry_schema", "pre_r1_key_upgrade_proof_schema",
+        "migration_backup_evidence_schema", "locator_cleanup_journal_schema",
+        "key_free_legacy_bootstrap_policy", "runtime_trusted_display_gate_policy",
     ]
     projection = {key: contract[key] for key in semantic_keys}
     projection_sha = hashlib.sha256(json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -1010,7 +1351,7 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     for token in ("fabricate device_ref", "promote generic/MAP/key-slice display", "perform migration implicitly", "emit canonical"):
         require(token in legacy_close["forbidden"], f"legacy closure prohibition missing {token}")
     require("legacy-local-disposition-recorded.json" in legacy_variant["history_path"] and "original.bin" in legacy_variant["preserves"] and "manifest" in legacy_variant["preserves"], "legacy receipt/raw archive artifacts")
-    require("LEGACY_2_0_KEY_INDEPENDENT_RECEIPT never inserts legacy bytes" in commit["original_pending"] and "canonical-free receipt" in commit["legacy_receipt"], "legacy receipt never enters r1 audit")
+    require("LEGACY_2_0_KEY_INDEPENDENT_RECEIPT never inserts legacy bytes" in commit["original_pending"] and "canonical-free public receipt" in commit["legacy_receipt"], "legacy receipt never enters r1 audit")
     require(local["reason_whitelist"] == ["LOCAL_DISPOSITION_RECORDED", "NO_PENDING_INTENT", "DEVICE_LOCKED", "INTERNAL_ERROR"], "local reason whitelist")
     audit = contract["local_disposition_audit_schema"]
     require(audit["additionalProperties"] is False, "audit schema closed")
@@ -1189,7 +1530,7 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "NOT_AUTHORIZED_BY_THIS_CANDIDATE", "schema no release/implementation claim")
     require(candidate_meta.get("supersedes_historical_commit") == OLD_COMMIT and candidate_meta.get("canonical_v1_lf_sha256") == V1_SHA256, "schema historical commit/v1 hash")
     require(candidate_meta.get("public_schema_forbidden_canonical_device_key") is True and candidate_meta.get("public_device_ref_full_width_keyed_hmac_sha256") is True and candidate_meta.get("legacy_2_0_records_are_versioned_and_never_silently_rewritten") is True, "schema Option1 metadata")
-    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-1" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("raw_quarantine_member_separate_from_manifest") is True and candidate_meta.get("explicit_authorized_migration_only") is True and candidate_meta.get("locator_exact_bytes_digest_required") is True and candidate_meta.get("authorization_trusted_display_closed") is True, "schema rework metadata")
+    require(candidate_meta.get("candidate_iteration") == "r1-review-rework-2" and candidate_meta.get("supersedes_candidate_commit") == REWORKED_CANDIDATE_COMMIT and candidate_meta.get("no_active_release_confirmation") is True and candidate_meta.get("acl_internal_key_commitment_required") is True and candidate_meta.get("legacy_key_independent_disposition_receipt") is True and candidate_meta.get("no_public_raw_record_digest") is True and candidate_meta.get("opaque_fact_id_os_csprng_binding") is True and candidate_meta.get("closed_pre_r1_upgrade_proof_required") is True and candidate_meta.get("closed_migration_backup_evidence_required") is True and candidate_meta.get("journal_manifest_and_backup_pins") is True and candidate_meta.get("tombstone_exact_bytes_and_variant_mapping") is True, "schema rework2 metadata")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
     require(set(schema["required"]) == set(contract["envelope_fields"]) and len(schema["required"]) == len(set(schema["required"])), "schema required field drift")
@@ -1217,6 +1558,10 @@ def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[s
     require(schema["$defs"]["local_operator_authorization_evidence"] == contract["local_operator_authorization_evidence_schema"], "operator authorization schema drift")
     require(schema["$defs"]["legacy_migration_journal"] == contract["legacy_migration_journal_schema"], "migration journal schema drift")
     require(schema["$defs"]["legacy_local_disposition_receipt"] == contract["legacy_local_disposition_receipt_schema"], "legacy disposition receipt schema drift")
+    require(schema["$defs"]["opaque_fact_id_index_entry"] == contract["opaque_fact_id_index_entry_schema"], "opaque fact index schema drift")
+    require(schema["$defs"]["pre_r1_key_upgrade_proof"] == contract["pre_r1_key_upgrade_proof_schema"], "pre-r1 proof schema drift")
+    require(schema["$defs"]["migration_backup_evidence"] == contract["migration_backup_evidence_schema"], "migration backup evidence schema drift")
+    require(schema["$defs"]["locator_cleanup_journal"] == contract["locator_cleanup_journal_schema"], "locator cleanup journal schema drift")
     require(schema["$defs"]["local_disposition_response"]["anyOf"] == [{"$ref": "#/$defs/local_disposition_audit"}, {"$ref": "#/$defs/legacy_local_disposition_receipt"}], "local disposition response schema union")
     require(schema["$defs"]["data_root"]["properties"]["dispositions"]["items"] == {"$ref": "#/$defs/local_disposition_response"}, "data_root disposition response union")
     require(schema["$defs"]["device_object"]["properties"]["device_ref"] == {"type": "string", "pattern": HEX64}, "schema device_object device_ref")
@@ -1347,7 +1692,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     run("legacy public receipt raw digest reintroduced rejected", "legacy public receipt hides raw digest/length/internal paths", lambda c, s: c["legacy_local_disposition_receipt_schema"]["properties"]["legacy_origin"]["properties"].__setitem__("raw_member_sha256", {"type": "string", "pattern": HEX64}))
     run("migrated provenance raw internal path reintroduced rejected", "public provenance contains opaque fact/version markers only", lambda c, s: [c["record_provenance_schema"]["properties"].__setitem__("quarantine_manifest_ref", {"type": "string"}), c["pending_intent_schema"]["properties"]["provenance"]["properties"].__setitem__("quarantine_manifest_ref", {"type": "string"}), c["protected_internal_intent_locator_schema"]["properties"]["provenance"]["properties"].__setitem__("quarantine_manifest_ref", {"type": "string"})])
     run("frozen runtime falsely claims authority-map key exists rejected", "authority-map.key runtime status/provenance precondition", lambda c, s: c["device_identity_policy"]["installation_identity_key"]["key_identity_status"].__setitem__("frozen_7939_runtime_contains_authority_map_key", True))
-    run("pre-r1 key blind self-bless upgrade rejected", "pre-r1 key upgrade never self-blesses", lambda c, s: c["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["pre_r1_upgrade"].__setitem__("hash_current_existing_key_to_self_authorize", True))
+    run("pre-r1 key blind self-bless upgrade rejected", "pre-r1 key upgrade closed proof/no self-bless", lambda c, s: c["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["pre_r1_upgrade"].__setitem__("hash_current_existing_key_to_self_authorize", True))
     run("key commitment wrong HMAC domain rejected", "key commitment exact narrow domain/path", lambda c, s: c["device_identity_policy"]["installation_identity_key"]["key_commitment"].__setitem__("hmac_domain", "adbflow.install.device_ref.v1\\x00"))
     run("key commitment not constant-time rejected", "key commitment constant-time/same-user boundary", lambda c, s: c["device_identity_policy"]["installation_identity_key"]["key_commitment"].__setitem__("comparison", "prefix-equals"))
     run("frozen unsalted display falsely marked planned keyed rejected", "device_ref domain/encoding/planned display status", lambda c, s: c["device_identity_policy"]["device_ref"]["domain_separation"].__setitem__("r1_display_implementation_status", "EXISTING_FROZEN_KEYED_RUNTIME"))
@@ -1365,6 +1710,37 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     run("schema pending safe provenance raw digest reintroduced rejected", "pending provenance public-safe schema sync", lambda c, s: s["$defs"]["pending_intent"]["properties"]["provenance"]["properties"].__setitem__("original_record_sha256", {"type": "string"}))
     run("schema legacy receipt raw digest reintroduced rejected", "public raw-record digest/length/internal path forbidden", lambda c, s: s["$defs"]["legacy_local_disposition_receipt"]["properties"]["legacy_origin"]["properties"].__setitem__("raw_member_sha256", {"type": "string"}))
     run("noncanonical Unicode raw fixture tampered rejected", "raw legacy fixture exact bytes", lambda c, s: c["byte_stream_digest_policy"]["fixture"].__setitem__("raw_text_utf8", '{"record_type":"pending_write_intent","schema_version":"2.0"}'))
+
+    # H1-H4/M1 and QA-84D targeted structural injections.
+    run("public receipt raw digest instruction reintroduced rejected", "public raw digest/length/path instruction reintroduced", lambda c, s: c["local_disposition_policy"]["durable_commit"].__setitem__("legacy_receipt", c["local_disposition_policy"]["durable_commit"]["legacy_receipt"] + " receipt carries only intent UUID, safe facts, exact raw member digest/length/refs"))
+    run("public dispose exact raw digest instruction reintroduced rejected", "public disposition projection forbids raw digest/length/internal path", lambda c, s: c["device_identity_policy"]["public_projection"].__setitem__("intent_dispose", "receipt contains safe facts and exact raw quarantine digest"))
+    run("safe legacy export raw digest instruction reintroduced rejected", "safe legacy export forbids raw digest/length/internal path", lambda c, s: c["legacy_2_0_migration_policy"]["reads"].__setitem__("history_archive_audit_export", "safe read may summarize immutable legacy existence/provenance/digest"))
+    run("legacy receipt basis raw digest instruction reintroduced rejected", "public legacy receipt basis only opaque fact/safe facts", lambda c, s: c["local_write_semantics"]["legacy_local_disposition"].__setitem__("basis", "public receipt carries exact raw bytes/digest/length/refs"))
+    run("fact ID deterministic generation source accepted rejected", "closed ACL opaque fact index schema", lambda c, s: c["opaque_fact_id_index_entry_schema"]["properties"].__setitem__("generation_source", {"const": "SHA256_OF_RAW_LEGACY_BYTES"}))
+    run("fact ID raw-derived source permitted rejected", "opaque fact deterministic derivation forbidden missing raw legacy bytes", lambda c, s: c["opaque_fact_id_policy"]["forbidden_derivation"].remove("raw legacy bytes"))
+    run("receipt archive fact second copy missing rejected", "archive_fact_id present in both receipt copies", lambda c, s: c["legacy_local_disposition_receipt_schema"]["properties"]["receipt_provenance"]["properties"].pop("archive_fact_id"))
+    run("pre-r1 proof verification failure accepted rejected", "closed pre-r1 upgrade proof schema", lambda c, s: c["pre_r1_key_upgrade_proof_schema"]["properties"].__setitem__("verification_result", {"const": "UNVERIFIED"}))
+    run("pre-r1 proof key identity binding omitted rejected", "pre-r1 proof missing verified binding key_sha256", lambda c, s: c["pre_r1_key_upgrade_proof_schema"]["required"].remove("key_sha256"))
+    run("pre-r1 proof alias consistency weakened rejected", "pre-r1 proof closed keyed alias/mask consistency", lambda c, s: c["pre_r1_key_upgrade_proof_schema"]["properties"]["expected_existing_keyed_alias"].__setitem__("pattern", "^.*$"))
+    run("migration backup unverified result accepted rejected", "closed migration backup evidence schema", lambda c, s: c["migration_backup_evidence_schema"]["properties"].__setitem__("verification_result", {"const": "UNVERIFIED"}))
+    run("QA authorization task binding weakened rejected", "QA authorization schema must require nonempty task binding", lambda c, s: c["local_operator_authorization_evidence_schema"]["allOf"][1]["then"]["properties"]["qa_harness_ref"].__setitem__("type", "null"))
+    run("migration journal manifest SHA pin omitted rejected", "migration journal missing pinned field manifest_sha256", lambda c, s: c["legacy_migration_journal_schema"]["required"].remove("manifest_sha256"))
+    run("migration journal backup verified status weakened rejected", "journal manifest/locator/backup digest inputs", lambda c, s: c["legacy_migration_journal_schema"]["properties"].__setitem__("backup_verified_status", {"const": "UNVERIFIED"}))
+    run("quarantine manifest fact domain binding removed rejected", "quarantine manifest fact domain binding", lambda c, s: c["legacy_2_0_quarantine_schema"]["properties"].pop("fact_kind"))
+    run("tombstone exact digest input weakened rejected", "tombstone exact history/pending byte digest inputs", lambda c, s: c["internal_intent_locator_tombstone_schema"]["properties"].__setitem__("history_digest_input", {"const": "UNSPECIFIED_JSON"}))
+    run("tombstone variant mapping removed rejected", "tombstone variant/device_ref/history/archive fact conditional mapping", lambda c, s: c["internal_intent_locator_tombstone_schema"].__setitem__("allOf", []))
+    run("cleanup journal tombstone digest pin omitted rejected", "cleanup journal closed exact history/tombstone/locator pins", lambda c, s: c["locator_cleanup_journal_schema"]["required"].remove("tombstone_sha256"))
+    run("cleanup journal schema reference weakened rejected", "locator cleanup same-journal pins/idempotence policy", lambda c, s: c["internal_intent_locator_policy"]["cleanup_transaction"].__setitem__("journal_schema_ref", "#/unclosed"))
+    run("key-free bootstrap entry exposed publicly rejected", "protected explicit key-free bootstrap entry", lambda c, s: c["key_free_legacy_bootstrap_policy"]["entry"].__setitem__("public_adb_operation", True))
+    run("key-free bootstrap start no-K premise weakened rejected", "bootstrap exact no-K/no-locator/no-quarantine start state", lambda c, s: c["key_free_legacy_bootstrap_policy"]["start_state"]["required"].remove("no K_install or unavailable K_install"))
+    run("key-free bootstrap active-clear phase omitted rejected", "bootstrap single recoverable journal/phases", lambda c, s: c["key_free_legacy_bootstrap_policy"]["transaction"]["phases"].pop())
+    run("key-free bootstrap early active clear allowed rejected", "bootstrap persist-before-clear/no r1/no fake ref/fact policy", lambda c, s: c["key_free_legacy_bootstrap_policy"]["transaction"].__setitem__("no_early_clear", False))
+    run("key-free bootstrap lock steal allowed rejected", "bootstrap no double/silent/lock steal", lambda c, s: c["key_free_legacy_bootstrap_policy"]["recovery"].__setitem__("lock_busy", "retry_force_lock"))
+    run("cleanup journal bootstrap operation omitted rejected", "cleanup journal carries complete bootstrap pins/phases", lambda c, s: c["locator_cleanup_journal_schema"]["properties"]["operation_kind"].__setitem__("enum", ["LOCATOR_CLEANUP"]))
+    run("runtime gate trusted placeholder allowed rejected", "inventory placeholder/ref exclusion policy", lambda c, s: c["runtime_trusted_display_gate_policy"]["inventory_placeholder"].__setitem__("trusted", True))
+    run("inventory placeholder trusted-ref schema condition removed rejected", "inventory JSON Schema rejects placeholder plus trusted ref co-occurrence", lambda c, s: s["$defs"]["inventory_item"].__setitem__("allOf", []))
+    run("inventory placeholder ref rule weakened rejected", "inventory placeholder schema/contract exclusion", lambda c, s: c["data_shapes"]["inventory_item"]["properties"]["device_ref"].__setitem__("placeholder_rule", "placeholder may carry trusted ref"))
+    run("runtime gate negative case coverage removed rejected", "runtime provenance gate acceptance/rejection cases", lambda c, s: c["device_identity_policy"]["runtime_and_oracle_requirements"]["reject_cases"].remove(next(x for x in c["device_identity_policy"]["runtime_and_oracle_requirements"]["reject_cases"] if x["id"] == "placeholder_with_trusted_nonnull_ref")))
 
     # Executed runtime/oracle model. These are independent byte/HMAC checks and
     # do not import production runtime code.
@@ -1418,6 +1794,13 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
             record(name, expected, f"UNEXPECTED_{type(exc).__name__}: {exc}")
         else:
             record(name, expected, "NO_EXCEPTION")
+
+    def cleanup_with_tombstone_pin(tomb: dict[str, Any], journal: dict[str, Any], history: dict[str, Any], pending: dict[str, Any] | bytes, locator: dict[str, Any], *, manifest_bytes: bytes | None = None) -> None:
+        tomb_bytes = canonical_v1_bytes(tomb)
+        updated = copy.deepcopy(journal)
+        updated["tombstone_byte_length"] = len(tomb_bytes)
+        updated["tombstone_sha256"] = hashlib.sha256(tomb_bytes).hexdigest()
+        oracle_cleanup_bundle_ok(tomb, updated, history, pending, locator, manifest_bytes=manifest_bytes)
 
     expect_ok("oracle same install same device stable", lambda: None if oracle_device_ref(key1, canonical) == ref1 else False)
     expect_ok("oracle cross install same device independent", lambda: None if oracle_device_ref(key2, canonical) != ref1 else False)
@@ -1579,6 +1962,162 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     expect_reject("oracle different actor migration recovery rejected", "unauthorized migration recovery actor", lambda: oracle_recover_journal(migration_journal, evidence_owner, "owner-b"))
     bad_journal = copy.deepcopy(migration_journal); bad_journal["authorization_evidence_sha256"] = "f" * 64
     expect_reject("oracle journal/evidence recovery mismatch rejected", "migration recovery journal/evidence mismatch", lambda: oracle_recover_journal(bad_journal, evidence_owner, "owner-a"))
+
+    # H2: opaque fact ID CSPRNG shape source, collision/replay and cross-record binding.
+    fact_a = "12121212-1212-4121-8121-121212121212"
+    fact_b = "34343434-3434-4343-8343-343434343434"
+    expect_ok("oracle fresh OS CSPRNG UUIDv4 fact accepted", lambda: oracle_fact_id(fact_a, domain="migration_fact_id", generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION"))
+    digest_shaped_uuid = fact_a
+    expect_reject("oracle deterministic digest-shaped UUID fact rejected", "deterministic/derived opaque fact ID forbidden", lambda: oracle_fact_id(digest_shaped_uuid, domain="migration_fact_id", generation_source="SHA256_RAW_DERIVED"))
+    expect_reject("oracle reserved fact ID collision rejected", "opaque fact ID collision/reuse fail closed", lambda: oracle_fact_id(fact_a, domain="migration_fact_id", generation_source="OS_CSPRNG_FRESH_UUIDV4_AT_LOCKED_CREATION", reserved={fact_a}))
+    expect_reject("oracle CSPRNG collision retry uses fresh candidate", "opaque fact ID collision retry fresh candidate", lambda: oracle_fact_csprng_retry(fact_a, {fact_a}, entropy_source="OS_CSPRNG", attempt=0))
+    expect_reject("oracle CSPRNG collision retry limit fail closed", "opaque fact CSPRNG collision retry limit exceeded", lambda: oracle_fact_csprng_retry(fact_b, set(), entropy_source="OS_CSPRNG", attempt=8))
+    expect_reject("oracle non-CSPRNG retry source rejected", "deterministic/derived opaque fact ID forbidden", lambda: oracle_fact_csprng_retry(fact_b, set(), entropy_source="raw_sha256", attempt=0))
+    expect_ok("oracle migration_fact_id equal across four roles accepted", lambda: oracle_fact_binding("migration_fact_id", migration_fact_id, {"pending": migration_fact_id, "locator": migration_fact_id, "manifest": migration_fact_id, "journal": migration_fact_id}))
+    expect_reject("oracle migration_fact_id cross-record mismatch rejected", "opaque fact ID cross-record mismatch", lambda: oracle_fact_binding("migration_fact_id", migration_fact_id, {"pending": migration_fact_id, "locator": fact_a, "manifest": migration_fact_id, "journal": migration_fact_id}))
+    expect_reject("oracle migration_fact_id role missing rejected", "opaque fact ID required roles missing/extra", lambda: oracle_fact_binding("migration_fact_id", migration_fact_id, {"pending": migration_fact_id, "manifest": migration_fact_id, "journal": migration_fact_id}))
+    expect_ok("oracle archive_fact_id equal across receipt/manifest/journal/tombstone roles accepted", lambda: oracle_fact_binding("archive_fact_id", archive_fact, {"receipt_origin": archive_fact, "receipt_provenance": archive_fact, "manifest": archive_fact, "journal": archive_fact, "tombstone": archive_fact}))
+    bad_receipt_copy = copy.deepcopy(receipt_armed); bad_receipt_copy["receipt_provenance"]["archive_fact_id"] = fact_b
+    expect_reject("oracle receipt two archive_fact_id copies mismatch rejected", "legacy receipt archive_fact_id copies mismatch", lambda: oracle_legacy_receipt_ok(bad_receipt_copy, legacy_pending))
+
+    # H3: closed pre-r1 proof and migration backup evidence positive/negative controls.
+    bind_a, bind_b, bind_c, bind_d, bind_e = "a" * 64, "b" * 64, "c" * 64, "d" * 64, "e" * 64
+    key_sha = hashlib.sha256(key1).hexdigest()
+    backup_manifest_bytes = canonical_v1_bytes({"record_type": "trusted_backup_manifest", "key_sha256": key_sha, "owner": "verified-source"})
+    proof_id = "77777777-7777-4777-8777-777777777777"
+    proof_base = {"record_type": "pre_r1_key_upgrade_proof", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "proof_id": proof_id, "proof_kind": "TRUSTED_BACKUP_SOURCE", "issuer_kind": "STATE_ROOT_OWNER", "issuer_binding_digest": bind_c, "actor_binding_digest": bind_a, "state_root_binding_digest": bind_b, "authorization_source": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP", "qa_harness_ref": None, "authorization_evidence_sha256": bind_d, "key_byte_length": 32, "key_sha256": key_sha, "canonical_device_key_internal": canonical, "expected_device_ref": ref1, "expected_existing_keyed_alias": alias, "expected_existing_keyed_masked_serial": masked, "backup_fact_id": archive_fact, "backup_manifest_sha256": hashlib.sha256(backup_manifest_bytes).hexdigest(), "backup_manifest_byte_length": len(backup_manifest_bytes), "protected_consistency_basis": None, "trusted_source_policy_version": "r1-authorized-upgrade-proof.v1", "verification_result": "VERIFIED_MATCH", "verification_tool_id": "adbflow.protected.pre_r1_key_proof", "verification_tool_version": "r1", "verified_at": "t0", "not_after": "t1", "single_use": True, "consumed_at": None, "never_public": True}
+    proof_kwargs = {"now": 0, "consumed": set(), "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "backup_manifest_bytes": backup_manifest_bytes, "authorization_evidence_sha256": bind_d, "expected_actor_binding": bind_a, "expected_root_binding": bind_b}
+    expect_ok("oracle trusted owner pre-r1 upgrade proof accepted", lambda: None if oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, **proof_kwargs) == "AUTHORIZED_PRE_R1_UPGRADE_VERIFIED" else False)
+    proof_qa = copy.deepcopy(proof_base); proof_qa["issuer_kind"] = "AUTHORIZED_QA_HARNESS_OPERATOR"; proof_qa["authorization_source"] = "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"; proof_qa["qa_harness_ref"] = "task_da1e04f3b99b"
+    qa_proof_kwargs = dict(proof_kwargs); qa_proof_kwargs.update({"actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b"})
+    expect_ok("oracle task-bound QA pre-r1 upgrade proof accepted", lambda: None if oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_qa), key1, canonical, alias, masked, ref1, **qa_proof_kwargs) == "AUTHORIZED_PRE_R1_UPGRADE_VERIFIED" else False)
+    proof_bad = copy.deepcopy(proof_base); proof_bad["verification_result"] = "UNVERIFIED"
+    expect_reject("oracle pre-r1 unverified proof rejected", "pre-r1 proof verification/trusted policy/single-use required", lambda: oracle_pre_r1_upgrade_proof(proof_bad, key1, canonical, alias, masked, ref1, **proof_kwargs))
+    expect_reject("oracle pre-r1 proof wrong K rejected", "pre-r1 proof key identity/length mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key2, canonical, alias, masked, ref1, **proof_kwargs))
+    expect_reject("oracle pre-r1 proof wrong canonical rejected", "pre-r1 proof canonical mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, oracle_canonical_device_key("OTHER-SERIAL"), alias, masked, ref1, **proof_kwargs))
+    bad_proof = copy.deepcopy(proof_base); bad_proof["expected_existing_keyed_alias"] = "device-0000000000"
+    expect_reject("oracle pre-r1 proof alias consistency mismatch rejected", "pre-r1 proof alias/mask/device_ref consistency mismatch", lambda: oracle_pre_r1_upgrade_proof(bad_proof, key1, canonical, alias, masked, ref1, **proof_kwargs))
+    bad_proof = copy.deepcopy(proof_base); bad_proof["expected_existing_keyed_masked_serial"] = "[REDACTED_MAP_0123456789abcdef]"
+    expect_reject("oracle pre-r1 proof mask consistency mismatch rejected", "pre-r1 proof alias/mask/device_ref consistency mismatch", lambda: oracle_pre_r1_upgrade_proof(bad_proof, key1, canonical, alias, masked, ref1, **proof_kwargs))
+    expect_reject("oracle pre-r1 proof wrong actor/task rejected", "pre-r1 proof actor/task mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=0, consumed=set(), actor_kind="AUTHORIZED_QA_HARNESS_OPERATOR", qa_ref=None, backup_manifest_bytes=backup_manifest_bytes, authorization_evidence_sha256=bind_d))
+    proof_qa_missing = copy.deepcopy(proof_qa); proof_qa_missing["qa_harness_ref"] = None
+    expect_reject("oracle pre-r1 QA proof missing task rejected", "pre-r1 QA proof missing/nonmatching task binding", lambda: oracle_pre_r1_upgrade_proof(proof_qa_missing, key1, canonical, alias, masked, ref1, now=0, consumed=set(), actor_kind="AUTHORIZED_QA_HARNESS_OPERATOR", qa_ref=None, backup_manifest_bytes=backup_manifest_bytes, authorization_evidence_sha256=bind_d))
+    expect_reject("oracle pre-r1 proof expired stale rejected", "pre-r1 proof expired/stale", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=1_000_000_000, consumed=set(), actor_kind="STATE_ROOT_OWNER", qa_ref=None, backup_manifest_bytes=backup_manifest_bytes, authorization_evidence_sha256=bind_d))
+    expect_reject("oracle pre-r1 proof replay consumed rejected", "pre-r1 proof stale replay/consumed", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=0, consumed={proof_id}, actor_kind="STATE_ROOT_OWNER", qa_ref=None, backup_manifest_bytes=backup_manifest_bytes, authorization_evidence_sha256=bind_d))
+    expect_reject("oracle pre-r1 proof wrong root binding rejected", "pre-r1 proof root binding mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=0, consumed=set(), actor_kind="STATE_ROOT_OWNER", qa_ref=None, backup_manifest_bytes=backup_manifest_bytes, authorization_evidence_sha256=bind_d, expected_actor_binding=bind_a, expected_root_binding=bind_e))
+    expect_reject("oracle pre-r1 proof missing trusted backup source rejected", "pre-r1 proof verification/trusted policy/single-use required", lambda: oracle_pre_r1_upgrade_proof(proof_bad, key1, canonical, alias, masked, ref1, **proof_kwargs))
+    proof_protected = copy.deepcopy(proof_base); proof_protected.update({"proof_kind": "PROTECTED_CANONICAL_CONSISTENCY", "authorization_source": "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY", "backup_fact_id": None, "backup_manifest_sha256": None, "backup_manifest_byte_length": None, "protected_consistency_basis": "EXISTING_PROTECTED_KEYED_ALIAS_MASK_AND_DEVICE_REF_MATCH"})
+    expect_ok("oracle protected canonical alias/mask/ref consistency proof accepted", lambda: None if oracle_pre_r1_upgrade_proof(proof_protected, key1, canonical, alias, masked, ref1, now=0, consumed=set(), actor_kind="STATE_ROOT_OWNER", qa_ref=None, backup_manifest_bytes=None, authorization_evidence_sha256=bind_d) == "AUTHORIZED_PRE_R1_UPGRADE_VERIFIED" else False)
+
+    evidence_id = "88888888-8888-4888-8888-888888888888"
+    migration_backup = {"record_type": "migration_backup_evidence", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "evidence_id": evidence_id, "issuer_kind": "STATE_ROOT_OWNER", "issuer_binding_digest": bind_c, "actor_binding_digest": bind_a, "state_root_binding_digest": bind_b, "authorization_source": "REAL_STATE_ROOT_OWNER_DURABLE_BACKUP", "qa_harness_ref": None, "authorization_evidence_sha256": bind_d, "backup_fact_id": archive_fact, "backup_source_kind": "OWNER_TRUSTED_DURABLE_BACKUP", "backup_source_binding_digest": bind_e, "backup_manifest_sha256": hashlib.sha256(backup_manifest_bytes).hexdigest(), "backup_manifest_byte_length": len(backup_manifest_bytes), "subject_intent_id": legacy_pending["intent_id"], "subject_contract_id": OLD_CONTRACT_ID, "subject_schema_version": "2.0", "subject_original_bytes_sha256": hashlib.sha256(raw_legacy_bytes).hexdigest(), "subject_original_byte_length": len(raw_legacy_bytes), "verification_result": "VERIFIED_DURABLE_BACKUP_MATCH", "verification_tool_id": "adbflow.protected.migration_backup_verify", "verification_tool_version": "r1", "verified_at": "t0", "not_after": "t1", "single_use": True, "never_public": True}
+    backup_kwargs = {"now": 0, "used": set(), "actor_kind": "STATE_ROOT_OWNER", "qa_ref": None, "authorization_evidence_sha256": bind_d, "expected_actor_binding": bind_a, "expected_root_binding": bind_b}
+    expect_ok("oracle owner durable migration backup evidence accepted", lambda: None if oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, **backup_kwargs) == "VERIFIED_DURABLE_BACKUP_MATCH" else False)
+    backup_qa = copy.deepcopy(migration_backup); backup_qa.update({"issuer_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP", "qa_harness_ref": "task_da1e04f3b99b", "backup_source_kind": "QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE"})
+    qa_backup_kwargs = dict(backup_kwargs); qa_backup_kwargs.update({"actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "qa_ref": "task_da1e04f3b99b"})
+    expect_ok("oracle task-bound QA durable migration backup evidence accepted", lambda: None if oracle_migration_backup_evidence(copy.deepcopy(backup_qa), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, **qa_backup_kwargs) == "VERIFIED_DURABLE_BACKUP_MATCH" else False)
+    bad_backup = copy.deepcopy(migration_backup); bad_backup["verification_result"] = "UNVERIFIED"
+    expect_reject("oracle unverified migration backup rejected", "migration backup evidence untrusted/unverified", lambda: oracle_migration_backup_evidence(bad_backup, backup_manifest_bytes, legacy_pending, raw_legacy_bytes, **backup_kwargs))
+    bad_backup = copy.deepcopy(migration_backup); bad_backup["backup_source_kind"] = "QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE"
+    expect_reject("oracle owner backup untrusted source kind rejected", "migration backup issuer/source trust mismatch", lambda: oracle_migration_backup_evidence(bad_backup, backup_manifest_bytes, legacy_pending, raw_legacy_bytes, **backup_kwargs))
+    expect_reject("oracle migration backup wrong subject raw bytes rejected", "migration backup subject raw bytes mismatch", lambda: oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes[:20], **backup_kwargs))
+    expect_reject("oracle migration backup expired stale rejected", "migration backup evidence stale/replayed", lambda: oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, now=1_000_000_000, used=set(), actor_kind="STATE_ROOT_OWNER", qa_ref=None, authorization_evidence_sha256=bind_d))
+    expect_reject("oracle migration backup replay rejected", "migration backup evidence stale/replayed", lambda: oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, now=0, used={evidence_id}, actor_kind="STATE_ROOT_OWNER", qa_ref=None, authorization_evidence_sha256=bind_d))
+    bad_backup = copy.deepcopy(migration_backup); bad_backup["actor_binding_digest"] = bind_e
+    expect_reject("oracle migration backup wrong actor binding rejected", "migration backup actor binding mismatch", lambda: oracle_migration_backup_evidence(bad_backup, backup_manifest_bytes, legacy_pending, raw_legacy_bytes, **backup_kwargs))
+
+    # H4: journal pins immutable manifest/pending/locator/backup bytes and active-slot phase.
+    manifest_bytes = canonical_v1_bytes(quarantine_manifest)
+    m_len, m_sha = oracle_r1_pending_bytes(migrated)
+    migrated_locator = {"record_type": "internal_intent_locator", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "intent_id": migrated["intent_id"], "device_ref": migrated["device_ref"], "canonical_device_key_internal": canonical, "pending_record_sha256": m_sha, "pending_record_byte_length": m_len, "pending_digest_input": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256", "origin": "LEGACY_2_0_MIGRATION", "provenance": copy.deepcopy(migrated["provenance"]), "epoch_state": "PINNED", "epoch_pin": 0, "never_public": True, "allowed_uses": ["KEYED_REF_LOCAL_LOOKUP", "PURE_LOCAL_DISPOSITION", "CANONICAL_LOCK_EPOCH_CHECK"], "forbidden_effects": ["TRANSPORT", "AUTH_REVIVAL", "TARGET_BINDING", "POPEN", "WRITE"], "raw_serial_or_key_present": False, "path_class": "ACL_PROTECTED_NO_FOLLOW_INTERNAL_INTENT_LOCATOR", "created_at": "2026-12-29T00:00:00Z", "updated_at": "2026-12-29T00:00:00Z"}
+    loc_bytes = canonical_v1_bytes(migrated_locator)
+    evidence_bytes = canonical_v1_bytes(migration_backup)
+    journal_full_id = "99999999-9999-4999-8999-999999999999"
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    full_journal = {"record_type": "protected_legacy_migration_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "journal_id": journal_full_id, "migration_fact_id": migration_fact_id, "tool_id": "adbflow.protected.local.legacy_migration", "tool_version": "r1", "requested_action": "PREPARE_MIGRATE", "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": bind_a, "state_root_binding_digest": bind_b, "authorization_evidence_sha256": bind_d, "qa_harness_ref": None, "idempotency_key": "f" * 64, "phase": "ACTIVE_SWITCHED", "epoch_state": "PINNED", "epoch_pin": 0, "source_intent_id": legacy_pending["intent_id"], "source_record_type": "pending_write_intent", "source_contract_id": OLD_CONTRACT_ID, "source_schema_version": "2.0", "source_original_byte_length": len(raw_legacy_bytes), "source_original_bytes_sha256": hashlib.sha256(raw_legacy_bytes).hexdigest(), "source_member_ref": quarantine_manifest["raw_member_ref"], "manifest_ref": f"legacy-quarantine/active/{legacy_pending['intent_id']}.{quarantine_manifest['raw_member_sha256']}.manifest.json", "manifest_byte_length": len(manifest_bytes), "manifest_sha256": manifest_sha, "manifest_digest_input": "EXACT_MANIFEST_JSON_V1_BYTES_SHA256", "backup_evidence_id": evidence_id, "backup_evidence_sha256": hashlib.sha256(evidence_bytes).hexdigest(), "backup_evidence_byte_length": len(evidence_bytes), "backup_verified_status": "VERIFIED_DURABLE_BACKUP_MATCH", "backup_verified_at": "t0", "backup_not_after": "t1", "prepared_pending_byte_length": m_len, "prepared_pending_sha256": m_sha, "prepared_pending_digest_input": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256", "prepared_locator_ref": f"intents/.locators/{migrated['intent_id']}.json", "prepared_locator_byte_length": len(loc_bytes), "prepared_locator_sha256": hashlib.sha256(loc_bytes).hexdigest(), "prepared_locator_digest_input": "EXACT_LOCATOR_JSON_V1_BYTES_SHA256", "created_at": "2026-12-29T00:00:00Z", "updated_at": "2026-12-29T00:00:00Z", "never_public": True}
+    expect_ok("oracle journal pins immutable manifest/pending/locator/backup bytes accepted", lambda: oracle_migration_journal_pins(copy.deepcopy(full_journal), copy.deepcopy(quarantine_manifest), copy.deepcopy(migrated), copy.deepcopy(migrated_locator), copy.deepcopy(migration_backup), backup_manifest_bytes, now=0))
+    rewritten_manifest = copy.deepcopy(quarantine_manifest); rewritten_manifest["quarantined_at"] = "2026-12-30T00:00:00Z"
+    expect_reject("oracle rewritten self-consistent manifest journal mismatch rejected", "journal manifest immutable pin mismatch", lambda: oracle_migration_journal_pins(copy.deepcopy(full_journal), rewritten_manifest, copy.deepcopy(migrated), copy.deepcopy(migrated_locator), copy.deepcopy(migration_backup), backup_manifest_bytes, now=0))
+    bad_evidence = copy.deepcopy(migration_backup); bad_evidence["verification_result"] = "UNVERIFIED"
+    expect_reject("oracle journal backup evidence unverified rejected", "journal backup evidence unavailable/unverified", lambda: oracle_migration_journal_pins(copy.deepcopy(full_journal), copy.deepcopy(quarantine_manifest), copy.deepcopy(migrated), copy.deepcopy(migrated_locator), bad_evidence, backup_manifest_bytes, now=0))
+    expect_reject("oracle journal backup expired unavailable rejected", "journal backup unavailable/expired/mismatch", lambda: oracle_migration_journal_pins(copy.deepcopy(full_journal), copy.deepcopy(quarantine_manifest), copy.deepcopy(migrated), copy.deepcopy(migrated_locator), copy.deepcopy(migration_backup), backup_manifest_bytes, now=1_000_000_000))
+    partial_phase_journal = copy.deepcopy(full_journal); partial_phase_journal["phase"] = "PREPARED_ACL_ENFORCED"
+    expect_reject("oracle partial prepared-phase journal needs explicit recovery rejected", "journal partial/ambiguous phase requires explicit recovery", lambda: oracle_migration_journal_pins(partial_phase_journal, copy.deepcopy(quarantine_manifest), copy.deepcopy(migrated), copy.deepcopy(migrated_locator), copy.deepcopy(migration_backup), backup_manifest_bytes, now=0))
+    expect_reject("oracle old/new active slot ambiguity rejected", "old/new active slot ambiguity or missing migrated pair", lambda: oracle_migration_active_slot(True, True, True, "ACTIVE_SWITCHED"))
+    expect_ok("oracle exactly one switched new pending+locator accepted", lambda: oracle_migration_active_slot(False, True, True, "ACTIVE_SWITCHED"))
+    expect_ok("oracle pre-switch original active only accepted", lambda: oracle_migration_active_slot(True, False, False, "PREPARED_ACL_ENFORCED"))
+
+    # M1: conditioned tombstone and cleanup journal actual byte comparisons.
+    cleanup_journal_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+    native_history = {"record_type": "local_disposition_audit", "intent_id": native["intent_id"], "redacted": "safe-history"}
+    native_hist_bytes = canonical_v1_bytes(native_history)
+    native_pending_bytes = canonical_v1_bytes(native)
+    native_locator_bytes = canonical_v1_bytes(locator_base)
+    native_tomb = {"record_type": "internal_intent_locator_tombstone", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "intent_id": native["intent_id"], "device_ref": ref1, "archive_fact_id": None, "locator_variant": "R1_KEYED_LOCATOR", "history_record_type": "local_disposition_audit", "history_record_sha256": hashlib.sha256(native_hist_bytes).hexdigest(), "history_record_byte_length": len(native_hist_bytes), "history_digest_input": "EXACT_COMMITTED_HISTORY_RECORD_JSON_V1_BYTES_SHA256", "last_pending_record_sha256": hashlib.sha256(native_pending_bytes).hexdigest(), "last_pending_record_byte_length": len(native_pending_bytes), "last_pending_digest_input": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256", "journal_id": cleanup_journal_id, "cleared_at": "2026-12-29T00:00:00Z", "never_public": True}
+    native_tomb_bytes = canonical_v1_bytes(native_tomb)
+    native_cleanup_journal = {"record_type": "locator_cleanup_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "operation_kind": "LOCATOR_CLEANUP", "tool_id": "adbflow.protected.local.locator_cleanup_journal", "tool_version": "r1", "journal_id": cleanup_journal_id, "intent_id": native["intent_id"], "locator_variant": "R1_KEYED_LOCATOR", "device_ref": ref1, "archive_fact_id": None, "history_record_type": "local_disposition_audit", "history_record_ref": f"intent-history/{native['intent_id']}.local-disposition-recorded.json", "history_record_byte_length": len(native_hist_bytes), "history_record_sha256": hashlib.sha256(native_hist_bytes).hexdigest(), "last_pending_record_ref": f"intents/{ref1}.json", "last_pending_record_byte_length": len(native_pending_bytes), "last_pending_record_sha256": hashlib.sha256(native_pending_bytes).hexdigest(), "last_pending_digest_input": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256", "locator_ref": f"intents/.locators/{native['intent_id']}.json", "locator_byte_length": len(native_locator_bytes), "locator_sha256": hashlib.sha256(native_locator_bytes).hexdigest(), "tombstone_ref": f"intents/.locators/{native['intent_id']}.tombstone.json", "tombstone_byte_length": len(native_tomb_bytes), "tombstone_sha256": hashlib.sha256(native_tomb_bytes).hexdigest(), "manifest_ref": None, "manifest_byte_length": None, "manifest_sha256": None, "manifest_digest_input": None, "bootstrap_source_ref": None, "bootstrap_source_byte_length": None, "bootstrap_source_sha256": None, "bootstrap_raw_member_ref": None, "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": bind_a, "state_root_binding_digest": bind_b, "authorization_evidence_sha256": bind_d, "qa_harness_ref": None, "phase": "CLEARED", "epoch_state": "PINNED", "epoch_pin": 0, "created_at": "2026-12-29T00:00:00Z", "updated_at": "2026-12-29T00:00:00Z", "never_public": True}
+    expect_ok("oracle R1 history/tombstone/locator exact cleanup pins accepted", lambda: oracle_cleanup_bundle_ok(copy.deepcopy(native_tomb), copy.deepcopy(native_cleanup_journal), copy.deepcopy(native_history), copy.deepcopy(native), copy.deepcopy(locator_base)))
+    bad_tomb = copy.deepcopy(native_tomb); bad_tomb["history_record_sha256"] = "0" * 64
+    expect_reject("oracle tombstone history digest tamper rejected", "tombstone history exact bytes mismatch", lambda: oracle_cleanup_bundle_ok(bad_tomb, copy.deepcopy(native_cleanup_journal), copy.deepcopy(native_history), copy.deepcopy(native), copy.deepcopy(locator_base)))
+    bad_tomb = copy.deepcopy(native_tomb); bad_tomb["last_pending_record_sha256"] = "0" * 64
+    expect_reject("oracle tombstone last pending digest tamper rejected", "tombstone last pending exact bytes mismatch", lambda: oracle_cleanup_bundle_ok(bad_tomb, copy.deepcopy(native_cleanup_journal), copy.deepcopy(native_history), copy.deepcopy(native), copy.deepcopy(locator_base)))
+    bad_tomb = copy.deepcopy(native_tomb); bad_tomb["journal_id"] = fact_a
+    expect_reject("oracle tombstone/journal id mismatch rejected", "cleanup tombstone/journal id mismatch", lambda: cleanup_with_tombstone_pin(bad_tomb, copy.deepcopy(native_cleanup_journal), copy.deepcopy(native_history), copy.deepcopy(native), copy.deepcopy(locator_base)))
+    bad_journal = copy.deepcopy(native_cleanup_journal); bad_journal["tombstone_sha256"] = "0" * 64
+    expect_reject("oracle cleanup journal tombstone pin mismatch rejected", "cleanup journal immutable history/tombstone/locator pin mismatch", lambda: oracle_cleanup_bundle_ok(copy.deepcopy(native_tomb), bad_journal, copy.deepcopy(native_history), copy.deepcopy(native), copy.deepcopy(locator_base)))
+    bootstrap_manifest = copy.deepcopy(quarantine_manifest)
+    bootstrap_manifest.update({"fact_kind": "LEGACY_KEY_INDEPENDENT_DISPOSITION", "migration_fact_id": None, "archive_fact_id": archive_fact})
+    bootstrap_manifest["storage_class"] = "audit"
+    bootstrap_manifest["raw_member_ref"] = bootstrap_manifest["raw_member_ref"].replace("/active/", "/audit/")
+    manifest_bytes = canonical_v1_bytes(bootstrap_manifest)
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    legacy_locator["legacy_source"].update({"raw_member_ref": bootstrap_manifest["raw_member_ref"], "manifest_ref": f"legacy-quarantine/audit/{legacy_pending['intent_id']}.{bootstrap_manifest['raw_member_sha256']}.manifest.json"})
+    legacy_hist_bytes = canonical_v1_bytes(receipt_armed)
+    legacy_tomb = {"record_type": "internal_intent_locator_tombstone", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "intent_id": legacy_pending["intent_id"], "device_ref": None, "archive_fact_id": archive_fact, "locator_variant": "LEGACY_KEY_INDEPENDENT_LOCATOR", "history_record_type": "legacy_local_disposition_receipt", "history_record_sha256": hashlib.sha256(legacy_hist_bytes).hexdigest(), "history_record_byte_length": len(legacy_hist_bytes), "history_digest_input": "EXACT_COMMITTED_HISTORY_RECORD_JSON_V1_BYTES_SHA256", "last_pending_record_sha256": hashlib.sha256(raw_legacy_bytes).hexdigest(), "last_pending_record_byte_length": len(raw_legacy_bytes), "last_pending_digest_input": "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256", "journal_id": cleanup_journal_id, "cleared_at": "2026-12-29T00:00:00Z", "never_public": True}
+    legacy_tomb_bytes = canonical_v1_bytes(legacy_tomb)
+    legacy_loc_bytes = canonical_v1_bytes(legacy_locator)
+    legacy_cleanup_journal = {"record_type": "locator_cleanup_journal", "schema_version": NEW_SCHEMA_VERSION, "contract_id": NEW_CONTRACT_ID, "operation_kind": "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION", "tool_id": "adbflow.protected.local.locator_cleanup_journal", "tool_version": "r1", "journal_id": cleanup_journal_id, "intent_id": legacy_pending["intent_id"], "locator_variant": "LEGACY_KEY_INDEPENDENT_LOCATOR", "device_ref": None, "archive_fact_id": archive_fact, "history_record_type": "legacy_local_disposition_receipt", "history_record_ref": f"intent-history/{legacy_pending['intent_id']}.legacy-local-disposition-recorded.json", "history_record_byte_length": len(legacy_hist_bytes), "history_record_sha256": hashlib.sha256(legacy_hist_bytes).hexdigest(), "last_pending_record_ref": legacy_locator["legacy_source"]["raw_member_ref"], "last_pending_record_byte_length": len(raw_legacy_bytes), "last_pending_record_sha256": hashlib.sha256(raw_legacy_bytes).hexdigest(), "last_pending_digest_input": "EXACT_RAW_LEGACY_MEMBER_BYTES_SHA256", "locator_ref": f"intents/.locators/{legacy_pending['intent_id']}.json", "locator_byte_length": len(legacy_loc_bytes), "locator_sha256": hashlib.sha256(legacy_loc_bytes).hexdigest(), "tombstone_ref": f"intents/.locators/{legacy_pending['intent_id']}.tombstone.json", "tombstone_byte_length": len(legacy_tomb_bytes), "tombstone_sha256": hashlib.sha256(legacy_tomb_bytes).hexdigest(), "manifest_ref": f"legacy-quarantine/active/{legacy_pending['intent_id']}.{quarantine_manifest['raw_member_sha256']}.manifest.json", "manifest_byte_length": len(manifest_bytes), "manifest_sha256": manifest_sha, "manifest_digest_input": "EXACT_MANIFEST_JSON_V1_BYTES_SHA256", "bootstrap_source_ref": "intents/" + canonical + ".json", "bootstrap_source_byte_length": len(raw_legacy_bytes), "bootstrap_source_sha256": hashlib.sha256(raw_legacy_bytes).hexdigest(), "bootstrap_raw_member_ref": quarantine_manifest["raw_member_ref"], "actor_kind": "STATE_ROOT_OWNER", "actor_binding_digest": bind_a, "state_root_binding_digest": bind_b, "authorization_evidence_sha256": bind_d, "qa_harness_ref": None, "phase": "CLEARED", "epoch_state": "PINNED", "epoch_pin": 0, "created_at": "2026-12-29T00:00:00Z", "updated_at": "2026-12-29T00:00:00Z", "never_public": True}
+    legacy_cleanup_journal["manifest_ref"] = legacy_locator["legacy_source"]["manifest_ref"]
+    legacy_cleanup_journal["bootstrap_raw_member_ref"] = legacy_locator["legacy_source"]["raw_member_ref"]
+    expect_ok("oracle legacy raw pending receipt/tombstone cleanup pins accepted", lambda: oracle_cleanup_bundle_ok(copy.deepcopy(legacy_tomb), copy.deepcopy(legacy_cleanup_journal), copy.deepcopy(receipt_armed), raw_legacy_bytes, copy.deepcopy(legacy_locator), manifest_bytes=manifest_bytes))
+    bad_legacy_tomb = copy.deepcopy(legacy_tomb); bad_legacy_tomb["device_ref"] = ref1
+    expect_reject("oracle legacy tombstone nonnull device_ref rejected", "legacy tombstone variant/ref/archive/history mapping mismatch", lambda: cleanup_with_tombstone_pin(bad_legacy_tomb, copy.deepcopy(legacy_cleanup_journal), copy.deepcopy(receipt_armed), raw_legacy_bytes, copy.deepcopy(legacy_locator), manifest_bytes=manifest_bytes))
+    bad_legacy_tomb = copy.deepcopy(legacy_tomb); bad_legacy_tomb["archive_fact_id"] = fact_b
+    expect_reject("oracle legacy tombstone archive fact mismatch rejected", "legacy tombstone variant/ref/archive/history mapping mismatch", lambda: cleanup_with_tombstone_pin(bad_legacy_tomb, copy.deepcopy(legacy_cleanup_journal), copy.deepcopy(receipt_armed), raw_legacy_bytes, copy.deepcopy(legacy_locator), manifest_bytes=manifest_bytes))
+    expect_ok("oracle cleanup CLEARED closed history+tombstone/no active accepted", lambda: oracle_cleanup_presence("CLEARED", False, False, True, True))
+    expect_ok("oracle cleanup ROLLED_BACK active pair retained accepted", lambda: oracle_cleanup_presence("ROLLED_BACK", True, True, False, False))
+    expect_reject("oracle cleanup CLEARED active pending leaked rejected", "cleanup cleared phase partial/missing tombstone", lambda: oracle_cleanup_presence("CLEARED", True, False, True, True))
+    expect_reject("oracle cleanup CLEARED missing tombstone rejected", "cleanup cleared phase partial/missing tombstone", lambda: oracle_cleanup_presence("CLEARED", False, False, True, False))
+
+    # QA-84D-02: start exactly from no-K/no-locator/no-quarantine legacy active state.
+    expect_ok("oracle key-free bootstrap real no-K/no-locator/no-quarantine start accepted", lambda: oracle_bootstrap_start([copy.deepcopy(legacy_pending)], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=True))
+    expect_reject("oracle bootstrap forbidden when valid K exists rejected", "valid K present; bootstrap forbidden use authorized migration", lambda: oracle_bootstrap_start([legacy_pending], legacy_pending["intent_id"], key_valid=True, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=True))
+    expect_reject("oracle bootstrap forbidden when locator already exists rejected", "bootstrap start not frozen: locator already exists", lambda: oracle_bootstrap_start([legacy_pending], legacy_pending["intent_id"], key_valid=False, locator_present=True, quarantine_present=False, path_safe=True, acl_ok=True))
+    expect_reject("oracle bootstrap forbidden when quarantine already exists rejected", "bootstrap start not frozen: quarantine already exists", lambda: oracle_bootstrap_start([legacy_pending], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=True, path_safe=True, acl_ok=True))
+    expect_reject("oracle bootstrap root/ACL no-follow failure rejected", "bootstrap root/ACL/no-follow path failure", lambda: oracle_bootstrap_start([legacy_pending], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=False, acl_ok=True))
+    expect_reject("oracle bootstrap ACL failure rejected", "bootstrap root/ACL/no-follow path failure", lambda: oracle_bootstrap_start([legacy_pending], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=False))
+    expect_reject("oracle bootstrap missing UUID rejected", "bootstrap UUID absent/nonunique or duplicate registry", lambda: oracle_bootstrap_start([legacy_pending], native["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=True))
+    expect_reject("oracle bootstrap duplicate registry/UUID rejected", "bootstrap UUID absent/nonunique or duplicate registry", lambda: oracle_bootstrap_start([legacy_pending, copy.deepcopy(legacy_pending)], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=True))
+    tampered_legacy_start = copy.deepcopy(legacy_pending); tampered_legacy_start["device_ref"] = ref1
+    expect_reject("oracle bootstrap tampered legacy with r1 ref rejected", "bootstrap legacy record tampered with r1/new fields", lambda: oracle_bootstrap_start([tampered_legacy_start], legacy_pending["intent_id"], key_valid=False, locator_present=False, quarantine_present=False, path_safe=True, acl_ok=True))
+
+    # QA-84D-03: placeholder/generic/MAP never becomes trusted from shape or nonnull ref.
+    placeholder_inventory = {"alias": "[REDACTED]", "masked_serial": "[REDACTED_MAP_0123456789abcdef]", "device_ref": None}
+    expect_ok("oracle inventory placeholder null device_ref remains untrusted discovery", lambda: None if oracle_inventory_or_auth_trust(copy.deepcopy(placeholder_inventory), inventory=True) == "UNTRUSTED_DISCOVERY_ONLY" else False)
+    placeholder_with_ref = copy.deepcopy(placeholder_inventory); placeholder_with_ref["device_ref"] = ref1
+    expect_reject("oracle placeholder with nonnull trusted ref rejected", "placeholder with trusted nonnull ref forbidden", lambda: oracle_inventory_or_auth_trust(placeholder_with_ref, inventory=True))
+    shaped_placeholder_with_ref = {"alias": alias, "masked_serial": "[REDACTED_MAP_0123456789abcdef]", "device_ref": ref1}
+    expect_reject("oracle keyed-looking shape plus MAP and trusted ref rejected", "placeholder with trusted nonnull ref forbidden", lambda: oracle_inventory_or_auth_trust(shaped_placeholder_with_ref, inventory=True))
+    expect_reject("oracle shape-only alias/masked without runtime provenance rejected", "shape-only alias/masked not runtime-verified trusted provenance", lambda: oracle_inventory_or_auth_trust(copy.deepcopy(auth_record), inventory=False, runtime_verified=False, provenance_verified=True))
+    expect_reject("oracle shape-only alias/masked without protected provenance rejected", "shape-only alias/masked not runtime-verified trusted provenance", lambda: oracle_inventory_or_auth_trust(copy.deepcopy(auth_record), inventory=False, runtime_verified=True, provenance_verified=False))
+    expect_ok("oracle runtime/provenance verified owner keyed display accepted", lambda: None if oracle_inventory_or_auth_trust(copy.deepcopy(auth_record), inventory=False, runtime_verified=True, provenance_verified=True) == "TRUSTED_KEYED_PROJECTION" else False)
+    expect_reject("oracle pre-r1 proof wrong-length 31-byte K rejected", "pre-r1 proof key identity/length mismatch", lambda: oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1[:31], canonical, alias, masked, ref1, **proof_kwargs))
+    bootstrap_evidence = copy.deepcopy(evidence_owner); bootstrap_evidence["operation_scope"] = "KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"
+    expect_ok("oracle authorized owner key-free bootstrap scope accepted", lambda: oracle_authorize_migration(copy.deepcopy(bootstrap_evidence), scope="KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION"))
+    bootstrap_evidence_qa = copy.deepcopy(bootstrap_evidence); bootstrap_evidence_qa.update({"actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS", "qa_harness_ref": "task_da1e04f3b99b"})
+    expect_ok("oracle authorized matching-task QA key-free bootstrap scope accepted", lambda: oracle_authorize_migration(copy.deepcopy(bootstrap_evidence_qa), scope="KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION", current_actor_kind="AUTHORIZED_QA_HARNESS_OPERATOR", current_qa_ref="task_da1e04f3b99b"))
+    bootstrap_evidence_no_task = copy.deepcopy(bootstrap_evidence_qa); bootstrap_evidence_no_task["qa_harness_ref"] = None
+    expect_reject("oracle QA key-free bootstrap missing task rejected", "QA migration task binding required and source must match", lambda: oracle_authorize_migration(bootstrap_evidence_no_task, scope="KEY_FREE_LEGACY_BOOTSTRAP_DISPOSITION", current_actor_kind="AUTHORIZED_QA_HARNESS_OPERATOR", current_qa_ref=None))
     return results
 
 
