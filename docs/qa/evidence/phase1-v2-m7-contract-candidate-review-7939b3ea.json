@@ -1,0 +1,560 @@
+{
+  "schema_version": "qa.adbflow.phase1-v2-m7-contract-review/1",
+  "kind": "independent-unsigned-contract-candidate-review",
+  "review_date": "2026-12-29",
+  "verdict": "HOLD_REWORK_BEFORE_SIGNOFF",
+  "acceptable_as_authority": false,
+  "acceptable_as_signable_candidate": false,
+  "architecture_signoff": false,
+  "qa_signoff": false,
+  "product_pass": false,
+  "implementation_authorized": false,
+  "real_device_authorized": false,
+  "scope": "docs/evidence-only; exact immutable Git objects; synthetic keys/serials only; no ADB/network/external app state",
+  "qa_branch": {
+    "name": "Xiaowei/adbflow-qa-stage1",
+    "initial_head": "b4588198e8a62a5ded43ad710438cc1e037b405c",
+    "task_expected_base": "06cac8ad454021634fa3f6f2b854328540dbd572",
+    "task_base_is_ancestor_of_initial_head": true,
+    "explanation": "initial head includes prior QA API36 read-only evidence commit after the task-expected base; preserved rather than reset"
+  },
+  "candidate": {
+    "branch": "contract/adbflow-v2-m7-device-ref",
+    "commit": "7939b3ea43f9d446935ff3df78d715f3871f4de9",
+    "direct_parent": "f41f4501f8b935488fbc6c86b865a42ee6a8bd41",
+    "parent_of_f41": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
+    "tree": "e304e16cdb25e1210c05b2bbd506af7380404e79",
+    "worktree_clean": true,
+    "core_autocrlf_in_worktree": true,
+    "diff_range": "90c5b5f0..7939b3ea",
+    "changed_files_count": 7,
+    "forbidden_scope_changed": false
+  },
+  "archive": {
+    "command": "git -C <candidate> -c core.autocrlf=false archive --format=tar --prefix=adbflow-v2-m7-device-ref-contract/ -o <QA artifacts> 7939b3ea43f9d446935ff3df78d715f3871f4de9",
+    "git_version": "2.51.2.windows.1",
+    "bytes": 1300480,
+    "sha256": "f987a2d40d05f8ce438a5153bf5f9e73e40766679f691b4f8705f9427c24bb60",
+    "claimed_worker_hash": "1a050104900c86631d21c71f6720feaa12fcbd4543421f109a85dbeb7b99e1e7",
+    "claimed_hash_reproduced": false,
+    "f41_same_command_sha256": "eea5d207159d29fdfe5236aa8110101f6f9bbd66f7ba45eb339e671f8668e066",
+    "memo_f41_sha256": "a90548bea9f6f169d6e70da31a5db87c3a1227b19261540a05f90d00ea32235b",
+    "all_regular_members_lf_only": true,
+    "all_members_equal_exact_commit_blobs": true,
+    "member_count": 72,
+    "interpretation": "archive byte hash is invocation/tool-dependent; discrepancy is evidence metadata, while member bytes verified"
+  },
+  "changed_files": [
+    {
+      "path": "src/adbflow/contract_v2.json",
+      "status": "M",
+      "bytes": 352746,
+      "sha256": "a7a82cd9ed338cd9e4d143802c1aab80b4c2d55ee9c8390ddd6c0e62944f4fee"
+    },
+    {
+      "path": "src/adbflow/contract_v2.schema.json",
+      "status": "M",
+      "bytes": 97621,
+      "sha256": "0aa8905ce38e4b61207fad3db4a807b83038b048bc99fbb325067cfd92abfaeb"
+    },
+    {
+      "path": "docs/phase1/contract-v2.md",
+      "status": "M",
+      "bytes": 186563,
+      "sha256": "29fd43737d53f8eaf61c83d8065db413dae0dc0302697d6f6a9be0ea73264a11"
+    },
+    {
+      "path": "docs/phase1/contract-v2-candidate-review.md",
+      "status": "M",
+      "bytes": 12051,
+      "sha256": "7ee7082356a7684d9f09339a54ed10d3945bca493c3b8ce0e07dfaa29a43913e"
+    },
+    {
+      "path": "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+      "status": "A",
+      "bytes": 6444,
+      "sha256": "e9dba00df935d353f2e2a8b726df9f1eb8c04479159fc553adf815a19cec5528"
+    },
+    {
+      "path": "tools/render_contract_v2_doc.py",
+      "status": "M",
+      "bytes": 25031,
+      "sha256": "118498cb12ed00237ddb0f5f8458958a725f1fe24ed2c1b41e633bea01a35a0f"
+    },
+    {
+      "path": "tools/validate_contract_v2.py",
+      "status": "M",
+      "bytes": 107187,
+      "sha256": "e91d5b1f3b996f9b5a1da6262d5f3ff4bfc6da3a38795a3d51b167d4322ed7ae"
+    }
+  ],
+  "independent_hashes": {
+    "v1_raw_lf_bytes": 46858,
+    "v1_raw_lf_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+    "r1_semantic_projection_sha256": "2a93fd3be8a5970d0e1121bd90b1c84d6743920c14de0a9d869e9be9cc761da5",
+    "reason_definitions_sha256": "399b429e681e18556f95ad7e1d72c5ed4bae37b6633e8e32291fe4dc0ce6c1d2",
+    "exit_catalog_sha256": "956d42993f7112c2798b70d4105bb91f3fe3f30b900768366890eb6837bf99d4",
+    "v1_mapping_sha256": "bcba5f6032c342c9ddc12c61b943fc0b489e5e47d67becce2f36fa0a28743a12"
+  },
+  "offline_audit": {
+    "static_imports_renderer": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "typing"
+    ],
+    "static_imports_validator": [
+      "__future__",
+      "argparse",
+      "copy",
+      "hashlib",
+      "hmac",
+      "json",
+      "pathlib",
+      "re",
+      "render_contract_v2_doc",
+      "sys",
+      "typing"
+    ],
+    "forbidden_imports_or_calls_found": false,
+    "renderer_paths": {
+      "module": "tools/render_contract_v2_doc.py",
+      "lines": "9-12,439-456",
+      "access": "reads contract; --check reads two docs; write only two generated docs under extracted ROOT"
+    },
+    "validator_paths": {
+      "module": "tools/validate_contract_v2.py",
+      "lines": "14-16,797,921-929,1096-1118",
+      "access": "reads extracted ROOT JSON/MD; self-tests deepcopy memory fixtures; no file writes"
+    },
+    "dynamic_audit_hook_cases": 4,
+    "process_or_network_events": 0,
+    "real_auth_pending_credentials_or_external_state_reads": 0,
+    "application_writes": "render without --check only two generated artifact docs; validate and self-test zero writes",
+    "synthetic_only": true
+  },
+  "runs": [
+    {
+      "id": "direct_render_write",
+      "command": "py -3 -B tools/render_contract_v2_doc.py",
+      "rc": 0,
+      "elapsed_seconds": 0.216,
+      "stdout_lines": 2,
+      "result": "186563-byte contract-v2.md and 12051-byte candidate-review rewritten identically",
+      "post_hash_unchanged": true
+    },
+    {
+      "id": "direct_render_check",
+      "command": "py -3 -B tools/render_contract_v2_doc.py --check",
+      "rc": 0,
+      "elapsed_seconds": 0.188,
+      "stdout_lines": 2,
+      "result": "both generated docs match"
+    },
+    {
+      "id": "direct_validate",
+      "command": "py -3 -B tools/validate_contract_v2.py",
+      "rc": 0,
+      "elapsed_seconds": 0.544,
+      "stdout_lines": 4,
+      "counts": {
+        "operations": 14,
+        "reasons": 46,
+        "rows": 230,
+        "v1_pairs": 142
+      },
+      "v1_hash_mode": "CANONICAL_ARCHIVE_RAW_LF_GATE",
+      "markdown_reproducible": true
+    },
+    {
+      "id": "direct_selftest",
+      "command": "py -3 -B tools/validate_contract_v2.py --self-test",
+      "rc": 0,
+      "elapsed_seconds": 3.188,
+      "stdout_lines": 95,
+      "result": "SELF_TESTS_OK 89/89"
+    }
+  ],
+  "self_test_evidence": {
+    "baseline_passed_before_injections": true,
+    "baseline_marker": "SELF_TEST_BASELINE_OK structural + executed identity-oracle injections enabled; v1_hash_mode=CANONICAL_ARCHIVE_RAW_LF_GATE",
+    "total": 89,
+    "pass": 89,
+    "expected_substring_in_observed": 89,
+    "no_exception_or_fail_count": 0,
+    "groups": {
+      "syntax": 2,
+      "retained_baseline_structural": 21,
+      "r1_structural_injections": 35,
+      "oracle_accept_executed": 9,
+      "oracle_reject_executed": 22
+    },
+    "added_count": 66,
+    "targeting": "structural injections deepcopy and mutate a named contract/schema target then require a specific ContractError substring at validate_contract_v2.py:921-988; oracle cases execute SHA-256/HMAC/migration/pending/audit checks at 992-1088",
+    "limitation": "in-memory definition/oracle regression only; no production ACL, filesystem transactions, raw-byte preservation, or integrated runtime coverage"
+  },
+  "independent_crypto_oracle": {
+    "synthetic_only": true,
+    "input_serial": "QA-SYNTHETIC-SERIAL-0001",
+    "input_k_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "second_k_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "canonical": "2af89586cc1024dcde18dcd3291ea96e20fc80d100cc4c6989383081aa04c00d",
+    "device_ref": "7fbb82b1ef40927dff3743c9728425a331867ad435446db5cf1289b24bad304b",
+    "second_install_device_ref": "b29d92e77de43e245131e5a7c5e9dacaad67b5535af3a7d3e331d78bb8758e0f",
+    "domain_ascii": "adbflow.install.device_ref.v1",
+    "domain_separator_byte_hex": "00",
+    "standard_library_hmac_sha256_matches": true,
+    "complete_lowercase_hex64_only": true,
+    "not_canonical_unsalted_alias_display_or_prefix": true,
+    "candidate_oracle_agrees": true,
+    "candidate_registered_vector_recomputed": true,
+    "serial_interface_evidence": "frozen src/adbflow/redaction.py:10,16-18 restricts ASCII [A-Za-z0-9][A-Za-z0-9._-]{0,127}; :53-55 uses lock domain + serial.encode(utf-8); candidate formula raw_serial_UTF8_bytes agrees for ASCII; candidate contract should restate this regex"
+  },
+  "independent_schema_and_behavior_probes": {
+    "evaluator": "QA-owned evaluator for JSON-Schema draft-2020-12 keywords used by candidate schema; does not import candidate validator for schema judgments",
+    "valid_native_r1_pending_accepted": true,
+    "valid_migrated_r1_pending_accepted": true,
+    "valid_r1_audit_accepted": true,
+    "public_shape_closed": {
+      "envelope": true,
+      "pending_intent": true,
+      "local_disposition_audit": true,
+      "authorization": true,
+      "data_root": true
+    },
+    "undefined_canonical_rejected_in_envelope_pending_audit_auth": true,
+    "uppercase_device_ref_rejected": true,
+    "missing_device_ref_rejected": true,
+    "native_original_pending_digest_matches_independent_canonical_utf8_json_sha256": true,
+    "native_redacted_snapshot_has_canonical_device_key": false,
+    "weak_authorization_display_accepted_by_public_schema": true,
+    "weak_display_fixture": {
+      "alias": "[REDACTED]",
+      "masked_serial": "[REDACTED_MAP_0123456789abcdef]"
+    },
+    "legacy_2_0_strict_pending_accepted_only_in_internal_legacy_def": true,
+    "legacy_2_0_rejected_as_r1_pending": true,
+    "legacy_2_0_has_canonical_and_no_device_ref": true,
+    "migrating_legacy_without_key_error": "installation identity key unavailable: missing",
+    "r1_audit_nested_original_pending_ref_rejects_unmigrated_legacy": true,
+    "raw_legacy_object_and_quarantine_wrapper_mutually_exclusive": true,
+    "synthetic_raw_noncanonical_sha256": "221e6694c32fc3a0867141b3048512a7bee711a2df12fb08b48932a8ee55d812",
+    "candidate_oracle_reserialized_digest": "998066a5728afdec1879de5f1bd9219af0042e4143abaaa1b93ff42d69e131cb",
+    "oracle_digest_equals_raw_bytes": false,
+    "oracle_digest_equals_compact_sorted_dict_bytes": true,
+    "migrated_public_pending_provenance_exposes": {
+      "original_record_sha256": "998066a5728afdec1879de5f1bd9219af0042e4143abaaa1b93ff42d69e131cb",
+      "quarantine_ref": "legacy-quarantine/active/22222222-2222-4222-8222-222222222222.998066a5728afdec1879de5f1bd9219af0042e4143abaaa1b93ff42d69e131cb.original.json"
+    },
+    "candidate_has_key_commitment_field": false,
+    "locator_properties": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "intent_id",
+      "device_ref",
+      "canonical_device_key_internal",
+      "pending_record_sha256",
+      "origin",
+      "epoch_pin",
+      "never_public"
+    ],
+    "locator_additionalProperties": false
+  },
+  "item_judgments": [
+    {
+      "item": 1,
+      "name": "Git/scope/authority",
+      "verdict": "FAIL_HOLD",
+      "passing_parts": [
+        "exact objects",
+        "scope",
+        "tools",
+        "candidate pending flags"
+      ],
+      "blocker": "stale active APPROVED_2026-12-28 release field"
+    },
+    {
+      "item": 2,
+      "name": "Option1/K_install/formula",
+      "verdict": "FAIL_BLOCKED",
+      "passing_parts": [
+        "formula/domain/full width independent oracle",
+        "declared lifecycle direction",
+        "excluded open-approval key"
+      ],
+      "blockers": [
+        "authority-map.key claimed existing is absent from frozen source",
+        "existing keyed display claim inconsistent with frozen unsalted display",
+        "durable ACL/isolation implementation not tested"
+      ]
+    },
+    {
+      "item": 3,
+      "name": "public zero canonical",
+      "verdict": "FAIL_HOLD",
+      "passing_parts": [
+        "closed public shapes",
+        "native outputs canonical-free"
+      ],
+      "blockers": [
+        "migrated public provenance raw-record digest/path offline oracle",
+        "auth alias/masked_serial arbitrary strings"
+      ]
+    },
+    {
+      "item": 4,
+      "name": "missing/bad key lifecycle",
+      "verdict": "FAIL_BLOCKED",
+      "passing_parts": [
+        "declared fail-closed length/path/no fallback",
+        "targeted missing/wrong-length/unreadable/reparse oracle cases"
+      ],
+      "blocker": "wrong exact32 key undetectable without canonical-bearing evidence; no key commitment"
+    },
+    {
+      "item": 5,
+      "name": "legacy isolation/migration",
+      "verdict": "FAIL_HOLD",
+      "passing_parts": [
+        "closed version schemas",
+        "immutable old history/audit",
+        "facts/provenance direction"
+      ],
+      "blockers": [
+        "raw bytes vs wrapper contradiction",
+        "oracle reserialization changes original digest",
+        "missing-K legacy disposition",
+        "token/field contradictions",
+        "trigger/locator/commitment undecided"
+      ]
+    },
+    {
+      "item": 6,
+      "name": "original_pending_sha256",
+      "verdict": "FAIL_HOLD",
+      "passing_parts": [
+        "redacted snapshot canonical JSON definition",
+        "not sole copy",
+        "native fixture correct"
+      ],
+      "blockers": [
+        "migrated snapshot contains public raw-record digest/path",
+        "legacy missing K cannot form valid r1 audit",
+        "byte stream/transaction untested"
+      ]
+    },
+    {
+      "item": 7,
+      "name": "rotation/virgin/backup",
+      "verdict": "FAIL_BLOCKED",
+      "passing_parts": [
+        "r1 refuses rotation/rebuild/fallback"
+      ],
+      "blockers": [
+        "existing K identity/upgrade unclear",
+        "wrong exact32 restore ambiguity",
+        "clone boundary must be documented"
+      ]
+    },
+    {
+      "item": 8,
+      "name": "dispose",
+      "verdict": "FAIL_HOLD",
+      "passing_parts": [
+        "native/migrated stored-ref no-key local-only policy",
+        "zero-effect and fact-preservation semantics"
+      ],
+      "blockers": [
+        "strict legacy only canonical/no ref",
+        "r1 locator/audit require ref",
+        "no canonical-free legacy receipt",
+        "decision A unsigned"
+      ]
+    },
+    {
+      "item": 9,
+      "name": "90c compatibility",
+      "verdict": "PASS_SCOPE_PRESERVATION_SUBJECT_TO_FIXES",
+      "evidence": [
+        "14 ops name/order preserved; only dispose delta",
+        "reasons/exits/v1 mapping byte-for-byte equal",
+        "46/230/142 counts and hashes equal",
+        "new projection independently matches"
+      ]
+    },
+    {
+      "item": 10,
+      "name": "three decisions/authority",
+      "verdict": "FAIL_PENDING",
+      "blocker": "A locator, B commitment, C migration trigger all require signed architecture resolution"
+    }
+  ],
+  "architect_checklist_independent_confirmation": [
+    {
+      "id": 1,
+      "title": "stale release",
+      "confirmed": true,
+      "severity": "severe",
+      "evidence": [
+        "contract:8675",
+        "contract:8673-8677",
+        "generated md:1539",
+        "contract:9812-9817",
+        "no validator negative"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "missing-K unmigrated legacy dispose",
+      "confirmed": true,
+      "severity": "severe",
+      "evidence": [
+        "schema:8832-8914 no device_ref",
+        "schema:1021 audit ref r1 pending",
+        "contract:9232-9242 locator requires ref",
+        "contract:9715 claim",
+        "independent oracle and schema probes"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "decision B immediate key commitment",
+      "confirmed": true,
+      "severity": "severe",
+      "evidence": [
+        "contract:9397-9398 admits ambiguity",
+        "contract:9843 question",
+        "independent correct/wrong K produces two valid refs",
+        "no commitment field"
+      ],
+      "note": "specific HMAC domain/storage is for architect to sign, QA does not decide it"
+    },
+    {
+      "id": 4,
+      "title": "decision A locator specification",
+      "confirmed": true,
+      "severity": "high",
+      "evidence": [
+        "schema:1995-2043",
+        "contract:9228-9287",
+        "missing exact digest byte stream/update-or-tuple/tombstone/orphan/stale/epoch-null/authorized recovery rules"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "raw quarantine bytes separated from manifest",
+      "confirmed": true,
+      "severity": "high",
+      "evidence": [
+        "contract:9660 exact raw file",
+        "contract:9784 wrapper schema",
+        "schema:1919 wrapper vs schema:1599 raw",
+        "validator:229-251 reserializes dict",
+        "independent raw hash discrepancy"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "decision C migration governance",
+      "confirmed": true,
+      "severity": "high_pending",
+      "evidence": [
+        "contract:9844 no authorized public operation",
+        "no protected operator/recovery/confirmation/journal/actor/idempotency/crash rules"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "authorization weak display closure",
+      "confirmed": true,
+      "severity": "high",
+      "evidence": [
+        "schema:1322-1326 arbitrary string",
+        "independent weak fixture accepted",
+        "no targeted weak-display negative"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "provenance tokens",
+      "confirmed": true,
+      "severity": "medium",
+      "evidence": [
+        "contract:9662 and generated md:72 LEGACY_UNVERIFIED",
+        "schema:710-714 real enum",
+        "contract:9743 wrong old audit field name"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "test/QA gates",
+      "confirmed": true,
+      "severity": "gate_not_met",
+      "evidence": [
+        "89/89 passes existing targets",
+        "missing stale release, legacy receipt, commitment state machine, locator lifecycle, noncanonical raw bytes, weak auth, authorized migration/crash, ACL/runtime tests"
+      ]
+    }
+  ],
+  "decisions": {
+    "A": "ACL-protected internal locator for missing-K local disposition: direction relevant but current closed fields/text insufficient; need schema/transaction/recovery/receipt, unsigned",
+    "B": "Key commitment for wrong exact32 restore: severe and merits immediate architect decision/implementation in revision; current candidate lacks it",
+    "C": "Explicit authorized migration/recovery operator or trigger: not defined beyond transaction direction; no automatic migration allowed under proposed resolution; unsigned"
+  },
+  "additional_qa_findings": [
+    {
+      "id": "QA-EXTRA-1",
+      "severity": "high",
+      "title": "public migrated provenance exposes raw-byte digest offline oracle",
+      "evidence": [
+        "contract:5292-5348",
+        "contract:9672/9767-9770",
+        "schema:652-724,922-953",
+        "independent probe"
+      ],
+      "required_fix": "remove original_record_sha256/quarantine path from public intent.list/audit; keep raw/digest in ACL manifest; expose only opaque non-enumerable receipt or presence"
+    },
+    {
+      "id": "QA-EXTRA-2",
+      "severity": "high",
+      "title": "claimed existing authority-map.key absent from frozen runtime and existing-install upgrade undefined",
+      "evidence": [
+        "frozen auth.py:155-171 open-approval.key only",
+        "git grep src/tests/tools no authority-map.key except contract/tools/docs",
+        "virgin definition includes approval footprint"
+      ],
+      "required_fix": "architect identify existing authoritative key implementation or define new key and pre-r1 established-install upgrade/orphan prevention"
+    },
+    {
+      "id": "QA-EXTRA-3",
+      "severity": "medium",
+      "title": "existing keyed display domain claim differs from frozen code",
+      "evidence": [
+        "frozen redaction.py:43-50 unsalted serial.mask/alias",
+        "contract:9447-9459 calls adbflow.install.identity.v2 existing keyed domain"
+      ],
+      "required_fix": "describe as planned M7 versioned display and pin migration/interface; do not treat old aliases as trusted"
+    },
+    {
+      "id": "QA-EXTRA-4",
+      "severity": "evidence_metadata",
+      "title": "claimed archive hash not reproduced",
+      "evidence": [
+        "independent target f987a2d4...",
+        "claimed 1a050104...",
+        "same member bytes verified"
+      ],
+      "required_fix": "final delivery declare exact archive command/tool and full regenerated hash"
+    }
+  ],
+  "upgrade_condition": [
+    "new unsigned corrected commit; retain 7939 as rework input; do not edit frozen 90c/v1/history/production",
+    "resolve A/B/C and fix all severe/high/medium checklist items plus QA extra findings",
+    "re-pin semantic projection, regenerate docs, add targeted self-tests, provide new full SHA/tree/archive/members/scripts",
+    "architect signs corrected exact candidate and final authoritative freeze; QA independently re-reviews that exact immutable object",
+    "future runtime may be considered only after authority; prove ACL/no-follow/atomic journal/crash/backup/zero-secret in authorized fake temp root",
+    "M7 implementation/integrated P0 G1/G2/product PASS/real device/certification/API37 remain unauthorized or pending"
+  ]
+}
