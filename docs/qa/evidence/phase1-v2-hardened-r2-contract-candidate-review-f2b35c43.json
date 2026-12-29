@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "review_id": "QA-ADBFLOW-F2B35C43-D72F",
+  "decision": "HOLD_CORRECTIONS_REQUIRED_DELIVERY_COUNTS_ONLY",
+  "technical_static_result": "CE/F/A-KEY-005 static closures pass; no remaining oracle blocker reproduced",
+  "candidate": {"commit": "f2b35c43d72f42c9c93e52551b3c326b11a29e77", "tree": "0a50017412bd42646f3702318e2baee18d8a6da5", "parent": "b96653c039b714856ee733f1ceb578e7f0f2e059", "signature": "N", "unsigned": true, "worktree": "clean", "delta_from_b966": 5, "delta_from_5b65": 6},
+  "qa_base_head": "1b1cfa430a4abe9a495947ebfdec574dc708c72d",
+  "archives": {"tar": {"bytes": 2918400, "sha256": "6bb11f3b4ae3506029d4bd5cf94927c37eadf85708fc1f6809f66894c4a5e2d1"}, "zip": {"bytes": 593032, "sha256": "fde263c829cb50850bf243b9d5a1e1f0605b6029996832254726cd4411acb36b"}, "regular_files": 73, "directories_including_root": 10, "directories_below_root": 9, "missing": 0, "extra": 0, "mismatch": 0, "unsafe": 0, "v1_raw": {"bytes": 46858, "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"}},
+  "projection": {"keys": 98, "bytes": 535594, "sha256": "0cf4c46d6e0a4ceea2977e85eb94182ec3fe52322f6514ef8dcd88064fd48f2a", "count_size_assertions": true},
+  "runs": {"renderer": "rc0/297.735ms", "validator": "rc0/1054.264ms", "selftest": "rc0/25449.333ms/1052 PASS"},
+  "direct_results": {"F1": "PASS static: decoded previous raw/closed transitions/terminal no outgoing", "F2": "PASS static: planned consumption raw/write-pending/result and authored retention", "F3": "PASS static: exact final published key/commitment forward only", "F4": "PASS static: historical high-water dispatch monotonic", "F5": "PASS static: locator-only and receipt-only partial forward/rollback", "F6": "PASS static: closed manifest/pointer and raw chain", "F7": "PASS static: domain-specific fact roles/object binding", "F8": "PASS static: all three ordinary bases require confirmation consistently", "F9": "PASS static: full write-pending/rollback/rename matrix and profile-matched list", "weak_key": {"01x32": "reject", "a5x32": "reject", "ASCII_Ax32": "reject", "31zero+1": "reject", "period2": "reject", "period4": "reject", "ASCII_fill": "reject", "strong_nonperiodic_3_samples": "accept"}},
+  "selftest_audit": {"rows": 1052, "pass": 1052, "unique": 1052, "empty_expected": 0, "expected_not_in_observed": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "b966": {"old": 971, "retained": 969, "absent": 2, "new": 83, "sum": 1052}, "f0f": {"old": 961, "retained": 892, "absent": 69, "new": 160, "sum": 1052}, "5b65": {"old": 860, "retained": 854, "absent": 6, "new": 198, "sum": 1052}},
+  "delivery_count_defects": ["worker says b966 968+83=1051; actual 969+83=1052", "worker says f0f 895+156=1051; actual 892+160=1052", "worker says 5b65 853+198=1051; actual 854+198=1052"],
+  "required_correction": ["update delivery-evidence/report/tests retained/absent/new counts to exact set differences", "add validator assertion for label sets/count total=1052"],
+  "cfc": {"runtime": "41 PASS/45 FAIL/7 BLOCKED/0 NOT_RUN", "contract": "A-KEY-005 static gap closed; 44 COVERED_STATIC/1 now covered static; 7 RUNTIME_ONLY_PENDING", "boundary": "no runtime/OS/product PASS inherited; real Windows/CSPRNG/crash/fault 93 rerun remains"},
+  "remaining": "Correct delivery/test count evidence then unsigned technical content may be accepted for architecture review; no sign/freeze recommendation under incorrect counts; new freeze QA review and new runtime SHA 93-item rerun still required"
+}
