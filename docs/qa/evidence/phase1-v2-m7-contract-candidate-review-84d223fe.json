@@ -1,0 +1,1045 @@
+{
+  "report": "docs/qa/phase1-v2-m7-contract-candidate-review-84d223fe.md",
+  "review_date": "2026-12-29",
+  "qa_branch": {
+    "branch": "Xiaowei/adbflow-qa-stage1",
+    "review_start_head": "c08841bdcc949f4862f01fc2773bbde49ede8383",
+    "review_start_tree": "361a12d992a4ebf86ac79cf447b2211832d52e55",
+    "review_start_status": "?? docs/qa/evidence/phase1-v2-m7-contract-candidate-review-84d223fe.json\n?? docs/qa/phase1-v2-m7-contract-candidate-review-84d223fe.md"
+  },
+  "subject": {
+    "head": "84d223fedebcad96add64214a97be596b3f428ec",
+    "tree": "2a77805b18bdd3725415d92fc4103fc1ce7be9cb",
+    "parent": "7939b3ea43f9d446935ff3df78d715f3871f4de9",
+    "worktree_status": "M src/adbflow/contract_v2.json\n M src/adbflow/contract_v2.schema.json\n M tools/validate_contract_v2.py\n?? tools/_rework2.py\n?? tools/_sync2.py",
+    "review_start_worktree_status": "",
+    "review_start_clean": true,
+    "concurrent_rework_note": "A follow-up worker later modified the shared candidate worktree for the next candidate while HEAD/tree stayed unchanged; this review binds to the immutable commit archive captured while clean.",
+    "expected_head": "84d223fedebcad96add64214a97be596b3f428ec",
+    "expected_tree": "2a77805b18bdd3725415d92fc4103fc1ce7be9cb"
+  },
+  "ancestry": {
+    "HEAD_parent": "7939b3ea43f9d446935ff3df78d715f3871f4de9",
+    "parent_of_7939": "f41f4501f8b935488fbc6c86b865a42ee6a8bd41",
+    "parent_of_f41": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
+    "f41_tree": "adcc096010d8d04fca35286fb51f9d4b7f7bb024"
+  },
+  "range_vs_7939": [
+    [
+      "M",
+      "docs/phase1/contract-v2-candidate-review.md"
+    ],
+    [
+      "M",
+      "docs/phase1/contract-v2-m7-device-ref-r1-memo.md"
+    ],
+    [
+      "M",
+      "docs/phase1/contract-v2.md"
+    ],
+    [
+      "M",
+      "src/adbflow/contract_v2.json"
+    ],
+    [
+      "M",
+      "src/adbflow/contract_v2.schema.json"
+    ],
+    [
+      "M",
+      "tools/render_contract_v2_doc.py"
+    ],
+    [
+      "M",
+      "tools/validate_contract_v2.py"
+    ]
+  ],
+  "numstat_vs_7939": [
+    [
+      "35",
+      "11",
+      "docs/phase1/contract-v2-candidate-review.md"
+    ],
+    [
+      "22",
+      "48",
+      "docs/phase1/contract-v2-m7-device-ref-r1-memo.md"
+    ],
+    [
+      "84",
+      "70",
+      "docs/phase1/contract-v2.md"
+    ],
+    [
+      "2113",
+      "201",
+      "src/adbflow/contract_v2.json"
+    ],
+    [
+      "1646",
+      "260",
+      "src/adbflow/contract_v2.schema.json"
+    ],
+    [
+      "30",
+      "6",
+      "tools/render_contract_v2_doc.py"
+    ],
+    [
+      "531",
+      "38",
+      "tools/validate_contract_v2.py"
+    ]
+  ],
+  "range_vs_90c": [
+    [
+      "M",
+      "docs/phase1/contract-v2-candidate-review.md"
+    ],
+    [
+      "A",
+      "docs/phase1/contract-v2-m7-device-ref-r1-memo.md"
+    ],
+    [
+      "M",
+      "docs/phase1/contract-v2.md"
+    ],
+    [
+      "M",
+      "src/adbflow/contract_v2.json"
+    ],
+    [
+      "M",
+      "src/adbflow/contract_v2.schema.json"
+    ],
+    [
+      "M",
+      "tools/render_contract_v2_doc.py"
+    ],
+    [
+      "M",
+      "tools/validate_contract_v2.py"
+    ]
+  ],
+  "git_version": "git version 2.51.2.windows.1",
+  "archive": {
+    "command_prefix": "git -c core.autocrlf=false archive --format=tar --prefix=adbflow-v2-m7-device-ref-contract/ --output=<QA ignored artifact> 84d223fedebcad96add64214a97be596b3f428ec",
+    "command_noprefix": "git -c core.autocrlf=false archive --format=tar --output=<QA ignored artifact> 84d223fedebcad96add64214a97be596b3f428ec",
+    "prefix": {
+      "bytes": 1505280,
+      "sha256": "8ffdfdc5e24452828e57e053044210c092cddc63720de8819ff9b2c8b4824e2b"
+    },
+    "noprefix": {
+      "bytes": 1505280,
+      "sha256": "f753cadcd07ca72652aad303ade884e49b803f1c7344f201e0387bba17209db1"
+    },
+    "member_count": 83,
+    "regular_files": 73,
+    "content_equal_after_prefix_strip": true,
+    "unsafe_names": [],
+    "canonical_utf8_files": 73,
+    "crlf_members": [],
+    "non_utf8_members": [],
+    "targets": {
+      "docs/phase1/contract-v2-candidate-review.md": {
+        "name": "docs/phase1/contract-v2-candidate-review.md",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/docs/phase1/contract-v2-candidate-review.md",
+        "mode": "0o664",
+        "bytes": 21311,
+        "sha256": "99391eec44636201da89788c97127e727d996daaba0427064b8994775d46a446",
+        "crlf": 0,
+        "lf": 111,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "docs/phase1/contract-v2-m7-device-ref-r1-memo.md": {
+        "name": "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "mode": "0o664",
+        "bytes": 8575,
+        "sha256": "5f411ddb1a33278771c491a45c71486de0863499fc31a1ea29303dbfac5806d8",
+        "crlf": 0,
+        "lf": 31,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "docs/phase1/contract-v2.md": {
+        "name": "docs/phase1/contract-v2.md",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/docs/phase1/contract-v2.md",
+        "mode": "0o664",
+        "bytes": 212962,
+        "sha256": "1b50cc41e8081c2747a4419839732fe7c83073f99fac3642a994026d09a0b0b4",
+        "crlf": 0,
+        "lf": 1556,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "src/adbflow/contract_v1.json": {
+        "name": "src/adbflow/contract_v1.json",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/src/adbflow/contract_v1.json",
+        "mode": "0o664",
+        "bytes": 46858,
+        "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+        "crlf": 0,
+        "lf": 1645,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "src/adbflow/contract_v2.json": {
+        "name": "src/adbflow/contract_v2.json",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/src/adbflow/contract_v2.json",
+        "mode": "0o664",
+        "bytes": 416627,
+        "sha256": "a88854628735ec5c3ab87aa02c37db8f8233c912246d5452a949106df02ec1f0",
+        "crlf": 0,
+        "lf": 11759,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "src/adbflow/contract_v2.schema.json": {
+        "name": "src/adbflow/contract_v2.schema.json",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/src/adbflow/contract_v2.schema.json",
+        "mode": "0o664",
+        "bytes": 135675,
+        "sha256": "0db3750e52dee08a1d53959502ec2a8849b6f6b3357dadf70032ee84ea770ae6",
+        "crlf": 0,
+        "lf": 5656,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "tools/render_contract_v2_doc.py": {
+        "name": "tools/render_contract_v2_doc.py",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/tools/render_contract_v2_doc.py",
+        "mode": "0o664",
+        "bytes": 28946,
+        "sha256": "f174f8a6e5a4f1e58a58ca75b63a038d10a22b2c2a61986c15dfeaa38be74570",
+        "crlf": 0,
+        "lf": 487,
+        "lone_cr": 0,
+        "utf8": true
+      },
+      "tools/validate_contract_v2.py": {
+        "name": "tools/validate_contract_v2.py",
+        "archive_name": "adbflow-v2-m7-device-ref-contract/tools/validate_contract_v2.py",
+        "mode": "0o664",
+        "bytes": 170594,
+        "sha256": "34a49412bdf2fc6b5a52fa8c3420879d1a73953436561aa649b0a8c402dcf140",
+        "crlf": 0,
+        "lf": 1619,
+        "lone_cr": 0,
+        "utf8": true
+      }
+    }
+  },
+  "tool_safety": {
+    "validator_imports": [
+      "__future__",
+      "argparse",
+      "copy",
+      "hashlib",
+      "hmac",
+      "json",
+      "re",
+      "sys",
+      "pathlib",
+      "typing",
+      "render_contract_v2_doc"
+    ],
+    "renderer_imports": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "typing"
+    ],
+    "validator_file_calls": [
+      {
+        "line": 1138,
+        "call": "read_bytes",
+        "text": "(ROOT / \"src/adbflow/contract_v1.json\").read_bytes()"
+      },
+      {
+        "line": 1102,
+        "call": "read_text",
+        "text": "(ROOT / \"docs/phase1/contract-v2.md\").read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 1104,
+        "call": "read_text",
+        "text": "(ROOT / \"docs/phase1/contract-v2-candidate-review.md\").read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 1589,
+        "call": "read_text",
+        "text": "(ROOT / \"src/adbflow/contract_v2.json\").read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 1590,
+        "call": "read_text",
+        "text": "(ROOT / \"src/adbflow/contract_v2.schema.json\").read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 1591,
+        "call": "read_text",
+        "text": "(ROOT / \"src/adbflow/contract_v1.json\").read_text(encoding=\"utf-8\")"
+      }
+    ],
+    "renderer_file_calls": [
+      {
+        "line": 478,
+        "call": "mkdir",
+        "text": "DOC_PATH.parent.mkdir(parents=True, exist_ok=True)"
+      },
+      {
+        "line": 479,
+        "call": "write_text",
+        "text": "DOC_PATH.write_text(generated, encoding=\"utf-8\", newline=\"\\n\")"
+      },
+      {
+        "line": 480,
+        "call": "write_text",
+        "text": "REVIEW_PATH.write_text(review, encoding=\"utf-8\", newline=\"\\n\")"
+      },
+      {
+        "line": 463,
+        "call": "read_text",
+        "text": "CONTRACT_PATH.read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 467,
+        "call": "read_text",
+        "text": "DOC_PATH.read_text(encoding=\"utf-8\")"
+      },
+      {
+        "line": 471,
+        "call": "read_text",
+        "text": "REVIEW_PATH.read_text(encoding=\"utf-8\")"
+      }
+    ],
+    "network_process_or_real_state_imports": []
+  },
+  "isolated_reruns": {
+    "python": "3.14.6",
+    "extraction": {
+      "tar": "prefix.tar",
+      "root": "artifacts/phase1-v2-m7-contract-candidate-review-84d223fe/isolated-root",
+      "prefix": "adbflow-v2-m7-device-ref-contract/",
+      "member_count": 83
+    },
+    "rewrite_byte_identical": true,
+    "runs": [
+      {
+        "label": "render-check",
+        "argv": [
+          "<isolated-python>",
+          "-B",
+          "tools/render_contract_v2_doc.py",
+          "--check"
+        ],
+        "cwd": "<QA-owned-isolated-root>/adbflow-v2-m7-device-ref-contract",
+        "rc": 0,
+        "elapsed_seconds": 0.289412,
+        "stdout_bytes": 99,
+        "stderr_bytes": 0,
+        "stdout_sha256": "1f370ef78235f223a6ecb9603ce601134c00a0357d692cbf3e7d900de89f651d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "render-write-isolated",
+        "argv": [
+          "<isolated-python>",
+          "-B",
+          "tools/render_contract_v2_doc.py"
+        ],
+        "cwd": "<QA-owned-isolated-root>/adbflow-v2-m7-device-ref-contract",
+        "rc": 0,
+        "elapsed_seconds": 0.19477,
+        "stdout_bytes": 444,
+        "stderr_bytes": 0,
+        "stdout_sha256": "718b95e7bac4661ed0e97ccae02585e1f0de14355d435ccd2904b066474b8f71",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "validate",
+        "argv": [
+          "<isolated-python>",
+          "-B",
+          "tools/validate_contract_v2.py"
+        ],
+        "cwd": "<QA-owned-isolated-root>/adbflow-v2-m7-device-ref-contract",
+        "rc": 0,
+        "elapsed_seconds": 0.346294,
+        "stdout_bytes": 558,
+        "stderr_bytes": 0,
+        "stdout_sha256": "06d4a3a7dfc3d8eec3c17b31fd039547da3a00fa204ebec5065c33d23a869205",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "self-test",
+        "argv": [
+          "<isolated-python>",
+          "-B",
+          "tools/validate_contract_v2.py",
+          "--self-test"
+        ],
+        "cwd": "<QA-owned-isolated-root>/adbflow-v2-m7-device-ref-contract",
+        "rc": 0,
+        "elapsed_seconds": 4.415965,
+        "stdout_bytes": 28361,
+        "stderr_bytes": 0,
+        "stdout_sha256": "efe12d150f5c0fb53056bdea051ef17fbff3573e41349788261094635a1dd397",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "validate_summary": "VALIDATION_OK {\"independent_qa\": \"PENDING_NOT_SIGNED\", \"operations\": 14, \"reasons\": 46, \"rows\": 230, \"semantic_projection_sha256\": \"cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6\", \"status\": \"CANDIDATE_PENDING_ARCHITECT_SIGNOFF\", \"v1_hash_mode\": \"CANONICAL_ARCHIVE_RAW_LF_GATE\", \"v1_pairs\": 142}",
+    "selftest": {
+      "total": 166,
+      "status_counts": {
+        "PASS": 166
+      },
+      "unique_names": 166,
+      "structure_and_injection": 83,
+      "oracle": 83,
+      "oracle_accept": 24,
+      "oracle_reject": 59,
+      "no_exception": 0,
+      "expected_in_observed": 166,
+      "names": [
+        "duplicate JSON key rejected by syntax parser",
+        "duplicate reason key rejected",
+        "illegal row status enum rejected",
+        "illegal verified/status contradiction rejected",
+        "undeclared operation rejected",
+        "undeclared phase enum rejected",
+        "Option B persistent field rejected",
+        "schema target digest field rejected",
+        "UNKNOWN observation schema contradiction rejected",
+        "protected SSID rule weakening rejected",
+        "Open/Protected validator conflation rejected",
+        "missing trust-pin whitelist row rejected",
+        "USER_CANCELLED verified=true rejected",
+        "API37 write=true rejected",
+        "dispose live-auth reason rejected",
+        "LOCAL_DISPOSITION verified=true rejected",
+        "OUTCOME_UNKNOWN with dispatch=false rejected",
+        "transition without matching proof/dispatch rejected",
+        "v1 old exit silently deleted rejected",
+        "schema reason mapping drift rejected",
+        "pending schema opened to extra fields rejected",
+        "B3 disposal scope omitted rejected",
+        "cross-target Option A flag changed rejected",
+        "candidate self-sign status rejected",
+        "candidate final authority true rejected",
+        "candidate implementation authorization rejected",
+        "pending canonical_device_key injected rejected",
+        "pending missing device_ref rejected",
+        "pending short device_ref accepted rejected",
+        "pending old schema version rejected",
+        "r1 audit old canonical digest name rejected",
+        "r1 audit canonical_device_key injected rejected",
+        "r1 audit new digest missing rejected",
+        "device_ref unsalted digest formula rejected",
+        "device_ref alias domain substituted rejected",
+        "second installation key path rejected",
+        "open-approval key reused as device identity rejected",
+        "short installation key length rejected",
+        "zero or alias fallback reintroduced rejected",
+        "installation key overwrite allowed rejected",
+        "established install key rebuild allowed rejected",
+        "established install treated as virgin rejected",
+        "r1 key rotation enabled rejected",
+        "backup wrong key accepted rejected",
+        "key-independent dispose serial required rejected",
+        "ambiguous persist_new_secret false reintroduced rejected",
+        "generic MAP display allowed for new write rejected",
+        "schema envelope device_ref shortened rejected",
+        "schema public authorization canonical injected rejected",
+        "intent.list canonical allowed rejected",
+        "legacy 2.0 canonical shape shortened rejected",
+        "legacy silent rewrite allowed rejected",
+        "legacy quarantine public export enabled rejected",
+        "legacy audit digest silently renamed rejected",
+        "legacy migration fact copy omitted rejected",
+        "legacy quarantine schema made public rejected",
+        "internal locator made public rejected",
+        "schema historical frozen authority block reintroduced rejected",
+        "active stale architect release confirmation reintroduced rejected",
+        "historical release trace applied to r1 rejected",
+        "public migrated provenance raw digest reintroduced rejected",
+        "pending provenance differs from safe public schema rejected",
+        "legacy public receipt raw digest reintroduced rejected",
+        "migrated provenance raw internal path reintroduced rejected",
+        "frozen runtime falsely claims authority-map key exists rejected",
+        "pre-r1 key blind self-bless upgrade rejected",
+        "key commitment wrong HMAC domain rejected",
+        "key commitment not constant-time rejected",
+        "frozen unsalted display falsely marked planned keyed rejected",
+        "locator digest allowed immutable tuple only rejected",
+        "locator transport capability leaked rejected",
+        "tombstone canonical leaked rejected",
+        "quarantine embedded original payload reintroduced rejected",
+        "stale LEGACY_UNVERIFIED token in migration table rejected",
+        "r1 authorization alias weak schema reopened rejected",
+        "r1 authorization masked weak schema reopened rejected",
+        "r1 authorization contract alias weak reopened rejected",
+        "migration journal auto resume enabled rejected",
+        "protected migration entry exposed as public operation rejected",
+        "automatic migration trigger list weakened rejected",
+        "schema pending safe provenance raw digest reintroduced rejected",
+        "schema legacy receipt raw digest reintroduced rejected",
+        "noncanonical Unicode raw fixture tampered rejected",
+        "oracle same install same device stable",
+        "oracle cross install same device independent",
+        "oracle domain separated from unsalted canonical digest",
+        "oracle native r1 pending accepted",
+        "oracle r1 audit with exact snapshot digest accepted",
+        "oracle local dispose uses stored ref without key",
+        "oracle migrated legacy audit with preserved provenance accepted",
+        "oracle active legacy migrates with provenance",
+        "oracle migrated legacy facts preserved",
+        "oracle missing install key fails closed",
+        "oracle zero-length install key fails closed",
+        "oracle 31-byte install key fails closed",
+        "oracle 33-byte install key fails closed",
+        "oracle unreadable install key fails closed",
+        "oracle symlink/reparse install key fails closed",
+        "oracle generic MAP display rejected for native pending",
+        "oracle key-slice alias rejected for native pending",
+        "oracle canonical under device_ref name rejected",
+        "oracle unsalted digest renamed device_ref rejected",
+        "oracle short alias as device_ref rejected",
+        "oracle process-temp/wrong-domain hmac rejected",
+        "oracle canonical field in pending rejected",
+        "oracle canonical in nested original_pending rejected",
+        "oracle canonical in disposition audit rejected",
+        "oracle old digest name in r1 audit rejected",
+        "oracle wrong original_pending_sha256 rejected",
+        "oracle exact-length wrong restored key rejected by stored ref",
+        "oracle old 2.0 pending treated as native r1 rejected",
+        "oracle legacy migration dispatch fact loss rejected",
+        "oracle migrated legacy display promoted rejected",
+        "oracle local dispose rejects canonical as stored ref",
+        "oracle virgin absent key and commitment eligible",
+        "oracle complete key commitment constant-time match accepted",
+        "oracle key without commitment is incomplete not virgin",
+        "oracle incomplete key staging requires journal recovery",
+        "oracle verifier without key is corrupt",
+        "oracle r1 footprint missing key commitment unavailable",
+        "oracle r1 footprint missing commitment unavailable",
+        "oracle pre-r1 exact32 key not self-blessed",
+        "oracle wrong exact32 key commitment mismatch",
+        "oracle malformed key with verifier corrupt",
+        "oracle commitment ACL/link error fail closed",
+        "oracle exact pending bytes locator accepted",
+        "oracle pending mutable fact with stale locator digest rejected",
+        "oracle mutable pending fact and locator digest updated atomically accepted",
+        "oracle locator ref/path mismatch rejected",
+        "oracle locator provenance mismatch rejected",
+        "oracle locator stale epoch mismatch rejected",
+        "oracle nonnull uninitialized epoch rejected",
+        "oracle null epoch pin is not wildcard",
+        "oracle verified uninitialized epoch null accepted",
+        "oracle locator unsafe path rejected",
+        "oracle locator missing/duplicate/orphan rejected",
+        "oracle active pending plus matching locator accepted",
+        "oracle history/receipt plus tombstone no active locator accepted",
+        "oracle crash orphan pending without locator rejected",
+        "oracle crash orphan locator without pending rejected",
+        "oracle tombstone with active locator rejected",
+        "oracle exact raw quarantine member/manifest accepted",
+        "oracle partial write raw quarantine length mismatch rejected",
+        "oracle reserialized raw quarantine digest mismatch rejected",
+        "oracle tampered quarantine manifest digest mismatch rejected",
+        "oracle missing-K armed legacy canonical-free receipt accepted",
+        "oracle missing-K dispatched legacy receipt preserves facts",
+        "oracle legacy receipt fabricated device_ref rejected",
+        "oracle legacy receipt raw digest side channel rejected",
+        "oracle key-independent legacy UUID unique lookup accepted",
+        "oracle duplicate legacy UUID lookup rejected",
+        "oracle key-independent legacy locator no K/ref accepted",
+        "oracle legacy locator raw digest tamper rejected",
+        "oracle legacy locator fabricated public ref rejected",
+        "oracle r1 authorization trusted keyed display accepted",
+        "oracle authorization generic alias rejected",
+        "oracle authorization key-slice alias rejected",
+        "oracle authorization MAP masked display rejected",
+        "oracle explicit authorized owner migration accepted",
+        "oracle unauthorized migration actor rejected",
+        "oracle migration without explicit confirmation rejected",
+        "oracle migration authorization scope mismatch rejected",
+        "oracle incomplete migration journal blocks ordinary operation",
+        "oracle same authorized owner explicit journal recovery accepted",
+        "oracle different actor migration recovery rejected",
+        "oracle journal/evidence recovery mismatch rejected"
+      ]
+    }
+  },
+  "independent_oracle": {
+    "synthetic_raw_serial": "ADBFLOW-VECTOR-01",
+    "canonical": "29642c54d6459dc63e0ecea11f6dc606efa05167b06f72eb54fd57cb95bdf3eb",
+    "key1_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "key2_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "device_domain_bytes_hex": "616462666c6f772e696e7374616c6c2e6465766963655f7265662e763100",
+    "commitment_domain_bytes_hex": "616462666c6f772e696e7374616c6c2e6b65795f636f6d6d69746d656e742e763100",
+    "display_domain_bytes_hex": "616462666c6f772e696e7374616c6c2e6964656e746974792e763200",
+    "device_ref_1": "593ad053ec3c382af5262de0d85121394f52002049ff73827a756f2bf47263af",
+    "device_ref_2": "6aa6746e4276707a503e83f67e6e6c6a7b7129d33cb810c94a8154138fa6a803",
+    "commitment_1": "50fb91a8129dd3179fe391356b8acba5bb69ae119b2a6f789acea14ae9d285f3",
+    "commitment_2": "35219016e14ccbcc8bd84e4867cd2fd0a31b28a53d9be3909123c8843c4bdf79",
+    "planned_display_digest": "6e60d45661b15376f638413d1d270ec1a70864bc93aaabfb203b20b540616dcc",
+    "planned_alias": "device-6e60d45661",
+    "planned_masked": "[REDACTED_HMAC_6e60d45661b15376]",
+    "vector_matches": {
+      "canonical": true,
+      "device_ref": true,
+      "second_device_ref": true,
+      "commitment": true
+    },
+    "separation": {
+      "cross_install_refs_differ": true,
+      "commitments_differ_across_keys": true,
+      "commitment_ne_ref": true,
+      "commitment_ne_canonical": true,
+      "ref_ne_canonical": true,
+      "ref_is_64_lower_hex": true,
+      "commitment_is_64_lower_hex": true
+    },
+    "raw_fixture": {
+      "raw_bytes": 89,
+      "raw_sha256": "466a7f68a45aedb020abc8777325b0f162ee559dcaf1cb65ddfcddccc7c44a27",
+      "canonical_reserialized_bytes": 76,
+      "canonical_reserialized_sha256": "0932e985b5b1dd82ae48fc59339fa0432ddbeee1037518ead65886ac004357b9",
+      "partial_bytes": 44,
+      "partial_sha256": "045e758ef60589488c552725b273d1150123517115745c43f4d8090fd4c92776",
+      "raw_differs": true,
+      "contract_fixture_matches": true
+    },
+    "pending_v1_bytes": 1001,
+    "pending_v1_sha256": "fc414b721eccf09075e07261134f60caf0ca26c425b01b982970547f235e25ad",
+    "migrated_snapshot_digest": "e78f2e3b218ca27f6c43bcaa1e8fd0dc4cacd1d5d05fe0b775d701ca0e94c608"
+  },
+  "targeted_schema_checks": {
+    "native_pending_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "native_canonical_extra_rejected": {
+      "accepted": false,
+      "error": "additional canonical_device_key"
+    },
+    "native_short_ref_rejected": {
+      "accepted": false,
+      "error": "pattern"
+    },
+    "native_old_version_rejected": {
+      "accepted": false,
+      "error": "const"
+    },
+    "native_raw_digest_in_provenance_rejected": {
+      "accepted": false,
+      "error": "additional original_record_sha256"
+    },
+    "native_quarantine_path_in_provenance_rejected": {
+      "accepted": false,
+      "error": "additional quarantine_ref"
+    },
+    "migrated_pending_valid_with_safe_provenance": {
+      "accepted": true,
+      "error": null
+    },
+    "legacy_display_promoted_provenance_conflict": {
+      "accepted": false,
+      "error": "const"
+    },
+    "legacy_receipt_valid_opaque_safe": {
+      "accepted": true,
+      "error": null
+    },
+    "legacy_receipt_raw_sha_rejected": {
+      "accepted": false,
+      "error": "additional raw_member_sha256"
+    },
+    "legacy_receipt_path_rejected": {
+      "accepted": false,
+      "error": "additional raw_member_ref"
+    },
+    "legacy_receipt_ref_rejected": {
+      "accepted": false,
+      "error": "type ['null']"
+    },
+    "authorization_keyed_shapes_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "authorization_generic_alias_rejected": {
+      "accepted": false,
+      "error": "pattern"
+    },
+    "authorization_map_mask_rejected": {
+      "accepted": false,
+      "error": "pattern"
+    },
+    "authorization_key_slice_without_prefix_rejected": {
+      "accepted": false,
+      "error": "pattern"
+    },
+    "authorization_frozen_unsalted_alias_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "authorization_wrong_domain_mask_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "inventory_discovery_map_null_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "inventory_map_with_nonnull_ref_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "r1_locator_pinned_integer_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "r1_locator_pinned_null_rejected": {
+      "accepted": false,
+      "error": "type ['integer']"
+    },
+    "r1_locator_uninitialized_null_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "r1_locator_uninitialized_integer_rejected": {
+      "accepted": false,
+      "error": "type ['null']"
+    },
+    "r1_locator_tampered_hex_shape_accepted_schema_only": {
+      "accepted": true,
+      "error": null
+    },
+    "legacy_receipt_mismatched_fact_ids_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "qa_actor_null_task_ref_schema_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_r1_with_ref_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_legacy_with_null_valid": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_legacy_with_ref_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_r1_with_null_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_r1_with_receipt_type_shape_accepted": {
+      "accepted": true,
+      "error": null
+    },
+    "tombstone_legacy_with_audit_type_shape_accepted": {
+      "accepted": true,
+      "error": null
+    }
+  },
+  "semantic_projection": {
+    "sha256": "cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6",
+    "claimed": "cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6",
+    "matches_claim": true,
+    "key_count": 53
+  },
+  "preserved_counts": {
+    "operations": 14,
+    "reasons": 46,
+    "exit_rows": 230,
+    "v1_pairs": 142,
+    "v1_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e",
+    "v1_bytes": 46858
+  },
+  "unchanged_against_90c": {
+    "state_exit": true,
+    "modes": true,
+    "reason_definitions": true,
+    "exit_catalog": true,
+    "catalog_axes": true,
+    "pending_effects": true,
+    "reachability_freeze": true,
+    "observation_contract": true,
+    "truth_model": true,
+    "write_precondition_rules": true,
+    "dispatch_policy": true,
+    "marker_policy": true,
+    "outcome_preservation_overlays": true,
+    "ssid_validation": true,
+    "v1_preservation_and_mapping": true
+  },
+  "operations_other_than_dispose_equal_90c": {
+    "inventory": true,
+    "check": true,
+    "wifi.status": true,
+    "wifi.connect": true,
+    "wifi.manual": true,
+    "wifi.recover": true,
+    "google.guide": true,
+    "google.verify": true,
+    "auth.register": true,
+    "auth.list": true,
+    "auth.revoke": true,
+    "auth.approve-open": true,
+    "intent.list": true
+  },
+  "governance": {
+    "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+    "authority": {
+      "candidate_only": true,
+      "normative_for_current_candidate_review": true,
+      "normative_for_frozen_v2_contract": false,
+      "final_authority": false,
+      "authoritative_runtime_contract": false,
+      "source": "Unsigned adbflow v2.1 Option1 candidate for architect signoff and independent QA validation. Owner Item132 approved the public/internal device identity governance hardening; the formal architect direction selects contract_id adbflow-phase1-v2-hardened-r1, schema 2.1 and the per-install keyed device_ref rules. This candidate does not sign itself, authorize release or implementation, or claim QA, product PASS, certification or real-device authority."
+    },
+    "candidate_review": {
+      "candidate_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "architect_signoff": "PENDING_NOT_SIGNED",
+      "independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+      "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
+      "implementation_status": "NOT_AUTHORIZED_BY_THIS_CANDIDATE"
+    },
+    "historical_release_trace": {
+      "historical_value": "APPROVED_2026-12-28",
+      "scope": "HISTORICAL_90C_ONLY_NOT_AUTHORITY_FOR_R1",
+      "applies_to_r1": false,
+      "source_commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1"
+    },
+    "active_release_confirmation_present": false
+  },
+  "qa_findings": {
+    "QA-84D-01": {
+      "status": "FAIL",
+      "summary": "normative contract text says the public canonical-free legacy receipt carries raw-member digest/length/refs, contradicting its closed public schema and the opacity requirement",
+      "locations": [
+        "src/adbflow/contract_v2.json:5641",
+        "src/adbflow/contract_v2.json:9990",
+        "docs/phase1/contract-v2.md:638",
+        "docs/phase1/contract-v2.md:44"
+      ],
+      "schema_counter_evidence": {
+        "legacy_receipt_valid": {
+          "accepted": true,
+          "error": null
+        },
+        "raw_sha_rejected": {
+          "accepted": false,
+          "error": "additional raw_member_sha256"
+        },
+        "path_rejected": {
+          "accepted": false,
+          "error": "additional raw_member_ref"
+        }
+      }
+    },
+    "QA-84D-02": {
+      "status": "FAIL",
+      "summary": "missing-K legacy disposition requires a legacy locator and raw active-quarantine artifacts, while frozen 90c has neither and the contract defines no K-independent bootstrap from a pristine 2.0 pending",
+      "locations": [
+        "src/adbflow/contract_v2.json:5693",
+        "src/adbflow/contract_v2.json:10396",
+        "src/adbflow/contract_v2.json:11084",
+        "src/adbflow/contract_v2.json:11097",
+        "tools/validate_contract_v2.py:1429",
+        "tools/validate_contract_v2.py:1545"
+      ],
+      "frozen_90c_locator_or_quarantine_symbols": 0,
+      "oracle_starts_after_K_created_quarantine_manifest": true
+    },
+    "QA-84D-03": {
+      "status": "PENDING_RUNTIME_BOUNDARY",
+      "summary": "schema and oracle close weak literal shapes; cryptographic domain provenance for auth display and MAP-placeholder inventory naming null device_ref remain explicit r1 runtime obligations",
+      "locations": [
+        "src/adbflow/contract_v2.json:9941",
+        "src/adbflow/contract_v2.json:9950",
+        "src/adbflow/contract_v2.json:9992",
+        "src/adbflow/contract_v2.schema.json:2588"
+      ],
+      "schema_results": {
+        "authorization_frozen_unsalted_alias_shape_accepted": {
+          "accepted": true,
+          "error": null
+        },
+        "authorization_wrong_domain_mask_shape_accepted": {
+          "accepted": true,
+          "error": null
+        },
+        "inventory_map_with_nonnull_ref_shape_accepted": {
+          "accepted": true,
+          "error": null
+        }
+      }
+    },
+    "H1": {
+      "status": "FAIL_CONFIRMED",
+      "summary": "public raw-record digest/length/ref policy text is internally inconsistent with receipt schema, digest policy, memo and generated review",
+      "contract_locations": [
+        "src/adbflow/contract_v2.json:5641",
+        "src/adbflow/contract_v2.json:9990",
+        "src/adbflow/contract_v2.json:10205"
+      ],
+      "generated_doc_locations": [
+        "docs/phase1/contract-v2.md:638",
+        "docs/phase1/contract-v2.md:44",
+        "docs/phase1/contract-v2.md:87"
+      ],
+      "contradicting_locations": [
+        "docs/phase1/contract-v2-m7-device-ref-r1-memo.md:14",
+        "docs/phase1/contract-v2-candidate-review.md:44"
+      ],
+      "receipt_schema_accepts_opaque_only": {
+        "accepted": true,
+        "error": null
+      },
+      "receipt_schema_rejects_raw_sha": {
+        "accepted": false,
+        "error": "additional raw_member_sha256"
+      },
+      "selftest_gap": "166 tests mutate schema/provenance fields but do not reject normative policy/projection/read text that directs a public raw digest"
+    },
+    "H2": {
+      "status": "FAIL_CONFIRMED",
+      "summary": "opaque fact IDs are shape-only UUIDv4 regexes; deterministic SHA-derived UUIDv4 passes, mismatched archive IDs pass, and no CSPRNG/issuance/registry/cross-record equality rule closes them",
+      "locations": [
+        "src/adbflow/contract_v2.schema.json:702",
+        "src/adbflow/contract_v2.schema.json:865",
+        "src/adbflow/contract_v2.schema.json:921",
+        "src/adbflow/contract_v2.schema.json:1513",
+        "src/adbflow/contract_v2.schema.json:1999",
+        "src/adbflow/contract_v2.schema.json:2168",
+        "src/adbflow/contract_v2.schema.json:3236",
+        "src/adbflow/contract_v2.schema.json:3405",
+        "tools/validate_contract_v2.py:244",
+        "tools/validate_contract_v2.py:317",
+        "tools/validate_contract_v2.py:333",
+        "tools/validate_contract_v2.py:454"
+      ],
+      "independent_probe": {
+        "derived_from_sha256_uuid": "c5c53e32-e287-4fef-9d18-1f313a096708",
+        "matches_uuid_v4_regex": true,
+        "mismatched_receipt_fact_ids": {
+          "accepted": true,
+          "error": null
+        },
+        "qa_actor_null_task_ref_oracle": {
+          "accepted": true,
+          "error": null
+        },
+        "qa_actor_null_task_ref_recovery": {
+          "accepted": true,
+          "state": "AUTHORIZED_EXPLICIT_IDEMPOTENT_RECOVERY"
+        }
+      },
+      "schema_mismatch_accepts": {
+        "accepted": true,
+        "error": null
+      }
+    },
+    "H3": {
+      "status": "FAIL_CONFIRMED",
+      "summary": "pre-r1 trusted upgrade proof and durable backup/source evidence have prose requirements but no closed proof schema, verifier or positive oracle; QA-harness actor accepts a null task reference",
+      "locations": [
+        "src/adbflow/contract_v2.json:10550",
+        "src/adbflow/contract_v2.json:10626",
+        "src/adbflow/contract_v2.json:11171",
+        "src/adbflow/contract_v2.json:11217",
+        "src/adbflow/contract_v2.json:10400",
+        "tools/validate_contract_v2.py:339",
+        "tools/validate_contract_v2.py:509"
+      ],
+      "negative_oracle_covered": "counterexample pre-r1 key without trusted proof is rejected",
+      "valid_proof_oracle_covered": false,
+      "qa_actor_null_task_ref_schema": {
+        "accepted": true,
+        "error": null
+      },
+      "qa_actor_null_task_ref_oracles": {
+        "qa_actor_null_task_ref_oracle": {
+          "accepted": true,
+          "error": null
+        },
+        "qa_actor_null_task_ref_recovery": {
+          "accepted": true,
+          "state": "AUTHORIZED_EXPLICIT_IDEMPOTENT_RECOVERY"
+        }
+      }
+    },
+    "H4": {
+      "status": "FAIL_CONFIRMED",
+      "summary": "closed migration journal pins raw-input and r1-output digests but merely names manifest_ref and carries no manifest byte digest/length, backup evidence digest/identity/state, history/tombstone output identity",
+      "locations": [
+        "src/adbflow/contract_v2.json:11267",
+        "src/adbflow/contract_v2.json:11279",
+        "src/adbflow/contract_v2.json:11329",
+        "src/adbflow/contract_v2.json:11387",
+        "tools/validate_contract_v2.py:488"
+      ],
+      "journal_binds_manifest_bytes": false,
+      "journal_binds_backup_evidence": false,
+      "journal_binds_tombstone_history_outputs": false
+    },
+    "M1": {
+      "status": "FAIL_CONFIRMED",
+      "summary": "tombstone has no cross-field variant/ref/history mapping or named digest byte streams; cleanup oracle counts four booleans and never verifies history, tombstone, pending or journal bytes",
+      "locations": [
+        "src/adbflow/contract_v2.json:10993",
+        "src/adbflow/contract_v2.json:11037",
+        "src/adbflow/contract_v2.json:11041",
+        "tools/validate_contract_v2.py:396",
+        "tools/validate_contract_v2.py:1518"
+      ],
+      "schema_counterexamples": {
+        "tombstone_legacy_with_ref_shape_accepted": {
+          "accepted": true,
+          "error": null
+        },
+        "tombstone_r1_with_null_shape_accepted": {
+          "accepted": true,
+          "error": null
+        },
+        "tombstone_r1_with_receipt_type_shape_accepted": {
+          "accepted": true,
+          "error": null
+        },
+        "tombstone_legacy_with_audit_type_shape_accepted": {
+          "accepted": true,
+          "error": null
+        }
+      },
+      "cleanup_oracle_parameters": "pending_present, locator_present, history_present, tombstone_present booleans only"
+    }
+  },
+  "oracle_probes": {
+    "derived_from_sha256_uuid": "c5c53e32-e287-4fef-9d18-1f313a096708",
+    "matches_uuid_v4_regex": true,
+    "mismatched_receipt_fact_ids": {
+      "accepted": true,
+      "error": null
+    },
+    "qa_actor_null_task_ref_oracle": {
+      "accepted": true,
+      "error": null
+    },
+    "qa_actor_null_task_ref_recovery": {
+      "accepted": true,
+      "state": "AUTHORIZED_EXPLICIT_IDEMPOTENT_RECOVERY"
+    }
+  }
+}
