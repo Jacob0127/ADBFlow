@@ -5715,6 +5715,68 @@
       },
       "archive_transaction": "Under the canonical lock, preserve exact raw original bytes internally in legacy-quarantine/audit .original.bin, write an independent ACL manifest with raw length/SHA/internal refs, write the public-safe receipt containing only opaque archive_fact_id and safe facts, then commit tombstone/clear active legacy locator and pending in one recoverable journal. Raw digest/length/internal refs never enter the receipt or any public projection.",
       "bootstrap_policy_ref": "#/key_free_legacy_bootstrap_policy"
+    },
+    "cleanup_phase_output_matrix": {
+      "PREPARED_ACL_ENFORCED": [
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "HISTORY_WRITTEN": [
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      "LOCATOR_TOMBSTONE_COMMITTED": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "CLEARED": [
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "ROLLBACK_REQUIRED": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "ROLLED_BACK": [
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ]
     }
   },
   "local_disposition_audit_schema": {
@@ -8821,8 +8883,8 @@
       "INDEPENDENT_QA_VALIDATION"
     ],
     "unsigned": true,
-    "candidate_iteration": "r1-review-rework-4",
-    "supersedes_candidate_commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
+    "candidate_iteration": "r1-review-rework-5",
+    "supersedes_candidate_commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
     "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY"
   },
   "record_provenance_schema": {
@@ -10013,7 +10075,10 @@
           "virgin_only": true,
           "key_and_verifier_same_recoverable_transaction": true,
           "wrong_or_partial_stage": "Only the same authorized state-root owner/operator may explicitly rerun or roll back using the journal; ordinary startup, auth, derive, read, list, dispose or migration never auto-recovers or overwrites.",
-          "no_auto_repair": true
+          "no_auto_repair": true,
+          "journal_commit_pin_schema_ref": "#/journal_commit_pin_schema",
+          "raw_journal_pin_required": true,
+          "raw_journal_pin_rule": "Provisioning recovery receives exact supplied committed journal bytes plus immutable committed_journal_pin, validates length/SHA/parsed equality/canonical V1 bytes/closed schema/epoch/time before accepting any proof, consumption, authorization or key commitment transition."
         },
         "pre_r1_upgrade": {
           "hash_current_existing_key_to_self_authorize": false,
@@ -10760,9 +10825,9 @@
       "Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations."
     ],
     "prior_candidate_review": {
-      "commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
+      "commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
       "role": "UNSIGNED_PRIOR_CANDIDATE_SUPERSEDED_BY_THIS_REWORK",
-      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_B077_01_08",
+      "architect_disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_01_HOLD_2",
       "used_for_runtime_or_product_signoff": false
     },
     "prior_candidate_history": [
@@ -10781,6 +10846,10 @@
       {
         "commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
         "disposition": "ARCHITECT_HOLD_REWORK_F2_F3_REQUIRED"
+      },
+      {
+        "commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
+        "disposition": "ARCHITECT_AND_QA_HOLD_REWORK_QA_FFA_01_HOLD_2"
       }
     ]
   },
@@ -10947,7 +11016,9 @@
       "trust_anchor_registry_id",
       "trust_anchor_registry_sha256",
       "proof_consumption_byte_length",
-      "authorization_evidence_byte_length"
+      "authorization_evidence_byte_length",
+      "actor_trust_anchor_id",
+      "authorization_source"
     ],
     "properties": {
       "record_type": {
@@ -11125,6 +11196,19 @@
         "type": "integer",
         "minimum": 1,
         "description": "Exact committed authorization evidence JSON V1 byte length for pre-r1 upgrade/recovery."
+      },
+      "actor_trust_anchor_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "authorization_source": {
+        "enum": [
+          "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+          "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+          "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY",
+          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
+        ]
       }
     },
     "allOf": [
@@ -11740,7 +11824,10 @@
       "authorization_source": {
         "enum": [
           "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
-          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+          "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+          "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY",
+          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
         ]
       },
       "qa_harness_ref": {
@@ -11799,7 +11886,11 @@
         "then": {
           "properties": {
             "authorization_source": {
-              "const": "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION"
+              "enum": [
+                "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+                "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+                "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY"
+              ]
             },
             "qa_harness_ref": {
               "type": "null"
@@ -11825,7 +11916,10 @@
         "then": {
           "properties": {
             "authorization_source": {
-              "const": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+              "enum": [
+                "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+                "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
+              ]
             },
             "qa_harness_ref": {
               "type": "string",
@@ -12914,7 +13008,8 @@
       "issuer_anchor_id",
       "backup_source_anchor_id",
       "trust_anchor_registry_id",
-      "trust_anchor_registry_sha256"
+      "trust_anchor_registry_sha256",
+      "backup_source_binding_digest"
     ],
     "properties": {
       "record_type": {
@@ -13092,6 +13187,17 @@
       "trust_anchor_registry_sha256": {
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
+      },
+      "backup_source_binding_digest": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
       }
     },
     "allOf": [
@@ -13208,6 +13314,10 @@
             "backup_source_anchor_id": {
               "type": "string",
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "backup_source_binding_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
             }
           },
           "required": [
@@ -13215,7 +13325,8 @@
             "backup_manifest_sha256",
             "backup_manifest_byte_length",
             "protected_consistency_basis",
-            "backup_source_anchor_id"
+            "backup_source_anchor_id",
+            "backup_source_binding_digest"
           ]
         }
       },
@@ -13252,6 +13363,10 @@
             },
             "backup_source_anchor_id": {
               "type": "null"
+            },
+            "backup_source_binding_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
             }
           },
           "required": [
@@ -13261,7 +13376,8 @@
             "protected_consistency_basis",
             "authorization_source",
             "issuer_kind",
-            "backup_source_anchor_id"
+            "backup_source_anchor_id",
+            "backup_source_binding_digest"
           ]
         }
       },
@@ -13284,8 +13400,15 @@
                 "AUTHORIZED_QA_HARNESS_OPERATOR",
                 "AUTHORIZED_BL03_MIGRATION_SOURCE"
               ]
+            },
+            "backup_source_binding_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
             }
-          }
+          },
+          "required": [
+            "backup_source_binding_digest"
+          ]
         },
         "required": [
           "issuer_kind"
@@ -14712,7 +14835,9 @@
         "expected_qa_harness_ref",
         "expected_authorization_token"
       ],
-      "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance."
+      "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance.",
+      "closed_schema_gate": "Every standalone and integrated authorization, proof, backup, consumption and provisioning/bootstrap main entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
+      "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, invalid epoch pair or time order fails closed with zero transition/zero success summary."
     }
   },
   "trust_consumption_record_schema": {
@@ -15041,7 +15166,8 @@
         "enum": [
           "MIGRATION",
           "LOCATOR_CLEANUP",
-          "KEY_FREE_BOOTSTRAP_DISPOSITION"
+          "KEY_FREE_BOOTSTRAP_DISPOSITION",
+          "KEY_PROVISIONING"
         ]
       },
       "journal_phase": {
@@ -15147,6 +15273,33 @@
                 "BOOTSTRAP_ACTIVE_CLEARED",
                 "ROLLBACK_REQUIRED",
                 "ROLLED_BACK"
+              ]
+            }
+          },
+          "required": [
+            "journal_phase"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "journal_kind": {
+              "const": "KEY_PROVISIONING"
+            }
+          },
+          "required": [
+            "journal_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "journal_phase": {
+              "enum": [
+                "PREPARED_ACL_ENFORCED",
+                "KEY_COMMITTED",
+                "COMMITMENT_COMMITTED",
+                "VERIFIER_VERIFIED"
               ]
             }
           },

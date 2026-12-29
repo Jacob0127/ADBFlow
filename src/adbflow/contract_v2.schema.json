@@ -2599,7 +2599,9 @@
         "trust_anchor_registry_id",
         "trust_anchor_registry_sha256",
         "proof_consumption_byte_length",
-        "authorization_evidence_byte_length"
+        "authorization_evidence_byte_length",
+        "actor_trust_anchor_id",
+        "authorization_source"
       ],
       "properties": {
         "record_type": {
@@ -2777,6 +2779,19 @@
           "type": "integer",
           "minimum": 1,
           "description": "Exact committed authorization evidence JSON V1 byte length for pre-r1 upgrade/recovery."
+        },
+        "actor_trust_anchor_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "authorization_source": {
+          "enum": [
+            "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+            "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+            "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
+          ]
         }
       },
       "allOf": [
@@ -3334,7 +3349,10 @@
         "authorization_source": {
           "enum": [
             "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
-            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+            "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+            "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
           ]
         },
         "qa_harness_ref": {
@@ -3393,7 +3411,11 @@
           "then": {
             "properties": {
               "authorization_source": {
-                "const": "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION"
+                "enum": [
+                  "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+                  "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP",
+                  "REAL_STATE_ROOT_OWNER_PROTECTED_CANONICAL_CONSISTENCY"
+                ]
               },
               "qa_harness_ref": {
                 "type": "null"
@@ -3419,7 +3441,10 @@
           "then": {
             "properties": {
               "authorization_source": {
-                "const": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+                "enum": [
+                  "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+                  "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP"
+                ]
               },
               "qa_harness_ref": {
                 "type": "string",
@@ -4372,7 +4397,8 @@
         "issuer_anchor_id",
         "backup_source_anchor_id",
         "trust_anchor_registry_id",
-        "trust_anchor_registry_sha256"
+        "trust_anchor_registry_sha256",
+        "backup_source_binding_digest"
       ],
       "properties": {
         "record_type": {
@@ -4550,6 +4576,17 @@
         "trust_anchor_registry_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "backup_source_binding_digest": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
         }
       },
       "allOf": [
@@ -4666,6 +4703,10 @@
               "backup_source_anchor_id": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "backup_source_binding_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             },
             "required": [
@@ -4673,7 +4714,8 @@
               "backup_manifest_sha256",
               "backup_manifest_byte_length",
               "protected_consistency_basis",
-              "backup_source_anchor_id"
+              "backup_source_anchor_id",
+              "backup_source_binding_digest"
             ]
           }
         },
@@ -4710,6 +4752,10 @@
               },
               "backup_source_anchor_id": {
                 "type": "null"
+              },
+              "backup_source_binding_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
             },
             "required": [
@@ -4719,7 +4765,8 @@
               "protected_consistency_basis",
               "authorization_source",
               "issuer_kind",
-              "backup_source_anchor_id"
+              "backup_source_anchor_id",
+              "backup_source_binding_digest"
             ]
           }
         },
@@ -4742,8 +4789,15 @@
                   "AUTHORIZED_QA_HARNESS_OPERATOR",
                   "AUTHORIZED_BL03_MIGRATION_SOURCE"
                 ]
+              },
+              "backup_source_binding_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               }
-            }
+            },
+            "required": [
+              "backup_source_binding_digest"
+            ]
           },
           "required": [
             "issuer_kind"
@@ -6051,7 +6105,8 @@
           "enum": [
             "MIGRATION",
             "LOCATOR_CLEANUP",
-            "KEY_FREE_BOOTSTRAP_DISPOSITION"
+            "KEY_FREE_BOOTSTRAP_DISPOSITION",
+            "KEY_PROVISIONING"
           ]
         },
         "journal_phase": {
@@ -6157,6 +6212,33 @@
                   "BOOTSTRAP_ACTIVE_CLEARED",
                   "ROLLBACK_REQUIRED",
                   "ROLLED_BACK"
+                ]
+              }
+            },
+            "required": [
+              "journal_phase"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "journal_kind": {
+                "const": "KEY_PROVISIONING"
+              }
+            },
+            "required": [
+              "journal_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "journal_phase": {
+                "enum": [
+                  "PREPARED_ACL_ENFORCED",
+                  "KEY_COMMITTED",
+                  "COMMITMENT_COMMITTED",
+                  "VERIFIER_VERIFIED"
                 ]
               }
             },
@@ -8435,8 +8517,8 @@
     "public_schema_forbidden_canonical_device_key": true,
     "public_device_ref_full_width_keyed_hmac_sha256": true,
     "legacy_2_0_records_are_versioned_and_never_silently_rewritten": true,
-    "candidate_iteration": "r1-review-rework-4",
-    "supersedes_candidate_commit": "b07732e3c30ea262311437a1abbeb326b422b5c2",
+    "candidate_iteration": "r1-review-rework-5",
+    "supersedes_candidate_commit": "ffa5c7a9530b4437bac2445e4438acbae52b8061",
     "no_active_release_confirmation": true,
     "acl_internal_key_commitment_required": true,
     "legacy_key_independent_disposition_receipt": true,
@@ -8462,6 +8544,9 @@
     "committed_journal_raw_pin_required": true,
     "closed_journal_schema_on_recovery": true,
     "actual_frozen_90c_v1_six_field_runtime_fixture": true,
-    "dev_v2_explicit_separate_migration_fixture": true
+    "dev_v2_explicit_separate_migration_fixture": true,
+    "closed_schema_gate_all_main_entries": true,
+    "provisioning_committed_raw_journal_pin": true,
+    "cleanup_rollback_required_closed_count_matrix": true
   }
 }
