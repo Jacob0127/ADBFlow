@@ -1,0 +1,355 @@
+{
+  "authority": {
+    "commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "contract_id": "adbflow-phase1-v2-hardened-r1",
+    "schema_version": "2.1",
+    "tree": "0258de812450f0782a76f10add8bbe48f1eb0f79"
+  },
+  "candidate": {
+    "adapter": null,
+    "sha": null,
+    "tree": null
+  },
+  "cleanup": {
+    "performed": true,
+    "succeeded": true
+  },
+  "command": [
+    "<PATH>",
+    "--mode",
+    "preflight",
+    "--temp-root",
+    "<PATH>",
+    "--output",
+    "docs/qa/m7-v21/evidence/windows-preflight-cfc731c9.json"
+  ],
+  "counts": {
+    "BLOCKED": 1,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 8
+  },
+  "exit_code": 0,
+  "finished_at": "2026-12-29T18:50:24Z",
+  "harness_baseline_commit": "1176b6ac0db521dc754bdfe45c8f866a0a01114b",
+  "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+  "kind": "m7_v21_harness_report",
+  "limitations": [
+    "No power loss or disk-full injection was attempted.",
+    "A capability PASS does not prove any candidate runtime uses the capability safely."
+  ],
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "actual": {
+        "capability": "REGULAR_IO_FSYNC_REPLACE",
+        "detail": "O_EXCL_WRITE_FSYNC_FILE_AND_OS_REPLACE"
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "REGULAR_IO_FSYNC_REPLACE",
+        "detail": "O_EXCL_WRITE_FSYNC_FILE_AND_OS_REPLACE"
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-REGULAR_IO_FSYNC_REPLACE"
+    },
+    {
+      "actual": {
+        "capability": "DIRECTORY_FSYNC",
+        "detail": "FLUSH_FILE_BUFFERS_DIRECTORY_HANDLE",
+        "minimum_requirement": "Use an authorized local filesystem/kernel that supports directory-handle FlushFileBuffers, or a separately approved crash-consistency harness; never weaken runtime durability."
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "DIRECTORY_FSYNC",
+        "detail": "FLUSH_FILE_BUFFERS_DIRECTORY_HANDLE",
+        "minimum_requirement": "Use an authorized local filesystem/kernel that supports directory-handle FlushFileBuffers, or a separately approved crash-consistency harness; never weaken runtime durability."
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-DIRECTORY_FSYNC"
+    },
+    {
+      "actual": {
+        "capability": "CURRENT_USER_ACL",
+        "detail": "PROTECTED_CURRENT_USER_ONLY_ACL_AND_CHILD_INHERITANCE",
+        "minimum_requirement": "Use an NTFS-backed QA-owned root where the current user can set and inspect a protected DACL on its own files."
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "CURRENT_USER_ACL",
+        "detail": "PROTECTED_CURRENT_USER_ONLY_ACL_AND_CHILD_INHERITANCE",
+        "minimum_requirement": "Use an NTFS-backed QA-owned root where the current user can set and inspect a protected DACL on its own files."
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-CURRENT_USER_ACL"
+    },
+    {
+      "actual": {
+        "capability": "READONLY_ATTRIBUTE",
+        "detail": "READONLY_WRITE_DENIED"
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "READONLY_ATTRIBUTE",
+        "detail": "READONLY_WRITE_DENIED"
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-READONLY_ATTRIBUTE"
+    },
+    {
+      "actual": {
+        "capability": "HARDLINK",
+        "detail": "HARDLINK_IDENTITY_AND_LINK_COUNT_OBSERVED",
+        "minimum_requirement": "Use a local volume that permits os.link within the QA-owned root."
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "HARDLINK",
+        "detail": "HARDLINK_IDENTITY_AND_LINK_COUNT_OBSERVED",
+        "minimum_requirement": "Use a local volume that permits os.link within the QA-owned root."
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-HARDLINK"
+    },
+    {
+      "actual": {
+        "capability": "SYMLINK",
+        "detail": "SYMLINK_PRIVILEGE_OR_POLICY_1314",
+        "minimum_requirement": "Enable Windows Developer Mode or grant SeCreateSymbolicLinkPrivilege only to the isolated QA runner account."
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "SYMLINK",
+        "detail": "SYMLINK_PRIVILEGE_OR_POLICY_1314",
+        "minimum_requirement": "Enable Windows Developer Mode or grant SeCreateSymbolicLinkPrivilege only to the isolated QA runner account."
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 2,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-SYMLINK"
+    },
+    {
+      "actual": {
+        "capability": "JUNCTION",
+        "detail": "JUNCTION_CREATED_MOUNT_POINT_TAG_OBSERVED",
+        "minimum_requirement": "Use a Windows scripting host that permits directory junction creation inside the QA-owned root.",
+        "reparse_tag": 2684354563
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "JUNCTION",
+        "detail": "JUNCTION_CREATED_MOUNT_POINT_TAG_OBSERVED",
+        "minimum_requirement": "Use a Windows scripting host that permits directory junction creation inside the QA-owned root.",
+        "reparse_tag": 2684354563
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-JUNCTION"
+    },
+    {
+      "actual": {
+        "alternate_stream_count": 1,
+        "capability": "ALTERNATE_DATA_STREAM",
+        "detail": "ADS_CREATED_ENUMERATED_AND_READ",
+        "minimum_requirement": "Use an NTFS volume that supports creating and enumerating a QA-owned alternate data stream."
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "alternate_stream_count": 1,
+        "capability": "ALTERNATE_DATA_STREAM",
+        "detail": "ADS_CREATED_ENUMERATED_AND_READ",
+        "minimum_requirement": "Use an NTFS volume that supports creating and enumerating a QA-owned alternate data stream."
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-ALTERNATE_DATA_STREAM"
+    },
+    {
+      "actual": {
+        "capability": "CROSS_PROCESS_NONSHARING_HANDLE",
+        "detail": "SECOND_PROCESS_SHARING_VIOLATION_32",
+        "winerror": 32
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.harness",
+        "--mode",
+        "preflight"
+      ],
+      "domain": "ENV",
+      "duration_ms": 0,
+      "evidence": {
+        "capability": "CROSS_PROCESS_NONSHARING_HANDLE",
+        "detail": "SECOND_PROCESS_SHARING_VIOLATION_32",
+        "winerror": 32
+      },
+      "expected": "Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
+      "fixture_id": "QA_WINDOWS_CAPABILITY_PREFLIGHT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_EPHEMERAL_ROOT",
+      "test_id": "ENV-WIN-CROSS_PROCESS_NONSHARING_HANDLE"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_ENVIRONMENT_PREFLIGHT",
+  "scope_boundary": "Windows capability discovery on a unique QA-owned temporary root; no product runtime verdict.",
+  "seed": "m7-v21-item178-preparation",
+  "started_at": "2026-12-29T18:50:24Z"
+}

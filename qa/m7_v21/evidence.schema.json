@@ -1,35 +1,182 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://adbflow.invalid/qa/m7-v21/evidence.schema.json",
-  "title": "AdbFlow M7 v2.1 QA harness evidence report",
-  "$ref": "#/$defs/run_report",
   "$defs": {
-    "hex64": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
-    },
-    "sha_or_null": {
-      "anyOf": [
-        {
-          "type": "null"
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "const": "5b650c9122ea00ec695f8596ef7fb967d375467a"
         },
-        {
-          "type": "string",
-          "pattern": "^[0-9a-f]{40}$"
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r1"
+        },
+        "schema_version": {
+          "const": "2.1"
+        },
+        "tree": {
+          "const": "0258de812450f0782a76f10add8bbe48f1eb0f79"
         }
-      ]
+      },
+      "required": [
+        "contract_id",
+        "schema_version",
+        "commit",
+        "tree"
+      ],
+      "type": "object"
     },
-    "status": {
-      "enum": [
+    "candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "archive_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "archive_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "parent_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "sha": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "tree": {
+          "$ref": "#/$defs/sha_or_null"
+        }
+      },
+      "required": [
+        "sha",
+        "tree",
+        "adapter"
+      ],
+      "type": "object"
+    },
+    "counts": {
+      "additionalProperties": false,
+      "properties": {
+        "BLOCKED": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "FAIL": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "NOT_RUN": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "PASS": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
         "PASS",
         "FAIL",
         "BLOCKED",
         "NOT_RUN"
-      ]
+      ],
+      "type": "object"
+    },
+    "hex64": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
     },
     "result": {
-      "type": "object",
       "additionalProperties": false,
+      "properties": {
+        "actual": {
+          "type": "object"
+        },
+        "candidate_sha": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "candidate_tree": {
+          "$ref": "#/$defs/sha_or_null"
+        },
+        "command": {
+          "items": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array"
+        },
+        "domain": {
+          "pattern": "^(?:[A-H]|SELF|ENV)$",
+          "type": "string"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "evidence": {
+          "type": "object"
+        },
+        "expected": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "fixture_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "harness_sha": {
+          "$ref": "#/$defs/hex64"
+        },
+        "priority": {
+          "enum": [
+            "P0",
+            "P1"
+          ]
+        },
+        "rc": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "RUNTIME_FAKE_ROOT_CANDIDATE",
+            "HARNESS_SELF_TEST",
+            "HARNESS_ENVIRONMENT_PREFLIGHT"
+          ]
+        },
+        "seed": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "temp_root_label": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "test_id": {
+          "pattern": "^(?:[A-H]-[A-Z0-9]+-[0-9]{3}|QA-ST-[0-9]{3}-[A-Z0-9-]+|ENV-WIN-[A-Z0-9_]+)$",
+          "type": "string"
+        }
+      },
       "required": [
         "test_id",
         "candidate_sha",
@@ -42,44 +189,87 @@
         "scope",
         "expected",
         "actual",
-        "duration_ms"
+        "duration_ms",
+        "evidence",
+        "domain",
+        "priority",
+        "fixture_id",
+        "temp_root_label"
       ],
+      "type": "object"
+    },
+    "run_report": {
+      "additionalProperties": false,
       "properties": {
-        "test_id": {
-          "type": "string",
-          "pattern": "^(?:[A-H]-[A-Z0-9]+-[0-9]{3}|QA-ST-[0-9]{3}-[A-Z0-9-]+|ENV-WIN-[A-Z0-9_]+)$"
+        "authority": {
+          "$ref": "#/$defs/authority"
         },
-        "candidate_sha": {
-          "$ref": "#/$defs/sha_or_null"
+        "candidate": {
+          "$ref": "#/$defs/candidate"
         },
-        "candidate_tree": {
-          "$ref": "#/$defs/sha_or_null"
+        "cleanup": {
+          "additionalProperties": false,
+          "properties": {
+            "performed": {
+              "const": true
+            },
+            "succeeded": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "performed",
+            "succeeded"
+          ],
+          "type": "object"
+        },
+        "command": {
+          "items": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "exit_code": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "harness_baseline_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
         },
         "harness_sha": {
           "$ref": "#/$defs/hex64"
         },
-        "command": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 64,
+        "kind": {
+          "const": "m7_v21_harness_report"
+        },
+        "limitations": {
           "items": {
-            "type": "string",
-            "maxLength": 2048
-          }
+            "type": "string"
+          },
+          "type": "array"
         },
-        "seed": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+        "product_runtime_pass": {
+          "const": false
         },
-        "rc": {
-          "type": [
-            "integer",
-            "null"
-          ]
+        "results": {
+          "items": {
+            "$ref": "#/$defs/result"
+          },
+          "type": "array"
         },
-        "status": {
-          "$ref": "#/$defs/status"
+        "schema_version": {
+          "const": "1.0"
         },
         "scope": {
           "enum": [
@@ -88,102 +278,21 @@
             "HARNESS_ENVIRONMENT_PREFLIGHT"
           ]
         },
-        "expected": {
-          "type": "string",
+        "scope_boundary": {
+          "maxLength": 2048,
           "minLength": 1,
-          "maxLength": 4096
+          "type": "string"
         },
-        "actual": {
-          "type": "object"
+        "seed": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
         },
-        "duration_ms": {
-          "type": "integer",
-          "minimum": 0
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
         }
-      }
-    },
-    "authority": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "contract_id",
-        "schema_version",
-        "commit",
-        "tree"
-      ],
-      "properties": {
-        "contract_id": {
-          "const": "adbflow-phase1-v2-hardened-r1"
-        },
-        "schema_version": {
-          "const": "2.1"
-        },
-        "commit": {
-          "const": "5b650c9122ea00ec695f8596ef7fb967d375467a"
-        },
-        "tree": {
-          "const": "0258de812450f0782a76f10add8bbe48f1eb0f79"
-        }
-      }
-    },
-    "candidate": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "sha",
-        "tree",
-        "adapter"
-      ],
-      "properties": {
-        "sha": {
-          "$ref": "#/$defs/sha_or_null"
-        },
-        "tree": {
-          "$ref": "#/$defs/sha_or_null"
-        },
-        "adapter": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object"
-            }
-          ]
-        }
-      }
-    },
-    "counts": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "PASS",
-        "FAIL",
-        "BLOCKED",
-        "NOT_RUN"
-      ],
-      "properties": {
-        "PASS": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "FAIL": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "BLOCKED": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "NOT_RUN": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
-    },
-    "run_report": {
-      "type": "object",
-      "additionalProperties": false,
+      },
       "required": [
         "schema_version",
         "kind",
@@ -199,97 +308,33 @@
         "product_runtime_pass",
         "counts",
         "exit_code",
-        "results"
+        "results",
+        "harness_baseline_commit"
       ],
-      "properties": {
-        "schema_version": {
-          "const": "1.0"
+      "type": "object"
+    },
+    "sha_or_null": {
+      "anyOf": [
+        {
+          "type": "null"
         },
-        "kind": {
-          "const": "m7_v21_harness_report"
-        },
-        "scope": {
-          "enum": [
-            "RUNTIME_FAKE_ROOT_CANDIDATE",
-            "HARNESS_SELF_TEST",
-            "HARNESS_ENVIRONMENT_PREFLIGHT"
-          ]
-        },
-        "started_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "finished_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "harness_sha": {
-          "$ref": "#/$defs/hex64"
-        },
-        "command": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "maxLength": 2048
-          }
-        },
-        "seed": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
-        },
-        "authority": {
-          "$ref": "#/$defs/authority"
-        },
-        "candidate": {
-          "$ref": "#/$defs/candidate"
-        },
-        "scope_boundary": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2048
-        },
-        "product_runtime_pass": {
-          "const": false
-        },
-        "cleanup": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "performed",
-            "succeeded"
-          ],
-          "properties": {
-            "performed": {
-              "const": true
-            },
-            "succeeded": {
-              "type": "boolean"
-            }
-          }
-        },
-        "limitations": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "counts": {
-          "$ref": "#/$defs/counts"
-        },
-        "exit_code": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4
-        },
-        "results": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/result"
-          }
+        {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
         }
-      }
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "NOT_RUN"
+      ]
     }
-  }
+  },
+  "$id": "https://adbflow.invalid/qa/m7-v21/evidence.schema.json",
+  "$ref": "#/$defs/run_report",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AdbFlow M7 v2.1 QA harness evidence report"
 }

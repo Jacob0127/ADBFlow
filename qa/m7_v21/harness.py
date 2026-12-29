@@ -31,6 +31,7 @@ MATRIX_PATH = PACKAGE_ROOT / "matrix.json"
 EVIDENCE_SCHEMA_PATH = PACKAGE_ROOT / "evidence.schema.json"
 AUTHORITY_COMMIT = oracle.AUTHORITY_COMMIT
 AUTHORITY_TREE = oracle.AUTHORITY_TREE
+HARNESS_BASELINE_COMMIT = "1176b6ac0db521dc754bdfe45c8f866a0a01114b"
 SENSITIVE_EVIDENCE_KEYS = {
     "canonical_device_key",
     "canonical_device_key_internal",
@@ -137,6 +138,10 @@ def result_record(
     expected: str,
     actual: object,
     duration_ms: int,
+    domain: str,
+    priority: str,
+    fixture_id: str,
+    temp_root_label: str,
 ) -> dict[str, Any]:
     return {
         "test_id": test_id,
@@ -150,7 +155,12 @@ def result_record(
         "scope": scope,
         "expected": expected,
         "actual": sanitize(actual),
+        "evidence": sanitize(actual),
         "duration_ms": duration_ms,
+        "domain": domain,
+        "priority": priority,
+        "fixture_id": fixture_id,
+        "temp_root_label": temp_root_label,
     }
 
 
@@ -281,6 +291,10 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
             expected=case["expected_safe_result"],
             actual=actual,
             duration_ms=duration,
+            domain=case["domain"],
+            priority=case["priority"],
+            fixture_id=case["synthetic_fixture"].split("：", 1)[0].split(":", 1)[0][:96],
+            temp_root_label="QA_OWNED_OS_TEMP/m7qa-runtime-<unique>" if bound else "NOT_CREATED_UNBOUND_SEAM",
         )
         results.append(record)
         if args.fail_fast and status == "FAIL":
@@ -302,10 +316,11 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
         "started_at": started,
         "finished_at": utc_now(),
         "harness_sha": harness_sha,
+        "harness_baseline_commit": HARNESS_BASELINE_COMMIT,
         "command": sealed_command(sys.argv),
         "seed": args.seed,
         "authority": {"contract_id": oracle.CONTRACT_ID, "schema_version": oracle.SCHEMA_VERSION, "commit": AUTHORITY_COMMIT, "tree": AUTHORITY_TREE},
-        "candidate": {"sha": args.candidate_sha, "tree": args.candidate_tree, "adapter": info},
+        "candidate": {"sha": args.candidate_sha, "tree": args.candidate_tree, "adapter": info, "parent_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a", "archive_sha256": "22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02", "archive_bytes": 2744320},
         "scope_boundary": "Only an authorized synthetic fake-root against the exact candidate can contribute to RUNTIME_FAKE_ROOT_CANDIDATE results.",
         "product_runtime_pass": False,
         "counts": counts,
@@ -341,6 +356,10 @@ def run_selftest_mode(args: argparse.Namespace, harness_sha: str) -> tuple[dict[
                 expected="Independent oracle matches vector or rejects mutation",
                 actual={"detail": item["detail"], "implementation_touched": False},
                 duration_ms=0,
+                domain="SELF",
+                priority="P0",
+                fixture_id="QA_ORACLE_AND_MUTATION_SELFTEST",
+                temp_root_label="NOT_CREATED_SELFTEST",
             )
         )
     counts = {name: sum(item["status"] == name for item in results) for name in ("PASS", "FAIL", "BLOCKED", "NOT_RUN")}
@@ -352,6 +371,7 @@ def run_selftest_mode(args: argparse.Namespace, harness_sha: str) -> tuple[dict[
         "started_at": utc_now(),
         "finished_at": utc_now(),
         "harness_sha": harness_sha,
+        "harness_baseline_commit": HARNESS_BASELINE_COMMIT,
         "command": sealed_command(sys.argv),
         "seed": args.seed,
         "authority": {"contract_id": oracle.CONTRACT_ID, "schema_version": oracle.SCHEMA_VERSION, "commit": AUTHORITY_COMMIT, "tree": AUTHORITY_TREE},
@@ -390,6 +410,10 @@ def run_preflight_mode(args: argparse.Namespace, harness_sha: str) -> tuple[dict
                 expected="Local QA-owned Windows filesystem capability is observable or explicitly BLOCKED",
                 actual=actual,
                 duration_ms=0,
+                domain="ENV",
+                priority="P0",
+                fixture_id="QA_WINDOWS_CAPABILITY_PREFLIGHT",
+                temp_root_label="QA_OWNED_EPHEMERAL_ROOT",
             )
         )
     counts = {name: sum(item["status"] == name for item in results) for name in ("PASS", "FAIL", "BLOCKED", "NOT_RUN")}
@@ -401,6 +425,7 @@ def run_preflight_mode(args: argparse.Namespace, harness_sha: str) -> tuple[dict
         "started_at": utc_now(),
         "finished_at": utc_now(),
         "harness_sha": harness_sha,
+        "harness_baseline_commit": HARNESS_BASELINE_COMMIT,
         "command": sealed_command(sys.argv),
         "seed": args.seed,
         "authority": {"contract_id": oracle.CONTRACT_ID, "schema_version": oracle.SCHEMA_VERSION, "commit": AUTHORITY_COMMIT, "tree": AUTHORITY_TREE},

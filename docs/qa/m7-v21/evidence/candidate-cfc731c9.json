@@ -1,0 +1,137 @@
+{
+  "architectural_ruling": "cfc731c9 is a valuable partial WIP, not acceptable/integrable final M7 runtime/H0; expected signed v2.2 r2 revision. QA independently verified and does not rely on this ruling as a substitute for runtime evidence.",
+  "candidate": {
+    "archive_blob_mismatch_count": 0,
+    "archive_bytes": 2744320,
+    "archive_members": 86,
+    "archive_sha256": "22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02",
+    "branch": "Xiaowei/adbflow-v21-m7-runtime",
+    "candidate_worktree_clean": true,
+    "commit": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+    "parent": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e"
+  },
+  "harness": {
+    "adapter": "qa.m7_v21.adapters.cfc731c9:Cfc731Adapter",
+    "baseline_commit": "1176b6ac0db521dc754bdfe45c8f866a0a01114b",
+    "source_bundle_sha256": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+    "worker": "qa/m7_v21/candidate_worker.py",
+    "worker_sha256": "8cf49f0cde7e7ef34b9048077add178a19836f85f8d7e06f1078560d1e98de15"
+  },
+  "kind": "m7_v21_candidate_qa_identity",
+  "reviewed_candidate_modules": {
+    "src/adbflow/auth.py": {
+      "bytes": 27430,
+      "lines": 604,
+      "sha256": "3255d1c826c40f19a5bc077fc21ee228410e1bad1537348c78dfeaf20b13b7f3"
+    },
+    "src/adbflow/intents.py": {
+      "bytes": 38646,
+      "lines": 894,
+      "sha256": "f6f9d684458aa09e68aa870651db84b4fd243ef40229cbb7710282ecc8a1a151"
+    },
+    "src/adbflow/locking.py": {
+      "bytes": 8127,
+      "lines": 230,
+      "sha256": "7004ed779f64a2b46691eb251f8987f0451693c0f363ad2196bb09d0627a232d"
+    },
+    "src/adbflow/m7.py": {
+      "bytes": 11565,
+      "lines": 289,
+      "sha256": "39c474b1cd4f7e479bac07aad21e9de0cc1b68946459ad627aab6ba7c85bfedb"
+    },
+    "src/adbflow/m7_legacy.py": {
+      "bytes": 30017,
+      "lines": 473,
+      "sha256": "14435f62fe77b59f136f5cae6978ee0d0714f7bdff48b02de7207ea82aa64d41"
+    },
+    "src/adbflow/m7_migration.py": {
+      "bytes": 16876,
+      "lines": 232,
+      "sha256": "73b4e6c2f5c3485717a82f9fca05d8fa76f29c971fe0e71b852856b67dc6bffd"
+    },
+    "src/adbflow/m7_trust.py": {
+      "bytes": 14809,
+      "lines": 333,
+      "sha256": "d606870e521fe2d9896b0492fa2e221d5811112253e20b400c7258ad6bc4e955"
+    },
+    "src/adbflow/runtime_schema.py": {
+      "bytes": 8985,
+      "lines": 221,
+      "sha256": "9e29b4554605ad97d5278cdb2fd596b84b1362bbb845fa40cd6c526fc282ec8e"
+    },
+    "src/adbflow/state.py": {
+      "bytes": 21784,
+      "lines": 551,
+      "sha256": "a5297e9b666b14c8757c070b162e8d8aa2c0b17867147f3d6e152ce5262fed2e"
+    },
+    "src/adbflow/transport.py": {
+      "bytes": 17909,
+      "lines": 487,
+      "sha256": "cb8592e71dd4fbf1f104f7f5d6635c19ca92ba577b19d1535beb3b5594eee689"
+    },
+    "src/adbflow/workflow.py": {
+      "bytes": 75007,
+      "lines": 1409,
+      "sha256": "97861ac239aa88849a9b5ace8373f74d2358f54a2d21c1ba7f6b9adcd4af6774"
+    }
+  },
+  "runtime_result": {
+    "by_domain": {
+      "A": {
+        "FAIL": 9,
+        "PASS": 3
+      },
+      "B": {
+        "BLOCKED": 1,
+        "FAIL": 2,
+        "PASS": 7
+      },
+      "C": {
+        "BLOCKED": 2,
+        "FAIL": 5,
+        "PASS": 2
+      },
+      "D": {
+        "BLOCKED": 1,
+        "FAIL": 4,
+        "PASS": 6
+      },
+      "E": {
+        "FAIL": 4,
+        "PASS": 6
+      },
+      "F": {
+        "BLOCKED": 3,
+        "FAIL": 8,
+        "PASS": 3
+      },
+      "G": {
+        "FAIL": 5,
+        "PASS": 7
+      },
+      "H": {
+        "FAIL": 8,
+        "PASS": 7
+      }
+    },
+    "counts": {
+      "BLOCKED": 7,
+      "FAIL": 45,
+      "NOT_RUN": 0,
+      "PASS": 41
+    },
+    "exit_code": 1,
+    "result_count": 93,
+    "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+    "total_duration_ms": 84023
+  },
+  "schema_version": "1.0",
+  "scope_limits": [
+    "Synthetic keys and objects only",
+    "Authorized QA-owned OS temporary roots only",
+    "No real ADB/device/network/credentials/state root",
+    "No real power cut or ENOSPC injection",
+    "No final product/G1/G2/release signoff"
+  ]
+}

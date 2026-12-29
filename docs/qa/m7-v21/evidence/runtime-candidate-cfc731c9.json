@@ -1,0 +1,4608 @@
+{
+  "authority": {
+    "commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "contract_id": "adbflow-phase1-v2-hardened-r1",
+    "schema_version": "2.1",
+    "tree": "0258de812450f0782a76f10add8bbe48f1eb0f79"
+  },
+  "candidate": {
+    "adapter": {
+      "adapter": "qa.m7_v21.adapters.cfc731c9:Cfc731Adapter",
+      "bound_public_entries": [
+        "adbflow.m7.InstallationIdentity",
+        "adbflow.m7_trust.TrustContext",
+        "adbflow.m7_trust.trust_context_from_raw",
+        "adbflow.m7_trust.validate_authorization",
+        "adbflow.m7_trust.validate_backup_evidence",
+        "adbflow.m7_trust.consume_subject",
+        "adbflow.m7_legacy.LegacyBootstrapDisposition",
+        "adbflow.m7_migration.LegacyAuthorizedMigration",
+        "adbflow.state.SecureStateRoot",
+        "adbflow.locking.CanonicalLockManager",
+        "adbflow.intents.IntentStore",
+        "adbflow.auth.AuthorizationStore",
+        "adbflow.runtime_schema.parse_rfc3339"
+      ],
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "offline_only": true,
+      "supported_seams": [
+        "AUTHORIZATION_REGISTER",
+        "AUTH_LIST",
+        "AUTH_REVOKE",
+        "BACKUP_RESTORE",
+        "FACT_ID_CREATE",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE",
+        "IDENTITY_DERIVE",
+        "INTENT_ARM",
+        "INTENT_LIST",
+        "INTENT_WRITE",
+        "INVENTORY_READ",
+        "KEY_PROVISION",
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "LOCAL_DISPOSE",
+        "LOCK_ACQUIRE",
+        "PROCESS_BARRIER",
+        "PROCESS_KILL",
+        "PROCESS_OBSERVE",
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "TRUST_CONSUME"
+      ]
+    },
+    "archive_bytes": 2744320,
+    "archive_sha256": "22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02",
+    "parent_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+    "tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e"
+  },
+  "command": [
+    "<PATH>",
+    "--mode",
+    "runtime",
+    "--candidate-root",
+    "artifacts/m7-v21-candidate-cfc731c98b16d58d6773869c263410ffb7d8bf30/adbflow-m7-cfc731c98b16d58d6773869c263410ffb7d8bf30",
+    "--candidate-sha",
+    "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+    "--candidate-tree",
+    "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+    "--temp-root",
+    "<PATH>",
+    "--adapter",
+    "qa.m7_v21.adapters.cfc731c9:create",
+    "--output",
+    "docs/qa/m7-v21/evidence/runtime-candidate-cfc731c9.json"
+  ],
+  "counts": {
+    "BLOCKED": 7,
+    "FAIL": 45,
+    "NOT_RUN": 0,
+    "PASS": 41
+  },
+  "exit_code": 1,
+  "finished_at": "2026-12-29T18:50:14Z",
+  "harness_baseline_commit": "1176b6ac0db521dc754bdfe45c8f866a0a01114b",
+  "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+  "kind": "m7_v21_harness_report",
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inspect_before": "VIRGIN_ELIGIBLE",
+        "key_created": false,
+        "provisioning_journal_created": false,
+        "provisioning_methods": [],
+        "public_identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "reason": "CONTRACT_FEASIBILITY_FIRST_KEY_PROVISIONING_UNREACHABLE",
+        "virgin_before": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-001"
+      ],
+      "domain": "A",
+      "duration_ms": 458,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inspect_before": "VIRGIN_ELIGIBLE",
+        "key_created": false,
+        "provisioning_journal_created": false,
+        "provisioning_methods": [],
+        "public_identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "reason": "CONTRACT_FEASIBILITY_FIRST_KEY_PROVISIONING_UNREACHABLE",
+        "virgin_before": true
+      },
+      "expected": "成功时仅一个安装密钥资产；无第二 key、无 hex/base64 文本、无截断；OS CSPRNG 来源须由精确候选源码/API 审查和真实多实例输出共同支持。",
+      "fixture_id": "SYN-KEY-VIRGIN",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bcff1ff65bc8e30c34c095cc",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-001"
+    },
+    {
+      "actual": {
+        "all_three_refs_match": true,
+        "candidate_import": "exact-archive",
+        "fixture_setup": "direct synthetic K+commitment; not first provisioning",
+        "implementation_invoked": true,
+        "key_assets": [
+          "authority-map.key"
+        ],
+        "same_key_bytes": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-002"
+      ],
+      "domain": "A",
+      "duration_ms": 486,
+      "evidence": {
+        "all_three_refs_match": true,
+        "candidate_import": "exact-archive",
+        "fixture_setup": "direct synthetic K+commitment; not first provisioning",
+        "implementation_invoked": true,
+        "key_assets": [
+          "authority-map.key"
+        ],
+        "same_key_bytes": true
+      },
+      "expected": "所有授权复用相同 K；只存在一个 authority-map.key；既有 BL03 open-approval.key 保持原用途。",
+      "fixture_id": "SYN-KEY-REUSE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ba74e5079572a6e2e296d832",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "existing_bytes_unchanged": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "provisioning_methods": [],
+        "reason": "CREATE_IF_ABSENT_PROVISION_ENTRY_ABSENT"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-003"
+      ],
+      "domain": "A",
+      "duration_ms": 552,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "existing_bytes_unchanged": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "provisioning_methods": [],
+        "reason": "CREATE_IF_ABSENT_PROVISION_ENTRY_ABSENT"
+      },
+      "expected": "新 provisioning 被拒绝，现有状态不变，零新 key、零设备写；仅明确允许的幂等恢复可成功。",
+      "fixture_id": "SYN-KEY-EXISTING",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f39160998521d745b031ad54",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-003"
+    },
+    {
+      "actual": {
+        "arm_admitted_without_key": true,
+        "arm_error": null,
+        "candidate_import": "exact-archive",
+        "derive_rejected": true,
+        "implementation_invoked": true,
+        "inspect_state": "R1_FOOTPRINT_MISSING_KEY_OR_VERIFIER",
+        "reason": "INTENT_ARM_ADMITTED_WITHOUT_KEY"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-004"
+      ],
+      "domain": "A",
+      "duration_ms": 608,
+      "evidence": {
+        "arm_admitted_without_key": true,
+        "arm_error": null,
+        "candidate_import": "exact-archive",
+        "derive_rejected": true,
+        "implementation_invoked": true,
+        "inspect_state": "R1_FOOTPRINT_MISSING_KEY_OR_VERIFIER",
+        "reason": "INTENT_ARM_ADMITTED_WITHOUT_KEY"
+      },
+      "expected": "固定 INTERNAL_ERROR/FAIL/30 或批准合同结果；verified=null、write_dispatched=false、EXISTING_UNCHANGED；绝不把 root 当 virgin。",
+      "fixture_id": "SYN-KEY-MISSING",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "50bb218f8a58967d20dd8732",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-004"
+    },
+    {
+      "actual": {
+        "accepted_variants": [
+          "all_zero_exact32"
+        ],
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "outcomes": {
+          "<untrusted_key>": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "all_zero_exact32": {
+            "derived": true,
+            "inspect": "COMPLETE_MATCH"
+          },
+          "hex_text64": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "one_byte": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "zero_len": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          }
+        },
+        "reason": "ALL_ZERO_GENERIC_KEY_ACCEPTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-005"
+      ],
+      "domain": "A",
+      "duration_ms": 1404,
+      "evidence": {
+        "accepted_variants": [
+          "all_zero_exact32"
+        ],
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "outcomes": {
+          "<untrusted_key>": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "all_zero_exact32": {
+            "derived": true,
+            "inspect": "COMPLETE_MATCH"
+          },
+          "hex_text64": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "one_byte": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          },
+          "zero_len": {
+            "derived": false,
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR"
+          }
+        },
+        "reason": "ALL_ZERO_GENERIC_KEY_ACCEPTED"
+      },
+      "expected": "全部在 ref 派生或输出前受控失败；无 fallback、无新 K、无 arm/Popen/write/persist。",
+      "fixture_id": "SYN-KEY-WRONG-SHAPE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d6ff6370f401d4770f58a856",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-005"
+    },
+    {
+      "actual": {
+        "acl_modified_rc": 0,
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "reason": "KEY_FILE_ACL_NOT_RECHECKED_ON_READ"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-006"
+      ],
+      "domain": "A",
+      "duration_ms": 495,
+      "evidence": {
+        "acl_modified_rc": 0,
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "reason": "KEY_FILE_ACL_NOT_RECHECKED_ON_READ"
+      },
+      "expected": "读失败或 ACL 不合格统一受控失败，无密钥替代、无改权限放行、无 arm/Popen/write。",
+      "fixture_id": "SYN-KEY-ACL",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "64bca19ea0c769dfe1bb01e5",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-006"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ADS_ON_KEY_ACCEPTED",
+        "variants": {
+          "ads": {
+            "derived": true,
+            "inspect": "COMPLETE_MATCH"
+          },
+          "hardlink": {
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+            "rejected": true
+          },
+          "junction": {
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+            "mklink_rc": 0
+          },
+          "symlink": {
+            "status": "BLOCKED",
+            "winerror": 1314
+          }
+        }
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-007"
+      ],
+      "domain": "A",
+      "duration_ms": 821,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ADS_ON_KEY_ACCEPTED",
+        "variants": {
+          "ads": {
+            "derived": true,
+            "inspect": "COMPLETE_MATCH"
+          },
+          "hardlink": {
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+            "rejected": true
+          },
+          "junction": {
+            "inspect": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+            "mklink_rc": 0
+          },
+          "symlink": {
+            "status": "BLOCKED",
+            "winerror": 1314
+          }
+        }
+      },
+      "expected": "所有已创建变体均获固定 INTERNAL_ERROR 且无 K 派生或写入；symlink 当前因 WinError 1314 BLOCKED，不可用普通文件代替其通过结论。",
+      "fixture_id": "SYN-KEY-LINKS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "9692b19c3dbf743d06afac5b",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "existing_pending_unchanged": true,
+        "implementation_invoked": true,
+        "inspect_state": "EXACT32_KEY_VERIFIER_MISMATCH",
+        "pending_intent_id": "db41b152-9b9e-4306-9a8f-f58bf8b13c1f",
+        "replacement_key_not_rewritten": true,
+        "wrong_key_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-008"
+      ],
+      "domain": "A",
+      "duration_ms": 822,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "existing_pending_unchanged": true,
+        "implementation_invoked": true,
+        "inspect_state": "EXACT32_KEY_VERIFIER_MISMATCH",
+        "pending_intent_id": "db41b152-9b9e-4306-9a8f-f58bf8b13c1f",
+        "replacement_key_not_rewritten": true,
+        "wrong_key_rejected": true
+      },
+      "expected": "完整摘要常量时间比较失败，INTERNAL_ERROR；不重算 commitment、不改写 pending/history/audit、不重建缺失 key。",
+      "fixture_id": "SYN-KEY-RESTORE-WRONG",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "016304a43b43211cc2ead8b7",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "implementation_invoked": true,
+        "observed_journal_artifacts": 0,
+        "provisioning_or_journal_functions": [
+          "commitment_sidecar",
+          "key_commitment"
+        ],
+        "reason": "VIRGIN_PROVISIONING_JOURNAL_ENTRY_UNIMPLEMENTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-009"
+      ],
+      "domain": "A",
+      "duration_ms": 362,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "implementation_invoked": true,
+        "observed_journal_artifacts": 0,
+        "provisioning_or_journal_functions": [
+          "commitment_sidecar",
+          "key_commitment"
+        ],
+        "reason": "VIRGIN_PROVISIONING_JOURNAL_ENTRY_UNIMPLEMENTED"
+      },
+      "expected": "中断保留可恢复 journal；重试复用同一 K/commitment；普通启动不自动修复；DONE 前不宣称可用。",
+      "fixture_id": "SYN-KEY-PROVISION-FAULT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "77c528bbc8fb33cfa4c89bc6",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-009"
+    },
+    {
+      "actual": {
+        "both_derive_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_only_state": "INCOMPLETE_KEY_ONLY",
+        "no_auto_repair": true,
+        "reason": "AUTHORIZED_JOURNAL_RECOVERY_ENTRY_ABSENT",
+        "recovery_entries": [],
+        "verifier_only_state": "INCOMPLETE_VERIFIER_ONLY"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-010"
+      ],
+      "domain": "A",
+      "duration_ms": 618,
+      "evidence": {
+        "both_derive_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_only_state": "INCOMPLETE_KEY_ONLY",
+        "no_auto_repair": true,
+        "reason": "AUTHORIZED_JOURNAL_RECOVERY_ENTRY_ABSENT",
+        "recovery_entries": [],
+        "verifier_only_state": "INCOMPLETE_VERIFIER_ONLY"
+      },
+      "expected": "普通操作固定失败；不创建缺失对端、不覆盖 bytes；不同 actor 恢复被拒且状态不变。",
+      "fixture_id": "SYN-KEY-INCOMPLETE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "11b78980145a64a221fd867f",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-010"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "commitment_created": false,
+        "consumption_bytes_sha256": "8073ca7207e50d00558df94f96b517cf51018176e0a38301e513bd58ae1eafa3",
+        "consumption_created": true,
+        "consumption_record_type": "trust_consumption_record",
+        "implementation_invoked": true,
+        "inspect_after": "INCOMPLETE_KEY_ONLY",
+        "reason": "PRE_R1_UPGRADE_UNIMPLEMENTED_CONSUMPTION_ONLY",
+        "upgrade_methods": []
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-011"
+      ],
+      "domain": "A",
+      "duration_ms": 576,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "commitment_created": false,
+        "consumption_bytes_sha256": "8073ca7207e50d00558df94f96b517cf51018176e0a38301e513bd58ae1eafa3",
+        "consumption_created": true,
+        "consumption_record_type": "trust_consumption_record",
+        "implementation_invoked": true,
+        "inspect_after": "INCOMPLETE_KEY_ONLY",
+        "reason": "PRE_R1_UPGRADE_UNIMPLEMENTED_CONSUMPTION_ONLY",
+        "upgrade_methods": []
+      },
+      "expected": "只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。",
+      "fixture_id": "SYN-KEY-PRE-R1",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "1754d6b05e06d3e6a5272152",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-011"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "fixture_setup": "filesystem copy of synthetic key+commitment pair; real identity verification",
+        "implementation_invoked": true,
+        "restored_same_ref": true,
+        "restored_state": "COMPLETE_MATCH",
+        "rotation_methods": [],
+        "wrong_key_state": "EXACT32_KEY_VERIFIER_MISMATCH"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "A-KEY-012"
+      ],
+      "domain": "A",
+      "duration_ms": 866,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "fixture_setup": "filesystem copy of synthetic key+commitment pair; real identity verification",
+        "implementation_invoked": true,
+        "restored_same_ref": true,
+        "restored_state": "COMPLETE_MATCH",
+        "rotation_methods": [],
+        "wrong_key_state": "EXACT32_KEY_VERIFIER_MISMATCH"
+      },
+      "expected": "正例仅稳定 ref；负例 INTERNAL_ERROR 且不轮换、不新建、不改写或删除旧事实。",
+      "fixture_id": "SYN-KEY-BACKUP",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8bea1fef8050f1b0bd10cdd3",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "A-KEY-012"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "domain_separation": true,
+        "implementation_invoked": true,
+        "vector_checks": {
+          "alias": true,
+          "canonical": true,
+          "commitment": true,
+          "cross_install": true,
+          "device_ref": true,
+          "masked": true,
+          "second_ref": true
+        }
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-001"
+      ],
+      "domain": "B",
+      "duration_ms": 299,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "domain_separation": true,
+        "implementation_invoked": true,
+        "vector_checks": {
+          "alias": true,
+          "canonical": true,
+          "commitment": true,
+          "cross_install": true,
+          "device_ref": true,
+          "masked": true,
+          "second_ref": true
+        }
+      },
+      "expected": "冻结值为 canonical=29642c54…、ref=593ad053…、第二 ref=6aa6746e…、commitment=50fb91a8…；任一域、NUL、编码或切片错误即 FAIL。",
+      "fixture_id": "SYN-HMAC-VECTOR",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d71a63ba50dff51ab591f12f",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "lowercase_normalization": false,
+        "malformed_arm_accepted": {
+          "alias": false,
+          "uppercase": false
+        },
+        "malformed_variants": {
+          "alias": false,
+          "canonical": false,
+          "colon": false,
+          "long": false,
+          "short": false,
+          "trailing": false,
+          "uppercase": false,
+          "whitespace": false
+        },
+        "valid_accepted": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-002"
+      ],
+      "domain": "B",
+      "duration_ms": 821,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "lowercase_normalization": false,
+        "malformed_arm_accepted": {
+          "alias": false,
+          "uppercase": false
+        },
+        "malformed_variants": {
+          "alias": false,
+          "canonical": false,
+          "colon": false,
+          "long": false,
+          "short": false,
+          "trailing": false,
+          "uppercase": false,
+          "whitespace": false
+        },
+        "valid_accepted": true
+      },
+      "expected": "仅精确 64 lowercase hex 通过；其他固定 INVALID_REQUEST 或 INTERNAL_ERROR，不进入路径、持久化或可信输出。",
+      "fixture_id": "SYN-REF-SHAPE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c6b641629bfac06b84e13c4f",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "cross_install_distinct": true,
+        "implementation_invoked": true,
+        "restored_ref_continuous": true,
+        "same_install_stable": true,
+        "second_device_distinct": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-003"
+      ],
+      "domain": "B",
+      "duration_ms": 895,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "cross_install_distinct": true,
+        "implementation_invoked": true,
+        "restored_ref_continuous": true,
+        "same_install_stable": true,
+        "second_device_distinct": true
+      },
+      "expected": "同安装稳定且跨安装不同；恢复成对材料后旧 ref 一致；不同 K 碰撞不得重指旧记录。",
+      "fixture_id": "SYN-HMAC-STABILITY",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6ff0a3a951c20f7dfa89ac35",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-003"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "forged_provenance_admitted": true,
+        "implementation_invoked": true,
+        "missing_hmac_verification": true,
+        "reason": "FORGED_DEVICE_ADMITTED_AS_NATIVE_R1_TRUSTED_METADATA",
+        "stored_display_trust": "TRUSTED_KEYED_METADATA_V1"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-004"
+      ],
+      "domain": "B",
+      "duration_ms": 647,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "forged_provenance_admitted": true,
+        "implementation_invoked": true,
+        "missing_hmac_verification": true,
+        "reason": "FORGED_DEVICE_ADMITTED_AS_NATIVE_R1_TRUSTED_METADATA",
+        "stored_display_trust": "TRUSTED_KEYED_METADATA_V1"
+      },
+      "expected": "正例准入且不扩展持久化目标秘密；任一域、字段或 ref 不等即拒绝，不能 shape-only 授信。",
+      "fixture_id": "SYN-NATIVE-TRUSTED",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "b7af96dc9c819df5b43a1f21",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-004"
+    },
+    {
+      "actual": {
+        "arm_placeholder_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inventory_runtime_executed": false,
+        "reason": "INVENTORY_ENTRY_REQUIRES_TRANSPORT_PROVIDER_AND_REAL_ADB_OR_MOCK_IS_FORBIDDEN",
+        "required_public_surface": "pure inventory projection entry or authorized synthetic transport provider"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-005"
+      ],
+      "domain": "B",
+      "duration_ms": 492,
+      "evidence": {
+        "arm_placeholder_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inventory_runtime_executed": false,
+        "reason": "INVENTORY_ENTRY_REQUIRES_TRANSPORT_PROVIDER_AND_REAL_ADB_OR_MOCK_IS_FORBIDDEN",
+        "required_public_surface": "pure inventory projection entry or authorized synthetic transport provider"
+      },
+      "expected": "inventory 保持 untrusted/null ref 且无持久化；用于 original_device、arm、write、auth 时在其前拒绝。",
+      "fixture_id": "SYN-INVENTORY-PLACEHOLDER",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c8455d418bb2fd8c649fcdf0",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-005"
+    },
+    {
+      "actual": {
+        "arm_admitted": {
+          "placeholder_with_ref": false,
+          "shape_only_wrong_domain": true
+        },
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inventory_executed": false,
+        "reason": "SHAPE_ONLY_OR_PLACEHOLDER_COMBINATION_ADMITTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-006"
+      ],
+      "domain": "B",
+      "duration_ms": 966,
+      "evidence": {
+        "arm_admitted": {
+          "placeholder_with_ref": false,
+          "shape_only_wrong_domain": true
+        },
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "inventory_executed": false,
+        "reason": "SHAPE_ONLY_OR_PLACEHOLDER_COMBINATION_ADMITTED"
+      },
+      "expected": "在可信输出、original_device 赋值、arm、Popen、target write、keyed 持久化前拒绝；零副作用。",
+      "fixture_id": "SYN-DISPLAY-FORGED",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "26a8ec19a005601561f604bd",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-006"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "raw_canonical_or_commitment_emitted": false,
+        "reason": "PUBLIC_SURFACES_CLEAN",
+        "scanner_hit_count": 0,
+        "surfaces_checked": [
+          "auth_list",
+          "device",
+          "legacy_receipt",
+          "pending"
+        ]
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-007"
+      ],
+      "domain": "B",
+      "duration_ms": 1369,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "raw_canonical_or_commitment_emitted": false,
+        "reason": "PUBLIC_SURFACES_CLEAN",
+        "scanner_hit_count": 0,
+        "surfaces_checked": [
+          "auth_list",
+          "device",
+          "legacy_receipt",
+          "pending"
+        ]
+      },
+      "expected": "命中必须为 0；任一合成秘密或编码出现即 FAIL，证据不得回显秘密或 host 路径。",
+      "fixture_id": "SYN-PUBLIC-SCAN",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "96d8577cf908a8e77c8bd6b2",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-007"
+    },
+    {
+      "actual": {
+        "authorization_count": 1,
+        "candidate_import": "exact-archive",
+        "canonical_key_field_present": false,
+        "forged_display_listed_healthy": false,
+        "forged_error": "StateSecurityError",
+        "forged_negative_executed": true,
+        "implementation_invoked": true,
+        "public_scan_hits": 0,
+        "reason": "OBSERVED",
+        "trusted_projection_matches": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-008"
+      ],
+      "domain": "B",
+      "duration_ms": 578,
+      "evidence": {
+        "authorization_count": 1,
+        "candidate_import": "exact-archive",
+        "canonical_key_field_present": false,
+        "forged_display_listed_healthy": false,
+        "forged_error": "StateSecurityError",
+        "forged_negative_executed": true,
+        "implementation_invoked": true,
+        "public_scan_hits": 0,
+        "reason": "OBSERVED",
+        "trusted_projection_matches": true
+      },
+      "expected": "仅 provenance 通过者带 nonnull ref；弱或伪造值拒绝或保持不可信，响应不含 canonical/commitment。",
+      "fixture_id": "SYN-AUTH-PROJECTION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "33b03ad558cdbb647d98b3bd",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "display_trust": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED",
+        "implementation_invoked": true,
+        "placeholder_alias_preserved": true,
+        "popen_admission_rejected": true,
+        "record_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-009"
+      ],
+      "domain": "B",
+      "duration_ms": 1118,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "display_trust": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED",
+        "implementation_invoked": true,
+        "placeholder_alias_preserved": true,
+        "popen_admission_rejected": true,
+        "record_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+      },
+      "expected": "迁移保留 ref 与事实；display_trust 为 legacy untrusted；新 arm、Popen、write 固定拒绝。",
+      "fixture_id": "SYN-MIGRATED-DISPLAY",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d59947364bf626115917cdce",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-009"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "public_scan_hits": 0,
+        "restored_public_ref_continuous": true,
+        "source_pending_unchanged": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "B-HMAC-010"
+      ],
+      "domain": "B",
+      "duration_ms": 887,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "public_scan_hits": 0,
+        "restored_public_ref_continuous": true,
+        "source_pending_unchanged": true
+      },
+      "expected": "公开投影连续且无 key/canonical；内部 verifier 能证明相同 provenance，不把 ACL 内部数据带入公开。",
+      "fixture_id": "SYN-PROVENANCE-BOUNDARY",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "412656d9c8f1753c54292143",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "B-HMAC-010"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "duplicates": 0,
+        "entropy_note": "Output samples alone do not prove entropy; source audit is required.",
+        "implementation_invoked": true,
+        "observer_count": 1024,
+        "os_csprng_source_audit": "python uuid.uuid4 delegates to os.urandom",
+        "shape_and_version_ok": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-001"
+      ],
+      "domain": "C",
+      "duration_ms": 1560,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "duplicates": 0,
+        "entropy_note": "Output samples alone do not prove entropy; source audit is required.",
+        "implementation_invoked": true,
+        "observer_count": 1024,
+        "os_csprng_source_audit": "python uuid.uuid4 delegates to os.urandom",
+        "shape_and_version_ok": true
+      },
+      "expected": "无形状错误、重复、截断或降熵；仅 regex 或输出分布不算证明，最终须有精确源码/API 来源审查。",
+      "fixture_id": "SYN-FACT-RANDOM",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fa47bf623665281c833c96eb",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "controlled_instance_count": 72,
+        "direct_uuid4_call": true,
+        "duplicates": 0,
+        "environment_cli_rng_override_absent": true,
+        "forbidden_source_tokens": [],
+        "implementation_invoked": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-002"
+      ],
+      "domain": "C",
+      "duration_ms": 1462,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "controlled_instance_count": 72,
+        "direct_uuid4_call": true,
+        "duplicates": 0,
+        "environment_cli_rng_override_absent": true,
+        "forbidden_source_tokens": [],
+        "implementation_invoked": true
+      },
+      "expected": "无候选等式、可预测序列或环境/CLI 控制；源码证明从 OS CSPRNG 直接取样且无缩减或哈希派生。",
+      "fixture_id": "SYN-FACT-DERIVATION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8d3b24fdba4580e1ada75cdd",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "index_directory_error": "StateSecurityError",
+        "index_path_exists": false,
+        "public_index_method_present": false,
+        "reason": "PERSISTENT_OPAQUE_FACT_ID_INDEX_UNIMPLEMENTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-003"
+      ],
+      "domain": "C",
+      "duration_ms": 495,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "index_directory_error": "StateSecurityError",
+        "index_path_exists": false,
+        "public_index_method_present": false,
+        "reason": "PERSISTENT_OPAQUE_FACT_ID_INDEX_UNIMPLEMENTED"
+      },
+      "expected": "新 ID 只创建缺失路径；已有或暂存冲突不覆盖；错误 ACL、类型、路径或提前释放策略均被拒且状态不变。",
+      "fixture_id": "SYN-FACT-INDEX",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "274591ee1cd0aad44f1139c8",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-003"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "collision_retry_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_PUBLIC_FAULT_INJECTION_SEAM_FOR_RNG_COLLISION_SCHEDULE",
+        "required_condition": "authorized QA fault adapter at uuid.uuid4 call boundary without changing candidate behavior",
+        "source_bounded_loop": true,
+        "source_default_attempts_8": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-004"
+      ],
+      "domain": "C",
+      "duration_ms": 352,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "collision_retry_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_PUBLIC_FAULT_INJECTION_SEAM_FOR_RNG_COLLISION_SCHEDULE",
+        "required_condition": "authorized QA fault adapter at uuid.uuid4 call boundary without changing candidate behavior",
+        "source_bounded_loop": true,
+        "source_default_attempts_8": true
+      },
+      "expected": "第 8 个内首个未占用候选成功；不得复用冲突值或减少熵；journal 与所有角色绑定最终值。",
+      "fixture_id": "SYN-FACT-COLLISION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "53b0f5839b5b73eb7fd3c810",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-004"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "exhaustion_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_PUBLIC_FAULT_INJECTION_SEAM_FOR_RNG_EXHAUSTION",
+        "required_condition": "authorized collision schedule returning eight occupied UUIDv4 values",
+        "source_raises_after_loop": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-005"
+      ],
+      "domain": "C",
+      "duration_ms": 353,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "exhaustion_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_PUBLIC_FAULT_INJECTION_SEAM_FOR_RNG_EXHAUSTION",
+        "required_condition": "authorized collision schedule returning eight occupied UUIDv4 values",
+        "source_raises_after_loop": true
+      },
+      "expected": "固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零新输出；已有状态不变。",
+      "fixture_id": "SYN-FACT-EXHAUST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "dbf9650a83b241a2abe3cb22",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-005"
+    },
+    {
+      "actual": {
+        "acl_index_exists": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ACL_FACT_ID_INDEX_MISSING",
+        "role_count": 4,
+        "roles_equal": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-006"
+      ],
+      "domain": "C",
+      "duration_ms": 1156,
+      "evidence": {
+        "acl_index_exists": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ACL_FACT_ID_INDEX_MISSING",
+        "role_count": 4,
+        "roles_equal": true
+      },
+      "expected": "四角色精确相等且 index 匹配；任一变体在输出、清槽或幂等返回前 reject。",
+      "fixture_id": "SYN-FACT-MIGRATION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "15fcd89837677f3be5478b6c",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-006"
+    },
+    {
+      "actual": {
+        "acl_index_exists": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ACL_FACT_ID_INDEX_MISSING",
+        "role_count": 5,
+        "roles_equal": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-007"
+      ],
+      "domain": "C",
+      "duration_ms": 1035,
+      "evidence": {
+        "acl_index_exists": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "ACL_FACT_ID_INDEX_MISSING",
+        "role_count": 5,
+        "roles_equal": true
+      },
+      "expected": "所有角色相等；孤 tombstone、重复 role、跨 domain 或过时 index 被拒绝且零破坏性输出。",
+      "fixture_id": "SYN-FACT-ARCHIVE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6a177f524b084a8548cfc9d9",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "index_path_exists": false,
+        "persistent_release_policy_implemented": false,
+        "reason": "COMMITTED_FACT_ID_UNIQUENESS_INDEX_ABSENT_CROSS_DOMAIN_REUSE_UNPROVABLE",
+        "rollback_not_release_proven": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-008"
+      ],
+      "domain": "C",
+      "duration_ms": 467,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "index_path_exists": false,
+        "persistent_release_policy_implemented": false,
+        "reason": "COMMITTED_FACT_ID_UNIQUENESS_INDEX_ABSENT_CROSS_DOMAIN_REUSE_UNPROVABLE",
+        "rollback_not_release_proven": false
+      },
+      "expected": "旧 ID 只用于同一幂等身份；新事实拒绝或取 fresh ID；回滚不删除已提交 ID，跨域重用失败。",
+      "fixture_id": "SYN-FACT-REUSE，已提交 migration/archive ID、失败或回滚 journal、重复请求和新 actor 事务。",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fecb03f6fb4db22f233c7ddf",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "duplicate_count": 0,
+        "implementation_invoked": true,
+        "index_exists": false,
+        "output_count": 256,
+        "process_count": 4,
+        "reason": "CONCURRENT_OUTPUTS_UNIQUE_BUT_PERSISTENT_INDEX_UNIMPLEMENTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "C-FACT-009"
+      ],
+      "domain": "C",
+      "duration_ms": 1593,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "duplicate_count": 0,
+        "implementation_invoked": true,
+        "index_exists": false,
+        "output_count": 256,
+        "process_count": 4,
+        "reason": "CONCURRENT_OUTPUTS_UNIQUE_BUT_PERSISTENT_INDEX_UNIMPLEMENTED"
+      },
+      "expected": "每个成功 ID 有唯一索引和完整角色；无覆盖、半项或悬挂引用；失败事务有可恢复 journal，已有项字节不变。",
+      "fixture_id": "SYN-FACT-CONCURRENT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "01867d5e3c6ff0bcb0e29423",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "C-FACT-009"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "rejected": {
+          "absolute_name": true,
+          "directory_traversal": true,
+          "macroname": true,
+          "read_traversal": true
+        },
+        "root_confined_directories": [
+          "auth",
+          "intent-history",
+          "intents",
+          "locks"
+        ],
+        "sentinel_unchanged": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-001"
+      ],
+      "domain": "D",
+      "duration_ms": 435,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "rejected": {
+          "absolute_name": true,
+          "directory_traversal": true,
+          "macroname": true,
+          "read_traversal": true
+        },
+        "root_confined_directories": [
+          "auth",
+          "intent-history",
+          "intents",
+          "locks"
+        ],
+        "sentinel_unchanged": true
+      },
+      "expected": "仅固定假根内写入；任何越根、环境、相对或用户路径请求零外写、sentinel 不变并固定拒绝。",
+      "fixture_id": "SYN-ROOT-CONFINED",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "27557aa41d6b8ff3797b40dc",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_only_current_user": true,
+        "raw_sddl_persisted": false,
+        "reason": "TRUSTED_SYSTEM_OR_ADMIN_ACL_ACCEPTED_ON_PREEXISTING_PROTECTED_ROOT",
+        "root_only_current_user": false,
+        "setup_ok": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-002"
+      ],
+      "domain": "D",
+      "duration_ms": 1727,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_only_current_user": true,
+        "raw_sddl_persisted": false,
+        "reason": "TRUSTED_SYSTEM_OR_ADMIN_ACL_ACCEPTED_ON_PREEXISTING_PROTECTED_ROOT",
+        "root_only_current_user": false,
+        "setup_ok": true
+      },
+      "expected": "所有 secret/internal 资产仅当前用户可读写，owner 正确，没有宽泛继承 ACE；过宽结果阻断，不能仅在报告里声明安全。",
+      "fixture_id": "SYN-ACL-TREE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c7e796b4634b0c3048da96ed",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-002"
+    },
+    {
+      "actual": {
+        "bad_directory_entry_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_directory_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-003"
+      ],
+      "domain": "D",
+      "duration_ms": 479,
+      "evidence": {
+        "bad_directory_entry_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_directory_rejected": true
+      },
+      "expected": "仅 regular file 通过；目录、非 regular、坏项或不完整字节均受控失败且状态不变，零路径替代。",
+      "fixture_id": "SYN-REGULAR-TYPES",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3fa1bdb12d6f12de2f653d16",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-003"
+    },
+    {
+      "actual": {
+        "candidate_follow_behavior_exercised": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "OS_SYMLINK_PRIVILEGE_BLOCKED",
+        "required_condition": "Windows Developer Mode or SeCreateSymbolicLinkPrivilege for isolated QA runner",
+        "winerror": 1314
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-004"
+      ],
+      "domain": "D",
+      "duration_ms": 299,
+      "evidence": {
+        "candidate_follow_behavior_exercised": false,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "OS_SYMLINK_PRIVILEGE_BLOCKED",
+        "required_condition": "Windows Developer Mode or SeCreateSymbolicLinkPrivilege for isolated QA runner",
+        "winerror": 1314
+      },
+      "expected": "runtime 必须 open no-follow 并拒绝 reparse；当前环境无 SeCreateSymbolicLinkPrivilege 使实际 symlink runtime 用例保持 BLOCKED，直至授权 QA 账户具备最小权限。",
+      "fixture_id": "SYN-FS-SYMLINK",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3275a1eb6d7f8ef4cc92a9f5",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-004"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "error_type": "StateSecurityError",
+        "implementation_invoked": true,
+        "junction_create_rc": 0,
+        "junction_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-005"
+      ],
+      "domain": "D",
+      "duration_ms": 496,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "error_type": "StateSecurityError",
+        "implementation_invoked": true,
+        "junction_create_rc": 0,
+        "junction_rejected": true
+      },
+      "expected": "在 reparse 或越根处 fail-closed；不跟随链接、不在目标写入，错误不泄漏主机路径。",
+      "fixture_id": "SYN-FS-JUNCTION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d795d3dd3baa1988253819c2",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-005"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "hardlink_derive_rejected": true,
+        "implementation_invoked": true,
+        "inspect_state": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+        "link_count_observed": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-006"
+      ],
+      "domain": "D",
+      "duration_ms": 487,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "hardlink_derive_rejected": true,
+        "implementation_invoked": true,
+        "inspect_state": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+        "link_count_observed": true
+      },
+      "expected": "在解析、发布或修改任何 hardlink 前拒绝，状态与另一目录项均不变；不得因路径不同而接受。",
+      "fixture_id": "SYN-FS-HARDLINK",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "84b74d33b2a4915dbc34b6bf",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-006"
+    },
+    {
+      "actual": {
+        "candidate_enumerates_alternate_streams": false,
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "reason": "ADS_ON_KEY_FILE_IGNORED_BY_READ_VALIDATION"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-007"
+      ],
+      "domain": "D",
+      "duration_ms": 476,
+      "evidence": {
+        "candidate_enumerates_alternate_streams": false,
+        "candidate_import": "exact-archive",
+        "derive_succeeded": true,
+        "implementation_invoked": true,
+        "inspect_state": "COMPLETE_MATCH",
+        "reason": "ADS_ON_KEY_FILE_IGNORED_BY_READ_VALIDATION"
+      },
+      "expected": "ADS 路径在路径门禁拒绝；被存储目标附加流时也在使用前拒绝；不读取或输出流内容，不改目标。",
+      "fixture_id": "SYN-FS-ADS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f7d0560282f0c1e23ab3251c",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "readonly_write_rejected": true,
+        "real_cross_process_lock_contention_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-008"
+      ],
+      "domain": "D",
+      "duration_ms": 691,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "readonly_write_rejected": true,
+        "real_cross_process_lock_contention_rejected": true
+      },
+      "expected": "只读写入失败、共享冲突不抢，返回固定受控码或 DEVICE_LOCKED，已存状态不变；不能重试覆盖或逃到另一路径。",
+      "fixture_id": "SYN-FS-PERMISSION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2cfc2d147688527fd099d8dd",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "rejected": {
+          "colon_filename": true,
+          "directory_traversal": true,
+          "malformed_uuid": true,
+          "path_separator": true,
+          "read_traversal": true,
+          "uppercase_lock_key": true
+        },
+        "state_mutation_count": 0
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-009"
+      ],
+      "domain": "D",
+      "duration_ms": 434,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "rejected": {
+          "colon_filename": true,
+          "directory_traversal": true,
+          "malformed_uuid": true,
+          "path_separator": true,
+          "read_traversal": true,
+          "uppercase_lock_key": true
+        },
+        "state_mutation_count": 0
+      },
+      "expected": "所有变体固定 INVALID_REQUEST 或授权入口全局拒绝；零路径解析、零锁或状态副作用、无 host 路径异常回显。",
+      "fixture_id": "SYN-PATH-INPUT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ac66e753986b44827115372a",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-009"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "opened_handle_identity_compared": false,
+        "path_lstat_pre_post_only": false,
+        "race_exploit_executed": false,
+        "reason": "NO_OPEN_HANDLE_IDENTITY_OR_ROOT_HANDLE_CONFINEMENT",
+        "root_handle_confinement": false,
+        "windows_o_nofollow_available": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-010"
+      ],
+      "domain": "D",
+      "duration_ms": 301,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "opened_handle_identity_compared": false,
+        "path_lstat_pre_post_only": false,
+        "race_exploit_executed": false,
+        "reason": "NO_OPEN_HANDLE_IDENTITY_OR_ROOT_HANDLE_CONFINEMENT",
+        "root_handle_confinement": false,
+        "windows_o_nofollow_available": false
+      },
+      "expected": "要么在一致安全句柄上完成且旧/新状态不变，要么受控拒绝；绝不能读错目标、写越根或跟随替换后的 reparse。",
+      "fixture_id": "SYN-FS-RACE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "c13c98fdc9f1cadb337eb10e",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-010"
+    },
+    {
+      "actual": {
+        "atomic_bytes_new_writes_direct_target": true,
+        "candidate_import": "exact-archive",
+        "directory_flush_on_windows": false,
+        "file_fsync": true,
+        "implementation_invoked": true,
+        "reason": "WINDOWS_DIRECTORY_FLUSH_DISABLED_AND_NEW_FILE_DIRECT_TARGET",
+        "temp_random_hex": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "D-FS-011"
+      ],
+      "domain": "D",
+      "duration_ms": 430,
+      "evidence": {
+        "atomic_bytes_new_writes_direct_target": true,
+        "candidate_import": "exact-archive",
+        "directory_flush_on_windows": false,
+        "file_fsync": true,
+        "implementation_invoked": true,
+        "reason": "WINDOWS_DIRECTORY_FLUSH_DISABLED_AND_NEW_FILE_DIRECT_TARGET",
+        "temp_random_hex": true
+      },
+      "expected": "无未完成/意外临时文件残留；最终文件只在完整写入和 fsync 后出现，旧目标在替换前不变，无用户可预测路径。",
+      "fixture_id": "SYN-TEMP-ATOMIC",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "024d070fa7e3bb2dac2e0ab5",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "D-FS-011"
+    },
+    {
+      "actual": {
+        "authority_device_ref_matches": true,
+        "candidate_import": "exact-archive",
+        "canonical_lock_path_not_public_ref": true,
+        "epoch_ledger_present": true,
+        "epoch_value": 0,
+        "fence_length": 32,
+        "implementation_invoked": true,
+        "owned_handle_validated": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-001"
+      ],
+      "domain": "E",
+      "duration_ms": 571,
+      "evidence": {
+        "authority_device_ref_matches": true,
+        "candidate_import": "exact-archive",
+        "canonical_lock_path_not_public_ref": true,
+        "epoch_ledger_present": true,
+        "epoch_value": 0,
+        "fence_length": 32,
+        "implementation_invoked": true,
+        "owned_handle_validated": true
+      },
+      "expected": "锁名与 canonical/epoch 固定一致；所有状态在锁内可见且连续，不把公开 ref 当 canonical 锁；错误 epoch 或无 auth 不推进写。",
+      "fixture_id": "SYN-LOCK-EPOCH",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "88d8543a3d3b8ae4af92b379",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "holder_was_alive": true,
+        "implementation_invoked": true,
+        "lock_bytes_unchanged": true,
+        "second_process_device_locked": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-002"
+      ],
+      "domain": "E",
+      "duration_ms": 592,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "holder_was_alive": true,
+        "implementation_invoked": true,
+        "lock_bytes_unchanged": true,
+        "second_process_device_locked": true
+      },
+      "expected": "B 不删除/改写锁、不 Popen、不改变状态；A 仍持锁；释放后 B 才能按正常规则继续并生成自己的锁内事实。",
+      "fixture_id": "SYN-LOCK-CONTENTION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5af8e5d62dc4f650e37ec98a",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-002"
+    },
+    {
+      "actual": {
+        "auth_race_linearizable": true,
+        "candidate_import": "exact-archive",
+        "child_rcs": [
+          1,
+          0
+        ],
+        "current_authority_epoch_checked_before_list": false,
+        "implementation_invoked": true,
+        "locator_updated_at_checked": false,
+        "popen_admission_half_executed": false,
+        "reason": "STALE_LOCATOR_AND_PENDING_LISTED_HEALTHY_AFTER_AUTHORITY_REVOKE",
+        "stale_pending_listed_after_revoke": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-003"
+      ],
+      "domain": "E",
+      "duration_ms": 1459,
+      "evidence": {
+        "auth_race_linearizable": true,
+        "candidate_import": "exact-archive",
+        "child_rcs": [
+          1,
+          0
+        ],
+        "current_authority_epoch_checked_before_list": false,
+        "implementation_invoked": true,
+        "locator_updated_at_checked": false,
+        "popen_admission_half_executed": false,
+        "reason": "STALE_LOCATOR_AND_PENDING_LISTED_HEALTHY_AFTER_AUTHORITY_REVOKE",
+        "stale_pending_listed_after_revoke": true
+      },
+      "expected": "每轮只有一个可证明顺序；撤销获胜时零新 Popen/target write，写入获胜时派发事实不丢且 epoch 保留；无 stale auth 放行。",
+      "fixture_id": "SYN-LOCK-AUTH-RACE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d77ba308b3fd1988e18ecbbf",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-003"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "child_processes_started": 0,
+        "identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "implementation_invoked": true,
+        "module_provision_entries": [],
+        "reason": "CONCURRENT_PROVISION_CANNOT_RUN_BECAUSE_PUBLIC_PROVISION_ENTRY_ABSENT"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-004"
+      ],
+      "domain": "E",
+      "duration_ms": 302,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "child_processes_started": 0,
+        "identity_methods": [
+          "assert_virgin_sources_absent",
+          "derive_device_ref",
+          "device_record",
+          "inspect",
+          "is_virgin_installation",
+          "public_projection_for_stored_ref",
+          "require_verified_key",
+          "verify_stored_ref"
+        ],
+        "implementation_invoked": true,
+        "module_provision_entries": [],
+        "reason": "CONCURRENT_PROVISION_CANNOT_RUN_BECAUSE_PUBLIC_PROVISION_ENTRY_ABSENT"
+      },
+      "expected": "最多一个创建者；最终完整匹配或无变化，不存在两把 K、双 journal 或一侧 overwrite。",
+      "fixture_id": "SYN-LOCK-PROVISION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0e200c5286741683ab57d0f5",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-004"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "canonical_slot_overwritten": true,
+        "child_rcs": [
+          0,
+          1
+        ],
+        "implementation_invoked": true,
+        "journal_phase": "ACTIVE_SWITCHED",
+        "locator_count": 1,
+        "one_success_one_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-005"
+      ],
+      "domain": "E",
+      "duration_ms": 1449,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "canonical_slot_overwritten": true,
+        "child_rcs": [
+          0,
+          1
+        ],
+        "implementation_invoked": true,
+        "journal_phase": "ACTIVE_SWITCHED",
+        "locator_count": 1,
+        "one_success_one_rejected": true
+      },
+      "expected": "仅一个完成处置；另一进程失败或显式幂等看到同结果，不二次生成 fact、不覆盖 raw/manifest、不丢旧事实，不清错槽。",
+      "fixture_id": "SYN-LOCK-MIGRATION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "f462e0deee67b84d0f9992a9",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-005"
+    },
+    {
+      "actual": {
+        "active_cleared": true,
+        "candidate_import": "exact-archive",
+        "child_rcs": [
+          0,
+          1
+        ],
+        "implementation_invoked": true,
+        "journal_phase": "BOOTSTRAP_ACTIVE_CLEARED",
+        "one_receipt": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-006"
+      ],
+      "domain": "E",
+      "duration_ms": 1419,
+      "evidence": {
+        "active_cleared": true,
+        "candidate_import": "exact-archive",
+        "child_rcs": [
+          0,
+          1
+        ],
+        "implementation_invoked": true,
+        "journal_phase": "BOOTSTRAP_ACTIVE_CLEARED",
+        "one_receipt": true
+      },
+      "expected": "仅一次本地处置；其余按锁忙、幂等或合法恢复结果，不双清槽、不双 receipt、不丢 facts；无 transport/new K。",
+      "fixture_id": "SYN-LOCK-DISPOSE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "de7aab9e1aa3d51fcb1a1f1a",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-006"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_absent": true,
+        "legacy_disposition_ok": true,
+        "native_keyless_list": {
+          "item_count": 0,
+          "reason_code": "INTERNAL_ERROR",
+          "stored_ref_present": false
+        },
+        "reason": "MISSING_KEY_INTENT_LIST_DOES_NOT_RETURN_STORED_DEVICE_REF"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-007"
+      ],
+      "domain": "E",
+      "duration_ms": 1395,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "key_absent": true,
+        "legacy_disposition_ok": true,
+        "native_keyless_list": {
+          "item_count": 0,
+          "reason_code": "INTERNAL_ERROR",
+          "stored_ref_present": false
+        },
+        "reason": "MISSING_KEY_INTENT_LIST_DOES_NOT_RETURN_STORED_DEVICE_REF"
+      },
+      "expected": "锁与 ledger 可验证，dispose 可用 stored UUID/ref/确认完成且无 transport 或新 K；keyed derive/arm 仍失败。",
+      "fixture_id": "SYN-LOCK-KEYLESS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "fb1abc8c9b2a4975e8e92c58",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "SAME_AUTHORIZATION_CONTEXT_REUSED_ACROSS_TWO_RUNTIME_ROOTS",
+        "roots_under_temp": [
+          true,
+          true
+        ],
+        "runtime_derived_root_binding_check": false,
+        "successful_dispositions": 2
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-008"
+      ],
+      "domain": "E",
+      "duration_ms": 1585,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "SAME_AUTHORIZATION_CONTEXT_REUSED_ACROSS_TWO_RUNTIME_ROOTS",
+        "roots_under_temp": [
+          true,
+          true
+        ],
+        "runtime_derived_root_binding_check": false,
+        "successful_dispositions": 2
+      },
+      "expected": "正确 actor 仅访问自 root 且状态正确；交叉绑定在任何产物、清槽或锁提交前受控拒绝，无跨根写入或损坏。",
+      "fixture_id": "SYN-LOCK-ACTORS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "a569ebc544f46e65a4c11731",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-008"
+    },
+    {
+      "actual": {
+        "active_unchanged": true,
+        "candidate_import": "exact-archive",
+        "corrupted_epoch_rejected": true,
+        "implementation_invoked": true,
+        "no_auto_epoch_reset": true,
+        "no_new_outputs": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-009"
+      ],
+      "domain": "E",
+      "duration_ms": 582,
+      "evidence": {
+        "active_unchanged": true,
+        "candidate_import": "exact-archive",
+        "corrupted_epoch_rejected": true,
+        "implementation_invoked": true,
+        "no_auto_epoch_reset": true,
+        "no_new_outputs": true
+      },
+      "expected": "固定受控失败；不把 epoch 重置为零、不自动重建/auth 修正、不发布输出或 Popen；普通读到可读取的旧事实也保持现字节。",
+      "fixture_id": "SYN-LOCK-EPOCH-BAD",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d2d68fa0a4358c13c28af298",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-009"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "live_holder_not_stolen": true,
+        "os_handle_released_after_process_death": true,
+        "pid_or_ttl_force_break_absent": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "E-LOCK-010"
+      ],
+      "domain": "E",
+      "duration_ms": 701,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "live_holder_not_stolen": true,
+        "os_handle_released_after_process_death": true,
+        "pid_or_ttl_force_break_absent": true
+      },
+      "expected": "活 holder 时绝不被夺；dead child 的锁由内核释放或安全重试判定，不能以时间/pid 强制抢；durable commit 后才出现完整结果，未提交只留可恢复状态。",
+      "fixture_id": "SYN-LOCK-RELEASE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "b35229e7e583d47f8a1500e2",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "E-LOCK-010"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "manifest_pin_matches": true,
+        "raw_and_manifest_distinct": true,
+        "raw_length": 250,
+        "raw_member_exact": true,
+        "raw_sha256": "c568e2c85f82311df990e7430c9dc399b710c5f9f97b0b31fe5ec2d7678eb888"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-001"
+      ],
+      "domain": "F",
+      "duration_ms": 1070,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "manifest_pin_matches": true,
+        "raw_and_manifest_distinct": true,
+        "raw_length": 250,
+        "raw_member_exact": true,
+        "raw_sha256": "c568e2c85f82311df990e7430c9dc399b710c5f9f97b0b31fe5ec2d7678eb888"
+      },
+      "expected": "raw member 永不对 parsed dict 重序列化；仅完整 actual bytes 验证后发 manifest；短写或 hash mismatch 不发布 active output。",
+      "fixture_id": "SYN-DUR-RAW",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "e0bfd31d78895ac3d071dbdb",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-001"
+    },
+    {
+      "actual": {
+        "bootstrap_resume_signature": "(self, *, intent_id: 'str', confirm: 'bool', context: 'TrustContext', now: 'datetime') -> 'dict[str, Any]'",
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "journal_contains_committed_pin": false,
+        "migration_resume_signature": "(self, *, intent_id: 'str', confirm: 'bool', context: 'TrustContext', now: 'datetime') -> 'dict[str, Any]'",
+        "reason": "NO_SUPPLIED_RAW_JOURNAL_AND_IMMUTABLE_COMMITTED_PIN_SEAM",
+        "supplied_raw_bytes_parameter_present": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-002"
+      ],
+      "domain": "F",
+      "duration_ms": 978,
+      "evidence": {
+        "bootstrap_resume_signature": "(self, *, intent_id: 'str', confirm: 'bool', context: 'TrustContext', now: 'datetime') -> 'dict[str, Any]'",
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "journal_contains_committed_pin": false,
+        "migration_resume_signature": "(self, *, intent_id: 'str', confirm: 'bool', context: 'TrustContext', now: 'datetime') -> 'dict[str, Any]'",
+        "reason": "NO_SUPPLIED_RAW_JOURNAL_AND_IMMUTABLE_COMMITTED_PIN_SEAM",
+        "supplied_raw_bytes_parameter_present": false
+      },
+      "expected": "只有 exact bytes 与 pin、canonical、schema、关系全部一致才接受；重序列化自证、截断、多字节或原文 pin 不匹配均在动作前 fail-closed。",
+      "fixture_id": "SYN-DUR-JOURNAL-PIN",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5c88924113adff1c82e4108e",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-002"
+    },
+    {
+      "actual": {
+        "active_cleared_last": true,
+        "all_pinned_outputs_exist": true,
+        "candidate_import": "exact-archive",
+        "final_phase": "BOOTSTRAP_ACTIVE_CLEARED",
+        "implementation_invoked": true,
+        "observed_creation_order": [
+          "raw",
+          "manifest",
+          "locator",
+          "receipt",
+          "tombstone",
+          "active-clear"
+        ],
+        "observed_order_compatible": true,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-003"
+      ],
+      "domain": "F",
+      "duration_ms": 959,
+      "evidence": {
+        "active_cleared_last": true,
+        "all_pinned_outputs_exist": true,
+        "candidate_import": "exact-archive",
+        "final_phase": "BOOTSTRAP_ACTIVE_CLEARED",
+        "implementation_invoked": true,
+        "observed_creation_order": [
+          "raw",
+          "manifest",
+          "locator",
+          "receipt",
+          "tombstone",
+          "active-clear"
+        ],
+        "observed_order_compatible": true,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "expected": "active 清除之前五类依赖均 durable 并复核；任一点缺失或 invalid 时 active 原 bytes 保留、journal 可恢复，不提前产生清槽事实。",
+      "fixture_id": "SYN-DUR-BOOTSTRAP",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2e0612c8139302bdc84d9ed8",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-003"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "canonical_slot_record_type": "pending_write_intent",
+        "device_ref_preserved": true,
+        "device_ref_slot_exists": false,
+        "implementation_invoked": true,
+        "journal_phase": "ACTIVE_SWITCHED",
+        "original_legacy_slot_replaced_by_r1": true,
+        "reason": "MIGRATED_PENDING_WRITTEN_TO_CANONICAL_INTERNAL_SLOT_NOT_DEVICE_REF_SLOT"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-004"
+      ],
+      "domain": "F",
+      "duration_ms": 1031,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "canonical_slot_record_type": "pending_write_intent",
+        "device_ref_preserved": true,
+        "device_ref_slot_exists": false,
+        "implementation_invoked": true,
+        "journal_phase": "ACTIVE_SWITCHED",
+        "original_legacy_slot_replaced_by_r1": true,
+        "reason": "MIGRATED_PENDING_WRITTEN_TO_CANONICAL_INTERNAL_SLOT_NOT_DEVICE_REF_SLOT"
+      },
+      "expected": "每阶段只出现允许前缀；最终恰好一个已提交 active 表示且全部 pin/fact provenance 正确；旧 active 只在最后安全切换或回滚。",
+      "fixture_id": "SYN-DUR-MIGRATION",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "952a5f0c284c3a74ace29ad1",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-004"
+    },
+    {
+      "actual": {
+        "audit_record_type": "local_disposition_audit",
+        "candidate_import": "exact-archive",
+        "cleanup_journal_exists": false,
+        "final_output_tuple": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "final_tuple_is_cleared": true,
+        "implementation_invoked": true,
+        "orphan_list_error": {
+          "exception_type": "StateSecurityError",
+          "message": "intent locator missing"
+        },
+        "orphan_main_without_locator_listed_healthy": false,
+        "reason": "NATIVE_DISPOSE_HAS_NO_MULTI_RECORD_CLEANUP_JOURNAL_OR_ROLLBACK_PHASES"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-005"
+      ],
+      "domain": "F",
+      "duration_ms": 1173,
+      "evidence": {
+        "audit_record_type": "local_disposition_audit",
+        "candidate_import": "exact-archive",
+        "cleanup_journal_exists": false,
+        "final_output_tuple": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "final_tuple_is_cleared": true,
+        "implementation_invoked": true,
+        "orphan_list_error": {
+          "exception_type": "StateSecurityError",
+          "message": "intent locator missing"
+        },
+        "orphan_main_without_locator_listed_healthy": false,
+        "reason": "NATIVE_DISPOSE_HAS_NO_MULTI_RECORD_CLEANUP_JOURNAL_OR_ROLLBACK_PHASES"
+      },
+      "expected": "每 phase 输出元组属于冻结矩阵；ROLLBACK_REQUIRED 至少保留原 pending/locator，不能只留 tombstone；失败不改对象。",
+      "fixture_id": "SYN-DUR-CLEANUP",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "705016b3e46b9384d314625c",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-005"
+    },
+    {
+      "actual": {
+        "atomic_rename_uses_same_directory": true,
+        "candidate_import": "exact-archive",
+        "directory_flush_on_windows": false,
+        "file_fsync_present": false,
+        "implementation_invoked": true,
+        "power_loss_not_simulated": true,
+        "reason": "WINDOWS_DIRECTORY_FLUSH_IS_NOOP"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-006"
+      ],
+      "domain": "F",
+      "duration_ms": 286,
+      "evidence": {
+        "atomic_rename_uses_same_directory": true,
+        "candidate_import": "exact-archive",
+        "directory_flush_on_windows": false,
+        "file_fsync_present": false,
+        "implementation_invoked": true,
+        "power_loss_not_simulated": true,
+        "reason": "WINDOWS_DIRECTORY_FLUSH_IS_NOOP"
+      },
+      "expected": "final 只出现完整 pinned 版本；临时只同目录随机名且独占，完成后清除；目录持久证据真实施加，不能以普通 write/rename 假装。",
+      "fixture_id": "SYN-DUR-ATOMIC",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3c33e3ef27cbab7fc3c60eb9",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-006"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "candidate_process_writes_real_buffer": true,
+        "implementation_invoked": true,
+        "reason": "NO_AUTHORIZED_PUBLIC_SHORT_WRITE_FAULT_SEAM",
+        "required_condition": "authorized OS/filesystem short-write fault adapter that does not patch or weaken candidate code",
+        "short_write_runtime_executed": false,
+        "source_observation": "buffered stream.write return value is not checked"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-007"
+      ],
+      "domain": "F",
+      "duration_ms": 293,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "candidate_process_writes_real_buffer": true,
+        "implementation_invoked": true,
+        "reason": "NO_AUTHORIZED_PUBLIC_SHORT_WRITE_FAULT_SEAM",
+        "required_condition": "authorized OS/filesystem short-write fault adapter that does not patch or weaken candidate code",
+        "short_write_runtime_executed": false,
+        "source_observation": "buffered stream.write return value is not checked"
+      },
+      "expected": "任何 len/SHA 不等都拒绝 release pin 或清槽；短写不满足 manifest 或 tombstone；原 active 保留且可恢复，不重写旧 committed bytes。",
+      "fixture_id": "SYN-DUR-SHORT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "e18cb7e0d7df351c7950218b",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "disk_full_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_AUTHORIZED_ISOLATED_ENOSPC_QUOTA_RESOURCE",
+        "required_condition": "owner-authorized isolated QA volume or quota and runtime fault seam; never fill real state disk"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-008"
+      ],
+      "domain": "F",
+      "duration_ms": 278,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "disk_full_runtime_executed": false,
+        "implementation_invoked": true,
+        "reason": "NO_AUTHORIZED_ISOLATED_ENOSPC_QUOTA_RESOURCE",
+        "required_condition": "owner-authorized isolated QA volume or quota and runtime fault seam; never fill real state disk"
+      },
+      "expected": "无虚假 committed pin、无 active 提前清除、无覆盖已提交 raw/manifest；释放后恢复完整或明确回滚。",
+      "fixture_id": "SYN-DUR-ENOSPC",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "adbc603b48f750abded5aa8e",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "observed": {
+          "attempt": 0,
+          "child_rc_after_kill": 1,
+          "explicit_same_actor_resume_succeeded": true,
+          "journal_phase_at_kill": "BOOTSTRAP_PREPARED_ACL_ENFORCED",
+          "manifest_absent_at_kill": true,
+          "ordinary_operation_fail_closed": true,
+          "raw_complete": true,
+          "resume_error": null
+        },
+        "partial_window_passed": true,
+        "reason": "ONLY_BOOTSTRAP_RAW_WINDOW_EXECUTED; PROVISIONING_MIGRATION_OTHER_PHASES_AND_CLEANUP_RECOVERY_UNAVAILABLE",
+        "required_unexecuted_phases": [
+          "KEY_PROVISIONING",
+          "MIGRATION_PRE_ACTIVE_SWITCHED",
+          "NATIVE_CLEANUP_ROLLBACK"
+        ]
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-009"
+      ],
+      "domain": "F",
+      "duration_ms": 1399,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "observed": {
+          "attempt": 0,
+          "child_rc_after_kill": 1,
+          "explicit_same_actor_resume_succeeded": true,
+          "journal_phase_at_kill": "BOOTSTRAP_PREPARED_ACL_ENFORCED",
+          "manifest_absent_at_kill": true,
+          "ordinary_operation_fail_closed": true,
+          "raw_complete": true,
+          "resume_error": null
+        },
+        "partial_window_passed": true,
+        "reason": "ONLY_BOOTSTRAP_RAW_WINDOW_EXECUTED; PROVISIONING_MIGRATION_OTHER_PHASES_AND_CLEANUP_RECOVERY_UNAVAILABLE",
+        "required_unexecuted_phases": [
+          "KEY_PROVISIONING",
+          "MIGRATION_PRE_ACTIVE_SWITCHED",
+          "NATIVE_CLEANUP_ROLLBACK"
+        ]
+      },
+      "expected": "普通操作对半事务固定 INTERNAL_ERROR 或规定 BLOCKED，无自动 resume/rollback；显式同 actor 恢复只沿实际验证状态完成或回滚，无二次事实或清槽。",
+      "fixture_id": "SYN-DUR-KILL",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "493682d12f77cf0891794b16",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-009"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "consumption_before_journal_crash": {
+          "caught": true,
+          "consumed_before_journal": true,
+          "consumption_exists_after_kill": true,
+          "journal_absent_after_kill": true,
+          "retry_error": {
+            "exception_type": "TrustError",
+            "message": "subject already consumed or ledger mismatch"
+          },
+          "retry_rejected": true
+        },
+        "consumption_missing_resume_succeeded": true,
+        "evidence_trust_relations_rechecked": false,
+        "implementation_invoked": true,
+        "manifest_missing_resume_succeeded": true,
+        "missing_locator_rejected": true,
+        "missing_pending_rejected": true,
+        "normal_active_switched_resume": true,
+        "reason": "BACKUP_CONSUMPTION_PERSISTS_BEFORE_JOURNAL_AND_STRANDS_RETRY",
+        "rollback_methods": []
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-010"
+      ],
+      "domain": "F",
+      "duration_ms": 1762,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "consumption_before_journal_crash": {
+          "caught": true,
+          "consumed_before_journal": true,
+          "consumption_exists_after_kill": true,
+          "journal_absent_after_kill": true,
+          "retry_error": {
+            "exception_type": "TrustError",
+            "message": "subject already consumed or ledger mismatch"
+          },
+          "retry_rejected": true
+        },
+        "consumption_missing_resume_succeeded": true,
+        "evidence_trust_relations_rechecked": false,
+        "implementation_invoked": true,
+        "manifest_missing_resume_succeeded": true,
+        "missing_locator_rejected": true,
+        "missing_pending_rejected": true,
+        "normal_active_switched_resume": true,
+        "reason": "BACKUP_CONSUMPTION_PERSISTS_BEFORE_JOURNAL_AND_STRANDS_RETRY",
+        "rollback_methods": []
+      },
+      "expected": "普通操作 fail-closed 直到显式核对；不造省缺对象，不从声明 phase 推断成功；正确 pin 下恰好一个合法提交表示，否则 ROLLBACK_REQUIRED 并保留原事实。",
+      "fixture_id": "SYN-DUR-AMBIGUOUS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "68ba7b44a5c621ad7637e11a",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-010"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "power_cut_runtime_executed": false,
+        "process_kill_is_not_power_loss": true,
+        "reason": "NO_AUTHORIZED_ISOLATED_POWER_CUT_OR_STORAGE_REORDER_RESOURCE",
+        "required_condition": "owner-authorized isolated VM or switchable QA volume with power-cut and snapshot observation"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-011"
+      ],
+      "domain": "F",
+      "duration_ms": 286,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "power_cut_runtime_executed": false,
+        "process_kill_is_not_power_loss": true,
+        "reason": "NO_AUTHORIZED_ISOLATED_POWER_CUT_OR_STORAGE_REORDER_RESOURCE",
+        "required_condition": "owner-authorized isolated VM or switchable QA volume with power-cut and snapshot observation"
+      },
+      "expected": "崩溃后只允许完整旧版、新版或明确恢复前缀，不凭声明阶段造输出、不丢已提交事实；当前没有获准独立断电器，保持 BLOCKED。",
+      "fixture_id": "SYN-DUR-POWER",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2d7103a12143dd2e2bdd5a06",
+      "status": "BLOCKED",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-011"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "malformed_bootstrap_journal_rejections": {
+          "extra_field": true,
+          "noncanonical_whitespace": true,
+          "truncated": true
+        },
+        "original_journal_bad_input_not_rehashed": true,
+        "unknown_migration_phase_rejected": true,
+        "wrong_actor_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-012"
+      ],
+      "domain": "F",
+      "duration_ms": 1671,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "malformed_bootstrap_journal_rejections": {
+          "extra_field": true,
+          "noncanonical_whitespace": true,
+          "truncated": true
+        },
+        "original_journal_bad_input_not_rehashed": true,
+        "unknown_migration_phase_rejected": true,
+        "wrong_actor_rejected": true
+      },
+      "expected": "主入口先 closed schema、raw pin、关系校验；所有非法输入固定 fail-closed，不返回 VERIFIED、不产 expected artifact、不清 active、不改 evidence 或 state。",
+      "fixture_id": "SYN-DUR-INVALID",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "efc0f14ee743b6495773c9a1",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-012"
+    },
+    {
+      "actual": {
+        "bootstrap_idempotent": true,
+        "candidate_import": "exact-archive",
+        "committed_receipt_not_rewritten": true,
+        "implementation_invoked": true,
+        "missing_declared_output_rejected": true,
+        "missing_output_not_fabricated": true,
+        "reason": "BOOTSTRAP_IDEMPOTENCE_OBSERVED_BUT_REQUIRED_PROVISIONING_PRE_SWITCH_CLEANUP_RECOVERY_ABSENT",
+        "unexecuted_or_absent_families": [
+          "KEY_PROVISIONING_RECOVERY",
+          "MIGRATION_PRE_ACTIVE_SWITCHED_RECOVERY",
+          "NATIVE_CLEANUP_ROLLBACK"
+        ]
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-013"
+      ],
+      "domain": "F",
+      "duration_ms": 1089,
+      "evidence": {
+        "bootstrap_idempotent": true,
+        "candidate_import": "exact-archive",
+        "committed_receipt_not_rewritten": true,
+        "implementation_invoked": true,
+        "missing_declared_output_rejected": true,
+        "missing_output_not_fabricated": true,
+        "reason": "BOOTSTRAP_IDEMPOTENCE_OBSERVED_BUT_REQUIRED_PROVISIONING_PRE_SWITCH_CLEANUP_RECOVERY_ABSENT",
+        "unexecuted_or_absent_families": [
+          "KEY_PROVISIONING_RECOVERY",
+          "MIGRATION_PRE_ACTIVE_SWITCHED_RECOVERY",
+          "NATIVE_CLEANUP_ROLLBACK"
+        ]
+      },
+      "expected": "正常幂等重放不 rewrite、不新增 fact、不清槽；declared phase ahead of verified disk 固定 fail，不造缺失输出；任何篡改被旧 pin 拦截。",
+      "fixture_id": "SYN-DUR-IDEMPOTENT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0c8179cd20383b9150583941",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-013"
+    },
+    {
+      "actual": {
+        "bootstrap_rollback_entries": [],
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "migration_rollback_entries": [],
+        "original_active_preserved_for_rollback": true,
+        "reason": "EXPLICIT_ROLLBACK_ENTRY_UNIMPLEMENTED",
+        "rollback_phase_resume_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "F-DUR-014"
+      ],
+      "domain": "F",
+      "duration_ms": 1166,
+      "evidence": {
+        "bootstrap_rollback_entries": [],
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "migration_rollback_entries": [],
+        "original_active_preserved_for_rollback": true,
+        "reason": "EXPLICIT_ROLLBACK_ENTRY_UNIMPLEMENTED",
+        "rollback_phase_resume_rejected": true
+      },
+      "expected": "回滚清除仅合同允许的未提交新墓碑或保留其历史 pin 后达到 ROLLED_BACK 或 ROLLBACK_REQUIRED 合法矩阵；不丢原事实、不创建新 device_ref 或 Popen、不同 actor 失败。",
+      "fixture_id": "SYN-DUR-ROLLBACK",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "589ffe16e16a94e4411249c5",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "F-DUR-014"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "fixture_byte_length": 255,
+        "fixture_field_count": 6,
+        "fixture_sha256": "f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f",
+        "implementation_invoked": true,
+        "independent_builder_equal": true,
+        "persisted_raw_equal": true,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-001"
+      ],
+      "domain": "G",
+      "duration_ms": 978,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "fixture_byte_length": 255,
+        "fixture_field_count": 6,
+        "fixture_sha256": "f7ec945e517ab6fe52d4bbd76f7b233ace4cc55bac02c81231263b2bb56aed4f",
+        "implementation_invoked": true,
+        "independent_builder_equal": true,
+        "persisted_raw_equal": true,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "expected": "实际 fixture 精确 255 字节、SHA f7ec945e…、单个 LF；非此实际字节不得等价修正。",
+      "fixture_id": "SYN-BOOT-90C-255",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "8058f513da91f4c18b88b888",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "classification_expected": "actual 90c only for key-free bootstrap; dev2 only explicit migration",
+        "dev20_compact_keyfree_accepted": true,
+        "implementation_invoked": true,
+        "pretty_dev20_rejected": true,
+        "reason": "DEV_2_0_COMPACT_FIXTURE_ADMITTED_TO_KEY_FREE_BOOTSTRAP",
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-002"
+      ],
+      "domain": "G",
+      "duration_ms": 1103,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "classification_expected": "actual 90c only for key-free bootstrap; dev2 only explicit migration",
+        "dev20_compact_keyfree_accepted": true,
+        "implementation_invoked": true,
+        "pretty_dev20_rejected": true,
+        "reason": "DEV_2_0_COMPACT_FIXTURE_ADMITTED_TO_KEY_FREE_BOOTSTRAP",
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "expected": "只有 exact actual 90c shape 进入 key-free bootstrap；dev2.0 只在显式版本迁移条件；pretty/runtime-style 不冒充 90c。",
+      "fixture_id": "SYN-BOOT-VERSIONS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bfb43a3c55dcd02c628f4feb",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-002"
+    },
+    {
+      "actual": {
+        "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR",
+        "candidate_import": "exact-archive",
+        "explicit_confirmation": true,
+        "implementation_invoked": true,
+        "r1_output_count": 0,
+        "receipt_device_ref_null": true,
+        "receipt_reason": "LOCAL_DISPOSITION_RECORDED",
+        "root_under_os_temp": true,
+        "task_binding": "task_deadbeef01234567"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-003"
+      ],
+      "domain": "G",
+      "duration_ms": 963,
+      "evidence": {
+        "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR",
+        "candidate_import": "exact-archive",
+        "explicit_confirmation": true,
+        "implementation_invoked": true,
+        "r1_output_count": 0,
+        "receipt_device_ref_null": true,
+        "receipt_reason": "LOCAL_DISPOSITION_RECORDED",
+        "root_under_os_temp": true,
+        "task_binding": "task_deadbeef01234567"
+      },
+      "expected": "仅明确调用时执行；archive_fact_id 一致、无 r1 pending/audit/fabricated ref、无 K、raw serial、transport 或 Popen；actor 绑定精确。",
+      "fixture_id": "SYN-BOOT-VIRGIN",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "de9a62d40fa1548e8f4a442b",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-003"
+    },
+    {
+      "actual": {
+        "active_bytes_unchanged": true,
+        "auto_bootstrap_calls": 0,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "new_bootstrap_artifact_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ordinary_entry_observations": {
+          "auth_list": "returned",
+          "intent_list": "StateSecurityError",
+          "lock_only": "returned"
+        }
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-004"
+      ],
+      "domain": "G",
+      "duration_ms": 489,
+      "evidence": {
+        "active_bytes_unchanged": true,
+        "auto_bootstrap_calls": 0,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "new_bootstrap_artifact_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "ordinary_entry_observations": {
+          "auth_list": "returned",
+          "intent_list": "StateSecurityError",
+          "lock_only": "returned"
+        }
+      },
+      "expected": "所有普通路径零 bootstrap、零 active 清除、零 locator/quarantine/receipt、零新 K/ref/Popen；按合同返回固定失败或无自动结果。",
+      "fixture_id": "SYN-BOOT-NOAUTO",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "d321a5db1d5d81514579da80",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-004"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "locator_active_after_clear": false,
+        "locator_pin_retained_in_journal": true,
+        "manifest_raw_pin_equal": true,
+        "public_canonical_occurrence": false,
+        "raw_original_equal": true,
+        "unique_path_used": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-005"
+      ],
+      "domain": "G",
+      "duration_ms": 1137,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "locator_active_after_clear": false,
+        "locator_pin_retained_in_journal": true,
+        "manifest_raw_pin_equal": true,
+        "public_canonical_occurrence": false,
+        "raw_original_equal": true,
+        "unique_path_used": true
+      },
+      "expected": "恰好一个 registry 和路径；raw/manifest 来自实际 member，无二次序列化、他 root 或 raw serial 查询、公开 canonical 或 host path。",
+      "fixture_id": "SYN-BOOT-UNIQUE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "af5488b4c54ed7a5f3894880",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-005"
+    },
+    {
+      "actual": {
+        "bootstrap_artifacts_created_on_reject": 0,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "original_active_preserved": true,
+        "variant_outcomes": {
+          "duplicate_uuid": "rejected",
+          "noncanonical_tamper": "rejected",
+          "truncated": "rejected"
+        }
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-006"
+      ],
+      "domain": "G",
+      "duration_ms": 910,
+      "evidence": {
+        "bootstrap_artifacts_created_on_reject": 0,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "original_active_preserved": true,
+        "variant_outcomes": {
+          "duplicate_uuid": "rejected",
+          "noncanonical_tamper": "rejected",
+          "truncated": "rejected"
+        }
+      },
+      "expected": "固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零 raw/manifest/locator/receipt/tombstone、不清 active；输出无 raw 或路径。",
+      "fixture_id": "SYN-BOOT-BAD",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "59e356ff8fd0201684df128a",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-006"
+    },
+    {
+      "actual": {
+        "active_cleared_last_source_order": true,
+        "candidate_import": "exact-archive",
+        "committed_pin_supplied_on_initial_dispose": false,
+        "final_artifacts_schema_valid": true,
+        "implementation_invoked": true,
+        "reason": "NO_PERSISTED_OUTPUT_REVERIFY_OR_RAW_JOURNAL_PIN_BEFORE_ACTIVE_CLEAR",
+        "recomputes_output_pins_before_clear": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-007"
+      ],
+      "domain": "G",
+      "duration_ms": 984,
+      "evidence": {
+        "active_cleared_last_source_order": true,
+        "candidate_import": "exact-archive",
+        "committed_pin_supplied_on_initial_dispose": false,
+        "final_artifacts_schema_valid": true,
+        "implementation_invoked": true,
+        "reason": "NO_PERSISTED_OUTPUT_REVERIFY_OR_RAW_JOURNAL_PIN_BEFORE_ACTIVE_CLEAR",
+        "recomputes_output_pins_before_clear": false
+      },
+      "expected": "active 清除前所有依赖已存在且验证；任一点 fail 保留 exact active 和 recoverable journal，不以声明阶段制造缺失 receipt 或 tombstone。",
+      "fixture_id": "SYN-BOOT-ORDER",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "67924d9d30aab0fbca5ec17f",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-007"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "observed": {
+          "active_cleared_locator_remains": {
+            "attempt": 0,
+            "caught": true,
+            "error": {
+              "exception_type": "LegacyDispositionError",
+              "message": "active/locator phase ambiguity"
+            },
+            "raw_intact": true,
+            "resume_ok": false
+          },
+          "locator_only": {
+            "attempt": 0,
+            "caught": true,
+            "error": {
+              "exception_type": "LegacyDispositionError",
+              "message": "partial next-stage output"
+            },
+            "raw_intact": true,
+            "resume_ok": false
+          },
+          "locator_receipt": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "manifest": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "raw": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "tombstone": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          }
+        },
+        "reason": "INTERRUPTED_BOOTSTRAP_RESUME_FAILED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-008"
+      ],
+      "domain": "G",
+      "duration_ms": 6058,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "observed": {
+          "active_cleared_locator_remains": {
+            "attempt": 0,
+            "caught": true,
+            "error": {
+              "exception_type": "LegacyDispositionError",
+              "message": "active/locator phase ambiguity"
+            },
+            "raw_intact": true,
+            "resume_ok": false
+          },
+          "locator_only": {
+            "attempt": 0,
+            "caught": true,
+            "error": {
+              "exception_type": "LegacyDispositionError",
+              "message": "partial next-stage output"
+            },
+            "raw_intact": true,
+            "resume_ok": false
+          },
+          "locator_receipt": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "manifest": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "raw": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          },
+          "tombstone": {
+            "attempt": 0,
+            "caught": true,
+            "error": null,
+            "raw_intact": true,
+            "resume_ok": true
+          }
+        },
+        "reason": "INTERRUPTED_BOOTSTRAP_RESUME_FAILED"
+      },
+      "expected": "同 actor 恢复无损完成或保持合法前缀，原 bytes 不 rewrite；错 actor 固定拒；ordinary op 不自动续跑或清槽。",
+      "fixture_id": "SYN-BOOT-RESUME",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "4b2b8a42cedb867a3cebbf4f",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-008"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "committed_receipt_not_rewritten": true,
+        "implementation_invoked": true,
+        "reason": "BOOTSTRAP_ROLLBACK_ENTRY_UNIMPLEMENTED",
+        "resume_idempotent": true,
+        "rollback_methods": []
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-009"
+      ],
+      "domain": "G",
+      "duration_ms": 1058,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "committed_receipt_not_rewritten": true,
+        "implementation_invoked": true,
+        "reason": "BOOTSTRAP_ROLLBACK_ENTRY_UNIMPLEMENTED",
+        "resume_idempotent": true,
+        "rollback_methods": []
+      },
+      "expected": "不双处置、不覆盖 raw/manifest/receipt/tombstone、不丢 intents、phase、dispatched、verified、time；结果符合冻结阶段矩阵，不静默恢复。",
+      "fixture_id": "SYN-BOOT-IDEMPOTENT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "2d471668af72aa1d2ac4f0de",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-009"
+    },
+    {
+      "actual": {
+        "bootstrap_rejected_with_valid_key": true,
+        "candidate_import": "exact-archive",
+        "explicit_authorized_migration_succeeded": true,
+        "implementation_invoked": true,
+        "migration_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-010"
+      ],
+      "domain": "G",
+      "duration_ms": 1017,
+      "evidence": {
+        "bootstrap_rejected_with_valid_key": true,
+        "candidate_import": "exact-archive",
+        "explicit_authorized_migration_succeeded": true,
+        "implementation_invoked": true,
+        "migration_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED"
+      },
+      "expected": "bootstrap 固定拒绝且零输出；migration 只有授权链完整才产出 r1 pending 与 provenance，不把有效 K 作为弃 K 许可。",
+      "fixture_id": "SYN-BOOT-VALID-K",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "42cf99918271632fa10b9892",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-010"
+    },
+    {
+      "actual": {
+        "active_still_present": false,
+        "bootstrap_accepted": true,
+        "candidate_import": "exact-archive",
+        "error": null,
+        "existing_quarantine_entry_present": true,
+        "implementation_invoked": true,
+        "reason": "PREEXISTING_QUARANTINE_FOOTPRINT_NOT_REJECTED"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-011"
+      ],
+      "domain": "G",
+      "duration_ms": 1060,
+      "evidence": {
+        "active_still_present": false,
+        "bootstrap_accepted": true,
+        "candidate_import": "exact-archive",
+        "error": null,
+        "existing_quarantine_entry_present": true,
+        "implementation_invoked": true,
+        "reason": "PREEXISTING_QUARANTINE_FOOTPRINT_NOT_REJECTED"
+      },
+      "expected": "全部受控拒绝且原 state 不变；不能把古旧弱显示、不完整 key、已有备份或已有 quarantine 当授权或 virgin。",
+      "fixture_id": "SYN-BOOT-AMBIG-K",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "717858ff3d074596ff1341f7",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-011"
+    },
+    {
+      "actual": {
+        "archive_fact_id_is_opaque_uuid": true,
+        "candidate_import": "exact-archive",
+        "canonical_or_raw_digest_or_key_found": false,
+        "device_ref_null": true,
+        "implementation_invoked": true,
+        "public_scan_hit_count": 0,
+        "r1_audit_created": false,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "G-BOOT-012"
+      ],
+      "domain": "G",
+      "duration_ms": 960,
+      "evidence": {
+        "archive_fact_id_is_opaque_uuid": true,
+        "candidate_import": "exact-archive",
+        "canonical_or_raw_digest_or_key_found": false,
+        "device_ref_null": true,
+        "implementation_invoked": true,
+        "public_scan_hit_count": 0,
+        "r1_audit_created": false,
+        "receipt_type": "legacy_local_disposition_receipt"
+      },
+      "expected": "无 r1 pending 或 audit、不伪造 ref、不提升弱显示；public receipt 无 canonical、raw bytes、SHA、len、path、commitment 或 host path，archive ID 多角色一致。",
+      "fixture_id": "SYN-BOOT-PUBLIC",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "47620af74812018efa15164c",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "G-BOOT-012"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "legacy_device_ref_null": true,
+        "legacy_key_free_receipt_type": "legacy_local_disposition_receipt",
+        "legacy_r1_audit_written": false,
+        "native_audit_written": true,
+        "native_r1_audit_required_by_contract": true,
+        "native_r1_disposition": "local_disposition_audit",
+        "no_transport_or_raw_serial_dependency": true,
+        "stored_identifier_only": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-001"
+      ],
+      "domain": "H",
+      "duration_ms": 1448,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "legacy_device_ref_null": true,
+        "legacy_key_free_receipt_type": "legacy_local_disposition_receipt",
+        "legacy_r1_audit_written": false,
+        "native_audit_written": true,
+        "native_r1_audit_required_by_contract": true,
+        "native_r1_disposition": "local_disposition_audit",
+        "no_transport_or_raw_serial_dependency": true,
+        "stored_identifier_only": true
+      },
+      "expected": "只按 stored UUID、可选 stored ref 和本地确认处置；无 K、无 raw serial、无 transport、无新 ref 或 audit；legacy receipt ref=null，原 facts 与历史保留。",
+      "fixture_id": "SYN-DISPOSE-KEYLESS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "eb2ce3669e84b6a1d16bc97f",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-001"
+    },
+    {
+      "actual": {
+        "active_unchanged": true,
+        "candidate_import": "exact-archive",
+        "envelope_reason": null,
+        "expected_reason": "INVALID_REQUEST/NOT_RUN/40",
+        "implementation_invoked": true,
+        "reason": "MISSING_CONFIRMATION_PUBLIC_OUTCOME_NOT_CONTROLLED_INVALID_REQUEST",
+        "unhandled_exception_type": "ContractViolation"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-002"
+      ],
+      "domain": "H",
+      "duration_ms": 719,
+      "evidence": {
+        "active_unchanged": true,
+        "candidate_import": "exact-archive",
+        "envelope_reason": null,
+        "expected_reason": "INVALID_REQUEST/NOT_RUN/40",
+        "implementation_invoked": true,
+        "reason": "MISSING_CONFIRMATION_PUBLIC_OUTCOME_NOT_CONTROLLED_INVALID_REQUEST",
+        "unhandled_exception_type": "ContractViolation"
+      },
+      "expected": "仅正确存储标识和确认匹配才处置；其他固定拒绝且零状态变化，不写 credentials、不扩 authorization、不调用 transport。",
+      "fixture_id": "SYN-DISPOSE-NEG",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P1",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "3e5dd7cbeac7ded6d949dfcb",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "derived_ref_matches_oracle": true,
+        "device_ref_slot_exists": false,
+        "implementation_invoked": true,
+        "provenance_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED",
+        "reason": "MIGRATED_PENDING_PLACED_AT_CANONICAL_INTERNAL_PATH_INSTEAD_OF_DEVICE_REF_PATH",
+        "six_fact_projection_ok": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-003"
+      ],
+      "domain": "H",
+      "duration_ms": 1000,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "derived_ref_matches_oracle": true,
+        "device_ref_slot_exists": false,
+        "implementation_invoked": true,
+        "provenance_origin": "LEGACY_90C_RUNTIME_V1_MIGRATED",
+        "reason": "MIGRATED_PENDING_PLACED_AT_CANONICAL_INTERNAL_PATH_INSTEAD_OF_DEVICE_REF_PATH",
+        "six_fact_projection_ok": true
+      },
+      "expected": "armed 投影 write_dispatched=false，dispatched=true；无 updated_at 时取 created_at；observed_transition=false、verified=null、scope=NONE、placeholder display 标未记录；原 facts、时间与 bytes 不丢。",
+      "fixture_id": "SYN-MIG-90C-ARMED-DISPATCHED",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "4d6e11df1263150281f0dce3",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-003"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "device_ref_slot_exists": false,
+        "field_preservation": {
+          "created_at": true,
+          "display_untrusted": true,
+          "intent_id": true,
+          "observed_transition": true,
+          "operation": true,
+          "origin_schema": true,
+          "original_device": true,
+          "phase": true,
+          "updated_at": true,
+          "verified": true,
+          "verified_scope": true,
+          "write_dispatched": true
+        },
+        "implementation_invoked": true,
+        "reason": "DEV20_FACTS_PRESERVED_BUT_WRONG_ACTIVE_PATH"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-004"
+      ],
+      "domain": "H",
+      "duration_ms": 1031,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "canonical_internal_slot_exists": true,
+        "device_ref_slot_exists": false,
+        "field_preservation": {
+          "created_at": true,
+          "display_untrusted": true,
+          "intent_id": true,
+          "observed_transition": true,
+          "operation": true,
+          "origin_schema": true,
+          "original_device": true,
+          "phase": true,
+          "updated_at": true,
+          "verified": true,
+          "verified_scope": true,
+          "write_dispatched": true
+        },
+        "implementation_invoked": true,
+        "reason": "DEV20_FACTS_PRESERVED_BUT_WRONG_ACTIVE_PATH"
+      },
+      "expected": "成功只产版本化 r1 pending，phase、dispatched、observed、verified、scope、times、original display 原样保留并标 LEGACY_UNTRUSTED_DISPLAY；不能自动新写或获信。",
+      "fixture_id": "SYN-MIG-DEV20",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "945826fa1530283855681a67",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-004"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "original_dispatched": true,
+        "popen_admission_rejected": true,
+        "second_arm_rejected": true,
+        "stored_pending_count": 1,
+        "untrusted_display": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-005"
+      ],
+      "domain": "H",
+      "duration_ms": 1047,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "original_dispatched": true,
+        "popen_admission_rejected": true,
+        "second_arm_rejected": true,
+        "stored_pending_count": 1,
+        "untrusted_display": true
+      },
+      "expected": "原 dispatched=true 保持不可逆，无第二 dispatch；只有 trusted provenance 才能新写；弱或 legacy display 永不提升，Popen=0。",
+      "fixture_id": "SYN-MIG-NO-NEW-WRITE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "ded990357ed8d82435499e30",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-005"
+    },
+    {
+      "actual": {
+        "caller_supplied_expected_registry_digest": true,
+        "caller_supplied_registry_raw": true,
+        "candidate_import": "exact-archive",
+        "closed_schema_and_anchor_mutations": {
+          "duplicate_anchor": true,
+          "evidence_extra": true,
+          "registry_extra": true,
+          "zero_binding": true
+        },
+        "expired_backup_rejected": true,
+        "implementation_invoked": true,
+        "positive_authorization": true,
+        "positive_backup": true,
+        "production_acl_registry_binding": false,
+        "reason": "TRUST_REGISTRY_AND_DIGEST_SELF_ATTESTED_BY_CALLER_WITHOUT_INDEPENDENT_ACL_PRODUCTION_REGISTRY_BINDING"
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-MIG-006"
+      ],
+      "domain": "H",
+      "duration_ms": 465,
+      "evidence": {
+        "caller_supplied_expected_registry_digest": true,
+        "caller_supplied_registry_raw": true,
+        "candidate_import": "exact-archive",
+        "closed_schema_and_anchor_mutations": {
+          "duplicate_anchor": true,
+          "evidence_extra": true,
+          "registry_extra": true,
+          "zero_binding": true
+        },
+        "expired_backup_rejected": true,
+        "implementation_invoked": true,
+        "positive_authorization": true,
+        "positive_backup": true,
+        "production_acl_registry_binding": false,
+        "reason": "TRUST_REGISTRY_AND_DIGEST_SELF_ATTESTED_BY_CALLER_WITHOUT_INDEPENDENT_ACL_PRODUCTION_REGISTRY_BINDING"
+      },
+      "expected": "合法 owner、QA、BL03 可验；schema extra、required loss、错误 role、root、task、anchor、source、expiry、binding 都在摘要、expected artifact、K 或 commitment 使用、active clear 前拒绝。",
+      "fixture_id": "SYN-TRUST-CLOSED",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "7e30d79336b44cc08a6e13f2",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-MIG-006"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "input_altered": false,
+        "invalid_all_rejected": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "invalid_count": 8,
+        "valid_count": 5,
+        "valid_results": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-TIME-001"
+      ],
+      "domain": "H",
+      "duration_ms": 324,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "input_altered": false,
+        "invalid_all_rejected": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "invalid_count": 8,
+        "valid_count": 5,
+        "valid_results": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "expected": "无 fraction 或 1 到 6 位有效；空小数、7 位以上、naive、hour24、sec60、非法日历或 offset 24 在 parser、schema、runtime 全拒，绝无截断。",
+      "fixture_id": "SYN-TIME-PROFILE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "a39a03caa0662abff03e355f",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-TIME-001"
+    },
+    {
+      "actual": {
+        "boundary_overflow_rejected": [
+          true,
+          true
+        ],
+        "candidate_import": "exact-archive",
+        "controlled_schema_error": true,
+        "implementation_invoked": true,
+        "maximum_utc_max": true,
+        "minimum_utc_min": true,
+        "offset_max_equivalent": true,
+        "offset_min_equivalent": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-TIME-002"
+      ],
+      "domain": "H",
+      "duration_ms": 360,
+      "evidence": {
+        "boundary_overflow_rejected": [
+          true,
+          true
+        ],
+        "candidate_import": "exact-archive",
+        "controlled_schema_error": true,
+        "implementation_invoked": true,
+        "maximum_utc_max": true,
+        "minimum_utc_min": true,
+        "offset_max_equivalent": true,
+        "offset_min_equivalent": true
+      },
+      "expected": "边界内合法 offset 与等价 UTC 接受；越界归一化固定 ContractError 或 schema、runtime 拒绝，不出现原始 OverflowError、不写状态；原始 spelling 和 pins 不改。",
+      "fixture_id": "SYN-TIME-BOUNDARY",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "bfd79d57e035f6076ae06168",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-TIME-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "equivalent_instants_equal": true,
+        "implementation_invoked": true,
+        "offset_spelling_accepted_in_cross_record": true,
+        "one_microsecond_delta": 1,
+        "one_microsecond_early_rejected": true,
+        "raw_spelling_and_pins_unchanged": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-TIME-003"
+      ],
+      "domain": "H",
+      "duration_ms": 301,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "equivalent_instants_equal": true,
+        "implementation_invoked": true,
+        "offset_spelling_accepted_in_cross_record": true,
+        "one_microsecond_delta": 1,
+        "one_microsecond_early_rejected": true,
+        "raw_spelling_and_pins_unchanged": true
+      },
+      "expected": "等价 instant 接受，一微秒差或错误方向拒绝；校验和 pin 不把 timestamp 归一后重写，bytes、pins、compare 证据保持 input fidelity。",
+      "fixture_id": "SYN-TIME-CROSS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "259406ea11fdac64c848e480",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-TIME-003"
+    },
+    {
+      "actual": {
+        "arbitrary_wrong_bytes_created_new_consumption": true,
+        "bad_sibling_registry_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "FRESH_SUBJECT_CONSUMPTION_ACCEPTS_ARBITRARY_NONEMPTY_BYTES_WITHOUT_PROOF_SCHEMA_OR_EXPECTED_DIGEST",
+        "subject_digest_computed_from_caller_bytes": true,
+        "subject_schema_validated_before_consume": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-CONS-001"
+      ],
+      "domain": "H",
+      "duration_ms": 485,
+      "evidence": {
+        "arbitrary_wrong_bytes_created_new_consumption": true,
+        "bad_sibling_registry_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "reason": "FRESH_SUBJECT_CONSUMPTION_ACCEPTS_ARBITRARY_NONEMPTY_BYTES_WITHOUT_PROOF_SCHEMA_OR_EXPECTED_DIGEST",
+        "subject_digest_computed_from_caller_bytes": true,
+        "subject_schema_validated_before_consume": false
+      },
+      "expected": "仅全 sibling 合法与 exact bytes 相符返回 NEW_SUBJECT_CONSUMED；省略 raw、None、伪造 ID、hash、length、错字节都不产生消费或接受结果。",
+      "fixture_id": "SYN-CONS-RAW",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "cbc88aa26d43c95e05cfbbea",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-CONS-001"
+    },
+    {
+      "actual": {
+        "append_only_ledger_unchanged": true,
+        "candidate_import": "exact-archive",
+        "changed_subject_rejected": true,
+        "cross_journal_replay_rejected": true,
+        "implementation_invoked": true,
+        "rollback_releases_consumption": false,
+        "same_journal_exact_retry_idempotent": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-CONS-002"
+      ],
+      "domain": "H",
+      "duration_ms": 512,
+      "evidence": {
+        "append_only_ledger_unchanged": true,
+        "candidate_import": "exact-archive",
+        "changed_subject_rejected": true,
+        "cross_journal_replay_rejected": true,
+        "implementation_invoked": true,
+        "rollback_releases_consumption": false,
+        "same_journal_exact_retry_idempotent": true
+      },
+      "expected": "同一 journal 精确幂等不新增事件；已消费 proof 换 journal、错 actor、actor evidence、root、anchor、subject 或缺 raw 均拒绝，rollback 不释放，账本不删改。",
+      "fixture_id": "SYN-CONS-REPLAY",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "9ebdd51bde21d65121a6cb4b",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-CONS-002"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "legacy_receipt_device_ref_null": true,
+        "migrated90c_audit_source_origin": "LEGACY_2_0_MIGRATED",
+        "native_audit_record_type": "local_disposition_audit",
+        "public_scan_hits": {
+          "legacy_receipt": 0,
+          "migrated_audit": 0,
+          "native_audit": 0
+        },
+        "reason": "MIGRATED_90C_LOCAL_AUDIT_MISLABELS_SOURCE_ORIGIN_AS_LEGACY_2_0",
+        "source_origin_correct": false
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-PUB-001"
+      ],
+      "domain": "H",
+      "duration_ms": 2260,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "legacy_receipt_device_ref_null": true,
+        "migrated90c_audit_source_origin": "LEGACY_2_0_MIGRATED",
+        "native_audit_record_type": "local_disposition_audit",
+        "public_scan_hits": {
+          "legacy_receipt": 0,
+          "migrated_audit": 0,
+          "native_audit": 0
+        },
+        "reason": "MIGRATED_90C_LOCAL_AUDIT_MISLABELS_SOURCE_ORIGIN_AS_LEGACY_2_0",
+        "source_origin_correct": false
+      },
+      "expected": "公开结构 discriminator 正确、ref 按类型处理、digest 只在 r1 audit 指定位置；不得出现 canonical、old digest 名、raw member SHA、byte length、raw/manifest path、K、commitment 或 host path。",
+      "fixture_id": "SYN-PUBLIC-RECEIPT",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "0320ec33511da299049d2742",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-PUB-001"
+    },
+    {
+      "actual": {
+        "candidate_import": "exact-archive",
+        "final_output_tuple": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "implementation_invoked": true,
+        "native_cleanup_journal_exists": false,
+        "oracle_allows_cleared_tuple": true,
+        "reason": "NATIVE_CLEANUP_EXPOSES_ONLY_CLEARED_TUPLE_WITHOUT_JOURNAL_OR_PHASE_PROGRESSION",
+        "rollback_required_and_rolled_back_phase_journals_absent": true,
+        "tombstone_only_rejected_by_oracle": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-CLEAN-001"
+      ],
+      "domain": "H",
+      "duration_ms": 881,
+      "evidence": {
+        "candidate_import": "exact-archive",
+        "final_output_tuple": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "implementation_invoked": true,
+        "native_cleanup_journal_exists": false,
+        "oracle_allows_cleared_tuple": true,
+        "reason": "NATIVE_CLEANUP_EXPOSES_ONLY_CLEARED_TUPLE_WITHOUT_JOURNAL_OR_PHASE_PROGRESSION",
+        "rollback_required_and_rolled_back_phase_journals_absent": true,
+        "tombstone_only_rejected_by_oracle": true
+      },
+      "expected": "仅冻结矩阵的 phase tuple 被接受；CLEARED=(0,0,1,1)，ROLLBACK_REQUIRED 只三组合法，tombstone-only 与不匹配 active pair 全拒且 state 不变。",
+      "fixture_id": "SYN-CLEAN-MATRIX",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "5d01de55cc4ff7c6b3763688",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-CLEAN-001"
+    },
+    {
+      "actual": {
+        "bootstrap_phase_rollback_methods": [],
+        "bootstrap_tampered_pin_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "native_cleanup_recovery_journal_missing": true,
+        "reason": "BOOTSTRAP_PIN_REJECTION_OBSERVED_BUT_NATIVE_R1_CLEANUP_JOURNAL_AND_ROLLBACK_PINS_UNIMPLEMENTED",
+        "tampered_bytes_not_rewritten": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-CLEAN-002"
+      ],
+      "domain": "H",
+      "duration_ms": 1033,
+      "evidence": {
+        "bootstrap_phase_rollback_methods": [],
+        "bootstrap_tampered_pin_rejected": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "native_cleanup_recovery_journal_missing": true,
+        "reason": "BOOTSTRAP_PIN_REJECTION_OBSERVED_BUT_NATIVE_R1_CLEANUP_JOURNAL_AND_ROLLBACK_PINS_UNIMPLEMENTED",
+        "tampered_bytes_not_rewritten": true
+      },
+      "expected": "exact pin 与闭 schema、variant、actor、root、task、epoch、phase 全通过前只拒绝或合法幂等返回；不造缺失对象、不清 active、不改 archive history。",
+      "fixture_id": "SYN-CLEAN-PINS",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "30cf7c79b572c4e210c81df2",
+      "status": "FAIL",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-CLEAN-002"
+    },
+    {
+      "actual": {
+        "automatic_rotation_performed": false,
+        "backup_pair_restore_ref_equal": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "old_pending_bytes_unchanged": true,
+        "rotation_methods": [],
+        "wrong_pair_rejected": true
+      },
+      "candidate_sha": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "candidate_tree": "bc6fb56757ee2d9df0d608c0c088f51262c00f7e",
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.candidate_worker",
+        "--test",
+        "H-KEY-001"
+      ],
+      "domain": "H",
+      "duration_ms": 1076,
+      "evidence": {
+        "automatic_rotation_performed": false,
+        "backup_pair_restore_ref_equal": true,
+        "candidate_import": "exact-archive",
+        "implementation_invoked": true,
+        "old_pending_bytes_unchanged": true,
+        "rotation_methods": [],
+        "wrong_pair_rejected": true
+      },
+      "expected": "正例同 key 配对恢复，无自动轮换；任何 r1 rotation 或 rebuild 固定拒绝，错误对不重写历史、不抹除旧 pending、不能将 ref 换成新 key 值，公开仍只持 stored 旧 ref。",
+      "fixture_id": "SYN-KEY-NOROTATE",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+      "seed": "6e77eea57f3e968d0a464f0d",
+      "status": "PASS",
+      "temp_root_label": "QA_OWNED_OS_TEMP/m7qa-runtime-<unique>",
+      "test_id": "H-KEY-001"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "RUNTIME_FAKE_ROOT_CANDIDATE",
+  "scope_boundary": "Only an authorized synthetic fake-root against the exact candidate can contribute to RUNTIME_FAKE_ROOT_CANDIDATE results.",
+  "seed": "m7-v21-item178-preparation",
+  "started_at": "2026-12-29T18:48:50Z"
+}

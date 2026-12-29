@@ -1,0 +1,729 @@
+{
+  "authority": {
+    "commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "contract_id": "adbflow-phase1-v2-hardened-r1",
+    "schema_version": "2.1",
+    "tree": "0258de812450f0782a76f10add8bbe48f1eb0f79"
+  },
+  "candidate": {
+    "adapter": null,
+    "sha": null,
+    "tree": null
+  },
+  "command": [
+    "<PATH>",
+    "--mode",
+    "selftest",
+    "--output",
+    "docs/qa/m7-v21/evidence/harness-selftest-cfc731c9.json"
+  ],
+  "counts": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "PASS": 23
+  },
+  "exit_code": 0,
+  "finished_at": "2026-12-29T18:50:22Z",
+  "harness_baseline_commit": "1176b6ac0db521dc754bdfe45c8f866a0a01114b",
+  "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+  "kind": "m7_v21_harness_report",
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-001-HMAC-AND-DISPLAY-VECTORS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-002-DOMAIN-SEPARATION-MUTATIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-003-KEY-AND-CANONICAL-REJECTIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-004-FROZEN-90C-EXACT-255-BYTES"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-005-FROZEN-90C-RAW-MUTATIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-006-RAW-VS-CANONICAL-DIGEST"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-007-RFC3339-PROFILE-POSITIVE"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-008-RFC3339-AND-UTC-OVERFLOW-REJECTIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-009-TIME-EQUIVALENCE-ONE-MICROSECOND"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-010-UTC-YEAR-BOUNDARIES"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-011-UUID-SHAPE-WITHOUT-ENTROPY-CLAIM"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-012-JSON-SCHEMA-FROZEN-LEGACY-POSITIVE"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-013-JSON-SCHEMA-LEGACY-MUTATIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-014-JSON-SCHEMA-RECURSIVE-ITEMS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-015-JSON-SCHEMA-NULLABLE-CONDITIONALS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-016-JSON-SCHEMA-ONEOF-UNIQUE-BOOL-INT"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-017-PUBLIC-SURFACE-SCANNER-MUTATIONS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-018-CONTRACT-RELATIVE-PATHS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-019-AUTHORITY-ARCHIVE-BYTE-INTEGRITY"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-020-FACT-ID-BOUNDED-COLLISION-MODEL"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-021-CLEANUP-PHASE-OUTPUT-MATRIX"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-022-MATRIX-INTEGRITY-AND-NO-PASS"
+    },
+    {
+      "actual": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "candidate_sha": null,
+      "candidate_tree": null,
+      "command": [
+        "py",
+        "-3.14",
+        "-m",
+        "qa.m7_v21.selftest"
+      ],
+      "domain": "SELF",
+      "duration_ms": 0,
+      "evidence": {
+        "detail": "EXPECTED_SAFE_RESULT_OBSERVED",
+        "implementation_touched": false
+      },
+      "expected": "Independent oracle matches vector or rejects mutation",
+      "fixture_id": "QA_ORACLE_AND_MUTATION_SELFTEST",
+      "harness_sha": "0c76fe41ad5aae4599e2c653b69ed043b169f628c442f28aed1cdd90d8a06b7a",
+      "priority": "P0",
+      "rc": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "seed": "m7-v21-item178-preparation",
+      "status": "PASS",
+      "temp_root_label": "NOT_CREATED_SELFTEST",
+      "test_id": "QA-ST-023-EVIDENCE-SCHEMA-MUTATIONS"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_SELF_TEST",
+  "scope_boundary": "Oracle, mutation and harness self-test only; no candidate implementation was imported or executed.",
+  "seed": "m7-v21-item178-preparation",
+  "started_at": "2026-12-29T18:50:22Z"
+}
