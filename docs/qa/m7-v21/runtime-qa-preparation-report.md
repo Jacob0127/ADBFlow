@@ -7,6 +7,7 @@
 | 创建基线 | `d7440f3d1b28cd931f597900ced90587eb5b6e3f`，from QA branch `Xiaowei/adbflow-v21-runtime-qa` |
 | 权威对象 | commit `5b650c9122ea00ec695f8596ef7fb967d375467a` / tree `0258de812450f0782a76f10add8bbe48f1eb0f79` |
 | harness source bundle SHA-256 | `a7d8b2bccab414e3708f9775b5b88feb74cca8e720e67b9d999c137b7976ce42` |
+| 代码/证据交付 commit | `637b2f5013d836c936c538a932860146a085ba82` |
 | 当前产品结论 |`NOT_RUN` / 无 runtime PASS；不签 release、最终 G1/G2、认证或真机授权 |
 | 边界 | 未运行 ADB/设备/网络、未接凭据、未访问真实安装根或真实 auth/authority-map.key；未读取 runtime 实现 worktree/code/开发者测试 |
 
