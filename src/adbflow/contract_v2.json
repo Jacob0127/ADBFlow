@@ -4844,7 +4844,7 @@
     "request_id": "new canonical lowercase UUID version 4 for this invocation or parse-rejection envelope",
     "operation": "one executable operation key, or literal invalid_request only for the global parse-rejection envelope",
     "mode": "an executable mode allowed for its operation, or literal invalid_request only for that sentinel",
-    "device_ref": "null when no trusted device identity is involved or an established-install key failure prevents deriving a new reference; otherwise the complete 64-lowercase-hex r1 per-install keyed device_ref. When device is non-null it must equal device.device_ref. Pure-local dispose copies the stored reference without K_install rederivation.",
+    "device_ref": "null when no trusted device identity is involved, an established-install key/commitment failure prevents new derivation, or a canonical-free legacy disposition receipt is returned; otherwise the complete 64-lowercase-hex r1 per-install keyed device_ref. When device is non-null it must equal device.device_ref. Pure-local r1 dispose copies stored ref without K rederivation.",
     "device": "null when no trusted current metadata is involved or only an untrusted migrated legacy display is being preserved; otherwise the approved keyed {device_ref, alias, masked_serial, transport:usb, model:string|null, identity_verified:boolean}. Generic/[REDACTED]/[REDACTED_MAP_...]/key-slice alias or discovery-only metadata is forbidden for a new arm/write.",
     "state": "one of PASS, MANUAL_REQUIRED, BLOCKED, FAIL, NOT_RUN",
     "ok": "boolean, true exactly when state is PASS; a local-disposition PASS does not imply device verification",
@@ -5297,11 +5297,10 @@
           "record_origin",
           "origin_contract_id",
           "origin_schema_version",
-          "original_record_sha256",
-          "quarantine_ref",
           "display_trust",
           "device_ref_derivation",
-          "migration_tool_version"
+          "migration_tool_version",
+          "migration_fact_id"
         ],
         "properties": {
           "provenance_version": {
@@ -5325,28 +5324,6 @@
               "2.0"
             ]
           },
-          "original_record_sha256": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              }
-            ]
-          },
-          "quarantine_ref": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "string",
-                "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.json$"
-              }
-            ]
-          },
           "display_trust": {
             "enum": [
               "TRUSTED_KEYED_METADATA_V1",
@@ -5361,8 +5338,20 @@
           },
           "migration_tool_version": {
             "const": "r1"
+          },
+          "migration_fact_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            ]
           }
-        }
+        },
+        "x-public-boundary": "Public-safe provenance contains only non-secret version/origin/trust/derivation markers and an opaque random migration_fact_id. Raw record digest, length and internal quarantine paths are forbidden here and live only in ACL internal manifest/journal."
       }
     },
     "allOf": [
@@ -5507,26 +5496,22 @@
                 "origin_schema_version": {
                   "const": "2.1"
                 },
-                "original_record_sha256": {
-                  "type": "null"
-                },
-                "quarantine_ref": {
-                  "type": "null"
-                },
                 "display_trust": {
                   "const": "TRUSTED_KEYED_METADATA_V1"
                 },
                 "device_ref_derivation": {
                   "const": "CURRENT_CANONICAL_PLUS_VALID_K_INSTALL"
+                },
+                "migration_fact_id": {
+                  "type": "null"
                 }
               },
               "required": [
                 "origin_contract_id",
                 "origin_schema_version",
-                "original_record_sha256",
-                "quarantine_ref",
                 "display_trust",
-                "device_ref_derivation"
+                "device_ref_derivation",
+                "migration_fact_id"
               ]
             }
           },
@@ -5567,28 +5552,23 @@
                 "origin_schema_version": {
                   "const": "2.0"
                 },
-                "original_record_sha256": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{64}$"
-                },
-                "quarantine_ref": {
-                  "type": "string",
-                  "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.json$"
-                },
                 "display_trust": {
                   "const": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
                 },
                 "device_ref_derivation": {
                   "const": "STORED_CANONICAL_PLUS_VALID_K_INSTALL"
+                },
+                "migration_fact_id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                 }
               },
               "required": [
                 "origin_contract_id",
                 "origin_schema_version",
-                "original_record_sha256",
-                "quarantine_ref",
                 "display_trust",
-                "device_ref_derivation"
+                "device_ref_derivation",
+                "migration_fact_id"
               ]
             }
           },
@@ -5614,8 +5594,8 @@
     "requires": [
       "REQUIRED_VALUELESS_CONFIRM_LOCAL_DISPOSITION_SWITCH",
       "VALID_CANONICAL_LOWERCASE_UUID_V4",
-      "STORED_PENDING_LOOKUP_BY_UUID_AND_OR_STORED_DEVICE_REF",
-      "ACL_PROTECTED_INTERNAL_LOCATOR_FOR_CANONICAL_LOCK_AND_EPOCH",
+      "STORED_R1_PENDING_LOOKUP_BY_UUID_AND_OR_DEVICE_REF_OR_STRICT_LEGACY_UUID_LOOKUP",
+      "ACL_PROTECTED_R1_OR_KEY_INDEPENDENT_LEGACY_LOCATOR_FOR_CANONICAL_LOCK_AND_EPOCH",
       "CONSISTENT_EPOCH_PIN",
       "MATCHING_ACTIVE_PENDING"
     ],
@@ -5653,11 +5633,12 @@
       "model": "ONE_RECOVERABLE_ATOMIC_LOCAL_TRANSITION_FROM_ACTIVE_PENDING_TO_IMMUTABLE_HISTORY_AUDIT",
       "active_slot_after_commit": "CLEARED",
       "history_filename": "intent-history/<intent-uuid>.local-disposition-recorded.json",
-      "original_pending": "Copied as a nested original_pending object without changing original schema_version 2.1, record_origin provenance, device_ref, write_dispatched, original_device, phase, verified, observed_transition, intent id, timestamps or other pending facts; original_pending_sha256 records the exact canonical UTF-8 JSON digest of that immutable redacted snapshot.",
+      "original_pending": "Only the R1_RECORD_DISPOSITION variant contains original_pending; the LEGACY_2_0_KEY_INDEPENDENT_RECEIPT never inserts legacy bytes into r1 audit and never fabricates device_ref.",
       "history_audit": "The outer local_disposition audit is the immutable redacted history record. Its verified is JSON null and records zero transport/device/credential/write calls and no authorization revival.",
       "atomicity": "A durable intent-disposition journal or equivalent recoverable single commit must ensure that recovery observes either the original active pending record or the complete history audit, never silent loss. Temporary names are generated below the canonical root, fsynced, and recovered idempotently before the active slot is cleared.",
       "failure": "Before commit, any fault leaves the original active pending facts intact and returns INTERNAL_ERROR with verified=null and zero current-invocation write. After commit, lock-release or optional-result failures cannot change the committed LOCAL_DISPOSITION_RECORDED outcome.",
-      "audit_redaction": "Only fixed confirmation metadata, device_ref, approved keyed display metadata when trustworthy, original pending facts/provenance, timestamps and zero-effect counters are retained; canonical_device_key, raw serial, target string, credential, key bytes, raw output and exception text are forbidden."
+      "audit_redaction": "Only fixed confirmation metadata, device_ref, approved keyed display metadata when trustworthy, original pending facts/provenance, timestamps and zero-effect counters are retained; canonical_device_key, raw serial, target string, credential, key bytes, raw output and exception text are forbidden.",
+      "legacy_receipt": "The canonical-free receipt carries only intent UUID, safe legacy dispatch/verification/timestamp facts, exact raw member digest/length/refs, zero-effect counters and provenance; base64/raw bytes/alias/mask/canonical are not public fields."
     },
     "reason_whitelist": [
       "LOCAL_DISPOSITION_RECORDED",
@@ -5677,7 +5658,60 @@
     ],
     "key_independent_after_arm": true,
     "requires_install_key_for_dispose": false,
-    "requires_raw_serial_rederive": false
+    "requires_raw_serial_rederive": false,
+    "disposition_variants": [
+      {
+        "variant": "R1_RECORD_DISPOSITION",
+        "input": "closed r1 pending or migrated r1 pending",
+        "requires_device_ref": true,
+        "requires_key": false,
+        "output_record_type": "local_disposition_audit",
+        "history_path": "intent-history/<intent-uuid>.local-disposition-recorded.json",
+        "preserves": "closed r1 original_pending snapshot and original_pending_sha256"
+      },
+      {
+        "variant": "LEGACY_2_0_KEY_INDEPENDENT_RECEIPT",
+        "input": "strict closed schema 2.0 active pending, including generic/[REDACTED]/[REDACTED_MAP_...]/key-slice display",
+        "requires_device_ref": false,
+        "fabricates_device_ref": false,
+        "requires_key": false,
+        "requires_raw_serial_rederive": false,
+        "requires_migration": false,
+        "locator": "ACL internal_legacy_intent_locator using stored canonical and epoch only",
+        "output_record_type": "legacy_local_disposition_receipt",
+        "history_path": "intent-history/<intent-uuid>.legacy-local-disposition-recorded.json",
+        "preserves": "exact raw original bytes in legacy-quarantine audit .original.bin plus manifest, and safe legacy facts in canonical-free receipt"
+      }
+    ],
+    "key_absent_unmigrated_legacy": {
+      "allowed": true,
+      "requires_key": false,
+      "requires_commitment": false,
+      "requires_device_ref": false,
+      "requires": [
+        "unique strict legacy pending by stored intent UUID",
+        "ACL internal legacy locator",
+        "canonical lock and verified current epoch",
+        "valueless explicit local confirmation"
+      ],
+      "forbidden": [
+        "fabricate device_ref",
+        "write r1 pending/audit with null or guessed ref",
+        "promote generic/MAP/key-slice display",
+        "require raw serial input or K_install derivation",
+        "perform migration implicitly",
+        "emit canonical"
+      ],
+      "result": {
+        "record_type": "legacy_local_disposition_receipt",
+        "device_ref": null,
+        "reason_code": "LOCAL_DISPOSITION_RECORDED",
+        "status": "PASS",
+        "exit_code": 0,
+        "verified": null
+      },
+      "archive_transaction": "Under the canonical lock, preserve exact raw original bytes to legacy-quarantine/audit/...original.bin, write separate manifest, write immutable receipt, write canonical-free tombstone/clear active legacy locator and active pending in one recoverable journal. Recovery sees complete original pending+legacy locator or complete history receipt+tombstone and no active pending/locator."
+    }
   },
   "local_disposition_audit_schema": {
     "title": "AdbFlow v2.1 immutable redacted local-disposition history and audit record with device_ref",
@@ -5947,9 +5981,13 @@
       "rule": "Public active/history paths use only validated device_ref or intent UUID plus closed literals. ACL-protected internal auth/lock/locator/quarantine paths may use canonical_device_key_internal. No user-controlled or raw-serial path segment is joined, and canonical is never printed or serialized publicly.",
       "temporary": "Random lowercase-hex-only hidden temporary basename in the same allowed directory and volume as the final path; O_EXCL/no-follow semantics, fsync, atomic replacement/rename, and link/reparse recheck before and after replacement.",
       "internal_intent_locator": "intents/.locators/<validated-record-intent-uuid>.json",
-      "legacy_active_quarantine": "legacy-quarantine/active/<validated-intent-uuid>.<lowercase-original-sha256>.original.json",
-      "legacy_history_quarantine": "legacy-quarantine/history/<validated-intent-uuid>.<lowercase-original-sha256>.original.json",
-      "legacy_audit_quarantine": "legacy-quarantine/audit/<validated-intent-uuid>.<lowercase-original-sha256>.original.json"
+      "legacy_active_quarantine": "legacy-quarantine/active/<validated-intent-uuid>.<lowercase-original-sha256>.original.bin",
+      "legacy_history_quarantine": "legacy-quarantine/history/<validated-intent-uuid>.<lowercase-original-sha256>.original.bin",
+      "legacy_audit_quarantine": "legacy-quarantine/audit/<validated-intent-uuid>.<lowercase-original-sha256>.original.bin",
+      "legacy_local_disposition": "intent-history/<validated-intent-uuid>.legacy-local-disposition-recorded.json",
+      "locator": "intents/.locators/<validated-intent-uuid>.json",
+      "locator_tombstone": "intents/.locators/<validated-intent-uuid>.tombstone.json",
+      "quarantine_manifest": "legacy-quarantine/<active|history|audit>/<validated-intent-uuid>.<lowercase-original-sha256>.manifest.json"
     },
     "reject": [
       "absolute path",
@@ -6221,10 +6259,22 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "alias": {
-          "type": "alias"
+          "type": "keyed_opaque_alias",
+          "pattern": "^device-[0-9a-f]{10}$",
+          "forbids": [
+            "[REDACTED]",
+            "key-slice alias",
+            "process-temp fallback"
+          ]
         },
         "masked_serial": {
-          "type": "masked_serial"
+          "type": "keyed_masked_serial",
+          "pattern": "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$",
+          "forbids": [
+            "[REDACTED]",
+            "[REDACTED_MAP_...]",
+            "[REDACTED_SHA256_...]"
+          ]
         },
         "transport": {
           "const": "usb"
@@ -6302,6 +6352,33 @@
       "schema_ref": "#/protected_internal_intent_locator_schema",
       "internal_only": true,
       "forbidden_in_public_envelope": true
+    },
+    "local_disposition_response": {
+      "anyOf": [
+        {
+          "record_type": "local_disposition_audit",
+          "schema_ref": "#/local_disposition_audit_schema"
+        },
+        {
+          "record_type": "legacy_local_disposition_receipt",
+          "schema_ref": "#/legacy_local_disposition_receipt_schema"
+        }
+      ],
+      "discriminator": "record_type"
+    },
+    "legacy_local_disposition_receipt": {
+      "schema_ref": "#/legacy_local_disposition_receipt_schema",
+      "immutable": true,
+      "device_ref": null
+    },
+    "legacy_2_0_quarantine_manifest": {
+      "schema_ref": "#/legacy_2_0_quarantine_schema",
+      "internal_quarantine_only": true,
+      "raw_member_separate": true
+    },
+    "protected_internal_legacy_intent_locator": {
+      "schema_ref": "#/protected_internal_legacy_intent_locator_schema",
+      "internal_only": true
     }
   },
   "operation_data": {
@@ -6408,23 +6485,38 @@
       "dispositions": {
         "required": true,
         "array": true,
-        "shape": "local_disposition_audit",
+        "shape": "local_disposition_response",
         "length": 1,
         "schema_version": "2.1",
         "present_on_reason_codes": [
           "LOCAL_DISPOSITION_RECORDED"
         ],
         "required_item_fields": [
-          "device_ref",
-          "original_pending.device_ref",
-          "original_pending_sha256",
-          "audit_provenance"
+          "record_type",
+          "intent_id",
+          "resolution",
+          "locally_confirmed",
+          "confirmation_channel"
         ],
         "forbidden_item_fields": [
           "canonical_device_key",
-          "original_pending_canonical_sha256"
+          "original_pending_canonical_sha256",
+          "raw_serial",
+          "K_install"
         ],
-        "stored_ref_without_key": true
+        "stored_ref_without_key": true,
+        "allowed_shapes": [
+          {
+            "record_type": "local_disposition_audit",
+            "schema_ref": "#/local_disposition_audit_schema"
+          },
+          {
+            "record_type": "legacy_local_disposition_receipt",
+            "schema_ref": "#/legacy_local_disposition_receipt_schema"
+          }
+        ],
+        "discriminator": "record_type",
+        "legacy_receipt_device_ref": null
       }
     }
   },
@@ -6523,6 +6615,15 @@
       "write_dispatched": false,
       "observed_transition": false,
       "basis": "Explicitly confirmed local history/audit commit only; outer verified is null, device_ref is copied from the stored pending and must match original_pending.device_ref, original_pending.verified remains unchanged, and no K_install/transport access is needed."
+    },
+    "legacy_local_disposition": {
+      "state": "PASS",
+      "reason_code": "LOCAL_DISPOSITION_RECORDED",
+      "verified": null,
+      "verified_scope": "LOCAL_INTENT_METADATA",
+      "write_dispatched": false,
+      "observed_transition": false,
+      "basis": "Explicit pure-local disposition of an unmigrated 2.0 record without K_install. The r1 receipt is canonical-free, device_ref=null, no migration and no new device verification; original bytes/facts remain in ACL raw quarantine and receipt summary."
     }
   },
   "global_parse_reason": {
@@ -8672,7 +8773,6 @@
     },
     "architect_semantic_review_complete": false,
     "release_confirmation_status": "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED",
-    "architect_release_confirmation": "APPROVED_2026-12-28",
     "implementation_start_authority": "NONE_PENDING_ARCHITECT_SIGNOFF_AND_FUTURE_RELEASE_DECISION",
     "architect_signoff_status": "PENDING_NOT_SIGNED",
     "historical_90c": {
@@ -8680,7 +8780,13 @@
       "contract_id": "adbflow-phase1-v2-hardened",
       "schema_version": "2.0",
       "role": "HISTORICAL_EVIDENCE_ONLY_NOT_AUTHORITY_FOR_R1",
-      "historically_signed_semantics_are_inputs_not_r1_signoff": true
+      "historically_signed_semantics_are_inputs_not_r1_signoff": true,
+      "historical_release_confirmation_trace": {
+        "historical_value": "APPROVED_2026-12-28",
+        "scope": "HISTORICAL_90C_ONLY_NOT_AUTHORITY_FOR_R1",
+        "applies_to_r1": false,
+        "source_commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1"
+      }
     }
   },
   "prior_freeze_hold": {
@@ -8709,7 +8815,10 @@
       "ARCHITECT_RELEASE_DECISION",
       "INDEPENDENT_QA_VALIDATION"
     ],
-    "unsigned": true
+    "unsigned": true,
+    "candidate_iteration": "r1-review-rework-1",
+    "supersedes_candidate_commit": "7939b3ea43f9d446935ff3df78d715f3871f4de9",
+    "supersedes_candidate_role": "PRIOR_UNSIGNED_CANDIDATE_SUPERSEDED_FOR_ARCHITECT_REVIEW_NOT_AUTHORITY"
   },
   "record_provenance_schema": {
     "type": "object",
@@ -8719,11 +8828,10 @@
       "record_origin",
       "origin_contract_id",
       "origin_schema_version",
-      "original_record_sha256",
-      "quarantine_ref",
       "display_trust",
       "device_ref_derivation",
-      "migration_tool_version"
+      "migration_tool_version",
+      "migration_fact_id"
     ],
     "properties": {
       "provenance_version": {
@@ -8747,28 +8855,6 @@
           "2.0"
         ]
       },
-      "original_record_sha256": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          }
-        ]
-      },
-      "quarantine_ref": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "string",
-            "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.json$"
-          }
-        ]
-      },
       "display_trust": {
         "enum": [
           "TRUSTED_KEYED_METADATA_V1",
@@ -8783,8 +8869,20 @@
       },
       "migration_tool_version": {
         "const": "r1"
+      },
+      "migration_fact_id": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        ]
       }
-    }
+    },
+    "x-public-boundary": "Public-safe provenance contains only non-secret version/origin/trust/derivation markers and an opaque random migration_fact_id. Raw record digest, length and internal quarantine paths are forbidden here and live only in ACL internal manifest/journal."
   },
   "audit_provenance_schema": {
     "type": "object",
@@ -9150,44 +9248,57 @@
     }
   },
   "legacy_2_0_quarantine_schema": {
-    "title": "ACL-protected internal exact legacy 2.0 quarantine envelope; never a public projection",
+    "title": "ACL-protected internal legacy 2.0 quarantine metadata manifest; raw member is a separate exact byte artifact",
     "type": "object",
     "additionalProperties": false,
     "required": [
       "record_type",
-      "wrapper_schema_version",
-      "wrapper_contract_id",
-      "quarantined_record_type",
-      "quarantined_schema_version",
-      "quarantined_contract_id",
-      "storage_class",
+      "schema_version",
+      "contract_id",
       "intent_id",
-      "original_record_sha256",
-      "original_byte_length",
+      "origin_record_type",
+      "origin_contract_id",
+      "origin_schema_version",
+      "storage_class",
+      "raw_member_ref",
+      "raw_member_byte_length",
+      "raw_member_sha256",
+      "raw_member_media_type",
+      "canonical_device_key_internal",
+      "capture_tool_id",
+      "capture_tool_version",
+      "journal_id",
+      "migration_fact_id",
+      "epoch_state",
+      "epoch_pin",
       "quarantined_at",
-      "original_payload"
+      "never_public"
     ],
     "properties": {
       "record_type": {
-        "const": "legacy_2_0_quarantine_envelope"
+        "const": "legacy_2_0_quarantine_manifest"
       },
-      "wrapper_schema_version": {
+      "schema_version": {
         "const": "2.1"
       },
-      "wrapper_contract_id": {
+      "contract_id": {
         "const": "adbflow-phase1-v2-hardened-r1"
       },
-      "quarantined_record_type": {
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "origin_record_type": {
         "enum": [
           "pending_write_intent",
           "local_disposition_audit"
         ]
       },
-      "quarantined_schema_version": {
-        "const": "2.0"
-      },
-      "quarantined_contract_id": {
+      "origin_contract_id": {
         "const": "adbflow-phase1-v2-hardened"
+      },
+      "origin_schema_version": {
+        "const": "2.0"
       },
       "storage_class": {
         "enum": [
@@ -9196,34 +9307,108 @@
           "audit"
         ]
       },
-      "intent_id": {
+      "raw_member_ref": {
         "type": "string",
-        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.bin$"
       },
-      "original_record_sha256": {
+      "raw_member_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "raw_member_sha256": {
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
       },
-      "original_byte_length": {
-        "type": "integer",
-        "minimum": 1
+      "raw_member_media_type": {
+        "const": "application/octet-stream"
+      },
+      "canonical_device_key_internal": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "capture_tool_id": {
+        "const": "adbflow.protected.local.legacy_quarantine"
+      },
+      "capture_tool_version": {
+        "const": "r1"
+      },
+      "journal_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "epoch_state": {
+        "enum": [
+          "PINNED",
+          "UNINITIALIZED_VERIFIED"
+        ]
+      },
+      "epoch_pin": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
       },
       "quarantined_at": {
         "type": "string",
         "format": "date-time"
       },
-      "original_payload": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/legacy_2_0_pending_intent"
-          },
-          {
-            "$ref": "#/$defs/legacy_2_0_local_disposition_audit"
-          }
-        ]
+      "never_public": {
+        "const": true
+      },
+      "migration_fact_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
       }
     },
-    "x-access-boundary": "Current-user ACL-protected internal quarantine only; no CLI, envelope, logs, evidence, intent.list or export may serialize this object or canonical_device_key."
+    "x-access-boundary": "Current-user ACL-protected internal manifest only; raw bytes live in a separate .original.bin member and are never parsed/re-serialized for preservation. Neither artifact may enter CLI, envelope, logs, evidence, intent.list or public export.",
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "PINNED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "UNINITIALIZED_VERIFIED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      }
+    ]
   },
   "protected_internal_intent_locator_schema": {
     "title": "ACL-protected internal intent locator enabling key-independent local disposition",
@@ -9237,9 +9422,19 @@
       "device_ref",
       "canonical_device_key_internal",
       "pending_record_sha256",
+      "pending_record_byte_length",
+      "pending_digest_input",
       "origin",
+      "provenance",
+      "epoch_state",
       "epoch_pin",
-      "never_public"
+      "never_public",
+      "allowed_uses",
+      "forbidden_effects",
+      "raw_serial_or_key_present",
+      "path_class",
+      "created_at",
+      "updated_at"
     ],
     "properties": {
       "record_type": {
@@ -9267,10 +9462,87 @@
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
       },
+      "pending_record_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "pending_digest_input": {
+        "const": "EXACT_R1_PENDING_JSON_V1_BYTES_SHA256"
+      },
       "origin": {
         "enum": [
           "NATIVE_R1_ARM",
           "LEGACY_2_0_MIGRATION"
+        ]
+      },
+      "provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provenance_version",
+          "record_origin",
+          "origin_contract_id",
+          "origin_schema_version",
+          "display_trust",
+          "device_ref_derivation",
+          "migration_tool_version",
+          "migration_fact_id"
+        ],
+        "properties": {
+          "provenance_version": {
+            "const": "1"
+          },
+          "record_origin": {
+            "enum": [
+              "NATIVE_R1",
+              "LEGACY_2_0_MIGRATED"
+            ]
+          },
+          "origin_contract_id": {
+            "enum": [
+              "adbflow-phase1-v2-hardened-r1",
+              "adbflow-phase1-v2-hardened"
+            ]
+          },
+          "origin_schema_version": {
+            "enum": [
+              "2.1",
+              "2.0"
+            ]
+          },
+          "display_trust": {
+            "enum": [
+              "TRUSTED_KEYED_METADATA_V1",
+              "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+            ]
+          },
+          "device_ref_derivation": {
+            "enum": [
+              "CURRENT_CANONICAL_PLUS_VALID_K_INSTALL",
+              "STORED_CANONICAL_PLUS_VALID_K_INSTALL"
+            ]
+          },
+          "migration_tool_version": {
+            "const": "r1"
+          },
+          "migration_fact_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              }
+            ]
+          }
+        },
+        "x-public-boundary": "Public-safe provenance contains only non-secret version/origin/trust/derivation markers and an opaque random migration_fact_id. Raw record digest, length and internal quarantine paths are forbidden here and live only in ACL internal manifest/journal."
+      },
+      "epoch_state": {
+        "enum": [
+          "PINNED",
+          "UNINITIALIZED_VERIFIED"
         ]
       },
       "epoch_pin": {
@@ -9282,8 +9554,85 @@
       },
       "never_public": {
         "const": true
+      },
+      "allowed_uses": {
+        "const": [
+          "KEYED_REF_LOCAL_LOOKUP",
+          "PURE_LOCAL_DISPOSITION",
+          "CANONICAL_LOCK_EPOCH_CHECK"
+        ]
+      },
+      "forbidden_effects": {
+        "const": [
+          "TRANSPORT",
+          "AUTH_REVIVAL",
+          "TARGET_BINDING",
+          "POPEN",
+          "WRITE"
+        ]
+      },
+      "raw_serial_or_key_present": {
+        "const": false
+      },
+      "path_class": {
+        "const": "ACL_PROTECTED_NO_FOLLOW_INTERNAL_INTENT_LOCATOR"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
       }
-    }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "PINNED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "UNINITIALIZED_VERIFIED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      }
+    ]
   },
   "device_identity_policy": {
     "policy_id": "M7_OPTION1_INSTALL_KEYED_DEVICE_REF_R1",
@@ -9325,7 +9674,6 @@
     "installation_identity_key": {
       "name": "K_install",
       "persistent_path": "auth/authority-map.key",
-      "reuse_existing_bl03_key": true,
       "create_second_or_redundant_key": false,
       "length_bytes": 32,
       "material": "exact 32 CSPRNG random bytes; raw bytes only, no hex text, base64, padding, truncation or zero-length substitute",
@@ -9395,7 +9743,7 @@
           "protected internal canonical/reference consistency evidence needed to validate the restore"
         ],
         "restore_validation": "After restore, rederive only under lock and compare with existing protected/internal and public device_ref facts; any mismatch, wrong length, missing key or incompatible backup fails closed and does not overwrite, erase, rewrite pending/history/audit or create a replacement key.",
-        "wrong_key_ambiguity": "With no canonical-bearing protected authority or locator evidence, an arbitrary exact-32-byte replacement cannot be distinguished from the original key; restore provenance is mandatory and this residual is listed for architect decision.",
+        "wrong_key_ambiguity": "Resolved for r1 authoritative runtime by the ACL-protected key commitment: exact-32 wrong key fails verifier match. Same-user replacement of both K and verifier remains outside ACL threat model.",
         "failure_does_not_strand": [
           "existing pending/history/audits remain byte-for-byte available internally",
           "intent.list/auth.list return stored device_ref where present without rederiving",
@@ -9416,7 +9764,152 @@
         "counts_as_second_or_redundant_device_identity_key": false,
         "may_replace_or_reseed_authority_map_key": false,
         "must_not_be_printed_or_embedded": true
-      }
+      },
+      "key_commitment": {
+        "name": "K_install_commitment",
+        "purpose": "Detect a missing, corrupt, substituted exact-32-byte installation identity key even when only canonical-bearing legacy evidence exists.",
+        "formula": "lowercase_hex(HMAC-SHA-256(K_install, ASCII(\"adbflow.install.key_commitment.v1\") || 0x00))",
+        "output_bytes": 32,
+        "hmac_domain": "adbflow.install.key_commitment.v1\\x00",
+        "stored_path": "auth/authority-map.commitment.json",
+        "stored_representation": "full 64 lowercase hexadecimal characters in the closed ACL-protected auth sidecar",
+        "schema_ref": "#/installation_key_commitment_schema",
+        "domain_separated_from_device_ref": true,
+        "used_to_derive_device_ref_or_alias": false,
+        "must_not_enter": [
+          "CLI",
+          "envelopes",
+          "pending",
+          "history",
+          "audit",
+          "logs",
+          "evidence",
+          "operation_data"
+        ],
+        "comparison": "constant-time comparison of the full 32-byte digest, equivalently compare_digest of two exact lowercase-64-hex strings",
+        "same_os_user_limit": "Replacing both K_install and the verifier consistently is an ACL-external same-user compromise and is not claimed to be detected."
+      },
+      "commitment_lifecycle": {
+        "states": [
+          {
+            "id": "VIRGIN_ELIGIBLE",
+            "key": "absent",
+            "verifier": "absent",
+            "r1_or_keyed_footprint": false,
+            "action": "AUTHORIZED_VIRGIN_PROVISIONING_ONLY"
+          },
+          {
+            "id": "INCOMPLETE_KEY_ONLY",
+            "key": "exact32",
+            "verifier": "absent",
+            "r1_or_keyed_footprint": false,
+            "action": "EXPLICIT_AUTHORIZED_SAME_JOURNAL_RECOVERY_ONLY_NOT_NEW_PROVISIONING"
+          },
+          {
+            "id": "INCOMPLETE_VERIFIER_ONLY",
+            "key": "absent",
+            "verifier": "present",
+            "r1_or_keyed_footprint": false,
+            "action": "EXPLICIT_AUTHORIZED_SAME_JOURNAL_RECOVERY_ONLY_NEVER_VIRGIN"
+          },
+          {
+            "id": "COMPLETE_MATCH",
+            "key": "exact32",
+            "verifier": "match",
+            "r1_or_keyed_footprint": "any",
+            "action": "ALLOW_R1_DERIVATION_AND_OPERATION_UNDER_EXISTING_RULES"
+          },
+          {
+            "id": "R1_FOOTPRINT_MISSING_KEY_OR_VERIFIER",
+            "key": "absent_or_invalid",
+            "verifier": "absent_or_invalid",
+            "r1_or_keyed_footprint": true,
+            "action": "UNAVAILABLE_OR_CORRUPT_INTERNAL_ERROR_NO_REBUILD"
+          },
+          {
+            "id": "PRE_R1_KEY_WITHOUT_VERIFIER",
+            "key": "exact32",
+            "verifier": "absent",
+            "r1_or_keyed_footprint": "legacy_only",
+            "action": "EXPLICIT_AUTHORIZED_UPGRADE_ONLY_WITH_TRUSTED_BACKUP_SOURCE_OR_PROTECTED_CANONICAL_PROOF"
+          },
+          {
+            "id": "KEY_OR_VERIFIER_PATH_OR_ACL_ERROR",
+            "key": "any",
+            "verifier": "any",
+            "r1_or_keyed_footprint": "any",
+            "action": "ERROR_INTERNAL_ERROR_NO_REBUILD"
+          },
+          {
+            "id": "EXACT32_KEY_VERIFIER_MISMATCH",
+            "key": "exact32",
+            "verifier": "mismatch",
+            "r1_or_keyed_footprint": "any",
+            "action": "WRONG_OR_CORRUPT_INTERNAL_ERROR_NO_REBUILD"
+          }
+        ],
+        "error_outcome": {
+          "reason_code": "INTERNAL_ERROR",
+          "state": "FAIL",
+          "exit_code": 30,
+          "verified": null,
+          "verified_scope": "NONE",
+          "write_dispatched": false,
+          "observed_transition": false,
+          "pending_effect": "EXISTING_UNCHANGED",
+          "zero_popen_zero_write": true
+        },
+        "provisioning_transaction": {
+          "lock": "exclusive canonical device lock plus installation-wide provisioning lock",
+          "acl_metadata_first": "Before K_install or the verifier becomes usable, enforce root/auth current-user-only ACL, regular-file/no-link/no-reparse checks, create ACL-protected staging/journal metadata and fsync it.",
+          "journal_path": "auth/authority-map.commitment.journal.json",
+          "journal_schema_ref": "#/installation_key_provisioning_journal_schema",
+          "stages": [
+            "PREPARED_ACL_ENFORCED",
+            "KEY_COMMITTED",
+            "COMMITMENT_COMMITTED",
+            "VERIFIER_VERIFIED",
+            "CLEARED"
+          ],
+          "virgin_only": true,
+          "key_and_verifier_same_recoverable_transaction": true,
+          "wrong_or_partial_stage": "Only the same authorized state-root owner/operator may explicitly rerun or roll back using the journal; ordinary startup, auth, derive, read, list, dispose or migration never auto-recovers or overwrites.",
+          "no_auto_repair": true
+        },
+        "pre_r1_upgrade": {
+          "hash_current_existing_key_to_self_authorize": false,
+          "required": [
+            "explicit authorized local operator selection",
+            "exclusive canonical device lock plus provisioning lock",
+            "trusted backup/source provenance or protected canonical-bearing consistency proof",
+            "exact-32-byte K restored from that source",
+            "closed verifier written and journaled"
+          ],
+          "ordinary_auth_or_derive_may_upgrade": false
+        },
+        "backup_restore": {
+          "restore_key_and_verifier_as_pair": true,
+          "verify_match_constant_time": true,
+          "mismatch_or_missing_pair": "INTERNAL_ERROR fail-closed; never hash the restored key to bless it or rewrite pending/history/audit"
+        }
+      },
+      "key_identity_status": {
+        "frozen_7939_runtime_contains_authority_map_key": false,
+        "frozen_7939_runtime_id_key": "auth/open-approval.key",
+        "frozen_7939_runtime_id_key_scope": "EXISTING_OPEN_APPROVAL_DIGEST_ONLY",
+        "decision": "USE_SINGLE_INSTALLATION_IDENTITY_KEY_AT_auth/authority-map.key_WHEN_AUTHORITATIVE_M7_RUNTIME_IMPLEMENTS_OR_INTEGRATES_BL03",
+        "current_status": "AUTHORITATIVE_RUNTIME_M7_IMPLEMENTATION_PRECONDITION_NOT_YET_IMPLEMENTED_IN_FROZEN_RUNTIME",
+        "must_not_claim_existing_runtime_key_without_evidence": true,
+        "cannot_substitute_open_approval_key": true,
+        "no_second_installation_key": true
+      },
+      "authoritative_runtime_m7_preconditions": [
+        "Provide an existing exact-32-byte authority-map.key only through an authorized BL-03 integration or trusted installation upgrade provenance; absence of evidence is not proof of existence.",
+        "Implement and verify current-user ACL regular no-link/no-reparse storage and key+commitment recovery only on authorized M7 runtime/fake-root QA.",
+        "Pre-r1 established install with approval footprint but no authority-map.key remains non-virgin and fails closed unless explicit authorized upgrade source/proof is provided.",
+        "Expose only public r1 keyed display generated with the planned versioned domain; do not relabel frozen unsalted legacy aliases as trusted."
+      ],
+      "copy_boundary": "Restoring/copying the same key into another installation intentionally reproduces same device_ref for same canonical; per-install pseudonym is not anti-clone proof. Backup copies must remain ACL-controlled."
     },
     "device_ref": {
       "name": "device_ref",
@@ -9445,18 +9938,20 @@
         "lowercase(value) normalization of malformed ref"
       ],
       "domain_separation": {
-        "existing_display_domain": "adbflow.install.identity.v2\\x00 followed by raw serial UTF-8 bytes for the retained keyed alias/masked display",
+        "planned_r1_display_domain": "adbflow.install.identity.v2\u0000 followed by raw serial UTF-8 bytes for the planned M7 versioned keyed alias/masked display",
+        "r1_display_implementation_status": "PLANNED_M7_VERSIONED_DISPLAY_NOT_ESTABLISHED_BY_FROZEN_7939_REDACTION_CODE",
+        "frozen_7939_legacy_display": "unsalted adbflow.serial.alias.v1/mask.v1 or process-temporary MAP output; always legacy/untrusted for r1 writes",
         "device_ref_domain_distinct_from_display_domain": true,
         "cross_domain_substitution_forbidden": true
       },
       "approved_keyed_display_metadata": {
         "alias": {
           "pattern": "^device-[0-9a-f]{10}$",
-          "meaning": "retained 10-hex keyed display suffix; never a device_ref substitute"
+          "meaning": "planned r1 keyed 10-hex display suffix from adbflow.install.identity.v2; never a device_ref substitute"
         },
         "masked_serial": {
           "pattern": "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$",
-          "meaning": "retained 16-hex keyed display slice; never a device_ref substitute"
+          "meaning": "planned r1 keyed 16-hex display slice from adbflow.install.identity.v2; never a device_ref substitute"
         },
         "new_write_acceptance": "A NATIVE_R1 arm/write must carry the top-level device_ref plus both approved keyed display fields generated from the current installation key and trusted current host/device metadata.",
         "forbidden_new_write_display": [
@@ -9467,7 +9962,8 @@
           "[REDACTED_SHA256_...]",
           "unsalted or key-slice alias",
           "missing original_device"
-        ]
+        ],
+        "implementation_status": "PLANNED_R1_PUBLIC_DISPLAY_DOMAIN; frozen 7939 unsalted/MAP display is not trusted"
       }
     },
     "public_projection": {
@@ -9491,10 +9987,11 @@
       "pending": "schema 2.1 pending stores device_ref and no canonical field; native r1 requires trusted keyed original_device, while migrated 2.0 keeps its original legacy display with explicit untrusted provenance.",
       "authorization": "Public authorizations include device_ref with retained keyed alias/masked metadata; internal auth records may retain canonical under ACL.",
       "intent_list": "INTENT_LISTED returns only closed r1 pending items with device_ref; canonical or legacy unversioned payloads cause INTERNAL_ERROR rather than being serialized.",
-      "intent_dispose": "LOCAL_DISPOSITION_RECORDED returns the r1 audit with top-level and original_pending device_ref, original_pending_sha256 and no canonical/old digest name.",
+      "intent_dispose": "LOCAL_DISPOSITION_RECORDED returns either the r1 audit with top-level/original_pending device_ref and original_pending_sha256, or the canonical-free legacy_local_disposition_receipt with device_ref=null, safe legacy facts and exact raw quarantine digest. canonical/old digest name remain forbidden.",
       "runtime_serialization": "Runtime validates the exact result before serialization and fails closed without redaction-by-omission or silently replacing a missing required field.",
       "inventory": "Read-only discovery may retain approved display metadata; device_ref is null only for the explicit non-persistent discovery case and must never be replaced by a process-temporary value. No new arm/write may accept that discovery object as trusted identity metadata.",
-      "null_device_ref_never_satisfies_new_write": true
+      "null_device_ref_never_satisfies_new_write": true,
+      "commitment": "The key commitment and its sidecar/journal are ACL internal only and never appear in CLI, envelopes, pending, history, audit, logs, evidence or public operation_data."
     },
     "runtime_and_oracle_requirements": {
       "must_validate": [
@@ -9529,6 +10026,30 @@
         {
           "id": "legacy_history_remains_immutable_and_internal",
           "expected": "ACCEPT_QUARANTINED_HISTORY"
+        },
+        {
+          "id": "virgin_key_and_commitment_transaction",
+          "expected": "ACCEPT_VIRGIN_PROVISIONING"
+        },
+        {
+          "id": "commitment_constant_time_match_allows_derive",
+          "expected": "ACCEPT_COMMITMENT_MATCH"
+        },
+        {
+          "id": "legacy_key_independent_dispose_without_key_or_ref",
+          "expected": "ACCEPT_CANONICAL_FREE_LEGACY_RECEIPT"
+        },
+        {
+          "id": "raw_quarantine_v1_bytes_preserved",
+          "expected": "ACCEPT_RAW_BYTE_FIDELITY"
+        },
+        {
+          "id": "locator_bytes_digest_updated_atomically",
+          "expected": "ACCEPT_LOCATOR_ATOMIC_MUTATION"
+        },
+        {
+          "id": "authorized_explicit_migration_and_recovery",
+          "expected": "ACCEPT_EXPLICIT_AUTHORIZED_JOURNAL"
         }
       ],
       "reject_cases": [
@@ -9591,6 +10112,42 @@
         {
           "id": "key_rotation_or_rebuild_in_r1",
           "expected": "REJECT_R1_ROTATION"
+        },
+        {
+          "id": "r1_footprint_missing_commitment",
+          "expected": "FAIL_CLOSED_COMMITMENT_UNAVAILABLE"
+        },
+        {
+          "id": "incomplete_key_without_commitment_not_virgin",
+          "expected": "REQUIRE_AUTHORIZED_JOURNAL_RECOVERY"
+        },
+        {
+          "id": "exact32_wrong_key_commitment_mismatch",
+          "expected": "FAIL_CLOSED_WRONG_OR_CORRUPT_KEY"
+        },
+        {
+          "id": "hash_current_pre_r1_key_to_self_approve_upgrade",
+          "expected": "REJECT_UNAUTHORIZED_UPGRADE"
+        },
+        {
+          "id": "commitment_in_public_projection",
+          "expected": "REJECT_PUBLIC_VERIFIER"
+        },
+        {
+          "id": "locator_stale_digest_or_epoch_or_duplicate",
+          "expected": "REJECT_LOCATOR_INVARIANT"
+        },
+        {
+          "id": "automatic_migration_or_recovery",
+          "expected": "REJECT_AUTO_TRIGGER"
+        },
+        {
+          "id": "weak_authorization_display",
+          "expected": "REJECT_WEAK_AUTH_DISPLAY"
+        },
+        {
+          "id": "quarantine_reserialized_instead_of_raw",
+          "expected": "REJECT_RAW_BYTE_FIDELITY"
         }
       ],
       "conformance_vector": {
@@ -9602,7 +10159,9 @@
         "second_install_k_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
         "second_device_ref": "6aa6746e4276707a503e83f67e6e6c6a7b7129d33cb810c94a8154138fa6a803",
         "same_install_stability": "REF1 equals REF1 for the vector serial",
-        "cross_install_independence": "REF1 != REF2"
+        "cross_install_independence": "REF1 != REF2",
+        "key_commitment_hex": "50fb91a8129dd3179fe391356b8acba5bb69ae119b2a6f789acea14ae9d285f3",
+        "commitment_domain": "adbflow.install.key_commitment.v1\\x00"
       }
     }
   },
@@ -9654,15 +10213,17 @@
           "exclusive canonical device lock",
           "consistent persisted epoch/auth integrity",
           "valid exact-32-byte K_install",
-          "no ambiguous duplicate active pending"
+          "no ambiguous duplicate active pending",
+          "explicit authorized local operator confirmation and verified durable backup/source evidence",
+          "matching K_install commitment and no incomplete journal"
         ],
         "atomic_actions": [
-          "write exact original legacy record to ACL-protected legacy-quarantine/active/<intent_id>.<original_sha256>.original.json",
-          "derive device_ref from stored canonical and K_install with the r1 HMAC domain",
-          "construct r1 pending with schema_version 2.1, contract_id r1, device_ref and LEGACY_UNVERIFIED provenance",
+          "write exact original legacy bytes to ACL-protected legacy-quarantine/active/<intent_id>.<raw_sha256>.original.bin, fsync, then write separate .manifest.json with length/hash/source/tool/journal/epoch; never parse/reserialize for fidelity",
+          "derive device_ref from stored canonical and K_install with the r1 HMAC domain and verified matching commitment",
+          "construct r1 pending with schema_version 2.1, contract_id r1, device_ref and exact provenance tokens record_origin=LEGACY_2_0_MIGRATED and display_trust=LEGACY_UNTRUSTED_DISPLAY_PRESERVED",
           "copy every original fact unchanged (intent id, phase, write_dispatched, observed_transition, verified, verified_scope, timestamps, original_device) except the versioned canonical-to-ref projection",
-          "commit quarantine + r1 pending + ACL-protected internal locator via recoverable atomic journal",
-          "remove or switch the old active slot only after durable confirmation; never alter the quarantined bytes"
+          "commit raw member + manifest + r1 pending + exact-bytes ACL locator via explicit authorized recoverable migration journal",
+          "switch the old active slot only after durable confirmation and journal proof; never alter raw quarantine member/manifest bytes"
         ],
         "output": "r1 pending at intents/<device_ref>.json with provenance.record_origin=LEGACY_2_0_MIGRATED",
         "no_new_write": "A migrated legacy record never satisfies the new trusted-keyed write precondition, even when its legacy display looks like a keyed pattern.",
@@ -9686,7 +10247,7 @@
           "original phase=dispatched and write_dispatched=true"
         ],
         "atomic_actions": [
-          "same quarantine/derive/locator commit",
+          "same explicit authorized raw/quarantine/commitment/journaled migration transaction",
           "preserve phase dispatched and irreversible write_dispatched=true exactly"
         ],
         "output": "r1 pending with LEGACY_UNTRUSTED_DISPLAY_PRESERVED and unchanged dispatch fact",
@@ -9708,13 +10269,12 @@
           "K_install missing/wrong length/unreadable/reparse or fails validation"
         ],
         "atomic_actions": [
-          "leave exact legacy facts in place",
-          "no derivation, no key create, no overwrite"
+          "leave exact raw legacy facts/active slot in place; no derivation, key create, verifier self-bless, overwrite or implicit migration"
         ],
-        "output": "existing legacy active record unchanged internally; new derive/register/arm/write fail INTERNAL_ERROR before Popen with verified=null",
+        "output": "existing legacy active record byte-unchanged internally; new derive/register/arm/write fail INTERNAL_ERROR before Popen with verified=null; key-independent local disposition may issue canonical-free receipt",
         "allowed_next": [
-          "pure-local dispose by stored UUID/ref+confirmation",
-          "recovery after restoring the identical K_install"
+          "explicit pure-local disposition by stored intent UUID plus confirmation using key-independent internal legacy locator; no raw serial, device_ref or K",
+          "recovery after restoring identical K_install+K commitment pair and explicit authorized migration"
         ]
       },
       {
@@ -9746,7 +10306,7 @@
           "retain exact old audit bytes and old digest field inside protected evidence",
           "do not rename old digest in place"
         ],
-        "output": "new r1 disposition of an active legacy/migrated pending creates a separate new r1 audit with original_pending_sha256 over the immutable r1 snapshot; old audit remains historical",
+        "output": "migrated r1 pending disposition creates the r1 audit with original_pending_sha256; unmigrated legacy key-independent disposition creates the separate canonical-free legacy_local_disposition_receipt and preserves raw member plus old audit provenance; old audit remains historical",
         "allowed_next": [
           "protected verification",
           "safe provenance summary"
@@ -9764,29 +10324,35 @@
         "record_origin=LEGACY_2_0_MIGRATED",
         "origin_contract_id",
         "origin_schema_version",
-        "original_record_sha256",
-        "quarantine_ref",
         "display_trust=LEGACY_UNTRUSTED_DISPLAY_PRESERVED",
         "device_ref_derivation=STORED_CANONICAL_PLUS_VALID_K_INSTALL",
-        "migration_tool_version=r1"
+        "migration_tool_version=r1",
+        "migration_fact_id=opaque random UUID"
       ],
-      "original_preservation": "The exact original record bytes and SHA-256 are retained in ACL-protected quarantine; all semantic facts copied into r1 remain byte/value-equivalent, with only schema/contract version, canonical-to-device_ref projection and additive provenance changing.",
-      "digest_basis": "SHA-256 over the exact original stored bytes; if a future implementation parses/re-serializes, it must retain the original byte digest and separate structural digest rather than claiming equivalence."
+      "original_preservation": "Exact raw bytes and their digest/length are preserved only in ACL-protected .original.bin plus manifest; public records expose only opaque migration_fact_id and version/trust markers.",
+      "digest_basis": "SHA-256 over the exact raw byte member. The metadata manifest is separate; no wrapper payload is claimed to contain or prove raw-byte fidelity.",
+      "internal_only_fields": "Exact raw member SHA-256/byte length, .original.bin/.manifest.json refs and journal UUID live only in ACL-protected manifest/journal/locator; never in public pending, list, audit, receipt or export."
     },
     "disposition_digest": {
       "field": "original_pending_sha256",
       "algorithm": "SHA-256",
-      "preimage": "exact immutable redacted original_pending snapshot serialized as canonical UTF-8 JSON",
+      "preimage": "EXACT_CANONICAL_R1_AUDIT_SNAPSHOT_JSON_V1_BYTES",
       "serialization": "json.dumps(original_pending, ensure_ascii=False, sort_keys=True, separators=(',', ':')) then UTF-8 encode; no trailing newline",
+      "legacy_receipt_digest": "public legacy receipt carries only opaque archive_fact_id and safe facts; exact raw .original.bin SHA-256/length/path remain ACL internal manifest only",
       "old_field_treatment": "original_pending_canonical_sha256 exists only in immutable 2.0 audit schema/quarantine and is never accepted or renamed in r1 public dispositions."
     },
     "quarantine": {
       "schema_ref": "#/legacy_2_0_quarantine_schema",
       "root": "legacy-quarantine",
-      "path_derivation": "legacy-quarantine/<active|history|audit>/<validated-intent-uuid>.<lowercase-original-sha256>.original.json",
+      "original_byte_artifact": "legacy-quarantine/<active|history|audit>/<validated-intent-uuid>.<lowercase-raw-sha256>.original.bin",
+      "metadata_manifest_artifact": "legacy-quarantine/<active|history|audit>/<validated-intent-uuid>.<lowercase-raw-sha256>.manifest.json",
+      "two_distinct_artifacts": true,
+      "raw_member_never_reserialized": true,
+      "manifest_fields": "member relative path, exact byte length/SHA-256, origin contract/version/record type, storage class, canonical internal anchor, capture tool/version, journal and epoch",
       "acl": "current-user ACL-protected internal storage only",
       "public_export": false,
-      "internal_canonical_allowed": true
+      "internal_canonical_allowed": true,
+      "write_rule": "Create raw member with O_EXCL temp/rename/fsync and hash/length from bytes actually written; only then write a separate manifest. Partial raw/write interruption is recoverable only by the explicit journaled operator, never normal operations."
     },
     "qa_matrix": {
       "accept": [
@@ -9806,6 +10372,121 @@
         "missing key triggers reseed or fallback",
         "rotation or replacement accepted in r1"
       ]
+    },
+    "allowed_provenance_tokens": {
+      "record_origin": [
+        "NATIVE_R1",
+        "LEGACY_2_0_MIGRATED"
+      ],
+      "display_trust": [
+        "TRUSTED_KEYED_METADATA_V1",
+        "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+      ]
+    },
+    "authorization_and_trigger": {
+      "default": "EXPLICIT_LOCAL_OPERATOR_SELECTION_ONLY_NEVER_AUTOMATIC",
+      "real_root_actor": "state-root OS owner or locally authorized state-root operator",
+      "qa_temp_root_actor": "authorized QA harness task operator on an explicitly task-bound fake/temporary root",
+      "protected_entry": {
+        "name": "ADBFLOW_PROTECTED_LOCAL_LEGACY_RECOVERY_ENTRY",
+        "public_adb_operation": false,
+        "in_14_operations_or_exit_catalog": false,
+        "accepts_user_path": false,
+        "path_rule": "Path arguments are global INVALID_REQUEST with zero state; only composition-selected canonical state root and fixed validated relative member names are used.",
+        "requires": [
+          "explicit local confirmation",
+          "closed local_operator_authorization_evidence",
+          "exclusive canonical device lock",
+          "consistent auth/epoch",
+          "unique strict legacy record and unique locator",
+          "valid K_install plus approved matching commitment",
+          "verified durable backup/source provenance"
+        ],
+        "not_available_through": [
+          "startup",
+          "ordinary intent.list/read/stat",
+          "auth update",
+          "dispose/restore read",
+          "ordinary write",
+          "ordinary recovery read"
+        ]
+      },
+      "journal": {
+        "schema_ref": "#/legacy_migration_journal_schema",
+        "required_for_every_migration_or_recovery": true,
+        "incomplete_journal_ordinary_operation_result": "INTERNAL_ERROR/FAIL/30/verified=null with existing state byte-unchanged",
+        "auto_resume": false,
+        "auto_rollback": false
+      },
+      "recovery": {
+        "authorized_actor": "Only the same state-root owner/task authorization that authored the journal may explicitly rerun or roll back.",
+        "must_verify": [
+          "journal exact bytes and idempotency key",
+          "actor/root bindings",
+          "source raw length/hash",
+          "manifest",
+          "pending/locator output hash/length",
+          "epoch",
+          "current disk phase"
+        ],
+        "idempotent": true,
+        "forbid": [
+          "double migration",
+          "overwrite raw quarantine member/manifest",
+          "fact loss",
+          "fingerprint a new K",
+          "new Popen/write"
+        ]
+      },
+      "crash_phases": [
+        {
+          "phase": "PREPARED_ACL_ENFORCED",
+          "disk_possible": "ACL metadata/journal only",
+          "normal_operation": "FAIL_CLOSED",
+          "allowed": "same authorized explicit recovery/rollback"
+        },
+        {
+          "phase": "QUARANTINE_RAW_WRITTEN",
+          "disk_possible": "raw member partial or complete; manifest not committed",
+          "normal_operation": "FAIL_CLOSED",
+          "allowed": "same authorized explicit verify length/hash then complete or rollback; no auto repair"
+        },
+        {
+          "phase": "QUARANTINE_MANIFEST_WRITTEN",
+          "disk_possible": "raw member + manifest, no r1 output",
+          "normal_operation": "FAIL_CLOSED",
+          "allowed": "same authorized explicit resume or rollback"
+        },
+        {
+          "phase": "MIGRATION_PENDING_WRITTEN",
+          "disk_possible": "r1 pending without locator",
+          "normal_operation": "FAIL_CLOSED_ORPHAN",
+          "allowed": "same authorized explicit idempotent locator commit or rollback"
+        },
+        {
+          "phase": "LOCATOR_WRITTEN",
+          "disk_possible": "pending + locator, old active still present",
+          "normal_operation": "FAIL_CLOSED_DUPLICATE",
+          "allowed": "same authorized explicit switch/rollback; never double migrate"
+        },
+        {
+          "phase": "ACTIVE_SWITCHED",
+          "disk_possible": "old active removal/rename ambiguity after disk-full",
+          "normal_operation": "FAIL_CLOSED_UNTIL_JOURNAL_CHECK",
+          "allowed": "same authorized explicit inspect both paths, confirm exact hashes, finish clear or rollback"
+        },
+        {
+          "phase": "ROLLBACK_REQUIRED",
+          "disk_possible": "complete original plus partial new artifacts",
+          "normal_operation": "FAIL_CLOSED",
+          "allowed": "same authorized rollback only, idempotent"
+        }
+      ]
+    },
+    "quarantine_digest": {
+      "raw_member": "SHA-256 exact .original.bin bytes; original_record_sha256 and original_byte_length use it",
+      "manifest": "Separate ACL metadata; manifest_sha256 only covers manifest bytes",
+      "mismatch": "INTERNAL_ERROR fail-closed, no activation/migration"
     }
   },
   "candidate_review": {
@@ -9839,9 +10520,1240 @@
       "46 reasons, 230 exit rows, 142 v1 mappings and the existing API/empty-certification/real-device freezes"
     ],
     "remaining_signoff_questions": [
-      "Whether the ACL-protected internal intent locator is the approved mechanism for key-independent local disposition after the installation key is unavailable.",
-      "Whether a future signed revision or a stronger protected key-commitment record is required for wrong-but-exact-length key restore detection when no canonical-bearing authority record remains.",
-      "Which protected migration command or recovery trigger is authorized to perform explicit active 2.0-to-2.1 commits; r1 fixes the transaction and provenance, not a public operation name."
+      "Architect semantic and release signoff decision on this reworked unsigned candidate bytes.",
+      "Independent QA validation of the closed state machines, crash recovery, raw-byte fidelity and public projections.",
+      "Concrete production operator/recovery command binding may be named after signing; this candidate defines only the protected non-public entry contract and keeps it outside the 14 ordinary ADB operations."
+    ],
+    "prior_candidate_review": {
+      "commit": "7939b3ea43f9d446935ff3df78d715f3871f4de9",
+      "role": "UNSIGNED_PRIOR_CANDIDATE_SUPERSEDED_BY_THIS_REWORK",
+      "architect_disposition": "NOT_SIGNED_REWORK_REQUIRED",
+      "used_for_runtime_or_product_signoff": false
+    }
+  },
+  "installation_key_commitment_schema": {
+    "title": "ACL-protected internal installation identity key commitment sidecar; never public",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "key_path",
+      "key_byte_length",
+      "hmac_algorithm",
+      "hmac_domain",
+      "commitment_bytes",
+      "commitment_hex",
+      "comparison",
+      "provisioning_kind",
+      "source_evidence_sha256",
+      "created_at",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "installation_identity_key_commitment"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "key_path": {
+        "const": "auth/authority-map.key"
+      },
+      "key_byte_length": {
+        "const": 32
+      },
+      "hmac_algorithm": {
+        "const": "HMAC-SHA-256"
+      },
+      "hmac_domain": {
+        "const": "adbflow.install.key_commitment.v1\\x00"
+      },
+      "commitment_bytes": {
+        "const": 32
+      },
+      "commitment_hex": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "comparison": {
+        "const": "CONSTANT_TIME_FULL_32_BYTES"
+      },
+      "provisioning_kind": {
+        "enum": [
+          "VIRGIN_PROVISIONING",
+          "AUTHORIZED_RECOVERY",
+          "AUTHORIZED_PRE_R1_UPGRADE"
+        ]
+      },
+      "source_evidence_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "provisioning_kind": {
+              "const": "VIRGIN_PROVISIONING"
+            }
+          },
+          "required": [
+            "provisioning_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source_evidence_sha256": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "source_evidence_sha256"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "provisioning_kind": {
+              "enum": [
+                "AUTHORIZED_RECOVERY",
+                "AUTHORIZED_PRE_R1_UPGRADE"
+              ]
+            }
+          },
+          "required": [
+            "provisioning_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source_evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "source_evidence_sha256"
+          ]
+        }
+      }
+    ],
+    "x-access-boundary": "Current-user ACL-protected auth sidecar only; never CLI, envelope, pending, history, audit, logs, evidence or operation_data."
+  },
+  "installation_key_provisioning_journal_schema": {
+    "title": "ACL-protected internal installation key provisioning/recovery journal",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "journal_id",
+      "tool_id",
+      "tool_version",
+      "actor_kind",
+      "actor_binding_digest",
+      "state_root_binding_digest",
+      "authorization_evidence_sha256",
+      "stage",
+      "key_path",
+      "commitment_path",
+      "key_byte_length",
+      "epoch_state",
+      "epoch_pin",
+      "created_at",
+      "updated_at",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "installation_key_provisioning_journal"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "journal_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "tool_id": {
+        "const": "adbflow.install.key_provisioning"
+      },
+      "tool_version": {
+        "const": "r1"
+      },
+      "actor_kind": {
+        "enum": [
+          "STATE_ROOT_OWNER",
+          "AUTHORIZED_QA_HARNESS_OPERATOR"
+        ]
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "authorization_evidence_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "stage": {
+        "enum": [
+          "PREPARED_ACL_ENFORCED",
+          "KEY_COMMITTED",
+          "COMMITMENT_COMMITTED",
+          "VERIFIER_VERIFIED"
+        ]
+      },
+      "key_path": {
+        "const": "auth/authority-map.key"
+      },
+      "commitment_path": {
+        "const": "auth/authority-map.commitment.json"
+      },
+      "key_byte_length": {
+        "const": 32
+      },
+      "epoch_state": {
+        "enum": [
+          "PINNED",
+          "UNINITIALIZED_VERIFIED"
+        ]
+      },
+      "epoch_pin": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "PINNED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "UNINITIALIZED_VERIFIED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      }
     ]
+  },
+  "protected_internal_legacy_intent_locator_schema": {
+    "title": "ACL-protected key-independent legacy 2.0 intent locator; pure-local disposition only",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "intent_id",
+      "canonical_device_key_internal",
+      "legacy_source",
+      "epoch_state",
+      "epoch_pin",
+      "allowed_scope",
+      "display_trust",
+      "never_public",
+      "raw_serial_or_key_present",
+      "path_class",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "internal_legacy_intent_locator"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "canonical_device_key_internal": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "legacy_source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_type",
+          "contract_id",
+          "schema_version",
+          "raw_member_sha256",
+          "raw_member_byte_length",
+          "raw_member_ref",
+          "manifest_ref"
+        ],
+        "properties": {
+          "record_type": {
+            "const": "pending_write_intent"
+          },
+          "contract_id": {
+            "const": "adbflow-phase1-v2-hardened"
+          },
+          "schema_version": {
+            "const": "2.0"
+          },
+          "raw_member_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "raw_member_byte_length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "raw_member_ref": {
+            "type": "string",
+            "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.bin$"
+          },
+          "manifest_ref": {
+            "type": "string",
+            "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.manifest\\.json$"
+          }
+        }
+      },
+      "epoch_state": {
+        "enum": [
+          "PINNED",
+          "UNINITIALIZED_VERIFIED"
+        ]
+      },
+      "epoch_pin": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "allowed_scope": {
+        "const": "KEY_INDEPENDENT_PURE_LOCAL_LEGACY_DISPOSE_ONLY"
+      },
+      "display_trust": {
+        "const": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+      },
+      "never_public": {
+        "const": true
+      },
+      "raw_serial_or_key_present": {
+        "const": false
+      },
+      "path_class": {
+        "const": "ACL_PROTECTED_NO_FOLLOW_INTERNAL_INTENT_LOCATOR"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "PINNED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "UNINITIALIZED_VERIFIED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      }
+    ]
+  },
+  "internal_intent_locator_tombstone_schema": {
+    "title": "ACL-protected canonical-free locator cleanup tombstone",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "intent_id",
+      "device_ref",
+      "locator_variant",
+      "history_record_type",
+      "history_record_sha256",
+      "last_pending_record_sha256",
+      "journal_id",
+      "cleared_at",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "internal_intent_locator_tombstone"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "device_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "locator_variant": {
+        "enum": [
+          "R1_KEYED_LOCATOR",
+          "LEGACY_KEY_INDEPENDENT_LOCATOR"
+        ]
+      },
+      "history_record_type": {
+        "enum": [
+          "local_disposition_audit",
+          "legacy_local_disposition_receipt",
+          "pending_write_intent"
+        ]
+      },
+      "history_record_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "last_pending_record_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "journal_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "cleared_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "never_public": {
+        "const": true
+      }
+    }
+  },
+  "internal_intent_locator_policy": {
+    "policy_id": "ACL_INTERNAL_LOCATOR_EXACT_BYTES_AND_KEY_INDEPENDENT_LEGACY_VARIANT",
+    "schemas": [
+      "#/protected_internal_intent_locator_schema",
+      "#/protected_internal_legacy_intent_locator_schema",
+      "#/internal_intent_locator_tombstone_schema"
+    ],
+    "path": "intents/.locators/<validated-intent-uuid>.json or exact .tombstone.json sibling",
+    "path_rule": "Root-contained current-user ACL-protected internal regular file; no user path, symlink, junction/reparse, alias or ambiguous entry; no-follow open and pre/post link checks.",
+    "r1_locator_fields": "Only UUID, device_ref, internal canonical key, exact pending bytes digest/length, origin/provenance, epoch state/pin and closed non-public capability labels. No raw serial, K or target data.",
+    "legacy_locator_fields": "Only UUID, internal canonical from strict legacy record, raw quarantine member digest/length/refs, epoch state/pin, untrusted display provenance and pure-local-dispose scope. No device_ref, raw serial or K.",
+    "allowed_uses": [
+      "PURE_LOCAL_DISPOSITION",
+      "CANONICAL_LOCK_AND_CURRENT_EPOCH_CHECK",
+      "KEYED_REF_LOCAL_LOOKUP"
+    ],
+    "forbidden_effects": [
+      "TRANSPORT",
+      "AUTH_REVIVAL",
+      "TARGET_READ_OR_BINDING",
+      "POPEN",
+      "WRITE",
+      "TRUSTING_LEGACY_DISPLAY"
+    ],
+    "pending_digest_byte_stream": "SHA-256 over the exact committed r1 pending JSON V1 bytes: UTF-8 JSON, sort_keys=true, ensure_ascii=false, separators=(',', ':'), no trailing newline. Never reserialize another representation.",
+    "mutable_pending_rule": "Every pending fact mutation, including phase, write_dispatched, observed_transition, verified, verified_scope or updated_at, commits the new pending bytes and matching locator pending_record_sha256/byte_length/updated_at in one recoverable journal. A digest that matches only an immutable identity tuple is forbidden.",
+    "creation": "Arm or authorized migration creates pending + locator under the canonical lock/epoch journal; partial pending/locator is an incomplete journal and ordinary operations fail closed.",
+    "load_checks": [
+      "regular file with current-user ACL and no link/reparse",
+      "exactly one locator for intent UUID",
+      "file name UUID equals record UUID",
+      "device_ref/path/origin/provenance equals loaded pending where applicable",
+      "pending_record_byte_length and pending_record_sha256 exactly match pending bytes",
+      "epoch matches current verified epoch",
+      "no active legacy/r1 pending duplicate of same UUID"
+    ],
+    "epoch_rule": "epoch_pin integer requires epoch_state=PINNED and equality to current verified epoch. Null is allowed only for epoch_state=UNINITIALIZED_VERIFIED with independently verified uninitialized current epoch; null is never a wildcard.",
+    "error_mapping": {
+      "lock_busy": "DEVICE_LOCKED",
+      "missing_or_stale_or_orphan_or_duplicate_or_tampered_or_epoch_mismatch": "INTERNAL_ERROR/FAIL/30/verified=null",
+      "ordinary_reauto_repair": false,
+      "behavior": "Pending, history, audit, locator and journal remain unchanged."
+    },
+    "cleanup_transaction": {
+      "archive_or_dispose": "History/audit/receipt + locator tombstone and removal of active pending + active locator commit in one recoverable journal.",
+      "valid_recovered_states": [
+        "complete original pending plus exact matching active locator",
+        "complete immutable history/audit/receipt plus matching tombstone and no active pending/locator"
+      ],
+      "invalid_states": "Pending without locator or locator without matching pending outside an authorized journal is INTERNAL_ERROR and is never repaired automatically.",
+      "tombstone": "Canonical-free, ACL-protected, closed, identifies locator variant, history record type/hash, last pending digest and journal UUID."
+    },
+    "authorized_recovery": "Only explicit same-owner task authorization may rebuild or clear an incomplete locator/journal state; no startup, list, read, stat, auth update, dispose-read, restore-read or ordinary write may auto-recover it.",
+    "same_user_boundary": "Same-user tampering is outside the ACL trust boundary and is not claimed to be prevented."
+  },
+  "local_operator_authorization_evidence_schema": {
+    "title": "ACL-protected local operator authorization evidence for migration/provisioning recovery",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "operation_scope",
+      "actor_kind",
+      "actor_binding_digest",
+      "state_root_binding_digest",
+      "authorization_source",
+      "qa_harness_ref",
+      "explicit_local_selection",
+      "single_transaction",
+      "authorization_evidence_sha256",
+      "issued_at",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "local_operator_authorization_evidence"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "operation_scope": {
+        "enum": [
+          "LEGACY_2_0_MIGRATION",
+          "R1_KEY_COMMITMENT_UPGRADE",
+          "AUTHORIZED_LOCATOR_RECOVERY",
+          "AUTHORIZED_KEY_PROVISIONING_RECOVERY"
+        ]
+      },
+      "actor_kind": {
+        "enum": [
+          "STATE_ROOT_OWNER",
+          "AUTHORIZED_QA_HARNESS_OPERATOR"
+        ]
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "authorization_source": {
+        "enum": [
+          "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION",
+          "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+        ]
+      },
+      "qa_harness_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^task_[0-9a-f]{8,32}$"
+          }
+        ]
+      },
+      "explicit_local_selection": {
+        "const": true
+      },
+      "single_transaction": {
+        "const": true
+      },
+      "authorization_evidence_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "issued_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "actor_kind": {
+              "const": "STATE_ROOT_OWNER"
+            }
+          },
+          "required": [
+            "actor_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "authorization_source": {
+              "const": "REAL_STATE_ROOT_OWNER_LOCAL_AUTHORIZATION"
+            },
+            "qa_harness_ref": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "authorization_source",
+            "qa_harness_ref"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "actor_kind": {
+              "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+            }
+          },
+          "required": [
+            "actor_kind"
+          ]
+        },
+        "then": {
+          "properties": {
+            "authorization_source": {
+              "const": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS"
+            }
+          },
+          "required": [
+            "authorization_source"
+          ]
+        }
+      }
+    ]
+  },
+  "legacy_migration_journal_schema": {
+    "title": "ACL-protected explicit legacy migration and crash-recovery journal",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "journal_id",
+      "migration_fact_id",
+      "tool_id",
+      "tool_version",
+      "requested_action",
+      "actor_kind",
+      "actor_binding_digest",
+      "state_root_binding_digest",
+      "authorization_evidence_sha256",
+      "idempotency_key",
+      "phase",
+      "epoch_state",
+      "epoch_pin",
+      "source_intent_id",
+      "source_record_type",
+      "source_contract_id",
+      "source_schema_version",
+      "source_original_byte_length",
+      "source_original_bytes_sha256",
+      "source_member_ref",
+      "manifest_ref",
+      "prepared_pending_byte_length",
+      "prepared_pending_sha256",
+      "prepared_locator_ref",
+      "prepared_locator_sha256",
+      "created_at",
+      "updated_at",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "protected_legacy_migration_journal"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "journal_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "tool_id": {
+        "const": "adbflow.protected.local.legacy_migration"
+      },
+      "tool_version": {
+        "const": "r1"
+      },
+      "requested_action": {
+        "enum": [
+          "PREPARE_MIGRATE",
+          "RECOVER_SAME_AUTHORED",
+          "ROLLBACK_SAME_AUTHORED"
+        ]
+      },
+      "actor_kind": {
+        "enum": [
+          "STATE_ROOT_OWNER",
+          "AUTHORIZED_QA_HARNESS_OPERATOR"
+        ]
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "authorization_evidence_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "phase": {
+        "enum": [
+          "PREPARED_ACL_ENFORCED",
+          "QUARANTINE_RAW_WRITTEN",
+          "QUARANTINE_MANIFEST_WRITTEN",
+          "MIGRATION_PENDING_WRITTEN",
+          "LOCATOR_WRITTEN",
+          "ACTIVE_SWITCHED",
+          "ROLLBACK_REQUIRED",
+          "ROLLED_BACK"
+        ]
+      },
+      "epoch_state": {
+        "enum": [
+          "PINNED",
+          "UNINITIALIZED_VERIFIED"
+        ]
+      },
+      "epoch_pin": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "source_intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "source_record_type": {
+        "const": "pending_write_intent"
+      },
+      "source_contract_id": {
+        "const": "adbflow-phase1-v2-hardened"
+      },
+      "source_schema_version": {
+        "const": "2.0"
+      },
+      "source_original_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "source_original_bytes_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "source_member_ref": {
+        "type": "string",
+        "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.original\\.bin$"
+      },
+      "manifest_ref": {
+        "type": "string",
+        "pattern": "^legacy-quarantine/(?:active|history|audit)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.[0-9a-f]{64}\\.manifest\\.json$"
+      },
+      "prepared_pending_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "prepared_pending_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "prepared_locator_ref": {
+        "type": "string",
+        "pattern": "^intents/\\.locators/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+      },
+      "prepared_locator_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "never_public": {
+        "const": true
+      },
+      "migration_fact_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "PINNED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "epoch_state": {
+              "const": "UNINITIALIZED_VERIFIED"
+            }
+          },
+          "required": [
+            "epoch_state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "epoch_pin": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "epoch_pin"
+          ]
+        }
+      }
+    ]
+  },
+  "byte_stream_digest_policy": {
+    "policy_id": "NAMED_EXACT_BYTE_STREAMS_NO_RESERIALIZATION_CONFUSION",
+    "definitions": {
+      "raw_legacy_member_bytes": "Exact bytes stored in .original.bin, including original whitespace, key order, UTF-8 or escapes; never decoded/re-encoded for digest.",
+      "r1_pending_json_v1_bytes": "UTF-8 JSON from json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')), no trailing newline; locator digest hashes exactly these committed bytes.",
+      "r1_audit_snapshot_json_v1_bytes": "Same canonical UTF-8 JSON rule applied to immutable redacted original_pending object for original_pending_sha256.",
+      "migration_journal_v1_bytes": "Same canonical UTF-8 JSON rule for journal exact payload fields, no reserialization of raw legacy member."
+    },
+    "fixture": {
+      "test_only": true,
+      "raw_text_utf8": "{\n  \"record_type\": \"pending_write_intent\",\n  \"note\": \"café\",\n  \"schema_version\": \"2.0\"\n}",
+      "raw_byte_length": 89,
+      "raw_bytes_sha256": "466a7f68a45aedb020abc8777325b0f162ee559dcaf1cb65ddfcddccc7c44a27",
+      "canonical_reserialized_byte_length": 76,
+      "canonical_reserialized_sha256": "0932e985b5b1dd82ae48fc59339fa0432ddbeee1037518ead65886ac004357b9",
+      "raw_differs_from_canonical_reserialization": true,
+      "partial_write_byte_length": 44,
+      "partial_write_sha256": "045e758ef60589488c552725b273d1150123517115745c43f4d8090fd4c92776",
+      "partial_write_must_not_match_manifest": true
+    },
+    "negative_rules": [
+      "noncanonical whitespace and key order must change raw SHA versus canonical reserialization",
+      "Unicode text/escape representation is preserved as supplied raw bytes",
+      "partial/interrupted write cannot satisfy expected length/hash",
+      "digest mismatch is INTERNAL_ERROR before activation/ordinary migration"
+    ],
+    "digest_inputs": {
+      "original_record_sha256": "manifest.raw_member_sha256 = SHA-256(exact raw .original.bin member bytes)",
+      "original_record_byte_length": "manifest.raw_member_byte_length = exact byte length of .original.bin member",
+      "locator_pending_record_sha256": "SHA-256(exact committed r1 pending JSON V1 bytes, no newline)",
+      "original_pending_sha256": "SHA-256(canonical UTF-8 JSON V1 of immutable redacted original_pending snapshot, no newline)"
+    }
+  },
+  "legacy_local_disposition_receipt_schema": {
+    "title": "AdbFlow r1 canonical-free immutable receipt for explicit pure-local disposition of an unmigrated legacy 2.0 pending",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "receipt_version",
+      "intent_id",
+      "device_ref",
+      "device_ref_status",
+      "resolution",
+      "recorded_at",
+      "locally_confirmed",
+      "confirmation_channel",
+      "legacy_origin",
+      "legacy_facts",
+      "local_disposition",
+      "receipt_provenance"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "legacy_local_disposition_receipt"
+      },
+      "schema_version": {
+        "const": "2.1"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r1"
+      },
+      "receipt_version": {
+        "const": "legacy-disposition.r1"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "device_ref": {
+        "type": "null"
+      },
+      "device_ref_status": {
+        "const": "UNAVAILABLE_LEGACY_NOT_MIGRATED_NO_FABRICATION"
+      },
+      "resolution": {
+        "const": "LOCAL_DISPOSITION_RECORDED"
+      },
+      "recorded_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "locally_confirmed": {
+        "const": true
+      },
+      "confirmation_channel": {
+        "const": "REQUIRED_VALUELESS_LOCAL_SWITCH"
+      },
+      "legacy_origin": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_type",
+          "source_contract_id",
+          "source_schema_version",
+          "archive_fact_id",
+          "display_trust"
+        ],
+        "properties": {
+          "record_type": {
+            "const": "pending_write_intent"
+          },
+          "source_contract_id": {
+            "const": "adbflow-phase1-v2-hardened"
+          },
+          "source_schema_version": {
+            "const": "2.0"
+          },
+          "archive_fact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "display_trust": {
+            "const": "LEGACY_UNTRUSTED_DISPLAY_PRESERVED"
+          }
+        },
+        "x-public-boundary": "Opaque random archive_fact_id only; raw member hash/length/path and manifest ref are ACL internal and never public."
+      },
+      "legacy_facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "created_at",
+          "updated_at",
+          "write_dispatched",
+          "observed_transition",
+          "verified",
+          "verified_scope",
+          "original_device_display_status"
+        ],
+        "properties": {
+          "phase": {
+            "enum": [
+              "armed",
+              "dispatched"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "write_dispatched": {
+            "type": "boolean"
+          },
+          "observed_transition": {
+            "type": "boolean"
+          },
+          "verified": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "verified_scope": {
+            "enum": [
+              "NONE",
+              "HOST_INVENTORY",
+              "DEVICE_BASELINE",
+              "ASSOCIATION_AND_USABLE_IP",
+              "ACCOUNT_PRESENCE_ONLY",
+              "AUTHORIZATION_METADATA",
+              "LOCAL_INTENT_METADATA",
+              "PLAN_ONLY"
+            ]
+          },
+          "original_device_display_status": {
+            "const": "OMITTED_LEGACY_UNTRUSTED_NO_PROMOTION"
+          }
+        }
+      },
+      "local_disposition": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason_code",
+          "status",
+          "exit_code",
+          "verified",
+          "verified_scope",
+          "transport_calls",
+          "device_read_calls",
+          "credential_reads",
+          "write_start_calls",
+          "authorization_check_performed",
+          "authorization_revived",
+          "original_write_dispatched",
+          "original_observed_transition",
+          "original_verified"
+        ],
+        "properties": {
+          "reason_code": {
+            "const": "LOCAL_DISPOSITION_RECORDED"
+          },
+          "status": {
+            "const": "PASS"
+          },
+          "exit_code": {
+            "const": 0
+          },
+          "verified": {
+            "type": "null"
+          },
+          "verified_scope": {
+            "const": "LOCAL_INTENT_METADATA"
+          },
+          "transport_calls": {
+            "const": 0
+          },
+          "device_read_calls": {
+            "const": 0
+          },
+          "credential_reads": {
+            "const": 0
+          },
+          "write_start_calls": {
+            "const": 0
+          },
+          "authorization_check_performed": {
+            "const": false
+          },
+          "authorization_revived": {
+            "const": false
+          },
+          "original_write_dispatched": {
+            "type": "boolean"
+          },
+          "original_observed_transition": {
+            "type": "boolean"
+          },
+          "original_verified": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "receipt_provenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provenance_version",
+          "history_shape_version",
+          "digest_basis",
+          "source_key_required",
+          "migration_performed",
+          "device_ref_fabricated",
+          "internal_original_preserved",
+          "archive_fact_id"
+        ],
+        "properties": {
+          "provenance_version": {
+            "const": "1"
+          },
+          "history_shape_version": {
+            "const": "legacy_local_disposition_receipt.r1"
+          },
+          "digest_basis": {
+            "const": "EXACT_RAW_BYTES_INTERNAL_MANIFEST_ONLY_NO_PUBLIC_RAW_DIGEST"
+          },
+          "source_key_required": {
+            "const": false
+          },
+          "migration_performed": {
+            "const": false
+          },
+          "device_ref_fabricated": {
+            "const": false
+          },
+          "internal_original_preserved": {
+            "const": true
+          },
+          "archive_fact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        }
+      }
+    },
+    "x-access-boundary": "Canonical-free public-safe receipt. It contains no canonical key, legacy display, device_ref value, raw serial, target or key bytes."
   }
 }

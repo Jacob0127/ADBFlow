@@ -1,57 +1,31 @@
-# AdbFlow v2.1 Option1 device_ref r1 候选审阅与决定备忘
+# AdbFlow v2.1 Option1 device_ref r1 review-rework 候选决定备忘
 
-本备忘记录未签候选的复核输入，不构成架构师签发、独立 QA、发布、实现启动、产品 PASS、认证或真机授权。候选标识为 `adbflow-phase1-v2-hardened-r1`，schema `2.1`，状态 `CANDIDATE_PENDING_ARCHITECT_SIGNOFF`；`final_authority=false`、`authoritative_runtime_contract=false`。历史父权威 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 保持只作历史证据。
+本文件是未签候选的审阅/决策备忘，不构成架构师签发、独立 QA、发布、实现启动、产品 PASS、认证或真机授权。候选仍为 `adbflow-phase1-v2-hardened-r1` / schema `2.1` / `CANDIDATE_PENDING_ARCHITECT_SIGNOFF`；`final_authority=false`、`authoritative_runtime_contract=false`。历史父权威 `90c5b5f0fec5406e94a8342a12598a680a63aec1` 只作历史证据。
 
-## 已形成的候选决定
+## 返工对象与范围
 
-- 候选契约/工具提交：`f41f4501f8b935488fbc6c86b865a42ee6a8bd41`；本备忘是其后仅文档追加，不改变已验证的六个产物。
-- 内部 canonical key 保持 `SHA-256(ASCII("adbflow.lock.v1:usb:") || raw serial UTF-8)`，只允许 ACL 保护内部锁、epoch/auth、locator 与 legacy quarantine。
-- `K_install` 复用既有 `auth/authority-map.key` 的 exact 32 CSPRNG bytes；既有 `auth/open-approval.key` 只用于原审批摘要，不参与 device_ref。仅在 virgin provisioning 的 canonical 锁下 atomic create-if-absent；已有 authority/approval/anchor/ledger/pending/locator/history/audit 足迹时缺、坏、错长或不合规路径 fail-closed，绝不覆盖、重建或回退。
-- 公开/历史 `device_ref` 为 `HMAC-SHA-256(K_install, ASCII("adbflow.install.device_ref.v1") || 0x00 || canonical_ascii)` 的完整 64 lowercase hex；与 `adbflow.install.identity.v2` 显示域、无盐 digest、10-hex alias、16-hex mask、进程临时 key 分离。
-- pending、envelope、authorization、intent.list、intent.dispose audit、original_pending 与公开历史只使用 device_ref；r1 audit digest 为 `original_pending_sha256`，定义固定为 immutable redacted snapshot 的 canonical UTF-8 JSON SHA-256。
-- 旧 2.0 pending/history/audit 保持旧版本内部证据；active 仅在 canonical 锁/epoch 完整、K 有效且唯一定位时原子迁移到 r1，原字节入 `legacy-quarantine`，保留 intent UUID、phase、write_dispatched、observed_transition、verified、scope、时间戳、original_device 与 provenance。generic/MAP/无盐 legacy display 标成 untrusted，绝不满足新 Popen/write precondition，也不在 public list/export 输出 canonical。
-- `intent.dispose` 可由已存 UUID/device_ref 加确认执行；serial 仅可选兼容定位，缺 K 不重 derive。ACL 保护内部 locator 提供 canonical 锁/epoch 定位。
-- r1 不支持轮换或原地替换；未来轮换须另签版本化 key generation/device_ref 迁移修订。
+本返工替代未签且 QA HOLD 的 `7939b3ea43f9d446935ff3df78d715f3871f4de9`，覆盖架构师 9 项修正、A/B/C 三点裁决和 QA 额外 4 项。7939 保持 unsigned/HOLD，不能用于 runtime、最终 H0、产品签收或集成。90c、v1、BL-01/02/03、生产 runtime、官方 tests、README、认证、QA 和历史证据均未改。
 
-## 从 90c 保真的语义
+变更仅限契约 JSON、结构 schema、生成的 `contract-v2.md`、生成的候选 review、本备忘、renderer 与 validator；最终完整提交/tree、成员原始字节哈希、归档命令与实际运行结果由交付回报记录，不在本备忘预填。
 
-`state_exit`、`modes`、`exit_catalog`（230 行，canonical JSON SHA-256 `956d42993f7112c2798b70d4105bb91f3fe3f30b900768366890eb6837bf99d4`）、`reason_definitions`（46 项，SHA-256 `399b429e681e18556f95ad7e1d72c5ed4bae37b6633e8e32291fe4dc0ce6c1d2`）、`catalog_axes`、`pending_effects`、`reachability_freeze`、`observation_contract`、`truth_model`、写前安全路径、dispatch/marker/overlay、SSID、manual/next、local_state_writes 与 v1 preservation/mapping（142 组合，SHA-256 `bcba5f6032c342c9ddc12c61b943fc0b489e5e47d67becce2f36fa0a28743a12`）逐对象保持与 90c 相同。API37、空认证矩阵、真机写/登录/正例/认证冻结均保持。
+## 13 项修正落实
 
-改变的既有语义对象仅为 M7 所需投影：`operations`（仅 intent.dispose 可选 locator）、`envelope_fields`、`pending_binding_policy`、`pending_intent_schema`、`local_disposition_policy`、`local_disposition_audit_schema`、`b3_authorization_linearization`、`identifier_and_path_policy`、`data_shapes`、`operation_data`、`local_write_semantics` 与 `global_parse_reason`。另有新版本化 provenance、legacy/quarantine/locator schemas、`device_identity_policy` 与 `legacy_2_0_migration_policy`。
+1. **stale release**：移除生效的 `governance_boundaries.architect_release_confirmation`；旧 `APPROVED_2026-12-28` 仅保留在 `historical_90c.historical_release_confirmation_trace`，scope=`HISTORICAL_90C_ONLY_NOT_AUTHORITY_FOR_R1`、`applies_to_r1=false`。validator 有现状、历史误用与重注入负例。
+2. **缺 K legacy dispose**：新增 key-independent `internal_legacy_intent_locator`（仅 UUID、stored internal canonical、raw member/manifest refs、epoch、untrusted display scope；无 raw serial/K/device_ref）与 canonical-free `legacy_local_disposition_receipt`。外部 envelope 的 device_ref/device 为 null；reason 复用 `LOCAL_DISPOSITION_RECORDED`，outer PASS/0、verified=null、零调用，safe legacy facts 保留但不输出 alias/mask/canonical/raw bytes/旧 raw digest；raw 原件存 ACL `.original.bin`+manifest。r1 audit 不吸收 legacy，不伪造 ref。
+3. **K commitment（裁决 B）**：`auth/authority-map.commitment.json` 是 closed ACL 内部 sidecar，存 `HMAC-SHA-256(K_install, ASCII("adbflow.install.key_commitment.v1") || 0x00)` 的 full 64 lowercase hex，恒定时间验证，不用于派生、不进任何公开面。封闭状态覆盖 virgin、key-only incomplete、verifier-only corrupt、r1 footprint 缺项 unavailable/corrupt、pre-r1 key 无来源升级拒绝、ACL/path error、exact32 mismatch。virgin 在独占锁和 ACL-first 可恢复 journal 中成对创建 K+commitment；错误统一 INTERNAL_ERROR/FAIL/30/null、零 Popen/写、pending unchanged。不能 hash 当前任意 K 追认。
+4. **locator（裁决 A）**：r1 locator 仅 UUID、device_ref、内部 canonical、exact r1 pending JSON V1 bytes 的 length/SHA256、origin/provenance、epoch state/pin 和封闭 capability labels；无 raw serial/K/target。每个 pending 可变事实变化必须在同 journal 原子更新 pending+locator digest/length；archive/dispose 同 journal 产生 canonical-free tombstone、清 active pending/locator。恢复只接受完整 pending+locator 或完整 history/receipt+tombstone且无 active。缺/陈旧/孤儿/重复/篡改/epoch 错映射 INTERNAL_ERROR、不自动修；锁冲突仍 DEVICE_LOCKED；epoch_pin=null 仅 verified uninitialized，绝不 wildcard。legacy key-independent variant 与 2 共用同一 ACL no-follow 路径。
+5. **raw/manifest 分离**：quarantine 成员为 `legacy-quarantine/<class>/<uuid>.<raw_sha>.original.bin`，metadata 为独立 `.manifest.json`（raw member ref、字节长度/SHA、origin contract/version/type、storage class、内部 canonical、工具/版本、fact/journal UUID、epoch、never_public）；wrapper 不再含 `original_payload`。`original_record_sha256`/length 只 hash 原始 member 字节；locator hash canonical r1 pending V1 bytes；audit hash canonical redacted snapshot；named byte-stream fixture 固定非规范 whitespace、key order、Unicode `café`（raw 89/`466a…4a27` vs canonical 76/`0932…57b9`）与 partial write 44/`045e…276`。
+6. **显式迁移治理（裁决 C）**：仅 state-root owner 或授权 QA harness 操作者明确选择，永不自动。受保护 operator/recovery entry 不混入 14 普通 ADB 操作，不收用户路径；需要显式确认、closed authorization evidence、canonical lock、auth/epoch、唯一 locator、有效 K+commitment 和已验证 durable backup/source。closed migration journal 记录 actor/root/evidence、tool/contract 版本、input/output hash/length、epoch、fact/journal UUID、phase；普通命令遇未完成 journal 即 fail-closed，仅同一授权主体显式幂等恢复/回滚，不 double migrate、不重写 quarantine、不丢 fact、不触新写。启动/list/read/auth/dispose-read/write 均不触发。
+7. **auth weak display**：r1 authorization/register/list/revoke/approve-open 的 alias 仅 `^device-[0-9a-f]{10}$`、masked_serial 仅 `^\[REDACTED_HMAC_[0-9a-f]{16}\]$`；generic/MAP/key-slice/process temp 均拒绝；inventory discovery 另界。validator 与 oracle 逐字段拒绝 weak alias/mask。
+8. **provenance exact token**：provenance 只允许 `record_origin=NATIVE_R1|LEGACY_2_0_MIGRATED`、`display_trust=TRUSTED_KEYED_METADATA_V1|LEGACY_UNTRUSTED_DISPLAY_PRESERVED`；不存在的旧泛化 token 已从契约/生成物移除，validator 有重注入负例。旧 audit 字段统一称 `original_pending_canonical_sha256`（仅 legacy 内部），r1 为 `original_pending_sha256`。
+9. **测试门槛**：validator 新增 stale release、public raw digest 侧路、commitment 全状态/错 K/恢复、legacy receipt/lookup/locator、locator digest 更新/孤儿/重复/epoch/tombstone、raw-byte partial/reserialize/tamper、弱 auth、显式授权/no-auto/journal recovery 的结构注入与执行 oracle；全部为内存契约/独立 HMAC/字节检查，不代表 runtime ACL/journal/磁盘实现已经过 QA。
+10. **QA-EXTRA-1 public provenance 摘要旁路**：公开 migrated pending provenance 仅 `provenance_version`、record origin、origin contract/schema、display trust、derivation、tool version、opaque random `migration_fact_id`；移除公开 raw-record SHA/长度/manifest/original 路径。public legacy receipt 仅 opaque random `archive_fact_id` 与 safe facts；raw digest/长度/path/journal 留在 ACL manifest/journal/locator。
+11. **QA-EXTRA-2 K 身份/来源**：明确冻结 7939 runtime 只有 `auth/open-approval.key`，未证明存在 `auth/authority-map.key`；r1 保留唯一 `authority-map.key` 决策但将其列为授权 M7 runtime 实现/授权 BL-03 整合前置，不从 7939 推定既有键。pre-r1/authority-map key 升级必须由有权限 operator 提供可信备份/来源或现有受保护 keyed alias/masked 对候选 K 的一致性证明；无证明 fail-closed，不 hash 任意现存 K。
+12. **QA-EXTRA-3 planned display**：明确 `adbflow.install.identity.v2` keyed display 是 r1 runtime 待改要求，不是冻结 7939 已实现的 `redaction.py`（后者无盐/临时 MAP 显示仅 legacy/untrusted）；公开 schema 已封闭 HMAC 形状。
+13. **QA-EXTRA-4 归档口径**：最终采用完整 40 位提交和固定 prefix 的 `git -c core.autocrlf=false archive --format=tar --prefix=adbflow-v2-m7-device-ref-contract/ --output=<temp>`，同时报告 Git 版本、prefix、实际 tar 哈希与 bytes；成员原始 LF 字节哈希/长度和精确 commit/tree 才作内容锚定。无 prefix 与带 prefix 的 tar 容器哈希只作不同命令口径的构建观测，不互作复现门槛。
 
-## 语义投影
+## 保留语义与未签门
 
-- 90c 历史 pinned 投影：`5c392c04e0cab969cce2e2b10ee26ad6b7cbb8d9a8d6ea725c95d462b9a33e22`。
-- r1 新投影（含 ID/schema 与全部 new M7 语义）：`2a93fd3be8a5970d0e1121bd90b1c84d6743920c14de0a9d869e9be9cc761da5`。
+14 operation 名称/顺序保持，除 `intent.dispose` 已授权的可选 stored locator 外与 90c 相同；46 reason、230 行 exit、142 v1 mapping 逐对象保持（历史哈希 `399b…c1d2`、`956d…99d4`、`bcba…3a12`）。Option A、三态/verified、Popen 不可逆、post-Popen marker 零例外、M2 纯本地与 B3 canonical lock/epoch、SSID、API37 与真机/认证冻结不变。新 r1 semantic projection 由新契约重算并 pin 为 `cbf083955c7a2ce31a52232952d06b0e8235acf93cecabf6c3f9c10fd39846e6`；旧 7939 projection `2a93…61da5` 仅历史未签值。
 
-## 已执行验证（f41f450 的禁 CRLF Git archive）
-
-在解包后的只读同字节树执行：
-
-| 命令 | rc | 实测结果/耗时 |
-|---|---:|---|
-| `py -3 tools/render_contract_v2_doc.py` | 0 | 生成 `contract-v2.md` 186563 bytes、review 12051 bytes；0.578 s |
-| `py -3 tools/render_contract_v2_doc.py --check` | 0 | 两生成文档匹配；0.980 s |
-| `py -3 tools/validate_contract_v2.py` | 0 | 14 operations、46 reasons、230 rows、142 v1 pairs；`CANONICAL_ARCHIVE_RAW_LF_GATE`；1.111 s |
-| `py -3 tools/validate_contract_v2.py --self-test` | 0 | `SELF_TESTS_OK 89/89`；保留原 23 类并新增定义/生命周期/legacy/public 注入及实际 HMAC/迁移 oracle 负例；3.530 s |
-
-归档验证中 v1 raw LF：46858 bytes，SHA-256 `3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e`。f41f450 archive 大小 1290240 bytes，SHA-256 `a90548bea9f6f169d6e70da31a5db87c3a1227b19261540a05f90d00ea32235b`。
-
-已核对的六个候选产物字节：
-
-| 文件 | bytes | SHA-256 |
-|---|---:|---|
-| `src/adbflow/contract_v2.json` | 352746 | `a7a82cd9ed338cd9e4d143802c1aab80b4c2d55ee9c8390ddd6c0e62944f4fee` |
-| `src/adbflow/contract_v2.schema.json` | 97621 | `0aa8905ce38e4b61207fad3db4a807b83038b048bc99fbb325067cfd92abfaeb` |
-| `docs/phase1/contract-v2.md` | 186563 | `29fd43737d53f8eaf61c83d8065db413dae0dc0302697d6f6a9be0ea73264a11` |
-| `docs/phase1/contract-v2-candidate-review.md` | 12051 | `7ee7082356a7684d9f09339a54ed10d3945bca493c3b8ce0e07dfaa29a43913e` |
-| `tools/render_contract_v2_doc.py` | 25031 | `118498cb12ed00237ddb0f5f8458958a725f1fe24ed2c1b41e633bea01a35a0f` |
-| `tools/validate_contract_v2.py` | 107187 | `e91d5b1f3b996f9b5a1da6262d5f3ff4bfc6da3a38795a3d51b167d4322ed7ae` |
-
-## 交架构师决定的未决点
-
-1. ACL 保护内部 intent locator 是否就是缺 K 时纯本地 disposition 的批准机制。
-2. 当只剩无 canonical 的 pending/history/audit 时，任意 exact-32-byte 错 key 与正确 key 无法由运行时区分；是否在首次 r1 provisioning 另设受 ACL 保护的非密钥 key commitment，或只接受带来源验证的备份恢复。
-3. active 2.0→2.1 显式提交由哪个受保护迁移命令/恢复触发器授权；r1 已定事务、锁/epoch、quarantine 和 provenance，不新增公开 operation 名。
-
-最终完整 HEAD、最终 archive 哈希及 clean 状态是提交后的交付元数据，由 worker 回报记录；本备忘本身不自签任何状态。
+架构师签发、独立 QA、release、实现启动、产品 PASS、认证和真机均保持 PENDING/未授权。运行本候选的 renderer/validator/自测只能证明静态候选与内存 oracle 一致，不能替代未来授权 fake-root 的 ACL、no-follow、原子 journal、崩溃恢复或真实设备证据。
