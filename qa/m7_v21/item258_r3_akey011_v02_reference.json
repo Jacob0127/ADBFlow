@@ -1,0 +1,19 @@
+{
+  "kind": "QA_M7_V21_ITEM258_R3_AKY011_DESIGN_REFERENCE",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_owned_item": 258,
+  "current_review_item": 262,
+  "current_status_record": "qa/m7_v21/item262_status.json",
+  "current_report": "docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md",
+  "current_feedback": "qa/m7_v21/item262_v02_feedback.json",
+  "current_vectors_evidence": "docs/qa/m7-v21/evidence/item262-r3-akey011-v02-vectors.json",
+  "status": "QA_HOLD_FEEDBACK_DELIVERED_DRAFT_NOT_RATIFIED_NOT_NORM",
+  "owner_policy_input": "OWNER_SELECTED_A_ITEM263_E2690",
+  "owner_policy_input_incorporated_in_v02": false,
+  "v02_draft_is_norm_or_frozen": false,
+  "runtime_implementation_or_execution_authorized": false,
+  "real_resources_enabled": false,
+  "item256_limit_unchanged": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+  "counts_unchanged": {"A74_PASS": 0, "A74_NOT_RUN": 74, "B14_not_run": 14, "C5_blocked": 5, "total_93_not_run": 88, "total_93_blocked": 5}
+}

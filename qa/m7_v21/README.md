@@ -142,3 +142,13 @@ Item255 批准 A-KEY-011 采用 **Owner-only TRUSTED_BACKUP_SOURCE** 并授权 A
 - 当前 matrix/profile/plan/status 已记 Item255/256 决定与 R3 parity scope；架构应按 clause 汇总修订 v0.2、Owner 决定 C-01…05，contract worker 再在独立新分支/commit 产 full candidate/diff/crosswalk，QA 于 exact candidate 复跑后才能谈新 authority。R3 反馈不改草案/runtime/冻结对象；未 production enroll/使用真实 key/QA SID，未执行 runtime/A74/B/C/seams，未 push。
 
 **边界提醒**：Item254 及之前状态仅保留为历史/引用；当前 Owner resource 状态以下列 Item256 machine status 为准。任何 r3 草案字段都不得在正式新修订获批前被 runtime 实现或声称符合；Item256 后 QA 仅继续静态/preliminary/TEST_ONLY vectors。
+
+
+## Item258/262：R3 Trusted Backup 草案 v0.2 独立复核与 QA_HOLD（2026-12-30）
+
+v0.2 主草案 51,128 bytes / SHA-256 1d930adfa3fabc9508d0179075b5b82fc3b2e35b4468b655077925289606ee7d、Owner brief 3,763 bytes / SHA-256 2939e558087fe6df31c9ebd5956d3c92911ae3e591e1308543f92a4ed25f8a1c 均匹配；45-ID resolution matrix 的 SHA-256 60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18 匹配，但实际 10,317 bytes 而非任务给定 10,315 bytes，因此保持 **QA_HOLD，不 ratify/approve/freeze v0.2**。状态仍 DRAFT_FOR_GOVERNANCE_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY。
+
+- Owner Item263 e2690 后续政策输入记为 OWNER_SELECTED_A_ITEM263_E2690：C-01…C-05 全选 A。v0.2 §7 仍写 OPEN_OWNER_DECISION，本选择只供 v0.3 与 TEST_ONLY synthetic policy assumptions，未正式纳入、未启用真实 P1/CNG/key/目录/副本/销毁/恢复。
+- 新 stdlib oracle/selftest：qa/m7_v21/r3_akey011_v02_oracle.py、r3_akey011_v02_selftest.py；实际 11/11 vectors PASS、rc=0、164 assertions、10/10 groups，evidence docs/qa/m7-v21/evidence/item262-r3-akey011-v02-vectors.json（SHA-256 d9bae4825d610441cf569bf463d486e9ad69112106e526adf52e9d92b4007bac）。只证 schema/rule/合成 HMAC parity；真实 ECDSA/CNG/ACL/custody/durability/runtime/A74 全部 NOT_RUN/UNVERIFIED。
+- 独立 45-ID 反馈：qa/m7_v21/item262_v02_feedback.json 与 docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md；28 条规则正文确认、11 条 residual gap、6 条 Owner A 未纳入 v0.2。精确缺口含 purpose enum、宽松 role regex、build exclusion/build_input_manifest schema、P1 CNG profile、durability false 语义、journal shorthand/audit role/epoch/decision token/medium token；冻结 6dea 的 32-field/13-phase/11-rollback-step/6-role/24-raw-role 对照实际一致，machine diff/regression 是后续候选义务。
+- 当前状态见 qa/m7_v21/item262_status.json；旧 v0.1 oracle/feedback/evidence 与冻结对象不改。Item256 OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION 不变；A74 PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0，B14 deferred/NOT_RUN 无 seams，C5 blocked，共 19 未测；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal signoff PENDING_NOT_SIGNED。不签 READY_BOUND/runtime/full/产品 PASS；未写 adapter、未运行 runtime/A74/B/C/seams、未 push。

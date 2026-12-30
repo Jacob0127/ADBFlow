@@ -311,10 +311,14 @@ def run_selftest() -> dict[str, Any]:
             assert git_files.get(row["path"]) == (row["mode"], row["blob_sha1"])
 
     def t_binding_profile() -> None:
-        assert binding["status"] == "ITEM255_256_OWNER_DECISIONS_AND_R3_DRAFT_QA_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE"
+        assert binding["status"] == "ITEM262_R3_V02_QA_HOLD_FEEDBACK_AND_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE"
         assert binding["item255_256_owner_decisions"]["item256"] == "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION"
         assert binding["current_item256"]["A74_validation_status"].startswith("NOT_RUN_UNVERIFIED")
         assert binding["r3_akey011_draft_v0_1"]["draft_is_norm"] is False
+        assert binding["r3_akey011_draft_v0_2_review"]["qa_status"] == "QA_HOLD_FEEDBACK_DELIVERED_DRAFT_NOT_RATIFIED_NOT_NORM"
+        assert binding["r3_akey011_draft_v0_2_review"]["resolution_matrix_actual_bytes"] == 10317
+        assert binding["r3_akey011_draft_v0_2_review"]["resolution_matrix_requested_bytes"] == 10315
+        assert binding["r3_akey011_draft_v0_2_review"]["draft_is_norm"] is False
         assert binding["actor_enrollment_schema_version"] == "1.1"
         assert binding["item253_joint_addendum"]["qa_decision"] == "QA_RATIFIED_JOINT_ADDENDUM_V1"
         assert len(binding["a74_coverage"]) == 74 and len(binding["operation_families"]) == 23

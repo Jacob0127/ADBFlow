@@ -247,3 +247,32 @@ candidate 不得含 fault/cutpoint/kill-after-N/env/CLI/config seam/test hook；
 - **C-01…C-05 Owner 决定全部 OPEN**：介质/root/access、P0/P1 加密与 custody、副本/保留/轮换/销毁、Owner admin/source credential custody/isolation、丢失/损坏/换账户恢复；QA 只给建议、风险和 TEST_ONLY 假设，不替 Owner 决定、不把未定当 norm。
 
 Architecture 修改为 v0.2 后，contract worker 须在独立受控新分支/commit 产出 full schema/validator/docs + machine diff/crosswalk；QA 在 exact candidate 重跑完整 vectors/负例与 6dea 回归后，才能讨论新 authority。本轮未修改 Architecture 草案/runtime/candidate/冻结对象，未 production enroll/使用真实密钥/QA SID，未执行 runtime/A74/B/C/seams，未提前宣告修订通过/冻结，未 push。
+
+
+## 15. Item258/262：R3 Trusted Backup v0.2 独立复核、Owner A 政策输入与 QA_HOLD（2026-12-30）
+
+v0.2 输入只读核对：主草案 51,128 bytes / SHA-256 1d930adfa3fabc9508d0179075b5b82fc3b2e35b4468b655077925289606ee7d、Owner brief 3,763 bytes / SHA-256 2939e558087fe6df31c9ebd5956d3c92911ae3e591e1308543f92a4ed25f8a1c 与给定匹配；resolution matrix SHA-256 60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18 匹配但实际 10,317 bytes 而非 10,315 bytes。按输入身份规则保持 **QA_HOLD**，不 ratify v0.2、不冻结、不称 norm、不授权 runtime。草案状态 DRAFT_FOR_GOVERNANCE_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY。
+
+### 15.1 Owner Item263 e2690 与当前边界
+
+- 独立记录 OWNER_SELECTED_A_ITEM263_E2690：C-01 Owner 专用受保护固定本地备份目录、runtime只读；C-02 P1 Owner 非导出 Windows/CNG key 加密封装；C-03 >=2 独立持久副本、轮换新 backup_fact_id、不覆盖旧 fact/audit、Owner审计销毁；C-04 专用非导出 Owner source CNG ECDSA-P256 + 独立 admin key/identity、runtime只读 public membership；C-05 fail-closed offline Owner recovery、新 fact/reauthorization、不自动重建旧 proof、不释放 consumption。
+- 该选择是 v0.3 技术文本与 TEST_ONLY synthetic policy assumptions，**尚未纳入 v0.2**；v0.2 §7 仍写 OPEN_OWNER_DECISION/推荐或替代。当前仅合成规则假设，不创建真实 key/资源、不启用 production P1、不执行恢复/复制/销毁。
+- Item256 OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION 不变：A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED，B14 deferred/NOT_RUN 无 seams，C5 未测/BLOCKED，共 19 未测；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED，无 READY_BOUND/runtime/full/H0/product/release/认证/API37/device PASS，cfc 不继承，不再向 Owner 索要已拒供 QA 资源。
+
+### 15.2 独立 vectors 与 45-ID 结果
+
+- qa/m7_v21/r3_akey011_v02_oracle.py + r3_akey011_v02_selftest.py：纯 stdlib TEST_ONLY，11 vectors/10 groups/164 assertions，实际 **rc=0、11 PASS**，证据 docs/qa/m7-v21/evidence/item262-r3-akey011-v02-vectors.json（SHA-256 d9bae4825d610441cf569bf463d486e9ad69112106e526adf52e9d92b4007bac）。覆盖 external pin hash/exclude-self、签名 core/raw、purpose 分支、Owner registry/anchor/key membership、UTC cutoff、writer/upgrade closed request/result、receipt/audit/reopen、proof/auth hash split/consumption、pre-r1 11 phases/4 rollback/4 roles、migration 13 phases/11 steps/6 roles/24 raw roles、caller injection/leak boundary、Owner A policy input与 Item256。不是 runtime/A74/真实 crypto/custody/durability PASS。
+- qa/m7_v21/item262_v02_feedback.json 逐条包含 45 IDs、original issue/recommendation、matrix resolution、QA disposition/evidence、16 clause 汇总和 11 个 gap/HOLD 记录。QA 独立处置为 28 条正文确认、11 条 residual gap、6 条 Owner A 未进 v0.2；不直接继承 matrix 的 38/2/5 标签。
+- 已确认：manifest_digest_input 删除/外置 raw hash/唯一签名 omission；pin_sha256 外置与 exclude-self 概念；无 proof signature；registry source/anchor formula；UTC zero-skew 顺序；auth raw hash 与 decision token 命名拆分；统一 rollback 仅 exact-authored consumption 后且 pre-r1 仅 authored/precommit、verifier/temp absent；consumption 永不释放；32-field 6dea crosswalk、13 phases、11 rollback steps、6 roles、24 raw roles 与冻结 Git 对象实测一致。
+
+### 15.3 精确 residual gaps / v0.3 收敛
+
+- **QA_HOLD**：resolution matrix bytes 10,317 vs 10,315，须修声明或重发 exact-byte 输入。
+- **purpose/regex**：manifest/receipt PRE_R1_KEY_UPGRADE 对 pin/writer/proof/journal PRE_R1_KEY_WITHOUT_VERIFIER；统一 canonical enum/mapping。r3backup regex 过松，应冻结 strict lowercase UUIDv4。
+- **build/pin**：freeze generated pin module exact relative path、RECORD normalization、build inventory ordering/encoding与 build_input_manifest_sha256 closed schema/formula。
+- **durability**：两种 fsync/flush boolean=false 的 receipt/result/reason 语义未定；真实 OS/media 仍 NOT_RUN。
+- **closed tables**：journal/proof/planned-auth consumption shorthand、audit_ledger_role、authority_epoch_state/pin、backup_policy_id/version、authorization_decision_token_sha256 上游记录/formula、volume_or_medium_token grammar 未完全机器化。
+- **P1/Owner A**：v0.3 正式纳入 C-01…05 A；补 P1 profile/version/algorithm/CNG key/envelope/downgrade、two-copy/retention/rotation/destruction、独立 admin public membership/non-exportability、offline recovery approval/audit/re-auth schema。v0.2 durable_copy_generation>=1 与单 Owner SID/source key 不足以表达。
+- **candidate obligation**：32-field prose 已与 6dea 一致，不等于 machine schema/validator/diff/legacy regression 已实现；后续 controlled candidate 须交机器产物与独立回归，QA 再复核。
+
+Human report: docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md。Status: qa/m7_v21/item262_status.json。Item258/262 只更新 QA 自有记录，不改 Architecture v0.2、冻结 6dea/tag、runtime/candidate、旧 v0.1 oracle/evidence；未写 adapter、未运行 runtime/A74/B/C/seams、未使用真实密钥/Owner资源、未 push。

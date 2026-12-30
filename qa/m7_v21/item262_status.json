@@ -1,0 +1,152 @@
+{
+  "kind": "QA_M7_V21_ITEM262_R3_AKY011_V02_REVIEW_STATUS",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_item": 262,
+  "references": {
+    "design_item": 258,
+    "owner_decisions_item": 263,
+    "owner_selection": "e2690",
+    "resource_limitation_item": 256,
+    "previous_v01_feedback_item": 255
+  },
+  "status": "QA_HOLD_FEEDBACK_DELIVERED_DRAFT_NOT_RATIFIED_NOT_NORM",
+  "authoritative_freeze": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "schema_blob_at_review": "d6339e03b3790f1d02fcebb362e4fd15ec14244a",
+    "modified": false
+  },
+  "inputs": {
+    "draft_v02": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.2.md",
+      "bytes": 51128,
+      "sha256": "1d930adfa3fabc9508d0179075b5b82fc3b2e35b4468b655077925289606ee7d",
+      "expected_bytes": 51128,
+      "expected_sha256": "1d930adfa3fabc9508d0179075b5b82fc3b2e35b4468b655077925289606ee7d",
+      "matches": true,
+      "status": "DRAFT_FOR_GOVERNANCE_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY"
+    },
+    "ambiguity_resolution_v02": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.2.json",
+      "actual_bytes": 10317,
+      "requested_bytes": 10315,
+      "bytes_match": false,
+      "sha256": "60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18",
+      "sha256_matches": true,
+      "rows": 45,
+      "matrix_claimed_status_counts": {
+        "RESOLVED_IN_DRAFT_V0.2": 38,
+        "CONDITIONAL_SCHEMA_OWNER_CHOICE_OPEN": 2,
+        "OPEN_OWNER_DECISION": 5
+      }
+    },
+    "owner_brief": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-owner-custody-decision-brief.md",
+      "bytes": 3763,
+      "sha256": "2939e558087fe6df31c9ebd5956d3c92911ae3e591e1308543f92a4ed25f8a1c",
+      "matches": true
+    },
+    "qa_hold": {
+      "active": true,
+      "reason": "RESOLUTION_MATRIX_BYTE_DECLARATION_MISMATCH_10317_VS_10315",
+      "sha_matches": true,
+      "action": "Do not ratify, approve or freeze v0.2; Architecture/PM must correct byte declaration or publish exact-byte replacement."
+    }
+  },
+  "owner_policy_input_item263_e2690": {
+    "selection": "OWNER_SELECTED_A_ITEM263_E2690",
+    "incorporated_in_v02": false,
+    "policy_input_for_v03_and_synthetic_vectors": true,
+    "C-01": "OWNER_DEDICATED_PROTECTED_FIXED_LOCAL_BACKUP_DIRECTORY_RUNTIME_READ_ONLY",
+    "C-02": "P1_OWNER_NONEXPORTABLE_WINDOWS_CNG_KEY_WRAPPED_ENCRYPTED_BACKUP_PAYLOAD",
+    "C-03": "AT_LEAST_TWO_INDEPENDENT_DURABLE_COPIES_NEW_FACT_ON_ROTATION_OFFLINE_AUDITED_DESTRUCTION",
+    "C-04": "DEDICATED_NONEXPORTABLE_OWNER_BACKUP_SOURCE_CNG_ECDSA_P256_KEY_PLUS_INDEPENDENT_ADMIN_KEY_AND_IDENTITY_RUNTIME_PUBLIC_MEMBERSHIP_ONLY",
+    "C-05": "DEFAULT_FAIL_CLOSED_OFFLINE_OWNER_RECOVERY_NEW_BACKUP_FACT_REAUTHORIZATION_NO_AUTO_REBUILD_NO_CONSUMPTION_RELEASE",
+    "v02_wording_remains": "OPEN_OWNER_DECISION in draft §7",
+    "normative_or_frozen": false,
+    "real_resource_or_profile_enabled": false
+  },
+  "independent_review": {
+    "resolution_rows_reviewed": 45,
+    "qa_disposition_counts": {
+      "CONFIRMED_IN_V0_2_RULE_TEXT": 28,
+      "RESIDUAL_GAP": 11,
+      "OWNER_A_SELECTED_POST_DRAFT_NOT_INCORPORATED": 6
+    },
+    "remaining_gap_records_including_input_hold": 11,
+    "clauses_mapped": 16,
+    "groups": 10,
+    "frozen_6dea_crosswalk": {
+      "migration_backup_evidence_required_fields": 32,
+      "historical_auth_alias_at_index_11": "authorization_evidence_sha256",
+      "r3_new_auth_raw_field": "authorization_evidence_record_sha256",
+      "migration_phases": 13,
+      "migration_forward_phases": 11,
+      "migration_rollback_steps": 11,
+      "migration_rollback_roles": 6,
+      "raw_output_roles": 24,
+      "match_v02_prose": true
+    }
+  },
+  "vectors": {
+    "engine": "qa/m7_v21/r3_akey011_v02_oracle.py",
+    "engine_bytes": 99290,
+    "engine_sha256": "da3dec190d7033bbd9f1e76233006eaee97679e82e5351283299d835c458124a",
+    "runner": "qa/m7_v21/r3_akey011_v02_selftest.py",
+    "runner_bytes": 34856,
+    "runner_sha256": "50de24eeb67b345ef77d87d3263ada1884066f07726f3a7cef320a9684fadce0",
+    "evidence": "docs/qa/m7-v21/evidence/item262-r3-akey011-v02-vectors.json",
+    "evidence_bytes": 10922,
+    "evidence_sha256": "d9bae4825d610441cf569bf463d486e9ad69112106e526adf52e9d92b4007bac",
+    "actual_rc": 0,
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "assertions": 164,
+    "scope": "TEST_ONLY_STDLIB_SYNTHETIC_HMAC_PARITY_NO_REAL_KEYS_RESOURCES_RUNTIME",
+    "production_crypto_cng_ecdsa": "NOT_RUN_UNVERIFIED",
+    "real_windows_acl_custody_copies_destruction_recovery": "NOT_RUN_UNVERIFIED",
+    "real_durability_power_loss_enospc_reorder": "NOT_RUN_UNVERIFIED",
+    "runtime_adapter_a74": "NOT_RUN_UNVERIFIED"
+  },
+  "feedback": {
+    "machine": "qa/m7_v21/item262_v02_feedback.json",
+    "machine_bytes": 154044,
+    "machine_sha256": "51f20803f51566c9870a80d03c81d49011e91777895422aee58856ad6e9d9dd7",
+    "report": "docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md"
+  },
+  "item256_unchanged": {
+    "owner_final_status": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0, "validation_status": "NOT_RUN_UNVERIFIED"},
+    "b14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false, "simulation_approved": false, "executed": 0},
+    "c5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED", "executed": 0},
+    "untested_non_a": 19,
+    "total_93": {"PASS": 0, "FAIL": 0, "NOT_RUN": 88, "BLOCKED": 5},
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "ask_or_wait_for_owner_qa_resources": false
+  },
+  "prohibited_claims_absent": {
+    "revision_approved_or_frozen": false,
+    "norm_created": false,
+    "runtime_implemented": false,
+    "runtime_executed": false,
+    "adapter_written": false,
+    "production_enrolled": false,
+    "real_owner_key_or_qa_sid_used": false,
+    "a74_pass": false,
+    "b14_or_c5_pass": false,
+    "full_runtime_or_93_pass": false,
+    "product_release_h0_certification_api37_device_pass": false,
+    "cfc_inherited": false
+  },
+  "architecture_v03_convergence": [
+    "Resolve input metadata HOLD and freeze exact release bytes/hash.",
+    "Unify backup-purpose token mapping; use strict lowercase UUIDv4 role regex.",
+    "Replace slash shorthand with exact closed field/type tables and freeze Owner-decision token and medium-token formulas.",
+    "Freeze build module/RECORD exclusion inventory and build_input_manifest_sha256 schema/formula, durability boolean semantics and P1 CNG profile.",
+    "Formally incorporate Item263 e2690 C-01..C-05 A selections and publish controlled machine schemas/diff/validator/vectors before any implementation/freeze."
+  ]
+}

@@ -4601,5 +4601,63 @@
     },
     "recorded_date": "2026-12-30",
     "six_dea_unchanged": true
+  },
+  "item258_262_r3_v02_review": {
+    "qa_item": 262,
+    "design_item": 258,
+    "owner_item": 263,
+    "owner_selection": "OWNER_SELECTED_A_ITEM263_E2690",
+    "status": "QA_HOLD_FEEDBACK_DELIVERED_DRAFT_NOT_RATIFIED_NOT_NORM",
+    "draft_status": "DRAFT_FOR_GOVERNANCE_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "input_bytes_mismatch": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.2.json",
+      "actual_bytes": 10317,
+      "requested_bytes": 10315,
+      "sha256": "60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18",
+      "sha256_matches": true,
+      "action": "QA_HOLD_DO_NOT_RATIFY"
+    },
+    "owner_policy_input_incorporated_in_v02": false,
+    "owner_policy_input_ambiguities": [
+      "C-01 dedicated protected fixed local backup directory; runtime read-only",
+      "C-02 P1 Owner non-exportable Windows/CNG key wrapped encrypted payload",
+      "C-03 at least two independent durable copies, new backup_fact_id on rotation, immutable old facts/audit, audited offline destruction",
+      "C-04 dedicated non-exportable Owner backup-source CNG ECDSA-P256 key plus independent admin key/identity; runtime public membership only",
+      "C-05 fail-closed offline Owner recovery creating a new fact and reauthorization; no automatic proof rebuild or consumption release"
+    ],
+    "qa_disposition_counts": {
+      "CONFIRMED_IN_V0_2_RULE_TEXT": 28,
+      "RESIDUAL_GAP": 11,
+      "OWNER_A_SELECTED_POST_DRAFT_NOT_INCORPORATED": 6
+    },
+    "remaining_gap_ids": [
+      "V02-HOLD-01", "V02-GAP-01", "V02-GAP-02", "V02-GAP-03", "V02-GAP-04", "V02-GAP-05",
+      "V02-GAP-06", "V02-GAP-07", "V02-GAP-08", "V02-GAP-09", "V02-GAP-10"
+    ],
+    "vectors": {
+      "scope": "TEST_ONLY_STDLIB_SCHEMA_RULE_SYNTHETIC_HMAC_PARITY_NOT_RUNTIME",
+      "groups": 10,
+      "PASS": 11,
+      "FAIL": 0,
+      "total": 11,
+      "assertions": 164,
+      "actual_rc": 0,
+      "evidence": "docs/qa/m7-v21/evidence/item262-r3-akey011-v02-vectors.json",
+      "evidence_sha256": "d9bae4825d610441cf569bf463d486e9ad69112106e526adf52e9d92b4007bac"
+    },
+    "real_runtime_cng_acl_custody_durability_a74": "NOT_RUN_UNVERIFIED",
+    "counts_changed": false,
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "b14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false},
+    "c5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"},
+    "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5},
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "feedback": "qa/m7_v21/item262_v02_feedback.json",
+    "report": "docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md",
+    "status_file": "qa/m7_v21/item262_status.json",
+    "six_dea_unchanged": true,
+    "runtime_executed": false,
+    "adapter_written": false,
+    "push": false
   }
 }

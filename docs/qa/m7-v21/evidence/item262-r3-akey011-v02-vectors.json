@@ -1,0 +1,326 @@
+{
+  "authoritative_freeze": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "counts": {
+    "FAIL": 0,
+    "PASS": 11,
+    "assertions": 164,
+    "groups": 10,
+    "total": 11
+  },
+  "draft": {
+    "bytes": 51128,
+    "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.2",
+    "frozen": false,
+    "implemented": false,
+    "is_normative": false,
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.2.md",
+    "sha256": "1d930adfa3fabc9508d0179075b5b82fc3b2e35b4468b655077925289606ee7d",
+    "status": "DRAFT_FOR_GOVERNANCE_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY"
+  },
+  "fixture_scope": "TEST_ONLY_STDLIB_SYNTHETIC_HMAC_PARITY_NO_REAL_KEYS_RESOURCES_RUNTIME",
+  "frozen_6dea_schema_blob": "d6339e03b3790f1d02fcebb362e4fd15ec14244a",
+  "groups": {
+    "1": 2,
+    "10": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 1
+  },
+  "input_metadata": {
+    "owner_brief_bytes": 3763,
+    "owner_brief_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-owner-custody-decision-brief.md",
+    "owner_brief_sha256": "2939e558087fe6df31c9ebd5956d3c92911ae3e591e1308543f92a4ed25f8a1c",
+    "qa_input_status": "QA_HOLD_RESOLUTION_MATRIX_BYTE_MISMATCH",
+    "requested_sha256_matches": true,
+    "resolution_actual_bytes": 10317,
+    "resolution_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.2.json",
+    "resolution_requested_bytes": 10315,
+    "resolution_sha256": "60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18"
+  },
+  "kind": "QA_M7_V21_ITEM262_R3_AKY011_V02_VECTORS",
+  "normative_boundary": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "b14": {
+      "executed": 0,
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "executed": 0,
+      "status": "BLOCKED_RESOURCE_UNAVAILABLE_NOT_RUN"
+    },
+    "draft_ratified": false,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "production_acl_or_custody_verified": false,
+    "production_crypto_or_cng_verified": false,
+    "production_durability_verified": false,
+    "production_enrolled": false,
+    "real_owner_key_used": false,
+    "real_qa_sid_used": false,
+    "revision_frozen": false,
+    "runtime_executed": false,
+    "runtime_implementation_authorized": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    }
+  },
+  "owner_policy_input": {
+    "C-01": "OWNER_DEDICATED_PROTECTED_FIXED_LOCAL_BACKUP_DIRECTORY_RUNTIME_READ_ONLY",
+    "C-02": "P1_OWNER_NONEXPORTABLE_WINDOWS_CNG_KEY_WRAPPED_ENCRYPTED_BACKUP_PAYLOAD",
+    "C-03": "AT_LEAST_TWO_INDEPENDENT_DURABLE_COPIES_NEW_FACT_ON_ROTATION_OFFLINE_AUDITED_DESTRUCTION",
+    "C-04": "DEDICATED_NONEXPORTABLE_OWNER_BACKUP_SOURCE_CNG_ECDSA_P256_KEY_PLUS_INDEPENDENT_ADMIN_KEY_AND_IDENTITY_RUNTIME_PUBLIC_MEMBERSHIP_ONLY",
+    "C-05": "DEFAULT_FAIL_CLOSED_OFFLINE_OWNER_RECOVERY_NEW_BACKUP_FACT_REAUTHORIZATION_NO_AUTO_REBUILD_NO_CONSUMPTION_RELEASE",
+    "is_v02_normative": false,
+    "selection": "OWNER_SELECTED_A_ITEM263_E2690",
+    "v03_incorporation_required": true
+  },
+  "real_resource_vectors": "NOT_RUN/UNVERIFIED",
+  "recorded_date": "2026-12-30",
+  "results": [
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 13,
+      "clauses": [
+        "R3-TB-003",
+        "R3-TB-004",
+        "R3-TB-005"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 1,
+      "observations": [
+        "Synthetic HMAC signature parity is PASS; real CNG/ECDSA-P256 DER is NOT_RUN/UNVERIFIED."
+      ],
+      "scope": "SYNTHETIC_SCHEMA_SIGNATURE_PARITY",
+      "status": "PASS",
+      "title": "PRE_R1 P1 closed bundle and signature core",
+      "vector_id": "V02-QA-001"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-003",
+        "R3-TB-004",
+        "R3-TB-011"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 1,
+      "observations": [
+        "P0 synthetic parity PASS; real Owner ACL/medium custody is NOT_RUN/UNVERIFIED."
+      ],
+      "scope": "SYNTHETIC_SCHEMA_PARITY",
+      "status": "PASS",
+      "title": "LEGACY P0 closed bundle and non-interchangeability",
+      "vector_id": "V02-QA-002"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-001",
+        "R3-TB-005",
+        "R3-TB-010"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 2,
+      "observations": [
+        "Registry/key-membership PASS is synthetic rule parity; actual dedicated Owner CNG key/ACL/custody is NOT_RUN."
+      ],
+      "scope": "SYNTHETIC_RULE_PARITY_NO_REAL_KEYS",
+      "status": "PASS",
+      "title": "Owner identity/source/registry formulas, key membership and role separation",
+      "vector_id": "V02-QA-003"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 18,
+      "clauses": [
+        "R3-TB-001",
+        "R3-TB-002",
+        "R3-TB-007",
+        "R3-TB-008"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 3,
+      "observations": [
+        "Independent Owner-source ceremony and upgrade zero-write are rule-model only; real writer/source cutoff NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_REAL_OS_NOT_RUN",
+      "status": "PASS",
+      "title": "Owner-only mode, canonical cutoff, independent writer and closed requests",
+      "vector_id": "V02-QA-004"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-002",
+        "R3-TB-004",
+        "R3-TB-013"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 4,
+      "observations": [
+        "Static durability/reopen parity only; fsync=false acceptance is an exact draft gap. Real Windows ACL/custody/durable medium NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_WITH_OPEN_DURABILITY_GAP",
+      "status": "PASS",
+      "title": "Receipt/audit/durability observations, role grammar and custody gaps",
+      "vector_id": "V02-QA-005"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 11,
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-013"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 5,
+      "observations": [
+        "Exact generated-module path and build_input_manifest_sha256 schema/formula remain a v0.3 gap; loader real build/override NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_WITH_BUILD_BOUNDARY_GAP",
+      "status": "PASS",
+      "title": "External pin hash, exclude-self build identity, P0/P1 and override rejection",
+      "vector_id": "V02-QA-006"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 14,
+      "clauses": [
+        "R3-TB-005",
+        "R3-TB-009",
+        "R3-TB-010",
+        "R3-TB-014"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 6,
+      "observations": [
+        "Protected authorizations are rule-model parity; actual Owner issuer runtime and durable ledger write NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_REAL_ISSUER_NOT_RUN",
+      "status": "PASS",
+      "title": "No proof signature, auth hash split, protected proof pins and monotonic consumption",
+      "vector_id": "V02-QA-007"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 36,
+      "clauses": [
+        "R3-TB-008",
+        "R3-TB-009",
+        "R3-TB-010",
+        "R3-TB-012"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 7,
+      "observations": [
+        "Closed state/result vectors PASS as rules; journaled protected upgrade is not executed."
+      ],
+      "scope": "RULE_PARITY_REAL_JOURNAL_NOT_RUN",
+      "status": "PASS",
+      "title": "Pre-r1 11 phases, four output roles, rollback guards and closed results",
+      "vector_id": "V02-QA-008"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 16,
+      "clauses": [
+        "R3-TB-011",
+        "R3-TB-014"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 8,
+      "observations": [
+        "Frozen 6dea blob d6339e03... read-only comparison PASS; migration runtime/journal regression is NOT_RUN."
+      ],
+      "scope": "READONLY_6DEA_COMPARISON_AND_RULE_PARITY",
+      "status": "PASS",
+      "title": "Frozen 6dea 32-field crosswalk, 13 phases, 11 rollback steps, six roles and armed/dispatched",
+      "vector_id": "V02-QA-009"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 12,
+      "clauses": [
+        "R3-TB-001",
+        "R3-TB-003",
+        "R3-TB-006",
+        "R3-TB-008",
+        "R3-TB-012",
+        "R3-TB-013",
+        "R3-TB-014"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 9,
+      "observations": [
+        "ABI/leak and TEST_ONLY Owner policy vectors are not runtime/A74 PASS; real key/profile/resource remains NOT_RUN."
+      ],
+      "scope": "BOUNDARY_POLICY_PARITY_NOT_RUNTIME_PASS",
+      "status": "PASS",
+      "title": "ABI injection/leak boundary and Owner Item263 e2690 A policy-input scope",
+      "vector_id": "V02-QA-010"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 17,
+      "clauses": [
+        "R3-TB-015",
+        "R3-TB-016"
+      ],
+      "expected": "EXPECTED_QA_RULE_OUTCOME_OBSERVED",
+      "expected_rc": 0,
+      "group": 10,
+      "observations": [
+        "Item258/v0.2 oracle parity is not runtime/A74 PASS; Owner Item256 limitation and 6dea freeze unchanged; no real key/profile/resource used."
+      ],
+      "scope": "GOVERNANCE_AND_COVERAGE_NOT_RUNTIME_PASS",
+      "status": "PASS",
+      "title": "45-ID metadata HOLD, Item256 counts, 6dea-unchanged regression boundary and coverage meta-check",
+      "vector_id": "V02-QA-011"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_SELF_TEST"
+}

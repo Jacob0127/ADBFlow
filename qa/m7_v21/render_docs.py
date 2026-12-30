@@ -40,6 +40,13 @@ def main() -> int:
             if isinstance(matrix.get("item255_256_owner_decisions"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item258/262 | R3 v0.2={code(matrix['item258_262_r3_v02_review']['status'])}; owner input={code(matrix['item258_262_r3_v02_review']['owner_selection'])}; vectors={matrix['item258_262_r3_v02_review']['vectors']['PASS']}/{matrix['item258_262_r3_v02_review']['vectors']['total']} ({code(matrix['item258_262_r3_v02_review']['vectors']['scope'])}); real runtime/A74=NOT_RUN_UNVERIFIED |",
+            ]
+            if isinstance(matrix.get("item258_262_r3_v02_review"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",
