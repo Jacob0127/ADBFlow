@@ -3044,6 +3044,21 @@
     "evidence": "docs/qa/m7-v21/evidence/item277-stage5k-independent-audit.json", "report": "docs/qa/m7-v21/runtime-preliminary-abi-369634a8-report.md", "status_file": "qa/m7_v21/item277_stage5k_status.json",
     "runtime_executed": false, "adapter_written": false
   },
+  "current_item278_r3_v045_candidate_review": {
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "exact_tip": "5e8e600751b9527c91468784413c7d381b7cc15c", "exact_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+    "machine_subject": "e1a055fa859c2b456658286a87145ab3d8c33b9d", "machine_subject_tree": "2e358270403d14f91d7a9924d044df8246415b80",
+    "verdict": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW", "status": "QA_REVIEW_ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW_R3_AKEY011_V045",
+    "findings": [],
+    "remediation": {"QA-V044-HOLD-01": "CLOSED_INDEPENDENT_QA_V045", "QA-V044-HOLD-02": "CLOSED_INDEPENDENT_QA_V045", "QA-V044-HOLD-03": "CLOSED_INDEPENDENT_QA_V045"},
+    "schema": {"dialect": "2020-12", "definitions": 57, "record_types": 25, "all_typed_objects_closed": true},
+    "vectors": {"PASS": 362, "total": 362, "accept": 50, "reject": 312, "assertions": 1373},
+    "closed_gate": {"shipped_cases": 185, "qa_owned_adversarial_cases": 4350, "qa_false_accepts": 0},
+    "evidence": "docs/qa/m7-v21/evidence/item278-r3-akey011-v045-independent-audit.json", "report": "docs/qa/m7-v21/runtime-qa-item278-r3-akey011-v045-contract-candidate-review.md",
+    "feedback": "qa/m7_v21/item278_r3_v045_feedback.json", "status_file": "qa/m7_v21/item278_status.json",
+    "qa_signoff": "PENDING_NOT_SIGNED", "frozen": false, "normative": false, "new_tag_created": false, "runtime_authorized": false,
+    "runtime_executed": false, "adapter_written": false
+  },
   "recorded_date": "2026-12-30",
   "ruling": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
   "schema_version": "1.0",

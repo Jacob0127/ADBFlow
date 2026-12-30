@@ -1,0 +1,161 @@
+{
+  "adapter_written": false,
+  "authority": {
+    "architecture_review_literal": "PENDING_AFTER_QA_REWORK",
+    "candidate_manifest_qa_signoff_literal": "PENDING_RE_REVIEW_AFTER_V045",
+    "candidate_status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+  "candidate_modified": false,
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "cfc_inheritance": false,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "r3_v045_candidate_nonnormative": true,
+    "r3_v045_candidate_unfrozen": true,
+    "r3_v045_runtime_authorized": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence": {
+    "audit_json": {
+      "bytes": 188919,
+      "path": "docs/qa/m7-v21/evidence/item278-r3-akey011-v045-independent-audit.json",
+      "sha256": "f901d3eed3ff1deb9b0cdeb25a79e3ef8bb138dca7b4c044971d7e9d5aec1be0"
+    },
+    "audit_script": {
+      "bytes": 82059,
+      "path": "qa/m7_v21/item278_r3_v045_candidate_audit.py",
+      "sha256": "b5b8d97eba98bc17f3f851bede946382db7c251b21fe6498de1c7b40fee55e13"
+    },
+    "feedback": {
+      "bytes": 22757,
+      "path": "qa/m7_v21/item278_r3_v045_feedback.json",
+      "sha256": "e3d3ea2a9a6f360a1d3861a29545b4682867a42bbeb21f974561dfac8e2e2025"
+    },
+    "report": {
+      "bytes": 16277,
+      "path": "docs/qa/m7-v21/runtime-qa-item278-r3-akey011-v045-contract-candidate-review.md",
+      "sha256": "e1fac839628689c9d24c9b7672f0815ec4e619c9f9f441cc9c0c03a1e6ec7dca"
+    }
+  },
+  "exact_tip": "5e8e600751b9527c91468784413c7d381b7cc15c",
+  "exact_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+  "findings": [],
+  "frozen_or_architecture_modified": false,
+  "key_results": {
+    "accept": 50,
+    "assertions": 1373,
+    "changed_files_base_to_tip": 117,
+    "classified_vectors": 362,
+    "crosswalk_rows": 53,
+    "git_diff_check_rc": 0,
+    "matrix_types": 25,
+    "noncanonical_audit_raw_exact_rejects": 9,
+    "protected_blobs_equal": 55,
+    "qa_false_accepts": 0,
+    "qa_schema_invalid_mutations": 4350,
+    "reject": 312,
+    "schema_definitions": 57,
+    "schema_pointers_resolved": 208,
+    "schema_record_types": 25,
+    "supplemental_closed_schema_vectors": 185,
+    "unittest_methods": 125,
+    "vector_passed": 362,
+    "vectors": 362
+  },
+  "kind": "QA_M7_V21_ITEM278_R3_AKEY011_V045_STATUS",
+  "machine_subject": "e1a055fa859c2b456658286a87145ab3d8c33b9d",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync and physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime",
+    "A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37",
+    "formal QA signoff"
+  ],
+  "push": false,
+  "qa_item": 278,
+  "qa_regressions": {
+    "harness_selftest": {
+      "pass": 23,
+      "rc": 0,
+      "total": 23
+    },
+    "item253_selftest": {
+      "pass": 15,
+      "rc": 0,
+      "total": 15
+    },
+    "owner_final_status_selftest": {
+      "pass": 28,
+      "rc": 0,
+      "total": 28
+    },
+    "qa_output_paths_selftest": {
+      "assertions": 49,
+      "pass": 11,
+      "rc": 0,
+      "total": 11
+    },
+    "qa_selftest": {
+      "pass": 23,
+      "rc": 0,
+      "total": 23
+    },
+    "r3_akey011_v04_selftest": {
+      "assertions": 211,
+      "groups": 10,
+      "pass": 18,
+      "rc": 0,
+      "total": 18
+    },
+    "resource_selftest": {
+      "pass": 21,
+      "rc": 0,
+      "total": 21
+    },
+    "runtime_delivery_selftest": {
+      "pass": 59,
+      "rc": 0,
+      "total": 59
+    }
+  },
+  "recorded_date": "2026-12-31",
+  "remediation": {
+    "QA-V044-HOLD-01": "CLOSED_INDEPENDENT_QA_V045",
+    "QA-V044-HOLD-02": "CLOSED_INDEPENDENT_QA_V045",
+    "QA-V044-HOLD-03": "CLOSED_INDEPENDENT_QA_V045"
+  },
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "verdict": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW"
+}

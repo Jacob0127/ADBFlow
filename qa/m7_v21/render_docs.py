@@ -110,6 +110,13 @@ def main() -> int:
             if isinstance(matrix.get("item277_stage5k_369634a8_preliminary"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item278 | R3 v0.4.5 contract candidate={code(matrix['item278_r3_akey011_v045_candidate_review']['verdict'])}; tip={code(matrix['item278_r3_akey011_v045_candidate_review']['exact_tip'])}; schema/types={matrix['item278_r3_akey011_v045_candidate_review']['schema']['record_types']}; vectors={matrix['item278_r3_akey011_v045_candidate_review']['vectors']['PASS']}/{matrix['item278_r3_akey011_v045_candidate_review']['vectors']['total']}; findings={len(matrix['item278_r3_akey011_v045_candidate_review']['findings'])}; no QA signoff/freeze |",
+            ]
+            if isinstance(matrix.get("item278_r3_akey011_v045_candidate_review"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",

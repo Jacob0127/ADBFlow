@@ -4952,5 +4952,39 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item278_r3_akey011_v045_candidate_review": {
+    "qa_item": 278,
+    "status": "QA_REVIEW_ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW_R3_AKEY011_V045",
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "exact_tip": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "exact_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+    "machine_subject": "e1a055fa859c2b456658286a87145ab3d8c33b9d",
+    "machine_subject_tree": "2e358270403d14f91d7a9924d044df8246415b80",
+    "base": "6dea75f225b86252130b02be914828727a85187a",
+    "verdict": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW",
+    "findings": [],
+    "remediation": {
+      "QA-V044-HOLD-01": "CLOSED_INDEPENDENT_QA_V045",
+      "QA-V044-HOLD-02": "CLOSED_INDEPENDENT_QA_V045",
+      "QA-V044-HOLD-03": "CLOSED_INDEPENDENT_QA_V045"
+    },
+    "schema": {"dialect": "2020-12", "definitions": 57, "record_types": 25, "all_typed_objects_closed": true},
+    "vectors": {"PASS": 362, "FAIL": 0, "total": 362, "accept": 50, "reject": 312, "assertions": 1373, "rc": 0},
+    "unittest": {"methods": 125, "rc": 0},
+    "closed_gate": {"top_level_cases": 175, "nested_cases": 10, "total_cases": 185, "qa_owned_adversarial_cases": 4350, "qa_false_accepts": 0, "rc": 0},
+    "crosswalk": {"resolutions": 45, "gaps": 8, "obligations": 5, "rows": 53, "schema_pointers_checked": 208, "classified_vectors": 362, "supplemental_closed_schema_vectors": 185},
+    "evidence": "docs/qa/m7-v21/evidence/item278-r3-akey011-v045-independent-audit.json",
+    "evidence_sha256": "f901d3eed3ff1deb9b0cdeb25a79e3ef8bb138dca7b4c044971d7e9d5aec1be0",
+    "feedback": "qa/m7_v21/item278_r3_v045_feedback.json",
+    "feedback_sha256": "e3d3ea2a9a6f360a1d3861a29545b4682867a42bbeb21f974561dfac8e2e2025",
+    "report": "docs/qa/m7-v21/runtime-qa-item278-r3-akey011-v045-contract-candidate-review.md",
+    "report_sha256": "e1fac839628689c9d24c9b7672f0815ec4e619c9f9f441cc9c0c03a1e6ec7dca",
+    "status_file": "qa/m7_v21/item278_status.json",
+    "authority": {"qa_signoff": "PENDING_NOT_SIGNED", "frozen": false, "normative": false, "new_tag_created": false, "runtime_authorized": false},
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }

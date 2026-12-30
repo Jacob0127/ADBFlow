@@ -1,0 +1,5766 @@
+{
+  "adapter_written": false,
+  "artifacts": {
+    "all_117_blob_worktree_equal": true,
+    "authored_cr_paths": [],
+    "authored_path_count": 32,
+    "authored_trailing_whitespace_paths": [],
+    "crlf_paths": {
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json": {
+        "cr": 25,
+        "lf": 25
+      },
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md": {
+        "cr": 1,
+        "lf": 1
+      },
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md": {
+        "cr": 123,
+        "lf": 219
+      },
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md": {
+        "cr": 139,
+        "lf": 228
+      },
+      "docs/phase1/r3-akey011/inputs/v04-manifest.json": {
+        "cr": 132,
+        "lf": 132
+      },
+      "docs/phase1/r3-akey011/inputs/v04-matrix.json": {
+        "cr": 542,
+        "lf": 542
+      },
+      "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json": {
+        "cr": 349,
+        "lf": 349
+      },
+      "tests/r3_akey011/vector-run-results-v0.4.1.json": {
+        "cr": 765,
+        "lf": 765
+      },
+      "tests/r3_akey011/vector-run-results-v0.4.2.json": {
+        "cr": 765,
+        "lf": 765
+      }
+    },
+    "declared_post_subject_manifest_plus_evidence": [
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+      "tools/r3_akey011/build_evidence_enclosure_v045.py"
+    ],
+    "envelope_tracked_inputs": [
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v045.py",
+        "role": "builder"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+        "role": "contract"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+        "role": "crosswalk"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+        "role": "legacy_diff"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+        "role": "manifest"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+        "role": "report"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+        "role": "schema"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.5.json",
+        "role": "vector_results"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/vectors-v0.4.5.json",
+        "role": "vectors"
+      }
+    ],
+    "evidence_files": [
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md"
+      }
+    ],
+    "file_inventory": [
+      {
+        "bom": false,
+        "bytes": 2451,
+        "cr": 0,
+        "lf": 25,
+        "nul": false,
+        "path": ".gitattributes",
+        "sha256": "8fe2ae9fb19b77511231a5f59490ebe08da3f4ca31232c6001efb59be34d62af",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 8,
+        "cr": 0,
+        "lf": 1,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/.gitattributes",
+        "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 17473,
+        "cr": 0,
+        "lf": 586,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.1.json",
+        "sha256": "9efcedaf45aca3cc8efa8b0e643723446424fab0f1858d5fd5b936384caba9c4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 966,
+        "cr": 25,
+        "lf": 25,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+        "sha256": "a651a09dc6177e31a84a35afa5c69038603be268238b47811b31aee39b96719c",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 40713,
+        "cr": 0,
+        "lf": 1303,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.3.json",
+        "sha256": "1e6349aef4bf50eb9176ab565b62978b7513d1662c5b9fb8c861760e7bcf0ecf",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 45710,
+        "cr": 0,
+        "lf": 1423,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.4.json",
+        "sha256": "4b9b46ff9ff81e19a53adb4d00732e3121e629dcb4f907e3e9b79b15778b9c9b",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 98347,
+        "cr": 0,
+        "lf": 3056,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+        "sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11429,
+        "cr": 0,
+        "lf": 379,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-manifest.json",
+        "sha256": "ae85b3ce6d52deabfad1b4a83082362402d84e2b296d74020267086d2f3803c9",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2749,
+        "cr": 0,
+        "lf": 30,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.1.md",
+        "sha256": "32bcde336e1d81464dadf88b6b03706f9fb31c2e8979fb684df070b62633960d",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 292,
+        "cr": 1,
+        "lf": 1,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+        "sha256": "79bcff5e29e425b596dc1e91b65e87e91c83c4fa3aa41ee0c9310c2017e40656",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 4505,
+        "cr": 0,
+        "lf": 57,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.3.md",
+        "sha256": "91a883058aef09f807a9878d13f0425664757f4a6fb9178d17a16aad2d5c7319",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 5108,
+        "cr": 0,
+        "lf": 64,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.4.md",
+        "sha256": "a7830aae4c3f5a43e4ade6e67767f1e8a413a4a145530710e4494086f545c479",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 5167,
+        "cr": 0,
+        "lf": 67,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+        "sha256": "54d501df1388249e29cea28d12136f9b56a2bfa7f510155b46df3bba746dd0ef",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2286,
+        "cr": 0,
+        "lf": 27,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/candidate-review-report.md",
+        "sha256": "b4a901dbd8476c10f8ef1298b82cdf86f2f4a6cfbf29086e359f99a303f7a419",
+        "trailing_whitespace_lines": 1,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 15654,
+        "cr": 0,
+        "lf": 193,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.0.md",
+        "sha256": "b83c160c12ae8046394d59dda329d791b443c65e4e5248c4d651a2b31ea2b755",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 16601,
+        "cr": 0,
+        "lf": 193,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.1.md",
+        "sha256": "d8f7d8f90e4bbf5532b2c26e0411be65053480a1d913b87d44fc66120626ef1f",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 16601,
+        "cr": 0,
+        "lf": 193,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.2.md",
+        "sha256": "0aa54610ab43adc8302676ca7c6a198dbfb87fd1e81b03b3cb3a07ea4bff79e2",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19624,
+        "cr": 123,
+        "lf": 219,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+        "sha256": "c2fbf22bc81fe7c3829c3c06213e7f0819a8334798d9d41aaf6e1a4a8bcf20db",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 20540,
+        "cr": 139,
+        "lf": 228,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+        "sha256": "dc035e24fa86a3a6c69ecdc7d25bb3f465457bab597f3f296888ea59eb37c183",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 22082,
+        "cr": 0,
+        "lf": 247,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+        "sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 29052,
+        "cr": 0,
+        "lf": 1008,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.1.json",
+        "sha256": "b01d350f71c9072f599abb2a4fd69d9f38ffa14da67e87c5f830d9c25598bd6c",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 29052,
+        "cr": 0,
+        "lf": 1008,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.2.json",
+        "sha256": "b01d350f71c9072f599abb2a4fd69d9f38ffa14da67e87c5f830d9c25598bd6c",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 174869,
+        "cr": 0,
+        "lf": 5360,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.3.json",
+        "sha256": "41b97115bfd29bb1d957b5000f24467aff9c484b4035fd977643373af1d69a15",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 181841,
+        "cr": 0,
+        "lf": 5549,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.4.json",
+        "sha256": "f901c3a45473c2943dd3cc6f4cab9e1225ecfee5227f7480abb1a685140f9d24",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 220576,
+        "cr": 0,
+        "lf": 6522,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+        "sha256": "f80b37fdc7cd96ebe8a4298b2d3b189c39692b216f72aa5383410d4e430906b4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 30361,
+        "cr": 0,
+        "lf": 1026,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/crosswalk.json",
+        "sha256": "6a8a66bbdd0223378aa39d00a2a50300b16e746c228d80bf037cf858ba02b069",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 64130,
+        "cr": 0,
+        "lf": 1186,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+        "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 50215,
+        "cr": 0,
+        "lf": 466,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+        "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 9035,
+        "cr": 0,
+        "lf": 62,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+        "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 14313,
+        "cr": 0,
+        "lf": 447,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+        "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 5542,
+        "cr": 0,
+        "lf": 35,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/v04-cover.md",
+        "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 34612,
+        "cr": 0,
+        "lf": 171,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+        "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5",
+        "trailing_whitespace_lines": 2,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 5866,
+        "cr": 132,
+        "lf": 132,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+        "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19684,
+        "cr": 542,
+        "lf": 542,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+        "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2635,
+        "cr": 0,
+        "lf": 21,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+        "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11847,
+        "cr": 349,
+        "lf": 349,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+        "sha256": "a91d8dc28ebee31927bee65f5afeaddae418ae99564370cb3ca9ef9cf907dfde",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 12466,
+        "cr": 0,
+        "lf": 381,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+        "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11510,
+        "cr": 0,
+        "lf": 349,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff.json",
+        "sha256": "b24f8b32114835524f6ded1d3fa08365ef12bab121c8b95b3075460defdbffd9",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 155272,
+        "cr": 0,
+        "lf": 5841,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.0.schema.json",
+        "sha256": "af1607165711b8e268dc1166ef8f640452d13cc24062568be1b0e59bbedd9d1e",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 158213,
+        "cr": 0,
+        "lf": 5951,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.1.schema.json",
+        "sha256": "56c10dcc5decbe648bd02ce3ee8652291f51d7d816b57124fa5e9f57c3e3b6f4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 158213,
+        "cr": 0,
+        "lf": 5951,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.2.schema.json",
+        "sha256": "56c10dcc5decbe648bd02ce3ee8652291f51d7d816b57124fa5e9f57c3e3b6f4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 158213,
+        "cr": 0,
+        "lf": 5951,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.3.schema.json",
+        "sha256": "927c2766c83ee09886a5abb779d28b8985403db67565a46989efc034183d660f",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 158213,
+        "cr": 0,
+        "lf": 5951,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json",
+        "sha256": "c5210f8ff6ccafdc3c23b0bdf13951d8ee2d185183f425049de376f3aa0789c3",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 158213,
+        "cr": 0,
+        "lf": 5951,
+        "nul": false,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+        "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 8,
+        "cr": 0,
+        "lf": 1,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/.gitattributes",
+        "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 250,
+        "cr": 0,
+        "lf": 6,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/__init__.py",
+        "sha256": "c6e8df34f32708649b916b1d8e85799990abd678163c2ab4a615fb1af66e929e",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11601,
+        "cr": 0,
+        "lf": 304,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/canonical.py",
+        "sha256": "4379da735fdbbd3a36683d6a9dd2d5e2f354028879492f9a5e8362736cfea068",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 63217,
+        "cr": 0,
+        "lf": 835,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/corpus.py",
+        "sha256": "b6e69fd0827b1c07416d79fe959980c708e47b50fcfbc6ffa3e84a8396de8323",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 17221,
+        "cr": 0,
+        "lf": 112,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/fixtures.py",
+        "sha256": "82898fac28cb1f772fe6d35a5c045b0e4a4fa87deb4523d75763c68fbb04b9c7",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 101734,
+        "cr": 0,
+        "lf": 1308,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/oracle.py",
+        "sha256": "9a939d9ae74e90c71ea61a0f20145a811ff1d73d6ffb39a0e94e6571b8711222",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 239275,
+        "cr": 0,
+        "lf": 2444,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/oracle_closed_v045.py",
+        "sha256": "c6538d6ebb257e3c187d48d3e84913438fb43dca3943d1b1f2ef2dabd2cc04b9",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6387,
+        "cr": 0,
+        "lf": 125,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/schema.py",
+        "sha256": "54e30e05f522a2d10b8a12b007c6596ff7e7f0bf0089f78214d509f6f1e98de0",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 1324,
+        "cr": 0,
+        "lf": 31,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/synthetic.py",
+        "sha256": "2a1eba1f7ddf1e89fb942b23570fb107bd728dae5bf2a5f26d2e19fd7f6ec979",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 149371,
+        "cr": 0,
+        "lf": 1745,
+        "nul": false,
+        "path": "src/adbflow/r3_akey011/validator.py",
+        "sha256": "c3830652788b716f28895452943bed8ae4b8b3cadeb05b25e3f58b827a9ea157",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 8,
+        "cr": 0,
+        "lf": 1,
+        "nul": false,
+        "path": "tests/r3_akey011/.gitattributes",
+        "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 47,
+        "cr": 0,
+        "lf": 1,
+        "nul": false,
+        "path": "tests/r3_akey011/__init__.py",
+        "sha256": "12393d5edc3589aa057af1daea61260eee38483b3d26ca1f28eda350222c8b12",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 17944,
+        "cr": 0,
+        "lf": 167,
+        "nul": false,
+        "path": "tests/r3_akey011/test_contract_candidate.py",
+        "sha256": "825df5ee98b76c125039110c4910880d29c15502e6907abba2773946c1b830d6",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2052,
+        "cr": 0,
+        "lf": 24,
+        "nul": false,
+        "path": "tests/r3_akey011/test_v042.py",
+        "sha256": "981ee9733f8af69dc88c6aadc0dc497124733cd4713a2d9c9f2664e06e2a544a",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3056,
+        "cr": 0,
+        "lf": 63,
+        "nul": false,
+        "path": "tests/r3_akey011/test_v043.py",
+        "sha256": "bb5c7edb5c19f50a7d3ffff8923e2967be46c6adaa0e70e7354af499f9ab8cbd",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3326,
+        "cr": 0,
+        "lf": 65,
+        "nul": false,
+        "path": "tests/r3_akey011/test_v044.py",
+        "sha256": "9ef0dba922e32afb268312e9be06a828c4c6bf32eee95f56cf49def4fd31f92e",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 4008,
+        "cr": 0,
+        "lf": 77,
+        "nul": false,
+        "path": "tests/r3_akey011/test_v045.py",
+        "sha256": "46314f2fe82417104d21ae49abce883e88adff14d2305d0ea1e365b379ca6cb5",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 16680,
+        "cr": 765,
+        "lf": 765,
+        "nul": false,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.1.json",
+        "sha256": "8fb3293d2b2088310cc44c7b52000a9329e14f922d8a19ca78ca972838408380",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 16728,
+        "cr": 765,
+        "lf": 765,
+        "nul": false,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.2.json",
+        "sha256": "b7de09b06cf1820900f311e4aac8a44be7fa255bc7889075eabad95cf38a747f",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 498204,
+        "cr": 0,
+        "lf": 16957,
+        "nul": false,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.3.json",
+        "sha256": "39dc6c6d1d37827c2e671d81937fa2aec09c60e7f56bd91a426b8eb3c62d41eb",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 534136,
+        "cr": 0,
+        "lf": 18124,
+        "nul": false,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.4.json",
+        "sha256": "c1792b86003bb87291de7a2dac6a1ac3e9d8a0cba67eb33a4cd45ae7445844ef",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 825446,
+        "cr": 0,
+        "lf": 28544,
+        "nul": false,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.5.json",
+        "sha256": "88b2d28dd45b64c4ed6e0dbe727b8a5f27120b7a0d6e64f143e97fba7d7f79fb",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 53546,
+        "cr": 0,
+        "lf": 2115,
+        "nul": false,
+        "path": "tests/r3_akey011/vectors-v0.4.1.json",
+        "sha256": "6f1a73c2e0ef5fff0e0f417ad87569b01c45fe7f124081d89ae1d06efd0d3144",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 143964,
+        "cr": 0,
+        "lf": 5576,
+        "nul": false,
+        "path": "tests/r3_akey011/vectors-v0.4.3.json",
+        "sha256": "04295d5ace38a0c5cc9316a628c2e4170f65736a605f2bacba7d9f0b1cb73968",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 186075,
+        "cr": 0,
+        "lf": 6020,
+        "nul": false,
+        "path": "tests/r3_akey011/vectors-v0.4.4.json",
+        "sha256": "a769fb3f626d7ffcdc4244151e0b7f89d0a300a9f25bbad78e03ac7141501e90",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 345518,
+        "cr": 0,
+        "lf": 12702,
+        "nul": false,
+        "path": "tests/r3_akey011/vectors-v0.4.5.json",
+        "sha256": "989564693f6c902b3d91d932b3ecb12061e937348ac1a0a60e54a5434dc90841",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 22382,
+        "cr": 0,
+        "lf": 692,
+        "nul": false,
+        "path": "tests/r3_akey011/vectors.json",
+        "sha256": "3e7216a455ae60d74f1989fcff51a75d8d9193a4407c03c3cbd19fbea9dec201",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 8,
+        "cr": 0,
+        "lf": 1,
+        "nul": false,
+        "path": "tools/r3_akey011/.gitattributes",
+        "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6196,
+        "cr": 0,
+        "lf": 47,
+        "nul": false,
+        "path": "tools/r3_akey011/build_evidence_enclosure.py",
+        "sha256": "eddfbae72c1247910a98ff32ce3347d4aa7f19115a25faea562d6d9765757e01",
+        "trailing_whitespace_lines": 1,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6944,
+        "cr": 0,
+        "lf": 50,
+        "nul": false,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v041.py",
+        "sha256": "fc97ca2abb62e54f4798f2b76d073c4888710d3a24c5b1424d9237083a4c057d",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 14405,
+        "cr": 0,
+        "lf": 198,
+        "nul": false,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v043.py",
+        "sha256": "cd9bdf64abea2bb63549d2a7cc17d8b31a3ed00af2ee9dbb6c1c7bf92fe03989",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 17105,
+        "cr": 0,
+        "lf": 232,
+        "nul": false,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v044.py",
+        "sha256": "2fce5721a2a2ae56b79c5471afdd5c654c95891cd10c57ae69cebe083763eac2",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19144,
+        "cr": 0,
+        "lf": 255,
+        "nul": false,
+        "path": "tools/r3_akey011/build_evidence_enclosure_v045.py",
+        "sha256": "d2ba04d80443760e1e40733a39b3dd4526ce32648c6448bfbe782e586f4c7812",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6082,
+        "cr": 0,
+        "lf": 102,
+        "nul": false,
+        "path": "tools/r3_akey011/build_review_envelope_v044.py",
+        "sha256": "8d7b6f093ac22c9c5d9af791a957437ffd0c390faf29c6408bd96860577c756b",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6546,
+        "cr": 0,
+        "lf": 110,
+        "nul": false,
+        "path": "tools/r3_akey011/build_review_envelope_v045.py",
+        "sha256": "93cf9e5eea4d108c2282b2621a3c14f5ee45032c06c767dca36b0165af3bdc6d",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 4567,
+        "cr": 0,
+        "lf": 84,
+        "nul": false,
+        "path": "tools/r3_akey011/check_clean_checkout_v043.py",
+        "sha256": "014516d68732b0b7151270f20233d3b3a29ea0eb10c230aa8434069147dc4acb",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 4567,
+        "cr": 0,
+        "lf": 84,
+        "nul": false,
+        "path": "tools/r3_akey011/check_clean_checkout_v044.py",
+        "sha256": "014516d68732b0b7151270f20233d3b3a29ea0eb10c230aa8434069147dc4acb",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 4595,
+        "cr": 0,
+        "lf": 84,
+        "nul": false,
+        "path": "tools/r3_akey011/check_clean_checkout_v045.py",
+        "sha256": "4555ffc79c49e96d743ebdd3a52cbd5d2e35803a736c62aa91de24ea3d98d574",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3793,
+        "cr": 0,
+        "lf": 69,
+        "nul": false,
+        "path": "tools/r3_akey011/check_closed_gate_v045.py",
+        "sha256": "a66c7615df8c301f713ca80f5e313253f074006441ed6e6e991ef0f5f18b6db6",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 7557,
+        "cr": 0,
+        "lf": 117,
+        "nul": false,
+        "path": "tools/r3_akey011/check_coverage_v043.py",
+        "sha256": "60f2394a3f5d75ee0e2818495833b208d368a4b5a038ae3d3a363b383faf6bc6",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 10513,
+        "cr": 0,
+        "lf": 164,
+        "nul": false,
+        "path": "tools/r3_akey011/check_coverage_v044.py",
+        "sha256": "db265a95c811a20da9e7d43980671bd88ee92a4adb8ba6de8a0ba6ff7b095da9",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 13898,
+        "cr": 0,
+        "lf": 217,
+        "nul": false,
+        "path": "tools/r3_akey011/check_coverage_v045.py",
+        "sha256": "3e844c5e9a28d293cb1746a4531092a387063712a3e22659c82c13b64bda7bea",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 5879,
+        "cr": 0,
+        "lf": 118,
+        "nul": false,
+        "path": "tools/r3_akey011/check_manifest_accounting_v044.py",
+        "sha256": "8ab839284031a23a6e6664ed0ea0da5c003cb4836db11cfa7058351e3b716a86",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 7165,
+        "cr": 0,
+        "lf": 139,
+        "nul": false,
+        "path": "tools/r3_akey011/check_manifest_accounting_v045.py",
+        "sha256": "381dea202b6658ce0e899b39da5c0272cbb046cf54fe4466f8c61f18ad67aa84",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3090,
+        "cr": 0,
+        "lf": 62,
+        "nul": false,
+        "path": "tools/r3_akey011/check_noncanonical_audit_cli_v044.py",
+        "sha256": "fe76a41ecf9f80a4b9b7c541dc4380d8461e41f9179d2ef0954142b6374ef418",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3090,
+        "cr": 0,
+        "lf": 62,
+        "nul": false,
+        "path": "tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+        "sha256": "b7dbc021342405148d7ae0dc4941978dca9557c2dc89f0927b9ee908c24a2677",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6268,
+        "cr": 0,
+        "lf": 112,
+        "nul": false,
+        "path": "tools/r3_akey011/check_workspace_hygiene_v045.py",
+        "sha256": "8965266e2bb9b9fe160afe5e61c4ca14e05066f1b2e554bc17d7ebda8d9e9584",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 8271,
+        "cr": 0,
+        "lf": 126,
+        "nul": false,
+        "path": "tools/r3_akey011/crosswalk_contract_v045.py",
+        "sha256": "2608c030bc6b3adb45cb8e8c96d566ea0d8c6c6155c406c81c52e1248d7f30e1",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 7562,
+        "cr": 0,
+        "lf": 52,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_crosswalk_v041.py",
+        "sha256": "d1bf00d453a0df69d3aa91ad18ca427808731e84a48e3450e672c35963410b0a",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6276,
+        "cr": 0,
+        "lf": 106,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_crosswalk_v043.py",
+        "sha256": "48cccdf53d25d161c02c8c0177bff48323aab7376f5a9cc574111b9fbaecdefa",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6538,
+        "cr": 0,
+        "lf": 108,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_crosswalk_v044.py",
+        "sha256": "69d1f69ce4c88201ed1141527baa093ce69577decc4e5be5697f3d1df5039f5c",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6780,
+        "cr": 0,
+        "lf": 112,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_crosswalk_v045.py",
+        "sha256": "49b7ddb43c82c92b7ea265c01e2b7016802dacfe448033c8b15d0c7a57198442",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 12652,
+        "cr": 0,
+        "lf": 126,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_evidence.py",
+        "sha256": "e0538140462f75c5b4b1b59d0da8969c5d0dc73579ef591dfa6b8e28d85d1692",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3881,
+        "cr": 0,
+        "lf": 66,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_legacy_diff_v045.py",
+        "sha256": "aa4023d38f3a6a07e4ebe8dd7eb30c739ccb8ad2cceea97e44c71cd670ae9ce6",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 6129,
+        "cr": 0,
+        "lf": 154,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_oracle_closed_v045.py",
+        "sha256": "ec51a4c4be1db2e251dd72221ef7777c0c1b31831a3dd06ca793b1c920e5bbaf",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 806,
+        "cr": 0,
+        "lf": 17,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_schema_v043.py",
+        "sha256": "2a9cb4620e477453784b42b2a0ff356c89ddeeb080aecb80b5a546637bafaab4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 806,
+        "cr": 0,
+        "lf": 17,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_schema_v044.py",
+        "sha256": "2e49c32ed00b1201478c4b036158949c0b9f867efca60efc3847f65d058c2028",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 806,
+        "cr": 0,
+        "lf": 17,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_schema_v045.py",
+        "sha256": "5abb90b19d4e7048d186fe9096f80bfc64f0caa977dee01da783216f2a641446",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 57227,
+        "cr": 0,
+        "lf": 681,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_schemas.py",
+        "sha256": "5b801896c30064c821f377283ee4d9f1d68c34101998fc5462c3e5b2407a4fdb",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11956,
+        "cr": 0,
+        "lf": 38,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_vectors.py",
+        "sha256": "d71a07c1edd91adce35074b8b34612431e023dfc8fcb5417f1ebfdbc2d7985fd",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 25041,
+        "cr": 0,
+        "lf": 334,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_vectors_v043.py",
+        "sha256": "ea57c4343d319bb0d3126f58db455b662fee0654cb94bdfc342978225c96f670",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 28011,
+        "cr": 0,
+        "lf": 374,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_vectors_v044.py",
+        "sha256": "5a088731db9ff4af87068347ec31b5491869f489b6b9072fafc505353b3377a8",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 30981,
+        "cr": 0,
+        "lf": 430,
+        "nul": false,
+        "path": "tools/r3_akey011/generate_vectors_v045.py",
+        "sha256": "4a55e88faf6964a45eeca1d7324e51e8a1f1ef611e45940ec8423c23c499459f",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2158,
+        "cr": 0,
+        "lf": 33,
+        "nul": false,
+        "path": "tools/r3_akey011/resolve_crosswalk.py",
+        "sha256": "659ffe51cb6aaa17cde6f35f1b37f234247874d6f9976d751b700024c801ded1",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3269,
+        "cr": 0,
+        "lf": 67,
+        "nul": false,
+        "path": "tools/r3_akey011/resolve_crosswalk_v043.py",
+        "sha256": "eb62c98b9c589686eba31c03df020871f8eea266577fef517ba1b1899d2341e4",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 3269,
+        "cr": 0,
+        "lf": 67,
+        "nul": false,
+        "path": "tools/r3_akey011/resolve_crosswalk_v044.py",
+        "sha256": "10759bd8c68fde766e03de097c4cf06c56b1cc1bd89e7128df44e6036b800344",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 10383,
+        "cr": 0,
+        "lf": 191,
+        "nul": false,
+        "path": "tools/r3_akey011/resolve_crosswalk_v045.py",
+        "sha256": "ebad4729480f00b10e0fd71c93425c095a9a87d68a45ce25cf087cc01bc97208",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 2184,
+        "cr": 0,
+        "lf": 38,
+        "nul": false,
+        "path": "tools/r3_akey011/test_legacy_6dea.py",
+        "sha256": "b9697892a6350db3d03c2d66ebfd6257b6acafcfb44d5deba1599283705f13f7",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 11139,
+        "cr": 0,
+        "lf": 175,
+        "nul": false,
+        "path": "tools/r3_akey011/validate_candidate.py",
+        "sha256": "0c503fd68c8d9e43090bf0ad7ff8dd8cc80173020319ebdec2933de560823c1c",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 13861,
+        "cr": 0,
+        "lf": 112,
+        "nul": false,
+        "path": "tools/r3_akey011/vector_runner.py",
+        "sha256": "71f97b1807386c683b5d4767417498cf50449bc5c046bba35968060f6de46f89",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19754,
+        "cr": 0,
+        "lf": 328,
+        "nul": false,
+        "path": "tools/r3_akey011/vector_runner_v043.py",
+        "sha256": "88f72574b5bdc2d4e10d9550a2be382463688662e4c81625e635c3a3bee52663",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19754,
+        "cr": 0,
+        "lf": 328,
+        "nul": false,
+        "path": "tools/r3_akey011/vector_runner_v044.py",
+        "sha256": "a57543888a39dc625de48702274cf3d2f7511a0d300b1567ef0407cfc0f38e61",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      },
+      {
+        "bom": false,
+        "bytes": 19754,
+        "cr": 0,
+        "lf": 328,
+        "nul": false,
+        "path": "tools/r3_akey011/vector_runner_v045.py",
+        "sha256": "947d04e7fafeb91b1ce5ff95ba07466311a5039157cbef84ee074a199b1c3b42",
+        "trailing_whitespace_lines": 0,
+        "utf8": true,
+        "worktree_equal": true
+      }
+    ],
+    "manifest": {
+      "authority": {
+        "architecture_review": "PENDING_AFTER_QA_REWORK",
+        "frozen": false,
+        "new_tag_created": false,
+        "normative": false,
+        "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+        "runtime_authorized": false
+      },
+      "bytes": 98347,
+      "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+      "evidence_checks_ok": true,
+      "evidence_files_count": 2,
+      "evidence_files_unique": true,
+      "manifest_contains_own_sha_hex": false,
+      "manifest_evidence_record": {
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+        "pin_location": "external_review_envelope.tracked_review_inputs.manifest",
+        "role": "evidence_manifest_self",
+        "self_hash_embedded": false
+      },
+      "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+      "sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+      "status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+      "subject_checks_ok": true,
+      "subject_evidence_overlap": [],
+      "subject_files_count": 29,
+      "subject_files_unique": true,
+      "worktree_equal": true
+    },
+    "no_undeclared_post_subject_changes": true,
+    "old_v044_to_tip_authored_paths": [
+      ".gitattributes",
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+      "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+      "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+      "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "src/adbflow/r3_akey011/oracle.py",
+      "src/adbflow/r3_akey011/oracle_closed_v045.py",
+      "src/adbflow/r3_akey011/schema.py",
+      "tests/r3_akey011/test_v044.py",
+      "tests/r3_akey011/test_v045.py",
+      "tests/r3_akey011/vector-run-results-v0.4.5.json",
+      "tests/r3_akey011/vectors-v0.4.5.json",
+      "tools/r3_akey011/build_evidence_enclosure_v045.py",
+      "tools/r3_akey011/build_review_envelope_v045.py",
+      "tools/r3_akey011/check_clean_checkout_v045.py",
+      "tools/r3_akey011/check_closed_gate_v045.py",
+      "tools/r3_akey011/check_coverage_v045.py",
+      "tools/r3_akey011/check_manifest_accounting_v045.py",
+      "tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+      "tools/r3_akey011/check_workspace_hygiene_v045.py",
+      "tools/r3_akey011/crosswalk_contract_v045.py",
+      "tools/r3_akey011/generate_crosswalk_v045.py",
+      "tools/r3_akey011/generate_legacy_diff_v045.py",
+      "tools/r3_akey011/generate_oracle_closed_v045.py",
+      "tools/r3_akey011/generate_schema_v045.py",
+      "tools/r3_akey011/generate_vectors_v045.py",
+      "tools/r3_akey011/resolve_crosswalk_v045.py",
+      "tools/r3_akey011/test_legacy_6dea.py",
+      "tools/r3_akey011/validate_candidate.py",
+      "tools/r3_akey011/vector_runner_v045.py"
+    ],
+    "original_v04_inputs": {
+      "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json": {
+        "bytes": 64130,
+        "ok": true,
+        "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df"
+      },
+      "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py": {
+        "bytes": 50215,
+        "ok": true,
+        "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e"
+      },
+      "docs/phase1/r3-akey011/inputs/qa-v04-review.md": {
+        "bytes": 9035,
+        "ok": true,
+        "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994"
+      },
+      "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json": {
+        "bytes": 14313,
+        "ok": true,
+        "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508"
+      },
+      "docs/phase1/r3-akey011/inputs/v04-cover.md": {
+        "bytes": 5542,
+        "ok": true,
+        "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+      },
+      "docs/phase1/r3-akey011/inputs/v04-main-draft.md": {
+        "bytes": 34612,
+        "ok": true,
+        "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"
+      },
+      "docs/phase1/r3-akey011/inputs/v04-manifest.json": {
+        "bytes": 5866,
+        "ok": true,
+        "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+      },
+      "docs/phase1/r3-akey011/inputs/v04-matrix.json": {
+        "bytes": 19684,
+        "ok": true,
+        "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+      },
+      "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md": {
+        "bytes": 2635,
+        "ok": true,
+        "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+      }
+    },
+    "post_subject_manifest_plus_evidence": [
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+      "tools/r3_akey011/build_evidence_enclosure_v045.py"
+    ],
+    "subject_artifacts": [
+      {
+        "ok": true,
+        "path": ".gitattributes"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json"
+      },
+      {
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json"
+      },
+      {
+        "ok": true,
+        "path": "src/adbflow/r3_akey011/oracle.py"
+      },
+      {
+        "ok": true,
+        "path": "src/adbflow/r3_akey011/oracle_closed_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "src/adbflow/r3_akey011/schema.py"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/test_v044.py"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/test_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.5.json"
+      },
+      {
+        "ok": true,
+        "path": "tests/r3_akey011/vectors-v0.4.5.json"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/build_review_envelope_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_clean_checkout_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_closed_gate_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_coverage_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_manifest_accounting_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_noncanonical_audit_cli_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/check_workspace_hygiene_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/crosswalk_contract_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/generate_crosswalk_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/generate_legacy_diff_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/generate_oracle_closed_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/generate_schema_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/generate_vectors_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/resolve_crosswalk_v045.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/test_legacy_6dea.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/validate_candidate.py"
+      },
+      {
+        "ok": true,
+        "path": "tools/r3_akey011/vector_runner_v045.py"
+      }
+    ],
+    "subject_changed_set_matches_manifest": true,
+    "subject_changed_vs_old_v044": [
+      ".gitattributes",
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+      "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+      "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+      "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "src/adbflow/r3_akey011/oracle.py",
+      "src/adbflow/r3_akey011/oracle_closed_v045.py",
+      "src/adbflow/r3_akey011/schema.py",
+      "tests/r3_akey011/test_v044.py",
+      "tests/r3_akey011/test_v045.py",
+      "tests/r3_akey011/vector-run-results-v0.4.5.json",
+      "tests/r3_akey011/vectors-v0.4.5.json",
+      "tools/r3_akey011/build_review_envelope_v045.py",
+      "tools/r3_akey011/check_clean_checkout_v045.py",
+      "tools/r3_akey011/check_closed_gate_v045.py",
+      "tools/r3_akey011/check_coverage_v045.py",
+      "tools/r3_akey011/check_manifest_accounting_v045.py",
+      "tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+      "tools/r3_akey011/check_workspace_hygiene_v045.py",
+      "tools/r3_akey011/crosswalk_contract_v045.py",
+      "tools/r3_akey011/generate_crosswalk_v045.py",
+      "tools/r3_akey011/generate_legacy_diff_v045.py",
+      "tools/r3_akey011/generate_oracle_closed_v045.py",
+      "tools/r3_akey011/generate_schema_v045.py",
+      "tools/r3_akey011/generate_vectors_v045.py",
+      "tools/r3_akey011/resolve_crosswalk_v045.py",
+      "tools/r3_akey011/test_legacy_6dea.py",
+      "tools/r3_akey011/validate_candidate.py",
+      "tools/r3_akey011/vector_runner_v045.py"
+    ],
+    "tip_changed_set_matches_evidence": false,
+    "tip_changed_set_matches_manifest_plus_evidence": true,
+    "tip_changed_vs_subject": [
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+      "tools/r3_akey011/build_evidence_enclosure_v045.py"
+    ],
+    "utf8_bom_nul_or_worktree_errors": [],
+    "whitespace_exception_count": 21,
+    "whitespace_exception_paths": [
+      "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+      "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+      "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+      "docs/phase1/r3-akey011/inputs/v04-cover.md",
+      "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+      "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+      "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+      "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+      "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+      "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+      "docs/phase1/r3-akey011/candidate-review-report.md",
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+      "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+      "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+      "src/adbflow/r3_akey011/__init__.py",
+      "src/adbflow/r3_akey011/canonical.py",
+      "src/adbflow/r3_akey011/synthetic.py",
+      "tests/r3_akey011/vector-run-results-v0.4.1.json",
+      "tests/r3_akey011/vector-run-results-v0.4.2.json",
+      "tools/r3_akey011/build_evidence_enclosure.py"
+    ],
+    "whitespace_exception_rows": [
+      {
+        "bytes": 34612,
+        "cr": 0,
+        "lf": 171,
+        "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+        "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5",
+        "trailing_whitespace_lines": 2,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 5866,
+        "cr": 132,
+        "lf": 132,
+        "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+        "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 19684,
+        "cr": 542,
+        "lf": 542,
+        "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+        "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 5542,
+        "cr": 0,
+        "lf": 35,
+        "path": "docs/phase1/r3-akey011/inputs/v04-cover.md",
+        "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 2635,
+        "cr": 0,
+        "lf": 21,
+        "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+        "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 64130,
+        "cr": 0,
+        "lf": 1186,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+        "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 14313,
+        "cr": 0,
+        "lf": 447,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+        "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 50215,
+        "cr": 0,
+        "lf": 466,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+        "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 9035,
+        "cr": 0,
+        "lf": 62,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+        "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 966,
+        "cr": 25,
+        "lf": 25,
+        "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+        "sha256": "a651a09dc6177e31a84a35afa5c69038603be268238b47811b31aee39b96719c",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 292,
+        "cr": 1,
+        "lf": 1,
+        "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+        "sha256": "79bcff5e29e425b596dc1e91b65e87e91c83c4fa3aa41ee0c9310c2017e40656",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 2286,
+        "cr": 0,
+        "lf": 27,
+        "path": "docs/phase1/r3-akey011/candidate-review-report.md",
+        "sha256": "b4a901dbd8476c10f8ef1298b82cdf86f2f4a6cfbf29086e359f99a303f7a419",
+        "trailing_whitespace_lines": 1,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 19624,
+        "cr": 123,
+        "lf": 219,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+        "sha256": "c2fbf22bc81fe7c3829c3c06213e7f0819a8334798d9d41aaf6e1a4a8bcf20db",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 20540,
+        "cr": 139,
+        "lf": 228,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+        "sha256": "dc035e24fa86a3a6c69ecdc7d25bb3f465457bab597f3f296888ea59eb37c183",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 11847,
+        "cr": 349,
+        "lf": 349,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+        "sha256": "a91d8dc28ebee31927bee65f5afeaddae418ae99564370cb3ca9ef9cf907dfde",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 250,
+        "cr": 0,
+        "lf": 6,
+        "path": "src/adbflow/r3_akey011/__init__.py",
+        "sha256": "c6e8df34f32708649b916b1d8e85799990abd678163c2ab4a615fb1af66e929e",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 11601,
+        "cr": 0,
+        "lf": 304,
+        "path": "src/adbflow/r3_akey011/canonical.py",
+        "sha256": "4379da735fdbbd3a36683d6a9dd2d5e2f354028879492f9a5e8362736cfea068",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 1324,
+        "cr": 0,
+        "lf": 31,
+        "path": "src/adbflow/r3_akey011/synthetic.py",
+        "sha256": "2a1eba1f7ddf1e89fb942b23570fb107bd728dae5bf2a5f26d2e19fd7f6ec979",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 16680,
+        "cr": 765,
+        "lf": 765,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.1.json",
+        "sha256": "8fb3293d2b2088310cc44c7b52000a9329e14f922d8a19ca78ca972838408380",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 16728,
+        "cr": 765,
+        "lf": 765,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.2.json",
+        "sha256": "b7de09b06cf1820900f311e4aac8a44be7fa255bc7889075eabad95cf38a747f",
+        "trailing_whitespace_lines": 0,
+        "unchanged_from_old_v044": true
+      },
+      {
+        "bytes": 6196,
+        "cr": 0,
+        "lf": 47,
+        "path": "tools/r3_akey011/build_evidence_enclosure.py",
+        "sha256": "eddfbae72c1247910a98ff32ce3347d4aa7f19115a25faea562d6d9765757e01",
+        "trailing_whitespace_lines": 1,
+        "unchanged_from_old_v044": true
+      }
+    ],
+    "whitespace_exceptions_overlap_current_authored": [],
+    "whitespace_exceptions_unchanged_from_old_v044": true
+  },
+  "authority": {
+    "candidate_manifest_authority": {
+      "architecture_review": "PENDING_AFTER_QA_REWORK",
+      "frozen": false,
+      "new_tag_created": false,
+      "normative": false,
+      "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+      "runtime_authorized": false
+    },
+    "candidate_status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+    "execution_envelope_authority": {
+      "architecture_review": "PENDING_AFTER_QA_REWORK",
+      "frozen": false,
+      "new_tag_created": false,
+      "normative": false,
+      "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+      "runtime_authorized": false
+    },
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "candidate_commands": {
+    "clean_checkout": {
+      "command": "python -B tools/r3_akey011/check_clean_checkout_v045.py --commit 5e8e600751b9527c91468784413c7d381b7cc15c",
+      "rc": 0,
+      "result": {
+        "commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+        "core_autocrlf": "true",
+        "errors": [],
+        "mismatches": 0,
+        "original_inputs_checked": 9,
+        "rc": 0,
+        "tracked_paths_checked": 117,
+        "tree": "f2d38598fa860d696a292bd76b82c4904e08a24e"
+      },
+      "stdout_bytes": 1856,
+      "stdout_sha256": "aa39478c2f2d1e2e407532725415e00ebaabcda2adc46c883e2e3ad45f413117"
+    },
+    "closed_gate": {
+      "command": "python -B tools/r3_akey011/check_closed_gate_v045.py",
+      "rc": 0,
+      "result": {
+        "accept_controls": 45,
+        "accept_controls_with_oracle_gate_call": 45,
+        "errors": [],
+        "forbidden_keys_per_type": 7,
+        "matrix": {
+          "artifact_copy_pin": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-002"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-003"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-005"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-007"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-004"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-006"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-001"
+            ]
+          },
+          "artifact_pins": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-009"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-010"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-012"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-014"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-011"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-013"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-008"
+            ]
+          },
+          "authorization_decision_use_record": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-016"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-017"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-019"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-021"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-018"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-020"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-015"
+            ]
+          },
+          "durability_observation": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-023"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-024"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-026"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-028"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-025"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-027"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-022"
+            ]
+          },
+          "local_operator_authorization_evidence": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-030"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-031"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-033"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-035"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-032"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-034"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-029"
+            ]
+          },
+          "migration_backup_evidence": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-037"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-038"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-040"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-042"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-039"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-041"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-036"
+            ]
+          },
+          "owner_authorization_nonce_ledger_entry": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-044"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-045"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-047"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-049"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-046"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-048"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-043"
+            ]
+          },
+          "owner_backup_build_input_manifest": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-051"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-052"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-054"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-056"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-053"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-055"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-050"
+            ]
+          },
+          "owner_backup_key_custody_evidence": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-058"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-059"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-061"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-063"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-060"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-062"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-057"
+            ]
+          },
+          "owner_backup_lineage_entry": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-065"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-066"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-068"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-070"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-067"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-069"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-064"
+            ]
+          },
+          "owner_backup_recovery_nonce_ledger_entry": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-072"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-073"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-075"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-077"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-074"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-076"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-071"
+            ]
+          },
+          "owner_pre_r1_authorization_decision": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-079"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-080"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-082"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-084"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-081"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-083"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-078"
+            ]
+          },
+          "owner_trusted_backup_compiled_pin": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-086"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-087"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-089"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-091"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-088"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-090"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-085"
+            ]
+          },
+          "owner_trusted_backup_creation_receipt": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-093"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-094"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-096"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-098"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-095"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-097"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-092"
+            ]
+          },
+          "owner_trusted_backup_custody_audit_entry": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-100"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-101"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-103"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-105"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-102"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-104"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-099"
+            ]
+          },
+          "owner_trusted_backup_logical_payload": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-107"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-108"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-110"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-112"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-109"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-111"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-106"
+            ]
+          },
+          "owner_trusted_backup_manifest": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-114"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-115"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-117"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-119"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-116"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-118"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-113"
+            ]
+          },
+          "owner_trusted_backup_recovery_record": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-121"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-122"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-124"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-126"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-123"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-125"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-120"
+            ]
+          },
+          "owner_trusted_backup_registry": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-128"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-129"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-131"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-133"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-130"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-132"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-127"
+            ]
+          },
+          "owner_trusted_backup_retirement_record": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-135"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-136"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-138"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-140"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-137"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-139"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-134"
+            ]
+          },
+          "owner_trusted_backup_wrapped_payload": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-142"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-143"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-145"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-147"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-144"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-146"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-141"
+            ]
+          },
+          "pre_r1_key_upgrade_proof": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-149"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-150"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-152"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-154"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-151"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-153"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-148"
+            ]
+          },
+          "protected_pre_r1_key_upgrade_journal": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-156"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-157"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-159"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-161"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-158"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-160"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-155"
+            ]
+          },
+          "protected_result": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-163"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-164"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-166"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-168"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-165"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-167"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-162"
+            ]
+          },
+          "trust_consumption_record": {
+            "authorization_evidence_byte_length": [
+              "V045-CLOSED_SCHEMA-170"
+            ],
+            "authorization_evidence_sha256": [
+              "V045-CLOSED_SCHEMA-171"
+            ],
+            "automatic_recovery": [
+              "V045-CLOSED_SCHEMA-173"
+            ],
+            "consumption_release_on_recovery": [
+              "V045-CLOSED_SCHEMA-175"
+            ],
+            "durable_copies": [
+              "V045-CLOSED_SCHEMA-172"
+            ],
+            "old_proof_reconstruction": [
+              "V045-CLOSED_SCHEMA-174"
+            ],
+            "unexpected_extra_field": [
+              "V045-CLOSED_SCHEMA-169"
+            ]
+          }
+        },
+        "nested_cases": 10,
+        "nested_vector_ids": [
+          "V045-CLOSED_SCHEMA-176",
+          "V045-CLOSED_SCHEMA-177",
+          "V045-CLOSED_SCHEMA-178",
+          "V045-CLOSED_SCHEMA-179",
+          "V045-CLOSED_SCHEMA-180",
+          "V045-CLOSED_SCHEMA-181",
+          "V045-CLOSED_SCHEMA-182",
+          "V045-CLOSED_SCHEMA-183",
+          "V045-CLOSED_SCHEMA-184",
+          "V045-CLOSED_SCHEMA-185"
+        ],
+        "oracle_rule_symbol": "oracle.oracle_closed_gate_v045",
+        "rc": 0,
+        "record_types": 25,
+        "scope": "V045_GENERIC_CLOSED_AND_FORBIDDEN_KEY_ORACLE_MATRIX",
+        "top_level_cases": 175,
+        "total_cases": 185
+      },
+      "stdout_bytes": 11438,
+      "stdout_sha256": "36f4a297506db6d80d26b2c90ac6fccbe17022f39e07dab42ad4979d40b2a2af"
+    },
+    "coverage": {
+      "command": "python -B tools/r3_akey011/check_coverage_v045.py",
+      "rc": 0,
+      "result": {
+        "all_consumers_have_indented_reject_and_both_helpers": true,
+        "all_mandatory_families_accept_and_reject": true,
+        "assertions_executed": 1373,
+        "audit_raw_consumer_count": 9,
+        "direct_parse_json_audit_raw_count": 0,
+        "errors": [],
+        "mandatory_families": {
+          "DECISION": {
+            "accept": 1,
+            "reject": 3,
+            "total": 4
+          },
+          "JOURNAL": {
+            "accept": 12,
+            "reject": 11,
+            "total": 23
+          },
+          "LINEAGE": {
+            "accept": 2,
+            "reject": 5,
+            "total": 7
+          },
+          "MANIFEST": {
+            "accept": 1,
+            "reject": 6,
+            "total": 7
+          },
+          "MIGRATION": {
+            "accept": 1,
+            "reject": 6,
+            "total": 7
+          },
+          "PROOF": {
+            "accept": 1,
+            "reject": 7,
+            "total": 8
+          },
+          "RECEIPT": {
+            "accept": 1,
+            "reject": 7,
+            "total": 8
+          },
+          "RECOVERY": {
+            "accept": 4,
+            "reject": 14,
+            "total": 18
+          },
+          "RETIREMENT": {
+            "accept": 2,
+            "reject": 6,
+            "total": 8
+          },
+          "STATE_USE": {
+            "accept": 2,
+            "reject": 6,
+            "total": 8
+          },
+          "TRUST_CONSUMPTION": {
+            "accept": 2,
+            "reject": 13,
+            "total": 15
+          }
+        },
+        "matrix_complete": 25,
+        "rule_symbols_invoked": 129,
+        "supported_record_types": 25
+      },
+      "stdout_bytes": 36762,
+      "stdout_sha256": "305e16c9b90afb36c42891067bbc1db234c2a0d17bb3e311938afb42bcfd3010"
+    },
+    "crosswalk_resolver": {
+      "command": "python -B tools/r3_akey011/resolve_crosswalk_v045.py",
+      "rc": 0,
+      "result": {
+        "dangling": 0,
+        "errors": [],
+        "gaps": 8,
+        "legacy_diff_binding": {
+          "bytes": 12466,
+          "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+          "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+        },
+        "owner_input_binding": {
+          "bytes": 5866,
+          "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+          "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+        },
+        "rc": 0,
+        "resolutions": 45,
+        "rule_symbol_calls_checked": 2965,
+        "schema_binding": {
+          "bytes": 158213,
+          "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+          "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+        },
+        "schema_pointer_rows": 53,
+        "schema_pointers_checked": 208,
+        "scope": "V045_CROSSWALK_REAL_VECTOR_AND_RULE_CALL_RESOLVER",
+        "silent_unreferenced": 0,
+        "supplemental_families": [
+          "CLOSED_SCHEMA"
+        ],
+        "supplemental_vectors": 185,
+        "vector_refs_resolved": 1770,
+        "vectors_classified": 362
+      },
+      "stdout_bytes": 928,
+      "stdout_sha256": "5f5f0d9f2bd668e69dd928d96c5441fa0c54c70a53759b4d0f026d7cf6269f55"
+    },
+    "legacy_regression": {
+      "command": "python -B tools/r3_akey011/test_legacy_6dea.py",
+      "rc": 0,
+      "result": {
+        "counts": {
+          "evidence_fields": 32,
+          "phases": 13,
+          "raw_roles": 24,
+          "rollback_steps": 11,
+          "six_roles": 6
+        },
+        "legacy_diff": {
+          "bytes": 12466,
+          "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+          "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+        },
+        "rc": 0,
+        "schema_binding": {
+          "bytes": 158213,
+          "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+          "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+        },
+        "scope": "READONLY_FROZEN_6DEA_V045_DIFF_BOUND"
+      },
+      "stdout_bytes": 525,
+      "stdout_sha256": "8b6a5d39a1f4e85ff92f6095664179373e94ed93064bf3fe6c2c6114ebfb81f9"
+    },
+    "manifest_accounting": {
+      "command": "python -B tools/r3_akey011/check_manifest_accounting_v045.py",
+      "rc": 0,
+      "result": {
+        "envelope_self_pin": {
+          "final_tip_match": true,
+          "manifest_self_pin_match": true,
+          "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-r3-akey011-contract-candidate-v0.4.5-review-envelope.json",
+          "present": true,
+          "tracked_review_inputs_match": {
+            "builder": true,
+            "contract": true,
+            "crosswalk": true,
+            "legacy_diff": true,
+            "manifest": true,
+            "report": true,
+            "schema": true,
+            "vector_results": true,
+            "vectors": true
+          }
+        },
+        "errors": [],
+        "evidence_files_checked": 2,
+        "rc": 0,
+        "subject_artifacts_checked": 29
+      },
+      "stdout_bytes": 4057,
+      "stdout_sha256": "394863a8cf276db549f98d3731e4f9f1cb6173ac38e929f5329d98d48b5effd4"
+    },
+    "matrix_check": {
+      "command": "python -B tools/r3_akey011/validate_candidate.py --matrix-check",
+      "rc": 0,
+      "result": {
+        "passed": 25,
+        "rc": 0,
+        "record_types": 25,
+        "scope": "TEST_ONLY_CLI_VALIDATOR_ORACLE_MATRIX"
+      },
+      "stdout_bytes": 18637,
+      "stdout_sha256": "f587cfe13c529b14e981b398cb08b6801f2005cfc44b727e6a7a268911ddaf9d"
+    },
+    "noncanonical_cli": {
+      "command": "python -B tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+      "rc": 0,
+      "result": {
+        "checks": [
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "PINS",
+            "id": "V045-PINS-008",
+            "pass": true,
+            "rc": 30,
+            "record_type": "artifact_pins",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "RECEIPT",
+            "id": "V045-RECEIPT-008",
+            "pass": true,
+            "rc": 30,
+            "record_type": "owner_trusted_backup_creation_receipt",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "MANIFEST",
+            "id": "V045-MANIFEST-007",
+            "pass": true,
+            "rc": 30,
+            "record_type": "owner_trusted_backup_manifest",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "PROOF",
+            "id": "V045-PROOF-008",
+            "pass": true,
+            "rc": 30,
+            "record_type": "pre_r1_key_upgrade_proof",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "JOURNAL",
+            "id": "V045-JOURNAL-023",
+            "pass": true,
+            "rc": 30,
+            "record_type": "protected_pre_r1_key_upgrade_journal",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000191-0000-4000-8000-000000000191",
+            "family": "MIGRATION",
+            "id": "V045-MIGRATION-007",
+            "pass": true,
+            "rc": 30,
+            "record_type": "migration_backup_evidence",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:0000057a-0000-4000-8000-00000000057a",
+            "family": "RETIREMENT",
+            "id": "V045-RETIREMENT-008",
+            "pass": true,
+            "rc": 30,
+            "record_type": "owner_trusted_backup_retirement_record",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000519-0000-4000-8000-000000000519",
+            "family": "RECOVERY",
+            "id": "V045-RECOVERY-017",
+            "pass": true,
+            "rc": 30,
+            "record_type": "owner_trusted_backup_recovery_record",
+            "status": "FAIL"
+          },
+          {
+            "error": "AUDIT_RAW_NOT_CANONICAL_V1: r3audit:00000519-0000-4000-8000-000000000519",
+            "family": "RECOVERY",
+            "id": "V045-RECOVERY-018",
+            "pass": true,
+            "rc": 30,
+            "record_type": "owner_backup_recovery_nonce_ledger_entry",
+            "status": "FAIL"
+          }
+        ],
+        "consumer_types": 9,
+        "passed": 9,
+        "rc": 0
+      },
+      "stdout_bytes": 2156,
+      "stdout_sha256": "6d01923c48b1c8253c39c1fc86e81332140494531b48a340f3f123a42e1739b0"
+    },
+    "schema_check": {
+      "command": "python -B tools/r3_akey011/validate_candidate.py --schema-check",
+      "rc": 0,
+      "result": {
+        "errors": [],
+        "scope": "TEST_ONLY_SCHEMA_STRUCTURAL",
+        "status": "PASS"
+      },
+      "stdout_bytes": 74,
+      "stdout_sha256": "68abb7721f30700bd4376fc12b8c497ee14d6cf7b0822d1ef8938e60feeef874"
+    },
+    "unittest": {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -q",
+      "methods": 125,
+      "ok": true,
+      "rc": 0,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "vector_runner": {
+      "command": "python -B tools/r3_akey011/vector_runner_v045.py --report C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item278-v045-vector-run.json",
+      "rc": 0,
+      "report": {
+        "bytes": 825446,
+        "path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item278-v045-vector-run.json",
+        "sha256": "88b2d28dd45b64c4ed6e0dbe727b8a5f27120b7a0d6e64f143e97fba7d7f79fb"
+      },
+      "result": {
+        "accept": 50,
+        "assertions": 1373,
+        "kind": "TEST_ONLY_EXECUTABLE_VECTOR_RESULT_V045",
+        "passed": 362,
+        "rc": 0,
+        "reject": 312,
+        "total": 362
+      },
+      "stdout_bytes": 140,
+      "stdout_sha256": "b27c6a84bfd862a6f1ceab0e30e9ac96eb2e60035d50bcb181458dd6ccaacd19"
+    },
+    "workspace_hygiene": {
+      "command": "python -B tools/r3_akey011/check_workspace_hygiene_v045.py",
+      "rc": 0,
+      "result": {
+        "base": "6dea75f225b86252130b02be914828727a85187a",
+        "diff_check_base_tip": {
+          "command": "git diff --check 6dea75f225b86252130b02be914828727a85187a..HEAD",
+          "diagnostics": 0,
+          "rc": 0
+        },
+        "diff_check_v044_tip": {
+          "diagnostics": 0,
+          "rc": 0
+        },
+        "errors": [],
+        "exceptions_unchanged_from_v044": true,
+        "legacy_whitespace_exceptions": [
+          "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+          "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+          "docs/phase1/r3-akey011/candidate-review-report.md",
+          "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+          "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+          "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+          "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+          "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+          "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+          "docs/phase1/r3-akey011/inputs/v04-cover.md",
+          "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+          "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+          "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+          "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+          "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+          "src/adbflow/r3_akey011/__init__.py",
+          "src/adbflow/r3_akey011/canonical.py",
+          "src/adbflow/r3_akey011/synthetic.py",
+          "tests/r3_akey011/vector-run-results-v0.4.1.json",
+          "tests/r3_akey011/vector-run-results-v0.4.2.json",
+          "tools/r3_akey011/build_evidence_enclosure.py"
+        ],
+        "original_inputs": [
+          {
+            "bytes": 34612,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+            "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"
+          },
+          {
+            "bytes": 19684,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+            "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+          },
+          {
+            "bytes": 5542,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/v04-cover.md",
+            "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+          },
+          {
+            "bytes": 2635,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+            "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+          },
+          {
+            "bytes": 5866,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+            "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+          },
+          {
+            "bytes": 64130,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+            "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df"
+          },
+          {
+            "bytes": 14313,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+            "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508"
+          },
+          {
+            "bytes": 50215,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+            "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e"
+          },
+          {
+            "bytes": 9035,
+            "ok": true,
+            "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+            "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994"
+          }
+        ],
+        "prior_v044": "528b2665b9ec49881ccd105838a4e1c96b696a14",
+        "rc": 0,
+        "scope": "V045_WHITESPACE_DIFF_CHECK_AND_BYTE_GOVERNANCE",
+        "v045_authored_crlf_paths": [],
+        "v045_authored_paths_checked": 31,
+        "v045_authored_trailing_whitespace_paths": []
+      },
+      "stdout_bytes": 3154,
+      "stdout_sha256": "6fe55d243573c03855a9ecdc425979226928c4da32076b912aad9573607967ab"
+    }
+  },
+  "candidate_modified": false,
+  "closed_gate_static": {
+    "closed_gate_imports_validator_or_schema": false,
+    "forbidden_keys": [
+      "authorization_evidence_byte_length",
+      "authorization_evidence_sha256",
+      "automatic_recovery",
+      "consumption_release_on_recovery",
+      "durable_copies",
+      "old_proof_reconstruction"
+    ],
+    "forbidden_keys_exact_expected_six": true,
+    "gate_call_precedes_semantic_dispatch": true,
+    "independent_static_shapes_equal_current_schema_core": true,
+    "module_path": "src/adbflow/r3_akey011/oracle_closed_v045.py",
+    "module_sha256": "c6538d6ebb257e3c187d48d3e84913438fb43dca3943d1b1f2ef2dabd2cc04b9"
+  },
+  "counts_boundary": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "gap09_obligation_delivered_claim": false,
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "r3_v045_candidate_nonnormative": true,
+    "r3_v045_candidate_unfrozen": true,
+    "r3_v04_frozen": false,
+    "r3_v04_normative": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "crosswalk": {
+    "actual_legacy_diff": {
+      "bytes": 12466,
+      "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+      "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+    },
+    "actual_schema": {
+      "bytes": 158213,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+    },
+    "all_208_pointers_resolve": true,
+    "all_362_vectors_classified": true,
+    "all_input_bindings_match": true,
+    "bytes": 220576,
+    "candidate_summary": {
+      "claim": "Every clause and gap references real v0.4.5 vector IDs and symbols actually called in the recorded run.",
+      "exact_residual_ids": 0,
+      "gap09_machine_obligations": 5,
+      "ids": 45,
+      "schema_pointers": 208,
+      "supplemental_families": 1,
+      "v03_gap_groups": 8,
+      "vectors": 362
+    },
+    "candidate_summary_gap_count_ok": true,
+    "candidate_summary_obligation_count_ok": true,
+    "candidate_summary_resolution_count_ok": true,
+    "crosswalk_resolution_ids": 45,
+    "crosswalk_unique_ids": true,
+    "dead_schema_pointer_rows": [],
+    "gap_ids": [
+      "V03-GAP-01",
+      "V03-GAP-02",
+      "V03-GAP-03",
+      "V03-GAP-04",
+      "V03-GAP-05",
+      "V03-GAP-06",
+      "V03-GAP-07",
+      "V03-GAP-08"
+    ],
+    "gap_ids_match_matrix": true,
+    "gap_ids_unique": true,
+    "gap_rows": 8,
+    "input_binding_checks": [
+      {
+        "binding": "legacy_6dea_diff",
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json"
+      },
+      {
+        "binding": "owner_manifest_input",
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json"
+      },
+      {
+        "binding": "r3_schema",
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json"
+      },
+      {
+        "binding": "v04_matrix",
+        "ok": true,
+        "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json"
+      }
+    ],
+    "invalid_symbols": [],
+    "legacy_diff_binding": {
+      "bytes": 12466,
+      "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+      "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+    },
+    "legacy_diff_binding_matches_actual": true,
+    "matrix_resolution_ids": 45,
+    "matrix_unique_ids": true,
+    "obligation_ids": [
+      "Q-R3-TB-011-01",
+      "Q-R3-TB-011-02",
+      "Q-R3-TB-011-03",
+      "Q-R3-TB-014-03",
+      "Q-R3-TB-016-01"
+    ],
+    "obligation_ids_match_matrix": true,
+    "obligation_ids_unique": true,
+    "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+    "record_type": "adbflow_r3_akey011_machine_crosswalk",
+    "resolution_ids_match_matrix": true,
+    "resolution_rows": 45,
+    "resolved_pointer_targets": 208,
+    "row_vector_ref_count": 1770,
+    "rows_missing_schema_pointer": [],
+    "rows_schema_paths_pointer_mismatch": [],
+    "rows_total": 53,
+    "rows_without_accept": [],
+    "rows_without_reject": [],
+    "rule_symbol_count": 2973,
+    "rule_symbols_missing_from_trace": [],
+    "rule_symbols_unique": 114,
+    "schema_binding": {
+      "bytes": 158213,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+    },
+    "schema_binding_matches_actual": true,
+    "schema_path_occurrences": 208,
+    "schema_pointer_occurrences": 208,
+    "schema_pointer_unique": 51,
+    "sha256": "f80b37fdc7cd96ebe8a4298b2d3b189c39692b216f72aa5383410d4e430906b4",
+    "silent_unreferenced_vector_ids": [],
+    "stale_active_legacy_paths": [],
+    "status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_QA_SIGNED",
+    "summary_matches": true,
+    "supplemental_families": [
+      "CLOSED_SCHEMA"
+    ],
+    "supplemental_family_count": 1,
+    "supplemental_vector_ref_count": 185,
+    "technical_input": {
+      "bytes": 19684,
+      "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+      "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+    },
+    "technical_input_matches_actual": true,
+    "vector_family_mismatches": [],
+    "vector_ref_count": 1955,
+    "vector_refs_missing": [],
+    "vector_refs_unique": 362,
+    "vectors_not_referenced": []
+  },
+  "engine_independence": {
+    "closed_gate_called_before_semantic_dispatch": true,
+    "closed_gate_imports_oracle": false,
+    "closed_gate_imports_schema": false,
+    "closed_gate_imports_validator": false,
+    "imports": {
+      "canonical.py": [
+        "__future__",
+        "base64",
+        "binascii",
+        "datetime",
+        "hashlib",
+        "json",
+        "math",
+        "re",
+        "typing"
+      ],
+      "oracle.py": [
+        ".canonical",
+        ".oracle_closed_v045",
+        ".synthetic",
+        "__future__",
+        "typing"
+      ],
+      "oracle_closed_v045.py": [
+        "__future__",
+        "json",
+        "re",
+        "typing"
+      ],
+      "schema.py": [
+        ".canonical",
+        "__future__",
+        "json",
+        "pathlib",
+        "re",
+        "typing"
+      ],
+      "validator.py": [
+        ".canonical",
+        ".schema",
+        ".synthetic",
+        "__future__",
+        "base64",
+        "copy",
+        "dataclasses",
+        "re",
+        "types",
+        "typing"
+      ]
+    },
+    "oracle_imports_schema": false,
+    "oracle_imports_validator": false,
+    "validator_imports_oracle": false
+  },
+  "external_inputs": {
+    "architecture_review": {
+      "bytes": 16485,
+      "expected_sha256": "d17a0451029be04c373b9ea69c5f521adef847b43774afb9f63a479ebd5b903d",
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-r3-akey011-contract-candidate-v0.4.5-architecture-review.md",
+      "sha256": "d17a0451029be04c373b9ea69c5f521adef847b43774afb9f63a479ebd5b903d"
+    },
+    "envelope": {
+      "bytes": 44889,
+      "expected_sha256": "349f959b6975e101b90e2a5caa0e29aa3d224887fb9be9936bbdc36b11438724",
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-r3-akey011-contract-candidate-v0.4.5-review-envelope.json",
+      "sha256": "349f959b6975e101b90e2a5caa0e29aa3d224887fb9be9936bbdc36b11438724"
+    }
+  },
+  "findings": [],
+  "git": {
+    "base_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "base_is_ancestor": true,
+    "base_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+    "commit_count_base_to_tip": 14,
+    "diff": {
+      "diff_check": {
+        "affected_paths": {},
+        "rc": 0,
+        "warning_lines": 0,
+        "whitespace_lines": 0
+      },
+      "file_count": 117,
+      "outside_allowed_scope": [],
+      "paths": [
+        ".gitattributes",
+        "docs/phase1/r3-akey011/.gitattributes",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.1.json",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.3.json",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.4.json",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+        "docs/phase1/r3-akey011/candidate-manifest.json",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.1.md",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.3.md",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.4.md",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+        "docs/phase1/r3-akey011/candidate-review-report.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.0.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.1.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.2.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+        "docs/phase1/r3-akey011/crosswalk-v0.4.1.json",
+        "docs/phase1/r3-akey011/crosswalk-v0.4.2.json",
+        "docs/phase1/r3-akey011/crosswalk-v0.4.3.json",
+        "docs/phase1/r3-akey011/crosswalk-v0.4.4.json",
+        "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+        "docs/phase1/r3-akey011/crosswalk.json",
+        "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+        "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+        "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+        "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+        "docs/phase1/r3-akey011/inputs/v04-cover.md",
+        "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+        "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+        "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+        "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+        "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+        "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+        "docs/phase1/r3-akey011/legacy-6dea-diff.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.0.schema.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.1.schema.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.2.schema.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.3.schema.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json",
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+        "src/adbflow/r3_akey011/.gitattributes",
+        "src/adbflow/r3_akey011/__init__.py",
+        "src/adbflow/r3_akey011/canonical.py",
+        "src/adbflow/r3_akey011/corpus.py",
+        "src/adbflow/r3_akey011/fixtures.py",
+        "src/adbflow/r3_akey011/oracle.py",
+        "src/adbflow/r3_akey011/oracle_closed_v045.py",
+        "src/adbflow/r3_akey011/schema.py",
+        "src/adbflow/r3_akey011/synthetic.py",
+        "src/adbflow/r3_akey011/validator.py",
+        "tests/r3_akey011/.gitattributes",
+        "tests/r3_akey011/__init__.py",
+        "tests/r3_akey011/test_contract_candidate.py",
+        "tests/r3_akey011/test_v042.py",
+        "tests/r3_akey011/test_v043.py",
+        "tests/r3_akey011/test_v044.py",
+        "tests/r3_akey011/test_v045.py",
+        "tests/r3_akey011/vector-run-results-v0.4.1.json",
+        "tests/r3_akey011/vector-run-results-v0.4.2.json",
+        "tests/r3_akey011/vector-run-results-v0.4.3.json",
+        "tests/r3_akey011/vector-run-results-v0.4.4.json",
+        "tests/r3_akey011/vector-run-results-v0.4.5.json",
+        "tests/r3_akey011/vectors-v0.4.1.json",
+        "tests/r3_akey011/vectors-v0.4.3.json",
+        "tests/r3_akey011/vectors-v0.4.4.json",
+        "tests/r3_akey011/vectors-v0.4.5.json",
+        "tests/r3_akey011/vectors.json",
+        "tools/r3_akey011/.gitattributes",
+        "tools/r3_akey011/build_evidence_enclosure.py",
+        "tools/r3_akey011/build_evidence_enclosure_v041.py",
+        "tools/r3_akey011/build_evidence_enclosure_v043.py",
+        "tools/r3_akey011/build_evidence_enclosure_v044.py",
+        "tools/r3_akey011/build_evidence_enclosure_v045.py",
+        "tools/r3_akey011/build_review_envelope_v044.py",
+        "tools/r3_akey011/build_review_envelope_v045.py",
+        "tools/r3_akey011/check_clean_checkout_v043.py",
+        "tools/r3_akey011/check_clean_checkout_v044.py",
+        "tools/r3_akey011/check_clean_checkout_v045.py",
+        "tools/r3_akey011/check_closed_gate_v045.py",
+        "tools/r3_akey011/check_coverage_v043.py",
+        "tools/r3_akey011/check_coverage_v044.py",
+        "tools/r3_akey011/check_coverage_v045.py",
+        "tools/r3_akey011/check_manifest_accounting_v044.py",
+        "tools/r3_akey011/check_manifest_accounting_v045.py",
+        "tools/r3_akey011/check_noncanonical_audit_cli_v044.py",
+        "tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+        "tools/r3_akey011/check_workspace_hygiene_v045.py",
+        "tools/r3_akey011/crosswalk_contract_v045.py",
+        "tools/r3_akey011/generate_crosswalk_v041.py",
+        "tools/r3_akey011/generate_crosswalk_v043.py",
+        "tools/r3_akey011/generate_crosswalk_v044.py",
+        "tools/r3_akey011/generate_crosswalk_v045.py",
+        "tools/r3_akey011/generate_evidence.py",
+        "tools/r3_akey011/generate_legacy_diff_v045.py",
+        "tools/r3_akey011/generate_oracle_closed_v045.py",
+        "tools/r3_akey011/generate_schema_v043.py",
+        "tools/r3_akey011/generate_schema_v044.py",
+        "tools/r3_akey011/generate_schema_v045.py",
+        "tools/r3_akey011/generate_schemas.py",
+        "tools/r3_akey011/generate_vectors.py",
+        "tools/r3_akey011/generate_vectors_v043.py",
+        "tools/r3_akey011/generate_vectors_v044.py",
+        "tools/r3_akey011/generate_vectors_v045.py",
+        "tools/r3_akey011/resolve_crosswalk.py",
+        "tools/r3_akey011/resolve_crosswalk_v043.py",
+        "tools/r3_akey011/resolve_crosswalk_v044.py",
+        "tools/r3_akey011/resolve_crosswalk_v045.py",
+        "tools/r3_akey011/test_legacy_6dea.py",
+        "tools/r3_akey011/validate_candidate.py",
+        "tools/r3_akey011/vector_runner.py",
+        "tools/r3_akey011/vector_runner_v043.py",
+        "tools/r3_akey011/vector_runner_v044.py",
+        "tools/r3_akey011/vector_runner_v045.py"
+      ],
+      "shortstat": "117 files changed, 174828 insertions(+)",
+      "status_counts": {
+        "A": 117
+      }
+    },
+    "head": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "old_v044_commit_preserved": true,
+    "old_v044_is_ancestor": true,
+    "old_v044_tree_preserved": true,
+    "status_porcelain": "",
+    "subject_commit": "e1a055fa859c2b456658286a87145ab3d8c33b9d",
+    "subject_is_ancestor": true,
+    "subject_is_direct_parent": true,
+    "subject_lineage": [
+      "89a95e38e22b067f6618fef56a1e780dd6d571fd",
+      "69a6288b3b149b2d1088ecb92fa85ad2b09e6acf",
+      "97301b7d3fd8de00f29170d9e341810a3839a0b8",
+      "aad4b3c4edab1d5e2fa9ffe1df7799b46421b569",
+      "ce881141df634c3485c275231a89f5814002596b",
+      "6d3cf310f7362ca9853291b6a16b16272475db80",
+      "b84d31990eb494087281beba01c8c46ca00ceea7",
+      "e7b5bd116dd7b6b9921b6616322026a6341b99d8",
+      "a8012c4a076c0591a8b2870cc831898c2927c855",
+      "40e42ab9be8900425e44ce0e76029fbfa8d4b496",
+      "528b2665b9ec49881ccd105838a4e1c96b696a14",
+      "0d10cd39e494496ba19e78f1f3748103e7e8ae01",
+      "e1a055fa859c2b456658286a87145ab3d8c33b9d"
+    ],
+    "subject_parent": [
+      "0d10cd39e494496ba19e78f1f3748103e7e8ae01"
+    ],
+    "subject_tree": "2e358270403d14f91d7a9924d044df8246415b80",
+    "tag_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tags_on_post_base_commits": [],
+    "tags_pointing_at_tip": [],
+    "tip_commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "tip_parents": [
+      "e1a055fa859c2b456658286a87145ab3d8c33b9d"
+    ],
+    "tip_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e"
+  },
+  "independent_closed_gate_adversarial": {
+    "all_25_legal_baselines": true,
+    "all_baselines_accepted_by_all_engines": true,
+    "all_schema_invalid_mutations_fail_closed_in_all_engines": true,
+    "baselines": [
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_registry",
+        "source_vector": "V045-REGISTRY-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_manifest",
+        "source_vector": "V045-MANIFEST-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_logical_payload",
+        "source_vector": "V045-LOGICAL-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_wrapped_payload",
+        "source_vector": "V045-WRAPPED-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_creation_receipt",
+        "source_vector": "V045-RECEIPT-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "artifact_copy_pin",
+        "source_vector": "V045-PINS-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "artifact_pins",
+        "source_vector": "V045-PINS-002",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "durability_observation",
+        "source_vector": "V045-DURABILITY-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_backup_key_custody_evidence",
+        "source_vector": "V045-CUSTODY-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_compiled_pin",
+        "source_vector": "V045-COMPILED-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_backup_build_input_manifest",
+        "source_vector": "V045-BUILD-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_custody_audit_entry",
+        "source_vector": "V045-AUDIT-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_pre_r1_authorization_decision",
+        "source_vector": "V045-DECISION-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_authorization_nonce_ledger_entry",
+        "source_vector": "V045-NONCE-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "authorization_decision_use_record",
+        "source_vector": "V045-STATE_USE-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "local_operator_authorization_evidence",
+        "source_vector": "V045-LOCAL_AUTH-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "pre_r1_key_upgrade_proof",
+        "source_vector": "V045-PROOF-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "trust_consumption_record",
+        "source_vector": "V045-TRUST_CONSUMPTION-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "protected_pre_r1_key_upgrade_journal",
+        "source_vector": "V045-JOURNAL-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "migration_backup_evidence",
+        "source_vector": "V045-MIGRATION-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_backup_lineage_entry",
+        "source_vector": "V045-LINEAGE-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_retirement_record",
+        "source_vector": "V045-RETIREMENT-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_trusted_backup_recovery_record",
+        "source_vector": "V045-RECOVERY-004",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "owner_backup_recovery_nonce_ledger_entry",
+        "source_vector": "V045-RECOVERY-001",
+        "validator_code": null,
+        "validator_ok": true
+      },
+      {
+        "candidate_schema_ok": true,
+        "gate_ok": true,
+        "oracle_ok": true,
+        "qa_schema_ok": true,
+        "record_type": "protected_result",
+        "source_vector": "V045-RESULT-001",
+        "validator_code": null,
+        "validator_ok": true
+      }
+    ],
+    "cases_by_category": {
+      "deep_forbidden_or_unknown_combined": 25,
+      "deep_forbidden_or_unknown_single": 420,
+      "deep_wrong_type": 1070,
+      "missing_required_or_deleted_key": 1050,
+      "root_wrong_type": 50,
+      "value_domain_enum_pattern_const_or_branch": 1717,
+      "wrong_record_type_branch": 18
+    },
+    "cases_by_record_type": {
+      "artifact_copy_pin": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 10,
+        "missing_required_or_deleted_key": 10,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 19
+      },
+      "artifact_pins": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 21,
+        "deep_wrong_type": 37,
+        "missing_required_or_deleted_key": 35,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 63
+      },
+      "authorization_decision_use_record": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 17,
+        "missing_required_or_deleted_key": 17,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 30,
+        "wrong_record_type_branch": 1
+      },
+      "durability_observation": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 5,
+        "missing_required_or_deleted_key": 9,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 9
+      },
+      "local_operator_authorization_evidence": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 20,
+        "missing_required_or_deleted_key": 20,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 32,
+        "wrong_record_type_branch": 1
+      },
+      "migration_backup_evidence": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 28,
+        "deep_wrong_type": 106,
+        "missing_required_or_deleted_key": 105,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 177,
+        "wrong_record_type_branch": 1
+      },
+      "owner_authorization_nonce_ledger_entry": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 17,
+        "missing_required_or_deleted_key": 17,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 25,
+        "wrong_record_type_branch": 1
+      },
+      "owner_backup_build_input_manifest": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 21,
+        "deep_wrong_type": 25,
+        "missing_required_or_deleted_key": 23,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 35,
+        "wrong_record_type_branch": 1
+      },
+      "owner_backup_key_custody_evidence": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 17,
+        "missing_required_or_deleted_key": 17,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 28,
+        "wrong_record_type_branch": 1
+      },
+      "owner_backup_lineage_entry": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 18,
+        "missing_required_or_deleted_key": 18,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 25,
+        "wrong_record_type_branch": 1
+      },
+      "owner_backup_recovery_nonce_ledger_entry": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 14,
+        "missing_required_or_deleted_key": 14,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 23,
+        "wrong_record_type_branch": 1
+      },
+      "owner_pre_r1_authorization_decision": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 19,
+        "missing_required_or_deleted_key": 19,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 31,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_compiled_pin": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 21,
+        "deep_wrong_type": 47,
+        "missing_required_or_deleted_key": 39,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 74
+      },
+      "owner_trusted_backup_creation_receipt": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 35,
+        "deep_wrong_type": 85,
+        "missing_required_or_deleted_key": 89,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 136,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_custody_audit_entry": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 21,
+        "deep_wrong_type": 47,
+        "missing_required_or_deleted_key": 45,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 74,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_logical_payload": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 11,
+        "missing_required_or_deleted_key": 11,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 18,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_manifest": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 21,
+        "deep_wrong_type": 92,
+        "missing_required_or_deleted_key": 90,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 156,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_recovery_record": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 18,
+        "missing_required_or_deleted_key": 18,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 33
+      },
+      "owner_trusted_backup_registry": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 35,
+        "deep_wrong_type": 113,
+        "missing_required_or_deleted_key": 109,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 154,
+        "wrong_record_type_branch": 1
+      },
+      "owner_trusted_backup_retirement_record": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 16,
+        "missing_required_or_deleted_key": 16,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 28
+      },
+      "owner_trusted_backup_wrapped_payload": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 19,
+        "missing_required_or_deleted_key": 19,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 33,
+        "wrong_record_type_branch": 1
+      },
+      "pre_r1_key_upgrade_proof": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 28,
+        "deep_wrong_type": 99,
+        "missing_required_or_deleted_key": 97,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 172,
+        "wrong_record_type_branch": 1
+      },
+      "protected_pre_r1_key_upgrade_journal": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 84,
+        "deep_wrong_type": 179,
+        "missing_required_or_deleted_key": 169,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 276,
+        "wrong_record_type_branch": 1
+      },
+      "protected_result": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 9,
+        "missing_required_or_deleted_key": 14,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 16
+      },
+      "trust_consumption_record": {
+        "deep_forbidden_or_unknown_combined": 1,
+        "deep_forbidden_or_unknown_single": 7,
+        "deep_wrong_type": 30,
+        "missing_required_or_deleted_key": 30,
+        "root_wrong_type": 2,
+        "value_domain_enum_pattern_const_or_branch": 50,
+        "wrong_record_type_branch": 1
+      }
+    },
+    "false_accept_counts": {},
+    "false_accept_examples": {},
+    "false_accept_total": 0,
+    "legal_record_types": 25,
+    "schema_checker_exception_types": {},
+    "schema_invalid_cases_executed": 4350,
+    "scope": "QA_OWNED_MUTATIONS_FROM_25_LEGAL_ACCEPT_RECORDS_COMPARED_ACROSS_QA_SCHEMA_CANDIDATE_SCHEMA_GATE_VALIDATOR_ORACLE",
+    "skipped_because_qa_schema_accepted_mutation": {
+      "deep_wrong_type": 18,
+      "value_domain_enum_pattern_const_or_branch": 165
+    },
+    "unexpected_validator_exception_types": {}
+  },
+  "independent_oracle_schema_probe": {
+    "accepted_record_vectors_probed": 45,
+    "all_base_oracle_accept": true,
+    "all_base_validator_accept": true,
+    "details": [
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-REGISTRY-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_registry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-MANIFEST-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_manifest"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-LOGICAL-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_logical_payload"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-LOGICAL-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_logical_payload"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-WRAPPED-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_wrapped_payload"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RECEIPT-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_creation_receipt"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-PINS-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "artifact_copy_pin"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-PINS-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "artifact_pins"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-DURABILITY-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "durability_observation"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-CUSTODY-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_key_custody_evidence"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-COMPILED-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_compiled_pin"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-BUILD-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_build_input_manifest"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-AUDIT-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_custody_audit_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-AUDIT-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_custody_audit_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-DECISION-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_pre_r1_authorization_decision"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-NONCE-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_authorization_nonce_ledger_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-NONCE-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_authorization_nonce_ledger_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-STATE_USE-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "authorization_decision_use_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-STATE_USE-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "authorization_decision_use_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-LOCAL_AUTH-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "local_operator_authorization_evidence"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-PROOF-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "pre_r1_key_upgrade_proof"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-TRUST_CONSUMPTION-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "trust_consumption_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-TRUST_CONSUMPTION-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "trust_consumption_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-003",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-004",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-005",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-006",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-007",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-008",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-009",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-010",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-011",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-JOURNAL-012",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_pre_r1_key_upgrade_journal"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-MIGRATION-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "migration_backup_evidence"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-LINEAGE-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_lineage_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-LINEAGE-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_lineage_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RETIREMENT-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_retirement_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RETIREMENT-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_retirement_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RECOVERY-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_recovery_nonce_ledger_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RECOVERY-002",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_recovery_nonce_ledger_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RECOVERY-003",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_backup_recovery_nonce_ledger_entry"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RECOVERY-004",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "owner_trusted_backup_recovery_record"
+      },
+      {
+        "base_error": null,
+        "base_oracle_ok": true,
+        "base_validator_ok": true,
+        "id": "V045-RESULT-001",
+        "mutations": {
+          "authorization_evidence_byte_length": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "automatic_recovery": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          },
+          "unexpected_extra_field": {
+            "oracle_ok": false,
+            "validator_code": "SCHEMA_INVALID",
+            "validator_ok": false
+          }
+        },
+        "record_type": "protected_result"
+      }
+    ],
+    "mutations": [
+      {
+        "extra_field": "unexpected_extra_field",
+        "oracle_accepted": 0,
+        "oracle_accepted_ids": [],
+        "oracle_accepted_types": [],
+        "validator_accepted": 0
+      },
+      {
+        "extra_field": "authorization_evidence_byte_length",
+        "oracle_accepted": 0,
+        "oracle_accepted_ids": [],
+        "oracle_accepted_types": [],
+        "validator_accepted": 0
+      },
+      {
+        "extra_field": "automatic_recovery",
+        "oracle_accepted": 0,
+        "oracle_accepted_ids": [],
+        "oracle_accepted_types": [],
+        "validator_accepted": 0
+      }
+    ]
+  },
+  "json_duplicate_key_check": {
+    "candidate_vector_results": true,
+    "crosswalk": true,
+    "external_envelope": true,
+    "legacy_diff": true,
+    "manifest": true,
+    "schema": true,
+    "vectors": true
+  },
+  "kind": "QA_M7_V21_ITEM278_R3_AKEY011_V045_CONTRACT_CANDIDATE_AUDIT",
+  "legacy_6dea": {
+    "bytes": 12466,
+    "counts": {
+      "evidence_fields": 32,
+      "phases": 13,
+      "raw_roles": 24,
+      "rollback_steps": 11,
+      "six_roles": 6
+    },
+    "exact_32_fields_match": true,
+    "frozen_contract_bytes": 862490,
+    "frozen_contract_sha256": "ae073fed16f7c9f7d1d259c452490113472317ada5fc5a72860aec2149b9b3bf",
+    "frozen_count_match": true,
+    "frozen_historical_rule": "frozen 6dea records remain byte-for-byte historical; no in-place migration of old records",
+    "legacy_added_fields_exclude_split": [
+      "authorization_evidence_record_byte_length",
+      "authorization_evidence_record_sha256"
+    ],
+    "legacy_candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "legacy_candidate_id_is_v045": true,
+    "manifest_legacy_diff_matches_actual": true,
+    "manifest_machine_crosswalk_matches_actual": true,
+    "new_added": [
+      "artifact_pins",
+      "audit_entry_byte_length",
+      "audit_entry_ref_token",
+      "audit_entry_sha256",
+      "authorization_decision_token_sha256",
+      "authorization_evidence_record_byte_length",
+      "authorization_evidence_record_sha256",
+      "authorization_evidence_ref_token",
+      "backup_lineage_id",
+      "backup_manifest_format",
+      "backup_purpose",
+      "backup_rotation_generation",
+      "ceremony_id",
+      "ceremony_nonce",
+      "ceremony_sequence",
+      "compiled_pin_sha256",
+      "creation_receipt_byte_length",
+      "creation_receipt_ref_token",
+      "creation_receipt_sha256",
+      "deployment_binding_digest",
+      "logical_payload_byte_length",
+      "logical_payload_sha256",
+      "operation_kind",
+      "owner_recovery_policy",
+      "owner_source_key_id",
+      "owner_source_signature_verified",
+      "owner_wrap_key_id",
+      "previous_backup_fact_id",
+      "previous_backup_manifest_sha256",
+      "source_cutoff_at",
+      "source_snapshot_at",
+      "storage_protection_profile",
+      "stored_payload_byte_length",
+      "stored_payload_sha256",
+      "subject_kind",
+      "trust_anchor_registry_byte_length",
+      "wrapping_algorithm",
+      "wrapping_profile_id",
+      "wrapping_profile_version"
+    ],
+    "new_required_count": 70,
+    "old_auth_alias_absent_in_new": true,
+    "old_only": [
+      "authorization_evidence_sha256"
+    ],
+    "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+    "phases_match": true,
+    "raw_roles_match": true,
+    "rollback_steps_match": true,
+    "same_name_count_from_frozen": 31,
+    "semantics": {
+      "active_switch_terminal": "ACTIVE_SWITCHED forbids rollback and reopen",
+      "armed_dispatched": "armed write_dispatched=false; dispatched preserves write_dispatched=true, updated_at=source created_at, observed_transition=false, verified=null, verified_scope=NONE and never reverts to armed",
+      "consumption_operation": "LEGACY_2_0_MIGRATION",
+      "consumption_subject": "MIGRATION_BACKUP_EVIDENCE",
+      "raw_role_diff": "unchanged from frozen 6dea; r3 does not rename or collapse any of the 24 raw roles",
+      "rollback_never_releases_consumption": true,
+      "rollback_requires_authored_consumption": true
+    },
+    "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a",
+    "six_roles_match": true,
+    "split_fields_both_present": true
+  },
+  "noncanonical_audit_raw_negatives": {
+    "all_ok": true,
+    "count": 9,
+    "rows": [
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-PINS-008",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "artifact_pins",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-RECEIPT-008",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "owner_trusted_backup_creation_receipt",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-MANIFEST-007",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "owner_trusted_backup_manifest",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-PROOF-008",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "pre_r1_key_upgrade_proof",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-JOURNAL-023",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "protected_pre_r1_key_upgrade_journal",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-MIGRATION-007",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 3317,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "a6cb18f14ee4d042ff77386b41f647b22a8a848c4b5f6b465ea888a11f215517",
+        "record_type": "migration_backup_evidence",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-RETIREMENT-008",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 1139,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "b30aa0684572930645246250251936c8ea963d4540f3a4a8cb3258e00c3d43d1",
+        "record_type": "owner_trusted_backup_retirement_record",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-RECOVERY-017",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 1133,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "d71894d604f78901a01745fe071cbf578c29f46063d9b406d4adb81179d07c4d",
+        "record_type": "owner_trusted_backup_recovery_record",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      },
+      {
+        "base_canonical_oracle_ok": true,
+        "base_canonical_validator_ok": true,
+        "expected_exact_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "has_oracle_parse_helper": true,
+        "has_oracle_previous_raw": true,
+        "has_validator_parse_helper": true,
+        "has_validator_previous_raw": true,
+        "id": "V045-RECOVERY-018",
+        "ok": true,
+        "oracle_ok": false,
+        "raw_bytes": 1133,
+        "raw_equals_canonical": false,
+        "raw_has_crlf": false,
+        "raw_is_pretty_indented": true,
+        "raw_is_strict_json": true,
+        "raw_sha256": "d71894d604f78901a01745fe071cbf578c29f46063d9b406d4adb81179d07c4d",
+        "record_type": "owner_backup_recovery_nonce_ledger_entry",
+        "validator_code": "AUDIT_RAW_NOT_CANONICAL_V1",
+        "validator_ok": false
+      }
+    ]
+  },
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync and physical volume independence",
+    "Owner offline ceremonies or production enroll",
+    "runtime/A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37",
+    "formal QA signoff"
+  ],
+  "policy_checks": {
+    "c05_forbidden_keys_in_schema": [],
+    "owner_recovery_policy_positions": [
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "migration_backup_evidence",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "owner_backup_source_root_descriptor",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "owner_trusted_backup_compiled_pin",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "owner_trusted_backup_creation_receipt",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "owner_trusted_backup_manifest",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "pre_r1_key_upgrade_proof",
+        "required": true
+      },
+      {
+        "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1",
+        "record_type": "protected_pre_r1_key_upgrade_journal",
+        "required": true
+      }
+    ]
+  },
+  "protected_6dea": {
+    "all_equal": true,
+    "count": 55,
+    "mismatches": []
+  },
+  "recorded_date": "2026-12-31",
+  "required_verdict_for_accept": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW",
+  "runtime_executed": false,
+  "schema": {
+    "all_typed_objects_closed": true,
+    "bytes": 158213,
+    "definitions": 57,
+    "dialect": "https://json-schema.org/draft/2020-12/schema",
+    "oracle_record_types": [
+      "artifact_copy_pin",
+      "artifact_pins",
+      "authorization_decision_use_record",
+      "durability_observation",
+      "local_operator_authorization_evidence",
+      "migration_backup_evidence",
+      "owner_authorization_nonce_ledger_entry",
+      "owner_backup_build_input_manifest",
+      "owner_backup_key_custody_evidence",
+      "owner_backup_lineage_entry",
+      "owner_backup_recovery_nonce_ledger_entry",
+      "owner_pre_r1_authorization_decision",
+      "owner_trusted_backup_compiled_pin",
+      "owner_trusted_backup_creation_receipt",
+      "owner_trusted_backup_custody_audit_entry",
+      "owner_trusted_backup_logical_payload",
+      "owner_trusted_backup_manifest",
+      "owner_trusted_backup_recovery_record",
+      "owner_trusted_backup_registry",
+      "owner_trusted_backup_retirement_record",
+      "owner_trusted_backup_wrapped_payload",
+      "pre_r1_key_upgrade_proof",
+      "protected_pre_r1_key_upgrade_journal",
+      "protected_result",
+      "trust_consumption_record"
+    ],
+    "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+    "pattern_count": 27,
+    "record_type_count": 25,
+    "record_types": [
+      "owner_trusted_backup_registry",
+      "owner_trusted_backup_manifest",
+      "owner_trusted_backup_logical_payload",
+      "owner_trusted_backup_wrapped_payload",
+      "owner_trusted_backup_creation_receipt",
+      "artifact_copy_pin",
+      "artifact_pins",
+      "durability_observation",
+      "owner_backup_key_custody_evidence",
+      "owner_trusted_backup_compiled_pin",
+      "owner_backup_build_input_manifest",
+      "owner_trusted_backup_custody_audit_entry",
+      "owner_pre_r1_authorization_decision",
+      "owner_authorization_nonce_ledger_entry",
+      "authorization_decision_use_record",
+      "local_operator_authorization_evidence",
+      "pre_r1_key_upgrade_proof",
+      "trust_consumption_record",
+      "protected_pre_r1_key_upgrade_journal",
+      "migration_backup_evidence",
+      "owner_backup_lineage_entry",
+      "owner_trusted_backup_retirement_record",
+      "owner_trusted_backup_recovery_record",
+      "owner_backup_recovery_nonce_ledger_entry",
+      "protected_result"
+    ],
+    "record_types_unique": true,
+    "ref_count": 521,
+    "required_keys_missing_properties": [],
+    "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+    "three_way_type_sets_equal": true,
+    "typed_object_nodes": 37,
+    "unclosed_typed_objects": [],
+    "unconstrained_string_properties": [],
+    "unknown_schema_keywords": [],
+    "unresolved_refs": [],
+    "validator_record_types": [
+      "artifact_copy_pin",
+      "artifact_pins",
+      "authorization_decision_use_record",
+      "durability_observation",
+      "local_operator_authorization_evidence",
+      "migration_backup_evidence",
+      "owner_authorization_nonce_ledger_entry",
+      "owner_backup_build_input_manifest",
+      "owner_backup_key_custody_evidence",
+      "owner_backup_lineage_entry",
+      "owner_backup_recovery_nonce_ledger_entry",
+      "owner_pre_r1_authorization_decision",
+      "owner_trusted_backup_compiled_pin",
+      "owner_trusted_backup_creation_receipt",
+      "owner_trusted_backup_custody_audit_entry",
+      "owner_trusted_backup_logical_payload",
+      "owner_trusted_backup_manifest",
+      "owner_trusted_backup_recovery_record",
+      "owner_trusted_backup_registry",
+      "owner_trusted_backup_retirement_record",
+      "owner_trusted_backup_wrapped_payload",
+      "pre_r1_key_upgrade_proof",
+      "protected_pre_r1_key_upgrade_journal",
+      "protected_result",
+      "trust_consumption_record"
+    ]
+  },
+  "schema_version": "1.0",
+  "scope": "INDEPENDENT_READ_ONLY_RULE_REVIEW_AND_TEST_ONLY_SYNTHETIC_EXECUTION",
+  "vectors": {
+    "accept_reject_case_summary": {
+      "primitive": 10,
+      "record": 352
+    },
+    "all_25_types_complete": true,
+    "all_declared_assertions_executed": true,
+    "assertion_failures": [],
+    "assertion_kinds_actual": {
+      "oracle_outcome": 352,
+      "primitive_check": 10,
+      "validator_failure_code": 307,
+      "validator_oracle_agreement": 352,
+      "validator_outcome": 352
+    },
+    "assertion_kinds_declared": {
+      "oracle_outcome": 352,
+      "primitive_check": 10,
+      "validator_failure_code": 307,
+      "validator_oracle_agreement": 352,
+      "validator_outcome": 352
+    },
+    "expected_counts": {
+      "ACCEPT": 50,
+      "REJECT": 312
+    },
+    "family_counts": {
+      "AUDIT": 6,
+      "BUILD": 4,
+      "CLOSED_SCHEMA": 185,
+      "COMPILED": 4,
+      "CUSTODY": 3,
+      "DECISION": 4,
+      "DURABILITY": 3,
+      "JOURNAL": 23,
+      "LINEAGE": 7,
+      "LOCAL_AUTH": 3,
+      "LOGICAL": 5,
+      "MANIFEST": 7,
+      "MIGRATION": 7,
+      "NONCE": 6,
+      "PINS": 8,
+      "PRIMITIVE": 10,
+      "PROOF": 8,
+      "RECEIPT": 8,
+      "RECOVERY": 18,
+      "REGISTRY": 4,
+      "RESULT": 4,
+      "RETIREMENT": 8,
+      "STATE_USE": 8,
+      "TRUST_CONSUMPTION": 15,
+      "WRAPPED": 4
+    },
+    "independent_recomputed_all_pass": true,
+    "recompute_failures": [],
+    "record_type_matrix_coverage": {
+      "artifact_copy_pin": {
+        "accept": 1,
+        "complete": true,
+        "reject": 9
+      },
+      "artifact_pins": {
+        "accept": 1,
+        "complete": true,
+        "reject": 13
+      },
+      "authorization_decision_use_record": {
+        "accept": 2,
+        "complete": true,
+        "reject": 13
+      },
+      "durability_observation": {
+        "accept": 1,
+        "complete": true,
+        "reject": 9
+      },
+      "local_operator_authorization_evidence": {
+        "accept": 1,
+        "complete": true,
+        "reject": 9
+      },
+      "migration_backup_evidence": {
+        "accept": 1,
+        "complete": true,
+        "reject": 14
+      },
+      "owner_authorization_nonce_ledger_entry": {
+        "accept": 2,
+        "complete": true,
+        "reject": 11
+      },
+      "owner_backup_build_input_manifest": {
+        "accept": 1,
+        "complete": true,
+        "reject": 11
+      },
+      "owner_backup_key_custody_evidence": {
+        "accept": 1,
+        "complete": true,
+        "reject": 9
+      },
+      "owner_backup_lineage_entry": {
+        "accept": 2,
+        "complete": true,
+        "reject": 12
+      },
+      "owner_backup_recovery_nonce_ledger_entry": {
+        "accept": 3,
+        "complete": true,
+        "reject": 16
+      },
+      "owner_pre_r1_authorization_decision": {
+        "accept": 1,
+        "complete": true,
+        "reject": 10
+      },
+      "owner_trusted_backup_compiled_pin": {
+        "accept": 1,
+        "complete": true,
+        "reject": 11
+      },
+      "owner_trusted_backup_creation_receipt": {
+        "accept": 1,
+        "complete": true,
+        "reject": 15
+      },
+      "owner_trusted_backup_custody_audit_entry": {
+        "accept": 2,
+        "complete": true,
+        "reject": 11
+      },
+      "owner_trusted_backup_logical_payload": {
+        "accept": 2,
+        "complete": true,
+        "reject": 10
+      },
+      "owner_trusted_backup_manifest": {
+        "accept": 1,
+        "complete": true,
+        "reject": 14
+      },
+      "owner_trusted_backup_recovery_record": {
+        "accept": 1,
+        "complete": true,
+        "reject": 12
+      },
+      "owner_trusted_backup_registry": {
+        "accept": 1,
+        "complete": true,
+        "reject": 11
+      },
+      "owner_trusted_backup_retirement_record": {
+        "accept": 2,
+        "complete": true,
+        "reject": 13
+      },
+      "owner_trusted_backup_wrapped_payload": {
+        "accept": 1,
+        "complete": true,
+        "reject": 10
+      },
+      "pre_r1_key_upgrade_proof": {
+        "accept": 1,
+        "complete": true,
+        "reject": 15
+      },
+      "protected_pre_r1_key_upgrade_journal": {
+        "accept": 12,
+        "complete": true,
+        "reject": 19
+      },
+      "protected_result": {
+        "accept": 1,
+        "complete": true,
+        "reject": 10
+      },
+      "trust_consumption_record": {
+        "accept": 2,
+        "complete": true,
+        "reject": 20
+      }
+    },
+    "reported_counts": {
+      "accept": 50,
+      "assertions": 1373,
+      "passed": 362,
+      "rc": 0,
+      "reject": 312,
+      "total": 362
+    },
+    "rerun_report_matches_committed_vector_results": true,
+    "result_ids_match_vectors": true,
+    "results": 362,
+    "rule_symbol_errors": [],
+    "self_test": {
+      "checks": {
+        "assertion_tamper_detected": true,
+        "expected_tamper_detected": true,
+        "input_mutation_tamper_detected": true
+      },
+      "ok": true,
+      "passed": 3,
+      "total": 3
+    },
+    "unique_ids": true,
+    "vector_file_sha256": "989564693f6c902b3d91d932b3ecb12061e937348ac1a0a60e54a5434dc90841",
+    "vector_ids": 362
+  },
+  "verdict": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW"
+}

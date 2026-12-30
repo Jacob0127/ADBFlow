@@ -1,0 +1,741 @@
+{
+  "adapter_written": false,
+  "authority": {
+    "candidate_manifest_authority": {
+      "architecture_review": "PENDING_AFTER_QA_REWORK",
+      "frozen": false,
+      "new_tag_created": false,
+      "normative": false,
+      "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+      "runtime_authorized": false
+    },
+    "candidate_status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+    "execution_envelope_authority": {
+      "architecture_review": "PENDING_AFTER_QA_REWORK",
+      "frozen": false,
+      "new_tag_created": false,
+      "normative": false,
+      "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+      "runtime_authorized": false
+    },
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+  "candidate_modified": false,
+  "commands": {
+    "clean_checkout": {
+      "command": "python -B tools/r3_akey011/check_clean_checkout_v045.py --commit 5e8e600751b9527c91468784413c7d381b7cc15c",
+      "errors": [],
+      "rc": 0
+    },
+    "closed_gate": {
+      "command": "python -B tools/r3_akey011/check_closed_gate_v045.py",
+      "errors": [],
+      "nested_cases": 10,
+      "rc": 0,
+      "record_types": 25,
+      "top_level_cases": 175,
+      "total_cases": 185
+    },
+    "coverage": {
+      "assertions_executed": 1373,
+      "command": "python -B tools/r3_akey011/check_coverage_v045.py",
+      "errors": [],
+      "rc": 0,
+      "rule_symbols_invoked": 129
+    },
+    "crosswalk_resolver": {
+      "command": "python -B tools/r3_akey011/resolve_crosswalk_v045.py",
+      "errors": [],
+      "rc": 0,
+      "schema_pointers_checked": 208
+    },
+    "legacy_regression": {
+      "command": "python -B tools/r3_akey011/test_legacy_6dea.py",
+      "rc": 0
+    },
+    "manifest_accounting": {
+      "command": "python -B tools/r3_akey011/check_manifest_accounting_v045.py",
+      "errors": [],
+      "rc": 0
+    },
+    "matrix_check": {
+      "command": "python -B tools/r3_akey011/validate_candidate.py --matrix-check",
+      "passed": 25,
+      "rc": 0,
+      "record_types": 25
+    },
+    "noncanonical_cli": {
+      "command": "python -B tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+      "consumer_types": 9,
+      "passed": 9,
+      "rc": 0
+    },
+    "qa_full_suite": {
+      "command": "python -B tools/r3_akey011/validate_candidate.py --full-suite",
+      "observed": "schema_definitions=57, schema_record_types=25, 125 unittest, 362/362 vectors, 1373 assertions, all checks rc0",
+      "rc": 0
+    },
+    "schema_check": {
+      "command": "python -B tools/r3_akey011/validate_candidate.py --schema-check",
+      "errors": [],
+      "rc": 0
+    },
+    "unittest": {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -q",
+      "methods": 125,
+      "ok": true,
+      "rc": 0
+    },
+    "vector_runner": {
+      "accept": 50,
+      "assertions": 1373,
+      "command": "python -B tools/r3_akey011/vector_runner_v045.py --report C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item278-v045-vector-run.json",
+      "passed": 362,
+      "rc": 0,
+      "reject": 312,
+      "total": 362
+    },
+    "workspace_hygiene": {
+      "command": "python -B tools/r3_akey011/check_workspace_hygiene_v045.py",
+      "errors": [],
+      "rc": 0
+    }
+  },
+  "counts": {
+    "accept": 50,
+    "all_362_vectors_classified": true,
+    "all_crosswalk_vector_refs": 1955,
+    "assertions": 1373,
+    "changed_files_base_to_tip": 117,
+    "crosswalk_rows": 53,
+    "matrix_types": 25,
+    "noncanonical_raw_negatives_exact_reject": 9,
+    "pinned_historical_whitespace_exceptions": 21,
+    "protected_blobs_equal": 55,
+    "qa_false_accept_total": 0,
+    "qa_forbidden_all_nodes_cases": 25,
+    "qa_forbidden_single_cases": 420,
+    "qa_total_schema_invalid_cases": 4350,
+    "reject": 312,
+    "row_vector_refs": 1770,
+    "rule_symbol_occurrences": 2973,
+    "rule_symbols_unique": 114,
+    "schema_definitions": 57,
+    "schema_pointer_occurrences": 208,
+    "schema_pointer_unique": 51,
+    "schema_record_types": 25,
+    "supplemental_closed_schema_vectors": 185,
+    "typed_object_nodes": 37,
+    "unittest_methods": 125,
+    "v045_authored_paths_old_tip_to_tip": 32,
+    "vector_passed": 362,
+    "vectors": 362
+  },
+  "crosswalk_rows": [
+    {
+      "id": "Q-R3-TB-001-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 30
+    },
+    {
+      "id": "Q-R3-TB-001-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 30
+    },
+    {
+      "id": "Q-R3-TB-002-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 53
+    },
+    {
+      "id": "Q-R3-TB-002-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 53
+    },
+    {
+      "id": "Q-R3-TB-003-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 57,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 29
+    },
+    {
+      "id": "Q-R3-TB-003-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 57,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 29
+    },
+    {
+      "id": "Q-R3-TB-003-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 57,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 29
+    },
+    {
+      "id": "Q-R3-TB-003-04",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 57,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 29
+    },
+    {
+      "id": "Q-R3-TB-004-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 52,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 20
+    },
+    {
+      "id": "Q-R3-TB-004-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 52,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 20
+    },
+    {
+      "id": "Q-R3-TB-004-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 52,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 20
+    },
+    {
+      "id": "Q-R3-TB-005-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 34,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 11
+    },
+    {
+      "id": "Q-R3-TB-005-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 34,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 11
+    },
+    {
+      "id": "Q-R3-TB-005-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 34,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 11
+    },
+    {
+      "id": "Q-R3-TB-006-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 72,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 31
+    },
+    {
+      "id": "Q-R3-TB-006-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 72,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 31
+    },
+    {
+      "id": "Q-R3-TB-006-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 72,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 31
+    },
+    {
+      "id": "Q-R3-TB-007-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 55,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 44
+    },
+    {
+      "id": "Q-R3-TB-007-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 55,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 44
+    },
+    {
+      "id": "Q-R3-TB-007-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 55,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 44
+    },
+    {
+      "id": "Q-R3-TB-008-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 11,
+      "schema_pointer_count": 2,
+      "section": "resolution",
+      "vector_ref_count": 4
+    },
+    {
+      "id": "Q-R3-TB-008-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 11,
+      "schema_pointer_count": 2,
+      "section": "resolution",
+      "vector_ref_count": 4
+    },
+    {
+      "id": "Q-R3-TB-008-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 11,
+      "schema_pointer_count": 2,
+      "section": "resolution",
+      "vector_ref_count": 4
+    },
+    {
+      "id": "Q-R3-TB-009-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 59,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 32
+    },
+    {
+      "id": "Q-R3-TB-009-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 59,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 32
+    },
+    {
+      "id": "Q-R3-TB-009-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 59,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 32
+    },
+    {
+      "id": "Q-R3-TB-010-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 55
+    },
+    {
+      "id": "Q-R3-TB-010-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 55
+    },
+    {
+      "id": "Q-R3-TB-010-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 55
+    },
+    {
+      "id": "Q-R3-TB-011-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 67,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 22
+    },
+    {
+      "id": "Q-R3-TB-011-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 67,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 22
+    },
+    {
+      "id": "Q-R3-TB-011-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 67,
+      "schema_pointer_count": 3,
+      "section": "resolution",
+      "vector_ref_count": 22
+    },
+    {
+      "id": "Q-R3-TB-012-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 50
+    },
+    {
+      "id": "Q-R3-TB-012-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 50
+    },
+    {
+      "id": "Q-R3-TB-012-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 73,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 50
+    },
+    {
+      "id": "Q-R3-TB-013-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 60,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 48
+    },
+    {
+      "id": "Q-R3-TB-013-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 60,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 48
+    },
+    {
+      "id": "Q-R3-TB-013-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 60,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 48
+    },
+    {
+      "id": "Q-R3-TB-013-04",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 60,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 48
+    },
+    {
+      "id": "Q-R3-TB-014-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 52
+    },
+    {
+      "id": "Q-R3-TB-014-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 52
+    },
+    {
+      "id": "Q-R3-TB-014-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 70,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 52
+    },
+    {
+      "id": "Q-R3-TB-015-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 71,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 42
+    },
+    {
+      "id": "Q-R3-TB-015-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 71,
+      "schema_pointer_count": 4,
+      "section": "resolution",
+      "vector_ref_count": 42
+    },
+    {
+      "id": "Q-R3-TB-016-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 82,
+      "schema_pointer_count": 5,
+      "section": "resolution",
+      "vector_ref_count": 96
+    },
+    {
+      "id": "V03-GAP-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 32,
+      "schema_pointer_count": 1,
+      "section": "v03_gap",
+      "vector_ref_count": 14
+    },
+    {
+      "id": "V03-GAP-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 37,
+      "schema_pointer_count": 2,
+      "section": "v03_gap",
+      "vector_ref_count": 14
+    },
+    {
+      "id": "V03-GAP-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 12,
+      "schema_pointer_count": 3,
+      "section": "v03_gap",
+      "vector_ref_count": 4
+    },
+    {
+      "id": "V03-GAP-04",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 24,
+      "schema_pointer_count": 5,
+      "section": "v03_gap",
+      "vector_ref_count": 7
+    },
+    {
+      "id": "V03-GAP-05",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 68,
+      "schema_pointer_count": 4,
+      "section": "v03_gap",
+      "vector_ref_count": 31
+    },
+    {
+      "id": "V03-GAP-06",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 53,
+      "schema_pointer_count": 3,
+      "section": "v03_gap",
+      "vector_ref_count": 36
+    },
+    {
+      "id": "V03-GAP-07",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 32,
+      "schema_pointer_count": 2,
+      "section": "v03_gap",
+      "vector_ref_count": 14
+    },
+    {
+      "id": "V03-GAP-08",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045",
+      "rule_symbol_count": 37,
+      "schema_pointer_count": 4,
+      "section": "v03_gap",
+      "vector_ref_count": 33
+    }
+  ],
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "gap09_obligation_delivered_claim": false,
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "r3_v045_candidate_nonnormative": true,
+    "r3_v045_candidate_unfrozen": true,
+    "r3_v04_frozen": false,
+    "r3_v04_normative": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "exact_tip": "5e8e600751b9527c91468784413c7d381b7cc15c",
+  "exact_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+  "external_inputs": {
+    "architecture_review": {
+      "bytes": 16485,
+      "expected_sha256": "d17a0451029be04c373b9ea69c5f521adef847b43774afb9f63a479ebd5b903d",
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-r3-akey011-contract-candidate-v0.4.5-architecture-review.md",
+      "sha256": "d17a0451029be04c373b9ea69c5f521adef847b43774afb9f63a479ebd5b903d"
+    },
+    "envelope": {
+      "bytes": 44889,
+      "expected_sha256": "349f959b6975e101b90e2a5caa0e29aa3d224887fb9be9936bbdc36b11438724",
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-r3-akey011-contract-candidate-v0.4.5-review-envelope.json",
+      "sha256": "349f959b6975e101b90e2a5caa0e29aa3d224887fb9be9936bbdc36b11438724"
+    }
+  },
+  "gap09_obligation_status": [
+    {
+      "evidence": "53/53 rows have live current-schema JSON pointers; 208 pointer occurrences resolve; 45/8/5 ID sets match matrix.",
+      "id": "Q-R3-TB-011-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045"
+    },
+    {
+      "evidence": "362/362 vectors and 1373 assertions executed; 185 closed-schema vectors classified; shipped and QA-owned direct mutation probes show zero oracle/gate/validator false accepts.",
+      "id": "Q-R3-TB-011-02",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045"
+    },
+    {
+      "evidence": "oracle independent closed gate precedes semantic dispatch; git diff --check rc0; 32 v0.4.5-authored paths LF/no trailing whitespace; 21 pinned historical exceptions unchanged.",
+      "id": "Q-R3-TB-011-03",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045"
+    },
+    {
+      "evidence": "125/125 unittest and 362/362 synthetic TEST_ONLY vectors; real crypto/custody/OS/runtime remain NOT_RUN.",
+      "id": "Q-R3-TB-014-03",
+      "qa_status": "CLOSED_STATIC_CONTRACT_AND_TEST_ONLY_SYNTHETIC_V045"
+    },
+    {
+      "evidence": "29 subject pins + 2 evidence tips + 9 envelope inputs + 9 original input copies reconcile; manifest and post-subject scope declared.",
+      "id": "Q-R3-TB-016-01",
+      "qa_status": "CLOSED_INDEPENDENT_QA_V045"
+    }
+  ],
+  "independent_evidence": {
+    "audit_bytes": 188919,
+    "audit_path": "docs/qa/m7-v21/evidence/item278-r3-akey011-v045-independent-audit.json",
+    "audit_script": "qa/m7_v21/item278_r3_v045_candidate_audit.py",
+    "audit_sha256": "f901d3eed3ff1deb9b0cdeb25a79e3ef8bb138dca7b4c044971d7e9d5aec1be0"
+  },
+  "key_artifacts": {
+    ".gitattributes": {
+      "bytes": 2451,
+      "sha256": "8fe2ae9fb19b77511231a5f59490ebe08da3f4ca31232c6001efb59be34d62af"
+    },
+    "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json": {
+      "bytes": 98347,
+      "sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34"
+    },
+    "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md": {
+      "bytes": 5167,
+      "sha256": "54d501df1388249e29cea28d12136f9b56a2bfa7f510155b46df3bba746dd0ef"
+    },
+    "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md": {
+      "bytes": 22082,
+      "sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b"
+    },
+    "docs/phase1/r3-akey011/crosswalk-v0.4.5.json": {
+      "bytes": 220576,
+      "sha256": "f80b37fdc7cd96ebe8a4298b2d3b189c39692b216f72aa5383410d4e430906b4"
+    },
+    "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json": {
+      "bytes": 12466,
+      "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+    },
+    "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json": {
+      "bytes": 158213,
+      "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+    },
+    "src/adbflow/r3_akey011/oracle.py": {
+      "bytes": 101734,
+      "sha256": "9a939d9ae74e90c71ea61a0f20145a811ff1d73d6ffb39a0e94e6571b8711222"
+    },
+    "src/adbflow/r3_akey011/oracle_closed_v045.py": {
+      "bytes": 239275,
+      "sha256": "c6538d6ebb257e3c187d48d3e84913438fb43dca3943d1b1f2ef2dabd2cc04b9"
+    },
+    "src/adbflow/r3_akey011/validator.py": {
+      "bytes": 149371,
+      "sha256": "c3830652788b716f28895452943bed8ae4b8b3cadeb05b25e3f58b827a9ea157"
+    },
+    "tests/r3_akey011/vector-run-results-v0.4.5.json": {
+      "bytes": 825446,
+      "sha256": "88b2d28dd45b64c4ed6e0dbe727b8a5f27120b7a0d6e64f143e97fba7d7f79fb"
+    },
+    "tests/r3_akey011/vectors-v0.4.5.json": {
+      "bytes": 345518,
+      "sha256": "989564693f6c902b3d91d932b3ecb12061e937348ac1a0a60e54a5434dc90841"
+    },
+    "tools/r3_akey011/vector_runner_v045.py": {
+      "bytes": 19754,
+      "sha256": "947d04e7fafeb91b1ce5ff95ba07466311a5039157cbef84ee074a199b1c3b42"
+    }
+  },
+  "kind": "QA_M7_V21_ITEM278_R3_AKEY011_V045_MACHINE_FEEDBACK",
+  "legacy_6dea": {
+    "counts": {
+      "evidence_fields": 32,
+      "phases": 13,
+      "raw_roles": 24,
+      "rollback_steps": 11,
+      "six_roles": 6
+    },
+    "exact_32_fields_match": true,
+    "legacy_candidate_id_is_v045": true,
+    "old_auth_alias_absent_in_new": true,
+    "phases_match": true,
+    "raw_roles_match": true,
+    "rollback_steps_match": true,
+    "six_roles_match": true,
+    "split_fields_both_present": true
+  },
+  "machine_subject": "e1a055fa859c2b456658286a87145ab3d8c33b9d",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync and physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime",
+    "A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37",
+    "formal QA signoff"
+  ],
+  "push": false,
+  "qa_item": 278,
+  "recorded_date": "2026-12-31",
+  "remediation": {
+    "QA-V044-HOLD-01": "CLOSED_INDEPENDENT_QA_V045",
+    "QA-V044-HOLD-02": "CLOSED_INDEPENDENT_QA_V045",
+    "QA-V044-HOLD-03": "CLOSED_INDEPENDENT_QA_V045"
+  },
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "verdict": "ACCEPT_FOR_NEXT_GOVERNANCE_REVIEW",
+  "verdict_scope": "Independent QA recommendation only; not QA signoff, freeze, norm, tag, runtime, production, device, or release authority."
+}
