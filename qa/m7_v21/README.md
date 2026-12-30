@@ -163,3 +163,13 @@ QA 自有缺陷位于 qa/m7_v21/item249_gate.py:471-477（旧提交 6c2a0f5）�
 - qa/m7_v21/qa_output_paths_selftest.py：11/11 PASS、49 个实际 condition checks（assertions）、rc=0；含旧反向 Path.replace/旧 str.replace 复现、relative/absolute/case/slash normalization、prefix sibling/../escape/UNC/drive/ADS/NUL、真实 NTFS junction 拒绝、symlink 创建 WinError 1314 如实 BLOCKED、temp-root 组件映射、atomic/protected sentinel。Evidence docs/qa/m7-v21/evidence/item265-output-path-selftest.json。
 - runtime_delivery_selftest 扩展 QA-ITEM265-ST-059，用既有 QA-only synthetic Stage1 fixture 实际调用 output_path + output_root，PRELIMINARY/NOT_READY/NOT_BOUND 文件回读一致且无 staging 残留；59/59 PASS、rc=0，evidence docs/qa/m7-v21/evidence/item265-runtime-delivery-and-preflight-selftest.json。qa selftest 23/23、item253 15/15、owner 28/28、resource 21/21、harness 23/23 均 rc=0。
 - 状态 qa/m7_v21/item265_status.json；报告 docs/qa/m7-v21/runtime-qa-item265-output-path-fix.md。已提交旧 evidence 均未使用旧 output_path 文件发布分支（adefb768 构建器明确无 output_path），无需重写历史。修复只触 QA 工具/tests/计划/状态；未改冻结 6dea/tag、candidate/runtime、官方交付或架构草案，未运行 runtime/A74/B/C/seams、未 push。
+
+
+## Item267：R3 Trusted Backup 草案 v0.3 独立复审（2026-12-30）
+
+v0.3 exact 输入 SHA/bytes 与 manifest 绑定全部匹配：主草案 39,921 / 1a622235…f88f；matrix 20,837 / d2ae6051…bb5e；manifest 4,361 / a10c631d…9fd1；cover 实际 6,047 / b7f31370…71e；Owner Item263 实际 2,059 / 9ecc38c7…6d9。v0.2 matrix 实际 10,317 的更正已核对，旧 V02-HOLD-01 关闭；无输入 HOLD，但 draft 仍非 norm/未冻结/未实现。
+
+- 新 qa/m7_v21/r3_akey011_v03_oracle.py / r3_akey011_v03_selftest.py：18/18 vectors PASS、284 assertions、10/10 groups、rc=0；evidence docs/qa/m7-v21/evidence/item267-r3-akey011-v03-vectors.json（22,259 bytes / SHA 2b7c9d27…6e23）。覆盖 purpose/token/build/P1 synthetic/durability/decision replay/root/6dea regression；真实 CNG/RSA/AES/ACL/custody/durability/runtime/A74 全部 NOT_RUN。
+- qa/m7_v21/item267_v03_feedback.json + docs/qa/m7-v21/runtime-qa-item267-r3-akey011-v03-review.md：45 行独立处置为 26 confirmed、14 residual rows、5 controlled machine obligation rows；matrix 自报 45 closed 未被直接采信。8 个残余 V03-GAP-01…08：purpose 排序矛盾；r3audit 无 audit_entry_id/path；ciphertext 编码/长度未 typed；registry 新角色/custody locator 未闭；artifact_pins/auth byte-length 名未闭；Owner decision/state ledger/签名编码未闭；T_RELROOT reserved-name ellipsis 与 policy flag 位置可选；C-03 lineage/C-05 retirement/recovery nonce authority 无 ledger/secondary link。
+- Owner Item263 C-01…C-05 全 A 已正式写入 v0.3 草案规则，但精确残余仍待收敛，真实资源/实现不存在。GAP-09 继续是 controlled contract candidate 的 machine schema/validator/diff/6dea-regression obligation，不冒称已交付。
+- 状态 qa/m7_v21/item267_status.json。Item262/v0.1/v0.2 证据原字节保留；冻结 6dea/tag、Architecture v0.3、runtime/candidate 未改；未运行 runtime/A74/B/C/seams、未 production enroll、未真实 key/QA SID、未 push。

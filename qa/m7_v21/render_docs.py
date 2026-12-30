@@ -54,6 +54,13 @@ def main() -> int:
             if isinstance(matrix.get("item265_qa_output_path_fix"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item267 | R3 v0.3={code(matrix['item267_r3_akey011_v03_review']['status'])}; input={code(matrix['item267_r3_akey011_v03_review']['input_status'])}; vectors={matrix['item267_r3_akey011_v03_review']['vectors']['PASS']}/{matrix['item267_r3_akey011_v03_review']['vectors']['total']}; QA residual gaps={matrix['item267_r3_akey011_v03_review']['qa_residual_gap_count']}; real runtime/A74=NOT_RUN_UNVERIFIED |",
+            ]
+            if isinstance(matrix.get("item267_r3_akey011_v03_review"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",

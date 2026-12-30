@@ -299,3 +299,32 @@ Human report: docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md。Statu
 - QA/docs 检索未发现旧 output_path 分支产生的已提交正式结果；adefb768 report/evidence 明确 preflight_v2 调用未传 output_path，返回 record 由证据脚本序列化，故无既有 gate/preflight evidence 需要重写。任何临时旧 output_path 调用都无效，须用修复版本重跑；目前没有这样的保留结果。
 - 本次只改 QA 输出路径工具、wrapper、tests、plan/description/status；未改 candidate/runtime、冻结 6dea/tag、官方交付或架构草案；未运行 runtime/A74/B/C/seams、未使用真实密钥，未把修复计 candidate norm/PASS。
 - Item256 计数不变：A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED，B14 deferred/NOT_RUN 无 seams，C5 blocked，19 未测；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 READY_BOUND/all-93/runtime/full/H0/product/release/认证/API37/设备 PASS，cfc 不继承，无 push。Status: qa/m7_v21/item265_status.json；报告 docs/qa/m7-v21/runtime-qa-item265-output-path-fix.md。
+
+
+## 17. Item267：R3 Trusted Backup 草案 v0.3 独立复审与残余登记（2026-12-30）
+
+v0.3 exact 输入独立核对通过：主草案 39,921 / SHA 1a6222354dcf499ac53e14d707afee16321687659e67f991759a0edb3548f88f；45-ID matrix 20,837 / d2ae605145baebc8af42f67832192b92e52a9d20fa1beb84938a9e0337e3bb5e；manifest 4,361 / a10c631dbf945b9e0394ad14fd70a0c096f2e4adf4236cf38519a582d6be9fd1；cover 实际 6,047 / b7f31370070310d77d53c70424f64a99f11ac0704f1c0f8b51643305058ba71e；Owner Item263 2,059 / 9ecc38c721f4b971560e70a77170bd98f991a4b2b56ce1b8f7ac8570b813d6d9。Manifest 的 artifacts 与 v0.2 metadata erratum 原值、Owner、QA v0.2 HOLD 输入等绑定全部重算一致；v0.2 actual 10,317 bytes 的 erratum 已核对，旧 V02-HOLD-01 关闭，无输入 HOLD。状态仍 DRAFT_V0_3_FINAL_TECHNICAL_TEXT_FOR_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY。
+
+### 17.1 新 QA-only oracle/vectors
+
+- qa/m7_v21/r3_akey011_v03_oracle.py + r3_akey011_v03_selftest.py + r3_akey011_v03_feedback.py：纯 stdlib/TEST_ONLY。实际 18/18 PASS、284 assertions、10/10 groups、rc=0；evidence docs/qa/m7-v21/evidence/item267-r3-akey011-v03-vectors.json（22,259 bytes / SHA 2b7c9d27b80f95528555aac184ecf9ff0e66526802f9c2c59b72dbfb88266e23）。不是 runtime/A74/真实 crypto/Windows custody PASS。
+- 验证范围：purpose/subject/operation 映射；UUIDv4/role/ref/path；wheel inventory/generated pin 排除/dist-info/RECORD/build identity/build input manifest self-hash 负例；P1 profile/RSA-3072/e=65537/384-byte wrapped DEK/12+16 bytes/AAD/32-byte DEK 的 synthetic parity；三角色 key/custody pins；>=2 copies、durability false/missing/mismatch 失败映射；epoch/previous pin/planned-authored consumption；Owner decision/signature/token/domain/nonce/use ledger replay；volume/root/binding/retirement/recovery；Owner C-01…05 及 6dea 32/13/11/6/24 baseline。
+
+### 17.2 45-ID / 10-GAP 结论
+
+- matrix 自报 45 CLOSED_IN_V0_3_DRAFT_TEXT；QA 不直接采信：26 confirmed、14 rows with residual exact gap、5 text-confirmed machine-delivery obligation rows。Machine feedback qa/m7_v21/item267_v03_feedback.json 含完整 45 行 original issue/matrix basis/QA disposition/evidence/residual IDs。
+- V02-HOLD-01 CLOSED；GAP-03/GAP-05 规则文本与 synthetic parity 已收敛（真实资源仍 NOT_RUN）；GAP-01/02/04/06/07/08/10 仍有下列精确残余；GAP-09 仍是 controlled candidate machine schema/validator/diff/6dea regression obligation。
+- **V03-GAP-01 HIGH**：allowed_purposes 的固定排列 [PRE_R1_KEY_UPGRADE, LEGACY_90C_MIGRATION] 与“按 UTF-8 字节升序”矛盾；实际 UTF-8 顺序为 [LEGACY…, PRE…]。
+- **V03-GAP-02 HIGH**：r3audit:<audit_entry_id> 与 retirement 引用要求 ID，但 audit entry required 表未定义 audit_entry_id，也无 r3audit 固定路径映射。
+- **V03-GAP-03 MEDIUM**：ciphertext_b64url 无 exact canonical base64url 类型/round-trip 与 decoded length=logical length 规则。
+- **V03-GAP-04 HIGH**：registry 的 OWNER_ADMIN/WRAP_KEY entry 未列 exact public-key/key-id 字段、key_usage/key_protection_profile 枚举、custody evidence raw storage/path/loader contract。
+- **V03-GAP-05 HIGH**：artifact_pins 名义 required 但 exact definitions 仍留给 candidate；§7.2 T_LEN 用 authorization_evidence_byte_length、§7.3 用 authorization_evidence_record_byte_length，未声明唯一覆盖/重命名。
+- **V03-GAP-06 HIGH**：Owner nonce ledger 无 storage/path/encoding/reopen contract；state-use ledger 为 inline 简写、缺完整 record identity；owner admin signature 缺统一 canonical unpadded DER base64url 类型。
+- **V03-GAP-07 MEDIUM**：T_RELROOT 的 COM1…LPT9 是省略号；C-05 三 flags 在 manifest/pin/journal 固定或由 policy 推导，字段位置有余地。
+- **V03-GAP-08 HIGH**：lineage rotation_generation 要单调但无 previous-fact link/ledger/authoritative maximum；retirement 无 action→confirmation 映射与 admin signature domain；recovery nonce 要 fresh 但无 create-if-absent ledger/replay guard。
+
+### 17.3 Owner、Item256 与交付边界
+
+Owner Item263 C-01…C-05 全 A 已写入 v0.3 草案规则，不再是 Owner OPEN；仅规则文本/synthetic assumptions，真实 Owner CNG/TPM、ACL/read-only fixed root、two physical copies/destruction/recovery 均不存在或未测。GAP-09 machine artifacts 未交付；v0.3 不 ratify、不冻结、不是 norm、不授权 runtime。
+
+Item256 不变：OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION；A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED；B14 deferred/NOT_RUN 无 seams；C5 blocked；19 未测；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED。无 READY_BOUND/all-93/runtime/full/H0/product/release/认证/API37/device PASS，cfc 不继承；未写 adapter、未运行 runtime/A74/B/C/seams、未使用真实密钥/QA SID、未 production enroll、未 push。状态 qa/m7_v21/item267_status.json；报告 docs/qa/m7-v21/runtime-qa-item267-r3-akey011-v03-review.md。

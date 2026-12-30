@@ -1,0 +1,50 @@
+{
+  "kind": "QA_M7_V21_ITEM267_R3_AKY011_V03_REVIEW_STATUS",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_item": 267,
+  "references": {"design_item": 258, "historical_v02_item": 262, "owner_item": 263, "resource_item": 256},
+  "status": "FEEDBACK_DELIVERED_V03_TEXT_HAS_EXACT_RESIDUAL_GAPS_NOT_RATIFIED_NOT_NORM",
+  "inputs": {
+    "input_status": "EXACT_BYTES_SHA_AND_BINDINGS_VERIFIED_NO_HOLD",
+    "draft": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.3.md", "bytes": 39921, "sha256": "1a6222354dcf499ac53e14d707afee16321687659e67f991759a0edb3548f88f"},
+    "matrix": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.3.json", "bytes": 20837, "sha256": "d2ae605145baebc8af42f67832192b92e52a9d20fa1beb84938a9e0337e3bb5e"},
+    "manifest": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.3-manifest.json", "bytes": 4361, "sha256": "a10c631dbf945b9e0394ad14fd70a0c096f2e4adf4236cf38519a582d6be9fd1"},
+    "cover": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.3-qa-review-cover.md", "bytes": 6047, "sha256": "b7f31370070310d77d53c70424f64a99f11ac0704f1c0f8b51643305058ba71e"},
+    "owner_item263": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-owner-decisions-item263.json", "bytes": 2059, "sha256": "9ecc38c721f4b971560e70a77170bd98f991a4b2b56ce1b8f7ac8570b813d6d9"},
+    "v02_metadata_erratum": {"actual_bytes": 10317, "prior_incorrect_claim": 10315, "sha256": "60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18", "v02_unchanged": true, "v03_carries_correct_value": true}
+  },
+  "draft": {"status": "DRAFT_V0_3_FINAL_TECHNICAL_TEXT_FOR_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY", "frozen": false, "ratified": false, "is_norm": false, "implementation_authorized": false},
+  "independent_review": {
+    "matrix_ids_reviewed": 45,
+    "matrix_claimed_text_closed": 45,
+    "qa_disposition_counts": {"CONFIRMED_IN_V0_3_RULE_TEXT": 26, "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP": 14, "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN": 5},
+    "residual_gap_count": 8,
+    "residual_gap_ids": ["V03-GAP-01", "V03-GAP-02", "V03-GAP-03", "V03-GAP-04", "V03-GAP-05", "V03-GAP-06", "V03-GAP-07", "V03-GAP-08"],
+    "residual_ids": ["Q-R3-TB-003-03", "Q-R3-TB-006-03", "Q-R3-TB-003-04", "Q-R3-TB-004-02", "Q-R3-TB-007-03", "Q-R3-TB-004-01", "Q-R3-TB-005-01", "Q-R3-TB-005-02", "Q-R3-TB-013-04", "Q-R3-TB-009-02", "Q-R3-TB-009-03", "Q-R3-TB-010-02", "Q-R3-TB-013-01", "Q-R3-TB-013-03"],
+    "candidate_obligation_ids": ["Q-R3-TB-011-01", "Q-R3-TB-011-02", "Q-R3-TB-011-03", "Q-R3-TB-014-03", "Q-R3-TB-016-01"],
+    "v02_hold_closed_by_erratum": true,
+    "frozen_6dea_baseline_rule_text_verified": {"evidence_fields": 32, "migration_phases": 13, "forward_phases": 11, "rollback_steps": 11, "rollback_roles": 6, "raw_roles": 24, "machine_diff_and_legacy_runtime_not_delivered": true}
+  },
+  "vectors": {
+    "oracle": "qa/m7_v21/r3_akey011_v03_oracle.py", "oracle_bytes": 69865, "oracle_sha256": "eca6972a2f1eb56bc40846904a528272d0287c17c9d9f227379b5e7b1e9b6fc5",
+    "runner": "qa/m7_v21/r3_akey011_v03_selftest.py", "runner_bytes": 52735, "runner_sha256": "743a0d20574e9dbf489a59d6ff7735da99f9b4813dd039f909fac74c6e229fa7",
+    "evidence": "docs/qa/m7-v21/evidence/item267-r3-akey011-v03-vectors.json", "evidence_bytes": 22259, "evidence_sha256": "2b7c9d27b80f95528555aac184ecf9ff0e66526802f9c2c59b72dbfb88266e23",
+    "actual_rc": 0, "PASS": 18, "FAIL": 0, "total": 18, "assertions": 284, "groups": 10,
+    "scope": "TEST_ONLY_STDLIB_RULE_AND_SYNTHETIC_PARITY_NO_RUNTIME_OR_REAL_KEYS"
+  },
+  "feedback": {"machine": "qa/m7_v21/item267_v03_feedback.json", "machine_bytes": 75893, "machine_sha256": "7ed41cb5bdb91497867e790b9585155287a8be1fd8dc61cac67f005f00d92ce3", "report": "docs/qa/m7-v21/runtime-qa-item267-r3-akey011-v03-review.md"},
+  "regression_tests": {
+    "r3_akey011_v02_selftest": {"PASS": 11, "FAIL": 0, "assertions": 164, "rc": 0, "note": "old evidence/oracle retained; retains historical metadata-HOLD label"},
+    "qa_output_paths_selftest": {"PASS": 11, "FAIL": 0, "condition_checks": 49, "rc": 0},
+    "qa_selftest": {"PASS": 23, "FAIL": 0, "rc": 0},
+    "item253_selftest": {"PASS": 15, "FAIL": 0, "rc": 0},
+    "owner_final_status_selftest": {"PASS": 28, "FAIL": 0, "rc": 0},
+    "resource_selftest": {"PASS": 21, "FAIL": 0, "rc": 0},
+    "harness_selftest": {"PASS": 23, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0, "rc": 0}
+  },
+  "owner_policy": {"selection": "OWNER_SELECTED_A_ITEM263_E2690", "C-01": "A", "C-02": "A", "C-03": "A", "C-04": "A", "C-05": "A", "incorporated_in_v03_draft_text": true, "runtime_or_resource_verified": false},
+  "not_run_unverified": ["Windows CNG non-exportable ECDSA P-256 admin/source keys", "Windows CNG RSA-3072 wrap key", "RSA-OAEP SHA-256/MGF1-SHA256 and AES-256-GCM implementation", "Owner ACL/read-only fixed root/live volume handles", "two physical independent media/copies", "real fsync/directory flush/power loss/ENOSPC/storage reorder", "offline audited destruction and recovery", "runtime contract implementation/schemas/validator/adapter/A74/B14/C5"],
+  "item256_unchanged": {"label": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION", "A74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0, "status": "NOT_RUN_UNVERIFIED"}, "B14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false}, "C5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"}, "untested_non_a": 19, "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5}, "formal_independent_qa_signoff": "PENDING_NOT_SIGNED"},
+  "prohibited_claims_absent": {"draft_frozen_or_norm": false, "revision_approved": false, "runtime_implemented_or_executed": false, "production_enrolled": false, "real_owner_key_or_qa_sid_used": false, "ready_bound_or_a74_pass": false, "all93_runtime_h0_product_release_certification_api37_device_pass": false, "cfc_inherited": false, "push": false}
+}

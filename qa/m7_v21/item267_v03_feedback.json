@@ -1,0 +1,1245 @@
+{
+  "authority": {
+    "draft_bytes": 39921,
+    "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.3",
+    "draft_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.3.md",
+    "draft_ratified": false,
+    "draft_sha256": "1a6222354dcf499ac53e14d707afee16321687659e67f991759a0edb3548f88f",
+    "draft_status": "DRAFT_V0_3_FINAL_TECHNICAL_TEXT_FOR_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "input_status": "EXACT_BYTES_SHA_AND_BINDINGS_VERIFIED_NO_HOLD",
+    "manifest_bytes": 4361,
+    "manifest_declares_45_text_closed": 45,
+    "manifest_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.3-manifest.json",
+    "manifest_sha256": "a10c631dbf945b9e0394ad14fd70a0c096f2e4adf4236cf38519a582d6be9fd1",
+    "manifest_status": "DRAFT_V0_3_FINAL_TECHNICAL_TEXT_PENDING_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "matrix_bytes": 20837,
+    "matrix_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.3.json",
+    "matrix_sha256": "d2ae605145baebc8af42f67832192b92e52a9d20fa1beb84938a9e0337e3bb5e",
+    "norm_or_implementation_authorized": false,
+    "owner_item263_bytes": 2059,
+    "owner_item263_sha256": "9ecc38c721f4b971560e70a77170bd98f991a4b2b56ce1b8f7ac8570b813d6d9",
+    "revision_frozen": false,
+    "v02_metadata_erratum": {
+      "actual_bytes": 10317,
+      "prior_incorrect_claim": 10315,
+      "sha256": "60d9e47b84bc234657251fee38c097ad606eb0a59c9b5f6353b4f7f8bfbd3b18",
+      "v03_carries_correct_value": true
+    }
+  },
+  "clause_feedback": [
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-001-01",
+        "Q-R3-TB-001-02"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-001",
+      "confirmed_ids": [
+        "Q-R3-TB-001-01",
+        "Q-R3-TB-001-02"
+      ],
+      "qa_evidence": "v0.2 owner-only actor/mode rules are incorporated by v0.3 section 0; no delegated QA actor or fallback production mode is introduced.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-002-01",
+        "Q-R3-TB-002-02"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-002",
+      "confirmed_ids": [
+        "Q-R3-TB-002-01",
+        "Q-R3-TB-002-02"
+      ],
+      "qa_evidence": "v0.2 canonical UTC microsecond and zero-skew cutoff rules remain incorporated; new synthetic timestamps and decisions use the same closed T_TIME.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-003-01",
+        "Q-R3-TB-003-02",
+        "Q-R3-TB-003-03",
+        "Q-R3-TB-003-04"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-003",
+      "confirmed_ids": [
+        "Q-R3-TB-003-01",
+        "Q-R3-TB-003-02"
+      ],
+      "qa_evidence": "v0.3 fixes strict UUIDv4 fact/copy/role tokens, fixes stored-payload.json and adds no-self-hash rules. Residual: r3audit has no defined audit_entry_id/path (V03-GAP-02).",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-003-03",
+        "Q-R3-TB-003-04"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-004-01",
+        "Q-R3-TB-004-02",
+        "Q-R3-TB-004-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-004",
+      "confirmed_ids": [
+        "Q-R3-TB-004-03"
+      ],
+      "qa_evidence": "v0.3 fixes wrapped receipt/durability and role paths; ciphertext_b64url still lacks its exact canonical type/length rule (V03-GAP-03), and r3audit path is incomplete (V03-GAP-02).",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-004-01",
+        "Q-R3-TB-004-02"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-005-01",
+        "Q-R3-TB-005-02",
+        "Q-R3-TB-005-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-005",
+      "confirmed_ids": [
+        "Q-R3-TB-005-03"
+      ],
+      "qa_evidence": "v0.3 fixes P1/RSA-3072/custody envelope and role separation. New ADMIN/WRAP registry entry field names, key_usage/protection enums and custody locator are still not closed (V03-GAP-04).",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-005-01",
+        "Q-R3-TB-005-02"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-006-01",
+        "Q-R3-TB-006-02",
+        "Q-R3-TB-006-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-006",
+      "confirmed_ids": [
+        "Q-R3-TB-006-01",
+        "Q-R3-TB-006-02"
+      ],
+      "qa_evidence": "v0.3 fixes generated pin path, wheel inventory exclusion, build_code_identity and build-input raw pins/self-hash. Residuals remain purpose order (V03-GAP-01), proof artifact pins (V03-GAP-05), decision/use ledger fields (V03-GAP-06), reserved-root regex (V03-GAP-07).",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-006-03"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-007-01",
+        "Q-R3-TB-007-02",
+        "Q-R3-TB-007-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-007",
+      "confirmed_ids": [
+        "Q-R3-TB-007-01",
+        "Q-R3-TB-007-02"
+      ],
+      "qa_evidence": "v0.3 fixes multi-copy writer/durability failure semantics and signed Owner decision. Residuals: audit id/path (V03-GAP-02), decision ledgers/encoding (V03-GAP-06), retirement/recovery authority (V03-GAP-08).",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-007-03"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-008-01",
+        "Q-R3-TB-008-02",
+        "Q-R3-TB-008-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-008",
+      "confirmed_ids": [
+        "Q-R3-TB-008-01",
+        "Q-R3-TB-008-02",
+        "Q-R3-TB-008-03"
+      ],
+      "qa_evidence": "v0.2 protected upgrade request/result selector/confirmation rules are incorporated; v0.3 adds exact P1/durability failure mapping.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-009-01",
+        "Q-R3-TB-009-02",
+        "Q-R3-TB-009-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-009",
+      "confirmed_ids": [
+        "Q-R3-TB-009-01"
+      ],
+      "qa_evidence": "v0.3 expands policy constants, epoch and previous_journal_pin and separates consumption digest inputs. Residual exact proof/journal tables remain V03-GAP-02/05/06/07/08.",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-009-02",
+        "Q-R3-TB-009-03"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-010-01",
+        "Q-R3-TB-010-02",
+        "Q-R3-TB-010-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-010",
+      "confirmed_ids": [
+        "Q-R3-TB-010-01",
+        "Q-R3-TB-010-03"
+      ],
+      "qa_evidence": "v0.3 separates authorization evidence/decision token formulas and adds signed Owner decision/ledger rules. Residual exact table/ledger gaps are V03-GAP-01/05/06.",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-010-02"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-011-01",
+        "Q-R3-TB-011-02",
+        "Q-R3-TB-011-03"
+      ],
+      "candidate_obligation_ids": [
+        "Q-R3-TB-011-01",
+        "Q-R3-TB-011-02",
+        "Q-R3-TB-011-03"
+      ],
+      "clause_id": "R3-TB-011",
+      "confirmed_ids": [],
+      "qa_evidence": "Frozen 6dea 32 fields/13 phases/11 rollback steps/6 roles/24 raw roles were read-only rechecked. Machine diff/crosswalk/legacy regression remain GAP-09 controlled-candidate obligations.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-012-01",
+        "Q-R3-TB-012-02",
+        "Q-R3-TB-012-03"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-012",
+      "confirmed_ids": [
+        "Q-R3-TB-012-01",
+        "Q-R3-TB-012-02",
+        "Q-R3-TB-012-03"
+      ],
+      "qa_evidence": "Protected state/reason/exit/redaction mapping is preserved; v0.3 closes false/missing durability to FAIL/BACKUP_VERIFICATION_FAILED/30 without false zero-write claims.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-013-01",
+        "Q-R3-TB-013-02",
+        "Q-R3-TB-013-03",
+        "Q-R3-TB-013-04"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-013",
+      "confirmed_ids": [
+        "Q-R3-TB-013-02"
+      ],
+      "qa_evidence": "Owner Item263 C-01..C-05 all-A is formally incorporated as draft policy. Exact registry/root/lineage/retirement/recovery schema gaps remain V03-GAP-04/06/07/08; real resources are NOT_RUN.",
+      "qa_v03_status": "CONFIRMED_TEXT_WITH_RECORDED_RESIDUALS",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": [
+        "Q-R3-TB-013-01",
+        "Q-R3-TB-013-03",
+        "Q-R3-TB-013-04"
+      ]
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-014-01",
+        "Q-R3-TB-014-02",
+        "Q-R3-TB-014-03"
+      ],
+      "candidate_obligation_ids": [
+        "Q-R3-TB-014-03"
+      ],
+      "clause_id": "R3-TB-014",
+      "confirmed_ids": [
+        "Q-R3-TB-014-01",
+        "Q-R3-TB-014-02"
+      ],
+      "qa_evidence": "E-01/02/03/04 text baselines remain; v0.3 exact schema work still needs the controlled candidate and crosses residual tables V03-GAP-05/06.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-015-01",
+        "Q-R3-TB-015-02"
+      ],
+      "candidate_obligation_ids": [],
+      "clause_id": "R3-TB-015",
+      "confirmed_ids": [
+        "Q-R3-TB-015-01",
+        "Q-R3-TB-015-02"
+      ],
+      "qa_evidence": "Item256 limitation and A74 0/74 NOT_RUN counts are preserved; synthetic tests do not become runtime A74 PASS.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    },
+    {
+      "ambiguity_ids": [
+        "Q-R3-TB-016-01"
+      ],
+      "candidate_obligation_ids": [
+        "Q-R3-TB-016-01"
+      ],
+      "clause_id": "R3-TB-016",
+      "confirmed_ids": [],
+      "qa_evidence": "QA independently verified inputs and vectors and returns precise residuals; this is review feedback, not freeze, authority or implementation approval.",
+      "qa_v03_status": "CONFIRMED_OR_OBLIGATION_ONLY",
+      "real_runtime_status": "NOT_RUN_UNVERIFIED",
+      "residual_ids": []
+    }
+  ],
+  "gap_disposition": [
+    {
+      "gap": "V02-HOLD-01",
+      "qa_status": "CLOSED_BY_VERIFIED_METADATA_ERRATUM",
+      "residual_ids": []
+    },
+    {
+      "gap": "V02-GAP-01",
+      "qa_status": "PARTIAL_V0_3_PURPOSE_MAPPING_CLOSED_ORDER_CONTRADICTION",
+      "residual_ids": [
+        "V03-GAP-01"
+      ]
+    },
+    {
+      "gap": "V02-GAP-02",
+      "qa_status": "PARTIAL_STRICT_TOKENS_CLOSED_AUDIT_ID_PATH_MISSING",
+      "residual_ids": [
+        "V03-GAP-02"
+      ]
+    },
+    {
+      "gap": "V02-GAP-03",
+      "qa_status": "RULE_TEXT_CLOSED_SYNTHETIC_FORMULAS_VERIFIED_MACHINE_CANDIDATE_OPEN",
+      "residual_ids": []
+    },
+    {
+      "gap": "V02-GAP-04",
+      "qa_status": "PARTIAL_P1_CORE_CLOSED_CIPHERTEXT_AND_ROLE_REGISTRY_EXACTNESS_OPEN",
+      "residual_ids": [
+        "V03-GAP-03",
+        "V03-GAP-04"
+      ]
+    },
+    {
+      "gap": "V02-GAP-05",
+      "qa_status": "RULE_TEXT_CLOSED_SYNTHETIC_NEGATIVES_PASS_REAL_DURABILITY_NOT_RUN",
+      "residual_ids": []
+    },
+    {
+      "gap": "V02-GAP-06",
+      "qa_status": "PARTIAL_TABLES_EXPANDED_EXACT_ARTIFACT_LEDGER_GAPS_OPEN",
+      "residual_ids": [
+        "V03-GAP-05",
+        "V03-GAP-06"
+      ]
+    },
+    {
+      "gap": "V02-GAP-07",
+      "qa_status": "PARTIAL_DECISION_TOKEN_CLOSED_LEDGER_AND_RECOVERY_NONCE_AUTHORITY_OPEN",
+      "residual_ids": [
+        "V03-GAP-06",
+        "V03-GAP-08"
+      ]
+    },
+    {
+      "gap": "V02-GAP-08",
+      "qa_status": "PARTIAL_ROOT_GRAMMAR_CLOSED_RESERVED_NAMES_AND_LINEAGE_AUTHORITY_OPEN",
+      "residual_ids": [
+        "V03-GAP-07",
+        "V03-GAP-08"
+      ]
+    },
+    {
+      "gap": "V02-GAP-09",
+      "qa_status": "OPEN_CONTROLLED_CANDIDATE_MACHINE_OBLIGATION_NOT_DELIVERED",
+      "residual_ids": []
+    },
+    {
+      "gap": "V02-GAP-10",
+      "qa_status": "OWNER_ALL_A_POLICY_INCORPORATED_EXACT_RULE_GAPS_REMAIN",
+      "residual_ids": [
+        "V03-GAP-03",
+        "V03-GAP-04",
+        "V03-GAP-06",
+        "V03-GAP-07",
+        "V03-GAP-08"
+      ]
+    }
+  ],
+  "item256_unchanged": {
+    "counts": {
+      "A74": {
+        "BLOCKED": 0,
+        "FAIL": 0,
+        "NOT_RUN": 74,
+        "PASS": 0,
+        "executed": 0,
+        "validation_status": "NOT_RUN_UNVERIFIED_OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION"
+      },
+      "B14": {
+        "count": 14,
+        "fault_cutpoint_seam": false,
+        "simulation_approved": false,
+        "simulation_executed": false,
+        "status": "DEFERRED_BY_OWNER/NOT_RUN"
+      },
+      "C5": {
+        "count": 5,
+        "resource_available": false,
+        "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+      },
+      "total": {
+        "BLOCKED": 5,
+        "FAIL": 0,
+        "NOT_RUN": 88,
+        "PASS": 0,
+        "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+        "total": 93,
+        "untested_non_a": 19
+      }
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "label": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "no_readiness_or_product_pass": true
+  },
+  "kind": "QA_M7_V21_ITEM267_R3_AKY011_V03_FEEDBACK",
+  "matrix_claim": {
+    "ambiguities_total": 45,
+    "closed_in_v03_text": 45,
+    "matrix_45_closed_is_not_QA_ratification": true,
+    "qa_disposition_counts": {
+      "CONFIRMED_IN_V0_3_RULE_TEXT": 26,
+      "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP": 14,
+      "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN": 5
+    },
+    "qa_independent_text_gap_count": 8
+  },
+  "owner_selection_incorporated_as_draft_rules": {
+    "C-01": "A",
+    "C-02": "A",
+    "C-03": "A",
+    "C-04": "A",
+    "C-05": "A",
+    "not_norm_or_implementation_authority": true,
+    "real_resources_available_or_testable": false,
+    "selection": "OWNER_SELECTED_A_ITEM263_E2690",
+    "v03_is_draft": true
+  },
+  "qa_item": 267,
+  "qa_residual_gaps": {
+    "V03-GAP-01": {
+      "action": "Choose one rule: listed semantic order [PRE_R1, LEGACY], or ascending UTF-8 [LEGACY, PRE_R1]; update pin schema/vectors consistently.",
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-010"
+      ],
+      "finding": "Draft section 2 requires exact [PRE_R1_KEY_UPGRADE, LEGACY_90C_MIGRATION] while calling it UTF-8 byte traversal order; UTF-8 puts LEGACY_90C_MIGRATION before PRE_R1_KEY_UPGRADE.",
+      "severity": "HIGH",
+      "title": "allowed_purposes order contradicts UTF-8 byte ordering"
+    },
+    "V03-GAP-02": {
+      "action": "Add audit_entry_id and an r3audit token-to-fixed-copy-path mapping; pin it in manifest/copy/proof/retirement.",
+      "clauses": [
+        "R3-TB-003",
+        "R3-TB-004",
+        "R3-TB-007",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "finding": "Section 3 requires r3audit:<audit_entry_id>, and retirement uses it, but v0.2 audit fields plus v0.3 additions never define audit_entry_id, and section 3 defines no r3audit fixed path/storage mapping.",
+      "severity": "HIGH",
+      "title": "r3audit token has no defined audit_entry_id or path"
+    },
+    "V03-GAP-03": {
+      "action": "Freeze unpadded canonical base64url and exact decoded ciphertext length = logical_payload_byte_length; add round-trip/tamper vectors.",
+      "clauses": [
+        "R3-TB-004",
+        "R3-TB-005",
+        "R3-TB-006"
+      ],
+      "finding": "owner_trusted_backup_wrapped_payload gives wrapped_dek and tag exact types, but ciphertext_b64url has no T_B64URL/canonicality rule and no explicit decoded-length equality with logical_payload_byte_length.",
+      "severity": "MEDIUM",
+      "title": "wrapped ciphertext encoding and decoded length are not typed"
+    },
+    "V03-GAP-04": {
+      "action": "Publish a closed per-role registry entry table, key_usage/key_protection_profile enums, ADMIN/WRAP public-key fields and custody-evidence locator/retrieval pins.",
+      "clauses": [
+        "R3-TB-005",
+        "R3-TB-006",
+        "R3-TB-013"
+      ],
+      "finding": "v0.3 adds OWNER_ADMIN and WRAP_KEY anchor kinds and requires key_usage/key_protection_profile, but does not enumerate key_usage values, exact public-key/key-id field names per new role, the key_protection_profile enum for entries/allowed_wrap_keys, or the storage/path/loader contract for custody evidence raw bytes.",
+      "severity": "HIGH",
+      "title": "registry role entry field matrix and custody evidence locator remain incomplete"
+    },
+    "V03-GAP-05": {
+      "action": "Define artifact_pins as a closed object or exact top-level fields, enumerate every child type/nullability, and publish the v0.2->v0.3 auth evidence length-field crosswalk.",
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-009",
+        "R3-TB-010"
+      ],
+      "finding": "Section 7 says artifact_pins is required and lists semantics while expressly deferring other exact definitions to the candidate; section 7.2 lists authorization_evidence_byte_length in T_LEN while section 7.3 uses authorization_evidence_record_byte_length, without declaring which replaces the other.",
+      "severity": "HIGH",
+      "title": "proof artifact_pins closed shape and authorization byte-length field name need an exact table"
+    },
+    "V03-GAP-06": {
+      "action": "Publish complete closed use/nonce ledger records and storage/custody rules; define one canonical signature encoding type and apply it to all Owner-admin signed records.",
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-010",
+        "R3-TB-014"
+      ],
+      "finding": "Owner nonce ledger gives a closed field list but no storage path/encoding/reopen contract; state use ledger is inline shorthand with inferred types and no record_type/schema_version/contract_id; owner_admin_signature_b64url lacks one explicit canonical unpadded base64url DER type shared across signed records.",
+      "severity": "HIGH",
+      "title": "Owner decision ledgers and signature encoding lack complete closed rows"
+    },
+    "V03-GAP-07": {
+      "action": "Freeze the exact Windows reserved-name regex and state exactly which closed records carry each C-05 flag or that they are not JSON fields and always derive from the single policy constant.",
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "finding": "T_RELROOT says reserved names COM1…LPT9 with an ellipsis rather than an exact regex; section 9.4 says automatic_recovery/old_proof_reconstruction/consumption_release_on_recovery are fixed values in manifest/pin/journal or derived by policy, leaving exact field placement optional.",
+      "severity": "MEDIUM",
+      "title": "root reserved-name range is shorthand and recovery-policy flag placement uses or"
+    },
+    "V03-GAP-08": {
+      "action": "Define protected lineage/rotation and recovered-nonce ledgers or previous-fact pins with monotonic verification, exact retirement action/confirmation mapping, and recovery/retirement signature domains and replay rejection.",
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "finding": "backup_lineage_id + rotation_generation must be monotonic, but no previous-fact link/ledger or authoritative maximum check is defined; retirement lacks action->confirmation mapping and an admin signature domain; recovery requires a fresh recovery_authorization_nonce but defines no create-if-absent uniqueness ledger or replay guard.",
+      "severity": "HIGH",
+      "title": "C-03 monotonic rotation and C-05 recovery nonce authority lack durable enforcement records"
+    }
+  },
+  "recorded_date": "2026-12-30",
+  "references": {
+    "design_item": 258,
+    "historical_v02_item": 262,
+    "owner_item": 263,
+    "resource_item": 256
+  },
+  "resolution_feedback_45": [
+    {
+      "ambiguity_id": "Q-R3-TB-001-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "草案允许 Owner 指定受保护 trust-admin/backup-source 管理身份，但 manifest/proof 固定 actor_kind=STATE_ROOT_OWNER；委托身份的 enum、principal/key 映射和绑定公式未定义。",
+      "original_v02_recommendation": "在修订规范中明确 actor_kind 是否仍为 STATE_ROOT_OWNER、如何证明受保护委托身份，或另立版本化 enum；给出 actor/source binding 的 exact canonical 公式。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 owner-only actor/mode rules are incorporated by v0.3 section 0; no delegated QA actor or fallback production mode is introduced.",
+      "r3_tb_clause": "R3-TB-001",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 1 as incorporated; v0.3 sections 0-1 preserve closed actor/mode/reason rules.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-001-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "禁止回退/降级的 reason/exit/写入语义未完整列出。",
+      "original_v02_recommendation": "冻结封闭 mode enum、稳定的 fail-closed 结果码及零写/零 proof 规则，保持 protected result 不冒充 public 21-field。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 owner-only actor/mode rules are incorporated by v0.3 section 0; no delegated QA actor or fallback production mode is introduced.",
+      "r3_tb_clause": "R3-TB-001",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 1 as incorporated; v0.3 sections 0-1 preserve closed actor/mode/reason rules.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-002-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "草案未固定 strict < 或 <=、允许时钟偏差/最大 skew、UTC 微秒 normalize 及 source cutoff proof 的 exact 结构。",
+      "original_v02_recommendation": "在规范中明确 source_created_at <= source_cutoff_at <= receipt.created_at <= manifest.generated_at < journal PREPARED/trusted now，并给出可信时钟/cutoff attestation schema。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 canonical UTC microsecond and zero-skew cutoff rules remain incorporated; new synthetic timestamps and decisions use the same closed T_TIME.",
+      "r3_tb_clause": "R3-TB-002",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 1.2 as incorporated; v0.3 section 1 preserves canonical time and cutoff ordering.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-002-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "仅用时间戳和“created_at 必须早于”不足以在 runtime 内证明非同一事务自铸。",
+      "original_v02_recommendation": "绑定独立 writer ceremony 的签名 creation receipt、source cutoff proof/nonce 或 append-only audit pin，并在 upgrade 前验证该 proof 已存在。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 canonical UTC microsecond and zero-skew cutoff rules remain incorporated; new synthetic timestamps and decisions use the same closed T_TIME.",
+      "r3_tb_clause": "R3-TB-002",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 1.2 as incorporated; v0.3 section 1 preserves canonical time and cutoff ordering.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-003-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "manifest_digest_input=EXACT_MANIFEST_JSON_V1_BYTES_SHA256 可能被读作包含该字段的 manifest 自哈希，形成循环；也可能是算法常量标签。",
+      "original_v02_recommendation": "推荐冻结为固定算法标识常量（非自哈希），raw digest 作为外部 pin；或删除字段并说明由 verifier 重算。明确禁止把自身 raw SHA 嵌入自身。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes strict UUIDv4 fact/copy/role tokens, fixes stored-payload.json and adds no-self-hash rules. Residual: r3audit has no defined audit_entry_id/path (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-003",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 1-3: self-hash forbidden, single signature core retained, canonical purpose enum and strict UUID/role tokens.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-003-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "signature 覆盖文本同时允许 signature 字段 omitted 或 empty 两种方式，未定一个。",
+      "original_v02_recommendation": "冻结一种：建议签名 canonical manifest core 时省略 manifest_signature_b64url 字段，并定义从 stored raw 重建 core 的唯一算法；禁止双兼容。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes strict UUIDv4 fact/copy/role tokens, fixes stored-payload.json and adds no-self-hash rules. Residual: r3audit has no defined audit_entry_id/path (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-003",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 1-3: self-hash forbidden, single signature core retained, canonical purpose enum and strict UUID/role tokens.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-003-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "subject_kind 的 exact enum 值未给；QA 假设 PRE_R1_KEY_WITHOUT_VERIFIER / LEGACY_90C_MIGRATION。archive_fact_id 的“可复用或单独”也不确定。",
+      "original_v02_recommendation": "冻结两个 subject_kind enum；规定 archive_fact_id 必须等于 backup_fact_id 或给出不可混淆的一对一规则。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes strict UUIDv4 fact/copy/role tokens, fixes stored-payload.json and adds no-self-hash rules. Residual: r3audit has no defined audit_entry_id/path (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-003",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-01"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 1-3: self-hash forbidden, single signature core retained, canonical purpose enum and strict UUID/role tokens.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-003-04",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "创建 receipt 的 ref/byte_length/sha256 字段命名、role token 语法和 optional source_prior_evidence_sha256 语义未完全封闭。",
+      "original_v02_recommendation": "冻结 closed field names、root-relative token grammar（QA 仅用 r3backup:<uuid>:<role> 作测试假设）、optional 字段 null/存在规则及先前证据时点约束。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes strict UUIDv4 fact/copy/role tokens, fixes stored-payload.json and adds no-self-hash rules. Residual: r3audit has no defined audit_entry_id/path (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-003",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 1-3: self-hash forbidden, single signature core retained, canonical purpose enum and strict UUID/role tokens.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-004-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "P1 wrapping_profile_id 在 TB-004 文本要求 manifest 记录，但 TB-003 manifest 字段表未列该条件字段；加密/封装 profile、算法和 key custody 仍属 C-02 OPEN。",
+      "original_v02_recommendation": "在 manifest/pin closed schema加入 P1 conditional wrapping_profile_id/profile_version/algorithm ref，或明确 P1 暂不可实现；Owner 先决定 C-02。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes wrapped receipt/durability and role paths; ciphertext_b64url still lacks its exact canonical type/length rule (V03-GAP-03), and r3audit path is incomplete (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-004",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-03"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 1,3,5,6,9: strict role grammar, single P1 profile/envelope, durability booleans and per-copy observations.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-004-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "存储 bundle 的“manifest.json/creation-receipt.json/stored-payload 三角色或 canonical role token mapping”未定 exact 文件名、token 语法和目录结构。",
+      "original_v02_recommendation": "冻结三种 role token 及相对路径映射，拒绝任意路径/逃逸，并在 receipt/manifest 引用同一 token。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes wrapped receipt/durability and role paths; ciphertext_b64url still lacks its exact canonical type/length rule (V03-GAP-03), and r3audit path is incomplete (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-004",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 1,3,5,6,9: strict role grammar, single P1 profile/envelope, durability booleans and per-copy observations.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-004-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "durability_observation 是静态 JSON 声明，不能证明真实 flush/断电/介质寿命；receipt 签名 core 规则虽提到域，但字段 exact closed schema 仍需冻结。",
+      "original_v02_recommendation": "保留静态 schema/pins/signature 为 parity 证据，生产验收必须另需真实 OS/介质 QA；在规范中给出 receipt canonical core 与 medium profile 的 exact 约束。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes wrapped receipt/durability and role paths; ciphertext_b64url still lacks its exact canonical type/length rule (V03-GAP-03), and r3audit path is incomplete (V03-GAP-02).",
+      "r3_tb_clause": "R3-TB-004",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 1,3,5,6,9: strict role grammar, single P1 profile/envelope, durability booleans and per-copy observations.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-005-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "草案要求 Owner source 公钥“属于 protected Owner registry ACTIVE BACKUP_SOURCE anchor”，但 6dea registry entry 字段没有明确 public_key/key_id/algorithm 字段，也未定义 r3 source binding 公式。",
+      "original_v02_recommendation": "补充 Owner source key/public-key或 anchor_binding_digest 的 exact canonical 公式、registry key membership 验证规则；否则 verifier 无法仅凭 registry 证明 key 归属。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes P1/RSA-3072/custody envelope and role separation. New ADMIN/WRAP registry entry field names, key_usage/protection enums and custody locator are still not closed (V03-GAP-04).",
+      "r3_tb_clause": "R3-TB-005",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-04"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 5.1 and 9.2: admin/source/wrap role separation, public key membership, provider custody evidence and pin binding.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-005-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "Owner trust-admin、backup-source credential、runtime issuer 的实际保管/隔离/是否专用 CNG key 属 C-04 OPEN；同 SID 普通进程不得自签 source 的条件尚未可执行定义。",
+      "original_v02_recommendation": "Owner 决定 C-04 后，在规范中写清 protected handle/SID/principal/service peer identity、key custody 和 ceremony 隔离；QA 真实 ECDSA/CNG 向量保持 NOT_RUN。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes P1/RSA-3072/custody envelope and role separation. New ADMIN/WRAP registry entry field names, key_usage/protection enums and custody locator are still not closed (V03-GAP-04).",
+      "r3_tb_clause": "R3-TB-005",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-04"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 5.1 and 9.2: admin/source/wrap role separation, public key membership, provider custody evidence and pin binding.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-005-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "proof issuer 的内部生成和可选签名仍在 TB-010 留白；issuer/source proof 的签发 artifact/域未与 registry anchor 完全映射。",
+      "original_v02_recommendation": "冻结 proof issuer artifact 是否必须签名及域/核心字节，且保持 issuer/source anchor、key、principal 可分别审计。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes P1/RSA-3072/custody envelope and role separation. New ADMIN/WRAP registry entry field names, key_usage/protection enums and custody locator are still not closed (V03-GAP-04).",
+      "r3_tb_clause": "R3-TB-005",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 5.1 and 9.2: admin/source/wrap role separation, public key membership, provider custody evidence and pin binding.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-006-01",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "pin_sha256 若包含在 canonical pin raw 内会形成自哈希循环；草案未说明 exclude-self/外部存储规则。",
+      "original_v02_recommendation": "明确 pin_sha256 = SHA-256(canonical pin core excluding pin_sha256)，pin raw 只含 core 或把 digest 放外部字段，冻结唯一重算规则。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes generated pin path, wheel inventory exclusion, build_code_identity and build-input raw pins/self-hash. Residuals remain purpose order (V03-GAP-01), proof artifact pins (V03-GAP-05), decision/use ledger fields (V03-GAP-06), reserved-root regex (V03-GAP-07).",
+      "r3_tb_clause": "R3-TB-006",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 section 4: exact pin-module path, dist-info normalization, deterministic inventory, build_code_identity and build input manifest.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-006-02",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "fixed_config_root_id 与 6dea config_root 的名称/路径映射、owner_backup_source_root_id 的 canonical handle/token、allowed_source_anchor_ids/bindings 或 role digest set 的 exact 类型未冻结；build_code_identity 算法也未给出。",
+      "original_v02_recommendation": "提供 frozen closed pin schema、每字段 canonical encoding、build_code_identity 计算规则与从环境/句柄到 pin 的映射；QA 当前只验证草案提议公式。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes generated pin path, wheel inventory exclusion, build_code_identity and build-input raw pins/self-hash. Residuals remain purpose order (V03-GAP-01), proof artifact pins (V03-GAP-05), decision/use ledger fields (V03-GAP-06), reserved-root regex (V03-GAP-07).",
+      "r3_tb_clause": "R3-TB-006",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 section 4: exact pin-module path, dist-info normalization, deterministic inventory, build_code_identity and build input manifest.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-006-03",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "P1 时 pin 只列 storage_protection_profile，未 pin wrapping_profile_id/version/approved suite；allowed_purposes 是固定全量还是可子集也未明确。",
+      "original_v02_recommendation": "将已批准的 wrapping profile/version 纳入 pin；明确 allowed_purposes 精确集合/子集规则及不匹配时 fail closed。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes generated pin path, wheel inventory exclusion, build_code_identity and build-input raw pins/self-hash. Residuals remain purpose order (V03-GAP-01), proof artifact pins (V03-GAP-05), decision/use ledger fields (V03-GAP-06), reserved-root regex (V03-GAP-07).",
+      "r3_tb_clause": "R3-TB-006",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-01"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 section 4: exact pin-module path, dist-info normalization, deterministic inventory, build_code_identity and build input manifest.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-007-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "writer 的 action enum、purpose 业务字段、valueless confirmation JSON 表达、result closed schema 与 reason/exit codes 未完整列举（“等”）。",
+      "original_v02_recommendation": "冻结 exact request/result closed schema：建议 CREATE_BACKUP/VERIFY_DURABLE、purpose enum、confirmation 常量/布尔表述、稳定 reason/exit。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes multi-copy writer/durability failure semantics and signed Owner decision. Residuals: audit id/path (V03-GAP-02), decision ledgers/encoding (V03-GAP-06), retirement/recovery authority (V03-GAP-08).",
+      "r3_tb_clause": "R3-TB-007",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 2,5,6,9: canonical purpose, P1 CNG envelope, fail-closed success and multi-copy writer rules.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-007-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "同 fact/target 重复调用的 idempotent 语义未定义：返回已有 receipt 还是拒绝冲突；VERIFY_DURABLE 是否只读重验/是否产生新 receipt 也未定。",
+      "original_v02_recommendation": "明确首次创建、exact byte idempotent、冲突拒绝、verify-durable 只读语义及无覆盖/无删除规则。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 fixes multi-copy writer/durability failure semantics and signed Owner decision. Residuals: audit id/path (V03-GAP-02), decision ledgers/encoding (V03-GAP-06), retirement/recovery authority (V03-GAP-08).",
+      "r3_tb_clause": "R3-TB-007",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 2,5,6,9: canonical purpose, P1 CNG envelope, fail-closed success and multi-copy writer rules.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-007-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "“独立调用时间”“非升级自铸”尚无可执行 proof/审计字段保证。",
+      "original_v02_recommendation": "除时间外增加独立 ceremony receipt/audit pin、Owner protected writer context、source cutoff proof，并要求 upgrade verifier 仅验证既有 fact。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 fixes multi-copy writer/durability failure semantics and signed Owner decision. Residuals: audit id/path (V03-GAP-02), decision ledgers/encoding (V03-GAP-06), retirement/recovery authority (V03-GAP-08).",
+      "r3_tb_clause": "R3-TB-007",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 2,5,6,9: canonical purpose, P1 CNG envelope, fail-closed success and multi-copy writer rules.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-008-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "result/exceptions 的 exact 字段名、status/state/reason/exit 枚举未给（候选 schema 再定）；“INTERNAL_ERROR/FAIL/30 或 r3 新枚举”不是封闭选择。",
+      "original_v02_recommendation": "在草案 v0.2 冻结 protected request/result/exception closed schemas 与稳定错误码/exit map；禁止留给 candidate 自由决定。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 protected upgrade request/result selector/confirmation rules are incorporated; v0.3 adds exact P1/durability failure mapping.",
+      "r3_tb_clause": "R3-TB-008",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected reason/result table as incorporated; v0.3 sections 5-6 close P1/durability failures.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-008-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "RECOVER/ROLLBACK 的 journal_id/journal_revision_ref/pin “可给或内部选唯一 pending” 两种路径可能产生不同 closed request 形状。",
+      "original_v02_recommendation": "明确 request 是否允许省略 selector；若允许，规定内部仅从固定 root 唯一 pending 选取且多解 fail closed，并在 result 回显 exact journal/pin。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 protected upgrade request/result selector/confirmation rules are incorporated; v0.3 adds exact P1/durability failure mapping.",
+      "r3_tb_clause": "R3-TB-008",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected reason/result table as incorporated; v0.3 sections 5-6 close P1/durability failures.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-008-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "valueless confirmation 的实际 JSON/调用语义及 installation_binding_digest 在 protected result 中的 DTO 脱敏/持久化边界未明确。",
+      "original_v02_recommendation": "冻结 confirmation 表达、protected result 允许字段与日志/证据脱敏规则；不得自动套 public envelope。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.2 protected upgrade request/result selector/confirmation rules are incorporated; v0.3 adds exact P1/durability failure mapping.",
+      "r3_tb_clause": "R3-TB-008",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected reason/result table as incorporated; v0.3 sections 5-6 close P1/durability failures.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-009-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "TB-009 写 rollback 可从“未发布 verifier/commitment 或未达 committed terminal 的恢复态”进入，未明确必须已 authored consumption；TB-014 E-01 要求进入前已有 exact-authored consumption，且末句对 pre-r1 的适用范围不清。",
+      "original_v02_recommendation": "在 v0.2 用 exact state enum 定义 migration 与 pre-r1 各自 rollback 入口（建议仅 CONSUMPTION_AUTHORED / COMMITMENT_WRITE_PENDING，且不得早于 authored consumption；COMMITMENT_COMMITTED 起禁 rollback）。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 expands policy constants, epoch and previous_journal_pin and separates consumption digest inputs. Residual exact proof/journal tables remain V03-GAP-02/05/06/07/08.",
+      "r3_tb_clause": "R3-TB-009",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 section 7: exact proof/journal/consumption/previous-pin fields, constants, epoch branches and rollback baseline.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-009-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "Journal closed fields 以 slash 简写且 rollback_step=“NONE + PREPARED/.../ROLLBACK_STEPS”未列出完整 enum；raw_first arrays/planned transition 结构也未封闭。",
+      "original_v02_recommendation": "冻结 journal closed schema、修订 transition table、每个 pending/result 的 exact old/new role pins 和 previous chain，附机器 schema/diff。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 expands policy constants, epoch and previous_journal_pin and separates consumption digest inputs. Residual exact proof/journal tables remain V03-GAP-02/05/06/07/08.",
+      "r3_tb_clause": "R3-TB-009",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-05"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 section 7: exact proof/journal/consumption/previous-pin fields, constants, epoch branches and rollback baseline.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-009-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "proof_signature/issuer proof artifact 在 TB-010 留待 QA review；journal proof pins 不能据此冻结。",
+      "original_v02_recommendation": "与 TB-010 一起决定 proof artifact 的 exact canonical/签名/域或无签名声明。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 expands policy constants, epoch and previous_journal_pin and separates consumption digest inputs. Residual exact proof/journal tables remain V03-GAP-02/05/06/07/08.",
+      "r3_tb_clause": "R3-TB-009",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-05"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 section 7: exact proof/journal/consumption/previous-pin fields, constants, epoch branches and rollback baseline.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-010-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "proof_signature/issuer proof artifact“若治理采用 signature，字段/域待 QA review 确定”，未决定是否要求签名。",
+      "original_v02_recommendation": "决定 proof 是否必须有 protected issuer signature；若必须，冻结 domain/algorithm/canonical core；若不，明确内部 MAC/protected artifact 的格式与防伪造边界。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 separates authorization evidence/decision token formulas and adds signed Owner decision/ledger rules. Residual exact table/ledger gaps are V03-GAP-01/05/06.",
+      "r3_tb_clause": "R3-TB-010",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 7-8: authorization fields separated, signed Owner decision schema, domain-separated token and one-use ledgers.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-010-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "proof 与 authorization evidence 的多个 slash 字段名（backup_manifest_ref/raw_len/SHA、logical/stored pins 等）及 authorization_decision_token_sha256 仅示例，未形成 closed schema。",
+      "original_v02_recommendation": "冻结 exact closed field names/types、canonicalization 与 E-02 旧新字段 crosswalk；禁止同名混义或 optional alias。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "v0.3 separates authorization evidence/decision token formulas and adds signed Owner decision/ledger rules. Residual exact table/ledger gaps are V03-GAP-01/05/06.",
+      "r3_tb_clause": "R3-TB-010",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-06"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 7-8: authorization fields separated, signed Owner decision schema, domain-separated token and one-use ledgers.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-010-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "trust-consumption 的 planned/authored record 完整字段、create-if-absent/fsync/replay 的 exact schema 与 ledger path token 规则未封闭。",
+      "original_v02_recommendation": "提供 consumption closed schema、path normalization、same-journal/payload conflict 规则和 create+flush before publish 的验收步骤。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "v0.3 separates authorization evidence/decision token formulas and adds signed Owner decision/ledger rules. Residual exact table/ledger gaps are V03-GAP-01/05/06.",
+      "r3_tb_clause": "R3-TB-010",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 7-8: authorization fields separated, signed Owner decision schema, domain-separated token and one-use ledgers.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-011-01",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "草案称 r3 migration_backup_evidence“兼容/升级 6dea 外层32字段”，但未在 v0.1 列出 exact 32 字段、类型/条件/crosswalk；QA 不能据此宣称完整 schema 通过。",
+      "original_v02_recommendation": "在 v0.2 提供 6dea migration_backup_evidence 32-field crosswalk 与 r3 closed schema；完整 32-field oracle/regression 在提供前保持 NOT_RUN。",
+      "qa_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_text_evidence": "Frozen 6dea 32 fields/13 phases/11 rollback steps/6 roles/24 raw roles were read-only rechecked. Machine diff/crosswalk/legacy regression remain GAP-09 controlled-candidate obligations.",
+      "r3_tb_clause": "R3-TB-011",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6 baseline retained; v0.3 section 10 makes executable machine crosswalk/diff/regression a controlled-candidate obligation.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-011-02",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "“legacy_migration_journal/R1_LEGACY_MIGRATION”两个标识及既有八结果/十一 phases/armed-dispatched/ten-step 的确切机器定义未在草案中列出。",
+      "original_v02_recommendation": "冻结每入口唯一 journal_kind/tool_id/revision schema，并把 6dea 既有 migration journal/oracle 作为回归基线；QA 只做 rule-level guard，不冒称完整 6dea 基线重跑。",
+      "qa_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_text_evidence": "Frozen 6dea 32 fields/13 phases/11 rollback steps/6 roles/24 raw roles were read-only rechecked. Machine diff/crosswalk/legacy regression remain GAP-09 controlled-candidate obligations.",
+      "r3_tb_clause": "R3-TB-011",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6 baseline retained; v0.3 section 10 makes executable machine crosswalk/diff/regression a controlled-candidate obligation.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-011-03",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "r3 evidence 的 exact field names、migration consumption path key、migration backup evidence subject/operation mapping 仍需机器 schema 落地。",
+      "original_v02_recommendation": "在草案中冻结 migration subject_kind=MIGRATION_BACKUP_EVIDENCE、operation=LEGACY_2_0_MIGRATION、ledger 文件名/字段和 r3 verifier tool/version。",
+      "qa_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_text_evidence": "Frozen 6dea 32 fields/13 phases/11 rollback steps/6 roles/24 raw roles were read-only rechecked. Machine diff/crosswalk/legacy regression remain GAP-09 controlled-candidate obligations.",
+      "r3_tb_clause": "R3-TB-011",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6 baseline retained; v0.3 section 10 makes executable machine crosswalk/diff/regression a controlled-candidate obligation.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-012-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "失败 reason/exit/state 枚举仍给“INTERNAL_ERROR/FAIL/30 或 r3 稳定枚举”替代，不是 closed set；observed_transition 类型未固定。",
+      "original_v02_recommendation": "冻结 protected reason_code/exit_code/status/observed_transition exact enum 与每个失败阶段映射。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Protected state/reason/exit/redaction mapping is preserved; v0.3 closes false/missing durability to FAIL/BACKUP_VERIFICATION_FAILED/30 without false zero-write claims.",
+      "r3_tb_clause": "R3-TB-012",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected result/redaction rules as incorporated; v0.3 sections 5-6 close failure mapping for P1 and durability.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-012-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "same request/same journal/duplicate subject 的返回语义和冲突 reason 未定，尤其在 rollback/recovery/rotation 后。",
+      "original_v02_recommendation": "定义 exact idempotency key、same-bytes 返回原结果、conflict/rename/cross-journal 拒绝码及不可自动修复规则。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Protected state/reason/exit/redaction mapping is preserved; v0.3 closes false/missing durability to FAIL/BACKUP_VERIFICATION_FAILED/30 without false zero-write claims.",
+      "r3_tb_clause": "R3-TB-012",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected result/redaction rules as incorporated; v0.3 sections 5-6 close failure mapping for P1 and durability.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-012-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "泄漏清单包含 canonical/commitment secret、原 alias/masked serial，但 protected result 的“safe pins/flags”允许字段集合未完全明确。",
+      "original_v02_recommendation": "冻结 protected result/DTO allowlist、脱敏规则和日志禁止字段；明确 Owner task 为 null 而非“跨 task”空概念。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Protected state/reason/exit/redaction mapping is preserved; v0.3 closes false/missing durability to FAIL/BACKUP_VERIFICATION_FAILED/30 without false zero-write claims.",
+      "r3_tb_clause": "R3-TB-012",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 protected result/redaction rules as incorporated; v0.3 sections 5-6 close failure mapping for P1 and durability.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-013-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "C-01 medium/volume/location/access model 未定；仅说 Owner fixed/non-state-root/durable。",
+      "original_v02_recommendation": "Owner 决定具体介质、固定 root/handle、ACL/只读挂载与 pin/token 映射；在 v0.2 冻结 policy id/version。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "Owner Item263 C-01..C-05 all-A is formally incorporated as draft policy. Exact registry/root/lineage/retirement/recovery schema gaps remain V03-GAP-04/06/07/08; real resources are NOT_RUN.",
+      "r3_tb_clause": "R3-TB-013",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-07"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 5,6,9: Owner Item263 C-01...C-05 all-A rules formally incorporated; real OS/CNG/custody remains NOT_RUN.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-013-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "C-02 P0 ACL-only 明文是否可接受、是否强制 P1 wrapped/encrypted、密码套件/key custody 未定。",
+      "original_v02_recommendation": "Owner 决定 P0/P1 与 exact profile/算法/解锁边界；未定前 P1 只能 TEST_ONLY OPEN，不能以测试 wrapper 作 norm。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Owner Item263 C-01..C-05 all-A is formally incorporated as draft policy. Exact registry/root/lineage/retirement/recovery schema gaps remain V03-GAP-04/06/07/08; real resources are NOT_RUN.",
+      "r3_tb_clause": "R3-TB-013",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 5,6,9: Owner Item263 C-01...C-05 all-A rules formally incorporated; real OS/CNG/custody remains NOT_RUN.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-013-03",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "C-03 副本数量/独立性/保留/轮换/销毁不可静默假设；durable_copy_generation 语义未完整定义。",
+      "original_v02_recommendation": "Owner 冻结副本/保留/轮换/销毁审计、旧 backup audit-only、重签/重备份是否新 fact；QA 向量只假设 generation=1 且不可原地改写。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "Owner Item263 C-01..C-05 all-A is formally incorporated as draft policy. Exact registry/root/lineage/retirement/recovery schema gaps remain V03-GAP-04/06/07/08; real resources are NOT_RUN.",
+      "r3_tb_clause": "R3-TB-013",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-08"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 5,6,9: Owner Item263 C-01...C-05 all-A rules formally incorporated; real OS/CNG/custody remains NOT_RUN.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-013-04",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "C-04 trust-admin/source credential/key 的保管与 runtime 隔离未定；C-05 丢失/损坏/换账户恢复程序未定。",
+      "original_v02_recommendation": "Owner 决定专用 CNG/非导出 key、ceremony 身份、管理员与 runtime 隔离、offline recovery/new fact/re-authorization；不得从新 source 自动重建旧 proof。",
+      "qa_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_text_evidence": "Owner Item263 C-01..C-05 all-A is formally incorporated as draft policy. Exact registry/root/lineage/retirement/recovery schema gaps remain V03-GAP-04/06/07/08; real resources are NOT_RUN.",
+      "r3_tb_clause": "R3-TB-013",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [
+        "V03-GAP-04",
+        "V03-GAP-06",
+        "V03-GAP-08"
+      ],
+      "schema_rule_feedback": "PARITY_COMPLETED_WITH_V03_RESIDUAL",
+      "v03_matrix_basis": "v0.3 sections 5,6,9: Owner Item263 C-01...C-05 all-A rules formally incorporated; real OS/CNG/custody remains NOT_RUN.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-014-01",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "E-01 对 pre-r1 rollback 的适用句和 TB-009 rollback 入口文字不完全一致（见 Q-R3-TB-009-01）。",
+      "original_v02_recommendation": "统一条文：明确 migration 与 pre-r1 是否均要求已 exact-authored consumption；建议统一要求，并用状态机表列出 allowed rollback phases。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "E-01/02/03/04 text baselines remain; v0.3 exact schema work still needs the controlled candidate and crosses residual tables V03-GAP-05/06.",
+      "r3_tb_clause": "R3-TB-014",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6.3 baseline retained; v0.3 section 10 requires machine crosswalk and legacy regression in controlled candidate.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-014-02",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "E-02 exact 新旧字段名/crosswalk 未列；authorization_decision_token_sha256 只是示例。",
+      "original_v02_recommendation": "在 v0.2 给出 old 6dea→r3 字段重命名/拆分表与 closed schema，机器 diff 必须证明无同名混义。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "E-01/02/03/04 text baselines remain; v0.3 exact schema work still needs the controlled candidate and crosses residual tables V03-GAP-05/06.",
+      "r3_tb_clause": "R3-TB-014",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6.3 baseline retained; v0.3 section 10 requires machine crosswalk and legacy regression in controlled candidate.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-014-03",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "E-04 要求机器 diff/crosswalk，但 v0.1 无 schema/validator diff 可审。",
+      "original_v02_recommendation": "由 contract-author candidate 提供独立新修订、full machine diff、case/oracle regression；QA 在该 exact candidate 上重新审。",
+      "qa_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_text_evidence": "E-01/02/03/04 text baselines remain; v0.3 exact schema work still needs the controlled candidate and crosses residual tables V03-GAP-05/06.",
+      "r3_tb_clause": "R3-TB-014",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.2 section 6.3 baseline retained; v0.3 section 10 requires machine crosswalk and legacy regression in controlled candidate.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-015-01",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "“最终 A74 实测 NOT_RUN/UNVERIFIED”和“允许 local tests/QA vector 继续”的门禁验收清单需要在 QA matrix/status 统一落账，避免把 synthetic vector 当 A74 PASS。",
+      "original_v02_recommendation": "把 Item256 limitation、synthetic scope、NOT_RUN/UNVERIFIED 标签写入 machine status 与 matrix；不允许 worker local tests 或 synthetic Owner fixture 记 A74/runtime PASS。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Item256 limitation and A74 0/74 NOT_RUN counts are preserved; synthetic tests do not become runtime A74 PASS.",
+      "r3_tb_clause": "R3-TB-015",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 0 and 10 preserve Item256 accepted limitation and forbid synthetic/local tests counting as A74/runtime PASS.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-015-02",
+      "candidate_machine_artifact_required_by_matrix": false,
+      "original_v02_issue": "R3 candidate 获批前后 runtime 实施/QA actor 资源/真实 Owner custody 的 release gate 需要与 Item253 opponent 明确分离。",
+      "original_v02_recommendation": "在新 candidate 冻结路径中分别登记 Owner custody 决定、真实 Owner 资源、QA actor 资源（Item256 不提供）与 exact build preflight；未满足只能 NOT_RUN/BLOCKED。",
+      "qa_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_text_evidence": "Item256 limitation and A74 0/74 NOT_RUN counts are preserved; synthetic tests do not become runtime A74 PASS.",
+      "r3_tb_clause": "R3-TB-015",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 sections 0 and 10 preserve Item256 accepted limitation and forbid synthetic/local tests counting as A74/runtime PASS.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    },
+    {
+      "ambiguity_id": "Q-R3-TB-016-01",
+      "candidate_machine_artifact_required_by_matrix": true,
+      "original_v02_issue": "草案要求完整覆盖但 v0.1 缺少 exact 32-field migration schema、full journal/proof/request/result closed fields、C-01..05 Owner policy；因此 QA 只能提供 parity subset/oracle 假设，不能宣称完整 schema/runtime 通过。",
+      "original_v02_recommendation": "Architecture 在 v0.2 补齐 closed schemas/crosswalk 并由 Owner 回答 C-01..05 后，QA 重跑完整 vectors；contract worker 在独立新候选上产 machine diff/QA review。",
+      "qa_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_text_evidence": "QA independently verified inputs and vectors and returns precise residuals; this is review feedback, not freeze, authority or implementation approval.",
+      "r3_tb_clause": "R3-TB-016",
+      "real_runtime_crypto_acl_custody_durability_status": "NOT_RUN_UNVERIFIED",
+      "residual_gap_ids": [],
+      "schema_rule_feedback": "QA_TEST_ONLY_PARITY_COMPLETED",
+      "v03_matrix_basis": "v0.3 section 10 requires QA re-review then controlled machine candidate; no draft text is represented as completed schema/validator.",
+      "v03_matrix_status": "CLOSED_IN_V0_3_DRAFT_TEXT"
+    }
+  ],
+  "schema_version": "1.0",
+  "status": "FEEDBACK_DELIVERED_V03_TEXT_HAS_EXACT_RESIDUAL_GAPS_NOT_RATIFIED_NOT_NORM",
+  "v04_or_contract_convergence": [
+    "Resolve V03-GAP-01 purpose ordering contradiction and V03-GAP-02 audit_entry_id/path.",
+    "Close V03-GAP-03/04 P1 ciphertext and per-role registry/key/custody-locator schemas.",
+    "Close V03-GAP-05/06 proof artifact_pins/auth field crosswalk and Owner ledger/signature encoding.",
+    "Close V03-GAP-07/08 reserved-root grammar and durable rotation/retirement/recovery authority.",
+    "Then contract worker publishes controlled machine schemas/crosswalks/validator/vectors/legacy regression; QA reviews exact candidate before any freeze/implementation."
+  ],
+  "vectors": {
+    "counts": {
+      "FAIL": 0,
+      "PASS": 18,
+      "assertions": 284,
+      "groups": 10,
+      "total": 18
+    },
+    "evidence_bytes": 22259,
+    "evidence_path": "docs/qa/m7-v21/evidence/item267-r3-akey011-v03-vectors.json",
+    "evidence_sha256": "2b7c9d27b80f95528555aac184ecf9ff0e66526802f9c2c59b72dbfb88266e23",
+    "scope": "TEST_ONLY_STDLIB_RULE_AND_SYNTHETIC_PARITY_NO_RUNTIME_OR_REAL_KEYS",
+    "what_is_not_run": "real Windows CNG/RSA-3072/AES-GCM/TPM provider custody, Owner ACL/volumes/copies/destruction/recovery, physical durability/power loss, runtime schemas/validator/implementation, adapter/A74/B14/C5",
+    "what_passed": "TEST_ONLY schema/formula/token/build/P1 envelope-synthetic/durability/decision/replay/root/crosswalk parity plus explicit gap detection"
+  }
+}
