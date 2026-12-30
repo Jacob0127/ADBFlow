@@ -1,0 +1,16 @@
+{
+  "review_id": "QA-ADBFLOW-A862C4C3-SR-ADDENDUM",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "supersedes_previous_final_acceptance": true,
+  "candidate": "a862c4c3638819d151955b5602e58e1e7e220066",
+  "qa_base_head": "f62d0fad40f6ca298675e21f17fe7e365348425e",
+  "source_confirmed": {
+    "H-1": "virgin function decodes previous raw but derives/validates commitment plan only from current journal created_at/planned fields; no immutable plan equality across revisions; architecture direct rev3 drift counterexample accepted",
+    "H-2": "architecture direct CREATE rollback cuts accept reshaped observed locator after pending cleared; current oracle skips whole new-role pin enforcement at intermediate ROLLBACK_REQUIRED cuts",
+    "M-1": "virgin function reads only four known outputs via outputs.get and never requires exact phase-allowed output key set; SURPRISE_ROLE ignored in PREPARED/staging states",
+    "F1-R": "acceptance_result rejects False/0/object, but generic rec still substring PASS and ok string observations can contain ACCEPT_OK; old expect_ok uses is not False. Current1269 has no triggered false PASS but end-to-end helper claim too strong"
+  },
+  "positive_retained": ["corrected Git ZIP provenance", "tar/raw hashes", "projection5459f4ed", "v1", "printed1269/337+932"],
+  "coverage": "41/4/7 per-ID derived but A-KEY-010 coverage invalidated by H-1; H-2/M-1/F1-R require recalculation after fixes. Four runtime gaps and seven BLOCKED remain conditional/runtime, no cfc PASS inherited.",
+  "remaining": "Fix immutable virgin plan, every native rollback cut exact role/raw closure, phase-exact output role matrix, and exact non-substring PASS sink; new candidate/re-review then signed/frozen object QA and real new-runtime Windows/fake-root93."
+}
