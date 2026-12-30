@@ -1,0 +1,10 @@
+{
+  "review_id": "QA-ADBFLOW-FREEZE-9B702281",
+  "decision": "FREEZE_METADATA_AUTHORITY_TAG_EVIDENCE_ACCEPTABLE_FOR_ARCHITECT_FINAL_CONFIRMATION",
+  "freeze": {"commit": "9b702281064bf4747878869853aba69d3152eb53", "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683", "parent": "8365602a2fdf741b31038403c5db5ed904f69027", "signature": "N", "tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze", "tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599", "tag_type": "annotated", "tag_target_commit": "9b702281064bf4747878869853aba69d3152eb53", "tag_gpg_signed": false},
+  "diff_from_parent": ["docs/phase1/contract-v2-candidate-review.md", "docs/phase1/contract-v2.md", "src/adbflow/contract_v2.json", "src/adbflow/contract_v2.schema.json", "tools/validate_contract_v2.py"],
+  "archives": {"prefixed_tar": [3338240, "a3ee93782fbe341394b292a7f08a879d38c8e93a3144062009b40e051ca08fa1"], "raw_tar": [3338240, "a90dc9f24c14692742db89c36d16491c24cce3d84e690f532c4eb9ac0974bf37"], "zip": [682824, "f179c7e2ced6ad9389df2f711671a8131d5aa20a8cee3a86f9675e3847cc6346"], "prefix": "adbflow-v2.2-r2-authoritative-freeze-9b70228/"},
+  "tools": {"tar_renderer": "rc0", "tar_validator": "rc0/statusAPPROVED_FROZEN_AUTHORITATIVE/projectiond5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f", "tar_selftest": "1303 PASS", "zip_renderer": "rc0", "zip_validator": "rc0 same projection", "zip_selftest": "1303 PASS", "offline_unittest85": "NOT_RUN"},
+  "stdout": {"rows": 1303, "unique": 1303, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "REJECTED_BAD_ACCEPT": 0, "individually_prefixed": 371, "run_level": 932, "digest": "eb4567ff3b193b30617f4fec5024d3f63b615829581ffd2206cd4be9b4f3f7ea"},
+  "boundary": "No product/runtime/OS/device/release PASS; independent_qa_signoff stays PENDING_NOT_SIGNED; runtime93/e2e/resources remain frozen pending authorized runtime and architect final confirmation."
+}
