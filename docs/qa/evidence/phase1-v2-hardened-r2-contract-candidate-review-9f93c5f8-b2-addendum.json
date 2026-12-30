@@ -1,0 +1,12 @@
+{
+  "review_id": "QA-ADBFLOW-9F93C5F8-B2-ADDENDUM",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "sole_blocker": "B2-MED acceptance_result re-entry digest lookup outside BaseException protection",
+  "candidate": "9f93c5f8c999d7cd2b19b374d0740f85833793a1",
+  "qa_base_head": "5436df416500130180b1072beae12bd9b4aab7d0",
+  "source": "tools/validate_contract_v2.py acceptance_result lines29-39: digest=hashlib.sha256(encoded).hexdigest() outside try via mutable module global after repr re-entry",
+  "direct_probes": {"A_keyboard_interrupt": {"returned": false, "exception": "KeyboardInterrupt", "message": "reentrant digest replacement"}, "B_marker": {"observed": "REJECTED_BAD_VALUE:NON_BOOLEAN:ACCEPT_OK", "sink": false, "contains_ACCEPT_OK": true}, "globals_restored": true},
+  "nonblocking": ["ContractError hostile arg __str__ may escape KeyboardInterrupt; internal calls currently strings", "old production_implementation_start 6a7 is legacy; current r2 pin/gates use3bb6c009"],
+  "positive_retained": ["B-1/B-3", "archives", "projection3bb6", "strict1301", "85", "history", "41/4/7 subject to rederive after fix"],
+  "boundary": "Exact sink remains false and no current1301 false PASS observed. No runtime/product PASS; four gaps/seven BLOCKED/cfc41-45-7 not inherited."
+}
