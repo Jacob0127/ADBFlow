@@ -1,0 +1,89 @@
+{
+  "kind": "QA_M7_V21_ITEM271_STAGE5H_PRELIMINARY_STATUS",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_item": 271,
+  "qa_gate_head_at_review": "32af6d7422266d673b68633a7a06a095ccf2d8a4",
+  "qa_gate_contains_item265_output_path_fix": true,
+  "candidate": {
+    "commit": "c45a92214bd7e6216edb8bda8e76ac4ea117a57b",
+    "tree": "0a0e963f4ce70a7c5e18b71b50aa3ac969897fee",
+    "parent": "58b9b2bc0d73a04f4c5aedae24003790894b2496",
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "worktree_clean": true,
+    "freeze": "6dea75f225b86252130b02be914828727a85187a",
+    "freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "freeze_is_ancestor": true,
+    "stage5g_parent_is_ancestor": true,
+    "old_cfc_is_ancestor": false,
+    "diff_check_freeze_rc": 0,
+    "diff_check_parent_rc": 0,
+    "delta_vs_stage5g": "11 files changed, 1971 insertions(+), 170 deletions(-)",
+    "delta_vs_freeze_files": 45
+  },
+  "official_inputs": {
+    "manifest": {"path": "C:/Users/admin38/.orca/bots/workflow-automation-lead/reports/item177-runtime-6dea-stage5h-evidence/stage1-production-abi/stage1-tentative-manifest.json", "bytes": 117361, "sha256": "0cf61f62c4cd439bbcf4746a8c74712c312cbe9600f6a0dfcce740425096daa5", "qa_validate_manifest_errors": 0},
+    "stage1_report": {"bytes": 8311, "sha256": "a683df06182439c4db60b9dde9ab2e5a57fca6563562f4275724076dbb55c0d6"},
+    "handoff": {"bytes": 3193, "sha256": "b79146fb898127ed1e26a7a50d56bdf54b9735afd69d127ba1f0c87f5b6123bf"},
+    "archives": {
+      "raw_tar": {"bytes": 4300800, "sha256": "6351435370798e8574317671e55823b8612b7e9998ba04bf7b9c64dfa0cb0b15", "regular_files": 108, "all_members": 119},
+      "prefixed_tar": {"bytes": 4300800, "sha256": "8829b61dd125cc3b59da48939f7e0bd3169cbfb5d4169aad5518829c28a2cd77", "regular_files": 108, "all_members": 120},
+      "git_zip": {"bytes": 911016, "sha256": "35d7c6b5c05ae16ca846457705ff67ed13f0ce6ba18274c0a51ed99cf53d54af", "regular_files": 108, "crc_testzip_null": true, "encrypted": false}
+    },
+    "member_hashes_tsv": {"bytes": 30494, "sha256": "1cd5b0bb0cead6c9b14718d9e99d506c377bdd2acf89874ed37fc7ed0bf78b71", "rows": 108, "bad_rows": 0},
+    "wheel": {"bytes": 344899, "sha256": "47dd79ae9d04dc07278cd3671259bc510d7e3a145254eb41da95a9dfd7e85f50", "members": 40, "crc_testzip_null": true, "encrypted": false, "unsafe_members": 0, "test_or_helper_members": 0, "production_files_missing": 0, "observation_schema_present": true},
+    "import_closure_all_equal": true
+  },
+  "protected": {"count": 55, "all_equal": true, "mismatches": 0},
+  "qa_gate_result": {
+    "output_root": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/evidence",
+    "output_path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/evidence/item271-stage5h-c45a9221-preflight.json",
+    "output_bytes": 8227,
+    "output_sha256": "c0d32ee857b8912f82398ab26adf889c381675199bed11a5b40ea2a2f52c39bc",
+    "contained": true,
+    "protected_root_disjoint": true,
+    "no_staging_residue": true,
+    "old_reversed_replace_absent": true,
+    "status": "PRELIMINARY_ABI_ONLY",
+    "readiness_status": "NOT_READY",
+    "execution_ready": false,
+    "a74_execution_allowed": false,
+    "adapter_binding_status": "NOT_BOUND",
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "current_a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_execution_performed": false
+  },
+  "obs_assessment": {
+    "ITEM268-OBS-01": {
+      "status": "CLOSED_STATIC_STRUCTURAL",
+      "runtime_os_no_write": "NOT_RUN_UNVERIFIED",
+      "evidence": "LegacyMigrationReadOnlyObserver.inspect_state calls inspect_migration_read_only + pure DTO validation; m7_readonly_observation imports no migration/consumption/native/revision/lock state machine and no write/authority calls; migration class inspect_state now delegates to same read-only helper; on POSIX opens os.O_RDONLY|O_NOFOLLOW and fdopen rb; on Windows CreateFileW GENERIC_READ/FILE_SHARE_READ/OPEN_EXISTING/FILE_FLAG_OPEN_REPARSE_POINT."
+    },
+    "ITEM268-OBS-02": {
+      "status": "OPEN",
+      "contract_version": "1.1",
+      "present_fields": ["closed contract keys", "O_RDONLY/GENERIC_READ and Windows/POSIX open flags", "FILE_FLAG_OPEN_REPARSE_POINT/O_NOFOLLOW and no-follow mechanism", "forbidden inputs and side effects", "missing/corrupt fail-closed no create/repair", "redaction", "after-kill event ordering", "DTO versions/fields"],
+      "missing_exact_schema_fields": ["ADS/alternate-stream rejection", "explicit root confinement", "path-escape rejection", "open/read/close timing invariants", "closed rejection codes", "explicit wait/reap completion field"],
+      "residual_id": "ITEM268-OBS-02_REMAINS_OPEN"
+    }
+  },
+  "other_blocker_regressions": {"actor_fixture_caller_override": "CLOSED", "deployment_loader_CONFIG_ROOT_monkeypatch": "CLOSED", "transport_service_injection": "CLOSED", "internal_only_protected_surface": "CLOSED", "helper_wheel_diff": "CLOSED"},
+  "evidence": {
+    "independent_audit": "docs/qa/m7-v21/evidence/item271-stage5h-independent-audit.json",
+    "independent_audit_bytes": 28468,
+    "independent_audit_sha256": "33664f5ede75a3804811f4b711915851dd6b3867f957d8a8e4607b5bcc609377",
+    "audit_script": "qa/m7_v21/item271_stage5h_audit.py",
+    "audit_script_bytes": 21383,
+    "audit_script_sha256": "ceab6e89853e46d7984faa285126442ddbc71ddbcb5c2c34caab608aafe3de5",
+    "gate_record": "docs/qa/m7-v21/evidence/item271-stage5h-c45a9221-preflight.json",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-c45a9221-report.md"
+  },
+  "not_run_unverified": ["QA runtime OS no-byte-change proof", "real read-only ACL/no-follow/path-confined handles", "symlink/junction/reparse/hardlink/ADS observations", "after-kill wait/reap ordering observed by QA", "adapter/A74/B14/C5", "real key/CNG/registry resources"],
+  "current_counts": {"A74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0, "validation_status": "NOT_RUN_UNVERIFIED"}, "B14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false}, "C5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"}, "untested_non_a": 19, "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5}, "formal_independent_qa_signoff": "PENDING_NOT_SIGNED", "no_ready_bound_runtime_product_or_93_pass": true, "candidate_local_69_tests_not_run_by_qa": true, "cfc_not_inherited": true},
+  "r3_v04_boundary": {"reviewed_as_draft": true, "frozen": false, "normative": false, "gap09_machine_delivery_open": true, "runtime_implementation_authorized": false},
+  "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+  "runtime_executed": false,
+  "adapter_written": false,
+  "candidate_or_freeze_or_architecture_modified": false,
+  "push": false
+}

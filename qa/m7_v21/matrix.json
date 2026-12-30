@@ -4771,5 +4771,31 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item271_stage5h_c45a9221_preliminary": {
+    "qa_item": 271,
+    "status": "PRELIMINARY_ABI_ONLY_NOT_READY_OBS02_SCHEMA_FIELDS_OPEN",
+    "candidate_commit": "c45a92214bd7e6216edb8bda8e76ac4ea117a57b",
+    "candidate_tree": "0a0e963f4ce70a7c5e18b71b50aa3ac969897fee",
+    "parent": "58b9b2bc0d73a04f4c5aedae24003790894b2496",
+    "manifest_sha256": "0cf61f62c4cd439bbcf4746a8c74712c312cbe9600f6a0dfcce740425096daa5",
+    "gate_qa_head": "32af6d7422266d673b68633a7a06a095ccf2d8a4",
+    "gate_record": "docs/qa/m7-v21/evidence/item271-stage5h-c45a9221-preflight.json",
+    "gate_record_sha256": "c0d32ee857b8912f82398ab26adf889c381675199bed11a5b40ea2a2f52c39bc",
+    "gate_status": "PRELIMINARY_ABI_ONLY",
+    "readiness": "NOT_READY",
+    "adapter": "NOT_BOUND",
+    "actor": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_NOT_RUN",
+    "OBS-02": "OPEN",
+    "residual_ids": ["ITEM268-OBS-02_REMAINS_OPEN"],
+    "evidence": "docs/qa/m7-v21/evidence/item271-stage5h-independent-audit.json",
+    "evidence_sha256": "33664f5ede75a3804811f4b711915851dd6b3867f957d8a8e4607b5bcc609377",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-c45a9221-report.md",
+    "status_file": "qa/m7_v21/item271_stage5h_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }
