@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "adbflow-phase1-v2-hardened-r2.envelope",
   "title": "AdbFlow v2.2 r2 unsigned candidate envelope and versioned device-reference records",
-  "description": "Structural companion to src/adbflow/contract_v2.json. UNSIGNED CANDIDATE_PENDING_ARCHITECT_SIGNOFF r2 over exact frozen v2.1 baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79). final_authority=false and authoritative_runtime_contract=false; architect re-sign/freeze and independent QA exact-object review are required.",
+  "description": "Structural companion to src/adbflow/contract_v2.json. APPROVED_FROZEN_AUTHORITATIVE r2 freeze metadata over exact reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc, semantic projection d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f) and frozen baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79). final_authority=true and authoritative_runtime_contract=true; freeze confirmation remains pending architect exact hash/scope verification and independent QA exact-freeze review.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13672,28 +13672,41 @@
       }
     }
   ],
-  "x-authority": "Unsigned r2 structural companion over frozen baseline 5b650c9122ea00ec695f8596ef7fb967d375467a. It is a review candidate only, does not replace runtime authority, does not authorize implementation/release/QA/product/real-device/certification/API37 claims, and requires architect sign/freeze plus independent QA exact-object review.",
+  "x-authority": "Frozen r2 structural companion over reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 and baseline 5b650c91. Authority is metadata-only; pending architect hash/scope verification and independent QA exact-freeze review precede runtime. No runtime implementation, product PASS, release, final G1/G2, certification, API37, real-device or formal QA signoff is claimed.",
   "x-candidate-authority": {
-    "contract_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+    "contract_status": "APPROVED_FROZEN_AUTHORITATIVE",
     "architect_signoff": {
-      "status": "NOT_SIGNED_R2_CANDIDATE_REQUIRES_EXACT_OBJECT_REVIEW",
-      "signed": false,
-      "reviewed_candidate_commit": null,
-      "reviewed_candidate_tree": null
+      "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+      "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+      "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
+      "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+      "approved_date": "2026-12-30",
+      "approved_counts": {
+        "operations": 14,
+        "reasons": 46,
+        "rows": 230,
+        "v1_pairs": 142
+      },
+      "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"
     },
-    "independent_qa_signoff": "PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
     "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
-    "implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW",
+    "implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
-    "candidate_iteration": "r2-contract-candidate-unsigned",
-    "metadata_only_freeze_commit": false,
+    "candidate_iteration": "r2-authoritative-freeze-metadata-only",
+    "metadata_only_freeze_commit": true,
     "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
-    "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
+    "production_implementation_start_status": "BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "legacy_semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
-    "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor."
+    "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor.",
+    "freeze_confirmation_status": "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW",
+    "reviewed_unsigned_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+    "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
+    "qa_static_review_branch_head": "1c80ebfd0fc83c74726fdb5b3d7a764665d00462"
   }
 }

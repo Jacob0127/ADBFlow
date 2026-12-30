@@ -255,84 +255,95 @@ BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
 R2_SEMANTIC_PROJECTION_SHA256 = "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f"
 R2_PROJECTION_KEY_COUNT = 102
 R2_PROJECTION_UTF8_BYTES = 597392
+R2_REVIEWED_CANDIDATE_COMMIT = "8365602a2fdf741b31038403c5db5ed904f69027"
+R2_REVIEWED_CANDIDATE_TREE = "c117d44db2d9513defb4093c5abde55b3d929adc"
+R2_QA_STATIC_REVIEW_HEAD = "1c80ebfd0fc83c74726fdb5b3d7a764665d00462"
+R2_QA_REPORT_REFERENCE = "docs/qa/phase1-v2-hardened-r2-contract-candidate-review-8365602a.md"
 SELF_TEST_EXPECTED_TOTAL = 1303
-SELF_TEST_EXPECTED_NAME_SET_SHA256 = "315407fc76a41d71f3df0eea3e003e2175db6e2232675aa31a923bbd4731d53b"
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "eb4567ff3b193b30617f4fec5024d3f63b615829581ffd2206cd4be9b4f3f7ea"
 PARENT_SELF_TEST_LABEL_ACCOUNTING = {
+    "8365602a": {
+        "parent_total": 1303,
+        "retained": 1301,
+        "absent_or_replaced": 2,
+        "new_only": 2,
+        "parent_name_set_sha256": "315407fc76a41d71f3df0eea3e003e2175db6e2232675aa31a923bbd4731d53b"
+    },
     "9f93c5f8": {
         "parent_total": 1301,
-        "retained": 1301,
-        "absent_or_replaced": 0,
-        "new_only": 2,
+        "retained": 1299,
+        "absent_or_replaced": 2,
+        "new_only": 4,
         "parent_name_set_sha256": "94f0908406895bf618e5813e250135b2f092dfab286853a01043527c12d052fa"
     },
     "014a8345": {
         "parent_total": 1297,
-        "retained": 1297,
-        "absent_or_replaced": 0,
-        "new_only": 6,
+        "retained": 1295,
+        "absent_or_replaced": 2,
+        "new_only": 8,
         "parent_name_set_sha256": "36435900049b67d6fcff0a812033dd3e0205e85569fea05a9e5dae8b08aab7ac"
     },
     "9d6c0f3f": {
         "parent_total": 1287,
-        "retained": 1287,
-        "absent_or_replaced": 0,
-        "new_only": 16,
+        "retained": 1285,
+        "absent_or_replaced": 2,
+        "new_only": 18,
         "parent_name_set_sha256": "3877505e509bbbf80fd42cb3b48a27bab844bf2f343f61809bcae71cac6effe5"
     },
     "a862c4c3": {
         "parent_total": 1269,
-        "retained": 1268,
-        "absent_or_replaced": 1,
-        "new_only": 35,
+        "retained": 1266,
+        "absent_or_replaced": 3,
+        "new_only": 37,
         "parent_name_set_sha256": "b67badf9bf4b52f5fe3102cc86384fdc739f33faa43d9ba924f3e01a438d3702"
     },
     "0150f6c6": {
         "parent_total": 1242,
-        "retained": 1242,
-        "absent_or_replaced": 0,
-        "new_only": 61,
+        "retained": 1240,
+        "absent_or_replaced": 2,
+        "new_only": 63,
         "parent_name_set_sha256": "f7052e6b2e60b32444e1ac3f45b8e4fbb385a15c55ae4a881b9de6b672da3fc2"
     },
     "f87a2f5e": {
         "parent_total": 1167,
-        "retained": 1137,
-        "absent_or_replaced": 30,
-        "new_only": 166,
+        "retained": 1135,
+        "absent_or_replaced": 32,
+        "new_only": 168,
         "parent_name_set_sha256": "d44d745155f5f033621a5bdf265732b3ad5ef78227b12ef9de270fe0b77a98b5"
     },
     "589c90e8": {
         "parent_total": 1106,
-        "retained": 1096,
-        "absent_or_replaced": 10,
-        "new_only": 207,
+        "retained": 1094,
+        "absent_or_replaced": 12,
+        "new_only": 209,
         "parent_name_set_sha256": "aaa69d15f50ee00d626918fc25b021252fcd8968a8ad430926af28b4f70b53bc"
     },
     "99d9b0f2": {
         "parent_total": 1093,
-        "retained": 1074,
-        "absent_or_replaced": 19,
-        "new_only": 229,
+        "retained": 1072,
+        "absent_or_replaced": 21,
+        "new_only": 231,
         "parent_name_set_sha256": "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"
     },
     "01203b15": {
         "parent_total": 1052,
-        "retained": 1036,
-        "absent_or_replaced": 16,
-        "new_only": 267,
+        "retained": 1034,
+        "absent_or_replaced": 18,
+        "new_only": 269,
         "parent_name_set_sha256": "cd98377c08e012e834a1c146cc6a7c0053cd1946e1addcf7e5904869a8c7bf78"
     },
     "b96653c0": {
         "parent_total": 971,
-        "retained": 957,
-        "absent_or_replaced": 14,
-        "new_only": 346,
+        "retained": 955,
+        "absent_or_replaced": 16,
+        "new_only": 348,
         "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"
     },
     "f0f219ed": {
         "parent_total": 961,
-        "retained": 881,
-        "absent_or_replaced": 80,
-        "new_only": 422,
+        "retained": 879,
+        "absent_or_replaced": 82,
+        "new_only": 424,
         "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"
     },
     "5b650c91": {
@@ -344,7 +355,7 @@ PARENT_SELF_TEST_LABEL_ACCOUNTING = {
     }
 }
 R1 = REVIEWED_FROZEN_CANDIDATE_COMMIT
-AUTHORITY_STATUS = CANDIDATE_STATUS
+AUTHORITY_STATUS = FROZEN_STATUS
 ARCHITECT_SIGNOFF = {
     "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
     "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
@@ -4379,20 +4390,26 @@ def validate_r2_policy(contract: dict[str, Any], schema: dict[str, Any]) -> None
 def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any], *, check_doc: bool = True) -> dict[str, object]:
     require(contract.get("contract_id") == NEW_CONTRACT_ID, "r2 contract_id")
     require(contract.get("schema_version") == NEW_SCHEMA_VERSION, "r2 schema_version")
-    require(contract.get("status") == AUTHORITY_STATUS, "r2 unsigned candidate status")
+    require(contract.get("status") == AUTHORITY_STATUS, "r2 frozen authority status")
     authority = contract.get("authority", {})
-    require(authority.get("candidate_only") is True and authority.get("normative_for_current_candidate_review") is True, "r2 candidate scope")
-    require(authority.get("normative_for_frozen_v2_contract") is False and authority.get("final_authority") is False and authority.get("authoritative_runtime_contract") is False, "r2 candidate is not authority")
+    require(authority.get("candidate_only") is False and authority.get("normative_for_current_candidate_review") is False and authority.get("normative_for_frozen_v2_contract") is True, "r2 frozen authority scope")
+    require(authority.get("final_authority") is True and authority.get("authoritative_runtime_contract") is True and authority.get("freeze_confirmation_status") == "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW", "r2 metadata-only freeze authority and pending confirmation gate")
     require(BASELINE_COMMIT in authority.get("source", "") and BASELINE_TREE in authority.get("source", "") and R1 in authority.get("source", "") and "No runtime replacement" in authority.get("source", ""), "candidate authority binds exact frozen baseline")
+    require(R2_REVIEWED_CANDIDATE_COMMIT in authority.get("source", "") and R2_REVIEWED_CANDIDATE_TREE in authority.get("source", "") and R2_SEMANTIC_PROJECTION_SHA256 in authority.get("source", "") and R2_QA_STATIC_REVIEW_HEAD in authority.get("source", ""), "r2 freeze authority binds exact reviewed candidate, projection and QA static review")
     require("architect_signoff" not in contract, "historical approval block must not be carried as r2 signoff")
     revision = contract["revision"]
-    require(revision["candidate_status"] == AUTHORITY_STATUS and revision["unsigned"] is True and revision["metadata_only_freeze_commit"] is False, "r2 unsigned revision identity")
+    require(revision["candidate_status"] == AUTHORITY_STATUS and revision["unsigned"] is False and revision["metadata_only_freeze_commit"] is True, "r2 frozen metadata-only revision identity")
+    require(revision.get("candidate_iteration") == "r2-authoritative-freeze-metadata-only" and revision.get("supersedes_candidate_commit") == R2_REVIEWED_CANDIDATE_COMMIT and revision.get("supersedes_candidate_role") == "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT" and revision.get("freeze_hash_scope_verification") == "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT_AND_QA_EXACT_FREEZE_REVIEW" and "metadata-only freeze" in revision.get("delivery_scope", "").lower(), "r2 freeze supersedes exact reviewed unsigned candidate and remains pending confirmation")
     require(revision["parent_authority_commit"] == BASELINE_COMMIT and revision["parent_authority_tree"] == BASELINE_TREE and revision["parent_contract_id"] == "adbflow-phase1-v2-hardened-r1" and revision["parent_schema_version"] == "2.1", "r2 exact parent baseline")
     require(BASELINE_COMMIT in contract.get("supersedes", "") and "historical baseline" in contract.get("supersedes", "") and "does not self-authorize" in contract.get("supersedes", ""), "baseline supersession is historical only")
     review = contract["candidate_review"]
-    require(review["candidate_status"] == AUTHORITY_STATUS and review["architect_signoff"].get("signed") is False and review["independent_qa_signoff"] == "PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED", "no r2 architect or QA signature claimed")
-    require(review["product_pass"] == "NOT_CLAIMED_NOT_AUTHORIZED" and review["release_status"] == "NOT_RELEASED_NOT_AUTHORIZED" and review["implementation_status"] == "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW", "no product/release/runtime claim")
-    require(contract["production_implementation_start"]["status"] == "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA" and contract["production_implementation_start"]["reviewed_candidate_commit"] is None, "runtime blocked awaiting r2 sign/freeze/QA")
+    expected_architect = {"status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF", "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE", "reviewed_candidate_commit": R2_REVIEWED_CANDIDATE_COMMIT, "reviewed_candidate_tree": R2_REVIEWED_CANDIDATE_TREE, "semantic_projection_sha256": R2_SEMANTIC_PROJECTION_SHA256, "approved_date": "2026-12-30", "approved_counts": {"operations": 14, "reasons": 46, "rows": 230, "v1_pairs": 142}, "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"}
+    require(review["candidate_status"] == AUTHORITY_STATUS and review["architect_signoff"] == expected_architect and review["independent_qa_signoff"] == "PENDING_NOT_SIGNED", "r2 architect freeze signoff binds reviewed unsigned and QA final signoff remains pending")
+    require(review["product_pass"] == "NOT_CLAIMED_NOT_AUTHORIZED" and review["release_status"] == "NOT_RELEASED_NOT_AUTHORIZED" and review["implementation_status"] == "RUNTIME_MIGRATION_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW", "no product/release/runtime-start claim")
+    qa_static = review.get("independent_qa_static_review", {})
+    require(qa_static.get("reviewer") == "workflow-qa-eng" and qa_static.get("reviewed_unsigned_candidate_commit") == R2_REVIEWED_CANDIDATE_COMMIT and qa_static.get("reviewed_candidate_tree") == R2_REVIEWED_CANDIDATE_TREE and qa_static.get("technical_review_status") == "STATIC_ACCEPTED_FOR_ARCHITECT_R2_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS" and qa_static.get("qa_branch_head") == R2_QA_STATIC_REVIEW_HEAD and qa_static.get("report_reference") == R2_QA_REPORT_REFERENCE and qa_static.get("formal_independent_qa_signoff") == "PENDING_NOT_SIGNED" and qa_static.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and qa_static.get("final_integrated_g1_g2") == "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and len(qa_static.get("runtime_obligations", [])) >= 4, "independent QA static acceptance is recorded without converting static review into formal/runtime/product signoff")
+    pis = contract["production_implementation_start"]
+    require(pis["status"] == "BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and pis.get("reviewed_candidate_commit") == R2_REVIEWED_CANDIDATE_COMMIT and pis.get("reviewed_candidate_tree") == R2_REVIEWED_CANDIDATE_TREE and pis.get("r2_semantic_projection_sha256") == R2_SEMANTIC_PROJECTION_SHA256 and pis.get("independent_qa_signoff") == "PENDING_NOT_SIGNED" and pis.get("runtime_implementation_started") is False and pis.get("runtime_migration_authorized") is False and "No runtime implementation has started" in pis.get("scope", ""), "runtime remains blocked until exact freeze hash/scope confirmation and QA exact-freeze review")
     owner = review["owner_decision"]
     require(owner["item"] == "Item132" and owner["selected_option"] == "Option1" and "SAME_32_BYTE_K_INSTALL" in owner["scope"], "Owner Option1 retained")
     require(review["architect_direction"]["selected_contract_id"] == NEW_CONTRACT_ID and review["architect_direction"]["selected_schema_version"] == NEW_SCHEMA_VERSION, "r2 direction identity")
@@ -4427,6 +4444,8 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     non_semantic = {"authority", "r2_baseline_and_authority_transition", "revision", "candidate_review", "governance_boundaries", "production_implementation_start", "prior_freeze_hold", "item_mappings", "not_covered", "r2_oracle_case_matrix"}
     semantic_keys = [key for key in contract if key not in non_semantic]
     projection = {key: contract[key] for key in semantic_keys}
+    # Normalize the reviewed unsigned status so a metadata-only freeze cannot change semantic identity.
+    projection["status"] = CANDIDATE_STATUS
     projection_sha = hashlib.sha256(json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
     mappings = contract["item_mappings"]
@@ -4449,13 +4468,13 @@ def validate_catalog(contract: dict[str, Any], schema: dict[str, Any], v1: dict[
     require(not_covered["pending_cases_remain_pending"] is True and not_covered["release_no_go_until_required_gates"] is True, "pending/NO-GO boundaries")
 
     governance = contract["governance_boundaries"]
-    require(governance["implementation_authorized_by_this_file"] is False and governance["implementation_start_authority"] == "BLOCKED_PENDING_ARCHITECT_SIGN_FREEZE_AND_INDEPENDENT_QA" and governance["production_implementation_start"] == "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA" and governance["formal_decision_required_from"] == ["architect", "independent QA"], "r2 production implementation is blocked")
+    require(governance["implementation_authorized_by_this_file"] is False and governance["implementation_start_authority"] == "OWNER_ITEM132_OPTION1_AND_ARCHITECT_R2_STATIC_FREEZE_SIGN_APPROVAL_CONDITIONAL_ON_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and governance["production_implementation_start"] == "SEE_TOP_LEVEL_PRODUCTION_IMPLEMENTATION_START_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and governance["formal_decision_required_from"] == ["architect", "independent QA"], "r2 production implementation is blocked")
     frozen = governance["frozen"]
     for flag in ("real_device_write_authorized", "real_device_login_authorized", "positive_validation_authorized", "certification_authorized", "api37_production_or_certification_authorized", "product_pass_claimed", "v1_or_historical_evidence_changed", "production_code_or_official_tests_changed_by_this_candidate", "candidate_authorizes_implementation", "candidate_authorizes_release", "candidate_claims_qa_signoff"):
         require(frozen[flag] is False, f"r1 freeze/non-authorization flag {flag}")
     require(governance["document_status"] == AUTHORITY_STATUS, "governance document status")
     require("candidate_ready_for_review" not in governance, "stale candidate readiness field")
-    require(governance["architect_semantic_review_complete"] is False and governance["architect_signoff_status"] == "PENDING_NOT_SIGNED" and governance["architect_signoff_record"] is None, "r2 architect signoff remains pending")
+    require(governance["architect_semantic_review_complete"] is True and governance["architect_signoff_status"] == "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF" and governance["architect_signoff_record"] == expected_architect, "r2 architect freeze signoff recorded without runtime/product/QA final signoff")
     require(governance["release_confirmation_status"] == "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED", "r1 release not requested")
     require("architect_release_confirmation" not in governance, "no active legacy architect release confirmation in r1 governance")
     historical_trace = governance["historical_90c"]["historical_release_confirmation_trace"]
@@ -4840,12 +4859,13 @@ def validate_v1_mapping(contract: dict[str, Any], v1: dict[str, Any]) -> str:
 def validate_schema(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, Any], rows: list[dict[str, Any]]) -> None:
     require("x-frozen-authority" not in schema, "schema must not carry historical frozen-authority block")
     require(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema", "schema draft")
-    require(AUTHORITY_STATUS in schema.get("description", "") and BASELINE_COMMIT in schema.get("description", "") and BASELINE_TREE in schema.get("description", "") and "final_authority=false" in schema.get("description", ""), "schema r2 unsigned candidate description")
-    require("Unsigned r2 structural companion" in schema.get("x-authority", "") and "requires architect sign/freeze" in schema.get("x-authority", ""), "schema r2 authority boundary")
+    require(AUTHORITY_STATUS in schema.get("description", "") and BASELINE_COMMIT in schema.get("description", "") and BASELINE_TREE in schema.get("description", "") and "final_authority=true" in schema.get("description", "") and "freeze confirmation" in schema.get("description", "").lower(), "schema r2 frozen authority description with pending confirmation")
+    require("Frozen r2 structural companion" in schema.get("x-authority", "") and "pending architect hash/scope verification" in schema.get("x-authority", "") and "independent QA exact-freeze review" in schema.get("x-authority", ""), "schema r2 authority boundary and pending verification")
     candidate_meta = schema.get("x-candidate-authority", {})
-    require(candidate_meta.get("contract_status") == AUTHORITY_STATUS and candidate_meta.get("architect_signoff", {}).get("signed") is False and candidate_meta.get("independent_qa_signoff") == "PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED", "schema r2 unsigned signoff metadata")
-    require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "RUNTIME_MIGRATION_BLOCKED_PENDING_R2_SIGN_FREEZE_AND_QA_EXACT_OBJECT_REVIEW" and candidate_meta.get("production_implementation_start_status") == "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA", "schema r2 blocked/product/release metadata")
-    require(candidate_meta.get("supersedes_historical_commit") == BASELINE_COMMIT and candidate_meta.get("candidate_iteration") == "r2-contract-candidate-unsigned" and candidate_meta.get("metadata_only_freeze_commit") is False and candidate_meta.get("semantic_projection_sha256") == R2_SEMANTIC_PROJECTION_SHA256, "schema r2 baseline/projection metadata")
+    expected_architect = {"status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF", "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE", "reviewed_candidate_commit": R2_REVIEWED_CANDIDATE_COMMIT, "reviewed_candidate_tree": R2_REVIEWED_CANDIDATE_TREE, "semantic_projection_sha256": R2_SEMANTIC_PROJECTION_SHA256, "approved_date": "2026-12-30", "approved_counts": {"operations": 14, "reasons": 46, "rows": 230, "v1_pairs": 142}, "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"}
+    require(candidate_meta.get("contract_status") == AUTHORITY_STATUS and candidate_meta.get("architect_signoff") == expected_architect and candidate_meta.get("independent_qa_signoff") == "PENDING_NOT_SIGNED", "schema r2 freeze signoff and pending QA metadata")
+    require(candidate_meta.get("product_pass") == "NOT_CLAIMED_NOT_AUTHORIZED" and candidate_meta.get("release_status") == "NOT_RELEASED_NOT_AUTHORIZED" and candidate_meta.get("implementation_status") == "RUNTIME_MIGRATION_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and candidate_meta.get("production_implementation_start_status") == "BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW" and candidate_meta.get("freeze_confirmation_status") == "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW", "schema r2 blocked/product/release/freeze-confirmation metadata")
+    require(candidate_meta.get("supersedes_historical_commit") == BASELINE_COMMIT and candidate_meta.get("candidate_iteration") == "r2-authoritative-freeze-metadata-only" and candidate_meta.get("metadata_only_freeze_commit") is True and candidate_meta.get("semantic_projection_sha256") == R2_SEMANTIC_PROJECTION_SHA256, "schema r2 frozen baseline/projection metadata")
     require(candidate_meta.get("real_device_write_login_positive_validation") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("certification") == "FROZEN_NOT_AUTHORIZED_NO_GO" and candidate_meta.get("api37_production") == "FROZEN_NOT_AUTHORIZED_NO_GO", "schema r2 frozen external gates")
     require(schema.get("additionalProperties") is False, "envelope schema closed")
     require(set(schema["properties"]) == set(contract["envelope_fields"]), "schema/envelope property drift")
@@ -4975,8 +4995,8 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     run("cross-target Option A flag changed rejected", "Option A prohibition failed: cross_target_automatic_archive", lambda c, s: c["pending_binding_policy"].__setitem__("cross_target_automatic_archive", True))
 
     # Option1 lifecycle/formula/public/legacy structural damage injections.
-    run("candidate status upgraded to frozen authority without sign/freeze rejected", "r2 unsigned candidate status", lambda c, s: c.__setitem__("status", "APPROVED_FROZEN_AUTHORITATIVE"))
-    run("candidate final authority true rejected", "r2 candidate is not authority", lambda c, s: c["authority"].__setitem__("final_authority", True))
+    run("frozen authority downgraded to unsigned candidate rejected", "r2 frozen authority status", lambda c, s: c.__setitem__("status", CANDIDATE_STATUS))
+    run("frozen authority final_authority=false rejected", "r2 metadata-only freeze authority and pending confirmation gate", lambda c, s: c["authority"].__setitem__("final_authority", False))
     run("metadata file direct implementation authorization rejected", "r2 production implementation is blocked", lambda c, s: c["governance_boundaries"].__setitem__("implementation_authorized_by_this_file", True))
     run("pending canonical_device_key injected rejected", "pending field set drift", lambda c, s: c["pending_intent_schema"]["properties"].__setitem__("canonical_device_key", {"type": "string", "pattern": HEX64}))
     run("pending missing device_ref rejected", "pending field set drift", lambda c, s: c["pending_intent_schema"]["properties"].pop("device_ref"))
@@ -7473,7 +7493,7 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     ok("P1-10 cfc absorption matrix derived from per-ID classification without hardcoded 45/0", lambda: None if derived_cfc == cfc_rd["current_static_absorption_matrix"] and derived_cfc["CONTRACT_GAP"] >= 1 and derived_cfc["RUNTIME_ONLY_PENDING"] == len(cfc_absorb["blocked_preserved"]) and derived_cfc["COVERED_STATIC"] + derived_cfc["CONTRACT_GAP"] == cfc_absorb["observed_matrix"]["FAIL"] else False)
     mut_cfc_rd = copy.deepcopy(cfc_rd); _mut_id = next(k for k, v in mut_cfc_rd["static_classification_by_id"].items() if v == "COVERED_STATIC"); mut_cfc_rd["static_classification_by_id"][_mut_id] = "CONTRACT_GAP"
     ok("P1-10 classification mutation changes derived coverage count", lambda: None if derive_static_absorption_matrix(mut_cfc_rd, len(cfc_absorb["blocked_preserved"]))["COVERED_STATIC"] == derived_cfc["COVERED_STATIC"] - 1 else False)
-    require_true = [contract["virgin_key_provisioning_policy"]["reuses_or_opens_proof_bound_upgrade_journal"] is False, contract["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["provisioning_transaction"]["virgin_only"] is False, contract["identifier_and_path_policy"]["path_derivation"]["current_pair_pointer"] == "intents/.pairs/<validated-intent-uuid>.current.json", contract["recoverable_migration_transition_policy"]["terminal_role_matrix"]["ACTIVE_SWITCHED"]["pending_only_success"] is False, contract["fact_id_index_persistence_policy"]["uniqueness_scope"].startswith("One global slot per fact_id"), contract["production_trust_composition_policy"]["independent_of_state_root"] is True and contract["production_trust_composition_policy"]["not_present_in_virgin_state_root"] is True, contract["qa_runtime_cfc731_failure_absorption"]["observed_matrix"] == {"PASS": 41, "FAIL": 45, "BLOCKED": 7, "NOT_RUN": 0}, len(contract["qa_runtime_cfc731_failure_absorption"]["blocked_preserved"]) == 7, contract["authority"]["final_authority"] is False and contract["revision"]["unsigned"] is True]
+    require_true = [contract["virgin_key_provisioning_policy"]["reuses_or_opens_proof_bound_upgrade_journal"] is False, contract["device_identity_policy"]["installation_identity_key"]["commitment_lifecycle"]["provisioning_transaction"]["virgin_only"] is False, contract["identifier_and_path_policy"]["path_derivation"]["current_pair_pointer"] == "intents/.pairs/<validated-intent-uuid>.current.json", contract["recoverable_migration_transition_policy"]["terminal_role_matrix"]["ACTIVE_SWITCHED"]["pending_only_success"] is False, contract["fact_id_index_persistence_policy"]["uniqueness_scope"].startswith("One global slot per fact_id"), contract["production_trust_composition_policy"]["independent_of_state_root"] is True and contract["production_trust_composition_policy"]["not_present_in_virgin_state_root"] is True, contract["qa_runtime_cfc731_failure_absorption"]["observed_matrix"] == {"PASS": 41, "FAIL": 45, "BLOCKED": 7, "NOT_RUN": 0}, len(contract["qa_runtime_cfc731_failure_absorption"]["blocked_preserved"]) == 7, contract["authority"]["final_authority"] is True and contract["revision"]["unsigned"] is False]
     ok(f"Item186/f0f-HOLD model A-C closure policies installed ({len(require_true)} assertions)", lambda: None if all(require_true) else False)
     return results
 

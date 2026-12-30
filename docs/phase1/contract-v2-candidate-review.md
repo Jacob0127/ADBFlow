@@ -1,8 +1,8 @@
 # AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）
 
-候选契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`CANDIDATE_PENDING_ARCHITECT_SIGNOFF`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。
-权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `01203b159dbc0732eadf07df1cdfd386f04b9791` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。
-候选语义投影：`d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f`；架构状态：`{"status":"NOT_SIGNED_R2_CANDIDATE_REQUIRES_EXACT_OBJECT_REVIEW","signed":false,"reviewed_candidate_commit":null,"reviewed_candidate_tree":null}`；独立 QA：`PENDING_R2_ARCHITECT_SIGN_FREEZE_NOT_SUBMITTED`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。
+候选契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。
+权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `8365602a2fdf741b31038403c5db5ed904f69027` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。
+候选语义投影：`d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f`；架构状态：`{"status":"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF","decision":"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE","reviewed_candidate_commit":"8365602a2fdf741b31038403c5db5ed904f69027","reviewed_candidate_tree":"c117d44db2d9513defb4093c5abde55b3d929adc","semantic_projection_sha256":"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f","approved_date":"2026-12-30","approved_counts":{"operations":14,"reasons":46,"rows":230,"v1_pairs":142},"scope":"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"}`；独立 QA：`PENDING_NOT_SIGNED`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。
 产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证保持未宣称、未授权或冻结。
 
 ## 受控修订范围
