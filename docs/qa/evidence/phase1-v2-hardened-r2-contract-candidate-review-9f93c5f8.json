@@ -1,0 +1,11 @@
+{
+  "review_id": "QA-ADBFLOW-9F93C5F8",
+  "decision": "UNSIGNED_TECHNICAL_CONTENT_ACCEPTABLE_FOR_ARCHITECT_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS",
+  "candidate": {"commit": "9f93c5f8c999d7cd2b19b374d0740f85833793a1", "tree": "87f9543cb4438fd816c3190e6cd490678b47fd58", "parent": "014a8345a8fc67d5907b2267e940031b0ab56a8f", "signature": "N", "unsigned": true},
+  "qa_base_head": "6faf42adca1f76e4b0708746d85fc5ce9568f2cf",
+  "archives": {"prefixed_tar": [3317760, "382286ed551e38cb9d4239499e41b402dc220e0595c6665e38b6270d9c73f0e5"], "raw_tar": [3317760, "9d4208a7ada1d94b7f1ed68b1d97bf1b96bdcaccddc2b81b3f3075ae6da874f8"], "git_zip": [672876, "55d97a9cff1b4a92abab2c70f13f94118254811026ff97442d9615d02a5bd439"], "prefix": "adbflow-v2.2-r2-9f93c5f8c999/"},
+  "runs": {"renderer": "rc0", "validator": "rc0/projection3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60/14-46-230-142/v1 LF/markdown", "selftest": "rc0/1301 PASS", "offline85": "NOT_RUN", "timing": "NOT_INSTRUMENTED"},
+  "stdout": {"rows": 1301, "unique": 1301, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "REJECTED_BAD_ACCEPT": 0, "individually_prefixed": 369, "run_level": 932, "digest": "94f0908406895bf618e5813e250135b2f092dfab286853a01043527c12d052fa", "sets": {"b966": [957, 14, 344], "f0f": [881, 80, 420], "5b65": [845, 15, 456], "99d": [1074, 19, 227], "0150": [1242, 0, 59]}},
+  "findings": {"B-1": "PASS identity alias rejected, distinct contents required, honest runtime provenance limit", "B-2": "PASS BaseException-safe repr and backslashreplace encoded digest", "B-3": "PASS exact builtin/ContractError type identity", "R-1/R-2/F1-low/H/M/F": "regressions retained", "coverage": "41 COVERED_STATIC/4 GAP/7 RUNTIME", "gaps": ["H-MIG-006", "H-CONS-001", "E-LOCK-008", "F-DUR-013"]},
+  "boundary": "Accept unsigned content for architect sign/freeze; no authority/product/runtime/Windows/OS PASS; frozen-object QA, new runtime SHA real fake-root93/resources/e2e G1/G2 remain pending."
+}
