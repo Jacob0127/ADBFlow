@@ -68,6 +68,13 @@ def main() -> int:
             if isinstance(matrix.get("item268_stage5g_58b9b2bc_preliminary"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item270 | R3 v0.4={code(matrix['item270_r3_akey011_v04_review']['status'])}; vectors={matrix['item270_r3_akey011_v04_review']['vectors']['PASS']}/{matrix['item270_r3_akey011_v04_review']['vectors']['total']}; v0.4 exact residual gaps={matrix['item270_r3_akey011_v04_review']['qa_disposition_counts']['remaining_exact_gap_ids']}; architecture controlled contract candidate allowed={matrix['item270_r3_akey011_v04_review']['architecture_may_enter_controlled_contract_candidate']}; real runtime/A74=NOT_RUN_UNVERIFIED |",
+            ]
+            if isinstance(matrix.get("item270_r3_akey011_v04_review"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",

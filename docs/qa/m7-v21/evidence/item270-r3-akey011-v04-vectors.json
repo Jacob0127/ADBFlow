@@ -1,0 +1,447 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "PASS": 18,
+    "assertions": 211,
+    "groups": 10,
+    "total": 18
+  },
+  "draft": {
+    "bytes": 34612,
+    "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.4",
+    "frozen": false,
+    "implemented": false,
+    "is_normative": false,
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4.md",
+    "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5",
+    "status": "DRAFT_V0_4_FINAL_TECHNICAL_TEXT_FOR_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY"
+  },
+  "fixture_scope": "TEST_ONLY_STDLIB_RULE_SYNTHETIC_DER_NO_REAL_KEYS_OR_RUNTIME",
+  "groups": {
+    "1": 1,
+    "10": 3,
+    "2": 2,
+    "3": 1,
+    "4": 2,
+    "5": 1,
+    "6": 3,
+    "7": 1,
+    "8": 3,
+    "9": 1
+  },
+  "inputs": {
+    "correction": {
+      "bytes": 2635,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-metadata-correction.md",
+      "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+    },
+    "cover": {
+      "bytes": 5542,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-qa-review-cover.md",
+      "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+    },
+    "historical_stale_matrix_sha": "37b1f8e8",
+    "manifest": {
+      "bytes": 5866,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4-manifest.json",
+      "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+    },
+    "matrix": {
+      "bytes": 19684,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.4.json",
+      "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+    },
+    "status": "CORRECTED_TUPLE_VERIFIED_NO_HOLD",
+    "superseded_cover_sha256": "302fe0aadde49f9ab2cdcfa5f5b62b14c8c81be7c5687b064550efc9763e44e9",
+    "superseded_manifest_sha256": "80204a63c65b5e6752a2682d625843fc2ae25797ce9d6ae3c80f617378ac4e6e"
+  },
+  "kind": "QA_M7_V21_ITEM270_R3_AKY011_V04_VECTORS",
+  "normative_boundary": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "b14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "draft_ratified": false,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "revision_frozen": false,
+    "runtime_executed": false,
+    "runtime_or_machine_schema_authorized": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    }
+  },
+  "qa_residual_gap_ids": [],
+  "real_crypto_cng_rsa_aes_provider_custody_acl_durability_runtime_a74": "NOT_RUN_UNVERIFIED",
+  "recorded_date": "2026-12-30",
+  "results": [
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-006"
+      ],
+      "expected_rc": 0,
+      "group": 1,
+      "id": "V04-QA-001",
+      "observations": [
+        "V03-GAP-01 closed: exact ascending pin order is consistent with canonical hash/vector rules."
+      ],
+      "scope": "RULE_PARITY",
+      "status": "PASS",
+      "title": "V03-GAP-01 exact allowed_purposes UTF-8 order and mapping negatives"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 10,
+      "clauses": [
+        "R3-TB-003",
+        "R3-TB-004",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "expected_rc": 0,
+      "group": 2,
+      "id": "V04-QA-002",
+      "observations": [
+        "V03-GAP-02 closed: audit ID/actions/r3audit fixed Owner path and copy pins are specified."
+      ],
+      "scope": "RULE_PARITY_SYNTHETIC_DER",
+      "status": "PASS",
+      "title": "V03-GAP-02 audit ID/action/r3audit fixed paths and pins"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 5,
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-009",
+        "R3-TB-012"
+      ],
+      "expected_rc": 0,
+      "group": 2,
+      "id": "V04-QA-003",
+      "observations": [
+        "Audit continuous previous refs/SHA/action branch/domain pass synthetic DER signatures; no OS fsync/write performed."
+      ],
+      "scope": "RULE_PARITY_SYNTHETIC_DER",
+      "status": "PASS",
+      "title": "V03-GAP-02 continuous audit chain, previous raw pin and signature/domain negatives"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 14,
+      "clauses": [
+        "R3-TB-004",
+        "R3-TB-006"
+      ],
+      "expected_rc": 0,
+      "group": 3,
+      "id": "V04-QA-004",
+      "observations": [
+        "V03-GAP-03 closed: T_B64URL_BYTES strict canonical round-trip and ciphertext length separation are specified."
+      ],
+      "scope": "RULE_PARITY_SYNTHETIC_ENVELOPE",
+      "status": "PASS",
+      "title": "V03-GAP-03 strict T_B64URL_BYTES and ciphertext/tag length separation"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-004",
+        "R3-TB-005"
+      ],
+      "expected_rc": 0,
+      "group": 4,
+      "id": "V04-QA-005",
+      "observations": [
+        "V03-GAP-04 SPKI structural checks pass synthetic points/keys; real CNG/TPM/RSA crypto remains NOT_RUN."
+      ],
+      "scope": "SYNTHETIC_STRUCTURAL_DER_NO_REAL_CNG",
+      "status": "PASS",
+      "title": "V03-GAP-04 P-256/RSA3072 SPKI DER and key-id formula"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 13,
+      "clauses": [
+        "R3-TB-005",
+        "R3-TB-013"
+      ],
+      "expected_rc": 0,
+      "group": 4,
+      "id": "V04-QA-006",
+      "observations": [
+        "V03-GAP-04 closed in text/rules: per-role closed fields, key usage/profile/null rules and fixed custody locator verified; real provider custody NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_REAL_CUSTODY_NOT_RUN",
+      "status": "PASS",
+      "title": "V03-GAP-04 closed per-role entry table and fixed custody locator/loader pins"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 21,
+      "clauses": [
+        "R3-TB-005",
+        "R3-TB-006",
+        "R3-TB-009",
+        "R3-TB-010"
+      ],
+      "expected_rc": 0,
+      "group": 5,
+      "id": "V04-QA-007",
+      "observations": [
+        "V03-GAP-05 closed: closed artifact_copy_pin/artifact_pins and unique auth record length/crosswalk verified."
+      ],
+      "scope": "RULE_PARITY",
+      "status": "PASS",
+      "title": "V03-GAP-05 artifact_copy_pin/artifact_pins closed shape and unique auth length"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 11,
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-007",
+        "R3-TB-010"
+      ],
+      "expected_rc": 0,
+      "group": 6,
+      "id": "V04-QA-008",
+      "observations": [
+        "V03-GAP-06 T_SIG_DER_B64URL structural DER/base64url parity passes; actual ECDSA P-256 verification NOT_RUN."
+      ],
+      "scope": "SYNTHETIC_DER_PARITY_NOT_REAL_ECDSA",
+      "status": "PASS",
+      "title": "V03-GAP-06 unified canonical T_SIG_DER_B64URL grammar and domain negatives"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 8,
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-010",
+        "R3-TB-014"
+      ],
+      "expected_rc": 0,
+      "group": 6,
+      "id": "V04-QA-009",
+      "observations": [
+        "Owner nonce ledger closed fields/fixed path/sequence/prev/exclusive replay/raw pins pass rule model; actual Owner fsync/CNG NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_REAL_OWNER_FS_NOT_RUN",
+      "status": "PASS",
+      "title": "V03-GAP-06 Owner nonce ledger sequence/prev/path/exclusive replay/signature"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 6,
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-010",
+        "R3-TB-012"
+      ],
+      "expected_rc": 0,
+      "group": 6,
+      "id": "V04-QA-010",
+      "observations": [
+        "V03-GAP-06 state use record closed fields/path/epoch/replay identity parity passes; no state file was written."
+      ],
+      "scope": "RULE_PARITY_NO_STATE_WRITE",
+      "status": "PASS",
+      "title": "V03-GAP-06 state-root authorization_decision_use_record and epoch branches"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 22,
+      "clauses": [
+        "R3-TB-006",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "expected_rc": 0,
+      "group": 7,
+      "id": "V04-QA-011",
+      "observations": [
+        "V03-GAP-07 closed in text/rules: exact ASCII reserved-name regex and C-05 booleans forbidden as JSON keys."
+      ],
+      "scope": "RULE_PARITY",
+      "status": "PASS",
+      "title": "V03-GAP-07 exact ASCII/reserved T_RELROOT and C05 booleans forbidden as JSON keys"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-003",
+        "R3-TB-006",
+        "R3-TB-009"
+      ],
+      "expected_rc": 0,
+      "group": 8,
+      "id": "V04-QA-012",
+      "observations": [
+        "V03-GAP-08 lineage entries enforce signed continuous previous fact/manifest and authoritative max; no real Owner writer/ACL executed."
+      ],
+      "scope": "RULE_PARITY_SYNTHETIC_DER",
+      "status": "PASS",
+      "title": "V03-GAP-08 signed continuous lineage chain, previous pins and authoritative max"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "expected_rc": 0,
+      "group": 8,
+      "id": "V04-QA-013",
+      "observations": [
+        "V03-GAP-08 retirement action/confirmation one-to-one, fixed token/path, retention and DER domain pass rule parity."
+      ],
+      "scope": "RULE_PARITY_REAL_OFFLINE_RETIRE_NOT_RUN",
+      "status": "PASS",
+      "title": "V03-GAP-08 retirement action/confirmation/token/path/domain/retention"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 10,
+      "clauses": [
+        "R3-TB-007",
+        "R3-TB-009",
+        "R3-TB-013"
+      ],
+      "expected_rc": 0,
+      "group": 8,
+      "id": "V04-QA-014",
+      "observations": [
+        "V03-GAP-08 recovery nonce fingerprint/claim ledger/order/domain/audit pins and replay guards pass rule model; actual Owner recovery NOT_RUN."
+      ],
+      "scope": "RULE_PARITY_REAL_OWNER_RECOVERY_NOT_RUN",
+      "status": "PASS",
+      "title": "V03-GAP-08 recovery nonce fingerprint/claim ledger/replay/domain/audit pins"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 8,
+      "clauses": [
+        "R3-TB-005",
+        "R3-TB-013",
+        "R3-TB-015"
+      ],
+      "expected_rc": 0,
+      "group": 9,
+      "id": "V04-QA-015",
+      "observations": [
+        "Owner C-01..C-05 all A remains draft policy only; real CNG/TPM/ACL/copies/custody/durability/recovery resources absent and NOT_RUN."
+      ],
+      "scope": "POLICY_RULE_PARITY_ONLY",
+      "status": "PASS",
+      "title": "Owner all-A public-only role assumptions and Item256 A74/count boundaries"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 30,
+      "clauses": [
+        "R3-TB-011",
+        "R3-TB-014",
+        "R3-TB-016"
+      ],
+      "expected_rc": 0,
+      "group": 10,
+      "id": "V04-QA-016",
+      "observations": [
+        "Current corrected tuple and revision-2 manifest bindings all match; superseded 37b1f8e8 cover/old manifest are historical only; no HOLD."
+      ],
+      "scope": "EXACT_INPUT_HASH_AND_BINDING",
+      "status": "PASS",
+      "title": "Corrected exact inputs/manifest/history correction and 45-ID/machine obligation audit"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "clauses": [
+        "R3-TB-011",
+        "R3-TB-014",
+        "R3-TB-016"
+      ],
+      "expected_rc": 0,
+      "group": 10,
+      "id": "V04-QA-017",
+      "observations": [
+        "Matrix classifications independently re-evaluated; 14 residual IDs addressed by v0.4 text; 5 GAP-09 machine-delivery obligations remain open."
+      ],
+      "scope": "GOVERNANCE_AUDIT",
+      "status": "PASS",
+      "title": "v0.4 matrix 14 residual dispositions and GAP-09 five controlled machine obligations"
+    },
+    {
+      "actual": "QA_RULE_PARITY_ONLY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 8,
+      "clauses": [
+        "R3-TB-011",
+        "R3-TB-014"
+      ],
+      "expected_rc": 0,
+      "group": 10,
+      "id": "V04-QA-018",
+      "observations": [
+        "Frozen 6dea Git schema remains 32/13/11/24 plus six roles; machine crosswalk/validator/legacy regression remains NOT_DELIVERED."
+      ],
+      "scope": "READONLY_FROZEN_6DEA_BASELINE",
+      "status": "PASS",
+      "title": "Frozen 6dea 32/13/11/6/24 baseline read-only regression and machine deficit"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_SELF_TEST",
+  "v03_gap_disposition": {
+    "V03-GAP-01": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-02": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-03": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-04": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-05": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-06": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-07": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED",
+    "V03-GAP-08": "CLOSED_IN_V0_4_TEXT_SYNTHETIC_RULE_VERIFIED"
+  },
+  "v04_machine_obligation_open": [
+    "Q-R3-TB-011-01",
+    "Q-R3-TB-011-02",
+    "Q-R3-TB-011-03",
+    "Q-R3-TB-014-03",
+    "Q-R3-TB-016-01"
+  ]
+}

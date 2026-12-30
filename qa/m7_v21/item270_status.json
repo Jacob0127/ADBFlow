@@ -1,0 +1,50 @@
+{
+  "kind": "QA_M7_V21_ITEM270_R3_AKY011_V04_REVIEW_STATUS",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_item": 270,
+  "references": {"design_item": 258, "historical_v03_item": 267, "owner_item": 263, "resource_item": 256},
+  "status": "FEEDBACK_DELIVERED_V04_TEXT_CONVERGED_NO_EXACT_RESIDUAL_GAP09_OPEN_NOT_RATIFIED_NOT_NORM",
+  "inputs": {
+    "input_status": "CORRECTED_EXACT_TUPLE_AND_MANIFEST_VERIFIED_NO_HOLD",
+    "draft": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4.md", "bytes": 34612, "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"},
+    "matrix": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.4.json", "bytes": 19684, "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"},
+    "manifest": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4-manifest.json", "bytes": 5866, "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418", "manifest_revision": 2},
+    "corrected_cover": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-qa-review-cover.md", "bytes": 5542, "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"},
+    "metadata_correction": {"path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-metadata-correction.md", "bytes": 2635, "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"},
+    "historical_only": {"stale_matrix_sha256_prefix": "37b1f8e8", "superseded_cover_bytes": 4910, "superseded_cover_sha256": "302fe0aadde49f9ab2cdcfa5f5b62b14c8c81be7c5687b064550efc9763e44e9", "superseded_manifest_bytes": 4562, "superseded_manifest_sha256": "80204a63c65b5e6752a2682d625843fc2ae25797ce9d6ae3c80f617378ac4e6e", "usable_as_current_input": false, "disposition": "HISTORICAL_CORRECTION_AUDIT_ONLY"}
+  },
+  "draft": {"status": "DRAFT_V0_4_FINAL_TECHNICAL_TEXT_FOR_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY", "frozen": false, "ratified_as_norm": false, "implementation_authorized": false},
+  "independent_review": {
+    "ids_reviewed": 45,
+    "v03_confirmed_reaffirmed": 26,
+    "v03_residual_ids_closed_by_v04_text": 14,
+    "machine_delivery_obligation_ids_open": 5,
+    "v03_gap_count_addressed": 8,
+    "remaining_exact_v04_gap_ids": [],
+    "v03_gaps": {
+      "V03-GAP-01": "CLOSED_V0_4_TEXT_VERIFIED", "V03-GAP-02": "CLOSED_V0_4_TEXT_VERIFIED",
+      "V03-GAP-03": "CLOSED_V0_4_TEXT_VERIFIED", "V03-GAP-04": "CLOSED_V0_4_TEXT_VERIFIED",
+      "V03-GAP-05": "CLOSED_V0_4_TEXT_VERIFIED", "V03-GAP-06": "CLOSED_V0_4_TEXT_VERIFIED",
+      "V03-GAP-07": "CLOSED_V0_4_TEXT_VERIFIED", "V03-GAP-08": "CLOSED_V0_4_TEXT_VERIFIED"
+    },
+    "closed_residual_ids": ["Q-R3-TB-003-03", "Q-R3-TB-006-03", "Q-R3-TB-003-04", "Q-R3-TB-004-02", "Q-R3-TB-007-03", "Q-R3-TB-004-01", "Q-R3-TB-005-01", "Q-R3-TB-005-02", "Q-R3-TB-013-04", "Q-R3-TB-009-02", "Q-R3-TB-009-03", "Q-R3-TB-010-02", "Q-R3-TB-013-01", "Q-R3-TB-013-03"],
+    "machine_delivery_obligation_ids": ["Q-R3-TB-011-01", "Q-R3-TB-011-02", "Q-R3-TB-011-03", "Q-R3-TB-014-03", "Q-R3-TB-016-01"],
+    "architecture_may_enter_controlled_contract_candidate": true,
+    "architecture_candidate_authorization_scope": "MACHINE_SCHEMAS_VALIDATOR_ORACLE_CROSSWALK_REGESSION_ONLY_NOT_NORM_NOT_RUNTIME_IMPLEMENTATION",
+    "v04_text_requires_another_draft_round": false
+  },
+  "vectors": {
+    "oracle": "qa/m7_v21/r3_akey011_v04_oracle.py", "oracle_bytes": 50215, "oracle_sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e",
+    "runner": "qa/m7_v21/r3_akey011_v04_selftest.py", "runner_bytes": 35413, "runner_sha256": "8cdb925d8b31bc43b0ce844f7328930871cd2a6f210de4ce591ce63c7c77971f",
+    "evidence": "docs/qa/m7-v21/evidence/item270-r3-akey011-v04-vectors.json", "evidence_bytes": 14313, "evidence_sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508",
+    "actual_rc": 0, "PASS": 18, "FAIL": 0, "total": 18, "assertions": 211, "groups": 10,
+    "scope": "TEST_ONLY_STDLIB_RULE_SYNTHETIC_DER_NO_REAL_KEYS_OR_RUNTIME"
+  },
+  "feedback": {"machine": "qa/m7_v21/item270_v04_feedback.json", "machine_bytes": 64130, "machine_sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df", "report": "docs/qa/m7-v21/runtime-qa-item270-r3-akey011-v04-review.md"},
+  "owner_policy": {"selection": "OWNER_SELECTED_A_ITEM263_E2690", "C-01": "A", "C-02": "A", "C-03": "A", "C-04": "A", "C-05": "A", "incorporated_as_v04_draft_rules": true, "real_resources_verified": false},
+  "machine_gap09_open": {"status": "OPEN_CONTROLLED_CANDIDATE_MACHINE_OBLIGATION", "required": ["full closed machine JSON schemas", "validator and independent oracle", "45-ID/8-gap and 32-field/13-phase/11-step/6-role/24-raw-role crosswalk/diff", "positive/negative vectors and frozen-6dea legacy regression", "exact raw length/SHA pins"], "delivered": false},
+  "not_run_unverified": ["real Windows CNG non-exportable ECDSA P-256 admin/source keys", "real RSA-3072 wrap key/CNG/TPM/provider custody", "real RSA-OAEP/AES-256-GCM production implementation", "fixed Owner root ACL/no-follow/live identity", "two independent physical media/copies/destruction/recovery", "real fsync/reopen/power-loss/ENOSPC/storage reorder durability", "runtime implementation/validator/adapters/A74/B14/C5"],
+  "item256_unchanged": {"label": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION", "A74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0, "status": "NOT_RUN_UNVERIFIED"}, "B14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false}, "C5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"}, "untested_non_a": 19, "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5}, "formal_independent_qa_signoff": "PENDING_NOT_SIGNED"},
+  "prohibited_claims_absent": {"v04_frozen_or_norm": false, "runtime_or_machine_schema_implemented": false, "production_enrolled": false, "real_key_or_sid_used": false, "ready_bound_or_a74_pass": false, "all93_runtime_h0_product_release_certification_api37_device_pass": false, "cfc_inherited": false, "push": false}
+}

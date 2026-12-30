@@ -4749,5 +4749,27 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item270_r3_akey011_v04_review": {
+    "qa_item": 270,
+    "status": "FEEDBACK_DELIVERED_V04_TEXT_CONVERGED_NO_EXACT_RESIDUAL_GAP09_OPEN_NOT_RATIFIED_NOT_NORM",
+    "input_status": "CORRECTED_EXACT_TUPLE_AND_MANIFEST_VERIFIED_NO_HOLD",
+    "draft_sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5",
+    "matrix_actual_sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17",
+    "manifest_sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418",
+    "metadata_history": "stale 37b1f8e8 matrix summary and superseded cover/manifest are historical only; corrected tuple current",
+    "qa_disposition_counts": {"v03_confirmed_reaffirmed": 26, "v03_residual_ids_closed": 14, "machine_delivery_obligations_open": 5, "remaining_exact_gap_ids": 0},
+    "v03_gap_ids_closed": ["V03-GAP-01", "V03-GAP-02", "V03-GAP-03", "V03-GAP-04", "V03-GAP-05", "V03-GAP-06", "V03-GAP-07", "V03-GAP-08"],
+    "architecture_may_enter_controlled_contract_candidate": true,
+    "draft_frozen_or_norm_or_runtime_authorized": false,
+    "gap09_machine_delivery_open": true,
+    "vectors": {"PASS": 18, "FAIL": 0, "total": 18, "assertions": 211, "groups": 10, "rc": 0, "evidence": "docs/qa/m7-v21/evidence/item270-r3-akey011-v04-vectors.json", "evidence_sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508", "scope": "TEST_ONLY_STDLIB_RULE_SYNTHETIC_DER_NO_REAL_KEYS_OR_RUNTIME"},
+    "feedback": "qa/m7_v21/item270_v04_feedback.json",
+    "report": "docs/qa/m7-v21/runtime-qa-item270-r3-akey011-v04-review.md",
+    "status_file": "qa/m7_v21/item270_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }

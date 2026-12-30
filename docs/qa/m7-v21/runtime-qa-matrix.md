@@ -14,6 +14,7 @@
 | Item265 | QA-only output_path=`FIXED_QA_TOOL_ONLY_TESTS_PASS_NO_RUNTIME_OR_CANDIDATE_CHANGE`; path selftest=11/11; gate/preflight regression=59/59; runtime/A74 unchanged |
 | Item267 | R3 v0.3=`FEEDBACK_DELIVERED_V03_TEXT_HAS_EXACT_RESIDUAL_GAPS_NOT_RATIFIED_NOT_NORM`; input=`EXACT_BYTES_SHA_AND_BINDINGS_VERIFIED_NO_HOLD`; vectors=18/18; QA residual gaps=8; real runtime/A74=NOT_RUN_UNVERIFIED |
 | Item268 | Stage5g 58b9b2bc=`PRELIMINARY_ABI_ONLY_NOT_READY_OBSERVATION_RESIDUAL_OPEN`; gate=`PRELIMINARY_ABI_ONLY`; adapter=`NOT_BOUND`; A74=0/0/74/0; open observation residuals=2 |
+| Item270 | R3 v0.4=`FEEDBACK_DELIVERED_V04_TEXT_CONVERGED_NO_EXACT_RESIDUAL_GAP09_OPEN_NOT_RATIFIED_NOT_NORM`; vectors=18/18; v0.4 exact residual gaps=0; architecture controlled contract candidate allowed=True; real runtime/A74=NOT_RUN_UNVERIFIED |
 | rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |
 
 ## 覆盖总览

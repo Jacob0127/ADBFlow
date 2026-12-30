@@ -346,3 +346,22 @@ Candidate exact commit 58b9b2bc0d73a04f4c5aedae24003790894b2496 / tree cb31d391a
 - 新 qa/m7_v21/item268_stage5g_audit.py 独立读取 exact Git objects/manifest/gate/archives/wheel 并 AST 审核，实际 rc=0；evidence docs/qa/m7-v21/evidence/item268-stage5g-independent-audit.json（18,316 bytes / SHA 605d3b4859559f3a37d720a23593829b700aa5952d34caa030b9c61ae68039cc）；gate record 上述；报告 docs/qa/m7-v21/runtime-preliminary-abi-58b9b2bc-report.md；状态 qa/m7_v21/item268_stage5g_status.json。
 - Residual：ITEM268-OBS-01 _reconstruct(read_only=True) coupling；ITEM268-OBS-02 schema 缺 O_RDONLY/no-follow/after-kill ordering。需拆出结构上不可达 write-capable 方法的 read-only path，或撤下 query protected ABI；并补 exact closed machine fields。未改 candidate/冻结/架构/官方材料；未写 adapter、未运行 runtime 或 candidate 63 local tests。
 - Item256/规范计数不变：Owner resource accepted limitation；A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED；B14 deferred 无 seams；C5 blocked，共19未测；总93 PASS0/NOT_RUN88/BLOCKED5；formal signoff PENDING_NOT_SIGNED；R3 v0.3 未冻结非 norm/A-KEY-011 OPEN；无 READY_BOUND/all-93/runtime/full/H0/product/release/认证/API37/device PASS，cfc 不继承，未 push。
+
+
+## 19. Item270：R3 Trusted Backup v0.4 exact 复审与 GAP convergence（2026-12-30）
+
+当前有效 tuple 独立 bytes/SHA：draft 34,612 / 67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5；final matrix 19,684 / 21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17；corrected cover 5,542 / 6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0；correction 2,635 / 81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d；revision-2 manifest 5,866 / 29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418。Manifest artifacts/authority inputs 全部重算匹配。
+
+### 19.1 元数据更正历史与 no-HOLD
+
+- 初始封皮曾引用 stale matrix SHA 37b1f8e8…；作废封皮 4,910 / 302fe0aa…44e9、initial manifest 4,562 / 80204a63…4e6e 仅作历史审计，不作当前输入。当前 19,684 / 21c36ec6…da17 被 revision-2 manifest、corrected cover、QA 实际文件三方一致绑定，因此无 HOLD。v0.4 状态仍 DRAFT、not frozen、not norm、not implemented、not authority。
+
+### 19.2 Independent QA result
+
+- 新 r3_akey011_v04_oracle.py、r3_akey011_v04_selftest.py、r3_akey011_v04_feedback.py；实际 18/18 PASS、211 assertions、10 groups、rc=0；evidence docs/qa/m7-v21/evidence/item270-r3-akey011-v04-vectors.json（14,313 bytes / c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508）；feedback qa/m7_v21/item270_v04_feedback.json（64,130 / a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df）。
+- V03-GAP-01…08 全部在文本/QA rule model 闭合：1 [LEGACY_90C_MIGRATION, PRE_R1_KEY_UPGRADE] true UTF-8 order；2 audit_entry_id/action branches/continuous prev/raw/signature/r3audit fixed audit-ledger and copy paths；3 strict T_B64URL_BYTES/cipher len/tag separate；4 per-role closed registry + P256/RSA3072 SPKI/key id/usage/profile/custody locator；5 closed artifact_copy_pin/artifact_pins + unique authorization_evidence_record_byte_length；6 T_SIG_DER_B64URL + closed Owner nonce ledger/state-use record/sequence/path/reopen/replay；7 exact T_RELROOT/reserved regex + C05 booleans forbidden as JSON keys/policy sole placement；8 signed continuous lineage max/retirement mapping/domain/recovery nonce fingerprint+claim ledger/domain/audit pins。
+- 45 IDs：26 v0.3 已确认规则在 v0.4 下 reaffirm；14 个 v0.3 residual IDs 全部由 v0.4 文本关闭并经 QA vectors；0 remaining exact v0.4 text gap；5 个 011-01/02/03、014-03、016-01 仍是 GAP-09 machine-delivery obligation。Architecture 可进入 controlled contract candidate，但必须另外提交完整 machine schemas/validator/oracle/crosswalk/6dea 32/13/11/6/24 diff/legacy regression，由 QA/Architecture 独立复核并另行 freeze 后才可 runtime 实现。
+
+### 19.3 Owner、真实未验与计数
+
+Owner C-01…C-05 全 A 仍只是 v0.4 草案规则；真实 Windows CNG/RSA/AES/TPM/provider custody、Owner ACL/fixed root/两份独立物理副本/destruction/recovery、durability/runtime/A74 全部 NOT_RUN/UNVERIFIED。Item256 OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION 不变：A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED，B14 deferred/NOT_RUN 无 seams，C5 blocked，19 未测；总 93 PASS0/NOT_RUN88/BLOCKED5；formal signoff PENDING_NOT_SIGNED；无 READY_BOUND/all-93/runtime/full/H0/product/release/认证/API37/device PASS，cfc 不继承。未写 adapter、未运行 runtime/A74/B/C/seams、未用真实密钥/QA SID、未 production enroll、未 push。报告 docs/qa/m7-v21/runtime-qa-item270-r3-akey011-v04-review.md；状态 qa/m7_v21/item270_status.json。
