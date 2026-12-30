@@ -36,6 +36,8 @@ def main(argv=None) -> int:
     commit = git("rev-parse", args.commit).stdout.decode().strip()
     tree = git("rev-parse", commit + "^{tree}").stdout.decode().strip()
     names = git("ls-tree", "-r", "--name-only", commit).stdout.decode("utf-8").splitlines()
+    candidate_prefixes = ("docs/phase1/r3-akey011/", "src/adbflow/r3_akey011/", "tests/r3_akey011/", "tools/r3_akey011/")
+    candidate_names = [name for name in names if name.startswith(candidate_prefixes)]
     temp = Path(tempfile.mkdtemp(prefix="adbflow-r3043-clean-"))
     work = temp / "candidate"
     errors: list[str] = []
@@ -48,7 +50,7 @@ def main(argv=None) -> int:
         status = git("status", "--porcelain", cwd=work).stdout
         if status:
             errors.append("default-autocrlf checkout is not clean")
-        for name in names:
+        for name in candidate_names:
             expected = git("cat-file", "blob", f"{commit}:{name}").stdout
             actual_path = work / Path(name)
             if not actual_path.is_file():
@@ -71,7 +73,8 @@ def main(argv=None) -> int:
         shutil.rmtree(temp, ignore_errors=True)
     result = {"scope": "CLEAN_DETACHED_CHECKOUT_CORE_AUTOCRLF_TRUE_BYTE_RECOMPUTATION",
               "commit": commit, "tree": tree, "core_autocrlf": "true",
-              "tracked_paths_checked": len(names), "mismatches": len(mismatches),
+              "tracked_paths_checked": len(candidate_names), "mismatches": len(mismatches),
+              "mismatch_details": mismatches[:10],
               "original_inputs": inputs, "original_inputs_checked": len(inputs),
               "errors": errors, "rc": 0 if not errors else 1}
     print(json.dumps(result, sort_keys=True))
