@@ -4839,5 +4839,46 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item273_stage5j_f120463e_preliminary": {
+    "qa_item": 273,
+    "status": "PRELIMINARY_ABI_ONLY_NOT_READY_OBS02_PARTIAL_CONTRACT_NONCONFORMANT",
+    "candidate_commit": "f120463eb955a410d807091b4ed12dbb16dff891",
+    "candidate_tree": "8d86479e31952ccb97a8e345425e775fa421af05",
+    "parent": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "manifest_sha256": "25d01bf1af25d6dff2300d9bf5a4138cd9133353900d79cf94ef7f71557e6f4e",
+    "gate_qa_head": "d54a8ec9807d674238e39061adceca58947a16c0",
+    "gate_record": "docs/qa/m7-v21/evidence/item273-stage5j-f120463e-preflight.json",
+    "gate_record_sha256": "dfc8ecf2709d079f73dc69e84d99f67dec39addf6f8aa1b578977d9d4ff8e0d1",
+    "gate_status": "PRELIMINARY_ABI_ONLY",
+    "readiness": "NOT_READY",
+    "adapter": "NOT_BOUND",
+    "actor": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_NOT_RUN",
+    "OBS-02": "OPEN_HOLD_PARTIAL_CONTRACT_1_2_NONCONFORMANT",
+    "OBS-02_sections": {
+      "A_ADS": "OPEN",
+      "B_root_confinement": "OPEN",
+      "C_read_lifecycle": "CLOSED",
+      "D_closed_rejection": "OPEN",
+      "E_wait_reap": "OPEN",
+      "F_whole_schema": "OPEN"
+    },
+    "residual_ids": [
+      "ITEM273-OBS-02_REMAINS_OPEN",
+      "ITEM273-OBS-02-A_ADS",
+      "ITEM273-OBS-02-B_ROOT_CONFINEMENT",
+      "ITEM273-OBS-02-D_CLOSED_REJECTION",
+      "ITEM273-OBS-02-E_WAIT_REAP",
+      "ITEM273-OBS-02-F_WHOLE_SCHEMA"
+    ],
+    "evidence": "docs/qa/m7-v21/evidence/item273-stage5j-independent-audit.json",
+    "evidence_sha256": "4a6c68ad1c4a4f06f317de9294bd6d5fe1cf8072f8a0ea78f022ddbbf208c7a8",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-f120463e-report.md",
+    "status_file": "qa/m7_v21/item273_stage5j_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }
