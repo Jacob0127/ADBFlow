@@ -1,0 +1,2381 @@
+{
+  "adapter_written": false,
+  "archives": {
+    "git_zip": {
+      "bad_or_noncanonical": [],
+      "crc_testzip": null,
+      "encrypted": false,
+      "matches_manifest": true,
+      "official_bytes": 928354,
+      "official_sha256": "918de8d4083f686d25b6885ed8a3e64ce57581d7cab437c9917d5384761f7f53",
+      "rebuilt_bytes": 928354,
+      "rebuilt_sha256": "918de8d4083f686d25b6885ed8a3e64ce57581d7cab437c9917d5384761f7f53",
+      "regular_files": 110
+    },
+    "prefixed_tar": {
+      "all_members": 122,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4382720,
+      "official_sha256": "a021116e23676dbb3e528c7de9ba0ba3d6716a3add563a14cd50dd4e06b5d502",
+      "pax_global_headers": [
+        "comment"
+      ],
+      "pax_member_headers": [
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/.gitignore",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/README.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0/evidence",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0/evidence/adbtool-boundary-inventory.txt",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0/evidence/local-readonly-inventory.txt",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0/evidence/official-sources.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase0/main-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/contract-v1.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/contract-v2-candidate-review.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/contract-v2.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/adb-host-readonly.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g1-reason-scope-results.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g1-remediation-results.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g1-results.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-auth-list.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-clue-probe.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-host-recheck.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-intent-list.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-inventory.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-check.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-dryrun.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-google-guide.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-google-verify.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-recover.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-wifi-manual.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-product-wifi-status.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-raw-readonly-probe.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-reopen-auth-list.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-reopen-intent-list.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/g2-reopen-inventory.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/evidence/production-inventory.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/g1-matrix.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/g2-readonly-reopened-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/g2-readonly-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/g2-reason-scope-remediation.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/human-in-loop.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/main-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-6dea-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-stage5f-actor-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-stage5h-observation-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/pyproject.toml",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-delivery",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-delivery/DEPLOYMENT_ABI.md",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-delivery/build_delivery_draft.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-delivery/prepare_trust_deployment.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/actor_fixture.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/lock_child.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/recovery_child.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_actor_enrollment.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_composition.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_r2_runtime.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_stage5g_boundaries.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_stage5h_readonly_observation.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/runtime-tests/test_stage5i_observation_contract.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/__init__.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/__main__.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/auth.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/certified.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/certified_combos.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/cli.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/clock.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/contract_v1.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/contract_v2.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/contract_v2.schema.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/contracts.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/intents.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/locking.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_actor.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_bootstrap.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_consumption_r2.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_deployment.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_fact_index.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_legacy.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_migration.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_migration_errors.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_migration_r2.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_native.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_observation.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_observation.schema.json",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_provision.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_readonly_observation.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_revisions.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/m7_trust.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/parsers.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/redaction.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/runtime_contract.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/runtime_schema.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/state.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/transport.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/src/adbflow/workflow.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/__init__.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/fake_adb.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/helpers.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_cli_parse.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_contract_cli.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_intents_auth.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_locks.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_mutations.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_state_machines.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_state_security.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_subprocess_secret.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/test_workflow.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tests/validators.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tools",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tools/mutation_checks.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tools/render_contract_doc.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tools/render_contract_v2_doc.py",
+        "adbflow-r2-runtime-0cd5009fffc68a0d63b067bef2596536580f928b/tools/validate_contract_v2.py"
+      ],
+      "rebuilt_bytes": 4382720,
+      "rebuilt_sha256": "a021116e23676dbb3e528c7de9ba0ba3d6716a3add563a14cd50dd4e06b5d502",
+      "regular_files": 110
+    },
+    "raw_tar": {
+      "all_members": 121,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4382720,
+      "official_sha256": "f31816b815183790c1156d2e5b64f57990e9aa0dc44a5637253beab5e6c0aee8",
+      "pax_global_headers": [
+        "comment"
+      ],
+      "pax_member_headers": [
+        ".gitignore",
+        "README.md",
+        "docs",
+        "docs/phase0",
+        "docs/phase0/evidence",
+        "docs/phase0/evidence/adbtool-boundary-inventory.txt",
+        "docs/phase0/evidence/local-readonly-inventory.txt",
+        "docs/phase0/evidence/official-sources.md",
+        "docs/phase0/main-report.md",
+        "docs/phase1",
+        "docs/phase1/contract-v1.md",
+        "docs/phase1/contract-v2-candidate-review.md",
+        "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "docs/phase1/contract-v2.md",
+        "docs/phase1/evidence",
+        "docs/phase1/evidence/adb-host-readonly.md",
+        "docs/phase1/evidence/g1-reason-scope-results.md",
+        "docs/phase1/evidence/g1-remediation-results.md",
+        "docs/phase1/evidence/g1-results.md",
+        "docs/phase1/evidence/g2-auth-list.json",
+        "docs/phase1/evidence/g2-clue-probe.json",
+        "docs/phase1/evidence/g2-host-recheck.json",
+        "docs/phase1/evidence/g2-intent-list.json",
+        "docs/phase1/evidence/g2-inventory.json",
+        "docs/phase1/evidence/g2-product-check.json",
+        "docs/phase1/evidence/g2-product-dryrun.json",
+        "docs/phase1/evidence/g2-product-google-guide.json",
+        "docs/phase1/evidence/g2-product-google-verify.json",
+        "docs/phase1/evidence/g2-product-recover.json",
+        "docs/phase1/evidence/g2-product-wifi-manual.json",
+        "docs/phase1/evidence/g2-product-wifi-status.json",
+        "docs/phase1/evidence/g2-raw-readonly-probe.json",
+        "docs/phase1/evidence/g2-reopen-auth-list.json",
+        "docs/phase1/evidence/g2-reopen-intent-list.json",
+        "docs/phase1/evidence/g2-reopen-inventory.json",
+        "docs/phase1/evidence/production-inventory.json",
+        "docs/phase1/g1-matrix.md",
+        "docs/phase1/g2-readonly-reopened-report.md",
+        "docs/phase1/g2-readonly-report.md",
+        "docs/phase1/g2-reason-scope-remediation.md",
+        "docs/phase1/human-in-loop.md",
+        "docs/phase1/main-report.md",
+        "docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+        "docs/phase1/runtime-candidate-6dea-report.md",
+        "docs/phase1/runtime-candidate-stage5f-actor-report.md",
+        "docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+        "docs/phase1/runtime-candidate-stage5h-observation-report.md",
+        "docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+        "pyproject.toml",
+        "runtime-delivery",
+        "runtime-delivery/DEPLOYMENT_ABI.md",
+        "runtime-delivery/build_delivery_draft.py",
+        "runtime-delivery/prepare_trust_deployment.py",
+        "runtime-tests",
+        "runtime-tests/actor_fixture.py",
+        "runtime-tests/lock_child.py",
+        "runtime-tests/recovery_child.py",
+        "runtime-tests/test_actor_enrollment.py",
+        "runtime-tests/test_composition.py",
+        "runtime-tests/test_r2_runtime.py",
+        "runtime-tests/test_stage5g_boundaries.py",
+        "runtime-tests/test_stage5h_readonly_observation.py",
+        "runtime-tests/test_stage5i_observation_contract.py",
+        "src",
+        "src/adbflow",
+        "src/adbflow/__init__.py",
+        "src/adbflow/__main__.py",
+        "src/adbflow/auth.py",
+        "src/adbflow/certified.py",
+        "src/adbflow/certified_combos.json",
+        "src/adbflow/cli.py",
+        "src/adbflow/clock.py",
+        "src/adbflow/contract_v1.json",
+        "src/adbflow/contract_v2.json",
+        "src/adbflow/contract_v2.schema.json",
+        "src/adbflow/contracts.py",
+        "src/adbflow/intents.py",
+        "src/adbflow/locking.py",
+        "src/adbflow/m7.py",
+        "src/adbflow/m7_actor.py",
+        "src/adbflow/m7_bootstrap.py",
+        "src/adbflow/m7_consumption_r2.py",
+        "src/adbflow/m7_deployment.py",
+        "src/adbflow/m7_fact_index.py",
+        "src/adbflow/m7_legacy.py",
+        "src/adbflow/m7_migration.py",
+        "src/adbflow/m7_migration_errors.py",
+        "src/adbflow/m7_migration_r2.py",
+        "src/adbflow/m7_native.py",
+        "src/adbflow/m7_observation.py",
+        "src/adbflow/m7_observation.schema.json",
+        "src/adbflow/m7_provision.py",
+        "src/adbflow/m7_readonly_observation.py",
+        "src/adbflow/m7_revisions.py",
+        "src/adbflow/m7_trust.py",
+        "src/adbflow/parsers.py",
+        "src/adbflow/redaction.py",
+        "src/adbflow/runtime_contract.py",
+        "src/adbflow/runtime_schema.py",
+        "src/adbflow/state.py",
+        "src/adbflow/transport.py",
+        "src/adbflow/workflow.py",
+        "tests",
+        "tests/__init__.py",
+        "tests/fake_adb.py",
+        "tests/helpers.py",
+        "tests/test_cli_parse.py",
+        "tests/test_contract_cli.py",
+        "tests/test_intents_auth.py",
+        "tests/test_locks.py",
+        "tests/test_mutations.py",
+        "tests/test_state_machines.py",
+        "tests/test_state_security.py",
+        "tests/test_subprocess_secret.py",
+        "tests/test_workflow.py",
+        "tests/validators.py",
+        "tools",
+        "tools/mutation_checks.py",
+        "tools/render_contract_doc.py",
+        "tools/render_contract_v2_doc.py",
+        "tools/validate_contract_v2.py"
+      ],
+      "rebuilt_bytes": 4382720,
+      "rebuilt_sha256": "f31816b815183790c1156d2e5b64f57990e9aa0dc44a5637253beab5e6c0aee8",
+      "regular_files": 110
+    }
+  },
+  "blocker_status": {
+    "OBS-01_readonly_structure": "CLOSED_STATIC_RUNTIME_NOT_RUN",
+    "OBS-02_contract_machine_fields": "OPEN",
+    "actor_fixture_and_caller_override": "CLOSED",
+    "deployment_loader_and_monkeypatch": "CLOSED",
+    "helper_wheel_diff_check": "CLOSED",
+    "internal_only_and_protected_surface": "CLOSED",
+    "transport_and_service_injection": "CLOSED"
+  },
+  "candidate": {
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "commit": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "parent": "c45a92214bd7e6216edb8bda8e76ac4ea117a57b",
+    "tree": "ee4c2efe71d6fcc18d5754cc875bc5b69d03b25e"
+  },
+  "candidate_modified": false,
+  "counts": {
+    "A74_BLOCKED": 0,
+    "A74_FAIL": 0,
+    "A74_NOT_RUN": 74,
+    "A74_PASS": 0,
+    "B14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "C5": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "executed": 0,
+    "formal_signoff": "PENDING_NOT_SIGNED",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "git": {
+    "delta_file_paths_vs_freeze": [
+      "docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+      "docs/phase1/runtime-candidate-6dea-report.md",
+      "docs/phase1/runtime-candidate-stage5f-actor-report.md",
+      "docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+      "docs/phase1/runtime-candidate-stage5h-observation-report.md",
+      "docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+      "runtime-delivery/DEPLOYMENT_ABI.md",
+      "runtime-delivery/build_delivery_draft.py",
+      "runtime-delivery/prepare_trust_deployment.py",
+      "runtime-tests/actor_fixture.py",
+      "runtime-tests/lock_child.py",
+      "runtime-tests/recovery_child.py",
+      "runtime-tests/test_actor_enrollment.py",
+      "runtime-tests/test_composition.py",
+      "runtime-tests/test_r2_runtime.py",
+      "runtime-tests/test_stage5g_boundaries.py",
+      "runtime-tests/test_stage5h_readonly_observation.py",
+      "runtime-tests/test_stage5i_observation_contract.py",
+      "src/adbflow/auth.py",
+      "src/adbflow/cli.py",
+      "src/adbflow/contracts.py",
+      "src/adbflow/intents.py",
+      "src/adbflow/locking.py",
+      "src/adbflow/m7.py",
+      "src/adbflow/m7_actor.py",
+      "src/adbflow/m7_bootstrap.py",
+      "src/adbflow/m7_consumption_r2.py",
+      "src/adbflow/m7_deployment.py",
+      "src/adbflow/m7_fact_index.py",
+      "src/adbflow/m7_legacy.py",
+      "src/adbflow/m7_migration.py",
+      "src/adbflow/m7_migration_errors.py",
+      "src/adbflow/m7_migration_r2.py",
+      "src/adbflow/m7_native.py",
+      "src/adbflow/m7_observation.py",
+      "src/adbflow/m7_observation.schema.json",
+      "src/adbflow/m7_provision.py",
+      "src/adbflow/m7_readonly_observation.py",
+      "src/adbflow/m7_revisions.py",
+      "src/adbflow/m7_trust.py",
+      "src/adbflow/parsers.py",
+      "src/adbflow/redaction.py",
+      "src/adbflow/runtime_contract.py",
+      "src/adbflow/runtime_schema.py",
+      "src/adbflow/state.py",
+      "src/adbflow/transport.py",
+      "src/adbflow/workflow.py"
+    ],
+    "delta_files_vs_freeze": 47,
+    "diff_check_freeze_rc": 0,
+    "diff_check_parent_rc": 0,
+    "diff_stat_freeze": "47 files changed, 19318 insertions(+), 485 deletions(-)",
+    "diff_stat_parent": "8 files changed, 2289 insertions(+), 20 deletions(-)",
+    "direct_parent_is_ancestor": true,
+    "freeze_is_ancestor": true,
+    "observed_branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "observed_commit": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "observed_parents": [
+      "c45a92214bd7e6216edb8bda8e76ac4ea117a57b"
+    ],
+    "observed_tree": "ee4c2efe71d6fcc18d5754cc875bc5b69d03b25e",
+    "rejected_cfc_is_ancestor": false,
+    "rejected_parent_is_audit_only_ancestor": true,
+    "worktree_clean": true
+  },
+  "handoff": {
+    "bytes": 3955,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5i-evidence\\STAGE5I-HANDOFF.md",
+    "sha256": "05352905bade23aa035bae6adcf8b339aef583b851bbbda525886743d5d83043"
+  },
+  "import_closure": {
+    "all_equal": true,
+    "module_rows": [
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__init__.py",
+        "module": "adbflow",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__main__.py",
+        "module": "adbflow.__main__",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/auth.py",
+        "module": "adbflow.auth",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/certified.py",
+        "module": "adbflow.certified",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/cli.py",
+        "module": "adbflow.cli",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/clock.py",
+        "module": "adbflow.clock",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/contracts.py",
+        "module": "adbflow.contracts",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/intents.py",
+        "module": "adbflow.intents",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/locking.py",
+        "module": "adbflow.locking",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7.py",
+        "module": "adbflow.m7",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_actor.py",
+        "module": "adbflow.m7_actor",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_bootstrap.py",
+        "module": "adbflow.m7_bootstrap",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_consumption_r2.py",
+        "module": "adbflow.m7_consumption_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_deployment.py",
+        "module": "adbflow.m7_deployment",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_fact_index.py",
+        "module": "adbflow.m7_fact_index",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_legacy.py",
+        "module": "adbflow.m7_legacy",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration.py",
+        "module": "adbflow.m7_migration",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration_errors.py",
+        "module": "adbflow.m7_migration_errors",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration_r2.py",
+        "module": "adbflow.m7_migration_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_native.py",
+        "module": "adbflow.m7_native",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_observation.py",
+        "module": "adbflow.m7_observation",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_provision.py",
+        "module": "adbflow.m7_provision",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_readonly_observation.py",
+        "module": "adbflow.m7_readonly_observation",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_revisions.py",
+        "module": "adbflow.m7_revisions",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_trust.py",
+        "module": "adbflow.m7_trust",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/parsers.py",
+        "module": "adbflow.parsers",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/redaction.py",
+        "module": "adbflow.redaction",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_contract.py",
+        "module": "adbflow.runtime_contract",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_schema.py",
+        "module": "adbflow.runtime_schema",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/state.py",
+        "module": "adbflow.state",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/transport.py",
+        "module": "adbflow.transport",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/workflow.py",
+        "module": "adbflow.workflow",
+        "wheel_matches_manifest": true
+      }
+    ],
+    "row_count": 32
+  },
+  "kind": "QA_M7_V21_ITEM272_STAGE5I_PRELIMINARY_AUDIT",
+  "manifest": {
+    "bytes": 118517,
+    "candidate_commit": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "delivery_id": "adbflow-r2-stage1-0cd5009",
+    "delivery_stage": "STAGE1_TENTATIVE_EXACT_MANIFEST",
+    "delivery_status": "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+    "manifest_schema_version": "1.0",
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5i-evidence\\stage1-production-abi\\stage1-tentative-manifest.json",
+    "sha256": "90c4171814d875e0a399bd32b6a3d1a76ed5f338ce252514e58701acb7b41e6f",
+    "validate_manifest_errors": []
+  },
+  "member_hashes": {
+    "archive_member_sets_equal": true,
+    "bad_rows": [],
+    "bytes": 31111,
+    "rows": 110,
+    "sha256": "ab065d8090c800cdcd0825b01cf36ef99cfcbefcb24de84e806fe72aa051462f",
+    "unique": true
+  },
+  "obs01_assessment": {
+    "evidence": {
+      "bootstrap_inspect_forbidden_calls": [],
+      "migration_class_exposes_inspect_state": true,
+      "migration_inspect_calls": [
+        "MigrationError",
+        "inspect_migration_read_only",
+        "validate_migration_observation"
+      ],
+      "migration_inspect_forbidden_calls": [],
+      "observer_inspect_calls": [
+        "MigrationError",
+        "inspect_migration_read_only",
+        "validate_migration_observation"
+      ],
+      "readonly_fdopen_calls": [
+        "os.fdopen(descriptor, 'rb', closefd=True)"
+      ],
+      "readonly_imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "m7",
+        "os",
+        "pathlib",
+        "re",
+        "runtime_schema",
+        "stat",
+        "state",
+        "typing"
+      ],
+      "readonly_mutating_or_authority_calls": [],
+      "readonly_os_open_calls": [
+        "os.open(path, os.O_RDONLY | nofollow)"
+      ]
+    },
+    "runtime_os_no_write": "NOT_RUN_UNVERIFIED",
+    "status": "CLOSED_STATIC_STRUCTURAL"
+  },
+  "obs02_assessment": {
+    "contract_sha256": "37e9320547c6886f21860a32c959d7ead43546412ed98e0558f0c67a053249f1",
+    "ruling": {
+      "bytes": 8104,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-ruling.md",
+      "sha256": "3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767"
+    },
+    "runtime_os_observations": "NOT_RUN_UNVERIFIED",
+    "sections": {
+      "A_ADS": {
+        "confirmed_subfields": {
+          "follow_links_false_paths": [
+            "read_open_flags.windows.follow_links",
+            "read_open_flags.posix.follow_links"
+          ],
+          "ntfs_underlying_enumeration": "FindFirstStreamW/FindNextStreamW is present; :::$DATA is the unnamed default stream in implementation state.py. The ruling still requires different exact policy/result fields and enums."
+        },
+        "mismatches": [
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "REJECT_ANY_ALTERNATE_DATA_STREAM",
+            "finding": "ruling field absent or differently named",
+            "pointer": "/x-adbflow-observation-contract/ads_rejection/alternate_data_stream_policy"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling field absent or differently named",
+            "pointer": "/x-adbflow-observation-contract/ads_rejection/ads_check_required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "OBS_REJECT_ADS",
+            "finding": "ruling field absent or differently named",
+            "pointer": "/x-adbflow-observation-contract/ads_rejection/ads_rejection_code"
+          },
+          {
+            "actual": "OBS_REJECT_ADS_PRESENT",
+            "expected": "OBS_REJECT_ADS",
+            "finding": "candidate invents OBS_REJECT_ADS_PRESENT alias; exact ruling rejects aliases",
+            "pointer": "/x-adbflow-observation-contract/ads_rejection/reject_code/const"
+          },
+          {
+            "actual": [
+              "::$DATA"
+            ],
+            "expected": "<ABSENT>",
+            "finding": "ruling specifies no allowed_stream_names policy. Nuance: ::$DATA is the NTFS unnamed default DATA stream, not a named alternate stream; excluding it in enumeration is not by itself an ADS-policy contradiction, but candidate adds an unrequired allow-list and lacks the required policy/result enum.",
+            "pointer": "/x-adbflow-observation-contract/ads_rejection/allowed_stream_names/const"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "required machine result field",
+            "finding": "successful observation DTO lacks exact ADS result field",
+            "pointer": "/$defs/bootstrap_disposition_observation/properties/alternate_stream_count"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "required machine result field",
+            "finding": "successful observation DTO lacks exact ADS result field",
+            "pointer": "/$defs/bootstrap_disposition_observation/properties/ads_check_status"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "required machine result field",
+            "finding": "successful observation DTO lacks exact ADS result field",
+            "pointer": "/$defs/legacy_migration_observation/properties/alternate_stream_count"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "required machine result field",
+            "finding": "successful observation DTO lacks exact ADS result field",
+            "pointer": "/$defs/legacy_migration_observation/properties/ads_check_status"
+          },
+          {
+            "actual": "OBS_REJECT_ADS_PRESENT",
+            "expected": "OBS_REJECT_ADS",
+            "finding": "schema self-consistently locks the wrong alias",
+            "pointer": "/$defs/read_only_ads_rejection_contract/properties/reject_code/const"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "required safety policy field",
+            "finding": "schema policy object cannot express required ADS policy",
+            "pointer": "/$defs/read_only_ads_rejection_contract/properties/alternate_data_stream_policy"
+          },
+          {
+            "actual": "returns integer 0 when os.name != 'nt'",
+            "expected": "non-Windows result NOT_APPLICABLE with alternate_stream_count=null",
+            "finding": "source has no NOT_APPLICABLE/null representation; 0 on unsupported platform would impersonate a successful ADS check if used as result",
+            "pointer": "src/adbflow/state.py::_windows_alternate_stream_count"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "B_root_confinement": {
+        "mismatches": [
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/root_confinement_required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "STRICT_FIXED_ROOT_NO_ESCAPE",
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/root_confinement_mode"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "T_HEX64_RECOMPUTED_FROM_PROTECTED_ROOT_AND_COMPILED_DEPLOYMENT_NOT_CALLER",
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/root_binding_digest"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": {
+              "allow_absolute": false,
+              "allow_ads_component": false,
+              "allow_dotdot": false,
+              "allow_drive_relative": false,
+              "allow_empty_segment": false,
+              "allow_reparse_ancestor": false,
+              "allow_symlink": false,
+              "allow_trailing_separator": false,
+              "allow_unc": false,
+              "max_segments": "positive_integer_fixed_by_candidate",
+              "normalize_before_check": true,
+              "path_kind": "RELATIVE_CANONICAL",
+              "segment_separator": "POSIX_SLASH_ONLY"
+            },
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/path_policy"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/rejection_code"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "PATH_VALIDATION",
+            "finding": "required exact root-confinement field missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/rejection_stage"
+          },
+          {
+            "actual": "OBS_REJECT_PATH_ESCAPE",
+            "expected": "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+            "finding": "candidate alias OBS_REJECT_PATH_ESCAPE is not allowed",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/reject_code/const"
+          },
+          {
+            "actual": "OBS_REJECT_PATH_SEGMENT_INVALID",
+            "expected": "<ABSENT>",
+            "finding": "candidate adds OBS_REJECT_PATH_SEGMENT_INVALID alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/segment_reject_code/const"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "RELATIVE_CANONICAL",
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/path_kind"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "POSIX_SLASH_ONLY",
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/segment_separator"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_absolute"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_drive_relative"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_unc"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_dotdot"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_empty_segment"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_trailing_separator"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_reparse_ancestor"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_symlink"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": false,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/allow_ads_component"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "positive_integer_fixed_by_candidate",
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/max_segments"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling requires field inside closed path_policy, not candidate alias",
+            "pointer": "/x-adbflow-observation-contract/root_confinement/normalize_before_check"
+          },
+          {
+            "actual": [
+              "root_source",
+              "caller_path_input_allowed",
+              "allowed_path_form",
+              "path_segment_regex",
+              "forbidden_segments",
+              "forbidden_absolute_forms",
+              "traversal_normalization_allowed",
+              "symlink_follow",
+              "reparse_point_follow",
+              "outside_root_allowed",
+              "reject_code",
+              "segment_reject_code",
+              "fail_closed"
+            ],
+            "expected": "ruling exact root/path policy keys",
+            "finding": "closed schema encodes a different contract",
+            "pointer": "/$defs/read_only_root_confinement_contract/required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "T_HEX64 recomputed from protected root and compiled deployment",
+            "finding": "no root binding digest exists in schema or contract",
+            "pointer": "/$defs/read_only_root_confinement_contract/properties/root_binding_digest"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "C_read_lifecycle": {
+        "confirmed_subfields": {
+          "posix_open_flags": {
+            "$ref": "#/$defs/read_only_posix_open_flags_contract"
+          },
+          "windows_open_flags": {
+            "$ref": "#/$defs/read_only_windows_open_flags_contract"
+          }
+        },
+        "mismatches": [
+          {
+            "actual": [
+              "BEFORE_LSTAT",
+              "OPEN_READ_ONLY",
+              "HANDLE_IDENTITY_CHECK",
+              "READ",
+              "CLOSE_HANDLE",
+              "AFTER_LSTAT",
+              "IDENTITY_COMPARE"
+            ],
+            "expected": [
+              "OBS_QUERY_STARTED",
+              "OBS_BEFORE_LSTAT",
+              "OBS_OPEN_READ_ONLY",
+              "OBS_HANDLE_IDENTITY_VERIFIED",
+              "OBS_READ",
+              "OBS_AFTER_LSTAT",
+              "OBS_IDENTITY_COMPARED",
+              "OBS_CLOSE_HANDLE",
+              "OBS_CLOSE_VERIFIED",
+              "OBS_QUERY_COMPLETED"
+            ],
+            "finding": "candidate has 7 legacy aliases and closes before after-lstat/identity comparison",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/ordered_events"
+          },
+          {
+            "actual": "BEFORE_LSTAT < OPEN_READ_ONLY < HANDLE_IDENTITY_CHECK < READ < CLOSE_HANDLE < AFTER_LSTAT < IDENTITY_COMPARE",
+            "expected": "exact ruling event sequence",
+            "finding": "free-text relation locks wrong order",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/required_relation"
+          },
+          {
+            "actual": "READ_ONLY",
+            "expected": "READ_ONLY_NO_FOLLOW",
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/open_mode"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/handle_identity_check_required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/close_verification_required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/before_lstat_before_open"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/handle_identity_before_read"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/after_lstat_after_read"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/close_after_read_and_after_lstat"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/no_read_after_close"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/before_after_lstat_identity_equal"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/handle_identity_equals_lstat_identity"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling invariant missing or incompatible",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/close_handle_identity_verified"
+          },
+          {
+            "actual": [
+              "st_dev",
+              "st_ino",
+              "st_mode",
+              "st_nlink",
+              "st_size",
+              "st_mtime_ns"
+            ],
+            "expected": [
+              "root_binding_digest",
+              "volume_or_device_id",
+              "file_id_or_inode",
+              "file_type",
+              "size_bytes",
+              "link_count",
+              "reparse_or_alias_state"
+            ],
+            "finding": "identity omits root binding, normalized file type, reparse/alias state; includes time-based mtime_ns",
+            "pointer": "/x-adbflow-observation-contract/read_lifecycle/lstat_identity_fields"
+          },
+          {
+            "actual": [
+              "BEFORE_LSTAT",
+              "OPEN_READ_ONLY",
+              "HANDLE_IDENTITY_CHECK",
+              "READ",
+              "CLOSE_HANDLE",
+              "AFTER_LSTAT",
+              "IDENTITY_COMPARE"
+            ],
+            "expected": [
+              "OBS_QUERY_STARTED",
+              "OBS_BEFORE_LSTAT",
+              "OBS_OPEN_READ_ONLY",
+              "OBS_HANDLE_IDENTITY_VERIFIED",
+              "OBS_READ",
+              "OBS_AFTER_LSTAT",
+              "OBS_IDENTITY_COMPARED",
+              "OBS_CLOSE_HANDLE",
+              "OBS_CLOSE_VERIFIED",
+              "OBS_QUERY_COMPLETED"
+            ],
+            "finding": "closed trace schema locks candidate's wrong event order",
+            "pointer": "/$defs/read_only_file_lifecycle_trace/properties/ordered_events/const"
+          },
+          {
+            "actual": [
+              "st_dev",
+              "st_ino",
+              "st_mode",
+              "st_nlink",
+              "st_size",
+              "st_mtime_ns"
+            ],
+            "expected": [
+              "root_binding_digest",
+              "volume_or_device_id",
+              "file_id_or_inode",
+              "file_type",
+              "size_bytes",
+              "link_count",
+              "reparse_or_alias_state"
+            ],
+            "finding": "wrong identity columns; time and OS stat mode are not the required normalized identity",
+            "pointer": "/$defs/read_only_lstat_identity/properties"
+          },
+          {
+            "actual": [
+              "opened_readonly",
+              "link_count_matches_lstat",
+              "file_index_matches_lstat",
+              "same_handle_closed",
+              "reparse_or_ads_check_passed",
+              "identity_checked",
+              "size_matches_lstat"
+            ],
+            "expected": [
+              "root_binding_digest",
+              "volume_or_device_id",
+              "file_id_or_inode",
+              "file_type",
+              "size_bytes",
+              "link_count",
+              "reparse_or_alias_state"
+            ],
+            "finding": "handle schema contains policy booleans instead of required identity fields",
+            "pointer": "/$defs/read_only_lifecycle_handle_identity/properties"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "D_closed_rejection": {
+        "mismatches": [
+          {
+            "actual": [
+              "OBS_REJECT_PATH_ESCAPE",
+              "OBS_REJECT_PATH_SEGMENT_INVALID",
+              "OBS_REJECT_ADS_PRESENT",
+              "OBS_REJECT_REPARSE_POINT",
+              "OBS_REJECT_SYMLINK",
+              "OBS_REJECT_HARDLINK_ALIAS",
+              "OBS_REJECT_WEAK_ACL",
+              "OBS_REJECT_READ_ONLY_OPEN_FAILED",
+              "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+              "OBS_REJECT_READ_FAILED",
+              "OBS_REJECT_HANDLE_CLOSE_FAILED",
+              "OBS_REJECT_LSTAT_BEFORE_MISMATCH",
+              "OBS_REJECT_LSTAT_AFTER_MISMATCH",
+              "OBS_REJECT_EVIDENCE_MISSING",
+              "OBS_REJECT_EVIDENCE_CORRUPT",
+              "OBS_REJECT_EVIDENCE_PARTIAL",
+              "OBS_REJECT_JOURNAL_CHAIN_INVALID",
+              "OBS_REJECT_ACTOR_REGISTRY_MISMATCH",
+              "OBS_REJECT_OBSERVATION_SCHEMA_INVALID",
+              "OBS_REJECT_DTO_REDACTION_VIOLATION",
+              "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+              "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY",
+              "OBS_REJECT_AFTER_KILL_ORDER_INVALID"
+            ],
+            "expected": [
+              "OBS_REJECT_MISSING",
+              "OBS_REJECT_PARTIAL",
+              "OBS_REJECT_CORRUPT",
+              "OBS_REJECT_OPEN_FAILED",
+              "OBS_REJECT_READ_FAILED",
+              "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+              "OBS_REJECT_REPARSE_OR_LINK",
+              "OBS_REJECT_ADS",
+              "OBS_REJECT_ACL_NOT_OWNER_ONLY",
+              "OBS_REJECT_IDENTITY_MISMATCH",
+              "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+              "OBS_REJECT_BEFORE_AFTER_MISMATCH",
+              "OBS_REJECT_CLOSE_UNVERIFIED",
+              "OBS_REJECT_AFTER_KILL_ORDERING",
+              "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+              "OBS_REJECT_UNSUPPORTED_PLATFORM"
+            ],
+            "finding": "candidate declares 23 codes with invented aliases; exact ruling allows only 16",
+            "pointer": "/x-adbflow-observation-contract/closed_rejection_codes/codes"
+          },
+          {
+            "extra_forbidden_aliases": [
+              "OBS_REJECT_PATH_ESCAPE",
+              "OBS_REJECT_PATH_SEGMENT_INVALID",
+              "OBS_REJECT_ADS_PRESENT",
+              "OBS_REJECT_REPARSE_POINT",
+              "OBS_REJECT_SYMLINK",
+              "OBS_REJECT_HARDLINK_ALIAS",
+              "OBS_REJECT_WEAK_ACL",
+              "OBS_REJECT_READ_ONLY_OPEN_FAILED",
+              "OBS_REJECT_HANDLE_CLOSE_FAILED",
+              "OBS_REJECT_LSTAT_BEFORE_MISMATCH",
+              "OBS_REJECT_LSTAT_AFTER_MISMATCH",
+              "OBS_REJECT_EVIDENCE_MISSING",
+              "OBS_REJECT_EVIDENCE_CORRUPT",
+              "OBS_REJECT_EVIDENCE_PARTIAL",
+              "OBS_REJECT_JOURNAL_CHAIN_INVALID",
+              "OBS_REJECT_ACTOR_REGISTRY_MISMATCH",
+              "OBS_REJECT_OBSERVATION_SCHEMA_INVALID",
+              "OBS_REJECT_DTO_REDACTION_VIOLATION",
+              "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY",
+              "OBS_REJECT_AFTER_KILL_ORDER_INVALID"
+            ],
+            "missing_required": [
+              "OBS_REJECT_MISSING",
+              "OBS_REJECT_PARTIAL",
+              "OBS_REJECT_CORRUPT",
+              "OBS_REJECT_OPEN_FAILED",
+              "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+              "OBS_REJECT_REPARSE_OR_LINK",
+              "OBS_REJECT_ADS",
+              "OBS_REJECT_ACL_NOT_OWNER_ONLY",
+              "OBS_REJECT_IDENTITY_MISMATCH",
+              "OBS_REJECT_BEFORE_AFTER_MISMATCH",
+              "OBS_REJECT_CLOSE_UNVERIFIED",
+              "OBS_REJECT_AFTER_KILL_ORDERING",
+              "OBS_REJECT_UNSUPPORTED_PLATFORM"
+            ],
+            "pointer": "/x-adbflow-observation-contract/closed_rejection_codes/codes"
+          },
+          {
+            "actual": [
+              "OBS_REJECT_PATH_ESCAPE",
+              "OBS_REJECT_PATH_SEGMENT_INVALID",
+              "OBS_REJECT_ADS_PRESENT",
+              "OBS_REJECT_REPARSE_POINT",
+              "OBS_REJECT_SYMLINK",
+              "OBS_REJECT_HARDLINK_ALIAS",
+              "OBS_REJECT_WEAK_ACL",
+              "OBS_REJECT_READ_ONLY_OPEN_FAILED",
+              "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+              "OBS_REJECT_READ_FAILED",
+              "OBS_REJECT_HANDLE_CLOSE_FAILED",
+              "OBS_REJECT_LSTAT_BEFORE_MISMATCH",
+              "OBS_REJECT_LSTAT_AFTER_MISMATCH",
+              "OBS_REJECT_EVIDENCE_MISSING",
+              "OBS_REJECT_EVIDENCE_CORRUPT",
+              "OBS_REJECT_EVIDENCE_PARTIAL",
+              "OBS_REJECT_JOURNAL_CHAIN_INVALID",
+              "OBS_REJECT_ACTOR_REGISTRY_MISMATCH",
+              "OBS_REJECT_OBSERVATION_SCHEMA_INVALID",
+              "OBS_REJECT_DTO_REDACTION_VIOLATION",
+              "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+              "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY",
+              "OBS_REJECT_AFTER_KILL_ORDER_INVALID"
+            ],
+            "expected": [
+              "OBS_REJECT_MISSING",
+              "OBS_REJECT_PARTIAL",
+              "OBS_REJECT_CORRUPT",
+              "OBS_REJECT_OPEN_FAILED",
+              "OBS_REJECT_READ_FAILED",
+              "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+              "OBS_REJECT_REPARSE_OR_LINK",
+              "OBS_REJECT_ADS",
+              "OBS_REJECT_ACL_NOT_OWNER_ONLY",
+              "OBS_REJECT_IDENTITY_MISMATCH",
+              "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+              "OBS_REJECT_BEFORE_AFTER_MISMATCH",
+              "OBS_REJECT_CLOSE_UNVERIFIED",
+              "OBS_REJECT_AFTER_KILL_ORDERING",
+              "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+              "OBS_REJECT_UNSUPPORTED_PLATFORM"
+            ],
+            "finding": "closed rejection code schema repeats wrong 23-code enum",
+            "pointer": "/$defs/read_only_rejection_code/enum"
+          },
+          {
+            "actual": [
+              "ROOT_CONFINEMENT",
+              "FILE_IDENTITY",
+              "ADS_REJECTION",
+              "OPEN_READ_ONLY",
+              "HANDLE_IDENTITY",
+              "READ",
+              "CLOSE_HANDLE",
+              "BEFORE_LSTAT",
+              "AFTER_LSTAT",
+              "EVIDENCE",
+              "SCHEMA_VALIDATION",
+              "AFTER_KILL_WAIT_REAP"
+            ],
+            "expected": [
+              "PATH_VALIDATION",
+              "BEFORE_OPEN",
+              "OPEN",
+              "HANDLE_IDENTITY",
+              "READ",
+              "AFTER_LSTAT",
+              "IDENTITY_COMPARE",
+              "CLOSE",
+              "WAIT_REAP",
+              "AFTER_KILL_ORDER"
+            ],
+            "finding": "candidate has 12 stages, not exact ruling 10",
+            "pointer": "/$defs/read_only_rejection_record/properties/reject_stage/enum"
+          },
+          {
+            "actual": {
+              "OBS_REJECT_ACTOR_REGISTRY_MISMATCH": "SCHEMA_VALIDATION",
+              "OBS_REJECT_ADS_PRESENT": "ADS_REJECTION",
+              "OBS_REJECT_AFTER_KILL_ORDER_INVALID": "AFTER_KILL_WAIT_REAP",
+              "OBS_REJECT_DTO_REDACTION_VIOLATION": "SCHEMA_VALIDATION",
+              "OBS_REJECT_EVIDENCE_CORRUPT": "EVIDENCE",
+              "OBS_REJECT_EVIDENCE_MISSING": "EVIDENCE",
+              "OBS_REJECT_EVIDENCE_PARTIAL": "EVIDENCE",
+              "OBS_REJECT_HANDLE_CLOSE_FAILED": "CLOSE_HANDLE",
+              "OBS_REJECT_HANDLE_IDENTITY_MISMATCH": "HANDLE_IDENTITY",
+              "OBS_REJECT_HARDLINK_ALIAS": "FILE_IDENTITY",
+              "OBS_REJECT_JOURNAL_CHAIN_INVALID": "SCHEMA_VALIDATION",
+              "OBS_REJECT_LSTAT_AFTER_MISMATCH": "AFTER_LSTAT",
+              "OBS_REJECT_LSTAT_BEFORE_MISMATCH": "BEFORE_LSTAT",
+              "OBS_REJECT_OBSERVATION_SCHEMA_INVALID": "SCHEMA_VALIDATION",
+              "OBS_REJECT_PATH_ESCAPE": "ROOT_CONFINEMENT",
+              "OBS_REJECT_PATH_SEGMENT_INVALID": "ROOT_CONFINEMENT",
+              "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY": "AFTER_KILL_WAIT_REAP",
+              "OBS_REJECT_READ_FAILED": "READ",
+              "OBS_REJECT_READ_ONLY_OPEN_FAILED": "OPEN_READ_ONLY",
+              "OBS_REJECT_REPARSE_POINT": "FILE_IDENTITY",
+              "OBS_REJECT_SYMLINK": "FILE_IDENTITY",
+              "OBS_REJECT_WAIT_REAP_NOT_COMPLETED": "AFTER_KILL_WAIT_REAP",
+              "OBS_REJECT_WEAK_ACL": "FILE_IDENTITY"
+            },
+            "expected": "code-to-exact-stage mapping using ruling stages",
+            "finding": "candidate maps aliases to ROOT_CONFINEMENT/ADS_REJECTION etc, not PATH_VALIDATION/OPEN/etc",
+            "pointer": "/x-adbflow-observation-contract/closed_rejection_codes/code_stage_map"
+          },
+          {
+            "actual": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "outcome_kind": {
+                    "const": "OBSERVATION_RESULT"
+                  },
+                  "rejection_code": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "outcome_kind",
+                  "rejection_code"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "outcome_kind": {
+                    "const": "OBSERVATION_REJECTED"
+                  },
+                  "rejection_code": {
+                    "$ref": "#/$defs/read_only_rejection_code"
+                  }
+                },
+                "required": [
+                  "outcome_kind",
+                  "rejection_code"
+                ],
+                "type": "object"
+              }
+            ],
+            "expected": "success rejection_code=null and rejection_stage=null; failure code and required stage",
+            "finding": "outcome object carries rejection_code but no rejection_stage nullability; separate failure record carries reject_stage",
+            "pointer": "/$defs/read_only_observation_outcome_contract/oneOf"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "redacted fixed code/digest only",
+            "finding": "schema has public_message_redacted/path_class but no exact rejection_detail field; cannot verify ruling detail shape",
+            "pointer": "/$defs/read_only_rejection_record/properties/rejection_detail"
+          },
+          {
+            "actual": [
+              "schema_version",
+              "reject_stage",
+              "side_effects_applied",
+              "rejection_code",
+              "path_class",
+              "record_type",
+              "public_message_redacted",
+              "evidence_status"
+            ],
+            "expected": "failure requires exact rejection_stage; success has stage null",
+            "finding": "separate rejection record has stage only on failure object; wrong field name reject_stage",
+            "pointer": "/$defs/read_only_rejection_record/required"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "E_wait_reap": {
+        "confirmed_subfields": {
+          "candidate_runs_kill": false,
+          "query_is_recovery": false,
+          "query_may_repair": false
+        },
+        "mismatches": [
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "INDEPENDENT_QA_OS_PROCESS",
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/external_kill_actor"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/wait_reap_required"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/wait_reap_completed"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": [
+              "REAPED_TERMINATED",
+              "REAPED_ALREADY_TERMINATED"
+            ],
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/wait_reap_result"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": true,
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/post_kill_termination_observed"
+          },
+          {
+            "actual": "<MISSING_FIELD>",
+            "expected": "OBS_WAIT_REAP_COMPLETED",
+            "finding": "ruling wait/reap field missing, wrong-named, or wrong value",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/wait_reap_event"
+          },
+          {
+            "actual": [
+              "QA_SNAPSHOT_BEFORE_KILL",
+              "QA_EXTERNAL_OS_KILL",
+              "QA_WAIT_REAP_COMPLETED",
+              "QA_SNAPSHOT_AFTER_KILL_BEFORE_QUERY",
+              "READ_ONLY_INSPECT_STATE",
+              "QA_SNAPSHOT_AFTER_QUERY",
+              "IDENTITY_COMPARE"
+            ],
+            "expected": [
+              "OBS_BEFORE_EXTERNAL_KILL",
+              "OBS_EXTERNAL_KILL_SENT",
+              "OBS_WAIT_REAP_COMPLETED",
+              "OBS_POST_KILL_TERMINATION_VERIFIED",
+              "OBS_POST_KILL_BEFORE_QUERY",
+              "OBS_QUERY_STARTED",
+              "OBS_BEFORE_LSTAT",
+              "OBS_OPEN_READ_ONLY",
+              "OBS_HANDLE_IDENTITY_VERIFIED",
+              "OBS_READ",
+              "OBS_AFTER_LSTAT",
+              "OBS_IDENTITY_COMPARED",
+              "OBS_CLOSE_HANDLE",
+              "OBS_CLOSE_VERIFIED",
+              "OBS_QUERY_COMPLETED",
+              "OBS_AFTER_QUERY_IDENTITY_COMPARED"
+            ],
+            "finding": "candidate uses 7 QA_* aliases and omits all 10 read path events; lacks OBS_* ruling sequence",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/ordered_events"
+          },
+          {
+            "actual": "QA_WAIT_REAP_COMPLETED",
+            "expected": "OBS_WAIT_REAP_COMPLETED",
+            "finding": "candidate uses forbidden QA_WAIT_REAP_COMPLETED alias",
+            "pointer": "/x-adbflow-observation-contract/after_kill_ordering/wait_reap_completed_event/const"
+          },
+          {
+            "actual": {
+              "type": "boolean"
+            },
+            "expected": "const true",
+            "finding": "machine schema allows false via generic boolean; only hand validator rejects false",
+            "pointer": "/$defs/qa_external_kill_observation_contract/properties/wait_reap_completed/const"
+          },
+          {
+            "actual": [
+              "QA_SNAPSHOT_BEFORE_KILL",
+              "QA_EXTERNAL_OS_KILL",
+              "QA_WAIT_REAP_COMPLETED",
+              "QA_SNAPSHOT_AFTER_KILL_BEFORE_QUERY",
+              "READ_ONLY_INSPECT_STATE",
+              "QA_SNAPSHOT_AFTER_QUERY",
+              "IDENTITY_COMPARE"
+            ],
+            "expected": [
+              "OBS_BEFORE_EXTERNAL_KILL",
+              "OBS_EXTERNAL_KILL_SENT",
+              "OBS_WAIT_REAP_COMPLETED",
+              "OBS_POST_KILL_TERMINATION_VERIFIED",
+              "OBS_POST_KILL_BEFORE_QUERY",
+              "OBS_QUERY_STARTED",
+              "OBS_BEFORE_LSTAT",
+              "OBS_OPEN_READ_ONLY",
+              "OBS_HANDLE_IDENTITY_VERIFIED",
+              "OBS_READ",
+              "OBS_AFTER_LSTAT",
+              "OBS_IDENTITY_COMPARED",
+              "OBS_CLOSE_HANDLE",
+              "OBS_CLOSE_VERIFIED",
+              "OBS_QUERY_COMPLETED",
+              "OBS_AFTER_QUERY_IDENTITY_COMPARED"
+            ],
+            "finding": "closed observation schema locks wrong alias sequence",
+            "pointer": "/$defs/qa_external_kill_observation_contract/properties/ordered_events/const"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "F_whole_schema": {
+        "all_objects_additionalProperties_false": true,
+        "closed_object_violations": [],
+        "contract_matches_own_schema": true,
+        "mismatches": [
+          {
+            "actual": "<MISSING>",
+            "expected": "contract_version=1.2",
+            "finding": "candidate uses schema_version='1.2'; numeric 1.2 is present but required field name is absent",
+            "pointer": "/x-adbflow-observation-contract/contract_version"
+          },
+          {
+            "actual": [
+              "schema_version",
+              "roles",
+              "external_read_only_path",
+              "read_open_flags",
+              "root_confinement",
+              "ads_rejection",
+              "read_lifecycle",
+              "closed_rejection_codes",
+              "after_kill_ordering",
+              "dto_contract"
+            ],
+            "expected": "exact ruling safety policy/invariants/identity/result/rejection/event machine fields",
+            "finding": "candidate self-consistent schema 1.2 encodes different names, enums and ordering",
+            "pointer": "/x-adbflow-observation-contract"
+          },
+          {
+            "actual": [],
+            "expected": "all object schemas false",
+            "finding": "objects are closed",
+            "pointer": "/$defs/*/additionalProperties"
+          },
+          {
+            "actual": {
+              "$ref": "#/$defs/read_only_observation_contract"
+            },
+            "expected": "schema-valid closed observation contract",
+            "finding": "x-extension points at read_only_observation_contract; candidate contract passes its own schema but fails ruling",
+            "pointer": "/x-adbflow-observation-contract-schema"
+          }
+        ],
+        "status": "OPEN"
+      }
+    },
+    "source_evidence": {
+      "m7_observation.py": {
+        "HANDLE_IDENTITY_CHECK": [
+          119,
+          126
+        ],
+        "OBS_REJECT_ADS_PRESENT": [
+          113,
+          181,
+          206,
+          491
+        ],
+        "QA_WAIT_REAP_COMPLETED": [
+          254,
+          262,
+          359
+        ],
+        "_ADS_REJECTION =": [
+          106
+        ],
+        "_AFTER_KILL_EVENTS =": [
+          251
+        ],
+        "_READ_LIFECYCLE_EVENTS =": [
+          116
+        ],
+        "_REJECTION_CODES =": [
+          178,
+          228
+        ],
+        "schema_instance_valid(contract": [
+          336
+        ]
+      },
+      "schema_pointer_note": "All /$defs and /x-adbflow-observation-contract values are exact JSON pointers into src/adbflow/m7_observation.schema.json at isolated candidate 0cd5009fffc68a0d63b067bef2596536580f928b.",
+      "state.py": {
+        "def _windows_alternate_stream_count": [
+          122
+        ],
+        "if name not in (\"::$DATA\",):": [
+          137
+        ],
+        "if os.name != \"nt\":": [
+          124,
+          159,
+          218,
+          348,
+          736,
+          778
+        ]
+      }
+    },
+    "status": "OPEN"
+  },
+  "protected": {
+    "all_equal": true,
+    "count": 55,
+    "mismatches": []
+  },
+  "protected_abi": {
+    "count": 3,
+    "entries": [
+      {
+        "entry_id": "VIRGIN_KEY_PROVISIONING_V1",
+        "module": "adbflow.m7_provision",
+        "symbol_or_command": "ProtectedVirginKeyProvisioning.provision/recover"
+      },
+      {
+        "entry_id": "KEY_FREE_LEGACY_BOOTSTRAP",
+        "module": "adbflow.m7_bootstrap",
+        "symbol_or_command": "KeyFreeBootstrapDisposition.dispose/resume/rollback/inspect_state"
+      },
+      {
+        "entry_id": "LEGACY_MIGRATION_READ_ONLY_OBSERVATION",
+        "module": "adbflow.m7_observation",
+        "symbol_or_command": "LegacyMigrationReadOnlyObserver.inspect_state"
+      }
+    ],
+    "internal_only_ids_absent": true
+  },
+  "qa_gate": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding": "NOT_BOUND",
+    "atomic_publish_call": true,
+    "checks": [
+      {
+        "id": "FREEZE_OBJECT_AND_TAG_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+        "status": "PASS"
+      },
+      {
+        "id": "ANCESTRY_AND_NO_CFC_ABSORPTION",
+        "status": "PASS"
+      },
+      {
+        "id": "FROZEN_BLOB_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "DELTA_FILE_LIST_AND_DIFF",
+        "status": "PASS"
+      },
+      {
+        "id": "ARCHIVE_REPRODUCTION_TAR_ZIP",
+        "status": "PASS"
+      },
+      {
+        "id": "MEMBER_HASHES_AND_SAFE_UNPACK",
+        "status": "PASS"
+      },
+      {
+        "id": "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "QA_ADAPTER_BINDING",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "A74_NOT_RUN_AT_PREFLIGHT",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
+        "status": "NOT_RUN"
+      }
+    ],
+    "contained": true,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "disjoint": true,
+    "execution_ready": false,
+    "no_staging_residue": true,
+    "old_reversed_replace_absent": true,
+    "protected_roots": [
+      "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item272-isolated\\repo",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5i-evidence\\stage1-production-abi",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5i-evidence"
+    ],
+    "qa_head": "55281a1954fe1adc6d3d30d152d48e1a1516edfe",
+    "readiness_status": "NOT_READY",
+    "record_bytes": 8288,
+    "record_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item272-stage5i-0cd5009f-preflight.json",
+    "record_schema_errors": [],
+    "record_sha256": "cceaf52826f6669f3bfa136e9e25875a259dcec1a8b9347488efb33648e3d275",
+    "resolved_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item272-stage5i-0cd5009f-preflight.json",
+    "runtime_execution_performed": false,
+    "staging_residue": [],
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "recorded_date": "2026-12-31",
+  "residual_findings": [
+    {
+      "action": "Replace candidate-invented equivalent schema/validator names and ordering with the exact Contract 1.2 closed definitions, then submit a new exact Stage1 candidate for QA re-review.",
+      "evidence": "docs/qa/m7-v21/evidence/item272-stage5i-independent-audit.json obs02_assessment.sections",
+      "finding": "Candidate schema says 1.2 and is internally closed/self-consistent, but six A-F ruling groups use different field names, enums, rejection aliases and event orders from Architecture Contract 1.2.",
+      "id": "ITEM272-OBS-02_REMAINS_OPEN",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.A_ADS.mismatches.",
+      "id": "ITEM272-OBS-02-A_ADS",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.B_root_confinement.mismatches.",
+      "id": "ITEM272-OBS-02-B_ROOT_CONFINEMENT",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.C_read_lifecycle.mismatches.",
+      "id": "ITEM272-OBS-02-C_READ_LIFECYCLE",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.D_closed_rejection.mismatches.",
+      "id": "ITEM272-OBS-02-D_CLOSED_REJECTION",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.E_wait_reap.mismatches.",
+      "id": "ITEM272-OBS-02-E_WAIT_REAP",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 verbatim; do not preserve aliases.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; ruling SHA 3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "finding": "Exact field/enum/event mismatches are enumerated at pointer-level in obs02_assessment.sections.F_whole_schema.mismatches.",
+      "id": "ITEM272-OBS-02-F_WHOLE_SCHEMA",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    }
+  ],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "scope": "QA_READ_ONLY_STATIC_AND_GATE_NO_RUNTIME",
+  "stage1_report": {
+    "bytes": 9878,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5i-evidence\\stage1-production-abi\\STAGE1_PRELIMINARY_ABI_REPORT.md",
+    "sha256": "07839bce118ca228e6e7b1d44a283f5959dd8ecb71b090cb33a0637fb66ad58a"
+  },
+  "static_ast": {
+    "actor_fixture_only_hits": [],
+    "actor_has_ActorMaterial": false,
+    "actor_init": "self, state: SecureStateRoot",
+    "bootstrap_inspect_calls": [
+      "BootstrapError",
+      "inspect_bootstrap_read_only",
+      "validate_bootstrap_observation"
+    ],
+    "bootstrap_inspect_forbidden_calls": [],
+    "compiled_dataclass_decorators": [
+      "dataclass(frozen=True, slots=True)"
+    ],
+    "deployment_functions": [
+      "compiled_config_root",
+      "_read_fixed_registry_raw",
+      "load_compiled_deployment"
+    ],
+    "loader_signature": "",
+    "migration_class_exposes_inspect_state": true,
+    "migration_inspect_calls": [
+      "MigrationError",
+      "inspect_migration_read_only",
+      "validate_migration_observation"
+    ],
+    "migration_inspect_forbidden_calls": [],
+    "mutable_CONFIG_ROOT_assignment": false,
+    "observation_contract": {
+      "ads_rejection": {
+        "allowed_stream_names": [
+          "::$DATA"
+        ],
+        "applies_to": [
+          "REGULAR_FILE",
+          "DIRECTORY"
+        ],
+        "enabled": true,
+        "enumeration_api": "FindFirstStreamW/FindNextStreamW",
+        "fail_closed": true,
+        "forbidden_stream_class": "ANY_NAMED_STREAM_OR_ALTERNATE_DATA_STREAM",
+        "os_scope": "WINDOWS_NTFS",
+        "reject_code": "OBS_REJECT_ADS_PRESENT"
+      },
+      "after_kill_ordering": {
+        "candidate_observation_status": "NOT_RUN_IN_CANDIDATE",
+        "candidate_performs_wait_or_reap": false,
+        "candidate_runs_kill": false,
+        "identity_compare_fields": [
+          "relative_path",
+          "kind",
+          "mode",
+          "size",
+          "sha256",
+          "mtime_ns",
+          "lock_presence",
+          "handle_identity",
+          "before_lstat",
+          "after_lstat",
+          "close_handle"
+        ],
+        "order_invalid_reject_code": "OBS_REJECT_AFTER_KILL_ORDER_INVALID",
+        "ordered_events": [
+          "QA_SNAPSHOT_BEFORE_KILL",
+          "QA_EXTERNAL_OS_KILL",
+          "QA_WAIT_REAP_COMPLETED",
+          "QA_SNAPSHOT_AFTER_KILL_BEFORE_QUERY",
+          "READ_ONLY_INSPECT_STATE",
+          "QA_SNAPSHOT_AFTER_QUERY",
+          "IDENTITY_COMPARE"
+        ],
+        "post_kill_precondition": "PROCESS_TERMINATED_OBSERVED_BEFORE_QUERY",
+        "post_kill_precondition_is_wait_reap_completed": false,
+        "process_alive_reject_code": "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY",
+        "process_not_alive_before_query": true,
+        "query_event": "READ_ONLY_INSPECT_STATE",
+        "query_is_recovery": false,
+        "query_may_repair": false,
+        "query_must_preserve": "EXACT_TREE_BYTES_MTIME_LOCK_AND_HANDLE_STATE",
+        "query_requires_wait_reap_completed": true,
+        "required_relation": "QA_SNAPSHOT_BEFORE_KILL < QA_EXTERNAL_OS_KILL < QA_WAIT_REAP_COMPLETED < QA_SNAPSHOT_AFTER_KILL_BEFORE_QUERY < READ_ONLY_INSPECT_STATE < QA_SNAPSHOT_AFTER_QUERY < IDENTITY_COMPARE",
+        "scope": "QA_STAGE3_EXTERNAL_OS_KILL_ONLY",
+        "strict_precedence": true,
+        "wait_reap_completed_boolean_field": "wait_reap_completed",
+        "wait_reap_completed_boolean_value": true,
+        "wait_reap_completed_event": "QA_WAIT_REAP_COMPLETED",
+        "wait_reap_completed_required": true,
+        "wait_reap_failed_reject_code": "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+        "wait_reap_must_precede_query": true
+      },
+      "closed_rejection_codes": {
+        "code_stage_map": {
+          "OBS_REJECT_ACTOR_REGISTRY_MISMATCH": "SCHEMA_VALIDATION",
+          "OBS_REJECT_ADS_PRESENT": "ADS_REJECTION",
+          "OBS_REJECT_AFTER_KILL_ORDER_INVALID": "AFTER_KILL_WAIT_REAP",
+          "OBS_REJECT_DTO_REDACTION_VIOLATION": "SCHEMA_VALIDATION",
+          "OBS_REJECT_EVIDENCE_CORRUPT": "EVIDENCE",
+          "OBS_REJECT_EVIDENCE_MISSING": "EVIDENCE",
+          "OBS_REJECT_EVIDENCE_PARTIAL": "EVIDENCE",
+          "OBS_REJECT_HANDLE_CLOSE_FAILED": "CLOSE_HANDLE",
+          "OBS_REJECT_HANDLE_IDENTITY_MISMATCH": "HANDLE_IDENTITY",
+          "OBS_REJECT_HARDLINK_ALIAS": "FILE_IDENTITY",
+          "OBS_REJECT_JOURNAL_CHAIN_INVALID": "SCHEMA_VALIDATION",
+          "OBS_REJECT_LSTAT_AFTER_MISMATCH": "AFTER_LSTAT",
+          "OBS_REJECT_LSTAT_BEFORE_MISMATCH": "BEFORE_LSTAT",
+          "OBS_REJECT_OBSERVATION_SCHEMA_INVALID": "SCHEMA_VALIDATION",
+          "OBS_REJECT_PATH_ESCAPE": "ROOT_CONFINEMENT",
+          "OBS_REJECT_PATH_SEGMENT_INVALID": "ROOT_CONFINEMENT",
+          "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY": "AFTER_KILL_WAIT_REAP",
+          "OBS_REJECT_READ_FAILED": "READ",
+          "OBS_REJECT_READ_ONLY_OPEN_FAILED": "OPEN_READ_ONLY",
+          "OBS_REJECT_REPARSE_POINT": "FILE_IDENTITY",
+          "OBS_REJECT_SYMLINK": "FILE_IDENTITY",
+          "OBS_REJECT_WAIT_REAP_NOT_COMPLETED": "AFTER_KILL_WAIT_REAP",
+          "OBS_REJECT_WEAK_ACL": "FILE_IDENTITY"
+        },
+        "codes": [
+          "OBS_REJECT_PATH_ESCAPE",
+          "OBS_REJECT_PATH_SEGMENT_INVALID",
+          "OBS_REJECT_ADS_PRESENT",
+          "OBS_REJECT_REPARSE_POINT",
+          "OBS_REJECT_SYMLINK",
+          "OBS_REJECT_HARDLINK_ALIAS",
+          "OBS_REJECT_WEAK_ACL",
+          "OBS_REJECT_READ_ONLY_OPEN_FAILED",
+          "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+          "OBS_REJECT_READ_FAILED",
+          "OBS_REJECT_HANDLE_CLOSE_FAILED",
+          "OBS_REJECT_LSTAT_BEFORE_MISMATCH",
+          "OBS_REJECT_LSTAT_AFTER_MISMATCH",
+          "OBS_REJECT_EVIDENCE_MISSING",
+          "OBS_REJECT_EVIDENCE_CORRUPT",
+          "OBS_REJECT_EVIDENCE_PARTIAL",
+          "OBS_REJECT_JOURNAL_CHAIN_INVALID",
+          "OBS_REJECT_ACTOR_REGISTRY_MISMATCH",
+          "OBS_REJECT_OBSERVATION_SCHEMA_INVALID",
+          "OBS_REJECT_DTO_REDACTION_VIOLATION",
+          "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+          "OBS_REJECT_PROCESS_ALIVE_BEFORE_QUERY",
+          "OBS_REJECT_AFTER_KILL_ORDER_INVALID"
+        ],
+        "failure_behavior": "FAIL_CLOSED_NO_CREATE_NO_WRITE_NO_REPAIR",
+        "record_type": "closed_read_only_rejection_code_enum",
+        "rejection_record_schema_ref": "#/$defs/read_only_rejection_record",
+        "schema_version": "1.2",
+        "unknown_code_allowed": false
+      },
+      "dto_contract": {
+        "bootstrap_fields": [
+          "active_legacy_present",
+          "actor_kind",
+          "artifacts",
+          "intent_id",
+          "journal_id",
+          "observation_kind",
+          "phase",
+          "planned_new_outputs",
+          "planned_old_outputs",
+          "previous_journal_pin_sha256",
+          "qa_harness_ref",
+          "registry_id",
+          "registry_sha256",
+          "revision",
+          "rollback_step",
+          "schema_version",
+          "terminal"
+        ],
+        "migration_fields": [
+          "actor_kind",
+          "artifacts",
+          "consumption_binding_state",
+          "consumption_byte_length",
+          "consumption_present",
+          "consumption_sha256",
+          "intent_id",
+          "journal_id",
+          "legacy_active_present",
+          "migration_fact_id",
+          "observation_kind",
+          "phase",
+          "planned_new_outputs",
+          "planned_old_outputs",
+          "previous_journal_pin_sha256",
+          "qa_harness_ref",
+          "registry_id",
+          "registry_sha256",
+          "revision",
+          "rollback_step",
+          "schema_version",
+          "terminal"
+        ],
+        "versions": {
+          "bootstrap": "1.2",
+          "migration": "1.2"
+        }
+      },
+      "external_read_only_path": {
+        "allowed_inputs": [
+          "intent_id",
+          "now"
+        ],
+        "corrupt_state": "FAIL_CLOSED_WITHOUT_CREATE_OR_REPAIR",
+        "forbidden_inputs": [
+          "path",
+          "state_root",
+          "actor",
+          "task",
+          "anchor",
+          "registry",
+          "authorization",
+          "lock",
+          "callback"
+        ],
+        "forbidden_side_effects": [
+          "lock_acquire",
+          "file_create",
+          "file_write",
+          "file_rename",
+          "file_delete",
+          "journal_append",
+          "repair",
+          "auto_recovery",
+          "subprocess"
+        ],
+        "guarantees": {
+          "auto_recovery": false,
+          "file_create": false,
+          "file_delete": false,
+          "file_rename": false,
+          "file_write": false,
+          "journal_append": false,
+          "lock_acquire": false,
+          "qa_snapshot_identity_unchanged": true,
+          "repair": false,
+          "subprocess": false
+        },
+        "missing_state": "FAIL_CLOSED_WITHOUT_CREATE_OR_REPAIR",
+        "redaction": [
+          "no raw K",
+          "no private output_ref path",
+          "no device_ref"
+        ],
+        "result_validation": "validate against one closed oneOf branch; extra keys are forbidden"
+      },
+      "read_lifecycle": {
+        "after_lstat_required": true,
+        "before_lstat_required": true,
+        "bounded_read_field": "max_bytes",
+        "bounded_read_required": true,
+        "close_after_read": true,
+        "close_handle_identity_invariant": "SAME_HANDLE_OPENED_READ_ONLY_IS_READ_CLOSED_AND_NEVER_REPLACED",
+        "close_handle_required": true,
+        "failure_behavior": "FAIL_CLOSED_NO_CREATE_NO_WRITE_NO_REPAIR",
+        "handle_identity_check_platform_policy": {
+          "posix": "NO_FOLLOW_OPEN_WITH_BEFORE_AFTER_LSTAT_IDENTITY_NO_FSTAT_CLAIM",
+          "windows": "REQUIRED_HANDLE_ATTRIBUTES_FILE_INDEX_LINKS_SIZE"
+        },
+        "identity_compare_after_close_before_return": true,
+        "lstat_identity_fields": [
+          "st_dev",
+          "st_ino",
+          "st_mode",
+          "st_nlink",
+          "st_size",
+          "st_mtime_ns"
+        ],
+        "open_mode": "READ_ONLY",
+        "ordered_events": [
+          "BEFORE_LSTAT",
+          "OPEN_READ_ONLY",
+          "HANDLE_IDENTITY_CHECK",
+          "READ",
+          "CLOSE_HANDLE",
+          "AFTER_LSTAT",
+          "IDENTITY_COMPARE"
+        ],
+        "outcome_branch_schema_ref": "#/$defs/read_only_observation_outcome_contract",
+        "outcome_branches": [
+          "OBSERVATION_RESULT",
+          "OBSERVATION_REJECTED"
+        ],
+        "outcome_branches_mutually_exclusive": true,
+        "record_type": "read_only_file_lifecycle_contract",
+        "reject_codes": [
+          "OBS_REJECT_READ_ONLY_OPEN_FAILED",
+          "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+          "OBS_REJECT_READ_FAILED",
+          "OBS_REJECT_HANDLE_CLOSE_FAILED",
+          "OBS_REJECT_LSTAT_BEFORE_MISMATCH",
+          "OBS_REJECT_LSTAT_AFTER_MISMATCH"
+        ],
+        "required_relation": "BEFORE_LSTAT < OPEN_READ_ONLY < HANDLE_IDENTITY_CHECK < READ < CLOSE_HANDLE < AFTER_LSTAT < IDENTITY_COMPARE",
+        "schema_version": "1.2",
+        "writable_handle_allowed": false
+      },
+      "read_open_flags": {
+        "posix": {
+          "api": "os.open",
+          "creation_symbol": "EXISTING_ONLY",
+          "follow_links": false,
+          "no_follow_mechanism": "O_NOFOLLOW_SYMLINK_REJECTION",
+          "open_flag_symbols": [
+            "O_RDONLY",
+            "O_NOFOLLOW"
+          ],
+          "open_flags_expression": "os.O_RDONLY | os.O_NOFOLLOW",
+          "platform": "POSIX_O_NOFOLLOW",
+          "python_o_nofollow_required": true,
+          "python_o_nofollow_used": true,
+          "readonly_symbol": "O_RDONLY",
+          "readonly_value": 0,
+          "share_symbols": []
+        },
+        "runtime_selector": "WINDOWS_CREATE_FILE_W_IF_OS_NAME_NT_ELSE_POSIX_O_NOFOLLOW",
+        "windows": {
+          "access_symbol": "GENERIC_READ",
+          "access_value": 2147483648,
+          "api": "CreateFileW",
+          "creation_symbol": "OPEN_EXISTING",
+          "creation_value": 3,
+          "follow_links": false,
+          "no_follow_mechanism": "OPEN_REPARSE_POINT_HANDLE_ATTRIBUTE_REJECTION",
+          "open_flag_symbols": [
+            "FILE_FLAG_OPEN_REPARSE_POINT"
+          ],
+          "open_flag_value": 2097152,
+          "open_flags_expression": "CreateFileW(GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT)",
+          "platform": "WINDOWS_CREATE_FILE_W",
+          "python_o_nofollow_required": false,
+          "python_o_nofollow_used": false,
+          "readonly_symbol": "O_RDONLY",
+          "readonly_value": 0,
+          "share_symbols": [
+            "FILE_SHARE_READ"
+          ],
+          "share_value": 1
+        }
+      },
+      "roles": {
+        "EXTERNAL_OS_OBSERVER": "May observe OS process/ACL/handle facts outside the candidate but must not alter protected state to make observation succeed.",
+        "QA_STAGE3_READ_ONLY_OBSERVER": "May snapshot the disposable root before and after the query, compare path/type/mode/size/SHA-256 trees and validate the returned DTO; it is never a write/repair/recovery capability.",
+        "QUERY_CALLER": "May call only inspect_state(intent_id, *, now) on a QA-owned disposable state root through the declared Python ABI; no path, authority, lock or callback input."
+      },
+      "root_confinement": {
+        "allowed_path_form": "CANONICAL_RELATIVE_SLASH_SEGMENTS",
+        "caller_path_input_allowed": false,
+        "fail_closed": true,
+        "forbidden_absolute_forms": [
+          "POSIX_ABSOLUTE",
+          "WINDOWS_DRIVE_ABSOLUTE",
+          "UNC",
+          "BACKSLASH",
+          "ADS_COLON"
+        ],
+        "forbidden_segments": [
+          "",
+          ".",
+          ".."
+        ],
+        "outside_root_allowed": false,
+        "path_segment_regex": "^[A-Za-z0-9._-]{1,160}$",
+        "reject_code": "OBS_REJECT_PATH_ESCAPE",
+        "reparse_point_follow": false,
+        "root_source": "PROTECTED_STATE_ROOT_OBJECT_INTERNAL",
+        "segment_reject_code": "OBS_REJECT_PATH_SEGMENT_INVALID",
+        "symlink_follow": false,
+        "traversal_normalization_allowed": false
+      },
+      "schema_version": "1.2"
+    },
+    "observer_inspect_calls": [
+      "MigrationError",
+      "inspect_migration_read_only",
+      "validate_migration_observation"
+    ],
+    "observer_methods": [
+      "__init__",
+      "_resolve_observation_contexts",
+      "inspect_state"
+    ],
+    "readonly_calls": [
+      "(json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(',', ':')) + '\\n').encode",
+      "Path",
+      "ReadOnlyObservationError",
+      "ReadOnlyRevision",
+      "ReadOnlyStateFs",
+      "StateSecurityError",
+      "UUID4.fullmatch",
+      "_HEX64.fullmatch",
+      "_NAME.fullmatch",
+      "_WINDOWS_KERNEL32.CloseHandle",
+      "_WINDOWS_KERNEL32.CreateFileW",
+      "_artifact_status",
+      "_assert_directory",
+      "_assert_file",
+      "_backup_manifest_bytes",
+      "_check_authorization",
+      "_check_context",
+      "_check_invariants",
+      "_expected_migration_evidence",
+      "_find_active_90c",
+      "_find_journal",
+      "_json_object",
+      "_latest_revision",
+      "_load_chain",
+      "_observation_pins",
+      "_open_readonly_bytes",
+      "_read_pin",
+      "_revision_ref",
+      "_stable_uuid",
+      "_stamp",
+      "_validate_90c",
+      "_validate_present_json",
+      "_verify_key",
+      "_windows_alternate_stream_count",
+      "_windows_dacl_is_strict",
+      "_windows_handle_information",
+      "_windows_sid",
+      "any",
+      "b'\\x00'.join",
+      "bytearray",
+      "canonical_v1_bytes",
+      "commitment.get",
+      "dataclass",
+      "definition_valid",
+      "domain.encode",
+      "f'adbflow.journal.revision.v1\\x00{journal_kind}\\x00{journal_id}\\x00{revision}\\x00{previous_raw_sha}'.encode",
+      "first.get",
+      "first['prepared_device_ref_pointer_ref'].endswith",
+      "fs.is_directory",
+      "fs.list_names",
+      "fs.read",
+      "getattr",
+      "hashlib.sha256",
+      "hashlib.sha256(auth_raw).hexdigest",
+      "hashlib.sha256(backup_manifest_raw).hexdigest",
+      "hashlib.sha256(canonical_v1_bytes(previous_pin)).hexdigest",
+      "hashlib.sha256(consumption_observed).hexdigest",
+      "hashlib.sha256(consumption_raw).hexdigest",
+      "hashlib.sha256(domain.encode('ascii') + b'\\x00' + b'\\x00'.join((part.encode('ascii') for part in parts))).digest",
+      "hashlib.sha256(evidence_raw).hexdigest",
+      "hashlib.sha256(f'adbflow.journal.revision.v1\\x00{journal_kind}\\x00{journal_id}\\x00{revision}\\x00{previous_raw_sha}'.encode('ascii')).hexdigest",
+      "hashlib.sha256(previous.pin_raw).hexdigest",
+      "hashlib.sha256(previous.raw).hexdigest",
+      "hashlib.sha256(raw).hexdigest",
+      "hashlib.sha256(raw_original).hexdigest",
+      "hashlib.sha256(source_raw).hexdigest",
+      "hmac.compare_digest",
+      "installation_binding_digest",
+      "int",
+      "isinstance",
+      "json.dumps",
+      "json.loads",
+      "key_commitment",
+      "latest_pin.get",
+      "len",
+      "list",
+      "match.group",
+      "matches.append",
+      "max",
+      "msvcrt.open_osfhandle",
+      "name.endswith",
+      "name.startswith",
+      "os.close",
+      "os.fdopen",
+      "os.lstat",
+      "os.open",
+      "os.scandir",
+      "parse_rfc3339",
+      "part.encode",
+      "pin.get",
+      "range",
+      "raw.decode",
+      "raw.hex",
+      "re.compile",
+      "re.fullmatch",
+      "record.get",
+      "relative.split",
+      "relative.startswith",
+      "resolve_context",
+      "resolve_contexts",
+      "revisions.append",
+      "row.record.get",
+      "rows.append",
+      "rows[-1].record.get",
+      "self._directory_path",
+      "self._fs.read",
+      "self._parts",
+      "sorted",
+      "stat.S_ISDIR",
+      "stat.S_ISLNK",
+      "stat.S_ISREG",
+      "state_root_binding_digest",
+      "str",
+      "stream.read",
+      "timedelta",
+      "tuple",
+      "type",
+      "utc_now",
+      "utc_now(value).isoformat",
+      "utc_now(value).isoformat(timespec='microseconds').replace",
+      "validate_key_material",
+      "value.get"
+    ],
+    "readonly_fdopen_calls": [
+      "os.fdopen(descriptor, 'rb', closefd=True)"
+    ],
+    "readonly_imports": [
+      "__future__",
+      "dataclasses",
+      "datetime",
+      "hashlib",
+      "hmac",
+      "json",
+      "m7",
+      "os",
+      "pathlib",
+      "re",
+      "runtime_schema",
+      "stat",
+      "state",
+      "typing"
+    ],
+    "readonly_mutating_or_authority_calls": [],
+    "readonly_os_open_calls": [
+      "os.open(path, os.O_RDONLY | nofollow)"
+    ],
+    "schema_contract_flags": {
+      "OR_RDONLY": true,
+      "ads_or_alternate_stream": true,
+      "after_kill_ordering_present": true,
+      "contract_closed_keys": true,
+      "forbidden_side_effects_and_redaction": true,
+      "no_follow": true,
+      "open_read_close_invariants": false,
+      "path_escape_rejection": true,
+      "rejection_codes": true,
+      "reparse_rejection": true,
+      "root_confined": false,
+      "version_1_2": true,
+      "wait_or_reap_explicit": true
+    },
+    "service_init": "self, *, clock: Clock, state_root: SecureStateRoot, certified: CertifiedMatrix, cancel: CancelToken",
+    "service_init_calls": [
+      "AuthorizationStore",
+      "CanonicalLockManager",
+      "InstallationIdentity",
+      "IntentStore",
+      "fixed_diagnostics",
+      "production_transport"
+    ],
+    "transport_attribute_writes_to_pin_fields": [],
+    "transport_immutable_setattr": true,
+    "transport_init": "self, *, clock: Clock | None=None",
+    "transport_properties": [
+      "_clock",
+      "_program",
+      "_leading_args",
+      "_required_hash"
+    ],
+    "transport_slots": [
+      "__clock"
+    ]
+  },
+  "wheel": {
+    "bytes": 353439,
+    "crc_testzip": null,
+    "encrypted": false,
+    "extra_py": [],
+    "helper_members": [],
+    "manifest_match": true,
+    "member_count": 40,
+    "observation_schema_present": true,
+    "production_files_missing": [],
+    "pycache_members": [],
+    "sha256": "1bac54979f60a8222961932726c7a8861a60f4ce0f620d994541cc78abbf0c25",
+    "test_or_helper_members": [],
+    "unsafe_members": []
+  }
+}

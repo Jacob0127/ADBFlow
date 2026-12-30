@@ -2991,6 +2991,20 @@
     "evidence": "docs/qa/m7-v21/evidence/item271-stage5h-independent-audit.json", "report": "docs/qa/m7-v21/runtime-preliminary-abi-c45a9221-report.md", "status_file": "qa/m7_v21/item271_stage5h_status.json",
     "runtime_executed": false, "adapter_written": false
   },
+  "current_item272_stage5i_preliminary": {
+    "candidate_commit": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "candidate_tree": "ee4c2efe71d6fcc18d5754cc875bc5b69d03b25e",
+    "gate_qa_head": "55281a1954fe1adc6d3d30d152d48e1a1516edfe",
+    "gate_record": "docs/qa/m7-v21/evidence/item272-stage5i-0cd5009f-preflight.json",
+    "gate_record_sha256": "cceaf52826f6669f3bfa136e9e25875a259dcec1a8b9347488efb33648e3d275",
+    "status": "PRELIMINARY_ABI_ONLY", "readiness_status": "NOT_READY", "execution_ready": false, "a74_execution_allowed": false,
+    "adapter_binding_status": "NOT_BOUND", "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_RUNTIME_NOT_RUN", "OBS-02": "OPEN_HOLD_CONTRACT_1_2_NOT_CONFORMANT",
+    "OBS-02_sections": {"A_ADS": "OPEN", "B_root_confinement": "OPEN", "C_read_lifecycle": "OPEN", "D_closed_rejection": "OPEN", "E_wait_reap": "OPEN", "F_whole_schema": "OPEN"},
+    "residual_ids": ["ITEM272-OBS-02_REMAINS_OPEN", "ITEM272-OBS-02-A_ADS", "ITEM272-OBS-02-B_ROOT_CONFINEMENT", "ITEM272-OBS-02-C_READ_LIFECYCLE", "ITEM272-OBS-02-D_CLOSED_REJECTION", "ITEM272-OBS-02-E_WAIT_REAP", "ITEM272-OBS-02-F_WHOLE_SCHEMA"],
+    "evidence": "docs/qa/m7-v21/evidence/item272-stage5i-independent-audit.json", "report": "docs/qa/m7-v21/runtime-preliminary-abi-0cd5009f-report.md", "status_file": "qa/m7_v21/item272_stage5i_status.json",
+    "runtime_executed": false, "adapter_written": false
+  },
   "recorded_date": "2026-12-30",
   "ruling": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
   "schema_version": "1.0",

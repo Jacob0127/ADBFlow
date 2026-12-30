@@ -4797,5 +4797,47 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item272_stage5i_0cd5009f_preliminary": {
+    "qa_item": 272,
+    "status": "PRELIMINARY_ABI_ONLY_NOT_READY_OBS02_CONTRACT_1_2_NOT_CONFORMANT",
+    "candidate_commit": "0cd5009fffc68a0d63b067bef2596536580f928b",
+    "candidate_tree": "ee4c2efe71d6fcc18d5754cc875bc5b69d03b25e",
+    "parent": "c45a92214bd7e6216edb8bda8e76ac4ea117a57b",
+    "manifest_sha256": "90c4171814d875e0a399bd32b6a3d1a76ed5f338ce252514e58701acb7b41e6f",
+    "gate_qa_head": "55281a1954fe1adc6d3d30d152d48e1a1516edfe",
+    "gate_record": "docs/qa/m7-v21/evidence/item272-stage5i-0cd5009f-preflight.json",
+    "gate_record_sha256": "cceaf52826f6669f3bfa136e9e25875a259dcec1a8b9347488efb33648e3d275",
+    "gate_status": "PRELIMINARY_ABI_ONLY",
+    "readiness": "NOT_READY",
+    "adapter": "NOT_BOUND",
+    "actor": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_NOT_RUN",
+    "OBS-02": "OPEN_HOLD_CONTRACT_1_2_NOT_CONFORMANT",
+    "OBS-02_sections": {
+      "A_ADS": "OPEN",
+      "B_root_confinement": "OPEN",
+      "C_read_lifecycle": "OPEN",
+      "D_closed_rejection": "OPEN",
+      "E_wait_reap": "OPEN",
+      "F_whole_schema": "OPEN"
+    },
+    "residual_ids": [
+      "ITEM272-OBS-02_REMAINS_OPEN",
+      "ITEM272-OBS-02-A_ADS",
+      "ITEM272-OBS-02-B_ROOT_CONFINEMENT",
+      "ITEM272-OBS-02-C_READ_LIFECYCLE",
+      "ITEM272-OBS-02-D_CLOSED_REJECTION",
+      "ITEM272-OBS-02-E_WAIT_REAP",
+      "ITEM272-OBS-02-F_WHOLE_SCHEMA"
+    ],
+    "evidence": "docs/qa/m7-v21/evidence/item272-stage5i-independent-audit.json",
+    "evidence_sha256": "dfb77ec11cfdc4a3db99e3bb629cf06889240347cfb01b210063b7ee5b733bfe",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-0cd5009f-report.md",
+    "status_file": "qa/m7_v21/item272_stage5i_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }
