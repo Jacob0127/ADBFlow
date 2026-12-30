@@ -10208,11 +10208,58 @@
               "planned_observed_transition": {
                 "const": false
               },
+              "popen_possible_after_crash": {
+                "const": false
+              },
               "popen_admission": {
                 "enum": [
                   "NOT_REQUESTED",
                   "NONE"
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "popen_possible_after_crash": {
+                "const": true
+              }
+            },
+            "required": [
+              "popen_possible_after_crash"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "const": "OUTCOME_UNKNOWN"
+              },
+              "popen_admission": {
+                "enum": [
+                  "POPEN_MAY_BE_INVOKED",
+                  "POPEN_INVOKED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase": {
+                "const": "OUTCOME_UNKNOWN"
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          },
+          "then": {
+            "properties": {
+              "popen_possible_after_crash": {
+                "const": true
               }
             }
           }
@@ -10865,7 +10912,8 @@
           }
         }
       ],
-      "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target."
+      "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target.",
+      "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
     },
     "pair_current_pointer": {
       "title": "Closed sole authoritative pair current pointer",
@@ -10928,7 +10976,8 @@
           "pattern": "^[0-9a-f]{64}$"
         }
       },
-      "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record."
+      "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record.",
+      "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
     },
     "protected_key_provisioning_request": {
       "title": "Closed protected virgin key provisioning request",
@@ -11355,7 +11404,8 @@
           "const": true
         }
       },
-      "x-access-boundary": "ACL internal device_ref-keyed unique current pointer index. Resolves device_ref to intent_id/generation/manifest and then the intent current pointer; never a direct intents/<device_ref>.json slot. binding_digest=SHA-256(canonical V1 JSON of fields excluding binding_digest and digest_input)."
+      "x-access-boundary": "ACL internal device_ref-keyed unique current pointer index. Resolves device_ref to intent_id/generation/manifest and then the intent current pointer; never a direct intents/<device_ref>.json slot. binding_digest=SHA-256(canonical V1 JSON of fields excluding binding_digest and digest_input).",
+      "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
     }
   },
   "allOf": [
@@ -13576,7 +13626,7 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "r2-contract-candidate-unsigned",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
+    "semantic_projection_sha256": "5459f4ed03ee8c526b61ee0dcf132631f866a3a1003ecb473f5e04c2e379a16b",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",

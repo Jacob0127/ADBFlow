@@ -5873,7 +5873,8 @@
       ]
     },
     "cleanup_pending_raw_role_rule": "HISTORY_WRITE_PENDING, TOMBSTONE_WRITE_PENDING and CLEAR_WRITE_PENDING each accept exact old image or exact planned new image, verified against raw role pins. CLEARED requires supplied cleared generation manifest/current pointer raw bytes and pointer-to-manifest-to-tombstone closure.",
-    "cleanup_rollback_fact_preservation_rule": "Rollback is permitted only before the first immutable history/audit output is committed: ROLLBACK_REQUIRED and ROLLED_BACK require complete original active pair with zero history and zero tombstone. After HISTORY_WRITTEN or any visible committed history/tombstone, rollback is forbidden and recovery must complete forward to CLEARED. Deleting, hiding or reclassifying committed history/audit/tombstone is rejected."
+    "cleanup_rollback_fact_preservation_rule": "Rollback is permitted only before the first immutable history/audit output is committed: ROLLBACK_REQUIRED and ROLLED_BACK require complete original active pair with zero history and zero tombstone. After HISTORY_WRITTEN or any visible committed history/tombstone, rollback is forbidden and recovery must complete forward to CLEARED. Deleting, hiding or reclassifying committed history/audit/tombstone is rejected.",
+    "static_confirmation_evidence_status": "DIRECT_ORACLE_AND_SCHEMA_TESTED_PUBLIC_V2_ENVELOPE_EXECUTION_NOT_RUN"
   },
   "local_disposition_audit_schema": {
     "title": "AdbFlow v2.1 immutable redacted local-disposition history and audit record with device_ref",
@@ -6258,7 +6259,7 @@
       "locator_tombstone": "intents/pair-generations/<validated-intent-uuid>/<generation>/tombstone.json",
       "legacy_90c_input_only": "intents/<canonical-device-key-internal>.json because the actual frozen 90c serializer emits that direct slot; never written by r2 and never used by r2 list/cleanup as an active pair",
       "migration_switch": "write hidden exact r2 generation/manifest, atomically publish current pointer to the device_ref-bound active pair, raw-verify it, then clear the immutable archived legacy direct canonical input under the same journal; old canonical bytes are never overwritten",
-      "direct_device_ref_slot_forbidden": "intents/<device_ref>.json is never an active physical r2 file; device_ref is bound inside the generation pending/manifest/current pointer and the protected ACL device_ref_current_pointer index under intents/.pairs/<device_ref>.device-ref-current.json; logical lookup always resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator.",
+      "direct_device_ref_slot_forbidden": "intents/<device_ref>.json is never an active physical r2 file. Logical lookup always resolves device_ref current slot -> intent current pointer -> generation manifest -> pending/locator/tombstone. The device_ref current slot intents/.pairs/<device_ref>.device-ref-current.json is one current slot; each committed pointer version is immutable and replaced only through a planned old/new raw-pin journal.",
       "device_ref_current_pointer": "intents/.pairs/<validated-device-ref>.device-ref-current.json"
     },
     "reject": [
@@ -11267,7 +11268,7 @@
       "honest_derived_static_coverage_classification"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
+    "r2_semantic_projection_sha256": "5459f4ed03ee8c526b61ee0dcf132631f866a3a1003ecb473f5e04c2e379a16b",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -11282,7 +11283,10 @@
         "B1_B6",
         "normative_hold_3_4_and_cleanup"
       ]
-    }
+    },
+    "r2_semantic_projection_key_count": 102,
+    "r2_semantic_projection_utf8_bytes": 589943,
+    "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a"
   },
   "installation_key_commitment_schema": {
     "title": "ACL-protected internal installation identity key commitment sidecar; never public",
@@ -17264,7 +17268,8 @@
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "independent_qa_signoff": "PENDING_NOT_SUBMITTED",
-    "final_integrated_g1_g2": "NOT_CLAIMED"
+    "final_integrated_g1_g2": "NOT_CLAIMED",
+    "r2_semantic_projection_sha256": "5459f4ed03ee8c526b61ee0dcf132631f866a3a1003ecb473f5e04c2e379a16b"
   },
   "r2_baseline_and_authority_transition": {
     "baseline_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
@@ -18745,8 +18750,10 @@
       "comparison": "CONSTANT_TIME_FULL_32_BYTES",
       "planned_exact_bytes_before_write": true,
       "planned_commitment_record_schema_ref": "#/installation_key_commitment_schema",
-      "pre_publish_hmac_rule": "Before KEY_WRITE_PENDING may forward after staged or published key visibility, and in every later KEY_COMMITTED/COMMITMENT_WRITE_PENDING/COMMITTED/VERIFIER_VERIFIED/COMPLETED state, recompute oracle_key_commitment(exact protected K) and compare full-width planned_commitment_hex, planned_key_sha256, domain and version. A wrong commitment plan fails closed before K publication; after K is visible only exact verified forward is allowed.",
-      "published_raw_rule": "Any visible commitment temp/final must equal the immutable planned raw byte length/SHA, parse as the closed installation_identity_key_commitment schema, use exact canonical bytes, and carry the same commitment hex/source relationship as protected K and journal authorization context."
+      "pre_publish_hmac_rule": "Before KEY_WRITE_PENDING may forward after staged or visible final K, and in every later KEY_COMMITTED/COMMITMENT_WRITE_PENDING/COMMITTED/VERIFIER_VERIFIED/COMPLETED state, recompute oracle_key_commitment(exact protected K), reconstruct the deterministic planned commitment raw bytes, and compare exact raw length/SHA, full-width planned_commitment_hex, planned_key_sha256, domain and version. A wrong plan fails closed before K publication; after K is visible only exact verified forward is allowed.",
+      "published_raw_rule": "Any visible commitment temp/final must equal the immutable planned raw byte length/SHA, parse as the closed installation_identity_key_commitment schema, use exact canonical bytes, and carry the same commitment hex/source relationship as protected K and journal authorization context.",
+      "deterministic_planned_record": "The planned commitment raw V1 JSON is reconstructed from closed fields record_type=installation_identity_key_commitment, schema/contract/profile constants, key path/length, HMAC domain/version, exact HMAC(K), provisioning_kind (VIRGIN_PROVISIONING for initial or AUTHORIZED_RECOVERY for recovery), source_evidence_sha256 (null for initial; exact closed authorization evidence raw SHA for recovery), created_at and never_public. Its exact UTF-8 canonical V1 byte length and SHA-256 are derived, not trusted from caller shape.",
+      "observed_key_rule": "VIRGIN_PREPARED requires actual protected key absent. KEY_WRITE_PENDING accepts absent outputs only for abort, exact staging temp with actual final absent, or exact observed final raw bytes equal to protected live actual_key. Live final without exact observation, final+temp coexistence and mixed/unknown observations fail closed."
     },
     "phase_order": [
       "VIRGIN_PREPARED",
@@ -19909,11 +19916,58 @@
             "planned_observed_transition": {
               "const": false
             },
+            "popen_possible_after_crash": {
+              "const": false
+            },
             "popen_admission": {
               "enum": [
                 "NOT_REQUESTED",
                 "NONE"
               ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "popen_possible_after_crash": {
+              "const": true
+            }
+          },
+          "required": [
+            "popen_possible_after_crash"
+          ]
+        },
+        "then": {
+          "properties": {
+            "phase": {
+              "const": "OUTCOME_UNKNOWN"
+            },
+            "popen_admission": {
+              "enum": [
+                "POPEN_MAY_BE_INVOKED",
+                "POPEN_INVOKED"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "phase": {
+              "const": "OUTCOME_UNKNOWN"
+            }
+          },
+          "required": [
+            "phase"
+          ]
+        },
+        "then": {
+          "properties": {
+            "popen_possible_after_crash": {
+              "const": true
             }
           }
         }
@@ -20528,7 +20582,7 @@
     "revision_pin_schema_ref": "#/journal_revision_pin_schema",
     "cleanup_journal_schema_ref": "#/locator_cleanup_journal_schema",
     "pair_publication": {
-      "model": "IMMUTABLE_PAIR_GENERATION_PLUS_INTENT_AND_DEVICE_REF_CURRENT_POINTERS",
+      "model": "IMMUTABLE_GENERATIONS_AND_POINTER_VERSIONS_WITH_ONE_CURRENT_DEVICE_REF_SLOT",
       "generation_root": "intents/pair-generations/<intent-uuid>/<generation>",
       "members": [
         "pending.json exact planned r2 pending",
@@ -20539,7 +20593,8 @@
       "visibility_invariant": "Only the paired intent current pointer intents/.pairs/<intent-uuid>.current.json and device_ref-keyed protected index intents/.pairs/<device-ref>.device-ref-current.json resolve the active generation. Committed visibility is the complete old generation or complete new generation selected by those exact pointers; two hidden files, pending without locator, new pending+old locator, mismatched device_ref index, or one half visible are never committed/healthy.",
       "atomic_commit": "Write/fsync hidden generation (pending, locator, manifest with device_ref), verify raw pins, atomically publish/update only ACL/no-follow intent current pointer and device_ref current pointer together under the same planned revision, verify exact closure, and flush parent directory metadata.",
       "retention": "Retain old generations until new pointer/result durable; never delete bytes pinned by incomplete journal.",
-      "device_ref_current_pointer": "intents/.pairs/<validated-device-ref>.device-ref-current.json"
+      "device_ref_current_pointer": "intents/.pairs/<validated-device-ref>.device-ref-current.json",
+      "pointer_version_rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
     },
     "plan_before_every_mutation": "CREATE_ARM and every update of phase/write_dispatched/observed_transition/verified/verified_scope/updated_at/epoch first appends/fsyncs a closed native revision pinning old pending+locator pair and exact new pair lengths/SHA.",
     "journal_forbidden_fields": [
@@ -20551,15 +20606,16 @@
       "raw output"
     ],
     "popen_monotonicity": {
-      "before_popen": "Forbidden until durable plan pins planned_write_dispatched=true, planned_phase=dispatched and exact planned pair.",
-      "after_popen": "Any crash/ambiguity may only complete forward to exact planned new state preserving write_dispatched/device/verified facts; never rollback false or drop pending.",
-      "before_popen_managed_failure": "Only proof Popen never started allows ordered rollback to exact old pair; unconfirmed records/returns OUTCOME_UNKNOWN.",
-      "unconfirmed_outcome": "OUTCOME_UNKNOWN is closed and retains planned dispatch; no TTL/process inference clears it."
+      "before_popen": "Forbidden until a durable plan pins planned_write_dispatched=true, planned_phase=dispatched, popen_admission POPEN_MAY_BE_INVOKED or POPEN_INVOKED, and the exact planned pair. popen_possible_after_crash cannot be true with NOT_REQUESTED/NONE.",
+      "after_popen": "Any crash/ambiguity may only complete forward to the exact planned new state preserving write_dispatched/device/verified facts; never rollback false, drop pending, or reopen a terminal. popen_possible_after_crash=true consumes as forward-only OUTCOME_UNKNOWN.",
+      "popen_possible_true_rule": "popen_possible_after_crash=true is valid only in OUTCOME_UNKNOWN with admission POPEN_MAY_BE_INVOKED or POPEN_INVOKED. It retains the planned pending and exact new-pair pins; transition/recovery reject rollback and permit only exact planned forward resolution.",
+      "before_popen_managed_failure": "Only proof Popen never started allows ordered rollback. A CREATE rollback uses the CREATE-specific raw-first matrix: exact generation pending/locator/manifest and both current pointers are cleared to ABSENT, then ROLLED_BACK targets absent; an existing pair is never invented.",
+      "unconfirmed_outcome": "OUTCOME_UNKNOWN is closed, is forward-only, requires popen_possible_after_crash=true, and retains planned dispatch/pending; no TTL/process inference clears it."
     },
     "completed_pair_rule": "Success only after supplied raw journal/pin chain, closed schema, actor/root/task, epoch/locks, old pair pins, new exact raw pins/relation and current pointer pass.",
     "rollback": [
-      "Before Popen with provable no dispatch append ROLLBACK_REQUIRED raw-first, keep complete old generation current, never expose half pair, append/idempotently verify ROLLED_BACK.",
-      "After durable write_dispatched=true or device/verified fact rollback forbidden."
+      "Before Popen with provable no dispatch, append ROLLBACK_REQUIRED raw-first. A MUTATE rollback preserves the exact old generation and both pointers; a CREATE rollback clears the exact new generation/pending/locator/manifest and both current pointers to ABSENT before ROLLED_BACK. Never expose or target a half pair.",
+      "Each rollback step pins closed old/new roles and exact raw bytes. After OUTCOME_UNKNOWN/popen_possible_after_crash=true, after durable write_dispatched=true, or after any device/verified fact, rollback is forbidden."
     ],
     "cleanup": {
       "phase_order": [
@@ -20614,7 +20670,8 @@
       "journal_field": "ordinary_actor_context",
       "ordinary_phase_rule": "PREPARED_ACL_ENFORCED through CLEARED use authorization_variant=ORDINARY_R1_CLEANUP and ordinary_actor_context; no local_operator_authorization_evidence field is required, accepted as substitute or fabricated.",
       "recovery_phase_rule": "ROLLBACK_REQUIRED, ROLLED_BACK and any explicit recovery run use authorization_variant=PROTECTED_OPERATOR_RECOVERY and closed local_operator_authorization_evidence with configured anchor/time.",
-      "confirmation_rule": "All three ordinary authorization_basis values require local_confirmation_observed=true in schema and oracle; trusted post-write/finalization do not waive confirmation."
+      "confirmation_rule": "All three ordinary authorization_basis values require local_confirmation_observed=true in schema and oracle; trusted post-write/finalization do not waive confirmation.",
+      "static_model_boundary": "ordinary_actor_context is an in-memory closed input model. The oracle verifies schema, root/actor/epoch bindings and confirmation behavior; it does not authenticate a Windows process, ACL handle or caller identity. Real OS actor authentication remains runtime-only."
     },
     "read_health": "intent.list reads stored IDs/refs without K derivation; missing K never strands listing. Health only after locator active epoch/origin/updated_at/raw pending relation pass; revoked/old epoch never healthy.",
     "oracle_cases": {
@@ -20628,7 +20685,9 @@
         "cleanup_each_step_crash_completion",
         "cleared_idempotence",
         "ordinary_dispose_actor_without_recovery_evidence",
-        "list_missing_key_not_stranded"
+        "list_missing_key_not_stranded",
+        "popen_possible_true_forward_resolution_only",
+        "create_pre_popen_raw_first_rollback_to_absent"
       ],
       "negative": [
         "new_pending_old_locator",
@@ -20646,7 +20705,11 @@
         "ordinary_auto_repair",
         "raw_secret_or_canonical_in_journal",
         "ordinary_cleanup_missing_cleared_manifest_raw_pin",
-        "ordinary_cleanup_wrong_cleared_current_pointer_raw"
+        "ordinary_cleanup_wrong_cleared_current_pointer_raw",
+        "popen_possible_true_rollback",
+        "popen_possible_true_without_admission",
+        "create_rollback_partial_or_reshaped_generation",
+        "create_rollback_forged_false_after_possible_popen"
       ]
     },
     "native_output_role_matrix": {
@@ -20685,6 +20748,10 @@
           [
             "PAIR_COMMIT_POINTER",
             "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
+            "PRESENT"
           ]
         ]
       },
@@ -20705,6 +20772,10 @@
           [
             "PAIR_COMMIT_POINTER",
             "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
+            "PRESENT"
           ]
         ],
         "new": [
@@ -20722,6 +20793,10 @@
           ],
           [
             "PAIR_COMMIT_POINTER",
+            "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
             "PRESENT"
           ]
         ]
@@ -20743,6 +20818,10 @@
           [
             "PAIR_COMMIT_POINTER",
             "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
+            "PRESENT"
           ]
         ],
         "new": [
@@ -20761,12 +20840,197 @@
           [
             "PAIR_COMMIT_POINTER",
             "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
+            "PRESENT"
           ]
         ],
-        "rule": "exact old generation restored by atomic pointer; no history/tombstone removed"
+        "rule": "MUTATE/update rollback preserves the exact complete old generation/manifest/pointers selected by both current pointer versions; every committed pointer version is immutable and replacement uses planned old/new raw pins."
       },
       "hidden_pair_rule": "When planned new pending+locator bytes exist only in staging and current pointer still selects old/absent, oracle returns AUTHORIZED_APPEND_RESULT_REVISION_ONLY at most; it never returns PAIR_COMMITTED/COMPLETED or allows another mutation revision.",
-      "directory_flush_rule": "Pointer visibility requires file fsync for pointer bytes and actual parent directory metadata flush after atomic no-clobber/replace. A failure is durable-journal ambiguity and never success."
+      "directory_flush_rule": "Pointer visibility requires file fsync for pointer bytes and actual parent directory metadata flush after atomic no-clobber/replace. A failure is durable-journal ambiguity and never success.",
+      "create_rollback_pre_popen": {
+        "old": [
+          [
+            "ACTIVE_PENDING",
+            "PRESENT"
+          ],
+          [
+            "ACTIVE_LOCATOR",
+            "PRESENT"
+          ],
+          [
+            "PAIR_GENERATION_MANIFEST",
+            "PRESENT"
+          ],
+          [
+            "PAIR_COMMIT_POINTER",
+            "PRESENT"
+          ],
+          [
+            "DEVICE_REF_CURRENT_POINTER",
+            "PRESENT"
+          ]
+        ],
+        "new_by_step": {
+          "ROLLBACK_PLAN_PERSISTED": [
+            [
+              "ACTIVE_PENDING",
+              "PRESENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "PRESENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "PRESENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "PRESENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "PRESENT"
+            ]
+          ],
+          "ROLLBACK_NEW_PENDING_CLEAR_PENDING": [
+            [
+              "ACTIVE_PENDING",
+              "PRESENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "PRESENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "PRESENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "PRESENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "PRESENT"
+            ]
+          ],
+          "ROLLBACK_NEW_PENDING_CLEARED": [
+            [
+              "ACTIVE_PENDING",
+              "ABSENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "PRESENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "PRESENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "PRESENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "PRESENT"
+            ]
+          ],
+          "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING": [
+            [
+              "ACTIVE_PENDING",
+              "ABSENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "PRESENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "PRESENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "PRESENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "PRESENT"
+            ]
+          ],
+          "ROLLBACK_NEW_LOCATOR_CLEARED": [
+            [
+              "ACTIVE_PENDING",
+              "ABSENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "ABSENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "PRESENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "PRESENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "PRESENT"
+            ]
+          ],
+          "ROLLBACK_FACTS_VERIFIED": [
+            [
+              "ACTIVE_PENDING",
+              "ABSENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "ABSENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "ABSENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "ABSENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "ABSENT"
+            ]
+          ],
+          "ROLLED_BACK": [
+            [
+              "ACTIVE_PENDING",
+              "ABSENT"
+            ],
+            [
+              "ACTIVE_LOCATOR",
+              "ABSENT"
+            ],
+            [
+              "PAIR_GENERATION_MANIFEST",
+              "ABSENT"
+            ],
+            [
+              "PAIR_COMMIT_POINTER",
+              "ABSENT"
+            ],
+            [
+              "DEVICE_REF_CURRENT_POINTER",
+              "ABSENT"
+            ]
+          ]
+        },
+        "rule": "CREATE has no old pair. Exact new generation raw pins remain immutable while protected rollback clears pending, locator, manifest and both current pointers raw-first; ROLLED_BACK targets all five ABSENT. Only provable pre-Popen failure with popen_possible_after_crash=false may enter this matrix."
+      }
     },
     "manifest_schema_ref": "#/pair_generation_manifest_schema",
     "current_pointer_schema_ref": "#/pair_current_pointer_schema",
@@ -21363,7 +21627,13 @@
       "F-DUR-008": "Requires Owner Item183 isolated QA volume/quota ENOSPC resource; still BLOCKED.",
       "F-DUR-011": "Requires Owner Item183 isolated VM/volume cut and storage-order observation; process kill is not equivalent and item remains BLOCKED."
     },
-    "item183_unmet": "No access to real symlink, fault seam, isolated ENOSPC/volume or power-cut resource is claimed; all seven remain BLOCKED, zero PASS/NOT_RUN conversion."
+    "item183_unmet": "No access to real symlink, fault seam, isolated ENOSPC/volume or power-cut resource is claimed; all seven remain BLOCKED, zero PASS/NOT_RUN conversion.",
+    "candidate_static_evidence_boundary": {
+      "scope": "IN_MEMORY_CONTRACT_ORACLE_ONLY",
+      "protected_read_acl_ads_identity": "Boolean decision inputs model failure paths; they are not Windows security-descriptor, stream or handle proofs.",
+      "flush_short_write_power_loss": "Static oracle pins full raw roles and planned directory flush ordering; it does not execute FlushFileBuffers, short writes, kill or power cut.",
+      "public_envelope_H_MIG_002": "Missing-confirmation behavior is directly tested at oracle_ordinary_locator_cleanup and its closed actor/journal schema. Full public v2 CLI/API envelope execution for H-MIG-002 is NOT_RUN in this static validator and remains runtime/authorized-entry evidence."
+    }
   },
   "qa_runtime_cfc731_failure_absorption": {
     "source_report": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/runtime-candidate-cfc731c9-report.md",
@@ -21553,7 +21823,7 @@
     ],
     "required_recheck": "After architect freeze and authorized runtime implementation, run the same 93-ID matrix against the new exact runtime SHA and report fresh PASS/FAIL/BLOCKED/NOT_RUN without inheriting cfc results.",
     "rework_disposition": {
-      "current_contract_mapping": "39 of 45 cfc FAIL IDs have directly executable closed contract/schema/pin/validator-oracle mappings and direct static regressions (COVERED_STATIC). Six IDs (H-MIG-006, H-CONS-001, E-LOCK-008, A-KEY-010, A-KEY-011, F-DUR-013) retain CONTRACT_GAP because their production trust independence/authority context cannot be forged-proof in a pure Python same-process static validator and is a runtime protected-component requirement. The seven cfc BLOCKED IDs remain RUNTIME_ONLY_PENDING and are not PASS.",
+      "current_contract_mapping": "41 of 45 cfc FAIL IDs have directly executable closed contract/schema/pin/validator-oracle behavior and direct static regressions (COVERED_STATIC). Four IDs (H-MIG-006, H-CONS-001, E-LOCK-008, F-DUR-013) retain CONTRACT_GAP for production trust independence, caller-proof authority, or authority-dependent recovery execution that cannot be closed by a same-process Python static model. Seven cfc BLOCKED IDs remain RUNTIME_ONLY_PENDING and are not PASS.",
       "runtime_status": "cfc remains 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN and was not rerun by this contract-only revision. No cfc runtime PASS is inherited; all static results are IN_MEMORY_CONTRACT_ORACLE_ONLY; 7 BLOCKED IDs are not PASS.",
       "prior_589c_unaligned_counts": {
         "COVERED_STATIC": 41,
@@ -21561,11 +21831,11 @@
         "RUNTIME_ONLY_PENDING": 7
       },
       "current_static_absorption_matrix": {
-        "COVERED_STATIC": 39,
-        "CONTRACT_GAP": 6,
+        "COVERED_STATIC": 41,
+        "CONTRACT_GAP": 4,
         "RUNTIME_ONLY_PENDING": 7
       },
-      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and a direct positive and/or negative regression; policy prose alone counts as zero coverage. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008, A-KEY-010, A-KEY-011 and authority-dependent recovery (F-DUR-013) remains CONTRACT_GAP for the authorized runtime protected component.",
+      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/oracle behavior and a direct positive and/or negative regression; policy prose alone counts as zero coverage. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008 and authority-dependent recovery execution for F-DUR-013 remain CONTRACT_GAP for the authorized runtime protected component; the static recovery phase/order model is direct-tested but real protected recovery remains runtime evidence.",
       "per_fail_id_static_mapping": {
         "A-KEY-001": "virgin_key_provisioning_policy + _test_only_oracle_virgin_key_provisioning_state protected model phase walk",
         "A-KEY-003": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
@@ -21574,8 +21844,8 @@
         "A-KEY-006": "oracle_protected_key_read ACL revalidation and oracle_protected_key_read/consumer tests",
         "A-KEY-007": "oracle_protected_key_read ADS rejection",
         "A-KEY-009": "virgin_key_provisioning_journal_schema + _test_only_oracle_virgin_key_provisioning_state revisions 1..7",
-        "A-KEY-010": "virgin recovery scope/phases/previous raw pin tests",
-        "A-KEY-011": "_test_only_oracle_key_provisioning_journal_integrated + _test_only_oracle_pre_r1_upgrade_proof + single-call protected consumption positive",
+        "A-KEY-010": "virgin_key_provisioning_policy deterministic planned commitment bytes + _test_only_oracle_virgin_key_provisioning_state staged/final KEY_WRITE_PENDING and KEY_COMMITTED rejection before publication",
+        "A-KEY-011": "fixed internal proof dispatch + _test_only_oracle_key_provisioning_journal_integrated + _test_only_oracle_pre_r1_upgrade_proof/consumption exact positive and semantic-forgery negatives",
         "B-HMAC-004": "oracle_keyed_identity_proof recomputed MAC/wrong-key rejection",
         "B-HMAC-006": "runtime_trusted_display_gate_policy + oracle_inventory_or_auth_trust + oracle_keyed_identity_proof",
         "C-FACT-003": "fact_index_reservation_journal_schema + oracle_fact_index_reserve",
@@ -21600,7 +21870,7 @@
         "F-DUR-013": "virgin/migration/native/cleanup recovery oracle matrices",
         "F-DUR-014": "oracle_migration_rollback_matrix + explicit protected rollback step raw-pin walk",
         "G-BOOT-002": "oracle_frozen_90c_pending vs oracle_dev_v2_contract_pending + bootstrap direct dev2 rejection",
-        "G-BOOT-007": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume immutable revision pins + oracle_bootstrap_expected_artifacts raw verification",
+        "G-BOOT-007": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume immutable revision pins + private _test_only_oracle_bootstrap_expected_artifacts raw verification",
         "G-BOOT-008": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume interrupted pairing/active clear recovery",
         "G-BOOT-009": "_test_only_oracle_bootstrap_resume rollback paired-output restoration",
         "G-BOOT-011": "_test_only_oracle_bootstrap_run footprint/prefix rejection",
@@ -21621,8 +21891,8 @@
         "A-KEY-006": "COVERED_STATIC",
         "A-KEY-007": "COVERED_STATIC",
         "A-KEY-009": "COVERED_STATIC",
-        "A-KEY-010": "CONTRACT_GAP",
-        "A-KEY-011": "CONTRACT_GAP",
+        "A-KEY-010": "COVERED_STATIC",
+        "A-KEY-011": "COVERED_STATIC",
         "B-HMAC-004": "COVERED_STATIC",
         "B-HMAC-006": "COVERED_STATIC",
         "C-FACT-003": "COVERED_STATIC",
@@ -22337,7 +22607,8 @@
         }
       }
     ],
-    "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target."
+    "x-access-boundary": "ACL internal immutable generation manifest. Canonical-free; no raw key/serial/target.",
+    "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
   },
   "pair_current_pointer_schema": {
     "title": "Closed sole authoritative pair current pointer",
@@ -22400,7 +22671,8 @@
         "pattern": "^[0-9a-f]{64}$"
       }
     },
-    "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record."
+    "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record.",
+    "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
   },
   "journal_transition_tables_policy": {
     "policy_id": "R2_CLOSED_JOURNAL_PHASE_EDGE_AND_ROLLBACK_STEP_TABLES",
@@ -23084,7 +23356,8 @@
         "const": true
       }
     },
-    "x-access-boundary": "ACL internal device_ref-keyed unique current pointer index. Resolves device_ref to intent_id/generation/manifest and then the intent current pointer; never a direct intents/<device_ref>.json slot. binding_digest=SHA-256(canonical V1 JSON of fields excluding binding_digest and digest_input)."
+    "x-access-boundary": "ACL internal device_ref-keyed unique current pointer index. Resolves device_ref to intent_id/generation/manifest and then the intent current pointer; never a direct intents/<device_ref>.json slot. binding_digest=SHA-256(canonical V1 JSON of fields excluding binding_digest and digest_input).",
+    "x-pointer-version-rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current."
   },
   "device_ref_addressability_policy": {
     "policy_id": "M7_DEVICE_REF_KEYED_PROTECTED_CURRENT_POINTER_INDEX",
@@ -23106,9 +23379,9 @@
       "never_public"
     ],
     "binding_digest_rule": "lowercase_hex(SHA-256(canonical V1 JSON of the closed index record excluding binding_digest and digest_input))",
-    "uniqueness_rule": "One immutable current device_ref pointer record per device_ref in the protected state root. A record for a different intent_id/generation/manifest cannot overwrite or coexist at the same device_ref path; duplicate or conflicting entries fail closed.",
-    "lookup_rule": "device_ref resolves only through the protected index path to intent_id/generation_ref/manifest_ref and then through the intent pair_current_pointer to pending/locator/tombstone. intents/<device_ref>.json is never used as an active slot.",
-    "transaction_rule": "Native CREATE/ARM, MUTATE updates, legacy migration switch and R1 cleanup journals include DEVICE_REF_CURRENT_POINTER in closed planned old/new raw output roles. The index is published/updated atomically with the intent current pointer after the generation manifest is durable, eliminated on migration rollback before activation, and mirrors CLEARED_TOMBSTONE_ONLY on cleanup. Missing, noncanonical, wrong device_ref/intent/generation/manifest/state/hash/digest, re-pinned mismatches and half-states fail closed.",
+    "uniqueness_rule": "One current slot per device_ref at intents/.pairs/<device-ref>.device-ref-current.json. Each committed pointer version is immutable; replacement occurs only through a planned old/new raw-pin journal. The current slot resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator/tombstone; retired versions cannot be rewritten or coexist as current.",
+    "lookup_rule": "device_ref resolves only through the protected device_ref current slot to intent current pointer -> generation manifest -> pending/locator/tombstone. The current slot is replaced only by planned old/new raw-pin journals; each committed pointer version remains immutable. intents/<device_ref>.json is never an active slot.",
+    "transaction_rule": "Native CREATE/ARM, MUTATE updates, legacy migration switch, protected CREATE rollback and cleanup journals include DEVICE_REF_CURRENT_POINTER together with the intent current pointer in closed planned old/new raw output roles. Publications replace one current slot through exact planned old/new raw pins after generation manifest durability; cleanup mirrors CLEARED_TOMBSTONE_ONLY. Missing, noncanonical, wrong device_ref/intent/generation/manifest/state/hash/digest, re-pinned mismatches and half-states fail closed.",
     "restart_rule": "Lookup after restart re-reads the device_ref index raw bytes, intent current pointer raw bytes and generation manifest/pending/locator; no in-memory mapping may substitute for persisted closure.",
     "oracle_cases": {
       "positive": [
