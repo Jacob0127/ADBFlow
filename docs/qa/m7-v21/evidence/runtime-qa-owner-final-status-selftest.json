@@ -1,0 +1,152 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "PASS": 28,
+    "total": 28
+  },
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-001-ACTUAL-STATUS-AND-MATRIX"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-002-EXACT-SETS-COUNTS-CURRENT-STATUS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-003-REAL-A-EVIDENCE-SCHEMA-POSITIVE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-004-B-SIM-APPROVED-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-005-B-SIM-EXECUTED-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-006-B-SIM-AUTH-NOT-WITHDRAWN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-007-B-SEAM-AUTHORIZED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-008-B-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-009-C-RESOURCE-AVAILABLE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-010-C-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-011-UNTESTED-COUNT-18"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-012-OVERALL-FULL-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-013-FULL-GATE-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-014-NO93-CLAIM-FALSE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-015-MISSING-ID"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-016-DUPLICATE-ID"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-017-A-CURRENT-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-018-A-NOT-AUTHORIZED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-019-A-SIM-EXECUTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-020-PRODUCT-PASS-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-021-EVIDENCE-B14-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-022-EVIDENCE-C5-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-023-EVIDENCE-PRODUCT-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-024-REAL-A-LABEL-MISSING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-025-SIM-LABEL-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-026-FULL-GATE-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-027-NO93-CLAIM-MISSING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-OWNER-FINAL-ST-028-HISTORICAL-B-SUBPROBE-COMPAT"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_OWNER_FINAL_STATUS_SELFTEST"
+}

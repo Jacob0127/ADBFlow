@@ -114,3 +114,12 @@ Owner Item183 选择一次性隔离 QA 资源：D-FS-004 可由独立隔离 QA W
 Harness 以 `--resource-config` 显式绑定 Item183 profile。没有配置时不运行这三个产品测试并返回 `NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE`；配置必须候选 SHA/tree 精确匹配、证据根位于 `artifacts/resource-evidence/`、无 password/token/secret 字段、profile 为 RESOURCE_READY。真实运行后 adapter 还必须返回 resource experiment envelope。symlink 不得用 junction/普通文件替代；ENOSPC 必须是隔离标记卷上的真实 filesystem error；power cut 必须有 `Stop-VM -TurnOff` 或批准 cutter、boot ID 变化、同日快照卷重启与独立 storage reorder attestation。普通目录、mock errno、进程 kill、graceful shutdown 都不能通过。
 
 Owner/ops 最小无凭据步骤与参数化脚本见 `docs/qa/m7-v21/runtime-qa-item183-ops-runbook.md` 和 `qa/m7_v21/ops/`。脚本默认 dry-run，只在 Owner/ops 显式 `-Execute -Confirm...` 时变更隔离资源；不接收/保存密码、token 或凭据，不自动改当前 host。未来新 signed v2.2/runtime 新 SHA 仍需重新执行全部适用矩阵；Item183 不豁免其他 FAIL/BLOCKED。
+
+
+## 10. Owner 最终决定：仅 A74 以真实非特权覆盖执行（覆盖 e2432 的 B 模拟批准）
+
+Owner 最新明确指示覆盖此前 e2432 的 74+14+5 Option A：当前不批准 14 项软件模拟/fault/cutpoint seams，也不批准运行 B/C；仅批准先前评估 A74，在未来最终 freeze 确认且 exact 新 runtime SHA/tree/archive 固定后执行真实非特权 Windows 检查。当前 74 项 A 全部 NOT_RUN，当前执行数 0；此前任何 B-only 设计/补充计划现为 WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION，不得实现、调用或作为当前获批/已执行证据。
+
+最终状态精确为：A74 = AUTHORIZED_FUTURE_REAL_A_ONLY / current NOT_RUN；B14 = DEFERRED_BY_OWNER / NOT_RUN / simulation_approved=false / simulation_executed=false / fault_seam_authorized=false / fault_seam_implemented=false；C5 = UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / BLOCKED / resource_available=false。总体 DEGRADED_OWNER_APPROVED_A_ONLY，owner_untested_non_a_count=19（B14+C5），current_not_run_total=88，C_current_blocked=5，current_passed=0；FULL_RUNTIME_GATE_NOT_SATISFIED，NO_93_PASS_CLAIM，不构成完整 runtime/H0/product/release/certification/API37/真机 PASS。
+
+未来 A-only 证据必须标 REAL_UNPRIVILEGED_WINDOWS，绑定最终 freeze contract/schema/commit/tree、exact runtime SHA/tree/archive、run id、candidate/harness/adapter hash、命令/seed/exit/status、sanitized stdout JSON、真实合成根 file len/SHA/lock/process/ACL/link 观察、无秘密/路径泄漏；A 中任一 FAIL 阻断该降级覆盖结论，未执行仍 NOT_RUN。B/C 不因 A 执行而改变。证据 schema/validator 拒绝 B14/C5 PASS、B 模拟已批准/已执行或 seam 授权、C 资源 available，以及 93 PASS/full runtime/product PASS。

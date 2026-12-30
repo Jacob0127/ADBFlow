@@ -1,0 +1,224 @@
+{
+  "$id": "https://adbflow.invalid/qa/m7-v21/owner-final-status.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "api37_pass": {
+      "const": false
+    },
+    "certification_pass": {
+      "const": false
+    },
+    "counts": {
+      "additionalProperties": false,
+      "properties": {
+        "A_authorized_future_real_only": {
+          "const": 74
+        },
+        "A_current_not_run": {
+          "const": 74
+        },
+        "B_current_not_run": {
+          "const": 14
+        },
+        "B_deferred_by_owner": {
+          "const": 14
+        },
+        "C_current_blocked": {
+          "const": 5
+        },
+        "C_untested_unclosed_resource_unavailable": {
+          "const": 5
+        },
+        "current_not_passed_total": {
+          "const": 93
+        },
+        "current_not_run_total": {
+          "const": 88
+        },
+        "owner_untested_non_a_count": {
+          "const": 19
+        },
+        "total": {
+          "const": 93
+        }
+      },
+      "required": [
+        "A_authorized_future_real_only",
+        "B_deferred_by_owner",
+        "C_untested_unclosed_resource_unavailable",
+        "total",
+        "owner_untested_non_a_count",
+        "A_current_not_run",
+        "B_current_not_run",
+        "current_not_run_total",
+        "C_current_blocked",
+        "current_not_passed_total"
+      ],
+      "type": "object"
+    },
+    "current_runtime_execution": {
+      "const": "NONE"
+    },
+    "decision_date": {
+      "type": "string"
+    },
+    "decision_id": {
+      "const": "OWNER-FINAL-A-ONLY-DEGRADED-2026-12-30"
+    },
+    "decision_source": {
+      "type": "string"
+    },
+    "full_runtime_gate_satisfied": {
+      "const": false
+    },
+    "full_runtime_pass": {
+      "const": false
+    },
+    "h0_pass": {
+      "const": false
+    },
+    "historical_inputs": {
+      "type": "object"
+    },
+    "items": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "authorized_future_real_execution": {
+            "type": "boolean"
+          },
+          "current_pass": {
+            "const": false
+          },
+          "execution_status": {
+            "enum": [
+              "NOT_RUN",
+              "BLOCKED"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "owner_final_class": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "owner_final_status": {
+            "enum": [
+              "AUTHORIZED_FUTURE_REAL_A_ONLY",
+              "DEFERRED_BY_OWNER",
+              "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "owner_final_class",
+          "owner_final_status",
+          "execution_status",
+          "current_pass",
+          "authorized_future_real_execution"
+        ],
+        "type": "object"
+      },
+      "maxItems": 93,
+      "minItems": 93,
+      "type": "array"
+    },
+    "kind": {
+      "const": "QA-M7-OWNER-FINAL-STATUS"
+    },
+    "no_93_pass_claim": {
+      "const": true
+    },
+    "overall_status": {
+      "const": "DEGRADED_OWNER_APPROVED_A_ONLY"
+    },
+    "owner_acceptance": {
+      "const": "DEGRADED_COVERAGE_ONLY_NOT_FULL_RUNTIME_OR_93_PASS"
+    },
+    "prior_b14_approval_status": {
+      "const": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION"
+    },
+    "product_pass": {
+      "const": false
+    },
+    "product_runtime_pass": {
+      "const": false
+    },
+    "real_device_authorization": {
+      "const": false
+    },
+    "release_pass": {
+      "const": false
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "sets": {
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 74,
+          "minItems": 74,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "B": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 14,
+          "minItems": 14,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "C": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "A",
+        "B",
+        "C"
+      ],
+      "type": "object"
+    },
+    "supersedes_prior_handoff": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "decision_id",
+    "overall_status",
+    "full_runtime_gate_satisfied",
+    "full_runtime_pass",
+    "product_runtime_pass",
+    "product_pass",
+    "h0_pass",
+    "release_pass",
+    "certification_pass",
+    "api37_pass",
+    "no_93_pass_claim",
+    "counts",
+    "sets",
+    "items"
+  ],
+  "title": "Owner final A-only degraded QA status",
+  "type": "object"
+}

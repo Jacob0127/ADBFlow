@@ -7,7 +7,7 @@
     "commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "tree": "0258de812450f0782a76f10add8bbe48f1eb0f79"
   },
-  "status": "PREPARED_NOT_RUNTIME_EXECUTED",
+  "status": "DEGRADED_OWNER_APPROVED_A_ONLY",
   "product_runtime_pass": false,
   "test_count": 93,
   "counts_by_domain": {
@@ -64,7 +64,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-002",
@@ -98,7 +107,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-003",
@@ -134,7 +152,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-004",
@@ -171,7 +198,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-005",
@@ -207,7 +243,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-006",
@@ -242,7 +287,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-007",
@@ -277,8 +331,17 @@
         "IDENTITY_DERIVE",
         "FILESYSTEM_OBSERVE"
       ],
-      "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_status": "BLOCKED",
+      "current_reason": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "C",
+      "owner_final_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE",
+      "execution_status": "BLOCKED",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "resource_available": false,
+      "forbidden_substitute_pass": true
     },
     {
       "id": "A-KEY-008",
@@ -314,7 +377,16 @@
         "IDENTITY_DERIVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-009",
@@ -353,7 +425,20 @@
         "FAULT_INJECT"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "A-KEY-010",
@@ -389,7 +474,16 @@
         "KEY_PROVISION"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-011",
@@ -425,7 +519,16 @@
         "RECOVERY_RESUME"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "A-KEY-012",
@@ -462,7 +565,16 @@
         "INTENT_LIST"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-001",
@@ -500,7 +612,16 @@
         "INVENTORY_READ"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-002",
@@ -536,7 +657,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-003",
@@ -571,7 +701,16 @@
         "BACKUP_RESTORE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-004",
@@ -609,7 +748,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-005",
@@ -645,7 +793,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-006",
@@ -682,7 +839,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-007",
@@ -721,7 +887,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-008",
@@ -757,7 +932,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-009",
@@ -794,7 +978,16 @@
         "INTENT_LIST"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "B-HMAC-010",
@@ -829,7 +1022,16 @@
         "INTENT_LIST"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-001",
@@ -866,7 +1068,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-002",
@@ -901,7 +1112,16 @@
         "PROCESS_BARRIER"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-003",
@@ -938,7 +1158,16 @@
         "PROCESS_BARRIER"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-004",
@@ -973,7 +1202,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "C-FACT-005",
@@ -1009,7 +1251,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "C-FACT-006",
@@ -1046,7 +1301,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-007",
@@ -1083,7 +1347,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-008",
@@ -1120,7 +1393,16 @@
         "PROCESS_BARRIER"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "C-FACT-009",
@@ -1158,7 +1440,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-001",
@@ -1194,7 +1485,16 @@
         "LOCAL_DISPOSE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-002",
@@ -1232,7 +1532,16 @@
         "LEGACY_MIGRATE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-003",
@@ -1268,7 +1577,16 @@
         "KEY_PROVISION"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-004",
@@ -1303,7 +1621,7 @@
         "KEY_PROVISION"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM",
+      "current_reason": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE",
       "resource_authorization": {
         "item": 183,
         "authorized": true,
@@ -1320,7 +1638,16 @@
           "current admin38 medium token without capability"
         ],
         "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
-      }
+      },
+      "historical_pre_owner_final_status": "BLOCKED",
+      "historical_pre_owner_final_reason": "OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "C",
+      "owner_final_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE",
+      "execution_status": "BLOCKED",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "resource_available": false,
+      "forbidden_substitute_pass": true
     },
     {
       "id": "D-FS-005",
@@ -1356,7 +1683,16 @@
         "INTENT_ARM"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-006",
@@ -1392,7 +1728,16 @@
         "RECOVERY_RESUME"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-007",
@@ -1428,7 +1773,16 @@
         "INTENT_ARM"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-008",
@@ -1465,7 +1819,16 @@
         "INTENT_WRITE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-009",
@@ -1495,14 +1858,23 @@
         "public_scan_clean"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM",
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
       "required_runtime_seams": [
         "INTENT_LIST",
         "LOCAL_DISPOSE",
         "LEGACY_BOOTSTRAP",
         "LEGACY_MIGRATE",
         "LOCK_ACQUIRE"
-      ]
+      ],
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "D-FS-010",
@@ -1539,8 +1911,17 @@
         "KEY_PROVISION",
         "INTENT_WRITE"
       ],
-      "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_status": "BLOCKED",
+      "current_reason": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "C",
+      "owner_final_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE",
+      "execution_status": "BLOCKED",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "resource_available": false,
+      "forbidden_substitute_pass": true
     },
     {
       "id": "D-FS-011",
@@ -1578,7 +1959,16 @@
         "INTENT_WRITE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-001",
@@ -1618,7 +2008,16 @@
         "INTENT_ARM"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-002",
@@ -1657,7 +2056,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-003",
@@ -1698,7 +2106,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-004",
@@ -1737,7 +2154,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-005",
@@ -1777,7 +2203,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-006",
@@ -1818,7 +2253,16 @@
         "PROCESS_BARRIER"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-007",
@@ -1856,7 +2300,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-008",
@@ -1895,7 +2348,16 @@
         "LEGACY_BOOTSTRAP"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-009",
@@ -1936,7 +2398,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "E-LOCK-010",
@@ -1975,7 +2446,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "F-DUR-001",
@@ -2012,7 +2492,20 @@
         "FAULT_INJECT"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-002",
@@ -2049,7 +2542,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "F-DUR-003",
@@ -2088,7 +2590,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-004",
@@ -2128,7 +2643,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-005",
@@ -2165,7 +2693,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "F-DUR-006",
@@ -2204,7 +2741,20 @@
         "LEGACY_MIGRATE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-007",
@@ -2241,7 +2791,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-008",
@@ -2278,7 +2841,7 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM",
+      "current_reason": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE",
       "resource_authorization": {
         "item": 183,
         "authorized": true,
@@ -2297,7 +2860,16 @@
           "process kill"
         ],
         "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
-      }
+      },
+      "historical_pre_owner_final_status": "BLOCKED",
+      "historical_pre_owner_final_reason": "NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM",
+      "owner_final_class": "C",
+      "owner_final_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE",
+      "execution_status": "BLOCKED",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "resource_available": false,
+      "forbidden_substitute_pass": true
     },
     {
       "id": "F-DUR-009",
@@ -2337,7 +2909,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-010",
@@ -2375,7 +2960,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "F-DUR-011",
@@ -2412,7 +3010,7 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM",
+      "current_reason": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE",
       "resource_authorization": {
         "item": 183,
         "authorized": true,
@@ -2431,7 +3029,16 @@
           "power cut without storage reorder evidence"
         ],
         "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
-      }
+      },
+      "historical_pre_owner_final_status": "BLOCKED",
+      "historical_pre_owner_final_reason": "NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM",
+      "owner_final_class": "C",
+      "owner_final_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE",
+      "execution_status": "BLOCKED",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "resource_available": false,
+      "forbidden_substitute_pass": true
     },
     {
       "id": "F-DUR-012",
@@ -2469,7 +3076,16 @@
         "FAULT_INJECT"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "F-DUR-013",
@@ -2507,7 +3123,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "F-DUR-014",
@@ -2545,7 +3170,20 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "G-BOOT-001",
@@ -2580,7 +3218,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-002",
@@ -2617,7 +3264,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-003",
@@ -2655,7 +3311,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-004",
@@ -2692,7 +3357,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-005",
@@ -2727,7 +3401,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-006",
@@ -2763,7 +3446,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-007",
@@ -2801,7 +3493,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "G-BOOT-008",
@@ -2840,7 +3545,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "G-BOOT-009",
@@ -2880,7 +3598,20 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "B",
+      "owner_final_status": "DEFERRED_BY_OWNER",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": false,
+      "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "fault_seam_authorized": false,
+      "fault_seam_implemented": false,
+      "prior_e2432_simulation_approval": "SUPERSEDED_WITHDRAWN_STOPPED"
     },
     {
       "id": "G-BOOT-010",
@@ -2916,7 +3647,16 @@
         "TRUST_CONSUME"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-011",
@@ -2951,7 +3691,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "G-BOOT-012",
@@ -2988,7 +3737,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-001",
@@ -3029,7 +3787,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-002",
@@ -3068,7 +3835,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-003",
@@ -3107,7 +3883,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-004",
@@ -3146,7 +3931,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-005",
@@ -3185,7 +3979,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-MIG-006",
@@ -3226,7 +4029,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-TIME-001",
@@ -3267,7 +4079,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-TIME-002",
@@ -3307,7 +4128,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-TIME-003",
@@ -3345,7 +4175,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-CONS-001",
@@ -3385,7 +4224,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-CONS-002",
@@ -3425,7 +4273,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-PUB-001",
@@ -3464,7 +4321,16 @@
         "PROCESS_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-CLEAN-001",
@@ -3502,7 +4368,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-CLEAN-002",
@@ -3542,7 +4417,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     },
     {
       "id": "H-KEY-001",
@@ -3581,7 +4465,16 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "NOT_RUN",
-      "current_reason": "NEEDS_RUNTIME_SEAM"
+      "current_reason": "AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN",
+      "historical_pre_owner_final_status": "NOT_RUN",
+      "historical_pre_owner_final_reason": "NEEDS_RUNTIME_SEAM",
+      "owner_final_class": "A",
+      "owner_final_status": "AUTHORIZED_FUTURE_REAL_A_ONLY",
+      "execution_status": "NOT_RUN",
+      "current_pass": false,
+      "authorized_future_real_execution": true,
+      "authorization_condition": "FINAL_FREEZE_CONFIRMATION_AND_EXACT_NEW_RUNTIME_SHA",
+      "evidence_label_future": "REAL_UNPRIVILEGED_WINDOWS"
     }
   ],
   "item183_resource_authorization": {
@@ -3594,5 +4487,48 @@
       "F-DUR-008": "ISOLATED_VM_ENOSPC",
       "F-DUR-011": "ISOLATED_VM_POWER_CUT_REORDER"
     }
+  },
+  "preparation_status": "PREPARED_NOT_RUNTIME_EXECUTED",
+  "owner_final_decision": {
+    "decision_id": "OWNER-FINAL-A-ONLY-DEGRADED-2026-12-30",
+    "source": "Owner latest explicit instruction relayed through PM/lead handoff",
+    "supersedes_prior_handoff": "e2432 prior 74+14+5 Option A B-supplement approval",
+    "prior_b14_approval_status": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+    "authorized_scope": "A74 only: future real nonprivileged Windows checks after final freeze confirmation and exact new runtime SHA",
+    "not_authorized": "B14 software fault/cutpoint simulation or seams; C5 real privileged/hardware resources; any current runtime execution",
+    "current_runtime_execution": "NONE",
+    "owner_acceptance": "DEGRADED_COVERAGE_ONLY_NOT_FULL_RUNTIME_OR_93_PASS"
+  },
+  "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+  "overall_flags": {
+    "full_runtime_gate_satisfied": false,
+    "full_runtime_pass": false,
+    "product_runtime_pass": false,
+    "product_pass": false,
+    "h0_pass": false,
+    "release_pass": false,
+    "certification_pass": false,
+    "api37_pass": false,
+    "no_93_pass_claim": true,
+    "owner_approved_degraded_a_only": true,
+    "current_executed_count": 0,
+    "current_pass_count": 0
+  },
+  "final_owner_counts": {
+    "A_authorized_future_real_only": 74,
+    "B_deferred_by_owner": 14,
+    "C_untested_unclosed_resource_unavailable": 5,
+    "total": 93,
+    "owner_untested_non_a_count": 19,
+    "A_current_not_run": 74,
+    "B_current_not_run": 14,
+    "current_not_run_total": 88,
+    "C_current_blocked": 5,
+    "current_not_passed_total": 93
+  },
+  "final_status_policy": {
+    "A": "AUTHORIZED_FUTURE_REAL_A_ONLY / current NOT_RUN after exact runtime and freeze confirmation",
+    "B": "DEFERRED_BY_OWNER / NOT_RUN; simulation approval withdrawn; no seam",
+    "C": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / BLOCKED"
   }
 }

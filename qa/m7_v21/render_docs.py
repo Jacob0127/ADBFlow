@@ -31,6 +31,8 @@ def main() -> int:
         f"| authority | {code(matrix['authority']['commit'])} / tree {code(matrix['authority']['tree'])} |",
         f"| count | {matrix['test_count']}；P0 {priority['P0']}，P1 {priority['P1']} |",
         f"| current status | {dict(sorted(status.items()))} |",
+        f"| overall owner-final status | {matrix.get('overall_status', matrix['status'])} |",
+        f"| owner-final counts | {matrix.get('final_owner_counts', {})} |",
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",
@@ -56,9 +58,10 @@ def main() -> int:
         for case in (item for item in cases if item["domain"] == domain):
             lines.extend(
                 [
-                    f"### {case['id']} · {case['priority']} · {case['current_status']}",
+                    f"### {case['id']} · {case['priority']} · {case['current_status']} · {case.get('owner_final_class', 'A')} · {case.get('owner_final_status', 'HISTORICAL')}",
                     "",
                     f"**{case['title']}**",
+                    f"- Owner final class/status: {case.get('owner_final_class')} / {case.get('owner_final_status')} / execution={case.get('execution_status')} / current_pass={case.get('current_pass')}",
                     "",
                     f"- QA-PLAN v1.3 映射：{'; '.join(case['qa_plan_v1_3_refs'])}",
                     f"- 合同条款：{', '.join(code(item) for item in case['contract_clauses'])}",

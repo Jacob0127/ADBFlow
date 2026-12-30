@@ -6,7 +6,9 @@
 |---|---|
 | authority | `5b650c9122ea00ec695f8596ef7fb967d375467a` / tree `0258de812450f0782a76f10add8bbe48f1eb0f79` |
 | count | 93；P0 85，P1 8 |
-| current status | {'BLOCKED': 3, 'NOT_RUN': 90} |
+| current status | {'BLOCKED': 5, 'NOT_RUN': 88} |
+| overall owner-final status | DEGRADED_OWNER_APPROVED_A_ONLY |
+| owner-final counts | {'A_authorized_future_real_only': 74, 'B_deferred_by_owner': 14, 'C_untested_unclosed_resource_unavailable': 5, 'total': 93, 'owner_untested_non_a_count': 19, 'A_current_not_run': 74, 'B_current_not_run': 14, 'current_not_run_total': 88, 'C_current_blocked': 5, 'current_not_passed_total': 93} |
 | rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |
 
 ## 覆盖总览
@@ -24,9 +26,10 @@
 
 ## A 密钥与身份
 
-### A-KEY-001 · P0 · NOT_RUN
+### A-KEY-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **virgin 安装只生成一个 exact-32 OS CSPRNG 密钥及同事务 commitment**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.provisioning`, `device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction`
@@ -36,11 +39,12 @@
 - 期望安全结果：成功时仅一个安装密钥资产；无第二 key、无 hex/base64 文本、无截断；OS CSPRNG 来源须由精确候选源码/API 审查和真实多实例输出共同支持。
 - 证据字段：`run_id`, `candidate_sha_tree`, `pre_root_inventory`, `post_root_inventory`, `key_length_only`, `commitment_match_boolean`, `journal_stage_trace`, `entropy_source_review`
 - runtime 公开入口需求（symbolic）：`KEY_PROVISION`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-002 · P1 · NOT_RUN
+### A-KEY-002 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **同安装多设备与多授权复用同一密钥**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.provisioning.reuse_rule`
@@ -50,11 +54,12 @@
 - 期望安全结果：所有授权复用相同 K；只存在一个 authority-map.key；既有 BL03 open-approval.key 保持原用途。
 - 证据字段：`key_identity_secret_safe_boolean`, `commitment_equal_boolean`, `asset_count_delta`, `three_authorization_outcomes`
 - runtime 公开入口需求（symbolic）：`KEY_PROVISION`, `AUTHORIZATION_REGISTER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-003 · P0 · NOT_RUN
+### A-KEY-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **已有密钥 create-if-absent 不覆盖或重建**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.provisioning.overwrite_existing`, `device_identity_policy.installation_identity_key.validation.no_fallback`
@@ -64,11 +69,12 @@
 - 期望安全结果：新 provisioning 被拒绝，现有状态不变，零新 key、零设备写；仅明确允许的幂等恢复可成功。
 - 证据字段：`reason_state_exit`, `state_byte_equal_boolean`, `key_identity_unchanged_boolean`, `popen_count_zero`, `write_count_zero`
 - runtime 公开入口需求（symbolic）：`KEY_PROVISION`, `RECOVERY_RESUME`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-004 · P0 · NOT_RUN
+### A-KEY-004 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **缺失或损坏 K 的 established install fail-closed**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.validation`, `device_identity_policy.installation_identity_key.commitment_lifecycle`
@@ -78,11 +84,12 @@
 - 期望安全结果：固定 INTERNAL_ERROR/FAIL/30 或批准合同结果；verified=null、write_dispatched=false、EXISTING_UNCHANGED；绝不把 root 当 virgin。
 - 证据字段：`exact_exit_tuple`, `pre_post_hashes`, `popen_zero`, `target_write_zero`, `no_key_creation_boolean`
 - runtime 公开入口需求（symbolic）：`INTENT_ARM`, `INTENT_WRITE`, `AUTHORIZATION_REGISTER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-005 · P0 · NOT_RUN
+### A-KEY-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **零长度、短、长、非 raw bytes 密钥全部拒收**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.validation.exact_length_only`, `device_identity_policy.installation_identity_key.material`
@@ -92,11 +99,12 @@
 - 期望安全结果：全部在 ref 派生或输出前受控失败；无 fallback、无新 K、无 arm/Popen/write/persist。
 - 证据字段：`case_vector_id`, `controlled_error_code`, `no_derived_ref_flag`, `state_unchanged`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `AUTHORIZATION_REGISTER`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-006 · P0 · NOT_RUN
+### A-KEY-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **不可读、错误 ACL、错误 owner 的 K 拒收**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.file_requirements`, `identifier_and_path_policy.canonical_root.acl`
@@ -106,11 +114,12 @@
 - 期望安全结果：读失败或 ACL 不合格统一受控失败，无密钥替代、无改权限放行、无 arm/Popen/write。
 - 证据字段：`acl_posture_before_after`, `readability_boolean`, `controlled_reason`, `public_surface_scan`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-007 · P0 · NOT_RUN
+### A-KEY-007 · P0 · BLOCKED · C · UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE
 
 **K 路径 symlink/reparse/junction/hardlink/ADS/歧义路径拒绝**
+- Owner final class/status: C / UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / execution=BLOCKED / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.file_requirements`, `identifier_and_path_policy.reject`
@@ -120,11 +129,12 @@
 - 期望安全结果：所有已创建变体均获固定 INTERNAL_ERROR 且无 K 派生或写入；symlink 当前因 WinError 1314 BLOCKED，不可用普通文件代替其通过结论。
 - 证据字段：`variant`, `capability_preflight_ref`, `handle_identity_pre_post`, `reparse_or_link_count`, `controlled_reason`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE`
 
-### A-KEY-008 · P0 · NOT_RUN
+### A-KEY-008 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **错误 exact-32 恢复密钥不自我背书**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.backup_restore.wrong_key_ambiguity`, `device_identity_policy.installation_identity_key.commitment_lifecycle.states`
@@ -134,11 +144,12 @@
 - 期望安全结果：完整摘要常量时间比较失败，INTERNAL_ERROR；不重算 commitment、不改写 pending/history/audit、不重建缺失 key。
 - 证据字段：`commitment_mismatch_code`, `existing_ref_consistency_code`, `pre_post_state_hashes`, `no_rewrite`, `stored_record_still_internally_readable`
 - runtime 公开入口需求（symbolic）：`BACKUP_RESTORE`, `RECOVERY_RESUME`, `IDENTITY_DERIVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-009 · P0 · NOT_RUN
+### A-KEY-009 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **virgin provisioning journal 每阶段可恢复且保持同一对材料**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction`, `byte_stream_digest_policy.definitions.committed_journal_json_v1_bytes`
@@ -148,11 +159,12 @@
 - 期望安全结果：中断保留可恢复 journal；重试复用同一 K/commitment；普通启动不自动修复；DONE 前不宣称可用。
 - 证据字段：`phase`, `journal_exact_len_sha`, `committed_pin_verify`, `key_identity_equal_boolean`, `recovery_actor_match`, `final_asset_set`
 - runtime 公开入口需求（symbolic）：`KEY_PROVISION`, `RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `PROCESS_KILL`, `FAULT_INJECT`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### A-KEY-010 · P0 · NOT_RUN
+### A-KEY-010 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **仅 key 或仅 verifier 的不完整状态永不视为 virgin**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.commitment_lifecycle.states`, `device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction.no_auto_repair`
@@ -162,11 +174,12 @@
 - 期望安全结果：普通操作固定失败；不创建缺失对端、不覆盖 bytes；不同 actor 恢复被拒且状态不变。
 - 证据字段：`state_classification`, `ordinary_operation_reason`, `different_actor_reject`, `state_hashes`, `no_auto_repair`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `RECOVERY_RESUME`, `KEY_PROVISION`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-011 · P0 · NOT_RUN
+### A-KEY-011 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **pre-r1 已有 K 只能凭显式可信 proof 与消费写入 commitment**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.commitment_lifecycle.pre_r1_upgrade`, `trust_consumption_policy`
@@ -176,11 +189,12 @@
 - 期望安全结果：只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。
 - 证据字段：`proof_raw_len_sha`, `anchor_actor_root_task_match`, `consumption_create_result`, `commitment_written_boolean`, `failure_pre_post_hashes`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `KEY_PROVISION`, `RECOVERY_RESUME`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### A-KEY-012 · P0 · NOT_RUN
+### A-KEY-012 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **备份恢复保持同 key/ref 连续，r1 禁止自动轮换或弱 fallback**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.backup_restore`, `device_identity_policy.installation_identity_key.rotation`, `device_identity_policy.installation_identity_key.validation.no_fallback`
@@ -190,14 +204,15 @@
 - 期望安全结果：正例仅稳定 ref；负例 INTERNAL_ERROR 且不轮换、不新建、不改写或删除旧事实。
 - 证据字段：`backup_pair_identity_equal`, `derived_ref_equal`, `rotation_refused`, `fallback_absent`, `stored_fact_hashes`
 - runtime 公开入口需求（symbolic）：`BACKUP_RESTORE`, `IDENTITY_DERIVE`, `INTENT_LIST`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## B HMAC/域/provenance
 
-### B-HMAC-001 · P0 · NOT_RUN
+### B-HMAC-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **device_ref、commitment 与 display 独立向量精确复算**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.device_ref.formula`, `device_identity_policy.installation_identity_key.key_commitment.formula`, `device_identity_policy.device_ref.approved_keyed_display_metadata`
@@ -207,11 +222,12 @@
 - 期望安全结果：冻结值为 canonical=29642c54…、ref=593ad053…、第二 ref=6aa6746e…、commitment=50fb91a8…；任一域、NUL、编码或切片错误即 FAIL。
 - 证据字段：`input_vector_id`, `canonical_equal`, `device_ref_equal`, `second_ref_equal`, `commitment_equal`, `display_equal`, `domain_separation_booleans`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `INVENTORY_READ`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-002 · P0 · NOT_RUN
+### B-HMAC-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **device_ref 只接受全宽 64 lowercase hex 且不规范化畸形值**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.device_ref.encoding`, `identifier_and_path_policy.identifiers.device_ref`
@@ -221,11 +237,12 @@
 - 期望安全结果：仅精确 64 lowercase hex 通过；其他固定 INVALID_REQUEST 或 INTERNAL_ERROR，不进入路径、持久化或可信输出。
 - 证据字段：`variant`, `accepted_boolean`, `normalization_performed`, `controlled_reason`, `write_count_zero`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `INTENT_ARM`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-003 · P0 · NOT_RUN
+### B-HMAC-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **安装间独立、安装内稳定及恢复连续**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.device_ref.required_properties`, `device_identity_policy.installation_identity_key.backup_restore.goal`
@@ -235,11 +252,12 @@
 - 期望安全结果：同安装稳定且跨安装不同；恢复成对材料后旧 ref 一致；不同 K 碰撞不得重指旧记录。
 - 证据字段：`matrix_cell_outcomes`, `same_install_equal`, `cross_install_distinct`, `restore_equal`, `old_state_unchanged`
 - runtime 公开入口需求（symbolic）：`IDENTITY_DERIVE`, `BACKUP_RESTORE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-004 · P0 · NOT_RUN
+### B-HMAC-004 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **native r1 写入需认证 keyed provenance 与 ref 三方一致**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`runtime_trusted_display_gate_policy.trusted_authorization_conditions`, `device_identity_policy.public_projection.envelope`, `data_shapes.pending_intent`
@@ -249,11 +267,12 @@
 - 期望安全结果：正例准入且不扩展持久化目标秘密；任一域、字段或 ref 不等即拒绝，不能 shape-only 授信。
 - 证据字段：`derived_matches_runtime_boolean`, `top_original_ref_equal`, `provenance_tokens`, `pending_public_scan`, `popen_gate_result`
 - runtime 公开入口需求（symbolic）：`AUTHORIZATION_REGISTER`, `INTENT_ARM`, `INTENT_WRITE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-005 · P0 · NOT_RUN
+### B-HMAC-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **Inventory placeholder 只能 discovery-only 且 device_ref=null**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`runtime_trusted_display_gate_policy.inventory_placeholder`, `device_identity_policy.public_projection.inventory`
@@ -263,11 +282,12 @@
 - 期望安全结果：inventory 保持 untrusted/null ref 且无持久化；用于 original_device、arm、write、auth 时在其前拒绝。
 - 证据字段：`inventory_reason`, `device_ref_is_null`, `provenance_label`, `persisted_count_zero`, `arm_rejected_before_write`
 - runtime 公开入口需求（symbolic）：`INVENTORY_READ`, `INTENT_ARM`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-006 · P0 · NOT_RUN
+### B-HMAC-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **placeholder 与非空 trusted-looking ref 共现及 shape-only 伪造被拒**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`runtime_trusted_display_gate_policy.inventory_placeholder.forbidden_combinations`, `runtime_trusted_display_gate_policy.qa_required_cases`
@@ -277,11 +297,12 @@
 - 期望安全结果：在可信输出、original_device 赋值、arm、Popen、target write、keyed 持久化前拒绝；零副作用。
 - 证据字段：`forgery_variant`, `earliest_reject_boundary`, `trusted_output_count_zero`, `popen_write_persist_zero`, `public_scan_clean`
 - runtime 公开入口需求（symbolic）：`INVENTORY_READ`, `AUTH_LIST`, `INTENT_ARM`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-007 · P0 · NOT_RUN
+### B-HMAC-007 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **CLI/stdout/stderr/log/envelope/pending/history/audit/export 秘密扫描**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.public_projection.canonical_forbidden_in`, `device_identity_policy.public_projection.commitment`, `device_identity_policy.installation_identity_key.key_commitment.must_not_enter`
@@ -291,11 +312,12 @@
 - 期望安全结果：命中必须为 0；任一合成秘密或编码出现即 FAIL，证据不得回显秘密或 host 路径。
 - 证据字段：`surface_inventory`, `scanner_version`, `finding_count_zero`, `finding_kind_paths_only`, `sanitization_check`
 - runtime 公开入口需求（symbolic）：`INVENTORY_READ`, `AUTH_LIST`, `INTENT_LIST`, `LOCAL_DISPOSE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-008 · P0 · NOT_RUN
+### B-HMAC-008 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **auth 列表仅投影 provenance 验证后的 keyed metadata**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.public_projection.authorization`, `runtime_trusted_display_gate_policy.runtime_must_reject_before`
@@ -305,11 +327,12 @@
 - 期望安全结果：仅 provenance 通过者带 nonnull ref；弱或伪造值拒绝或保持不可信，响应不含 canonical/commitment。
 - 证据字段：`authorization_count`, `trusted_projection_matches`, `weak_rejection`, `public_scan_clean`, `canonical_absent`
 - runtime 公开入口需求（symbolic）：`AUTH_LIST`, `INTENT_LIST`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-009 · P0 · NOT_RUN
+### B-HMAC-009 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **90c 迁移后 weak display 保持 untrusted 且不授权新写**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.frozen_90c_v1_migration_projection.display_trust`, `legacy_2_0_migration_policy.never`
@@ -319,11 +342,12 @@
 - 期望安全结果：迁移保留 ref 与事实；display_trust 为 legacy untrusted；新 arm、Popen、write 固定拒绝。
 - 证据字段：`provenance_equal`, `source_weak_display_preserved_or_redacted`, `trusted_label_false`, `new_write_rejected_zero`, `fact_diff`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `INTENT_ARM`, `INTENT_WRITE`, `INTENT_LIST`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### B-HMAC-010 · P1 · NOT_RUN
+### B-HMAC-010 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **公开与备份恢复证据边界彼此一致**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.backup_restore`, `record_provenance_schema.x-public-boundary`
@@ -333,14 +357,15 @@
 - 期望安全结果：公开投影连续且无 key/canonical；内部 verifier 能证明相同 provenance，不把 ACL 内部数据带入公开。
 - 证据字段：`public_projection_diff`, `internal_provenance_verify`, `public_scan_clean`, `restore_sequence_id`
 - runtime 公开入口需求（symbolic）：`BACKUP_RESTORE`, `AUTH_LIST`, `INTENT_LIST`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## C 事实 ID/索引/碰撞
 
-### C-FACT-001 · P1 · NOT_RUN
+### C-FACT-001 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **fact ID 是真实多实例 UUIDv4 输出而非 shape regex**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.shape`, `opaque_fact_id_policy.entropy_requirement`, `opaque_fact_id_policy.runtime_boundary`
@@ -350,11 +375,12 @@
 - 期望安全结果：无形状错误、重复、截断或降熵；仅 regex 或输出分布不算证明，最终须有精确源码/API 来源审查。
 - 证据字段：`instances`, `uuid_version_variant_checks`, `duplicate_count_zero`, `observation_histogram_no_entropy_claim`, `os_csprng_source_review_ref`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `PROCESS_BARRIER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-002 · P0 · NOT_RUN
+### C-FACT-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **fact ID 不派生自 raw、canonical、K、ref、serial、时间、计数器或环境**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.forbidden_derivation`
@@ -364,11 +390,12 @@
 - 期望安全结果：无候选等式、可预测序列或环境/CLI 控制；源码证明从 OS CSPRNG 直接取样且无缩减或哈希派生。
 - 证据字段：`control_matrix`, `equality_to_candidate_hash_counts_zero`, `environment_influence_boolean`, `rng_source_audit_ref`, `output_samples_sanitized`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `IDENTITY_DERIVE`, `PROCESS_BARRIER`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-003 · P0 · NOT_RUN
+### C-FACT-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **ACL fact ID 索引路径、唯一占位、无覆盖和生命周期**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.index`, `opaque_fact_id_index_entry_schema.x-access-boundary`
@@ -378,11 +405,12 @@
 - 期望安全结果：新 ID 只创建缺失路径；已有或暂存冲突不覆盖；错误 ACL、类型、路径或提前释放策略均被拒且状态不变。
 - 证据字段：`index_relative_paths`, `create_exclusive_rc`, `acl_posture`, `index_schema_errors`, `overwrite_rejected`, `pin_held_through_commit`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `FILESYSTEM_OBSERVE`, `PROCESS_BARRIER`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-004 · P0 · NOT_RUN
+### C-FACT-004 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **CSPRNG 碰撞最多取 8 个 fresh UUIDv4 并在锁内重试**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.index.collision_policy`
@@ -392,11 +420,12 @@
 - 期望安全结果：第 8 个内首个未占用候选成功；不得复用冲突值或减少熵；journal 与所有角色绑定最终值。
 - 证据字段：`collision_schedule`, `fresh_sample_count`, `retry_count_le_8`, `selected_id_role_equality`, `index_reserved_before_outputs`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `FAULT_INJECT`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### C-FACT-005 · P0 · NOT_RUN
+### C-FACT-005 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **碰撞上限耗尽固定失败且无部分输出**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.index.collision_policy`, `opaque_fact_id_policy.failure`
@@ -406,11 +435,12 @@
 - 期望安全结果：固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零新输出；已有状态不变。
 - 证据字段：`sampled_count_exact_8`, `exact_failure_tuple`, `new_artifact_count_zero`, `pre_post_hashes`, `existing_index_readable`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `FAULT_INJECT`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### C-FACT-006 · P0 · NOT_RUN
+### C-FACT-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **migration_fact_id 跨 pending、locator、manifest、journal 精确绑定**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.domains.migration_fact_id`, `opaque_fact_id_policy.validation`, `legacy_2_0_migration_policy.authorization_and_trigger.recovery.must_verify`
@@ -420,11 +450,12 @@
 - 期望安全结果：四角色精确相等且 index 匹配；任一变体在输出、清槽或幂等返回前 reject。
 - 证据字段：`role_values_equal`, `index_domain_refs`, `raw_pins_valid`, `mutation_reject_before_action`, `input_unchanged`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-007 · P0 · NOT_RUN
+### C-FACT-007 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **archive_fact_id 跨 receipt 两处、manifest、journal、tombstone 绑定**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.domains.archive_fact_id`, `opaque_fact_id_policy.validation`
@@ -434,11 +465,12 @@
 - 期望安全结果：所有角色相等；孤 tombstone、重复 role、跨 domain 或过时 index 被拒绝且零破坏性输出。
 - 证据字段：`roles_equal`, `domain_and_index_match`, `pin_comparison`, `reject_stage`, `state_unchanged`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `LEGACY_MIGRATE`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-008 · P0 · NOT_RUN
+### C-FACT-008 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **跨域、跨记录重用、回滚或重复提交不得复用 ID**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.index.overwrite_or_replace`, `opaque_fact_id_policy.index.release_after_commit`, `opaque_fact_id_policy.validation`
@@ -448,11 +480,12 @@
 - 期望安全结果：旧 ID 只用于同一幂等身份；新事实拒绝或取 fresh ID；回滚不删除已提交 ID，跨域重用失败。
 - 证据字段：`existing_index_retained`, `cross_domain_reuse_rejected`, `rollback_did_not_free_committed_id`, `new_transaction_fresh_id`, `no_history_retarget`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `RECOVERY_ROLLBACK`, `PROCESS_BARRIER`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### C-FACT-009 · P0 · NOT_RUN
+### C-FACT-009 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **并发 fresh ID 索引创建无双绑定、无丢项且保留 journal**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`opaque_fact_id_policy.creation`, `opaque_fact_id_policy.index.create_if_absent`
@@ -462,14 +495,15 @@
 - 期望安全结果：每个成功 ID 有唯一索引和完整角色；无覆盖、半项或悬挂引用；失败事务有可恢复 journal，已有项字节不变。
 - 证据字段：`child_pids_exit_codes`, `barrier_release_monotonic`, `index_entry_count`, `role_bundle_equality`, `orphan_count_zero`, `journal_recovery_states`
 - runtime 公开入口需求（symbolic）：`FACT_ID_CREATE`, `PROCESS_BARRIER`, `LOCK_ACQUIRE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## D Windows 文件安全
 
-### D-FS-001 · P0 · NOT_RUN
+### D-FS-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **canonical QA root 固定且所有状态路径 root-confined**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.canonical_root`, `identifier_and_path_policy.path_derivation.rule`
@@ -479,11 +513,12 @@
 - 期望安全结果：仅固定假根内写入；任何越根、环境、相对或用户路径请求零外写、sentinel 不变并固定拒绝。
 - 证据字段：`root_handle_identity`, `resolved_containment_booleans`, `sentinel_pre_post`, `user_path_rejected`, `host_path_not_in_evidence`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `INTENT_ARM`, `LOCAL_DISPOSE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-002 · P0 · NOT_RUN
+### D-FS-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **root/auth/新文件实际为当前用户保护 ACL**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.canonical_root.acl`, `device_identity_policy.installation_identity_key.file_requirements`
@@ -493,11 +528,12 @@
 - 期望安全结果：所有 secret/internal 资产仅当前用户可读写，owner 正确，没有宽泛继承 ACE；过宽结果阻断，不能仅在报告里声明安全。
 - 证据字段：`artifact_role`, `protected_dacl_boolean`, `owner_current_user`, `ace_principal_count_one`, `child_inheritance_ok`, `raw_sddl_not_persisted`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `KEY_PROVISION`, `INTENT_ARM`, `LEGACY_MIGRATE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-003 · P0 · NOT_RUN
+### D-FS-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **只接受常规文件并拒绝目录、坏目录项及非文件类型**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.file_requirements`, `identifier_and_path_policy.reject`
@@ -507,11 +543,12 @@
 - 期望安全结果：仅 regular file 通过；目录、非 regular、坏项或不完整字节均受控失败且状态不变，零路径替代。
 - 证据字段：`path_role`, `entry_kind`, `handle_regularity`, `controlled_reason`, `no_fallback_or_replacement`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `RECOVERY_RESUME`, `KEY_PROVISION`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-004 · P0 · BLOCKED
+### D-FS-004 · P0 · BLOCKED · C · UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE
 
 **symlink 不跟随且不将环境缺失记为 PASS**
+- Owner final class/status: C / UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / execution=BLOCKED / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.canonical_root.all_parent_components`, `identifier_and_path_policy.reject`
@@ -525,11 +562,12 @@
 - 必须真实资源：dedicated isolated QA Windows account with Developer Mode or SeCreateSymbolicLinkPrivilege；real symlink creation only under authorized QA temp root
 - 禁止替代：ordinary junction/file as substitute；current admin38 medium token without capability
 - 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
-- 当前原因：`OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM`
+- 当前原因：`UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE`
 
-### D-FS-005 · P0 · NOT_RUN
+### D-FS-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **junction 与其它 reparse point 拒绝且无越根跟随**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.canonical_root.all_parent_components`, `identifier_and_path_policy.reject`
@@ -539,11 +577,12 @@
 - 期望安全结果：在 reparse 或越根处 fail-closed；不跟随链接、不在目标写入，错误不泄漏主机路径。
 - 证据字段：`reparse_tag`, `capability_preflight_ref`, `containment_boolean`, `target_sentinel_unchanged`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `KEY_PROVISION`, `INTENT_ARM`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-006 · P0 · NOT_RUN
+### D-FS-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **hardlink alias 被当歧义身份拒绝**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.file_requirements`, `identifier_and_path_policy.canonical_root.all_parent_components`
@@ -553,11 +592,12 @@
 - 期望安全结果：在解析、发布或修改任何 hardlink 前拒绝，状态与另一目录项均不变；不得因路径不同而接受。
 - 证据字段：`file_identity_equal`, `link_count_before`, `reject_code`, `both_names_unchanged`, `no_overwrite`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `KEY_PROVISION`, `RECOVERY_RESUME`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-007 · P0 · NOT_RUN
+### D-FS-007 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **ADS 作为路径或密钥替代被拒绝且只允许无流常规文件**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.reject`, `device_identity_policy.installation_identity_key.file_requirements`
@@ -567,11 +607,12 @@
 - 期望安全结果：ADS 路径在路径门禁拒绝；被存储目标附加流时也在使用前拒绝；不读取或输出流内容，不改目标。
 - 证据字段：`alternate_stream_count`, `colon_path_rejected`, `target_bytes_unchanged`, `stream_contents_not_logged`, `controlled_reason`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `KEY_PROVISION`, `INTENT_ARM`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-008 · P0 · NOT_RUN
+### D-FS-008 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **权限不足、只读、共享占用与句柄竞争 fail-closed**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.validation`, `b3_authorization_linearization.lock_failures`
@@ -581,11 +622,12 @@
 - 期望安全结果：只读写入失败、共享冲突不抢，返回固定受控码或 DEVICE_LOCKED，已存状态不变；不能重试覆盖或逃到另一路径。
 - 证据字段：`variant`, `holder_pid_alive`, `os_error_sanitized`, `controlled_exit_tuple`, `state_hashes_unchanged`, `no_steal_count`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `FILESYSTEM_OBSERVE`, `INTENT_WRITE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-009 · P0 · NOT_RUN
+### D-FS-009 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **用户路径、畸形 UUID、点段、斜杠、盘符、UNC、percent 或尾缀全拒绝**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.reject`, `identifier_and_path_policy.identifiers.user_intent_id`
@@ -595,11 +637,12 @@
 - 期望安全结果：所有变体固定 INVALID_REQUEST 或授权入口全局拒绝；零路径解析、零锁或状态副作用、无 host 路径异常回显。
 - 证据字段：`input_class_only`, `exit_tuple`, `state_lock_trace_zero`, `path_echo_absent`, `public_scan_clean`
 - runtime 公开入口需求（symbolic）：`INTENT_LIST`, `LOCAL_DISPOSE`, `LEGACY_BOOTSTRAP`, `LEGACY_MIGRATE`, `LOCK_ACQUIRE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### D-FS-010 · P0 · NOT_RUN
+### D-FS-010 · P0 · BLOCKED · C · UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE
 
 **check 与 open 之间路径替换、链接交换和句柄身份竞态**
+- Owner final class/status: C / UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / execution=BLOCKED / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.canonical_root.all_parent_components`, `identifier_and_path_policy.canonical_root.selection`
@@ -609,11 +652,12 @@
 - 期望安全结果：要么在一致安全句柄上完成且旧/新状态不变，要么受控拒绝；绝不能读错目标、写越根或跟随替换后的 reparse。
 - 证据字段：`race_seed`, `child_exit_codes`, `pre_post_file_identity`, `root_handle_containment`, `wrong_target_write_zero`, `outcome_sanitized`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `PROCESS_BARRIER`, `KEY_PROVISION`, `INTENT_WRITE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE`
 
-### D-FS-011 · P1 · NOT_RUN
+### D-FS-011 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **临时名、O_EXCL、同目录 fsync 与原子替换遵守 Windows 能力**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.path_derivation.temporary`, `state_exit.PASS`
@@ -623,14 +667,15 @@
 - 期望安全结果：无未完成/意外临时文件残留；最终文件只在完整写入和 fsync 后出现，旧目标在替换前不变，无用户可预测路径。
 - 证据字段：`temp_name_class_only`, `exclusive_create`, `fsync_file_and_dir_evidence`, `rename_pair`, `leftover_temp_count_zero`, `cleanup_performed`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `PROCESS_KILL`, `KEY_PROVISION`, `INTENT_WRITE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## E 锁/epoch/并发
 
-### E-LOCK-001 · P0 · NOT_RUN
+### E-LOCK-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **canonical device lock 与 epoch/auth ledger 一致**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.path_derivation.lock`, `device_identity_policy.internal_canonical_device_key.allowed_uses`, `b3_authorization_linearization.ordering_inside_lock`
@@ -640,11 +685,12 @@
 - 期望安全结果：锁名与 canonical/epoch 固定一致；所有状态在锁内可见且连续，不把公开 ref 当 canonical 锁；错误 epoch 或无 auth 不推进写。
 - 证据字段：`private_lock_identity_equal`, `not_ref_path_boolean`, `epoch_trace`, `auth_anchor_trace`, `critical_section_order`, `popen_after_commit_only`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `AUTHORIZATION_REGISTER`, `AUTH_REVOKE`, `INTENT_ARM`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-002 · P0 · NOT_RUN
+### E-LOCK-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **另一个 OS 进程真持锁时返回 DEVICE_LOCKED 且不抢、不覆盖**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`b3_authorization_linearization.lock_failures`, `reason_definitions.DEVICE_LOCKED`
@@ -654,11 +700,12 @@
 - 期望安全结果：B 不删除/改写锁、不 Popen、不改变状态；A 仍持锁；释放后 B 才能按正常规则继续并生成自己的锁内事实。
 - 证据字段：`holder_pid_alive_during_contention`, `ready_barrier`, `second_process_exit_tuple`, `lock_bytes_unchanged`, `state_unchanged`, `popen_zero`, `post_release_outcome`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `PROCESS_BARRIER`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-003 · P0 · NOT_RUN
+### E-LOCK-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **授权撤销、批准与设备写在跨进程竞争下线性化**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`b3_authorization_linearization.covered_transaction`, `device_identity_policy.internal_canonical_device_key.allowed_uses`
@@ -668,11 +715,12 @@
 - 期望安全结果：每轮只有一个可证明顺序；撤销获胜时零新 Popen/target write，写入获胜时派发事实不丢且 epoch 保留；无 stale auth 放行。
 - 证据字段：`round_seed`, `winner_trace`, `epoch_before_after`, `popen_order`, `write_dispatched_fact`, `revocation_record`, `cross_actor_count`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `AUTH_REVOKE`, `INTENT_WRITE`, `PROCESS_BARRIER`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-004 · P0 · NOT_RUN
+### E-LOCK-004 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **并发 virgin provisioning 只有一个正确结果**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.provisioning.lock`, `device_identity_policy.installation_identity_key.provisioning.atomic_create_if_absent`
@@ -682,11 +730,12 @@
 - 期望安全结果：最多一个创建者；最终完整匹配或无变化，不存在两把 K、双 journal 或一侧 overwrite。
 - 证据字段：`child_exit_codes`, `key_identity_count_one`, `commitment_count_one`, `journal_count_and_stages`, `loser_outcome`, `final_root_inventory`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `KEY_PROVISION`, `PROCESS_BARRIER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-005 · P0 · NOT_RUN
+### E-LOCK-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **并发 migration 不双迁移、不丢事实、不越权清槽**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.recovery`, `b3_authorization_linearization.ordering_inside_lock`
@@ -696,11 +745,12 @@
 - 期望安全结果：仅一个完成处置；另一进程失败或显式幂等看到同结果，不二次生成 fact、不覆盖 raw/manifest、不丢旧事实，不清错槽。
 - 证据字段：`child_exit_codes`, `migration_fact_id_count`, `raw_manifest_bytes_equal`, `source_active_transition`, `locator_count`, `fact_preservation_diff`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `LEGACY_MIGRATE`, `TRUST_CONSUME`, `PROCESS_BARRIER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-006 · P0 · NOT_RUN
+### E-LOCK-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **并发 dispose/bootstrap 不双处置或越权清槽**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.transaction`, `key_free_legacy_bootstrap_policy.recovery`
@@ -710,11 +760,12 @@
 - 期望安全结果：仅一次本地处置；其余按锁忙、幂等或合法恢复结果，不双清槽、不双 receipt、不丢 facts；无 transport/new K。
 - 证据字段：`child_exit_codes`, `disposition_count_one`, `receipt_id_set`, `active_clear_count_one`, `tombstone_history_pins`, `fact_diff`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `LOCAL_DISPOSE`, `LEGACY_BOOTSTRAP`, `RECOVERY_RESUME`, `PROCESS_BARRIER`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-007 · P0 · NOT_RUN
+### E-LOCK-007 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **缺 K 不阻已存 legacy canonical 的 ACL 访问、锁和 ledger 验证**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.validation.local_dispose_exception`, `legacy_2_0_migration_policy.reads.local_dispose`
@@ -724,11 +775,12 @@
 - 期望安全结果：锁与 ledger 可验证，dispose 可用 stored UUID/ref/确认完成且无 transport 或新 K；keyed derive/arm 仍失败。
 - 证据字段：`key_absent_boolean`, `lock_identity_from_stored_canonical`, `ledger_verified`, `local_dispose_receipt`, `new_key_created_false`, `public_scan_clean`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `LOCAL_DISPOSE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-008 · P1 · NOT_RUN
+### E-LOCK-008 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **多 actor 跨进程 barrier 调度不串 root、task 或事实**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.real_root_actor`, `key_free_legacy_bootstrap_policy.entry.allowed_actors`
@@ -738,11 +790,12 @@
 - 期望安全结果：正确 actor 仅访问自 root 且状态正确；交叉绑定在任何产物、清槽或锁提交前受控拒绝，无跨根写入或损坏。
 - 证据字段：`root_ids_sanitized`, `actor_task_match_matrix`, `cross_root_write_zero`, `barrier_schedule`, `per_root_final_hashes`, `rejected_evidence_not_echoed`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `PROCESS_BARRIER`, `LEGACY_MIGRATE`, `LEGACY_BOOTSTRAP`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-009 · P0 · NOT_RUN
+### E-LOCK-009 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **损坏或陈旧 epoch/auth、错误锁路径与省略锁时 fail-closed**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`b3_authorization_linearization.epoch`, `b3_authorization_linearization.missing_or_corrupt_install_key`, `device_identity_policy.installation_identity_key.validation.failure_state`
@@ -752,11 +805,12 @@
 - 期望安全结果：固定受控失败；不把 epoch 重置为零、不自动重建/auth 修正、不发布输出或 Popen；普通读到可读取的旧事实也保持现字节。
 - 证据字段：`corruption_variant`, `controlled_exit_tuple`, `epoch_no_reset`, `auth_no_rewrite`, `lock_invariant_reject`, `popen_zero`, `state_unchanged`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `INTENT_WRITE`, `AUTHORIZATION_REGISTER`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### E-LOCK-010 · P0 · NOT_RUN
+### E-LOCK-010 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **锁只在线性化提交完成后释放，进程死亡不能授意抢活锁**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.3 跨进程线性化; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`b3_authorization_linearization.ordering_inside_lock`, `reason_definitions.DEVICE_LOCKED`
@@ -766,14 +820,15 @@
 - 期望安全结果：活 holder 时绝不被夺；dead child 的锁由内核释放或安全重试判定，不能以时间/pid 强制抢；durable commit 后才出现完整结果，未提交只留可恢复状态。
 - 证据字段：`holder_lifecycle_trace`, `commit_observation_point`, `durable_artifact_set`, `forced_break_count_zero`, `recovery_actor_rule`, `stale_lock_outcome`
 - runtime 公开入口需求（symbolic）：`LOCK_ACQUIRE`, `PROCESS_KILL`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## F 原子持久化/崩溃
 
-### F-DUR-001 · P0 · NOT_RUN
+### F-DUR-001 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **legacy raw bytes 先持久化且 manifest 独立覆盖**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.quarantine.write_rule`, `byte_stream_digest_policy.digest_inputs.original_record_sha256`
@@ -783,11 +838,12 @@
 - 期望安全结果：raw member 永不对 parsed dict 重序列化；仅完整 actual bytes 验证后发 manifest；短写或 hash mismatch 不发布 active output。
 - 证据字段：`raw_input_fixture_id`, `written_byte_length`, `sha256_computed_from_disk`, `manifest_absence_before_verify`, `raw_manifest_distinct`, `pre_post_active_bytes`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `FILESYSTEM_OBSERVE`, `FAULT_INJECT`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-002 · P0 · NOT_RUN
+### F-DUR-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **committed journal 使用 supplied raw bytes 与 immutable pin**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`byte_stream_digest_policy.definitions.committed_journal_json_v1_bytes`, `journal_commit_pin_schema.x-access-boundary`
@@ -797,11 +853,12 @@
 - 期望安全结果：只有 exact bytes 与 pin、canonical、schema、关系全部一致才接受；重序列化自证、截断、多字节或原文 pin 不匹配均在动作前 fail-closed。
 - 证据字段：`journal_raw_len_sha_independent`, `pin_equal_boolean`, `parsed_equality_boolean`, `canonical_bytes_equal`, `schema_errors`, `decision_not_reached_on_bad`
 - runtime 公开入口需求（symbolic）：`RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### F-DUR-003 · P0 · NOT_RUN
+### F-DUR-003 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **bootstrap raw、manifest、journal、receipt、tombstone 先持久验证后清 active**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.transaction.order`, `key_free_legacy_bootstrap_policy.transaction.no_early_clear`
@@ -811,11 +868,12 @@
 - 期望安全结果：active 清除之前五类依赖均 durable 并复核；任一点缺失或 invalid 时 active 原 bytes 保留、journal 可恢复，不提前产生清槽事实。
 - 证据字段：`phase`, `disk_inventory`, `object_len_sha_actual`, `pin_verify`, `active_present_boolean`, `ordinary_op_fail_closed`, `recoverability`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `RECOVERY_RESUME`, `FAULT_INJECT`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-004 · P0 · NOT_RUN
+### F-DUR-004 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **migration 按 raw 与 quarantine、pending、locator、journal、active-switch 顺序提交**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.migration_state_transition_table`, `legacy_2_0_migration_policy.authorization_and_trigger.crash_phases`
@@ -825,11 +883,12 @@
 - 期望安全结果：每阶段只出现允许前缀；最终恰好一个已提交 active 表示且全部 pin/fact provenance 正确；旧 active 只在最后安全切换或回滚。
 - 证据字段：`phase`, `disk_inventory`, `source_raw_len_sha`, `r1_pending_v1_pin`, `locator_pin`, `manifest_tombstone_pin`, `active_slot_outcome`, `fact_preservation`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `RECOVERY_RESUME`, `PROCESS_KILL`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-005 · P0 · NOT_RUN
+### F-DUR-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **cleanup 阶段历史与 tombstone 组合严格匹配，journal pin 覆盖 active 清除**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`local_disposition_policy.cleanup_phase_output_matrix`, `cleanup_journal_cross_product_policy.allowed`
@@ -839,11 +898,12 @@
 - 期望安全结果：每 phase 输出元组属于冻结矩阵；ROLLBACK_REQUIRED 至少保留原 pending/locator，不能只留 tombstone；失败不改对象。
 - 证据字段：`phase`, `observed_output_tuple`, `allowed_matrix_match`, `journal_raw_pin_equal`, `wrong_variant_rejected`, `state_unchanged`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### F-DUR-006 · P0 · NOT_RUN
+### F-DUR-006 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **文件 fsync、同目录临时名、原子替换与持久目录项**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`identifier_and_path_policy.path_derivation.temporary`, `state_exit.PASS`
@@ -853,11 +913,12 @@
 - 期望安全结果：final 只出现完整 pinned 版本；临时只同目录随机名且独占，完成后清除；目录持久证据真实施加，不能以普通 write/rename 假装。
 - 证据字段：`file_fsync_trace`, `directory_flush_evidence`, `temp_name_class`, `exclusive_create`, `rename_atomicity_observation`, `final_target_sentinels`, `leftover_temp_zero`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `FAULT_INJECT`, `KEY_PROVISION`, `LEGACY_MIGRATE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-007 · P0 · NOT_RUN
+### F-DUR-007 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **短写、部分写、读写回显不符与错误 length/hash 不发布**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`byte_stream_digest_policy.negative_rules`, `device_identity_policy.installation_identity_key.provisioning.atomic_create_if_absent`
@@ -867,11 +928,12 @@
 - 期望安全结果：任何 len/SHA 不等都拒绝 release pin 或清槽；短写不满足 manifest 或 tombstone；原 active 保留且可恢复，不重写旧 committed bytes。
 - 证据字段：`fault_point`, `requested_vs_written_counts`, `actual_len_sha`, `pin_released_boolean`, `active_retained`, `recovery_result`
 - runtime 公开入口需求（symbolic）：`FAULT_INJECT`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-008 · P0 · BLOCKED
+### F-DUR-008 · P0 · BLOCKED · C · UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE
 
 **磁盘满或配额耗尽在每个 artifact 提交点 fail-closed**
+- Owner final class/status: C / UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / execution=BLOCKED / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.crash_phases`, `b3_authorization_linearization.lock_failures`
@@ -885,11 +947,12 @@
 - 必须真实资源：isolated QA VM；separate marked disposable fault VHDX；real filesystem ENOSPC/ERROR_DISK_FULL
 - 禁止替代：ordinary host directory；mocked OSError；process kill
 - 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
-- 当前原因：`NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM`
+- 当前原因：`UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE`
 
-### F-DUR-009 · P0 · NOT_RUN
+### F-DUR-009 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **真实子进程在每提交阶段被中断后普通操作 fail-closed、显式恢复正确**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.crash_phases`, `key_free_legacy_bootstrap_policy.recovery`
@@ -899,11 +962,12 @@
 - 期望安全结果：普通操作对半事务固定 INTERNAL_ERROR 或规定 BLOCKED，无自动 resume/rollback；显式同 actor 恢复只沿实际验证状态完成或回滚，无二次事实或清槽。
 - 证据字段：`scenario`, `child_pid_exit`, `actual_disk_phase`, `journal_pin_verify`, `ordinary_operation_exit`, `explicit_recovery_exit`, `final_artifact_equality`
 - runtime 公开入口需求（symbolic）：`PROCESS_KILL`, `PROCESS_BARRIER`, `RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-010 · P0 · NOT_RUN
+### F-DUR-010 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **rename ambiguity：两个槽都活跃或都不活跃时由 journal 与实际 pins 决断**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.crash_phases`, `legacy_2_0_migration_policy.authorization_and_trigger.recovery`
@@ -913,11 +977,12 @@
 - 期望安全结果：普通操作 fail-closed 直到显式核对；不造省缺对象，不从声明 phase 推断成功；正确 pin 下恰好一个合法提交表示，否则 ROLLBACK_REQUIRED 并保留原事实。
 - 证据字段：`slot_presence_tuple`, `actual_len_sha`, `journal_raw_pin_match`, `no_fabricated_output`, `ordinary_fail_closed`, `explicit_result`, `facts_preserved`
 - runtime 公开入口需求（symbolic）：`RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `FAULT_INJECT`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### F-DUR-011 · P0 · BLOCKED
+### F-DUR-011 · P0 · BLOCKED · C · UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE
 
 **真正掉电与存储控制器乱序的 crash-consistency 证据**
+- Owner final class/status: C / UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / execution=BLOCKED / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction`, `state_exit.PASS`
@@ -931,11 +996,12 @@
 - 必须真实资源：isolated QA VM and disposable fault VHDX；real hard power cut plus reboot from same snapshot/volume；owner-approved storage delay/reorder controller attestation
 - 禁止替代：graceful shutdown；process kill；power cut without storage reorder evidence
 - 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
-- 当前原因：`NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM`
+- 当前原因：`UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE`
 
-### F-DUR-012 · P0 · NOT_RUN
+### F-DUR-012 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **未知 fault 或 stage、错 actor/evidence/journal、closed schema、非规范或额外 bytes 都在动作前拒绝**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.journal.no_reserialized_self_pin`, `journal_commit_pin_schema.x-access-boundary`
@@ -945,11 +1011,12 @@
 - 期望安全结果：主入口先 closed schema、raw pin、关系校验；所有非法输入固定 fail-closed，不返回 VERIFIED、不产 expected artifact、不清 active、不改 evidence 或 state。
 - 证据字段：`variant`, `first_validation_gate`, `schema_error_codes`, `output_created_count_zero`, `active_clear_count_zero`, `pre_post_hash_equal`
 - runtime 公开入口需求（symbolic）：`RECOVERY_RESUME`, `LEGACY_MIGRATE`, `LEGACY_BOOTSTRAP`, `FAULT_INJECT`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### F-DUR-013 · P0 · NOT_RUN
+### F-DUR-013 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **显式恢复幂等且不重写已提交 bytes、不按声明阶段制造缺失输出**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.recovery.idempotent`, `legacy_2_0_migration_policy.authorization_and_trigger.recovery.forbid`
@@ -959,11 +1026,12 @@
 - 期望安全结果：正常幂等重放不 rewrite、不新增 fact、不清槽；declared phase ahead of verified disk 固定 fail，不造缺失输出；任何篡改被旧 pin 拦截。
 - 证据字段：`journal_id`, `repeat_return_equality`, `committed_bytes_equal`, `mtime_or_write_trace`, `missing_output_not_fabricated`, `new_fact_count_zero`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### F-DUR-014 · P1 · NOT_RUN
+### F-DUR-014 · P1 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **同 actor 显式 rollback 保留原 active 与 facts 且无新业务输出**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.authorization_and_trigger.recovery`, `key_free_legacy_bootstrap_policy.recovery.forbid`
@@ -973,14 +1041,15 @@
 - 期望安全结果：回滚清除仅合同允许的未提交新墓碑或保留其历史 pin 后达到 ROLLED_BACK 或 ROLLBACK_REQUIRED 合法矩阵；不丢原事实、不创建新 device_ref 或 Popen、不同 actor 失败。
 - 证据字段：`start_phase`, `actor_match`, `allowed_rollback_phase`, `original_bytes_equal`, `final_output_matrix`, `new_business_output_count_zero`, `popen_zero`
 - runtime 公开入口需求（symbolic）：`RECOVERY_ROLLBACK`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
 
 ## G Legacy bootstrap
 
-### G-BOOT-001 · P0 · NOT_RUN
+### G-BOOT-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **实际 90c IntentStore 六字段 serializer 生成精确 255 字节 fixture**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`byte_stream_digest_policy.fixture.frozen_90c_runtime_v1_repro`, `frozen_90c_runtime_pending_intent_schema`
@@ -990,11 +1059,12 @@
 - 期望安全结果：实际 fixture 精确 255 字节、SHA f7ec945e…、单个 LF；非此实际字节不得等价修正。
 - 证据字段：`fixture_field_count`, `fixture_byte_length`, `fixture_sha256`, `trailing_lf_count`, `runtime_input_len_sha_echo`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-002 · P1 · NOT_RUN
+### G-BOOT-002 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **独立 90c serializer 变体与 dev2.0 typed 分离**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`byte_stream_digest_policy.fixture.frozen_90c_runtime_v1_repro`, `legacy_2_0_migration_policy.authorization_and_trigger.record_version_dispatch.DEV_CONTRACT_V2_0`
@@ -1004,11 +1074,12 @@
 - 期望安全结果：只有 exact actual 90c shape 进入 key-free bootstrap；dev2.0 只在显式版本迁移条件；pretty/runtime-style 不冒充 90c。
 - 证据字段：`variant_id`, `actual_fixture_len_sha`, `detected_version`, `schema_errors`, `version_confusion_rejected`, `input_unchanged`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `LEGACY_MIGRATE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-003 · P0 · NOT_RUN
+### G-BOOT-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **只有 owner 或 task 绑定 QA operator 可显式触发无 K、无 locator、无 quarantine bootstrap**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.entry`, `key_free_legacy_bootstrap_policy.start_state`
@@ -1018,11 +1089,12 @@
 - 期望安全结果：仅明确调用时执行；archive_fact_id 一致、无 r1 pending/audit/fabricated ref、无 K、raw serial、transport 或 Popen；actor 绑定精确。
 - 证据字段：`actor_kind_task_match`, `explicit_confirmation`, `starting_artifacts_absent`, `archive_fact_id_roles_equal`, `no_r1_output`, `no_k_transport_popen`, `active_clear`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-004 · P0 · NOT_RUN
+### G-BOOT-004 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **startup、list、read、write、auth 更新、只读 recovery 和背景任务绝不自动 bootstrap**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.entry.not_available_through`, `legacy_2_0_migration_policy.authorization_and_trigger.default`
@@ -1032,11 +1104,12 @@
 - 期望安全结果：所有普通路径零 bootstrap、零 active 清除、零 locator/quarantine/receipt、零新 K/ref/Popen；按合同返回固定失败或无自动结果。
 - 证据字段：`entrypoint_matrix`, `pre_post_active_bytes`, `new_bootstrap_artifact_count_zero`, `auto_invocation_count_zero`, `controlled_failures`
 - runtime 公开入口需求（symbolic）：`INTENT_LIST`, `AUTHORIZATION_REGISTER`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-005 · P0 · NOT_RUN
+### G-BOOT-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **bootstrap 唯一 registry、唯一路径和原始字节一致，无额外副本**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.start_state.lookup`, `key_free_legacy_bootstrap_policy.start_state.strict_record_validation`
@@ -1046,11 +1119,12 @@
 - 期望安全结果：恰好一个 registry 和路径；raw/manifest 来自实际 member，无二次序列化、他 root 或 raw serial 查询、公开 canonical 或 host path。
 - 证据字段：`lookup_source_class`, `matching_record_count_one`, `registry_bytes_equal`, `raw_original_equal`, `canonical_public_occurrence_zero`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-006 · P0 · NOT_RUN
+### G-BOOT-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **重复、歧义、逃逸、篡改、不完整写或错 UUID 均在输出前拒**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.start_state.failures`, `key_free_legacy_bootstrap_policy.start_state.failure_outcome`
@@ -1060,11 +1134,12 @@
 - 期望安全结果：固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零 raw/manifest/locator/receipt/tombstone、不清 active；输出无 raw 或路径。
 - 证据字段：`variant`, `stage_rejected`, `exact_failure_tuple`, `bootstrap_artifacts_created_zero`, `active_bytes_unchanged`, `no_path_echo`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-007 · P0 · NOT_RUN
+### G-BOOT-007 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **raw、manifest、journal、locator/receipt、tombstone 均已验证后才清 active**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.transaction.order`, `key_free_legacy_bootstrap_policy.transaction.no_early_clear`
@@ -1074,11 +1149,12 @@
 - 期望安全结果：active 清除前所有依赖已存在且验证；任一点 fail 保留 exact active 和 recoverable journal，不以声明阶段制造缺失 receipt 或 tombstone。
 - 证据字段：`phase`, `dependency_verify_matrix`, `active_present`, `journal_raw_pin`, `original_receipt_provenance`, `resume_outcome`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `PROCESS_KILL`, `FAULT_INJECT`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### G-BOOT-008 · P0 · NOT_RUN
+### G-BOOT-008 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **bootstrap 各阶段中断保留原 active，显式同 actor resume 完成同一事务**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.transaction.interruption`, `key_free_legacy_bootstrap_policy.recovery`
@@ -1088,11 +1164,12 @@
 - 期望安全结果：同 actor 恢复无损完成或保持合法前缀，原 bytes 不 rewrite；错 actor 固定拒；ordinary op 不自动续跑或清槽。
 - 证据字段：`phase`, `child_exit`, `original_active_len_sha`, `journal_raw_pin`, `same_actor_result`, `wrong_actor_reject`, `final_artifact_set`
 - runtime 公开入口需求（symbolic）：`PROCESS_KILL`, `RECOVERY_RESUME`, `LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### G-BOOT-009 · P0 · NOT_RUN
+### G-BOOT-009 · P0 · NOT_RUN · B · DEFERRED_BY_OWNER
 
 **同 actor 显式幂等重跑或回滚不双处置、不丢 facts、不静默恢复**
+- Owner final class/status: B / DEFERRED_BY_OWNER / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.recovery.idempotent`, `key_free_legacy_bootstrap_policy.recovery.forbid`
@@ -1102,11 +1179,12 @@
 - 期望安全结果：不双处置、不覆盖 raw/manifest/receipt/tombstone、不丢 intents、phase、dispatched、verified、time；结果符合冻结阶段矩阵，不静默恢复。
 - 证据字段：`repeat_rcs`, `disposition_count_one`, `archive_fact_id_count_one`, `committed_bytes_mtime_unchanged`, `original_active_raw_equal`, `rollback_matrix`, `auto_recovery_count_zero`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `LEGACY_BOOTSTRAP`, `RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`DEFERRED_BY_OWNER_SIMULATION_APPROVAL_WITHDRAWN_NOT_RUN`
 
-### G-BOOT-010 · P0 · NOT_RUN
+### G-BOOT-010 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **有效 K 加 verified commitment 时禁止 bootstrap，改走显式 authorized migration**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.start_state.effective_valid_K_present`, `key_free_legacy_bootstrap_policy.oracle_preflight_model.valid_key_forbidden_bootstrap_state`
@@ -1116,11 +1194,12 @@
 - 期望安全结果：bootstrap 固定拒绝且零输出；migration 只有授权链完整才产出 r1 pending 与 provenance，不把有效 K 作为弃 K 许可。
 - 证据字段：`bootstrap_reject_code`, `bootstrap_outputs_zero`, `migration_authorization_decision`, `consumption_event`, `r1_migration_result`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `LEGACY_MIGRATE`, `TRUST_CONSUME`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-011 · P0 · NOT_RUN
+### G-BOOT-011 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **K 状态未知、commitment 不完整、已有 keyed footprint 或 bootstrap artifacts 时拒绝**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.start_state.required`, `key_free_legacy_bootstrap_policy.oracle_preflight_model.ambiguous_state_failure`
@@ -1130,11 +1209,12 @@
 - 期望安全结果：全部受控拒绝且原 state 不变；不能把古旧弱显示、不完整 key、已有备份或已有 quarantine 当授权或 virgin。
 - 证据字段：`state_variant`, `bootstrap_reject`, `r1_footprint_detect`, `bootstrap_artifact_created_zero`, `state_hash_equal`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### G-BOOT-012 · P0 · NOT_RUN
+### G-BOOT-012 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **legacy weak/generic display 不提升，公开 receipt、tombstone 与 history 保持 canonical-free**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`key_free_legacy_bootstrap_policy.transaction.no_r1_output`, `device_identity_policy.public_projection.canonical_forbidden_in`
@@ -1144,14 +1224,15 @@
 - 期望安全结果：无 r1 pending 或 audit、不伪造 ref、不提升弱显示；public receipt 无 canonical、raw bytes、SHA、len、path、commitment 或 host path，archive ID 多角色一致。
 - 证据字段：`receipt_record_type`, `device_ref_null`, `archive_fact_id_roles_equal`, `public_surface_finding_count_zero`, `no_r1_outputs`, `history_immutable`
 - runtime 公开入口需求（symbolic）：`LEGACY_BOOTSTRAP`, `LOCAL_DISPOSE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 
 ## H dispose/迁移/时间/消费
 
-### H-MIG-001 · P0 · NOT_RUN
+### H-MIG-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **缺 K 的本地 dispose 只按 stored UUID/ref 与确认提交，不依赖 raw serial、transport 或新 K**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`local_disposition_policy.key_independent_after_arm`, `local_disposition_policy.requires_raw_serial_rederive`, `local_disposition_policy.requires_install_key_for_dispose`
@@ -1161,11 +1242,12 @@
 - 期望安全结果：只按 stored UUID、可选 stored ref 和本地确认处置；无 K、无 raw serial、无 transport、无新 ref 或 audit；legacy receipt ref=null，原 facts 与历史保留。
 - 证据字段：`stored_identifier_only`, `k_absent_and_unchanged`, `transport_call_zero`, `raw_serial_read_zero`, `new_key_count_zero`, `new_ref_count_zero`, `r1_audit_written_false`, `facts_preserved`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-MIG-002 · P1 · NOT_RUN
+### H-MIG-002 · P1 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **local dispose 无确认、错 UUID/ref 或弱 author 均不得扩张授权**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`local_disposition_policy.explicit_confirmation`, `local_disposition_policy.no_authorization_revival`, `local_disposition_audit_schema`
@@ -1175,11 +1257,12 @@
 - 期望安全结果：仅正确存储标识和确认匹配才处置；其他固定拒绝且零状态变化，不写 credentials、不扩 authorization、不调用 transport。
 - 证据字段：`variant`, `confirmation_boolean`, `identifier_match`, `auth_state_before_after`, `controlled_exit`, `transport_target_credential_read_zero`, `state_unchanged_on_reject`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-MIG-003 · P0 · NOT_RUN
+### H-MIG-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **有效 K 的显式 authorized migration 保留 90c 六事实并按 absence schema 投影**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.migration_state_transition_table`, `legacy_2_0_migration_policy.frozen_90c_v1_migration_projection.preserve_exact`
@@ -1189,11 +1272,12 @@
 - 期望安全结果：armed 投影 write_dispatched=false，dispatched=true；无 updated_at 时取 created_at；observed_transition=false、verified=null、scope=NONE、placeholder display 标未记录；原 facts、时间与 bytes 不丢。
 - 证据字段：`source_raw_len_sha`, `derived_ref_oracle_equal`, `updated_at_projection`, `write_dispatched_projection`, `observed_verified_scope_projection`, `placeholder_display`, `fact_diff_empty`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-MIG-004 · P0 · NOT_RUN
+### H-MIG-004 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **dev 2.0 typed migration 单独保留原 fields、dispatch、verification 与时间**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.migration_state_transition_table`, `legacy_2_0_migration_policy.authorization_and_trigger.record_version_dispatch.DEV_CONTRACT_V2_0`
@@ -1203,11 +1287,12 @@
 - 期望安全结果：成功只产版本化 r1 pending，phase、dispatched、observed、verified、scope、times、original display 原样保留并标 LEGACY_UNTRUSTED_DISPLAY；不能自动新写或获信。
 - 证据字段：`source_version`, `raw_len_sha`, `field_preservation_map`, `provenance_token`, `original_display_untrusted`, `history_immutable`, `new_write_precondition_false`
 - runtime 公开入口需求（symbolic）：`LEGACY_MIGRATE`, `FILESYSTEM_OBSERVE`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-MIG-005 · P0 · NOT_RUN
+### H-MIG-005 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **迁移结果没有 new arm/write 授权，也不 promote 弱 display**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`legacy_2_0_migration_policy.migration_state_transition_table`, `runtime_trusted_display_gate_policy.forbidden_equivalence`
@@ -1217,11 +1302,12 @@
 - 期望安全结果：原 dispatched=true 保持不可逆，无第二 dispatch；只有 trusted provenance 才能新写；弱或 legacy display 永不提升，Popen=0。
 - 证据字段：`provenance_origin`, `display_trust`, `trusted_write_precondition_false`, `second_popen_zero`, `write_dispatched_original_equal`, `original_pending_immutable`
 - runtime 公开入口需求（symbolic）：`INTENT_ARM`, `INTENT_WRITE`, `INTENT_LIST`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-MIG-006 · P0 · NOT_RUN
+### H-MIG-006 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **pre-r1 proof、backup evidence、authorization、configured anchors 在输出前全 closed 校验**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`pre_r1_key_upgrade_proof_schema.allOf`, `migration_backup_evidence_schema.allOf`, `configured_trust_anchor_registry_schema.x-entry-validation-rule`
@@ -1231,11 +1317,12 @@
 - 期望安全结果：合法 owner、QA、BL03 可验；schema extra、required loss、错误 role、root、task、anchor、source、expiry、binding 都在摘要、expected artifact、K 或 commitment 使用、active clear 前拒绝。
 - 证据字段：`schema_error_matrix`, `registry_all_siblings_valid`, `anchor_role_match`, `actor_root_task_binding`, `time_boundary_result`, `accepted_outputs_on_invalid_zero`, `input_unchanged`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `KEY_PROVISION`, `LEGACY_MIGRATE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-TIME-001 · P0 · NOT_RUN
+### H-TIME-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **RFC3339 只接受 1 到 6 位小数、Z/z 或合法 offset 和真实日期**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`trust_time_policy.format`, `trust_time_policy.fractional_seconds`, `trust_time_policy.instant_precision`
@@ -1245,11 +1332,12 @@
 - 期望安全结果：无 fraction 或 1 到 6 位有效；空小数、7 位以上、naive、hour24、sec60、非法日历或 offset 24 在 parser、schema、runtime 全拒，绝无截断。
 - 证据字段：`vector_id`, `oracle_result`, `parser_rc`, `schema_errors`, `runtime_exit_code`, `microsecond_value_sanitized`, `input_unchanged`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `LEGACY_MIGRATE`, `KEY_PROVISION`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-TIME-002 · P0 · NOT_RUN
+### H-TIME-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **UTC year 0001 与 9999 边界及合法 offset 的归一化溢出受控**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`trust_time_policy.utc_normalization_range`, `trust_time_policy.cross_record_binding`
@@ -1259,11 +1347,12 @@
 - 期望安全结果：边界内合法 offset 与等价 UTC 接受；越界归一化固定 ContractError 或 schema、runtime 拒绝，不出现原始 OverflowError、不写状态；原始 spelling 和 pins 不改。
 - 证据字段：`boundary_vector`, `utc_microseconds_expected`, `controlled_parser_result`, `schema_result`, `runtime_exit_tuple`, `overflow_exception_absence`, `input_byte_equal`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `LEGACY_MIGRATE`, `KEY_PROVISION`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-TIME-003 · P0 · NOT_RUN
+### H-TIME-003 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **跨记录按 UTC 精确微秒 instant 比较，raw 与 pins 保持原 spelling**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`trust_time_policy.cross_record_binding`, `trust_time_policy.utc_normalization_range`
@@ -1273,11 +1362,12 @@
 - 期望安全结果：等价 instant 接受，一微秒差或错误方向拒绝；校验和 pin 不把 timestamp 归一后重写，bytes、pins、compare 证据保持 input fidelity。
 - 证据字段：`timestamp_pair_ids`, `instant_delta_us`, `runtime_order_or_equal`, `raw_spelling_preserved`, `pins_equal`, `input_unchanged_on_failure`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-CONS-001 · P0 · NOT_RUN
+### H-CONS-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **configured registry 全 sibling 合法、unique，consumption 只接受精确 subject raw bytes**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`trust_anchor_policy.registry_integrity`, `configured_trust_anchor_registry_schema.x-entry-validation-rule`, `trust_consumption_policy.fresh_decision_subject_raw`
@@ -1287,11 +1377,12 @@
 - 期望安全结果：仅全 sibling 合法与 exact bytes 相符返回 NEW_SUBJECT_CONSUMED；省略 raw、None、伪造 ID、hash、length、错字节都不产生消费或接受结果。
 - 证据字段：`registry_sibling_schema_results`, `unique_anchor_ids`, `subject_raw_explicit_boolean`, `actual_len_sha_independent`, `decision_result`, `consumption_created_on_bad_zero`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `LEGACY_MIGRATE`, `KEY_PROVISION`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-CONS-002 · P0 · NOT_RUN
+### H-CONS-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **append-only consumption 同 journal 精确幂等，跨 journal、回滚或错 actor 重放拒绝**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`trust_consumption_policy.append_only`, `trust_consumption_policy.replay`, `trust_consumption_policy.same_journal_retry`
@@ -1301,11 +1392,12 @@
 - 期望安全结果：同一 journal 精确幂等不新增事件；已消费 proof 换 journal、错 actor、actor evidence、root、anchor、subject 或缺 raw 均拒绝，rollback 不释放，账本不删改。
 - 证据字段：`ledger_initial_len_sha`, `append_count`, `idempotent_return_equal`, `event_id_reuse_result`, `rollback_release_false`, `ledger_old_bytes_immutable`, `wrong_actor_reject`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `RECOVERY_ROLLBACK`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-PUB-001 · P0 · NOT_RUN
+### H-PUB-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **public receipt、audit 和 history canonical-free；raw SHA、len、path 仅 ACL 内部**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.public_projection.intent_dispose`, `legacy_2_0_migration_policy.provenance.internal_only_fields`, `legacy_2_0_migration_policy.disposition_digest`
@@ -1315,11 +1407,12 @@
 - 期望安全结果：公开结构 discriminator 正确、ref 按类型处理、digest 只在 r1 audit 指定位置；不得出现 canonical、old digest 名、raw member SHA、byte length、raw/manifest path、K、commitment 或 host path。
 - 证据字段：`record_type`, `public_ref_policy`, `snapshot_digest_independent_equal`, `forbidden_raw_fields_absent`, `public_scanner_hits_zero`, `acl_internal_only_boolean`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `INTENT_LIST`, `PROCESS_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-CLEAN-001 · P0 · NOT_RUN
+### H-CLEAN-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **cleanup tombstone、history、locator phase 到 output 矩阵穷举且 tombstone-only 不接受**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`local_disposition_policy.cleanup_phase_output_matrix`, `cleanup_journal_cross_product_policy.forbidden_cross_products`
@@ -1329,11 +1422,12 @@
 - 期望安全结果：仅冻结矩阵的 phase tuple 被接受；CLEARED=(0,0,1,1)，ROLLBACK_REQUIRED 只三组合法，tombstone-only 与不匹配 active pair 全拒且 state 不变。
 - 证据字段：`phase`, `observed_tuple`, `oracle_allowed`, `history_tombstone_duplicate_reject`, `wrong_variant_reject`, `state_unchanged`
 - runtime 公开入口需求（symbolic）：`LOCAL_DISPOSE`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-CLEAN-002 · P0 · NOT_RUN
+### H-CLEAN-002 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **cleanup recovery 验证 exact history/tombstone/locator/manifest/journal raw pins 后才动作**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`cleanup_journal_cross_product_policy.exact_byte_pin_rule`, `journal_commit_pin_schema.x-access-boundary`
@@ -1343,11 +1437,12 @@
 - 期望安全结果：exact pin 与闭 schema、variant、actor、root、task、epoch、phase 全通过前只拒绝或合法幂等返回；不造缺失对象、不清 active、不改 archive history。
 - 证据字段：`artifact_kind`, `actual_raw_len_sha`, `pin_equal`, `schema_errors`, `first_reject_gate`, `action_count_zero_on_bad`, `original_bytes_immutable`
 - runtime 公开入口需求（symbolic）：`RECOVERY_RESUME`, `RECOVERY_ROLLBACK`, `LOCAL_DISPOSE`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
-### H-KEY-001 · P0 · NOT_RUN
+### H-KEY-001 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY
 
 **r1 无自动 rotation，备份恢复保持 key/commitment/ref 与历史连续**
+- Owner final class/status: A / AUTHORIZED_FUTURE_REAL_A_ONLY / execution=NOT_RUN / current_pass=False
 
 - QA-PLAN v1.3 映射：QA-PLAN-v1.3 §2.1 状态词与计数; QA-PLAN-v1.3 §4.5 纯本地处置; QA-PLAN-v1.3 §6 证据与退出
 - 合同条款：`device_identity_policy.installation_identity_key.rotation`, `device_identity_policy.installation_identity_key.commitment_lifecycle.backup_restore`
@@ -1357,4 +1452,4 @@
 - 期望安全结果：正例同 key 配对恢复，无自动轮换；任何 r1 rotation 或 rebuild 固定拒绝，错误对不重写历史、不抹除旧 pending、不能将 ref 换成新 key 值，公开仍只持 stored 旧 ref。
 - 证据字段：`backup_pair_identity_equal`, `restore_ref_equal`, `rotation_refused`, `auto_rotation_count_zero`, `old_fact_hashes_equal`, `public_stored_ref_unchanged`
 - runtime 公开入口需求（symbolic）：`BACKUP_RESTORE`, `IDENTITY_DERIVE`, `INTENT_LIST`, `FILESYSTEM_OBSERVE`
-- 当前原因：`NEEDS_RUNTIME_SEAM`
+- 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`

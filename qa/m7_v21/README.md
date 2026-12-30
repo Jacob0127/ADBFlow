@@ -72,3 +72,10 @@ Item183 已授权三类一次性隔离 QA 资源，但授权不是 runtime PASS�
 默认不带 `--resource-config` 时，绑定 adapter 会对这三项直接返回 `BLOCKED / NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE`，不创建 runtime root、不调用产品进程。只有 Operator/QA 提供完整、无凭据、候选 SHA/tree 匹配、证据根存在且各 profile 为 `RESOURCE_READY` 的配置时才把 profile 传给未来 adapter。当前 cfc adapter 明确拒绝对旧 cfc 追加 Item183 profile，防止改写历史 cfc FAIL。
 
 未来 exact runtime 运行命令只在原有 `--candidate-root --candidate-sha --candidate-tree --temp-root --adapter` 参数上增加 `--resource-config artifacts/resource-evidence/<run>/resource-config.json`。资源实验必须另交 `m7_v21_resource_experiment_envelope`，其 schema 与负控在 `resource_envelope.schema.json` / `resource_selftest.py`；普通目录 ENOSPC、mock errno、junction 替代 symlink、进程 kill 替代断电均被拒绝。
+
+
+## Owner 最终决定：仅 A74 降级真实覆盖（2026-12-30）
+
+Owner 最新指示覆盖此前 e2432 的 74+14+5 Option A：此前 B14 软件模拟补充批准已撤回并停止。当前唯一获批范围是 A74 在未来**最终 freeze 获确认且 exact 新 runtime SHA/tree/archive 被钉死**后执行真实非特权 Windows 检查；当前没有运行任何 A 项，全部继续 NOT_RUN/待 exact runtime。不得设计、实现或运行 fault/cutpoint/OS port/test-only seams；旧评估中的 SIMULATED_FAULT_INJECTION / PROCESS_KILL_RECOVERY 仅为未授权历史计划说明。
+
+B14 状态 DEFERRED_BY_OWNER / NOT_RUN，模拟批准 WITHDRAWN、simulation_approved=false、simulation_executed=false；C5 状态 UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / BLOCKED，resource_available=false。当前总体状态 DEGRADED_OWNER_APPROVED_A_ONLY，owner_untested_non_a_count=19（B14+C5），full_runtime_gate_satisfied=false，no_93_pass_claim=true。机器状态见 ../../docs/qa/m7-v21/evidence/runtime-qa-owner-final-status.json；计划与可粘贴同步句见 ../../docs/qa/m7-v21/runtime-qa-owner-final-a-only-decision.md。

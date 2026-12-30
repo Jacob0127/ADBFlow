@@ -97,6 +97,75 @@
     },
     "result": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              },
+              "status": {
+                "const": "PASS"
+              }
+            },
+            "required": [
+              "scope",
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "test_id": {
+                "not": {
+                  "enum": [
+                    "A-KEY-007",
+                    "A-KEY-009",
+                    "C-FACT-004",
+                    "C-FACT-005",
+                    "D-FS-004",
+                    "D-FS-010",
+                    "F-DUR-001",
+                    "F-DUR-003",
+                    "F-DUR-004",
+                    "F-DUR-006",
+                    "F-DUR-007",
+                    "F-DUR-008",
+                    "F-DUR-009",
+                    "F-DUR-010",
+                    "F-DUR-011",
+                    "F-DUR-014",
+                    "G-BOOT-007",
+                    "G-BOOT-008",
+                    "G-BOOT-009"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_label": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              }
+            },
+            "required": [
+              "evidence_label"
+            ]
+          }
+        }
+      ],
       "properties": {
         "actual": {
           "type": "object"
@@ -127,6 +196,11 @@
         "evidence": {
           "type": "object"
         },
+        "evidence_label": {
+          "enum": [
+            "REAL_UNPRIVILEGED_WINDOWS"
+          ]
+        },
         "expected": {
           "maxLength": 4096,
           "minLength": 1,
@@ -139,6 +213,13 @@
         },
         "harness_sha": {
           "$ref": "#/$defs/hex64"
+        },
+        "owner_final_class": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ]
         },
         "priority": {
           "enum": [
@@ -165,9 +246,10 @@
         },
         "scope": {
           "enum": [
-            "RUNTIME_FAKE_ROOT_CANDIDATE",
+            "HARNESS_ENVIRONMENT_PREFLIGHT",
             "HARNESS_SELF_TEST",
-            "HARNESS_ENVIRONMENT_PREFLIGHT"
+            "REAL_UNPRIVILEGED_WINDOWS",
+            "RUNTIME_FAKE_ROOT_CANDIDATE"
           ]
         },
         "seed": {
@@ -211,6 +293,26 @@
     },
     "run_report": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "full_runtime_gate_satisfied",
+              "no_93_pass_claim"
+            ]
+          }
+        }
+      ],
       "properties": {
         "authority": {
           "$ref": "#/$defs/authority"
@@ -254,6 +356,9 @@
           "format": "date-time",
           "type": "string"
         },
+        "full_runtime_gate_satisfied": {
+          "const": false
+        },
         "harness_baseline_commit": {
           "pattern": "^[0-9a-f]{40}$",
           "type": "string"
@@ -269,6 +374,9 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "no_93_pass_claim": {
+          "const": true
         },
         "product_runtime_pass": {
           "const": false
@@ -294,9 +402,10 @@
         },
         "scope": {
           "enum": [
-            "RUNTIME_FAKE_ROOT_CANDIDATE",
+            "HARNESS_ENVIRONMENT_PREFLIGHT",
             "HARNESS_SELF_TEST",
-            "HARNESS_ENVIRONMENT_PREFLIGHT"
+            "REAL_UNPRIVILEGED_WINDOWS",
+            "RUNTIME_FAKE_ROOT_CANDIDATE"
           ]
         },
         "scope_boundary": {
