@@ -277,7 +277,7 @@ def validate_artifact_pins(pins: dict[str, Any], *, context: ValidationContext |
     audit_raw = ctx.custody_audit_raw_by_ref[top_ref]
     _assert(sha256_hex(audit_raw) == pins["audit_entry_sha256"] and len(audit_raw) == pins["audit_entry_byte_length"],
             "ARTIFACT_PINS_AUDIT_RAW_PIN_MISMATCH", top_ref)
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, top_ref)
     validate_audit(audit_record, context={
         "context_version": ctx.context_version, "now": ctx.now, "previous_audit": ctx.previous_audit,
         "expected_source_anchor_id": ctx.expected_source_anchor_id,
@@ -427,6 +427,12 @@ def previous_raw_canonical(record: dict[str, Any], raw: bytes) -> bool:
         return parse_json(raw) == record and canonical_v1_bytes(record) == raw
     except ValidationFailure:
         return False
+
+def parse_canonical_audit_raw(raw: bytes, ref: str, *, code: str = "AUDIT_RAW_NOT_CANONICAL_V1") -> dict[str, Any]:
+    """Parse a custody-audit raw only when the exact bytes equal canonical V1."""
+    record = parse_json(raw)
+    _assert(previous_raw_canonical(record, raw), code, ref)
+    return record
 
 def validate_authorization(decision: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(decision, "owner_pre_r1_authorization_decision")
@@ -1061,7 +1067,7 @@ def validate_creation_receipt_v043(record: dict[str, Any], *, context: Validatio
     _assert(copy_set_digest(rows) == record["copy_set_digest"], "RECEIPT_COPY_SET_DIGEST_INVALID", "copy_set_digest")
     _assert(audit_token in ctx.custody_audit_raw_by_ref, "RECEIPT_AUDIT_RAW_CONTEXT_MISSING", audit_token)
     audit_raw = ctx.custody_audit_raw_by_ref[audit_token]
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, audit_token)
     validate_audit(audit_record, context={"context_version": ctx.context_version, "now": ctx.now,
         "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id,
         "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": ctx.expected_lineage_id,
@@ -1153,7 +1159,7 @@ def validate_manifest_v043(record: dict[str, Any], *, context: ValidationContext
     audit_raw = ctx.custody_audit_raw_by_ref[audit_token]
     _assert(len(audit_raw) == record["audit_entry_byte_length"] and sha256_hex(audit_raw) == record["audit_entry_sha256"],
             "MANIFEST_AUDIT_RAW_PIN_MISMATCH", audit_token)
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, audit_token)
     validate_audit(audit_record, context={"context_version": ctx.context_version, "now": ctx.now,
         "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id,
         "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": ctx.expected_lineage_id,
@@ -1394,7 +1400,7 @@ def validate_migration_evidence_v043(record: dict[str, Any], *, context: Validat
     _assert(receipt["created_at"] <= record["verified_at"], "MIGRATION_VERIFIES_BEFORE_RECEIPT", "receipt time")
     audit_token = record["audit_entry_ref_token"]
     audit_raw = ctx.custody_audit_raw_by_ref[audit_token]
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, audit_token)
     _assert(audit_record.get("audit_action") == "BACKUP_CREATED" and audit_record.get("backup_fact_id") == record["backup_fact_id"],
             "MIGRATION_AUDIT_BACKUP_BINDING_INVALID", audit_token)
     _assert(audit_record["backup_lineage_id"] == record["backup_lineage_id"]
@@ -1575,7 +1581,7 @@ def validate_retirement_v043(record: dict[str, Any], *, context: ValidationConte
     audit_token = record["audit_entry_ref_token"]
     _assert(audit_token in ctx.audit_raw_by_ref, "RETIREMENT_AUDIT_RAW_CONTEXT_MISSING", audit_token)
     audit_raw = ctx.audit_raw_by_ref[audit_token]
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, audit_token)
     validate_audit(audit_record, context={"context_version": ctx.context_version, "now": ctx.now,
         "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id,
         "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": None,
@@ -1633,7 +1639,7 @@ def _validate_recovery_audit(recovery: dict[str, Any], recovery_raw: bytes, ctx:
     audit_token = recovery["audit_entry_ref_token"]
     _assert(audit_token in ctx.audit_raw_by_ref, "RECOVERY_AUDIT_RAW_CONTEXT_MISSING", audit_token)
     audit_raw = ctx.audit_raw_by_ref[audit_token]
-    audit_record = parse_json(audit_raw)
+    audit_record = parse_canonical_audit_raw(audit_raw, audit_token)
     validate_audit(audit_record, context={"context_version": ctx.context_version, "now": ctx.now,
         "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id,
         "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": None,

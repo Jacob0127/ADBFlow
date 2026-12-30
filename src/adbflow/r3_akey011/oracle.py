@@ -249,7 +249,7 @@ def artifact_pins_semantic_ok(pins: dict[str, Any], audit_raw_by_ref: dict[str, 
         if not copy_pins_ok(rows) or copy_digest(rows) != pins["copy_set_digest"]: return False
         top = pins["custody_audit_entry_ref_token"]
         if any(row["custody_audit_entry_ref_token"] != top for row in rows): return False
-        raw = audit_raw_by_ref[top]; audit = parse_json(raw)
+        raw = audit_raw_by_ref[top]; audit = parse_canonical_audit_raw(raw, top)
         if len(raw) != pins["audit_entry_byte_length"] or sha256_hex(raw) != pins["audit_entry_sha256"]: return False
         return audit_ok(audit, previous=None, expected_anchor=expected_anchor, expected_admin=expected_admin) and audit.get("audit_action") == "BACKUP_CREATED"
     except Exception:
@@ -366,7 +366,7 @@ def oracle_manifest_receipt_ok(record_type:str,record:dict[str,Any],c:dict[str,A
         if mapping.get(record.get("backup_purpose"))!=record.get("subject_kind"): return False
         rows=record["artifact_copy_pins"]; top=record["audit_entry_ref_token"] if record_type=="owner_trusted_backup_manifest" else rows[0]["custody_audit_entry_ref_token"]
         if not copy_pins_ok(rows) or copy_digest(rows)!=record["copy_set_digest"] or any(r["custody_audit_entry_ref_token"]!=top for r in rows): return False
-        audit_raw=c.get("custody_audit_raw_by_ref",{})[top]; audit=parse_json(audit_raw)
+        audit_raw=c.get("custody_audit_raw_by_ref",{})[top]; audit=parse_canonical_audit_raw(audit_raw, top)
         if record_type=="owner_trusted_backup_manifest" and (len(audit_raw)!=record["audit_entry_byte_length"] or sha256_hex(audit_raw)!=record["audit_entry_sha256"]): return False
         return audit_ok(audit,previous=None,expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id")) and audit.get("audit_action")=="BACKUP_CREATED" and audit.get("backup_fact_id")==record.get("backup_fact_id")
     except Exception: return False
@@ -564,7 +564,7 @@ def _artifact_good(pins: dict[str, Any], ctx: dict[str, Any]) -> bool:
     top = pins["custody_audit_entry_ref_token"]
     _need(all(row["custody_audit_entry_ref_token"] == top for row in pins["artifact_copy_pins"]))
     _need(top in ctx["custody_audit_raw_by_ref"])
-    raw = ctx["custody_audit_raw_by_ref"][top]; audit = parse_json(raw)
+    raw = ctx["custody_audit_raw_by_ref"][top]; audit = parse_canonical_audit_raw(raw, top)
     _need(len(raw) == pins["audit_entry_byte_length"] and sha256_hex(raw) == pins["audit_entry_sha256"])
     _need(_audit_good(audit, ctx))
     _need(audit["audit_action"] == "BACKUP_CREATED" and audit["copy_set_digest"] == pins["copy_set_digest"])
@@ -637,6 +637,13 @@ def previous_raw_canonical(record: dict[str, Any], raw: bytes) -> bool:
         return parse_json(raw) == record and canonical_v1_bytes(record) == raw
     except Exception:
         return False
+
+def parse_canonical_audit_raw(raw: bytes, ref: str) -> dict[str, Any]:
+    """Independent oracle check: exact outer audit raw must re-encode as canonical V1."""
+    _need(isinstance(raw, bytes), ref)
+    record = parse_json(raw)
+    _need(previous_raw_canonical(record, raw), ref)
+    return record
 
 def _decision_good(record: dict[str, Any], ctx: dict[str, Any]) -> bool:
     now = _time(ctx["now"])
@@ -907,7 +914,7 @@ def _receipt_good(record: dict[str, Any], ctx: dict[str, Any]) -> bool:
             _need(row[key].startswith("r3backup-copy:" + record["backup_fact_id"] + ":") and row[key].endswith(":" + row["copy_id"] + ":" + suffix))
         _need(row["stored_payload_byte_length"] == record["stored_payload_byte_length"] and row["stored_payload_sha256"] == record["stored_payload_sha256"])
     _need(audit_token in ctx["custody_audit_raw_by_ref"])
-    audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_json(audit_raw)
+    audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_canonical_audit_raw(audit_raw, audit_token)
     _need(_audit_good(audit, {**ctx, "expected_lineage_id": record["backup_lineage_id"]}))
     raw = canonical_v1_bytes(record)
     _need(audit["audit_action"] == "BACKUP_CREATED" and audit["backup_fact_id"] == record["backup_fact_id"]
@@ -952,7 +959,7 @@ def _manifest_good(record: dict[str, Any], ctx: dict[str, Any]) -> bool:
     _need(record["creation_receipt_ref_token"] == token and record["source_snapshot_at"] == receipt["source_snapshot_at"])
     _need(receipt["created_at"] <= record["manifest_generated_at"] <= ctx["now"])
     audit_token = record["audit_entry_ref_token"]; _need(audit_token in ctx["custody_audit_raw_by_ref"])
-    audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_json(audit_raw)
+    audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_canonical_audit_raw(audit_raw, audit_token)
     _need(len(audit_raw) == record["audit_entry_byte_length"] and sha256_hex(audit_raw) == record["audit_entry_sha256"])
     _need(_audit_good(audit, ctx))
     rows = record["artifact_copy_pins"]
@@ -1075,7 +1082,7 @@ def _migration_good(record: dict[str, Any], ctx: dict[str, Any]) -> bool:
                 "previous_backup_fact_id", "previous_backup_manifest_sha256"):
         _need(record[key] == receipt[key])
     _need(receipt["artifact_copy_pins"] == pins["artifact_copy_pins"] and receipt["created_at"] <= record["verified_at"])
-    audit_token = record["audit_entry_ref_token"]; audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_json(audit_raw)
+    audit_token = record["audit_entry_ref_token"]; audit_raw = ctx["custody_audit_raw_by_ref"][audit_token]; audit = parse_canonical_audit_raw(audit_raw, audit_token)
     _need(audit.get("audit_action") == "BACKUP_CREATED" and audit["backup_fact_id"] == record["backup_fact_id"]
           and audit["backup_lineage_id"] == record["backup_lineage_id"] and audit["backup_rotation_generation"] == gen
           and audit["creation_receipt_id"] == receipt["receipt_id"] and audit["creation_receipt_byte_length"] == len(receipt_raw)
@@ -1182,7 +1189,7 @@ def oracle_retirement_v043(record: dict[str, Any], ctx: dict[str, Any]) -> bool:
     token = "r3retire:" + record["retirement_id"]
     _need(token in ctx["raw_by_ref"] and previous_raw_canonical(record, ctx["raw_by_ref"][token]))
     audit_token = record["audit_entry_ref_token"]; _need(audit_token in ctx["audit_raw_by_ref"])
-    audit = parse_json(ctx["audit_raw_by_ref"][audit_token])
+    audit = parse_canonical_audit_raw(ctx["audit_raw_by_ref"][audit_token], audit_token)
     _need(_audit_good(audit, {**ctx, "expected_lineage_id": None}))
     _need(audit["audit_action"] == "RETIREMENT_RECORDED" and audit["retirement_id"] == record["retirement_id"]
           and audit["retirement_record_ref_token"] == token and audit["retirement_record_byte_length"] == len(canonical_v1_bytes(record))
@@ -1215,7 +1222,7 @@ def _recovery_audit(recovery: dict[str, Any], raw: bytes, ctx: dict[str, Any]) -
     token = "r3recovery:" + recovery["recovery_id"]
     _need(token in ctx["raw_by_ref"] and ctx["raw_by_ref"][token] == raw and previous_raw_canonical(recovery, raw))
     audit_token = recovery["audit_entry_ref_token"]; _need(audit_token in ctx["audit_raw_by_ref"])
-    audit = parse_json(ctx["audit_raw_by_ref"][audit_token])
+    audit = parse_canonical_audit_raw(ctx["audit_raw_by_ref"][audit_token], audit_token)
     _need(_audit_good(audit, {**ctx, "expected_lineage_id": None}))
     _need(audit["audit_action"] == "RECOVERY_RECORDED" and audit["recovery_id"] == recovery["recovery_id"]
           and audit["recovery_record_ref_token"] == token and audit["recovery_record_byte_length"] == len(raw)
