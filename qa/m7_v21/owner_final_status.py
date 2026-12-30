@@ -166,4 +166,7 @@ def validate_evidence_report(report: object) -> list[str]:
             errors.append("B14_PASS_FORBIDDEN:" + str(test_id))
         if test_id in C_IDS and item.get("status") == "PASS":
             errors.append("C5_PASS_FORBIDDEN:" + str(test_id))
+    if scope == "REAL_UNPRIVILEGED_WINDOWS":
+        from . import a_only_evidence
+        errors.extend(a_only_evidence.validate_report(report))
     return sorted(set(errors))

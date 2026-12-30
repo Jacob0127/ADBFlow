@@ -1,0 +1,374 @@
+{
+  "_template_notes": [
+    "TEMPLATE ONLY. Copy to a new delivery manifest, replace every angle-bracket placeholder and sample row, then validate with qa.m7_v21.runtime_candidate_delivery.",
+    "This file is intentionally NOT a valid delivery manifest: manifest_kind is TEMPLATE_ONLY_REPLACE_ALL_PLACEHOLDERS and placeholders fail the closed schema.",
+    "Generate frozen_blob_bindings from 6dea75f via qa/m7_v21/freeze_6dea75f2_protected_blobs.json; generate member-hashes.tsv with the seven declared columns.",
+    "The candidate reports only identity, ABI, known limitations, and delivery inventory. QA alone runs preflight, binds an adapter, and records A74 results."
+  ],
+  "ancestry": {
+    "candidate_commit": "<CANDIDATE_COMMIT_FULL40>",
+    "commits": [
+      {
+        "commit": "6dea75f225b86252130b02be914828727a85187a",
+        "parents": [
+          "9b702281064bf4747878869853aba69d3152eb53"
+        ],
+        "subject": "contract: correct r2 metadata-only freeze governance",
+        "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+      },
+      "<REPEAT_OLDEST_TO_CANDIDATE_FOR_EVERY_COMMIT_AFTER_FREEZE_WITH_FULL_PARENTS_AND_TREES>"
+    ],
+    "complete_ancestry_from_freeze": true,
+    "descendant_of_freeze": true,
+    "freeze_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "includes_old_cfc_commit": false,
+    "rewrites_corrected_freeze": false,
+    "sole_parent_chain": "<BOOLEAN>"
+  },
+  "archives": {
+    "git_zip": {
+      "bytes": "<INTEGER>",
+      "command": "git -c core.autocrlf=false archive --format=zip --prefix=<PREFIX_WITH_TRAILING_SLASH>/ --output=<OUTPUT_DIR>/git.zip <CANDIDATE_COMMIT_FULL40>",
+      "format": "zip",
+      "git_archive_commit": "<CANDIDATE_COMMIT_FULL40>",
+      "path": "artifacts/<DELIVERY_ID>/git.zip",
+      "prefix": "<PREFIX_WITH_TRAILING_SLASH>/",
+      "sha256": "<FULL64>"
+    },
+    "prefixed_tar": {
+      "bytes": "<INTEGER>",
+      "command": "git -c core.autocrlf=false archive --format=tar --prefix=<PREFIX_WITH_TRAILING_SLASH>/ --output=<OUTPUT_DIR>/prefixed.tar <CANDIDATE_COMMIT_FULL40>",
+      "format": "tar",
+      "git_archive_commit": "<CANDIDATE_COMMIT_FULL40>",
+      "path": "artifacts/<DELIVERY_ID>/prefixed.tar",
+      "prefix": "<PREFIX_WITH_TRAILING_SLASH>/",
+      "sha256": "<FULL64>"
+    },
+    "raw_tar": {
+      "bytes": "<INTEGER>",
+      "command": "git -c core.autocrlf=false archive --format=tar --output=<OUTPUT_DIR>/raw.tar <CANDIDATE_COMMIT_FULL40>",
+      "format": "tar",
+      "git_archive_commit": "<CANDIDATE_COMMIT_FULL40>",
+      "path": "artifacts/<DELIVERY_ID>/raw.tar",
+      "prefix": null,
+      "sha256": "<FULL64>"
+    }
+  },
+  "candidate": {
+    "branch": "<CANDIDATE_BRANCH>",
+    "clean_worktree": true,
+    "commit": "<CANDIDATE_COMMIT_FULL40>",
+    "parent_commits": [
+      "<FULL40_PARENT_COMMITS_REPEAT_FOR_MERGE>"
+    ],
+    "sole_parent": "<BOOLEAN_TRUE_IF_SOLE_PARENT>",
+    "tree": "<CANDIDATE_TREE_FULL40>",
+    "tree_file_count": "<INTEGER_REGULAR_FILE_COUNT_FROM_GIT_LS_TREE>"
+  },
+  "candidate_self_report": {
+    "all_93_or_full_runtime_claimed": false,
+    "environment_ready_claimed": false,
+    "independent_qa_signoff_claimed": false,
+    "known_limitations": [
+      "<KNOWN_LIMITATION_OR_EMPTY_LIST>"
+    ],
+    "product_release_h0_certification_api37_device_claimed": false,
+    "qa_pass_claimed": false,
+    "self_report_scope": [
+      "CANDIDATE_IDENTITY",
+      "RUNTIME_ABI",
+      "KNOWN_LIMITATIONS",
+      "DELIVERY_MANIFEST"
+    ]
+  },
+  "delivered_at": "<RFC3339-UTC-DATE-TIME>",
+  "delivered_by_role": "<RUNTIME_WORKER_OR_LEAD_PROXY_FOR_RUNTIME_WORKER>",
+  "delivery_files": [
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/raw.tar",
+      "role": "RAW_TAR",
+      "sha256": "<FULL64>"
+    },
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/prefixed.tar",
+      "role": "PREFIXED_TAR",
+      "sha256": "<FULL64>"
+    },
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/git.zip",
+      "role": "GIT_ZIP",
+      "sha256": "<FULL64>"
+    },
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/member-hashes.tsv",
+      "role": "MEMBER_HASHES_TSV",
+      "sha256": "<FULL64>"
+    },
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/abi-and-entry-signatures.md",
+      "role": "ABI_DOCUMENT_OR_SIGNATURES",
+      "sha256": "<FULL64>"
+    },
+    {
+      "bytes": "<INTEGER>",
+      "path": "artifacts/<DELIVERY_ID>/import-closure-wheel-inventory.json",
+      "role": "IMPORT_CLOSURE_WHEEL_INVENTORY",
+      "sha256": "<FULL64>"
+    }
+  ],
+  "delivery_id": "<lowercase-delivery-id-8plus-chars>",
+  "delivery_status": "DELIVERED_FOR_QA_PREFLIGHT",
+  "delta_from_freeze": {
+    "base_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "base_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "candidate_commit": "<CANDIDATE_COMMIT_FULL40>",
+    "changed_file_count": "<INTEGER>",
+    "changed_files": [
+      {
+        "new_blob_sha1": "<FULL40_BLOB_SHA1>",
+        "old_blob_sha1": null,
+        "old_path": null,
+        "path": "<RELATIVE_PATH>",
+        "status": "<GIT_DIFF_STATUS_E_G_A_OR_M>"
+      }
+    ],
+    "diff_bytes": "<INTEGER>",
+    "diff_command": "git -c core.autocrlf=false -c color.ui=false diff --binary --no-ext-diff --no-textconv 6dea75f225b86252130b02be914828727a85187a <CANDIDATE_COMMIT_FULL40>",
+    "diff_sha256": "<FULL64_SHA256_OF_EXACT_DIFF_BYTES>",
+    "no_protected_frozen_path_changed": true,
+    "no_qa_ownership_paths_changed": true,
+    "no_unauthorized_or_old_cfc_absorption": true
+  },
+  "freeze": {
+    "annotated_tag_kind": "ANNOTATED_NON_GPG_TAG",
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "authoritative_runtime_contract": true,
+    "branch": "contract/adbflow-v2-m7-device-ref-r2",
+    "catalog_counts": {
+      "exit_rows": 230,
+      "operations": 14,
+      "reasons": 46,
+      "v1_mappings": 142
+    },
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "cryptographic_signature": false,
+    "final_authority": true,
+    "governance_approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "nonstatus_semantic_payload_sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+    "raw_live_projection_sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+    "reviewed_normalized_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+    "schema_version": "2.2",
+    "sole_parent": "9b702281064bf4747878869853aba69d3152eb53",
+    "sole_parent_disposition": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "frozen_blob_bindings": {
+    "all_equal": true,
+    "bindings": [
+      "<REPLACE_WITH_ALL_55_OBJECTS_FROM_freeze_6dea75f2_protected_blobs.json; EACH {path, mode, blob_sha1}>"
+    ],
+    "digest_rule": "SHA-256 of UTF-8 lines '<path>\\t<mode>\\t<blob_sha1>\\n' sorted by path ascending",
+    "freeze_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "protected_path_count": 55,
+    "protected_set_sha256": "f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e"
+  },
+  "injection_boundary": {
+    "b_c_runtime_entry": "NONE",
+    "b_group_runtime_entry_exposed": false,
+    "c_group_runtime_entry_exposed": false,
+    "f_dur_012_is_invalid_artifact_rejection_only": true,
+    "process_kill_is_qa_external_action_only": true,
+    "production_env_cli_config_injection": false,
+    "production_fault_adapter_cutpoint_schedule_caller_entry": false,
+    "production_test_hook_or_seam": false,
+    "review_scope": "<EXACT_PRODUCTION_IMPORT_CLOSURE_AND_ENTRIES_REVIEWED>",
+    "static_review_evidence": [
+      "<RELATIVE_SOURCE_OR_ABI_REVIEW_MATERIAL>"
+    ]
+  },
+  "manifest_kind": "TEMPLATE_ONLY_REPLACE_ALL_PLACEHOLDERS",
+  "manifest_schema_version": "1.0",
+  "member_hashes": {
+    "bytes": "<INTEGER>",
+    "columns": [
+      "path",
+      "bytes",
+      "git_blob_sha1",
+      "mode",
+      "raw_tar_sha256",
+      "prefixed_tar_sha256",
+      "zip_sha256"
+    ],
+    "format": "TSV",
+    "path": "artifacts/<DELIVERY_ID>/member-hashes.tsv",
+    "row_count": "<INTEGER_REGULAR_FILE_COUNT>",
+    "rows_unique_paths": true,
+    "sha256": "<FULL64>"
+  },
+  "os_boundary": {
+    "ads_named_streams": "<REAL_ADS_PATH_AND_HANDLE_BOUNDARY>",
+    "b14_not_run_no_fault_or_cutpoint": true,
+    "c5_not_claimed": true,
+    "hardlink_identity": "<REAL_HARDLINK_LINK_COUNT_AND_IDENTITY_BOUNDARY>",
+    "junction_and_reparse_points": "<REAL_JUNCTION_REPARSE_BOUNDARY>",
+    "locks_epoch_and_cross_process": "<REAL_LOCK_EPOCH_CROSS_PROCESS_BOUNDARY>",
+    "non_verifiable_c_boundaries": [
+      "<EXACT_C_BOUNDARY_NOT_CLAIMED_BY_A_ONLY>"
+    ],
+    "ordinary_filesystem_handles_temp_rename_fsync": "<REAL_FS_HANDLE_TEMP_RENAME_FLUSH_BOUNDARY>",
+    "qa_os_policy": "REAL_NONPRIVILEGED_CURRENT_USER_MEDIUM_TOKEN_WINDOWS_ONLY_ON_QA_OWNED_TEMPORARY_ROOT",
+    "real_process_observation_and_external_termination": "<REAL_PROCESS_AND_QA_EXTERNAL_KILL_ONLY_BOUNDARY>",
+    "windows_acl_owner_sddl": "<HOW_CANDIDATE_EXPECTS_REAL_ACL_OWNER_SDDL_TO_BE_OBSERVED>"
+  },
+  "qa_preflight_request": {
+    "candidate_must_not_self_approve": true,
+    "future_execution_scope": "A74_ONLY_AFTER_QA_PREFLIGHT_AND_EXACT_BINDING",
+    "no_runtime_execution_performed_by_candidate": true,
+    "qa_independent_reconstruction_required": true,
+    "qa_only_adapter_binding_required": true,
+    "qa_preflight_required": true,
+    "required_qa_sequence": [
+      "IDENTITY_ANCESTRY",
+      "FROZEN_BLOBS_AND_DIFF",
+      "ARCHIVE_AND_MEMBERS",
+      "ABI_SIGNATURE_AND_BOUNDARY_REVIEW",
+      "QA_ONLY_ADAPTER_BINDING",
+      "A74_EXECUTION"
+    ]
+  },
+  "runtime_abi": {
+    "abi_review_materials": [
+      {
+        "bytes": "<INTEGER>",
+        "path": "<RELATIVE_ABI_DOC_OR_SIGNATURE_FILE>",
+        "role": "<ROLE>",
+        "sha256": "<FULL64>"
+      }
+    ],
+    "call_order": {
+      "cleanup": "<STEPS>",
+      "explicit_recovery_resume_rollback": "<STEPS>",
+      "intent_create_arm_write_dispatch": "<STEPS>",
+      "legacy_migration": "<STEPS>",
+      "lock_epoch_and_authorization": "<STEPS>",
+      "public_list_and_receipt_observation": "<STEPS>"
+    },
+    "construction": {
+      "actor_session_binding": "<STEPS>",
+      "bootstrap_and_registry": "<STEPS>",
+      "cleanup_workspace_and_temp_root": "<STEPS>",
+      "confirmation_and_trust_time": "<STEPS>",
+      "ledger_and_epoch": "<STEPS>",
+      "synthetic_state_root": "<STEPS>"
+    },
+    "dependencies": [
+      "<DEPENDENCY_AND_VERSION_OR_NONE>"
+    ],
+    "import_closure": [
+      {
+        "module": "<MODULE>",
+        "role": "<PRODUCTION_PUBLIC_OR_PROTECTED_OR_INTERNAL_RUNTIME>",
+        "sha256": "<FULL64>",
+        "source_path": "<RELATIVE_PATH>"
+      }
+    ],
+    "install_or_pythonpath": "<EXACT_INSTALL_STEPS_OR_PYTHONPATH_ENTRY>",
+    "known_limitations": [],
+    "observation_surfaces": [
+      "<EXACT_STDOUT_STDERR_JSON_RC_FILE_ACL_HANDLE_PROCESS_OBSERVATIONS>"
+    ],
+    "package_layout": [
+      "<PACKAGE_OR_MODULE_LAYOUT_ENTRY>"
+    ],
+    "protected_entries": [
+      {
+        "actor_auth_requirements": "<OWNER_OR_TASK_BOUND_QA_OPERATOR_RULES>",
+        "contract_refs": [
+          "virgin_key_provisioning_policy.public_protected_runtime_entry",
+          "protected_key_provisioning_request_schema",
+          "protected_key_provisioning_result_schema"
+        ],
+        "entry_api": "adbflow.protected.virgin_key_provisioning.v1",
+        "entry_id": "VIRGIN_KEY_PROVISIONING_V1",
+        "exceptions": [],
+        "exit_codes": [
+          {
+            "code": 0,
+            "meaning": "PROTECTED_KEY_PROVISIONED_OR_RECOVERED"
+          },
+          {
+            "code": 30,
+            "meaning": "INTERNAL_ERROR"
+          },
+          {
+            "code": 40,
+            "meaning": "INVALID_REQUEST"
+          }
+        ],
+        "input_schema": {
+          "ref_or_text": "#/protected_key_provisioning_request_schema",
+          "schema_kind": "CLOSED_SCHEMA_REF"
+        },
+        "kind": "PROTECTED_PYTHON",
+        "lock_epoch_idempotency": "<DUAL_LOCK_AND_SAME_ACTOR_RECOVERY_RULES>",
+        "module": "<EXACT_MODULE_OR_null>",
+        "output_schema": {
+          "ref_or_text": "#/protected_key_provisioning_result_schema",
+          "schema_kind": "CLOSED_SCHEMA_REF"
+        },
+        "signature": "<EXACT_SIGNATURE>",
+        "state_root_binding": "<EXACT_HANDLE_OR_ROOT_BINDING>",
+        "symbol_or_command": "<EXACT_SYMBOL_OR_CLI_COMMAND>"
+      }
+    ],
+    "public_entries": [
+      {
+        "actor_auth_requirements": "<ACTOR_SESSION_LEDGER_AUTH_REQUIREMENTS>",
+        "contract_refs": [
+          "<FROZEN_CONTRACT_CLAUSE>"
+        ],
+        "entry_api": "<EXACT_PUBLIC_API_OR_CLI>",
+        "entry_id": "<PUBLIC_ENTRY_ID>",
+        "exceptions": [
+          {
+            "condition": "<CONDITION>",
+            "exit_code": "<INT_OR_null>",
+            "type": "<EXCEPTION_TYPE>"
+          }
+        ],
+        "exit_codes": [
+          {
+            "code": 0,
+            "meaning": "<MEANING>"
+          }
+        ],
+        "input_schema": {
+          "ref_or_text": "<SCHEMA_REF_OR_EXACT_DESCRIPTION>",
+          "schema_kind": "CLOSED_SCHEMA_REF"
+        },
+        "kind": "PUBLIC_PYTHON",
+        "lock_epoch_idempotency": "<LOCK_EPOCH_IDEMPOTENCY>",
+        "module": "<MODULE_OR_null>",
+        "output_schema": {
+          "ref_or_text": "<EXACT_OUTPUT_SCHEMA_OR_ENVELOPE>",
+          "schema_kind": "RETURN_ENVELOPE"
+        },
+        "signature": "<EXACT_SIGNATURE_OR_ARGV_GRAMMAR>",
+        "state_root_binding": "<HOW_STATE_ROOT_IS_CONSTRUCTED_WITHOUT_ENV_CLI_INJECTION>",
+        "symbol_or_command": "<SYMBOL_OR_COMMAND>"
+      }
+    ],
+    "python_version": "<EXACT_PYTHON_VERSION>",
+    "wheel_or_package_inventory": []
+  }
+}

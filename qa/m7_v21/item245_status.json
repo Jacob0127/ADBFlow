@@ -1,0 +1,256 @@
+{
+  "a74_execution": {
+    "authorized_future_scope": "REAL_UNPRIVILEGED_WINDOWS",
+    "current": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "executed": 0,
+    "runtime_tests_executed": 0
+  },
+  "abi_findings": {
+    "exact_frozen_cli_bindings": [
+      "adbflow protected-key provision-virgin --confirm-virgin-provisioning",
+      "adbflow protected-key recover-virgin --journal-id <uuid> --supplied-pin-ref <protected-internal-ref>"
+    ],
+    "exact_frozen_protected_api_named": "adbflow.protected.virgin_key_provisioning.v1",
+    "existing_assets_not_for_new_candidate": [
+      "adapters/cfc731c9.py hardcoded to old cfc exact root",
+      "candidate_worker.py imports obsolete cfc-era adbflow.m7* symbols and contains old 93-case worker",
+      "harness runtime path emits r1/5b650 authority and cfc parent/archive metadata"
+    ],
+    "existing_harness_reusable_generic": "harness adapter protocol/root lifecycle/sanitization/counts/exit codes/schema write; oracle.py; windows_fs.py; matrix.json observation fields",
+    "other_protected_entry_symbols": "NOT_FROZEN_MUST_BE_DELIVERED_BY_RUNTIME_WORKER_OR_LEAD",
+    "symbolic_tag_clarifications": {
+      "FAULT_INJECT": "F-DUR-012 malformed disposable persisted artifact rejection only; no production fault/cutpoint/schedule/seam entry",
+      "PROCESS_KILL": "E-LOCK-010 and D-FS-011 QA external termination of disposable QA-owned child only; no candidate hook"
+    }
+  },
+  "b14": {
+    "count": 14,
+    "fault_cutpoint_seam_authorized": false,
+    "fault_cutpoint_seam_implemented": false,
+    "simulation_approved": false,
+    "simulation_authorization": "WITHDRAWN_AND_STOPPED_BY_OWNER_LATEST_INSTRUCTION",
+    "simulation_executed": false,
+    "status": "DEFERRED_BY_OWNER/NOT_RUN"
+  },
+  "c5": {
+    "count": 5,
+    "resource_available": false,
+    "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+  },
+  "claims": {
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "independent_qa_signed": false,
+    "product_pass": false,
+    "real_device_pass": false,
+    "release_pass": false,
+    "runtime_candidate_received": false,
+    "runtime_executed": false
+  },
+  "confirmed_freeze": {
+    "annotated_tag_kind": "ANNOTATED_NON_GPG_TAG",
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "authoritative_runtime_contract": true,
+    "branch": "contract/adbflow-v2-m7-device-ref-r2",
+    "catalog_counts": {
+      "exit_rows": 230,
+      "operations": 14,
+      "reasons": 46,
+      "v1_mappings": 142
+    },
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "commit_gpg_status": "N",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "cryptographic_signature": false,
+    "final_authority": true,
+    "governance_approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+    "nonstatus_semantic_payload_sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+    "raw_live_projection_sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+    "rejected_old_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+    "reviewed_normalized_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+    "schema_version": "2.2",
+    "sole_parent_audit_only": "9b702281064bf4747878869853aba69d3152eb53",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "unsigned": true,
+    "v1_canonical_git_blob_lf_bytes": 46858,
+    "v1_canonical_git_blob_lf_sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+  },
+  "current_counts": {
+    "BLOCKED": 5,
+    "FAIL": 0,
+    "NOT_RUN": 88,
+    "PASS": 0,
+    "total": 93,
+    "untested_non_a": 19
+  },
+  "deliverables": [
+    {
+      "bytes": 7329,
+      "path": "qa/m7_v21/confirmed_freeze_6dea75f2.json",
+      "sha256": "93ef7b5a3be8e849a4ebd5fdde860324ec4e6ed8c4e5120fd2ac4f02ab355684"
+    },
+    {
+      "bytes": 10377,
+      "path": "qa/m7_v21/freeze_6dea75f2_protected_blobs.json",
+      "sha256": "6731688f486c3a98ebb28fd4abff90146d4b1d6bd727b0c5131139b700654bbe"
+    },
+    {
+      "bytes": 35064,
+      "path": "qa/m7_v21/runtime_candidate_delivery.schema.json",
+      "sha256": "72016d9aa9a08ed8313484254c8048da6d9017413425bc5b4e017e109357cfd3"
+    },
+    {
+      "bytes": 14216,
+      "path": "qa/m7_v21/runtime_candidate_delivery.template.json",
+      "sha256": "a80bbfddb8dd3928c5f2b11a1283ba57862746c426bd00fc80d94fad9ffcf1b0"
+    },
+    {
+      "bytes": 14932,
+      "path": "qa/m7_v21/runtime_candidate_preflight.schema.json",
+      "sha256": "569159d2ab1ba664e0b29783b84e3f1d89e34270b9d06766757b8fce1fade032"
+    },
+    {
+      "bytes": 50703,
+      "path": "qa/m7_v21/runtime_candidate_delivery.py",
+      "sha256": "980aa4f72fe9aab80558328510eeb1fb3de4e0155a4d21c6528f5cabcb7204f4"
+    },
+    {
+      "bytes": 13625,
+      "path": "qa/m7_v21/a_only_evidence.py",
+      "sha256": "3911ca5e32ef3fa7fb55dea8c9d38711148e29cd8cd20c179b7d090697d93ebd"
+    },
+    {
+      "bytes": 115790,
+      "path": "qa/m7_v21/a_only_binding_profile.json",
+      "sha256": "63eea58c7dee08335ff1650943eaaef6e14083b1e151c1ff4bdbf07218626719"
+    },
+    {
+      "bytes": 39526,
+      "path": "qa/m7_v21/runtime_delivery_selftest.py",
+      "sha256": "05937944ab50a38d40ed2984f4122bdcde68299ae08e61bcaa7b20962b4fa370"
+    },
+    {
+      "bytes": 18215,
+      "path": "qa/m7_v21/evidence.schema.json",
+      "sha256": "4ebddb418c1aca7e23b686c95434b01348d5403b3afef097510ad47e8dfb638d"
+    },
+    {
+      "bytes": 10301,
+      "path": "qa/m7_v21/owner_final_status.py",
+      "sha256": "4f69d59b891805cde659323ecfcc0ac8562a119194dc54f34542c325dcbb4a72"
+    },
+    {
+      "bytes": 12037,
+      "path": "qa/m7_v21/owner_final_status_selftest.py",
+      "sha256": "95dbf5f5fdc6d90324e85cb78469300deab372f65c8cf00570074b6353e60453"
+    },
+    {
+      "bytes": 10254,
+      "path": "qa/m7_v21/README.md",
+      "sha256": "bd6ab6578d33571b207ee911fa34a9416b96b96f84d0dc3885a921036e35b00e"
+    },
+    {
+      "bytes": 30821,
+      "path": "docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md",
+      "sha256": "b0fc778a3e77a9fcd0b0e74286080f9634c05358423a31728ea25b25b9430f2d"
+    },
+    {
+      "bytes": 24467,
+      "path": "docs/qa/m7-v21/runtime-qa-plan.md",
+      "sha256": "e6308a914eef53447287fa711034c087d5fa5f544abc76c14a4f02d97e8465a2"
+    },
+    {
+      "bytes": 6719,
+      "path": "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json",
+      "sha256": "2ae130bc6fbd364dc1aef279a9a0b5852178aa0a6ca1ffd58f0114211cfe58f1"
+    }
+  ],
+  "existing_selftests_recheck": {
+    "harness_selftest_rc": 0,
+    "old_cfc_evidence_schema_errors": 0,
+    "old_cfc_evidence_validator_errors": 0,
+    "owner_final_status_selftest_rc": 0,
+    "resource_selftest_rc": 0,
+    "selftest_rc": 0
+  },
+  "gates": {
+    "architect_final_confirmation": {
+      "confirmed_date": "2026-12-30",
+      "cryptographically_signed": false,
+      "record": "Architecture published confirmation relayed by PM/lead in task_4c38c020841c; date-only handoff, no invented timestamp",
+      "status": "PUBLISHED_CONFIRMED_CORRECTED_FREEZE"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "qa_exact_review": {
+      "report": "docs/qa/phase1-v2-hardened-r2-authoritative-freeze-corrected-6dea75f-review.md",
+      "report_sha256": "a0dab14ee0b55c037cbecf61df8ee449cf240f43d5f263a9d5a54fea086b3d98",
+      "review_head": "32d3df6e101e9ec5466901ef5437465b6bb66e77",
+      "reviewed_at": "2026-12-30T15:59:26+08:00",
+      "scope": "Exact corrected freeze object review only; not runtime/product signoff",
+      "status": "COMPLETED_ACCEPTABLE_FOR_ARCHITECT_FINAL_CONFIRMATION"
+    },
+    "runtime_candidate_delivery": {
+      "delivery_manifest_sha256": null,
+      "exact_commit": null,
+      "exact_tree": null,
+      "preflight_record_sha256": null,
+      "qa_only_adapter_bound": false,
+      "qa_preflight_status": "NOT_STARTED_NO_EXACT_RUNTIME_CANDIDATE",
+      "received": false
+    }
+  },
+  "item": "Item245",
+  "kind": "QA_M7_V21_ITEM245_STATUS",
+  "not_performed": [
+    "production runtime/candidate/freeze object modification",
+    "fault/cutpoint/schedule/seam implementation or execution",
+    "runtime tests or A74 execution",
+    "B/C execution",
+    "independent_qa self-sign",
+    "git push"
+  ],
+  "owner": "workflow-qa-eng",
+  "owner_scope": {
+    "A": 74,
+    "B": 14,
+    "C": 5,
+    "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+    "total": 93,
+    "untested_non_a": 19
+  },
+  "pending": [
+    "exact new runtime candidate delivery by runtime worker/lead",
+    "QA independent manifest/ancestry/frozen-blob/archive/member preflight",
+    "QA static ABI-signature/no-injection review",
+    "new QA-only adapter/fixture implementation bound to exact ABI",
+    "per-item A74 REAL_UNPRIVILEGED_WINDOWS execution and evidence",
+    "independent QA formal signoff remains PENDING_NOT_SIGNED"
+  ],
+  "qa_base_clean_head": "bf8e2e70976aa9492d0539319a5075d947675e4c",
+  "qa_branch": "qa/adbflow-v21-m7-runtime-qa-178",
+  "qa_only_selftest": {
+    "command": "py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json",
+    "counts": {
+      "FAIL": 0,
+      "PASS": 42,
+      "total": 42
+    },
+    "evidence": "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json",
+    "rc": 0,
+    "runtime_tests_executed": 0,
+    "scope": "HARNESS_SELF_TEST"
+  },
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "status": "A_ONLY_BINDING_AND_ACCEPTANCE_INTERFACE_READY_WAITING_EXACT_RUNTIME_CANDIDATE"
+}

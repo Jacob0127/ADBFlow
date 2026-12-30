@@ -11,6 +11,8 @@
 | 矩阵 | 93 项：A 12、B 10、C 9、D 11、E 10、F 14、G 12、H 15；P0 85、P1 8 |
 | 当前执行 | `HARNESS_SELF_TEST` 与 Windows 能力预演单独计；runtime 0 PASS、0 FAIL、90 NOT_RUN、3 BLOCKED |
 
+> **Item245 当前基线提示（2026-12-30）**：以下第 1–10 节是 r1/历史 A-only 授权的原始计划记录，保留不改写其历史含义。当前 A-only 执行与证据基线已切换到已正式确认的 corrected freeze **6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1**（contract adbflow-phase1-v2-hardened-r2 / schema 2.2；corrected non-GPG tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda）；机器 profile 见 `qa/m7_v21/confirmed_freeze_6dea75f2.json`，当前 Item245 状态见第 11 节与 `qa/m7_v21/item245_status.json`。目前无 exact 新 runtime candidate：A74 仍全部 **NOT_RUN**（0 PASS/0 FAIL/0 BLOCKED），B14 DEFERRED/NOT_RUN、C5 BLOCKED、未测 19，总体仍 DEGRADED_OWNER_APPROVED_A_ONLY，无 full runtime/93/product/H0/release/认证/API37/设备 PASS，formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。未来 A-only 证据必须同时绑定 confirmed freeze identity、exact runtime delivery manifest SHA-256 与 QA preflight record SHA-256，详见第 11 节。
+
 ## 1. 权威边界与禁止继承
 
 本计划固定在精确 freeze 对象，不从 runtime 实现 worktree、候选代码或开发者测试反推较低期望。checkout 的 QA 基线是 `d7440f3d1b28cd931f597900ced90587eb5b6e3f`；代码只写 QA 自有 branch/worktree。归档的 `validate_contract_v2.py` 与 `render_contract_v2_doc.py` 是冻结规范材料，不能作为独立计算 oracle，也不能用其通过给 runtime PASS。
@@ -79,7 +81,7 @@ trust timestamp 严格 RFC3339 Z/z/offset、1–6 位小数秒；比较按 exact
 
 ## 5. 每个测试的机器字段、失败与证据
 
-`qa/m7_v21/matrix.json` 对每项给：稳定 ID、域、P0/P1、合同条款、QA-PLAN v1.3 §2.1/§4.3/§4.5/§6 映射、单一可观察不变量、合成 fixture、顺序步骤、期望安全结果、证据字段、symbolic runtime seam、当前状态/原因。`docs/qa/m7-v21/runtime-qa-matrix.md` 是同源渲染。
+`qa/m7_v21/matrix.json` 对每项给：稳定 ID、域、P0/P1、合同条款、QA-PLAN v1.3 `2.1/`4.3/`4.5/`6 映射、单一可观察不变量、合成 fixture、顺序步骤、期望安全结果、证据字段、symbolic runtime seam、当前状态/原因。`docs/qa/m7-v21/runtime-qa-matrix.md` 是同源渲染。
 
 正式运行每条结果包含 test_id、candidate SHA/tree、harness bundle SHA、实际命令（绝对 host 路径脱敏）、seed、candidate rc、PASS/FAIL/BLOCKED/NOT_RUN、scope、显式 expected、脱敏 actual、duration_ms。报告含 UTC start/end、authority、seed、命令、计数、exit code。`evidence.schema.json` 关闭顶层形状，mutation 证明 product_runtime_pass=true、缺 results、空 seed、非法 status 或 extra 字段会拒绝。
 
@@ -123,3 +125,18 @@ Owner 最新明确指示覆盖此前 e2432 的 74+14+5 Option A：当前不批�
 最终状态精确为：A74 = AUTHORIZED_FUTURE_REAL_A_ONLY / current NOT_RUN；B14 = DEFERRED_BY_OWNER / NOT_RUN / simulation_approved=false / simulation_executed=false / fault_seam_authorized=false / fault_seam_implemented=false；C5 = UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / BLOCKED / resource_available=false。总体 DEGRADED_OWNER_APPROVED_A_ONLY，owner_untested_non_a_count=19（B14+C5），current_not_run_total=88，C_current_blocked=5，current_passed=0；FULL_RUNTIME_GATE_NOT_SATISFIED，NO_93_PASS_CLAIM，不构成完整 runtime/H0/product/release/certification/API37/真机 PASS。
 
 未来 A-only 证据必须标 REAL_UNPRIVILEGED_WINDOWS，绑定最终 freeze contract/schema/commit/tree、exact runtime SHA/tree/archive、run id、candidate/harness/adapter hash、命令/seed/exit/status、sanitized stdout JSON、真实合成根 file len/SHA/lock/process/ACL/link 观察、无秘密/路径泄漏；A 中任一 FAIL 阻断该降级覆盖结论，未执行仍 NOT_RUN。B/C 不因 A 执行而改变。证据 schema/validator 拒绝 B14/C5 PASS、B 模拟已批准/已执行或 seam 授权、C 资源 available，以及 93 PASS/full runtime/product PASS。
+
+## 11. Item245：confirmed corrected freeze 6dea75f2 A-only 执行计划与候选交付契约（2026-12-30）
+
+本节是第 1–10 节之后最新的 A-only 计划更新；旧评估、旧 A-only 落账、cfc 历史证据与旧计划原文保留。详细人类清单、可直接发送给 lead/runtime worker 的交付请求、manifest 模板和 A74 按域 entry/operation/observation 表见 `docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md`；机器契约与状态见下列 QA-only 文件：
+
+- `qa/m7_v21/confirmed_freeze_6dea75f2.json`：confirmed corrected freeze 完整身份、双投影公开规则与值、QA/架构门禁记录、Owner A-only 范围、future 同时绑定要求；当前 runtime candidate 未收到、A74 全 NOT_RUN。
+- `qa/m7_v21/freeze_6dea75f2_protected_blobs.json`：6dea75f2 tree 下 55 个 protected frozen paths（合同/schema/generated docs/historical docs/tools/官方 tests）的 Git mode/blob SHA-1 与集合 digest f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e。
+- `qa/m7_v21/runtime_candidate_delivery.schema.json` + `runtime_candidate_delivery.template.json` + `runtime_candidate_delivery.py`：future exact runtime candidate QA-facing delivery manifest 契约、模板、QA-only 验证器与独立 preflight（Git identity/ancestry、冻结 blob、全部 diff 文件/diff bytes、三归档独立重建与安全解包、member-hashes TSV、ABI 声明/无注入边界；从不 import/运行 candidate；无候选时仅自测临时只读/preflight fixture）。
+- `qa/m7_v21/runtime_candidate_preflight.schema.json`：QA 独立 preflight 记录 schema（READY_FOR_A_ONLY 需 exact manifest hash、candidate commit/tree、ABI 静态审查 PASS 与 QA-only adapter binding BOUND；记录 runtime_execution_performed=false、A74 0/0/74/0）。
+- `qa/m7_v21/a_only_binding_profile.json`：A74 逐项（74）symbolic capability -> candidate entry/operation/observation 绑定要求，23 个 family 的现有 harness 支持/剩余 QA 工作；明确 F-DUR-012 的 FAULT_INJECT 只为畸形持久化 artifact 拒绝输入，E-LOCK-010/D-FS-011 的 PROCESS_KILL 只为 QA 外部终止一次性子进程，均不是生产 fault/cutpoint/schedule/seam。
+- `qa/m7_v21/evidence.schema.json`（更新）：REAL_UNPRIVILEGED_WINDOWS scope 强制 r2/2.2 + confirmed corrected freeze commit/tree/tag/双投影 identity、runtime_candidate_delivery manifest hash/preflight hash/READY/BOUND、candidate 非空且 exact 40hex、per-result freeze/candidate/manifest/preflight 引用、PASS 需 runtime_process_invoked+整数 rc；既有历史非 REAL scope 保持原兼容。
+- `qa/m7_v21/a_only_evidence.py` + `owner_final_status.py`（更新）：语义校验 report/result identity 一致、counts 必须等于结果状态 tally、拒绝 B14/C5 result/PASS、NOT_RUN/未执行计 PASS、重复结果、旧 9b702/旧 tag/tree/旧 cfc commit/tree/archive 引用、全部 full/93/product/H0/release/certification/API37/device/environment-ready 声明、以及 a_only_scope_pass=true 但未恰好 74 唯一 A PASS 的声明。正式 independent_qa_signoff 仍 PENDING_NOT_SIGNED。
+- `qa/m7_v21/runtime_delivery_selftest.py`：QA-only 自测（含临时 OS 临时目录合成 Git fixture；不运行候选 runtime），实际 42/42 PASS、rc=0；证据 `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json`。
+
+当前精确状态：confirmed corrected freeze 已获架构发布确认且 QA exact review 完成（仅 freeze 对象范围，不是 runtime/product signoff）；当前 exact 新 runtime candidate 尚未交付，A74 全部 NOT_RUN（74），执行 0/PASS 0/FAIL 0/BLOCKED 0；B14 DEFERRED_BY_OWNER/NOT_RUN（模拟批准撤回、fault/cutpoint/seams 未实现未运行），C5 资源不可用 BLOCKED，未测 19，总 93 中 PASS 0/NOT_RUN 88/BLOCKED 5。未来只有在收到 lead/runtime worker 的 exact manifest、QA 完成独立 preflight 并绑定新 ABI 的 QA-only adapter 后，才可逐项执行 A74 真实非特权 Windows 检查；任何 A FAIL 阻断，未测保持 NOT_RUN/BLOCKED；仍不构成完整 runtime/93/H0/产品/release/认证/API37/设备 PASS。Item245 状态机器文件 `qa/m7_v21/item245_status.json`，人类状态 `docs/qa/m7-v21/runtime-qa-item245-status.md`。

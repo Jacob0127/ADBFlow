@@ -1,0 +1,227 @@
+{
+  "all_93_pass_claimed": false,
+  "counts": {
+    "FAIL": 0,
+    "PASS": 42,
+    "total": 42
+  },
+  "full_runtime_gate_satisfied": false,
+  "kind": "QA_M7_V21_RUNTIME_DELIVERY_SELFTEST",
+  "product_runtime_pass": false,
+  "recorded_date": "2026-12-30",
+  "results": [
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-001-CONFIRMED-FREEZE-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-002-PROTECTED-FREEZE-BLOB-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-003-A74-BINDING-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-004-TEMPLATE-IS-NOT-A-DELIVERY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-005-SYNTHETIC-MANIFEST-POSITIVE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-006-OLD-9B702-FREEZE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-007-OLD-CFC-CANDIDATE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-008-FROZEN-BINDINGS-DROP"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-009-DELTA-TOUCHES-FROZEN-PATH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-010-WRONG-ARCHIVE-COMMAND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-011-MISSING-VIRGIN-ENTRY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-012-INJECTION-BOUNDARY-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-013-CANDIDATE-SELF-QA-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-014-B-GROUP-ENTRY-EXPOSED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-015-FAULT-CUTPOINT-ENTRY-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-016-MEMBER-ROW-COUNT-MISMATCH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-017-PREFLIGHT-AUTOMATED-PENDING-REVIEW"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-018-PREFLIGHT-READY-SYNTHETIC-BINDING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-019-PREFLIGHT-REJECTS-TAMPERED-ARCHIVE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-020-REAL-A-EVIDENCE-POSITIVE-BOUND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-021-MISSING-AUTHORITY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-022-OLD-9B702-AUTHORITY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-023-OLD-CFC-CANDIDATE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-024-MISSING-DELIVERY-BINDING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-025-PREFLIGHT-NOT-READY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-026-MISSING-PREFLIGHT-HASH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-027-INFLATED-COUNTS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-028-PASS-WITHOUT-PROCESS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-029-NOT-RUN-MARKED-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-030-B14-RESULT-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-031-C5-RESULT-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-032-PRODUCT-RUNTIME-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-033-FULL-GATE-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-034-NO93-FALSE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-035-PREMATURE-A-ONLY-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-036-FULL-RUNTIME-PASS-FLAG"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-037-DUPLICATE-RESULT"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-038-OLD-CFC-HASH-IN-EVIDENCE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-039-OLD-9B702-IN-EVIDENCE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-040-PRODUCT-PASS-CLAIM-TEXT"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-041-NOT-RUN-COUNTED-AS-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM245-ST-042-PREFLIGHT-READY-RECORD-FAIL-REJECTED"
+    }
+  ],
+  "runtime_tests_executed": 0,
+  "schema_version": "1.0",
+  "scope": "HARNESS_SELF_TEST"
+}

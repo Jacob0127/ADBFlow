@@ -1,0 +1,350 @@
+{
+  "bindings": [
+    {
+      "blob_sha1": "95a1defa8656ea2f1cf25eaa2ab1053099e646c1",
+      "mode": "100644",
+      "path": "docs/phase0/evidence/adbtool-boundary-inventory.txt",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "8324e317afbc515fe2e4a67eeb3f65e3b3364061",
+      "mode": "100644",
+      "path": "docs/phase0/evidence/local-readonly-inventory.txt",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "c4f3ed96db660999a153551822ffd1490fab5d9a",
+      "mode": "100644",
+      "path": "docs/phase0/evidence/official-sources.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "857a81c10dbc9431a916090ab43af0bbc980c592",
+      "mode": "100644",
+      "path": "docs/phase0/main-report.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "cb4d02f1cdaadcefbe1eb8e5553bfb77ef3569ba",
+      "mode": "100644",
+      "path": "docs/phase1/contract-v1.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "8e8a6bd1b056553b8ec8d29d892d650f21c34698",
+      "mode": "100644",
+      "path": "docs/phase1/contract-v2-candidate-review.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "0fee0d8f8d3e9e7725944d1dd0c9e10a2ce40ee4",
+      "mode": "100644",
+      "path": "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "ff6c2b0b9c3959c7676d925df0eafc3e36c02572",
+      "mode": "100644",
+      "path": "docs/phase1/contract-v2.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "c7346da36973f1a0d282a583b822e22e519979b2",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/adb-host-readonly.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "eeef96d54a3b95744e11e08999162f7e07982179",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g1-reason-scope-results.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "89a8be3579993629a093bc46fc0f5562685140c0",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g1-remediation-results.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "905bda23d35027bc26de04e4461d435388b9ee84",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g1-results.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "66236dd1c978162e50d8204a3c884800526daeca",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-auth-list.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "39b9f8d317b82dd6056ffc3f209cadd28f7137e7",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-clue-probe.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "fcc925d7129d150f359e5e9d6c3b287d98c8a51f",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-host-recheck.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "c1460f5397112e891fbd537cedacb650ece0ade5",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-intent-list.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "5c0dee52fa5e57571402adf07cf400e1492257bc",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-inventory.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "190d7f616c3433e9b0674e8e8555778bec92f7c9",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-check.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "4c61e7e4c18c4d250b5886ee8d564887ce0f34b9",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-dryrun.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "750e5275101c377f216ace8dc5c6fd5a7d4d16bd",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-google-guide.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "abadb0696cb27c044a852b5fb06f6823af24a78d",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-google-verify.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "9a4ae9dc488fa8d60eb440bf35b228a0576cd463",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-recover.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "5440c387264a8c9d4c1449b83c62e19d601b56b6",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-wifi-manual.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "e06ef9fb81bccf89dcc628a5b23de6c7c03f17e3",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-product-wifi-status.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "04b90c6228fe6429ff9e227d2f18b916a1aaef99",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-raw-readonly-probe.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "edd4bcd4ce3936df36a599115b08db00e9e12bd4",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-reopen-auth-list.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "dac16ed339689e53eda9f730bb36cea36a251aef",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-reopen-intent-list.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "d664f4b2c7ea2dbc8c18407176d82d71d7705bc8",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/g2-reopen-inventory.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "3b67e093302b321efcde20955769c59602a235c9",
+      "mode": "100644",
+      "path": "docs/phase1/evidence/production-inventory.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "1837d290f765d7c9c4228ba9649b839edadeae77",
+      "mode": "100644",
+      "path": "docs/phase1/g1-matrix.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "03b3bfdf915e61ae47493c506eb7b0bdf518b84b",
+      "mode": "100644",
+      "path": "docs/phase1/g2-readonly-reopened-report.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "302e9f7676ec24de5b4f9d866155b613d1335db7",
+      "mode": "100644",
+      "path": "docs/phase1/g2-readonly-report.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "11bea3302413107d394689eb98d2c039b61162ed",
+      "mode": "100644",
+      "path": "docs/phase1/g2-reason-scope-remediation.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "1ccd8592ebefdcaf6eb97834884bdac624d1af50",
+      "mode": "100644",
+      "path": "docs/phase1/human-in-loop.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "91ed18f880052327b08fba7ace4fdca2a7964336",
+      "mode": "100644",
+      "path": "docs/phase1/main-report.md",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "a3486ef9c1443b40993713e0331bde953f830c3f",
+      "mode": "100644",
+      "path": "src/adbflow/contract_v1.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "2e9f965e6cc6976cd4d30737ad7b603db3b3581a",
+      "mode": "100644",
+      "path": "src/adbflow/contract_v2.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "d6339e03b3790f1d02fcebb362e4fd15ec14244a",
+      "mode": "100644",
+      "path": "src/adbflow/contract_v2.schema.json",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644",
+      "path": "tests/__init__.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "aa80e93e562f26ee02988c30bca60ca2e9e7f10e",
+      "mode": "100644",
+      "path": "tests/fake_adb.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "5bd9611c5aca8d5d1e7646600a3950ff8c15ffe3",
+      "mode": "100644",
+      "path": "tests/helpers.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "0745b2be884ab69990c2e582fdf67fdf74552e4a",
+      "mode": "100644",
+      "path": "tests/test_cli_parse.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "3ca18829be194b1f7e542f717b8201a24659406b",
+      "mode": "100644",
+      "path": "tests/test_contract_cli.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "9710e5988b2fb2c6792a5abc66b7b24825c593d8",
+      "mode": "100644",
+      "path": "tests/test_intents_auth.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "b1084692f6ea2a9c23cc97b10b449372bcec855a",
+      "mode": "100644",
+      "path": "tests/test_locks.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "4ce4282a4d2d3f12891344eb46437c036d46146d",
+      "mode": "100644",
+      "path": "tests/test_mutations.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "0a672091fc4d646282824e11e0379e2065380c53",
+      "mode": "100644",
+      "path": "tests/test_state_machines.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "a75b4d6624d81775267fbd92a2533703d87837c4",
+      "mode": "100644",
+      "path": "tests/test_state_security.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "10bcaff6458a0ac232afe1ae325934eaaf4265d4",
+      "mode": "100644",
+      "path": "tests/test_subprocess_secret.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "2df0d97e06d00c7f6b2d698816d073f27c69ab40",
+      "mode": "100644",
+      "path": "tests/test_workflow.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "151beb362a5abcdd12e67d600b28c1c01eefce7e",
+      "mode": "100644",
+      "path": "tests/validators.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "0f5aced1d20f6c33c635e61020f9774ecea1b49a",
+      "mode": "100644",
+      "path": "tools/mutation_checks.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "37fb4e57b9fd507ab79d3dc1121471cf57f6343e",
+      "mode": "100644",
+      "path": "tools/render_contract_doc.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "6ee9eb614317b9702404e3addf2ba919c53dab62",
+      "mode": "100644",
+      "path": "tools/render_contract_v2_doc.py",
+      "type": "blob"
+    },
+    {
+      "blob_sha1": "d8958c8d12a6f1513c73867853d1ed1f761a21ac",
+      "mode": "100644",
+      "path": "tools/validate_contract_v2.py",
+      "type": "blob"
+    }
+  ],
+  "digest_rule": "SHA-256 of UTF-8 lines '<path>\\t<mode>\\t<blob_sha1>\\n' sorted by path ascending",
+  "freeze_commit": "6dea75f225b86252130b02be914828727a85187a",
+  "freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+  "kind": "QA_M7_V21_CONFIRMED_FREEZE_PROTECTED_BLOBS",
+  "protected_path_count": 55,
+  "protected_scope": [
+    "src/adbflow/contract_v1.json",
+    "src/adbflow/contract_v2.json",
+    "src/adbflow/contract_v2.schema.json",
+    "docs/phase0/**",
+    "docs/phase1/** (generated docs, candidate review, r1 memo, historical reports/evidence)",
+    "tools/** (validator, renderers, mutation_checks)",
+    "tests/** (official frozen tests)"
+  ],
+  "protected_set_sha256": "f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e",
+  "schema_version": "1.0"
+}

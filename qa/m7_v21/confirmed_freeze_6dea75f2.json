@@ -1,0 +1,162 @@
+{
+  "authoritative_freeze": {
+    "annotated_tag_gpg_verified": false,
+    "annotated_tag_kind": "ANNOTATED_NON_GPG_TAG",
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "authoritative_runtime_contract": true,
+    "branch": "contract/adbflow-v2-m7-device-ref-r2",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "commit_gpg_status": "N",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "cryptographic_signature": false,
+    "final_authority": true,
+    "governance_approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "schema_version": "2.2",
+    "sole_parent": "9b702281064bf4747878869853aba69d3152eb53",
+    "sole_parent_disposition": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "unsigned": true
+  },
+  "claims": {
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "independent_qa_signed": false,
+    "product_pass": false,
+    "release_pass": false,
+    "runtime_candidate_received": false,
+    "runtime_executed": false
+  },
+  "future_runtime_binding": {
+    "a_only": true,
+    "b_or_c_runtime_entry": "NONE_FORBIDDEN",
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "delivery_manifest_schema": "qa/m7_v21/runtime_candidate_delivery.schema.json",
+    "no_fault_cutpoint_or_schedule_seams_in_production": true,
+    "preflight_schema": "qa/m7_v21/runtime_candidate_preflight.schema.json",
+    "requires_simultaneous": [
+      "confirmed_freeze_identity",
+      "exact_runtime_candidate_commit_tree_branch",
+      "runtime_candidate_delivery_manifest_sha256",
+      "qa_preflight_record_sha256",
+      "bound_qa_only_adapter_spec"
+    ]
+  },
+  "gates": {
+    "architect_final_confirmation": {
+      "confirmed_date": "2026-12-30",
+      "cryptographically_signed": false,
+      "object": "corrected freeze commit 6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1 / corrected annotated tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+      "record": "Architecture published confirmation relayed by PM/lead in task_4c38c020841c; authoritative baseline supplied 2026-12-30",
+      "status": "PUBLISHED_CONFIRMED_CORRECTED_FREEZE",
+      "time_precision": "date_only_in_QA_handoff; no invented exact timestamp"
+    },
+    "qa_exact_review": {
+      "evidence": "docs/qa/evidence/phase1-v2-hardened-r2-authoritative-freeze-corrected-6dea75f-review.json",
+      "evidence_sha256": "13a517ecb31ffcfcb2237275476e261613df814257b0e3150240375f7ca88035",
+      "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "report": "docs/qa/phase1-v2-hardened-r2-authoritative-freeze-corrected-6dea75f-review.md",
+      "report_sha256": "a0dab14ee0b55c037cbecf61df8ee449cf240f43d5f263a9d5a54fea086b3d98",
+      "review_head": "32d3df6e101e9ec5466901ef5437465b6bb66e77",
+      "reviewed_at": "2026-12-30T15:59:26+08:00",
+      "scope": "Exact corrected freeze object review only; not runtime/product signoff",
+      "status": "COMPLETED_ACCEPTABLE_FOR_ARCHITECT_FINAL_CONFIRMATION"
+    },
+    "runtime_candidate_delivery": {
+      "delivery_manifest_sha256": null,
+      "exact_runtime_candidate_commit": null,
+      "exact_runtime_candidate_tree": null,
+      "preflight_record_sha256": null,
+      "qa_adapter_bound": false,
+      "qa_preflight_status": "NOT_STARTED_NO_EXACT_RUNTIME_CANDIDATE",
+      "received": false,
+      "runtime_execution_authorized_now": false
+    }
+  },
+  "kind": "QA_CONFIRMED_AUTHORITATIVE_FREEZE_PROFILE",
+  "owner_scope": {
+    "A": 74,
+    "A_status": "AUTHORIZED_FUTURE_REAL_A_ONLY / NOT_RUN",
+    "B": 14,
+    "B_status": "DEFERRED_BY_OWNER/NOT_RUN; simulation approval withdrawn; no fault/cutpoint/seam",
+    "C": 5,
+    "C_status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "current_blocked": 5,
+    "current_executed": 0,
+    "current_not_run": 88,
+    "current_pass": 0,
+    "no_93_pass_claim": true,
+    "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+    "total": 93,
+    "untested_non_a": 19
+  },
+  "profile_id": "QA-FREEZE-CORRECTED-6DEA75F2-CONFIRMED",
+  "projection": {
+    "catalog_counts": {
+      "exit_rows": 230,
+      "operations": 14,
+      "reasons": 46,
+      "v1_mappings": 142
+    },
+    "nonstatus_semantic_payload": {
+      "keys": 101,
+      "sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+      "utf8_bytes": 597345
+    },
+    "policy_ref": "src/adbflow/contract_v2.json#/candidate_review/r2_projection_policy",
+    "public_rule": {
+      "canonical_hash_rule": "Serialize the selected mapping as compact JSON with ensure_ascii=false, sort_keys=true and separators=(comma,colon), then UTF-8 encode and SHA-256 hash it.",
+      "excluded_top_level_metadata_keys": [
+        "authority",
+        "r2_baseline_and_authority_transition",
+        "revision",
+        "candidate_review",
+        "governance_boundaries",
+        "production_implementation_start",
+        "prior_freeze_hold",
+        "item_mappings",
+        "r2_oracle_case_matrix",
+        "not_covered"
+      ],
+      "normalization_rule": "The normalized reviewed projection copies the 102 selected keys and replaces only top-level status with CANDIDATE_PENDING_ARCHITECT_SIGNOFF before canonical hashing; the other 101 selected values remain unchanged. This normalization exists only for reviewed semantic comparison in the validator and report.",
+      "purpose": "The raw live hash identifies the actual contract JSON including current live status. The reviewed normalized hash is a comparison value, not a raw projection of the freeze object. The validator independently requires the exact live status before computing and reporting both values.",
+      "semantic_key_selection_rule": "Build the live projection as a mapping of every top-level contract key except excluded_top_level_metadata_keys; do not recursively normalize or omit nested fields."
+    },
+    "raw_live": {
+      "keys": 102,
+      "sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+      "status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "utf8_bytes": 597386
+    },
+    "reviewed_normalized_comparison_only": {
+      "keys": 102,
+      "sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+      "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "utf8_bytes": 597392
+    },
+    "v1_canonical_git_blob_lf": {
+      "bytes": 46858,
+      "sha256": "3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"
+    }
+  },
+  "recorded_date": "2026-12-30",
+  "rejected_audit_only": {
+    "commit": "9b702281064bf4747878869853aba69d3152eb53",
+    "never_authoritative_for_runtime_or_candidate": true,
+    "old_annotated_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+    "old_annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+    "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683"
+  },
+  "schema_version": "1.0",
+  "status": "CONFIRMED_AUTHORITATIVE_CORRECTED_FREEZE"
+}

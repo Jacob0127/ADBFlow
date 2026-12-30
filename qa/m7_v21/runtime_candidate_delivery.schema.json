@@ -1,0 +1,1357 @@
+{
+  "$defs": {
+    "ancestry": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "commits": {
+          "items": {
+            "$ref": "#/$defs/commit_node"
+          },
+          "maxItems": 5000,
+          "minItems": 2,
+          "type": "array"
+        },
+        "complete_ancestry_from_freeze": {
+          "const": true
+        },
+        "descendant_of_freeze": {
+          "const": true
+        },
+        "freeze_commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "includes_old_cfc_commit": {
+          "const": false
+        },
+        "rewrites_corrected_freeze": {
+          "const": false
+        },
+        "sole_parent_chain": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "freeze_commit",
+        "candidate_commit",
+        "descendant_of_freeze",
+        "complete_ancestry_from_freeze",
+        "sole_parent_chain",
+        "includes_old_cfc_commit",
+        "rewrites_corrected_freeze",
+        "commits"
+      ],
+      "type": "object"
+    },
+    "archive": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "command": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "tar",
+            "zip"
+          ]
+        },
+        "git_archive_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "prefix": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._-]+/$",
+              "type": "string"
+            }
+          ]
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format",
+        "path",
+        "bytes",
+        "sha256",
+        "prefix",
+        "git_archive_commit",
+        "command"
+      ],
+      "type": "object"
+    },
+    "archives": {
+      "additionalProperties": false,
+      "properties": {
+        "git_zip": {
+          "$ref": "#/$defs/archive"
+        },
+        "prefixed_tar": {
+          "$ref": "#/$defs/archive"
+        },
+        "raw_tar": {
+          "$ref": "#/$defs/archive"
+        }
+      },
+      "required": [
+        "raw_tar",
+        "prefixed_tar",
+        "git_zip"
+      ],
+      "type": "object"
+    },
+    "candidate_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._/-]+$",
+          "type": "string"
+        },
+        "clean_worktree": {
+          "const": true
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "parent_commits": {
+          "items": {
+            "pattern": "^[0-9a-f]{40}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "sole_parent": {
+          "type": "boolean"
+        },
+        "tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "tree_file_count": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "commit",
+        "tree",
+        "branch",
+        "clean_worktree",
+        "parent_commits",
+        "sole_parent",
+        "tree_file_count"
+      ],
+      "type": "object"
+    },
+    "changed_file": {
+      "additionalProperties": false,
+      "properties": {
+        "new_blob_sha1": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[0-9a-f]{40}$",
+              "type": "string"
+            }
+          ]
+        },
+        "old_blob_sha1": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^[0-9a-f]{40}$",
+              "type": "string"
+            }
+          ]
+        },
+        "old_path": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+              "type": "string"
+            }
+          ]
+        },
+        "path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "status": {
+          "pattern": "^[AMDRCTU][0-9]{0,3}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "path",
+        "old_path",
+        "old_blob_sha1",
+        "new_blob_sha1"
+      ],
+      "type": "object"
+    },
+    "commit_node": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "parents": {
+          "items": {
+            "pattern": "^[0-9a-f]{40}$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 0,
+          "type": "array"
+        },
+        "subject": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "tree",
+        "parents",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "delivery_file": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "RAW_TAR",
+            "PREFIXED_TAR",
+            "GIT_ZIP",
+            "MEMBER_HASHES_TSV",
+            "ABI_DOCUMENT_OR_SIGNATURES",
+            "IMPORT_CLOSURE_WHEEL_INVENTORY"
+          ]
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "role",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "delta": {
+      "additionalProperties": false,
+      "properties": {
+        "base_commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "base_tree": {
+          "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+        },
+        "candidate_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "changed_file_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "changed_files": {
+          "items": {
+            "$ref": "#/$defs/changed_file"
+          },
+          "maxItems": 5000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "diff_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "diff_command": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "diff_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "no_protected_frozen_path_changed": {
+          "const": true
+        },
+        "no_qa_ownership_paths_changed": {
+          "const": true
+        },
+        "no_unauthorized_or_old_cfc_absorption": {
+          "const": true
+        }
+      },
+      "required": [
+        "base_commit",
+        "base_tree",
+        "candidate_commit",
+        "changed_file_count",
+        "changed_files",
+        "diff_command",
+        "diff_bytes",
+        "diff_sha256",
+        "no_protected_frozen_path_changed",
+        "no_qa_ownership_paths_changed",
+        "no_unauthorized_or_old_cfc_absorption"
+      ],
+      "type": "object"
+    },
+    "entry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_auth_requirements": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "contract_refs": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        "entry_api": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "entry_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/-]+$",
+          "type": "string"
+        },
+        "exceptions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "condition": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "exit_code": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "condition",
+              "exit_code"
+            ],
+            "type": "object"
+          },
+          "maxItems": 64,
+          "minItems": 0,
+          "type": "array"
+        },
+        "exit_codes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "meaning": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "meaning"
+            ],
+            "type": "object"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        "input_schema": {
+          "$ref": "#/$defs/schema_doc"
+        },
+        "kind": {
+          "enum": [
+            "PUBLIC_PYTHON",
+            "PROTECTED_PYTHON",
+            "PUBLIC_CLI",
+            "PROTECTED_CLI"
+          ]
+        },
+        "lock_epoch_idempotency": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "module": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          ]
+        },
+        "output_schema": {
+          "$ref": "#/$defs/schema_doc"
+        },
+        "signature": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "state_root_binding": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "symbol_or_command": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_id",
+        "entry_api",
+        "kind",
+        "module",
+        "symbol_or_command",
+        "signature",
+        "contract_refs",
+        "input_schema",
+        "output_schema",
+        "exceptions",
+        "exit_codes",
+        "state_root_binding",
+        "actor_auth_requirements",
+        "lock_epoch_idempotency"
+      ],
+      "type": "object"
+    },
+    "freeze_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "annotated_tag_kind": {
+          "const": "ANNOTATED_NON_GPG_TAG"
+        },
+        "annotated_tag_object": {
+          "const": "35c0b5b3387232746beeb76cb205cac3ca1d7cda"
+        },
+        "annotated_tag_ref": {
+          "const": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected"
+        },
+        "authoritative_runtime_contract": {
+          "const": true
+        },
+        "branch": {
+          "const": "contract/adbflow-v2-m7-device-ref-r2"
+        },
+        "catalog_counts": {
+          "const": {
+            "exit_rows": 230,
+            "operations": 14,
+            "reasons": 46,
+            "v1_mappings": 142
+          }
+        },
+        "commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "cryptographic_signature": {
+          "const": false
+        },
+        "final_authority": {
+          "const": true
+        },
+        "governance_approval_kind": {
+          "const": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE"
+        },
+        "independent_qa_signoff": {
+          "const": "PENDING_NOT_SIGNED"
+        },
+        "nonstatus_semantic_payload_sha256": {
+          "const": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0"
+        },
+        "raw_live_projection_sha256": {
+          "const": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d"
+        },
+        "reviewed_normalized_projection_sha256": {
+          "const": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "sole_parent": {
+          "const": "9b702281064bf4747878869853aba69d3152eb53"
+        },
+        "sole_parent_disposition": {
+          "const": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY"
+        },
+        "status": {
+          "const": "APPROVED_FROZEN_AUTHORITATIVE"
+        },
+        "tree": {
+          "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+        }
+      },
+      "required": [
+        "contract_id",
+        "schema_version",
+        "commit",
+        "tree",
+        "branch",
+        "status",
+        "final_authority",
+        "authoritative_runtime_contract",
+        "annotated_tag_ref",
+        "annotated_tag_object",
+        "annotated_tag_kind",
+        "cryptographic_signature",
+        "governance_approval_kind",
+        "sole_parent",
+        "sole_parent_disposition",
+        "raw_live_projection_sha256",
+        "reviewed_normalized_projection_sha256",
+        "nonstatus_semantic_payload_sha256",
+        "catalog_counts",
+        "independent_qa_signoff"
+      ],
+      "type": "object"
+    },
+    "frozen_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "blob_sha1": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "mode": {
+          "pattern": "^[0-9]{6}$",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "mode",
+        "blob_sha1"
+      ],
+      "type": "object"
+    },
+    "frozen_bindings": {
+      "additionalProperties": false,
+      "properties": {
+        "all_equal": {
+          "const": true
+        },
+        "bindings": {
+          "items": {
+            "$ref": "#/$defs/frozen_binding"
+          },
+          "maxItems": 55,
+          "minItems": 55,
+          "type": "array"
+        },
+        "digest_rule": {
+          "const": "SHA-256 of UTF-8 lines '<path>\\t<mode>\\t<blob_sha1>\\n' sorted by path ascending"
+        },
+        "freeze_commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "freeze_tree": {
+          "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+        },
+        "protected_path_count": {
+          "const": 55
+        },
+        "protected_set_sha256": {
+          "const": "f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e"
+        }
+      },
+      "required": [
+        "freeze_commit",
+        "freeze_tree",
+        "protected_path_count",
+        "protected_set_sha256",
+        "digest_rule",
+        "all_equal",
+        "bindings"
+      ],
+      "type": "object"
+    },
+    "injection_boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "b_c_runtime_entry": {
+          "const": "NONE"
+        },
+        "b_group_runtime_entry_exposed": {
+          "const": false
+        },
+        "c_group_runtime_entry_exposed": {
+          "const": false
+        },
+        "f_dur_012_is_invalid_artifact_rejection_only": {
+          "const": true
+        },
+        "process_kill_is_qa_external_action_only": {
+          "const": true
+        },
+        "production_env_cli_config_injection": {
+          "const": false
+        },
+        "production_fault_adapter_cutpoint_schedule_caller_entry": {
+          "const": false
+        },
+        "production_test_hook_or_seam": {
+          "const": false
+        },
+        "review_scope": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "static_review_evidence": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "production_fault_adapter_cutpoint_schedule_caller_entry",
+        "production_env_cli_config_injection",
+        "production_test_hook_or_seam",
+        "b_group_runtime_entry_exposed",
+        "c_group_runtime_entry_exposed",
+        "b_c_runtime_entry",
+        "f_dur_012_is_invalid_artifact_rejection_only",
+        "process_kill_is_qa_external_action_only",
+        "review_scope",
+        "static_review_evidence"
+      ],
+      "type": "object"
+    },
+    "member_hashes": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "columns": {
+          "const": [
+            "path",
+            "bytes",
+            "git_blob_sha1",
+            "mode",
+            "raw_tar_sha256",
+            "prefixed_tar_sha256",
+            "zip_sha256"
+          ]
+        },
+        "format": {
+          "const": "TSV"
+        },
+        "path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "row_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rows_unique_paths": {
+          "const": true
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "format",
+        "columns",
+        "row_count",
+        "rows_unique_paths"
+      ],
+      "type": "object"
+    },
+    "os_boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "ads_named_streams": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "b14_not_run_no_fault_or_cutpoint": {
+          "const": true
+        },
+        "c5_not_claimed": {
+          "const": true
+        },
+        "hardlink_identity": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "junction_and_reparse_points": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "locks_epoch_and_cross_process": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "non_verifiable_c_boundaries": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        "ordinary_filesystem_handles_temp_rename_fsync": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "qa_os_policy": {
+          "const": "REAL_NONPRIVILEGED_CURRENT_USER_MEDIUM_TOKEN_WINDOWS_ONLY_ON_QA_OWNED_TEMPORARY_ROOT"
+        },
+        "real_process_observation_and_external_termination": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "windows_acl_owner_sddl": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "qa_os_policy",
+        "windows_acl_owner_sddl",
+        "ads_named_streams",
+        "junction_and_reparse_points",
+        "hardlink_identity",
+        "ordinary_filesystem_handles_temp_rename_fsync",
+        "locks_epoch_and_cross_process",
+        "real_process_observation_and_external_termination",
+        "non_verifiable_c_boundaries",
+        "b14_not_run_no_fault_or_cutpoint",
+        "c5_not_claimed"
+      ],
+      "type": "object"
+    },
+    "preflight_request": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_must_not_self_approve": {
+          "const": true
+        },
+        "future_execution_scope": {
+          "const": "A74_ONLY_AFTER_QA_PREFLIGHT_AND_EXACT_BINDING"
+        },
+        "no_runtime_execution_performed_by_candidate": {
+          "const": true
+        },
+        "qa_independent_reconstruction_required": {
+          "const": true
+        },
+        "qa_only_adapter_binding_required": {
+          "const": true
+        },
+        "qa_preflight_required": {
+          "const": true
+        },
+        "required_qa_sequence": {
+          "const": [
+            "IDENTITY_ANCESTRY",
+            "FROZEN_BLOBS_AND_DIFF",
+            "ARCHIVE_AND_MEMBERS",
+            "ABI_SIGNATURE_AND_BOUNDARY_REVIEW",
+            "QA_ONLY_ADAPTER_BINDING",
+            "A74_EXECUTION"
+          ]
+        }
+      },
+      "required": [
+        "qa_preflight_required",
+        "qa_independent_reconstruction_required",
+        "qa_only_adapter_binding_required",
+        "no_runtime_execution_performed_by_candidate",
+        "candidate_must_not_self_approve",
+        "future_execution_scope",
+        "required_qa_sequence"
+      ],
+      "type": "object"
+    },
+    "runtime_abi": {
+      "additionalProperties": false,
+      "properties": {
+        "abi_review_materials": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "path": {
+                "maxLength": 512,
+                "minLength": 1,
+                "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+                "type": "string"
+              },
+              "role": {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "role",
+              "bytes",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "type": "array"
+        },
+        "call_order": {
+          "additionalProperties": false,
+          "properties": {
+            "cleanup": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "explicit_recovery_resume_rollback": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "intent_create_arm_write_dispatch": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "legacy_migration": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "lock_epoch_and_authorization": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "public_list_and_receipt_observation": {
+              "maxLength": 3000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "lock_epoch_and_authorization",
+            "intent_create_arm_write_dispatch",
+            "legacy_migration",
+            "cleanup",
+            "explicit_recovery_resume_rollback",
+            "public_list_and_receipt_observation"
+          ],
+          "type": "object"
+        },
+        "construction": {
+          "additionalProperties": false,
+          "properties": {
+            "actor_session_binding": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "bootstrap_and_registry": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "cleanup_workspace_and_temp_root": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "confirmation_and_trust_time": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "ledger_and_epoch": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "synthetic_state_root": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "synthetic_state_root",
+            "actor_session_binding",
+            "ledger_and_epoch",
+            "bootstrap_and_registry",
+            "confirmation_and_trust_time",
+            "cleanup_workspace_and_temp_root"
+          ],
+          "type": "object"
+        },
+        "dependencies": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array"
+        },
+        "import_closure": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "module": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "PRODUCTION_PUBLIC",
+                  "PRODUCTION_PROTECTED",
+                  "INTERNAL_RUNTIME"
+                ]
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "source_path": {
+                "maxLength": 512,
+                "minLength": 1,
+                "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "module",
+              "source_path",
+              "sha256",
+              "role"
+            ],
+            "type": "object"
+          },
+          "maxItems": 5000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "install_or_pythonpath": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "known_limitations": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array"
+        },
+        "observation_surfaces": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "type": "array"
+        },
+        "package_layout": {
+          "items": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "type": "array"
+        },
+        "protected_entries": {
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array"
+        },
+        "public_entries": {
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "type": "array"
+        },
+        "python_version": {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        "wheel_or_package_inventory": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "packages": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "path": {
+                "maxLength": 512,
+                "minLength": 1,
+                "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "bytes",
+              "sha256",
+              "packages"
+            ],
+            "type": "object"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "python_version",
+        "dependencies",
+        "install_or_pythonpath",
+        "package_layout",
+        "public_entries",
+        "protected_entries",
+        "construction",
+        "call_order",
+        "observation_surfaces",
+        "import_closure",
+        "wheel_or_package_inventory",
+        "abi_review_materials",
+        "known_limitations"
+      ],
+      "type": "object"
+    },
+    "schema_doc": {
+      "additionalProperties": false,
+      "properties": {
+        "ref_or_text": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "schema_kind": {
+          "enum": [
+            "JSON_SCHEMA",
+            "CLOSED_SCHEMA_REF",
+            "ARGV_GRAMMAR",
+            "PYTHON_TYPE_OR_DATACLASS_SIGNATURE",
+            "RETURN_ENVELOPE"
+          ]
+        }
+      },
+      "required": [
+        "schema_kind",
+        "ref_or_text"
+      ],
+      "type": "object"
+    },
+    "self_report": {
+      "additionalProperties": false,
+      "properties": {
+        "all_93_or_full_runtime_claimed": {
+          "const": false
+        },
+        "environment_ready_claimed": {
+          "const": false
+        },
+        "independent_qa_signoff_claimed": {
+          "const": false
+        },
+        "known_limitations": {
+          "items": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array"
+        },
+        "product_release_h0_certification_api37_device_claimed": {
+          "const": false
+        },
+        "qa_pass_claimed": {
+          "const": false
+        },
+        "self_report_scope": {
+          "const": [
+            "CANDIDATE_IDENTITY",
+            "RUNTIME_ABI",
+            "KNOWN_LIMITATIONS",
+            "DELIVERY_MANIFEST"
+          ]
+        }
+      },
+      "required": [
+        "self_report_scope",
+        "qa_pass_claimed",
+        "environment_ready_claimed",
+        "product_release_h0_certification_api37_device_claimed",
+        "independent_qa_signoff_claimed",
+        "all_93_or_full_runtime_claimed",
+        "known_limitations"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://adbflow.invalid/qa/m7-v21/runtime-candidate-delivery.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ancestry": {
+      "$ref": "#/$defs/ancestry"
+    },
+    "archives": {
+      "$ref": "#/$defs/archives"
+    },
+    "candidate": {
+      "$ref": "#/$defs/candidate_identity"
+    },
+    "candidate_self_report": {
+      "$ref": "#/$defs/self_report"
+    },
+    "delivered_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "delivered_by_role": {
+      "enum": [
+        "RUNTIME_WORKER",
+        "LEAD_PROXY_FOR_RUNTIME_WORKER"
+      ]
+    },
+    "delivery_files": {
+      "items": {
+        "$ref": "#/$defs/delivery_file"
+      },
+      "maxItems": 256,
+      "minItems": 6,
+      "type": "array"
+    },
+    "delivery_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{7,63}$",
+      "type": "string"
+    },
+    "delivery_status": {
+      "const": "DELIVERED_FOR_QA_PREFLIGHT"
+    },
+    "delta_from_freeze": {
+      "$ref": "#/$defs/delta"
+    },
+    "freeze": {
+      "$ref": "#/$defs/freeze_identity"
+    },
+    "frozen_blob_bindings": {
+      "$ref": "#/$defs/frozen_bindings"
+    },
+    "injection_boundary": {
+      "$ref": "#/$defs/injection_boundary"
+    },
+    "manifest_kind": {
+      "const": "RUNTIME_CANDIDATE_DELIVERY_MANIFEST"
+    },
+    "manifest_schema_version": {
+      "const": "1.0"
+    },
+    "member_hashes": {
+      "$ref": "#/$defs/member_hashes"
+    },
+    "os_boundary": {
+      "$ref": "#/$defs/os_boundary"
+    },
+    "qa_preflight_request": {
+      "$ref": "#/$defs/preflight_request"
+    },
+    "runtime_abi": {
+      "$ref": "#/$defs/runtime_abi"
+    }
+  },
+  "required": [
+    "manifest_kind",
+    "manifest_schema_version",
+    "delivery_id",
+    "delivered_at",
+    "delivery_status",
+    "delivered_by_role",
+    "freeze",
+    "candidate",
+    "ancestry",
+    "delta_from_freeze",
+    "frozen_blob_bindings",
+    "archives",
+    "member_hashes",
+    "runtime_abi",
+    "os_boundary",
+    "injection_boundary",
+    "delivery_files",
+    "candidate_self_report",
+    "qa_preflight_request"
+  ],
+  "title": "AdbFlow M7 v2.1 QA-only future runtime candidate delivery manifest",
+  "type": "object"
+}

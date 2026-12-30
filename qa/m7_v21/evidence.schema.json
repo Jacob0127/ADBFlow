@@ -24,6 +24,82 @@
       ],
       "type": "object"
     },
+    "authority_r2_confirmed": {
+      "additionalProperties": false,
+      "properties": {
+        "annotated_tag_kind": {
+          "const": "ANNOTATED_NON_GPG_TAG"
+        },
+        "annotated_tag_object": {
+          "const": "35c0b5b3387232746beeb76cb205cac3ca1d7cda"
+        },
+        "annotated_tag_ref": {
+          "const": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected"
+        },
+        "authoritative_runtime_contract": {
+          "const": true
+        },
+        "commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "cryptographic_signature": {
+          "const": false
+        },
+        "final_authority": {
+          "const": true
+        },
+        "independent_qa_signoff": {
+          "const": "PENDING_NOT_SIGNED"
+        },
+        "nonstatus_semantic_payload_sha256": {
+          "const": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0"
+        },
+        "raw_live_projection_sha256": {
+          "const": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d"
+        },
+        "reviewed_normalized_projection_sha256": {
+          "const": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "sole_parent": {
+          "const": "9b702281064bf4747878869853aba69d3152eb53"
+        },
+        "sole_parent_disposition": {
+          "const": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY"
+        },
+        "status": {
+          "const": "APPROVED_FROZEN_AUTHORITATIVE"
+        },
+        "tree": {
+          "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+        }
+      },
+      "required": [
+        "contract_id",
+        "schema_version",
+        "commit",
+        "tree",
+        "status",
+        "final_authority",
+        "authoritative_runtime_contract",
+        "annotated_tag_ref",
+        "annotated_tag_object",
+        "annotated_tag_kind",
+        "cryptographic_signature",
+        "sole_parent",
+        "sole_parent_disposition",
+        "raw_live_projection_sha256",
+        "reviewed_normalized_projection_sha256",
+        "nonstatus_semantic_payload_sha256",
+        "independent_qa_signoff"
+      ],
+      "type": "object"
+    },
     "candidate": {
       "additionalProperties": false,
       "properties": {
@@ -164,11 +240,51 @@
               "evidence_label"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authoritative_freeze_commit": {
+                "const": "6dea75f225b86252130b02be914828727a85187a"
+              },
+              "authoritative_freeze_tree": {
+                "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+              },
+              "owner_final_class": {
+                "const": "A"
+              }
+            },
+            "required": [
+              "owner_final_class",
+              "authoritative_freeze_commit",
+              "authoritative_freeze_tree",
+              "runtime_candidate_commit",
+              "runtime_candidate_tree",
+              "delivery_manifest_sha256",
+              "preflight_record_sha256"
+            ]
+          }
         }
       ],
       "properties": {
         "actual": {
           "type": "object"
+        },
+        "authoritative_freeze_commit": {
+          "$ref": "#/$defs/sha40"
+        },
+        "authoritative_freeze_tree": {
+          "$ref": "#/$defs/sha40"
         },
         "candidate_sha": {
           "$ref": "#/$defs/sha_or_null"
@@ -184,6 +300,9 @@
           "maxItems": 64,
           "minItems": 1,
           "type": "array"
+        },
+        "delivery_manifest_sha256": {
+          "$ref": "#/$defs/hex64"
         },
         "domain": {
           "pattern": "^(?:[A-H]|SELF|ENV)$",
@@ -221,6 +340,9 @@
             "C"
           ]
         },
+        "preflight_record_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
         "priority": {
           "enum": [
             "P0",
@@ -243,6 +365,17 @@
               "type": "string"
             }
           ]
+        },
+        "run_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        "runtime_candidate_commit": {
+          "$ref": "#/$defs/sha40"
+        },
+        "runtime_candidate_tree": {
+          "$ref": "#/$defs/sha40"
         },
         "scope": {
           "enum": [
@@ -311,11 +444,73 @@
               "no_93_pass_claim"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "REAL_UNPRIVILEGED_WINDOWS"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority": {
+                "$ref": "#/$defs/authority_r2_confirmed"
+              },
+              "candidate": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/candidate"
+                  },
+                  {
+                    "properties": {
+                      "sha": {
+                        "$ref": "#/$defs/sha40"
+                      },
+                      "tree": {
+                        "$ref": "#/$defs/sha40"
+                      }
+                    },
+                    "required": [
+                      "sha",
+                      "tree",
+                      "parent_commit",
+                      "archive_sha256",
+                      "archive_bytes"
+                    ]
+                  }
+                ]
+              },
+              "runtime_candidate_delivery": {
+                "$ref": "#/$defs/runtime_candidate_delivery"
+              }
+            },
+            "required": [
+              "runtime_candidate_delivery"
+            ]
+          }
         }
       ],
       "properties": {
+        "a_only_scope_pass": {
+          "type": "boolean"
+        },
+        "all_74_a_pass_claimed": {
+          "type": "boolean"
+        },
         "authority": {
-          "$ref": "#/$defs/authority"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/authority"
+            },
+            {
+              "$ref": "#/$defs/authority_r2_confirmed"
+            }
+          ]
         },
         "candidate": {
           "$ref": "#/$defs/candidate"
@@ -397,6 +592,9 @@
           },
           "type": "array"
         },
+        "runtime_candidate_delivery": {
+          "$ref": "#/$defs/runtime_candidate_delivery"
+        },
         "schema_version": {
           "const": "1.0"
         },
@@ -442,6 +640,84 @@
         "harness_baseline_commit"
       ],
       "type": "object"
+    },
+    "runtime_candidate_delivery": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_binding_status": {
+          "const": "BOUND"
+        },
+        "adapter_spec": {
+          "pattern": "^qa\\.m7_v21\\.adapters\\.[a-z0-9_]+:[A-Za-z_][A-Za-z0-9_]*$",
+          "type": "string"
+        },
+        "archive_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "archive_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "candidate_branch": {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        "candidate_commit": {
+          "$ref": "#/$defs/sha40"
+        },
+        "candidate_tree": {
+          "$ref": "#/$defs/sha40"
+        },
+        "manifest_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "manifest_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "preflight_id": {
+          "pattern": "^preflight-[a-z0-9-]{6,64}$",
+          "type": "string"
+        },
+        "preflight_record_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "preflight_record_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "preflight_status": {
+          "const": "READY_FOR_A_ONLY"
+        }
+      },
+      "required": [
+        "manifest_path",
+        "manifest_bytes",
+        "manifest_sha256",
+        "preflight_record_path",
+        "preflight_record_sha256",
+        "preflight_id",
+        "preflight_status",
+        "adapter_binding_status",
+        "adapter_spec",
+        "candidate_branch",
+        "candidate_commit",
+        "candidate_tree",
+        "archive_sha256",
+        "archive_bytes"
+      ],
+      "type": "object"
+    },
+    "sha40": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
     },
     "sha_or_null": {
       "anyOf": [

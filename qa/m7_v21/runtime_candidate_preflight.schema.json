@@ -1,0 +1,584 @@
+{
+  "$id": "https://adbflow.invalid/qa/m7-v21/runtime-candidate-preflight.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "abi_review": {
+      "additionalProperties": false,
+      "properties": {
+        "a74_entry_operation_observation_mapping_complete": {
+          "type": "boolean"
+        },
+        "no_b_or_c_runtime_entry_verified": {
+          "type": "boolean"
+        },
+        "no_fault_adapter_cutpoint_schedule_injection_verified": {
+          "type": "boolean"
+        },
+        "notes": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "production_import_closure_and_wheel_inventory_reviewed": {
+          "type": "boolean"
+        },
+        "reviewed_entry_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reviewer_role": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reviewer_role",
+        "reviewed_entry_count",
+        "a74_entry_operation_observation_mapping_complete",
+        "no_b_or_c_runtime_entry_verified",
+        "no_fault_adapter_cutpoint_schedule_injection_verified",
+        "production_import_closure_and_wheel_inventory_reviewed",
+        "notes"
+      ],
+      "type": "object"
+    },
+    "archive_verification": {
+      "additionalProperties": false,
+      "properties": {
+        "git_zip": {
+          "additionalProperties": false,
+          "properties": {
+            "declared_matches_manifest": {
+              "type": "boolean"
+            },
+            "delivered_matches_reconstructed": {
+              "type": "boolean"
+            },
+            "duplicate_members": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "member_payload_mismatches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reconstructed_bytes": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "reconstructed_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "regular_member_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "unsafe_or_special_members": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "reconstructed_bytes",
+            "reconstructed_sha256",
+            "declared_matches_manifest",
+            "delivered_matches_reconstructed",
+            "regular_member_count",
+            "member_payload_mismatches",
+            "unsafe_or_special_members",
+            "duplicate_members"
+          ],
+          "type": "object"
+        },
+        "member_hashes_tsv": {
+          "additionalProperties": false,
+          "properties": {
+            "mismatches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rows": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sha256",
+            "rows",
+            "mismatches"
+          ],
+          "type": "object"
+        },
+        "prefixed_tar": {
+          "additionalProperties": false,
+          "properties": {
+            "declared_matches_manifest": {
+              "type": "boolean"
+            },
+            "delivered_matches_reconstructed": {
+              "type": "boolean"
+            },
+            "duplicate_members": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "member_payload_mismatches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reconstructed_bytes": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "reconstructed_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "regular_member_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "unsafe_or_special_members": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "reconstructed_bytes",
+            "reconstructed_sha256",
+            "declared_matches_manifest",
+            "delivered_matches_reconstructed",
+            "regular_member_count",
+            "member_payload_mismatches",
+            "unsafe_or_special_members",
+            "duplicate_members"
+          ],
+          "type": "object"
+        },
+        "raw_tar": {
+          "additionalProperties": false,
+          "properties": {
+            "declared_matches_manifest": {
+              "type": "boolean"
+            },
+            "delivered_matches_reconstructed": {
+              "type": "boolean"
+            },
+            "duplicate_members": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "member_payload_mismatches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reconstructed_bytes": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "reconstructed_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "regular_member_count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "unsafe_or_special_members": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "reconstructed_bytes",
+            "reconstructed_sha256",
+            "declared_matches_manifest",
+            "delivered_matches_reconstructed",
+            "regular_member_count",
+            "member_payload_mismatches",
+            "unsafe_or_special_members",
+            "duplicate_members"
+          ],
+          "type": "object"
+        },
+        "safe_unpack": {
+          "additionalProperties": false,
+          "properties": {
+            "duplicate_members": {
+              "const": 0
+            },
+            "path_traversal_members": {
+              "const": 0
+            },
+            "payload_mismatches": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "performed": {
+              "type": "boolean"
+            },
+            "regular_files": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "special_members": {
+              "const": 0
+            },
+            "symlinks": {
+              "const": 0
+            }
+          },
+          "required": [
+            "performed",
+            "regular_files",
+            "symlinks",
+            "special_members",
+            "path_traversal_members",
+            "duplicate_members",
+            "payload_mismatches"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "raw_tar",
+        "prefixed_tar",
+        "git_zip",
+        "member_hashes_tsv",
+        "safe_unpack"
+      ],
+      "type": "object"
+    },
+    "candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "git_zip_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "parent_commits": {
+          "items": {
+            "pattern": "^[0-9a-f]{40}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "prefixed_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "raw_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "tree",
+        "branch",
+        "parent_commits",
+        "raw_tar_sha256",
+        "prefixed_tar_sha256",
+        "git_zip_sha256"
+      ],
+      "type": "object"
+    },
+    "checks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "FREEZE_OBJECT_AND_TAG_IDENTITY",
+              "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+              "ANCESTRY_AND_NO_CFC_ABSORPTION",
+              "FROZEN_BLOB_IDENTITY",
+              "DELTA_FILE_LIST_AND_DIFF",
+              "ARCHIVE_REPRODUCTION_TAR_ZIP",
+              "MEMBER_HASHES_AND_SAFE_UNPACK",
+              "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+              "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+              "QA_ADAPTER_BINDING",
+              "A74_NOT_RUN_AT_PREFLIGHT"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "BLOCKED",
+              "NOT_RUN"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "maxItems": 20,
+      "minItems": 11,
+      "type": "array"
+    },
+    "claims": {
+      "additionalProperties": false,
+      "properties": {
+        "all_93_pass_claimed": {
+          "const": false
+        },
+        "api37_pass": {
+          "const": false
+        },
+        "certification_pass": {
+          "const": false
+        },
+        "full_runtime_gate_satisfied": {
+          "const": false
+        },
+        "h0_pass": {
+          "const": false
+        },
+        "independent_qa_signed": {
+          "const": false
+        },
+        "product_pass": {
+          "const": false
+        },
+        "release_pass": {
+          "const": false
+        }
+      },
+      "required": [
+        "all_93_pass_claimed",
+        "full_runtime_gate_satisfied",
+        "product_pass",
+        "h0_pass",
+        "release_pass",
+        "certification_pass",
+        "api37_pass",
+        "independent_qa_signed"
+      ],
+      "type": "object"
+    },
+    "current_a74": {
+      "additionalProperties": false,
+      "properties": {
+        "BLOCKED": {
+          "const": 0
+        },
+        "FAIL": {
+          "const": 0
+        },
+        "NOT_RUN": {
+          "const": 74
+        },
+        "PASS": {
+          "const": 0
+        }
+      },
+      "required": [
+        "PASS",
+        "FAIL",
+        "NOT_RUN",
+        "BLOCKED"
+      ],
+      "type": "object"
+    },
+    "finished_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "freeze": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "const": "6dea75f225b86252130b02be914828727a85187a"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r2"
+        },
+        "raw_live_projection_sha256": {
+          "const": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d"
+        },
+        "reviewed_normalized_projection_sha256": {
+          "const": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f"
+        },
+        "schema_version": {
+          "const": "2.2"
+        },
+        "tag_object": {
+          "const": "35c0b5b3387232746beeb76cb205cac3ca1d7cda"
+        },
+        "tag_ref": {
+          "const": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected"
+        },
+        "tree": {
+          "const": "51632f327fa57d524b8c77ea8644e310954906c1"
+        }
+      },
+      "required": [
+        "contract_id",
+        "schema_version",
+        "commit",
+        "tree",
+        "tag_ref",
+        "tag_object",
+        "raw_live_projection_sha256",
+        "reviewed_normalized_projection_sha256"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "const": "QA_M7_V21_RUNTIME_CANDIDATE_PREFLIGHT"
+    },
+    "manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "preflight_id": {
+      "pattern": "^preflight-[a-z0-9-]{6,64}$",
+      "type": "string"
+    },
+    "qa_only_adapter_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter_spec": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^qa\\.m7_v21\\.adapters\\.[a-z0-9_]+:[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            }
+          ]
+        },
+        "binding_kind": {
+          "const": "QA_ONLY_REAL_SUBPROCESS_ADAPTER_NO_PRODUCTION_SEAM"
+        },
+        "candidate_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "candidate_tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_BOUND",
+            "BOUND"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "binding_kind",
+        "adapter_spec",
+        "candidate_commit",
+        "candidate_tree",
+        "manifest_sha256"
+      ],
+      "type": "object"
+    },
+    "result_scope": {
+      "const": "PREFLIGHT_ONLY_NO_RUNTIME_TESTS_NO_A74_RESULTS"
+    },
+    "runtime_execution_performed": {
+      "const": false
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "started_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PREFLIGHT_AUTOMATED_PASS_STATIC_ABI_AND_ADAPTER_PENDING",
+        "READY_FOR_A_ONLY",
+        "PREFLIGHT_FAIL",
+        "PREFLIGHT_BLOCKED"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "schema_version",
+    "preflight_id",
+    "started_at",
+    "finished_at",
+    "status",
+    "result_scope",
+    "runtime_execution_performed",
+    "manifest",
+    "freeze",
+    "candidate",
+    "checks",
+    "archive_verification",
+    "abi_review",
+    "qa_only_adapter_binding",
+    "current_a74",
+    "claims"
+  ],
+  "title": "AdbFlow M7 v2.1 QA-only exact runtime candidate preflight record",
+  "type": "object"
+}

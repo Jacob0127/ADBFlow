@@ -16,19 +16,50 @@ MATRIX_PATH = ROOT / "qa/m7_v21/matrix.json"
 
 
 def _sample_report() -> dict:
+    manifest_sha = "d" * 64
+    preflight_sha = "e" * 64
+    candidate_sha = "a" * 40
+    candidate_tree = "b" * 40
+    adapter_spec = "qa.m7_v21.adapters.a_only_selftest:create"
     item = {
-        "test_id": "D-FS-001", "candidate_sha": "a" * 40, "candidate_tree": "b" * 40, "harness_sha": "c" * 64,
+        "test_id": "D-FS-001", "candidate_sha": candidate_sha, "candidate_tree": candidate_tree, "harness_sha": "c" * 64,
         "command": ["py", "-3.14", "-B", "-m", "qa.m7_v21.harness"], "seed": "fixed-selftest", "rc": 0, "status": "PASS",
-        "scope": "REAL_UNPRIVILEGED_WINDOWS", "expected": "root-confined real Windows behavior", "actual": {"detail": "selftest"},
-        "evidence": {"detail": "selftest"}, "duration_ms": 1, "domain": "D", "priority": "P0", "fixture_id": "QA-SELFTEST",
+        "scope": "REAL_UNPRIVILEGED_WINDOWS", "expected": "root-confined real Windows behavior", "actual": {"detail": "selftest", "runtime_process_invoked": True},
+        "evidence": {"detail": "selftest", "runtime_process_invoked": True}, "duration_ms": 1, "domain": "D", "priority": "P0", "fixture_id": "QA-SELFTEST",
         "temp_root_label": "QA_OWNED_TEMP", "resource_profile": None, "evidence_label": "REAL_UNPRIVILEGED_WINDOWS", "owner_final_class": "A",
+        "authoritative_freeze_commit": "6dea75f225b86252130b02be914828727a85187a",
+        "authoritative_freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+        "runtime_candidate_commit": candidate_sha, "runtime_candidate_tree": candidate_tree,
+        "delivery_manifest_sha256": manifest_sha, "preflight_record_sha256": preflight_sha,
+    }
+    authority = {
+        "contract_id": "adbflow-phase1-v2-hardened-r2", "schema_version": "2.2",
+        "commit": "6dea75f225b86252130b02be914828727a85187a", "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+        "status": "APPROVED_FROZEN_AUTHORITATIVE", "final_authority": True, "authoritative_runtime_contract": True,
+        "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+        "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+        "annotated_tag_kind": "ANNOTATED_NON_GPG_TAG", "cryptographic_signature": False,
+        "sole_parent": "9b702281064bf4747878869853aba69d3152eb53",
+        "sole_parent_disposition": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+        "raw_live_projection_sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+        "reviewed_normalized_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+        "nonstatus_semantic_payload_sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+        "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    }
+    delivery = {
+        "manifest_path": "artifacts/runtime-candidate-selftest/delivery-manifest.json", "manifest_bytes": 100, "manifest_sha256": manifest_sha,
+        "preflight_record_path": "docs/qa/m7-v21/evidence/preflight-selftest.json", "preflight_record_sha256": preflight_sha,
+        "preflight_id": "preflight-selftest-candidate", "preflight_status": "READY_FOR_A_ONLY",
+        "adapter_binding_status": "BOUND", "adapter_spec": adapter_spec, "candidate_branch": "runtime/adbflow-v2-m7-selftest",
+        "candidate_commit": candidate_sha, "candidate_tree": candidate_tree, "archive_sha256": "f" * 64, "archive_bytes": 1,
     }
     return {
         "schema_version": "1.0", "kind": "m7_v21_harness_report", "scope": "REAL_UNPRIVILEGED_WINDOWS",
         "started_at": "2026-12-30T00:00:00Z", "finished_at": "2026-12-30T00:00:01Z", "harness_sha": "c" * 64,
         "harness_baseline_commit": "1" * 40, "command": ["py"], "seed": "fixed-selftest",
-        "authority": {"contract_id": oracle.CONTRACT_ID, "schema_version": oracle.SCHEMA_VERSION, "commit": oracle.AUTHORITY_COMMIT, "tree": oracle.AUTHORITY_TREE},
-        "candidate": {"sha": "a" * 40, "tree": "b" * 40, "adapter": None}, "scope_boundary": "REAL_UNPRIVILEGED_WINDOWS A-only selftest",
+        "authority": authority, "runtime_candidate_delivery": delivery,
+        "candidate": {"sha": candidate_sha, "tree": candidate_tree, "parent_commit": "6dea75f225b86252130b02be914828727a85187a", "archive_sha256": "f" * 64, "archive_bytes": 1, "adapter": {"adapter": adapter_spec, "candidate_sha": candidate_sha, "candidate_tree": candidate_tree, "bound_public_entries": ["selftest"], "supported_seams": ["FILESYSTEM_OBSERVE"]}},
+        "scope_boundary": "REAL_UNPRIVILEGED_WINDOWS A-only selftest",
         "product_runtime_pass": False, "full_runtime_gate_satisfied": False, "no_93_pass_claim": True,
         "counts": {"PASS": 1, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0}, "exit_code": 0, "results": [item],
     }

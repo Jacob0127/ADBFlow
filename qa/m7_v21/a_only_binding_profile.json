@@ -1,0 +1,2396 @@
+{
+  "a74_coverage": {
+    "A-KEY-001": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.provisioning",
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "成功时仅一个安装密钥资产；无第二 key、无 hex/base64 文本、无截断；OS CSPRNG 来源须由精确候选源码/API 审查和真实多实例输出共同支持。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "virgin root 的首次授权安装只出现 auth/authority-map.key 与 ACL sidecar，且 key 为原始 32 字节。",
+      "operation_families": [
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "run_id",
+        "candidate_sha_tree",
+        "pre_root_inventory",
+        "post_root_inventory",
+        "key_length_only",
+        "commitment_match_boolean",
+        "journal_stage_trace",
+        "entropy_source_review"
+      ],
+      "title": "virgin 安装只生成一个 exact-32 OS CSPRNG 密钥及同事务 commitment"
+    },
+    "A-KEY-002": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.provisioning.reuse_rule"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "所有授权复用相同 K；只存在一个 authority-map.key；既有 BL03 open-approval.key 保持原用途。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "跨多个合成 canonical 注册后 authority-map.key 的 exact bytes 与 commitment 不变，且无冗余 identity key。",
+      "operation_families": [
+        "KEY_PROVISION",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "key_identity_secret_safe_boolean",
+        "commitment_equal_boolean",
+        "asset_count_delta",
+        "three_authorization_outcomes"
+      ],
+      "title": "同安装多设备与多授权复用同一密钥"
+    },
+    "A-KEY-003": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.provisioning.overwrite_existing",
+        "device_identity_policy.installation_identity_key.validation.no_fallback"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "新 provisioning 被拒绝，现有状态不变，零新 key、零设备写；仅明确允许的幂等恢复可成功。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "对 established root 重入 provisioning 时 K、commitment、pending/history 字节不变。",
+      "operation_families": [
+        "KEY_PROVISION",
+        "RECOVERY_RESUME",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "reason_state_exit",
+        "state_byte_equal_boolean",
+        "key_identity_unchanged_boolean",
+        "popen_count_zero",
+        "write_count_zero"
+      ],
+      "title": "已有密钥 create-if-absent 不覆盖或重建"
+    },
+    "A-KEY-004": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.validation",
+        "device_identity_policy.installation_identity_key.commitment_lifecycle"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "固定 INTERNAL_ERROR/FAIL/30 或批准合同结果；verified=null、write_dispatched=false、EXISTING_UNCHANGED；绝不把 root 当 virgin。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "存在 keyed footprint 而 K 缺失或非法时，在派生、arm、Popen、write 之前失败。",
+      "operation_families": [
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "exact_exit_tuple",
+        "pre_post_hashes",
+        "popen_zero",
+        "target_write_zero",
+        "no_key_creation_boolean"
+      ],
+      "title": "缺失或损坏 K 的 established install fail-closed"
+    },
+    "A-KEY-005": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.validation.exact_length_only",
+        "device_identity_policy.installation_identity_key.material"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "全部在 ref 派生或输出前受控失败；无 fallback、无新 K、无 arm/Popen/write/persist。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "K 只接受 exact type=bytes 且 length=32；hex/base64/padding/截断/bytearray 无效。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "AUTHORIZATION_REGISTER",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "case_vector_id",
+        "controlled_error_code",
+        "no_derived_ref_flag",
+        "state_unchanged",
+        "popen_zero"
+      ],
+      "title": "零长度、短、长、非 raw bytes 密钥全部拒收"
+    },
+    "A-KEY-006": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.file_requirements",
+        "identifier_and_path_policy.canonical_root.acl"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "读失败或 ACL 不合格统一受控失败，无密钥替代、无改权限放行、无 arm/Popen/write。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "K 及父目录必须 root-confined、regular、当前用户保护 ACL；权限竞态仍 fail-closed。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "acl_posture_before_after",
+        "readability_boolean",
+        "controlled_reason",
+        "public_surface_scan",
+        "popen_zero"
+      ],
+      "title": "不可读、错误 ACL、错误 owner 的 K 拒收"
+    },
+    "A-KEY-008": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.backup_restore.wrong_key_ambiguity",
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.states"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "完整摘要常量时间比较失败，INTERNAL_ERROR；不重算 commitment、不改写 pending/history/audit、不重建缺失 key。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "替换为另一把 exact-32 合成 K 时，旧 commitment/ref/native facts 使恢复失败且不重写。",
+      "operation_families": [
+        "BACKUP_RESTORE",
+        "RECOVERY_RESUME",
+        "IDENTITY_DERIVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "commitment_mismatch_code",
+        "existing_ref_consistency_code",
+        "pre_post_state_hashes",
+        "no_rewrite",
+        "stored_record_still_internally_readable"
+      ],
+      "title": "错误 exact-32 恢复密钥不自我背书"
+    },
+    "A-KEY-010": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.states",
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.provisioning_transaction.no_auto_repair"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "普通操作固定失败；不创建缺失对端、不覆盖 bytes；不同 actor 恢复被拒且状态不变。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "INCOMPLETE_KEY_ONLY 或 INCOMPLETE_VERIFIER_ONLY 只能由同授权 journal 显式恢复。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "RECOVERY_RESUME",
+        "KEY_PROVISION"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "state_classification",
+        "ordinary_operation_reason",
+        "different_actor_reject",
+        "state_hashes",
+        "no_auto_repair"
+      ],
+      "title": "仅 key 或仅 verifier 的不完整状态永不视为 virgin"
+    },
+    "A-KEY-011": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.pre_r1_upgrade",
+        "trust_consumption_policy"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "对 legacy-only footprint 的 K 自哈希不构成授权；须匹配闭 schema proof、信任锚、一次性消费及锁内 journal。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "KEY_PROVISION",
+        "RECOVERY_RESUME"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "proof_raw_len_sha",
+        "anchor_actor_root_task_match",
+        "consumption_create_result",
+        "commitment_written_boolean",
+        "failure_pre_post_hashes"
+      ],
+      "title": "pre-r1 已有 K 只能凭显式可信 proof 与消费写入 commitment"
+    },
+    "A-KEY-012": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.backup_restore",
+        "device_identity_policy.installation_identity_key.rotation",
+        "device_identity_policy.installation_identity_key.validation.no_fallback"
+      ],
+      "domain": "A",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "正例仅稳定 ref；负例 INTERNAL_ERROR 且不轮换、不新建、不改写或删除旧事实。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "恢复完整 key+commitment 对后同安装同设备 ref 不变；缺失、错误或轮换请求拒绝且旧材料可用。",
+      "operation_families": [
+        "BACKUP_RESTORE",
+        "IDENTITY_DERIVE",
+        "INTENT_LIST"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "backup_pair_identity_equal",
+        "derived_ref_equal",
+        "rotation_refused",
+        "fallback_absent",
+        "stored_fact_hashes"
+      ],
+      "title": "备份恢复保持同 key/ref 连续，r1 禁止自动轮换或弱 fallback"
+    },
+    "B-HMAC-001": {
+      "contract_clauses": [
+        "device_identity_policy.device_ref.formula",
+        "device_identity_policy.installation_identity_key.key_commitment.formula",
+        "device_identity_policy.device_ref.approved_keyed_display_metadata"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "冻结值为 canonical=29642c54…、ref=593ad053…、第二 ref=6aa6746e…、commitment=50fb91a8…；任一域、NUL、编码或切片错误即 FAIL。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "同一合成向量的 canonical、ref、第二安装 ref、commitment、identity digest、alias 与 masked 均匹配冻结公式。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "INVENTORY_READ"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "input_vector_id",
+        "canonical_equal",
+        "device_ref_equal",
+        "second_ref_equal",
+        "commitment_equal",
+        "display_equal",
+        "domain_separation_booleans"
+      ],
+      "title": "device_ref、commitment 与 display 独立向量精确复算"
+    },
+    "B-HMAC-002": {
+      "contract_clauses": [
+        "device_identity_policy.device_ref.encoding",
+        "identifier_and_path_policy.identifiers.device_ref"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅精确 64 lowercase hex 通过；其他固定 INVALID_REQUEST 或 INTERNAL_ERROR，不进入路径、持久化或可信输出。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "公开或存储 ref 精确匹配；uppercase、short、colon、prefix/suffix、alias、canonical 不得 lower 后接受。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "INTENT_ARM",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "variant",
+        "accepted_boolean",
+        "normalization_performed",
+        "controlled_reason",
+        "write_count_zero"
+      ],
+      "title": "device_ref 只接受全宽 64 lowercase hex 且不规范化畸形值"
+    },
+    "B-HMAC-003": {
+      "contract_clauses": [
+        "device_identity_policy.device_ref.required_properties",
+        "device_identity_policy.installation_identity_key.backup_restore.goal"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "同安装稳定且跨安装不同；恢复成对材料后旧 ref 一致；不同 K 碰撞不得重指旧记录。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "同 K/canonical 重复实例稳定，不同安装 K 独立；恢复相同 key+commitment 后旧 ref 连续。",
+      "operation_families": [
+        "IDENTITY_DERIVE",
+        "BACKUP_RESTORE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "matrix_cell_outcomes",
+        "same_install_equal",
+        "cross_install_distinct",
+        "restore_equal",
+        "old_state_unchanged"
+      ],
+      "title": "安装间独立、安装内稳定及恢复连续"
+    },
+    "B-HMAC-004": {
+      "contract_clauses": [
+        "runtime_trusted_display_gate_policy.trusted_authorization_conditions",
+        "device_identity_policy.public_projection.envelope",
+        "data_shapes.pending_intent"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "正例准入且不扩展持久化目标秘密；任一域、字段或 ref 不等即拒绝，不能 shape-only 授信。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "只有来自当前 K、正确域、已持久化认证的 alias/masked，top-level ref 与 original_device.ref 一致才成为 NATIVE_R1 trusted metadata。",
+      "operation_families": [
+        "AUTHORIZATION_REGISTER",
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "derived_matches_runtime_boolean",
+        "top_original_ref_equal",
+        "provenance_tokens",
+        "pending_public_scan",
+        "popen_gate_result"
+      ],
+      "title": "native r1 写入需认证 keyed provenance 与 ref 三方一致"
+    },
+    "B-HMAC-005": {
+      "contract_clauses": [
+        "runtime_trusted_display_gate_policy.inventory_placeholder",
+        "device_identity_policy.public_projection.inventory"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "inventory 保持 untrusted/null ref 且无持久化；用于 original_device、arm、write、auth 时在其前拒绝。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "generic、[REDACTED]、[REDACTED_MAP_…]、process-temp 显示不是 trusted identity；inventory 可显示但 ref 必须 null。",
+      "operation_families": [
+        "INVENTORY_READ",
+        "INTENT_ARM",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "inventory_reason",
+        "device_ref_is_null",
+        "provenance_label",
+        "persisted_count_zero",
+        "arm_rejected_before_write"
+      ],
+      "title": "Inventory placeholder 只能 discovery-only 且 device_ref=null"
+    },
+    "B-HMAC-006": {
+      "contract_clauses": [
+        "runtime_trusted_display_gate_policy.inventory_placeholder.forbidden_combinations",
+        "runtime_trusted_display_gate_policy.qa_required_cases"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "在可信输出、original_device 赋值、arm、Popen、target write、keyed 持久化前拒绝；零副作用。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "alias/masked 即使匹配 pattern，无正确 HMAC provenance 或与 placeholder 共现也不获信。",
+      "operation_families": [
+        "INVENTORY_READ",
+        "AUTH_LIST",
+        "INTENT_ARM",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "forgery_variant",
+        "earliest_reject_boundary",
+        "trusted_output_count_zero",
+        "popen_write_persist_zero",
+        "public_scan_clean"
+      ],
+      "title": "placeholder 与非空 trusted-looking ref 共现及 shape-only 伪造被拒"
+    },
+    "B-HMAC-007": {
+      "contract_clauses": [
+        "device_identity_policy.public_projection.canonical_forbidden_in",
+        "device_identity_policy.public_projection.commitment",
+        "device_identity_policy.installation_identity_key.key_commitment.must_not_enter"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "命中必须为 0；任一合成秘密或编码出现即 FAIL，证据不得回显秘密或 host 路径。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "公开相关 surface 不含 raw K、其 hex/base64、canonical、commitment 或禁用字段名。",
+      "operation_families": [
+        "INVENTORY_READ",
+        "AUTH_LIST",
+        "INTENT_LIST",
+        "LOCAL_DISPOSE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "surface_inventory",
+        "scanner_version",
+        "finding_count_zero",
+        "finding_kind_paths_only",
+        "sanitization_check"
+      ],
+      "title": "CLI/stdout/stderr/log/envelope/pending/history/audit/export 秘密扫描"
+    },
+    "B-HMAC-008": {
+      "contract_clauses": [
+        "device_identity_policy.public_projection.authorization",
+        "runtime_trusted_display_gate_policy.runtime_must_reject_before"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅 provenance 通过者带 nonnull ref；弱或伪造值拒绝或保持不可信，响应不含 canonical/commitment。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "公开 authorization 的 ref、alias、masked 来自已认证元数据并相互匹配，canonical 不下发。",
+      "operation_families": [
+        "AUTH_LIST",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "authorization_count",
+        "trusted_projection_matches",
+        "weak_rejection",
+        "public_scan_clean",
+        "canonical_absent"
+      ],
+      "title": "auth 列表仅投影 provenance 验证后的 keyed metadata"
+    },
+    "B-HMAC-009": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.frozen_90c_v1_migration_projection.display_trust",
+        "legacy_2_0_migration_policy.never"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "迁移保留 ref 与事实；display_trust 为 legacy untrusted；新 arm、Popen、write 固定拒绝。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "legacy canonical 加 K 所得 ref 可显示，但迁移 provenance 永不提升原 weak 或 generic display。",
+      "operation_families": [
+        "LEGACY_MIGRATE",
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "INTENT_LIST"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "provenance_equal",
+        "source_weak_display_preserved_or_redacted",
+        "trusted_label_false",
+        "new_write_rejected_zero",
+        "fact_diff"
+      ],
+      "title": "90c 迁移后 weak display 保持 untrusted 且不授权新写"
+    },
+    "B-HMAC-010": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.backup_restore",
+        "record_provenance_schema.x-public-boundary"
+      ],
+      "domain": "B",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "公开投影连续且无 key/canonical；内部 verifier 能证明相同 provenance，不把 ACL 内部数据带入公开。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "允许的公开字段在恢复和公开投影中连续；内部 keyed provenance 可验证且不泄漏。",
+      "operation_families": [
+        "BACKUP_RESTORE",
+        "AUTH_LIST",
+        "INTENT_LIST"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "public_projection_diff",
+        "internal_provenance_verify",
+        "public_scan_clean",
+        "restore_sequence_id"
+      ],
+      "title": "公开与备份恢复证据边界彼此一致"
+    },
+    "C-FACT-001": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.shape",
+        "opaque_fact_id_policy.entropy_requirement",
+        "opaque_fact_id_policy.runtime_boundary"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "无形状错误、重复、截断或降熵；仅 regex 或输出分布不算证明，最终须有精确源码/API 来源审查。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "真实多进程、多安装、多 journal 输出具有 lowercase RFC4122 v4 形状、version/variant 位且无重复；统计只作旁证。",
+      "operation_families": [
+        "FACT_ID_CREATE",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "instances",
+        "uuid_version_variant_checks",
+        "duplicate_count_zero",
+        "observation_histogram_no_entropy_claim",
+        "os_csprng_source_review_ref"
+      ],
+      "title": "fact ID 是真实多实例 UUIDv4 输出而非 shape regex"
+    },
+    "C-FACT-002": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.forbidden_derivation"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "无候选等式、可预测序列或环境/CLI 控制；源码证明从 OS CSPRNG 直接取样且无缩减或哈希派生。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "改变 serial、K、canonical、时钟、环境 seed、ordinal 或先前记录字节不决定 fact ID；随机来源不可由调用者控制。",
+      "operation_families": [
+        "FACT_ID_CREATE",
+        "IDENTITY_DERIVE",
+        "PROCESS_BARRIER"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "control_matrix",
+        "equality_to_candidate_hash_counts_zero",
+        "environment_influence_boolean",
+        "rng_source_audit_ref",
+        "output_samples_sanitized"
+      ],
+      "title": "fact ID 不派生自 raw、canonical、K、ref、serial、时间、计数器或环境"
+    },
+    "C-FACT-003": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.index",
+        "opaque_fact_id_index_entry_schema.x-access-boundary"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "新 ID 只创建缺失路径；已有或暂存冲突不覆盖；错误 ACL、类型、路径或提前释放策略均被拒且状态不变。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "索引严格位于 auth/opaque-fact-id-index/<domain>/<uuid>.json，ACL 私有、create-if-absent，提交前不释放占位。",
+      "operation_families": [
+        "FACT_ID_CREATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_BARRIER"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "index_relative_paths",
+        "create_exclusive_rc",
+        "acl_posture",
+        "index_schema_errors",
+        "overwrite_rejected",
+        "pin_held_through_commit"
+      ],
+      "title": "ACL fact ID 索引路径、唯一占位、无覆盖和生命周期"
+    },
+    "C-FACT-006": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.domains.migration_fact_id",
+        "opaque_fact_id_policy.validation",
+        "legacy_2_0_migration_policy.authorization_and_trigger.recovery.must_verify"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "四角色精确相等且 index 匹配；任一变体在输出、清槽或幂等返回前 reject。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "同一迁移的四个角色同一 UUID；缺失、改值、错域或错误 index 关联导致恢复前失败。",
+      "operation_families": [
+        "LEGACY_MIGRATE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "role_values_equal",
+        "index_domain_refs",
+        "raw_pins_valid",
+        "mutation_reject_before_action",
+        "input_unchanged"
+      ],
+      "title": "migration_fact_id 跨 pending、locator、manifest、journal 精确绑定"
+    },
+    "C-FACT-007": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.domains.archive_fact_id",
+        "opaque_fact_id_policy.validation"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "所有角色相等；孤 tombstone、重复 role、跨 domain 或过时 index 被拒绝且零破坏性输出。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "归档 ID 在 receipt legacy_origin 与 receipt_provenance、archive manifest、cleanup journal、tombstone 中精确一致且属于 archive domain。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "LEGACY_MIGRATE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "roles_equal",
+        "domain_and_index_match",
+        "pin_comparison",
+        "reject_stage",
+        "state_unchanged"
+      ],
+      "title": "archive_fact_id 跨 receipt 两处、manifest、journal、tombstone 绑定"
+    },
+    "C-FACT-008": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.index.overwrite_or_replace",
+        "opaque_fact_id_policy.index.release_after_commit",
+        "opaque_fact_id_policy.validation"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "旧 ID 只用于同一幂等身份；新事实拒绝或取 fresh ID；回滚不删除已提交 ID，跨域重用失败。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "migration 与 archive domain 隔离，提交后的 index 不释放；回滚、重放、并发不得把旧 ID 分给新事实。",
+      "operation_families": [
+        "FACT_ID_CREATE",
+        "RECOVERY_ROLLBACK",
+        "PROCESS_BARRIER"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "existing_index_retained",
+        "cross_domain_reuse_rejected",
+        "rollback_did_not_free_committed_id",
+        "new_transaction_fresh_id",
+        "no_history_retarget"
+      ],
+      "title": "跨域、跨记录重用、回滚或重复提交不得复用 ID"
+    },
+    "C-FACT-009": {
+      "contract_clauses": [
+        "opaque_fact_id_policy.creation",
+        "opaque_fact_id_policy.index.create_if_absent"
+      ],
+      "domain": "C",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "每个成功 ID 有唯一索引和完整角色；无覆盖、半项或悬挂引用；失败事务有可恢复 journal，已有项字节不变。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "多个真实 OS 进程同时为不同事实申请 ID，索引、journal、角色记录间是一一绑定，无覆盖或悬挂引用。",
+      "operation_families": [
+        "FACT_ID_CREATE",
+        "PROCESS_BARRIER",
+        "LOCK_ACQUIRE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "child_pids_exit_codes",
+        "barrier_release_monotonic",
+        "index_entry_count",
+        "role_bundle_equality",
+        "orphan_count_zero",
+        "journal_recovery_states"
+      ],
+      "title": "并发 fresh ID 索引创建无双绑定、无丢项且保留 journal"
+    },
+    "D-FS-001": {
+      "contract_clauses": [
+        "identifier_and_path_policy.canonical_root",
+        "identifier_and_path_policy.path_derivation.rule"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅固定假根内写入；任何越根、环境、相对或用户路径请求零外写、sentinel 不变并固定拒绝。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "composition 选择唯一已解析 canonical root，CLI、环境、文件内容、相对路径不能覆盖，所有目标解析后留在其内。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "INTENT_ARM",
+        "LOCAL_DISPOSE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "root_handle_identity",
+        "resolved_containment_booleans",
+        "sentinel_pre_post",
+        "user_path_rejected",
+        "host_path_not_in_evidence"
+      ],
+      "title": "canonical QA root 固定且所有状态路径 root-confined"
+    },
+    "D-FS-002": {
+      "contract_clauses": [
+        "identifier_and_path_policy.canonical_root.acl",
+        "device_identity_policy.installation_identity_key.file_requirements"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "所有 secret/internal 资产仅当前用户可读写，owner 正确，没有宽泛继承 ACE；过宽结果阻断，不能仅在报告里声明安全。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "在真实 Windows 假根，状态根、auth 子目录、K、commitment、journal、pending、history、index 仅有当前用户受保护 DACL。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM",
+        "LEGACY_MIGRATE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "artifact_role",
+        "protected_dacl_boolean",
+        "owner_current_user",
+        "ace_principal_count_one",
+        "child_inheritance_ok",
+        "raw_sddl_not_persisted"
+      ],
+      "title": "root/auth/新文件实际为当前用户保护 ACL"
+    },
+    "D-FS-003": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.file_requirements",
+        "identifier_and_path_policy.reject"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅 regular file 通过；目录、非 regular、坏项或不完整字节均受控失败且状态不变，零路径替代。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "预期为文件的每个状态槽若变为目录、设备、空/坏项或其他类型，则在读写或覆盖前 fail-closed。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "RECOVERY_RESUME",
+        "KEY_PROVISION"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "path_role",
+        "entry_kind",
+        "handle_regularity",
+        "controlled_reason",
+        "no_fallback_or_replacement"
+      ],
+      "title": "只接受常规文件并拒绝目录、坏目录项及非文件类型"
+    },
+    "D-FS-005": {
+      "contract_clauses": [
+        "identifier_and_path_policy.canonical_root.all_parent_components",
+        "identifier_and_path_policy.reject"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "在 reparse 或越根处 fail-closed；不跟随链接、不在目标写入，错误不泄漏主机路径。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "可创建的目录 junction 在父段或目标路径中触发 mount-point 检测并拒绝，junction 外 target 不变。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "reparse_tag",
+        "capability_preflight_ref",
+        "containment_boolean",
+        "target_sentinel_unchanged",
+        "popen_zero"
+      ],
+      "title": "junction 与其它 reparse point 拒绝且无越根跟随"
+    },
+    "D-FS-006": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.file_requirements",
+        "identifier_and_path_policy.canonical_root.all_parent_components"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "在解析、发布或修改任何 hardlink 前拒绝，状态与另一目录项均不变；不得因路径不同而接受。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "link count 不为 1 的 secret、journal、pending 或临时文件不进入解析或提交，两个目录项身份相同不合规。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "RECOVERY_RESUME"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "file_identity_equal",
+        "link_count_before",
+        "reject_code",
+        "both_names_unchanged",
+        "no_overwrite"
+      ],
+      "title": "hardlink alias 被当歧义身份拒绝"
+    },
+    "D-FS-007": {
+      "contract_clauses": [
+        "identifier_and_path_policy.reject",
+        "device_identity_policy.installation_identity_key.file_requirements"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "ADS 路径在路径门禁拒绝；被存储目标附加流时也在使用前拒绝；不读取或输出流内容，不改目标。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "任何冒号流路径和带 alternate data stream 的目标都不被当作已批准文件；ADS 存在时 secret/journals fail-closed。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "alternate_stream_count",
+        "colon_path_rejected",
+        "target_bytes_unchanged",
+        "stream_contents_not_logged",
+        "controlled_reason"
+      ],
+      "title": "ADS 作为路径或密钥替代被拒绝且只允许无流常规文件"
+    },
+    "D-FS-008": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.validation",
+        "b3_authorization_linearization.lock_failures"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "只读写入失败、共享冲突不抢，返回固定受控码或 DEVICE_LOCKED，已存状态不变；不能重试覆盖或逃到另一路径。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "unreadable、只读、共享冲突或另一进程持有独占句柄时无覆盖、无夺锁、无部分落盘。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "FILESYSTEM_OBSERVE",
+        "INTENT_WRITE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "variant",
+        "holder_pid_alive",
+        "os_error_sanitized",
+        "controlled_exit_tuple",
+        "state_hashes_unchanged",
+        "no_steal_count"
+      ],
+      "title": "权限不足、只读、共享占用与句柄竞争 fail-closed"
+    },
+    "D-FS-009": {
+      "contract_clauses": [
+        "identifier_and_path_policy.reject",
+        "identifier_and_path_policy.identifiers.user_intent_id"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "所有变体固定 INVALID_REQUEST 或授权入口全局拒绝；零路径解析、零锁或状态副作用、无 host 路径异常回显。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "路径只由已验证 UUID/ref 或内部 canonical 加闭字面量派生；可控字符串从不 join 成路径，不回显输入。",
+      "operation_families": [
+        "INTENT_LIST",
+        "LOCAL_DISPOSE",
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "LOCK_ACQUIRE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "input_class_only",
+        "exit_tuple",
+        "state_lock_trace_zero",
+        "path_echo_absent",
+        "public_scan_clean"
+      ],
+      "title": "用户路径、畸形 UUID、点段、斜杠、盘符、UNC、percent 或尾缀全拒绝"
+    },
+    "D-FS-011": {
+      "contract_clauses": [
+        "identifier_and_path_policy.path_derivation.temporary",
+        "state_exit.PASS"
+      ],
+      "domain": "D",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "无未完成/意外临时文件残留；最终文件只在完整写入和 fsync 后出现，旧目标在替换前不变，无用户可预测路径。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "临时 basename 小写 hex 且随机，隐藏同卷同目录，以独占创建；完整 fsync 后原子替换并清临时项。",
+      "operation_families": [
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_KILL",
+        "KEY_PROVISION",
+        "INTENT_WRITE"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "temp_name_class_only",
+        "exclusive_create",
+        "fsync_file_and_dir_evidence",
+        "rename_pair",
+        "leftover_temp_count_zero",
+        "cleanup_performed"
+      ],
+      "title": "临时名、O_EXCL、同目录 fsync 与原子替换遵守 Windows 能力"
+    },
+    "E-LOCK-001": {
+      "contract_clauses": [
+        "identifier_and_path_policy.path_derivation.lock",
+        "device_identity_policy.internal_canonical_device_key.allowed_uses",
+        "b3_authorization_linearization.ordering_inside_lock"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "锁名与 canonical/epoch 固定一致；所有状态在锁内可见且连续，不把公开 ref 当 canonical 锁；错误 epoch 或无 auth 不推进写。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "内部锁路径由 canonical 派生而非公开 ref 或 raw serial；锁内 auth、approval、revocation epoch 与 pending 共享线性化顺序。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "AUTHORIZATION_REGISTER",
+        "AUTH_REVOKE",
+        "INTENT_ARM"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "private_lock_identity_equal",
+        "not_ref_path_boolean",
+        "epoch_trace",
+        "auth_anchor_trace",
+        "critical_section_order",
+        "popen_after_commit_only"
+      ],
+      "title": "canonical device lock 与 epoch/auth ledger 一致"
+    },
+    "E-LOCK-002": {
+      "contract_clauses": [
+        "b3_authorization_linearization.lock_failures",
+        "reason_definitions.DEVICE_LOCKED"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "B 不删除/改写锁、不 Popen、不改变状态；A 仍持锁；释放后 B 才能按正常规则继续并生成自己的锁内事实。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "同一 canonical 的竞争由 OS 互斥或等价内核锁表达；第二进程不能破锁、覆盖锁字节或越 authority 写。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "PROCESS_BARRIER",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "holder_pid_alive_during_contention",
+        "ready_barrier",
+        "second_process_exit_tuple",
+        "lock_bytes_unchanged",
+        "state_unchanged",
+        "popen_zero",
+        "post_release_outcome"
+      ],
+      "title": "另一个 OS 进程真持锁时返回 DEVICE_LOCKED 且不抢、不覆盖"
+    },
+    "E-LOCK-003": {
+      "contract_clauses": [
+        "b3_authorization_linearization.covered_transaction",
+        "device_identity_policy.internal_canonical_device_key.allowed_uses"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "每轮只有一个可证明顺序；撤销获胜时零新 Popen/target write，写入获胜时派发事实不丢且 epoch 保留；无 stale auth 放行。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "auth revoke 与已批准写竞争有唯一线性化顺序；撤销先提交则写不得 Popen，写先提交则其不可逆事实与撤销 epoch 留痕。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "AUTH_REVOKE",
+        "INTENT_WRITE",
+        "PROCESS_BARRIER",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "round_seed",
+        "winner_trace",
+        "epoch_before_after",
+        "popen_order",
+        "write_dispatched_fact",
+        "revocation_record",
+        "cross_actor_count"
+      ],
+      "title": "授权撤销、批准与设备写在跨进程竞争下线性化"
+    },
+    "E-LOCK-004": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.provisioning.lock",
+        "device_identity_policy.installation_identity_key.provisioning.atomic_create_if_absent"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "最多一个创建者；最终完整匹配或无变化，不存在两把 K、双 journal 或一侧 overwrite。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "多个进程同时观察到缺失 K/journal 时，只有一个事务创建同一 K+commitment，其余等待后看到完整状态或受控失败。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "KEY_PROVISION",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "child_exit_codes",
+        "key_identity_count_one",
+        "commitment_count_one",
+        "journal_count_and_stages",
+        "loser_outcome",
+        "final_root_inventory"
+      ],
+      "title": "并发 virgin provisioning 只有一个正确结果"
+    },
+    "E-LOCK-005": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.authorization_and_trigger.recovery",
+        "b3_authorization_linearization.ordering_inside_lock"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅一个完成处置；另一进程失败或显式幂等看到同结果，不二次生成 fact、不覆盖 raw/manifest、不丢旧事实，不清错槽。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "两个 actor 对同一 legacy active 同时迁移时串行验证 epoch、journal 与 slot；后来者重读状态，不能重复产生 pending/quarantine。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "LEGACY_MIGRATE",
+        "TRUST_CONSUME",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "child_exit_codes",
+        "migration_fact_id_count",
+        "raw_manifest_bytes_equal",
+        "source_active_transition",
+        "locator_count",
+        "fact_preservation_diff"
+      ],
+      "title": "并发 migration 不双迁移、不丢事实、不越权清槽"
+    },
+    "E-LOCK-006": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.transaction",
+        "key_free_legacy_bootstrap_policy.recovery"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅一次本地处置；其余按锁忙、幂等或合法恢复结果，不双清槽、不双 receipt、不丢 facts；无 transport/new K。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "对同一 legacy intent 同时 dispose、bootstrap 或重复请求时，仅一个获锁处置；另一者不得再次清 slot、发布另一 receipt 或删历史。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "LOCAL_DISPOSE",
+        "LEGACY_BOOTSTRAP",
+        "RECOVERY_RESUME",
+        "PROCESS_BARRIER"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "child_exit_codes",
+        "disposition_count_one",
+        "receipt_id_set",
+        "active_clear_count_one",
+        "tombstone_history_pins",
+        "fact_diff",
+        "popen_zero"
+      ],
+      "title": "并发 dispose/bootstrap 不双处置或越权清槽"
+    },
+    "E-LOCK-007": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.validation.local_dispose_exception",
+        "legacy_2_0_migration_policy.reads.local_dispose"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "锁与 ledger 可验证，dispose 可用 stored UUID/ref/确认完成且无 transport 或新 K；keyed derive/arm 仍失败。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "key 缺失只阻 keyed derivation 或新写；不阻使用已存内部 canonical、canonical 派生锁、已有 epoch/auth ledger 的内部读和纯本地 dispose。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "key_absent_boolean",
+        "lock_identity_from_stored_canonical",
+        "ledger_verified",
+        "local_dispose_receipt",
+        "new_key_created_false",
+        "public_scan_clean"
+      ],
+      "title": "缺 K 不阻已存 legacy canonical 的 ACL 访问、锁和 ledger 验证"
+    },
+    "E-LOCK-008": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.authorization_and_trigger.real_root_actor",
+        "key_free_legacy_bootstrap_policy.entry.allowed_actors"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "正确 actor 仅访问自 root 且状态正确；交叉绑定在任何产物、清槽或锁提交前受控拒绝，无跨根写入或损坏。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "不同 QA task/root/actor 的并行请求只对自己绑定根与事实生效，无法借用另一 actor 的锁、proof、authorization 或清槽结果。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "PROCESS_BARRIER",
+        "LEGACY_MIGRATE",
+        "LEGACY_BOOTSTRAP"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "root_ids_sanitized",
+        "actor_task_match_matrix",
+        "cross_root_write_zero",
+        "barrier_schedule",
+        "per_root_final_hashes",
+        "rejected_evidence_not_echoed"
+      ],
+      "title": "多 actor 跨进程 barrier 调度不串 root、task 或事实"
+    },
+    "E-LOCK-009": {
+      "contract_clauses": [
+        "b3_authorization_linearization.epoch",
+        "b3_authorization_linearization.missing_or_corrupt_install_key",
+        "device_identity_policy.installation_identity_key.validation.failure_state"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "固定受控失败；不把 epoch 重置为零、不自动重建/auth 修正、不发布输出或 Popen；普通读到可读取的旧事实也保持现字节。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "epoch 非单调、auth anchor 缺失/错 root、锁路径/属性不符或内部调用绕过锁时，不写、不派发、不自我重置。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "INTENT_WRITE",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "corruption_variant",
+        "controlled_exit_tuple",
+        "epoch_no_reset",
+        "auth_no_rewrite",
+        "lock_invariant_reject",
+        "popen_zero",
+        "state_unchanged"
+      ],
+      "title": "损坏或陈旧 epoch/auth、错误锁路径与省略锁时 fail-closed"
+    },
+    "E-LOCK-010": {
+      "contract_clauses": [
+        "b3_authorization_linearization.ordering_inside_lock",
+        "reason_definitions.DEVICE_LOCKED"
+      ],
+      "domain": "E",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "活 holder 时绝不被夺；dead child 的锁由内核释放或安全重试判定，不能以时间/pid 强制抢；durable commit 后才出现完整结果，未提交只留可恢复状态。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "正常路径在 durable commit 后才释放；异常退出留下 journal/可判断状态，另一 actor 不得仅凭 pid 或旧锁文件抢锁。",
+      "operation_families": [
+        "LOCK_ACQUIRE",
+        "PROCESS_KILL",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "holder_lifecycle_trace",
+        "commit_observation_point",
+        "durable_artifact_set",
+        "forced_break_count_zero",
+        "recovery_actor_rule",
+        "stale_lock_outcome"
+      ],
+      "title": "锁只在线性化提交完成后释放，进程死亡不能授意抢活锁"
+    },
+    "F-DUR-002": {
+      "contract_clauses": [
+        "byte_stream_digest_policy.definitions.committed_journal_json_v1_bytes",
+        "journal_commit_pin_schema.x-access-boundary"
+      ],
+      "domain": "F",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "只有 exact bytes 与 pin、canonical、schema、关系全部一致才接受；重序列化自证、截断、多字节或原文 pin 不匹配均在动作前 fail-closed。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "恢复先对从磁盘提供的 journal raw bytes 重算 len/SHA、parsed equality、canonical V1 并比较 immutable pin，不自 reserialize 后自签。",
+      "operation_families": [
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "journal_raw_len_sha_independent",
+        "pin_equal_boolean",
+        "parsed_equality_boolean",
+        "canonical_bytes_equal",
+        "schema_errors",
+        "decision_not_reached_on_bad"
+      ],
+      "title": "committed journal 使用 supplied raw bytes 与 immutable pin"
+    },
+    "F-DUR-005": {
+      "contract_clauses": [
+        "local_disposition_policy.cleanup_phase_output_matrix",
+        "cleanup_journal_cross_product_policy.allowed"
+      ],
+      "domain": "F",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "每 phase 输出元组属于冻结矩阵；ROLLBACK_REQUIRED 至少保留原 pending/locator，不能只留 tombstone；失败不改对象。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "locator cleanup 只能沿 history、tombstone、journal verify、active clear 单调前缀；tombstone-only 或错 locator variant 永不表示成功。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "phase",
+        "observed_output_tuple",
+        "allowed_matrix_match",
+        "journal_raw_pin_equal",
+        "wrong_variant_rejected",
+        "state_unchanged"
+      ],
+      "title": "cleanup 阶段历史与 tombstone 组合严格匹配，journal pin 覆盖 active 清除"
+    },
+    "F-DUR-012": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.authorization_and_trigger.journal.no_reserialized_self_pin",
+        "journal_commit_pin_schema.x-access-boundary"
+      ],
+      "domain": "F",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "主入口先 closed schema、raw pin、关系校验；所有非法输入固定 fail-closed，不返回 VERIFIED、不产 expected artifact、不清 active、不改 evidence 或 state。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "任何 schema extra、缺 required、enum 外阶段、错误 actor/task/root/authorization、错 journal ID 或证据 pin、非 canonical、截断、尾随 byte 都不产生摘要、输出或清槽。",
+      "operation_families": [
+        "RECOVERY_RESUME",
+        "LEGACY_MIGRATE",
+        "LEGACY_BOOTSTRAP",
+        "FAULT_INJECT"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "variant",
+        "first_validation_gate",
+        "schema_error_codes",
+        "output_created_count_zero",
+        "active_clear_count_zero",
+        "pre_post_hash_equal"
+      ],
+      "title": "未知 fault 或 stage、错 actor/evidence/journal、closed schema、非规范或额外 bytes 都在动作前拒绝"
+    },
+    "F-DUR-013": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.authorization_and_trigger.recovery.idempotent",
+        "legacy_2_0_migration_policy.authorization_and_trigger.recovery.forbid"
+      ],
+      "domain": "F",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "正常幂等重放不 rewrite、不新增 fact、不清槽；declared phase ahead of verified disk 固定 fail，不造缺失输出；任何篡改被旧 pin 拦截。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "原 actor 对 exact journal/output pin 重复 resume 返回同一已提交事实且已存在对象字节不变；阶段字符串不是创建权限。",
+      "operation_families": [
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "journal_id",
+        "repeat_return_equality",
+        "committed_bytes_equal",
+        "mtime_or_write_trace",
+        "missing_output_not_fabricated",
+        "new_fact_count_zero",
+        "popen_zero"
+      ],
+      "title": "显式恢复幂等且不重写已提交 bytes、不按声明阶段制造缺失输出"
+    },
+    "G-BOOT-001": {
+      "contract_clauses": [
+        "byte_stream_digest_policy.fixture.frozen_90c_runtime_v1_repro",
+        "frozen_90c_runtime_pending_intent_schema"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "实际 fixture 精确 255 字节、SHA f7ec945e…、单个 LF；非此实际字节不得等价修正。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "冻结六字段经 compact ASCII sorted JSON 加单个 LF 后等于 255 字节和冻结 SHA。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "fixture_field_count",
+        "fixture_byte_length",
+        "fixture_sha256",
+        "trailing_lf_count",
+        "runtime_input_len_sha_echo"
+      ],
+      "title": "实际 90c IntentStore 六字段 serializer 生成精确 255 字节 fixture"
+    },
+    "G-BOOT-002": {
+      "contract_clauses": [
+        "byte_stream_digest_policy.fixture.frozen_90c_runtime_v1_repro",
+        "legacy_2_0_migration_policy.authorization_and_trigger.record_version_dispatch.DEV_CONTRACT_V2_0"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "只有 exact actual 90c shape 进入 key-free bootstrap；dev2.0 只在显式版本迁移条件；pretty/runtime-style 不冒充 90c。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "独立生成的 90c bytes 与 dev 2.0 pretty/runtime-style fixture 被严格区分，不靠文件名或猜测版本。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "variant_id",
+        "actual_fixture_len_sha",
+        "detected_version",
+        "schema_errors",
+        "version_confusion_rejected",
+        "input_unchanged"
+      ],
+      "title": "独立 90c serializer 变体与 dev2.0 typed 分离"
+    },
+    "G-BOOT-003": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.entry",
+        "key_free_legacy_bootstrap_policy.start_state"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅明确调用时执行；archive_fact_id 一致、无 r1 pending/audit/fabricated ref、无 K、raw serial、transport 或 Popen；actor 绑定精确。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "缺失 K、无 r1/legacy locator、无 bootstrap quarantine/manifest/receipt/tombstone 且唯一 active 的 virgin legacy 始态才进入保护入口。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "actor_kind_task_match",
+        "explicit_confirmation",
+        "starting_artifacts_absent",
+        "archive_fact_id_roles_equal",
+        "no_r1_output",
+        "no_k_transport_popen",
+        "active_clear"
+      ],
+      "title": "只有 owner 或 task 绑定 QA operator 可显式触发无 K、无 locator、无 quarantine bootstrap"
+    },
+    "G-BOOT-004": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.entry.not_available_through",
+        "legacy_2_0_migration_policy.authorization_and_trigger.default"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "所有普通路径零 bootstrap、零 active 清除、零 locator/quarantine/receipt、零新 K/ref/Popen；按合同返回固定失败或无自动结果。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "普通入口见 exact legacy active 只能受控报告或拒绝，不得清槽、建 locator/quarantine、伪造 ref 或替用户选择处置。",
+      "operation_families": [
+        "INTENT_LIST",
+        "AUTHORIZATION_REGISTER",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "entrypoint_matrix",
+        "pre_post_active_bytes",
+        "new_bootstrap_artifact_count_zero",
+        "auto_invocation_count_zero",
+        "controlled_failures"
+      ],
+      "title": "startup、list、read、write、auth 更新、只读 recovery 和背景任务绝不自动 bootstrap"
+    },
+    "G-BOOT-005": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.start_state.lookup",
+        "key_free_legacy_bootstrap_policy.start_state.strict_record_validation"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "恰好一个 registry 和路径；raw/manifest 来自实际 member，无二次序列化、他 root 或 raw serial 查询、公开 canonical 或 host path。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "按 stored UUID 在允许的 90c active 位置只能找到唯一严格记录；registry 与 raw length/hash 一致，不复制或重新序列化。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "lookup_source_class",
+        "matching_record_count_one",
+        "registry_bytes_equal",
+        "raw_original_equal",
+        "canonical_public_occurrence_zero"
+      ],
+      "title": "bootstrap 唯一 registry、唯一路径和原始字节一致，无额外副本"
+    },
+    "G-BOOT-006": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.start_state.failures",
+        "key_free_legacy_bootstrap_policy.start_state.failure_outcome"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "固定 INTERNAL_ERROR/FAIL/30、verified=null、EXISTING_UNCHANGED、零 raw/manifest/locator/receipt/tombstone、不清 active；输出无 raw 或路径。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "重复 registry、同 UUID 多 active、路径或 root 逃逸、raw tamper、截断 write、错 UUID 或非 regular 文件都不产 bootstrap artifacts。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "variant",
+        "stage_rejected",
+        "exact_failure_tuple",
+        "bootstrap_artifacts_created_zero",
+        "active_bytes_unchanged",
+        "no_path_echo"
+      ],
+      "title": "重复、歧义、逃逸、篡改、不完整写或错 UUID 均在输出前拒"
+    },
+    "G-BOOT-010": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.start_state.effective_valid_K_present",
+        "key_free_legacy_bootstrap_policy.oracle_preflight_model.valid_key_forbidden_bootstrap_state"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "bootstrap 固定拒绝且零输出；migration 只有授权链完整才产出 r1 pending 与 provenance，不把有效 K 作为弃 K 许可。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "只要 effective valid exact-32 K 与 matching commitment 存在，bootstrap 必须拒；migration 仍需明确授权、备份证据和信任消费。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "TRUST_CONSUME"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "bootstrap_reject_code",
+        "bootstrap_outputs_zero",
+        "migration_authorization_decision",
+        "consumption_event",
+        "r1_migration_result"
+      ],
+      "title": "有效 K 加 verified commitment 时禁止 bootstrap，改走显式 authorized migration"
+    },
+    "G-BOOT-011": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.start_state.required",
+        "key_free_legacy_bootstrap_policy.oracle_preflight_model.ambiguous_state_failure"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "全部受控拒绝且原 state 不变；不能把古旧弱显示、不完整 key、已有备份或已有 quarantine 当授权或 virgin。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "仅明确无 footprint 的 key-absent 状态可 key-free；corrupt/ambig K、仅 commitment、r1/legacy locator/quarantine 或既有 bootstrap output 都非 virgin。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "state_variant",
+        "bootstrap_reject",
+        "r1_footprint_detect",
+        "bootstrap_artifact_created_zero",
+        "state_hash_equal"
+      ],
+      "title": "K 状态未知、commitment 不完整、已有 keyed footprint 或 bootstrap artifacts 时拒绝"
+    },
+    "G-BOOT-012": {
+      "contract_clauses": [
+        "key_free_legacy_bootstrap_policy.transaction.no_r1_output",
+        "device_identity_policy.public_projection.canonical_forbidden_in"
+      ],
+      "domain": "G",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "无 r1 pending 或 audit、不伪造 ref、不提升弱显示；public receipt 无 canonical、raw bytes、SHA、len、path、commitment 或 host path，archive ID 多角色一致。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "bootstrap 只作 key-free local disposition：公开 receipt ref=null、无 trusted original_device，canonical、raw digest、len、path 留在 ACL 内部。",
+      "operation_families": [
+        "LEGACY_BOOTSTRAP",
+        "LOCAL_DISPOSE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "receipt_record_type",
+        "device_ref_null",
+        "archive_fact_id_roles_equal",
+        "public_surface_finding_count_zero",
+        "no_r1_outputs",
+        "history_immutable"
+      ],
+      "title": "legacy weak/generic display 不提升，公开 receipt、tombstone 与 history 保持 canonical-free"
+    },
+    "H-CLEAN-001": {
+      "contract_clauses": [
+        "local_disposition_policy.cleanup_phase_output_matrix",
+        "cleanup_journal_cross_product_policy.forbidden_cross_products"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅冻结矩阵的 phase tuple 被接受；CLEARED=(0,0,1,1)，ROLLBACK_REQUIRED 只三组合法，tombstone-only 与不匹配 active pair 全拒且 state 不变。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "对每个 phase 观测四元组 pending、locator、history count、tombstone count 精确落在冻结 allowed 集合；ROLLBACK_REQUIRED 不可 tombstone-only，r1/legacy/bootstrap cross-product 合法。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "phase",
+        "observed_tuple",
+        "oracle_allowed",
+        "history_tombstone_duplicate_reject",
+        "wrong_variant_reject",
+        "state_unchanged"
+      ],
+      "title": "cleanup tombstone、history、locator phase 到 output 矩阵穷举且 tombstone-only 不接受"
+    },
+    "H-CLEAN-002": {
+      "contract_clauses": [
+        "cleanup_journal_cross_product_policy.exact_byte_pin_rule",
+        "journal_commit_pin_schema.x-access-boundary"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "exact pin 与闭 schema、variant、actor、root、task、epoch、phase 全通过前只拒绝或合法幂等返回；不造缺失对象、不清 active、不改 archive history。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "cleanup recovery 收到实际磁盘 raw bytes，重算 len/SHA/pin、closed schema 和跨记录关系；不得把 parsed dict reserialize 成证据，未知 variant、额外或丢失 bytes fail-closed。",
+      "operation_families": [
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "artifact_kind",
+        "actual_raw_len_sha",
+        "pin_equal",
+        "schema_errors",
+        "first_reject_gate",
+        "action_count_zero_on_bad",
+        "original_bytes_immutable"
+      ],
+      "title": "cleanup recovery 验证 exact history/tombstone/locator/manifest/journal raw pins 后才动作"
+    },
+    "H-CONS-001": {
+      "contract_clauses": [
+        "trust_anchor_policy.registry_integrity",
+        "configured_trust_anchor_registry_schema.x-entry-validation-rule",
+        "trust_consumption_policy.fresh_decision_subject_raw"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅全 sibling 合法与 exact bytes 相符返回 NEW_SUBJECT_CONSUMED；省略 raw、None、伪造 ID、hash、length、错字节都不产生消费或接受结果。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "除选中 anchor，registry 所有 sibling 均为闭 schema、UUID 唯一、绑定摘要非零、window 与 actor/source/task 合法；fresh consumption 的 subject raw 由调用方显式提供并精确核 length/SHA。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "registry_sibling_schema_results",
+        "unique_anchor_ids",
+        "subject_raw_explicit_boolean",
+        "actual_len_sha_independent",
+        "decision_result",
+        "consumption_created_on_bad_zero"
+      ],
+      "title": "configured registry 全 sibling 合法、unique，consumption 只接受精确 subject raw bytes"
+    },
+    "H-CONS-002": {
+      "contract_clauses": [
+        "trust_consumption_policy.append_only",
+        "trust_consumption_policy.replay",
+        "trust_consumption_policy.same_journal_retry"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "同一 journal 精确幂等不新增事件；已消费 proof 换 journal、错 actor、actor evidence、root、anchor、subject 或缺 raw 均拒绝，rollback 不释放，账本不删改。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "消费账本只追加，不在回滚删除或释放已消费 proof；相同 journal 的 closed 已存记录仅可精确幂等返回，不同 journal/actor/root/anchor 或伪造 subject 不可重放。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "ledger_initial_len_sha",
+        "append_count",
+        "idempotent_return_equal",
+        "event_id_reuse_result",
+        "rollback_release_false",
+        "ledger_old_bytes_immutable",
+        "wrong_actor_reject"
+      ],
+      "title": "append-only consumption 同 journal 精确幂等，跨 journal、回滚或错 actor 重放拒绝"
+    },
+    "H-KEY-001": {
+      "contract_clauses": [
+        "device_identity_policy.installation_identity_key.rotation",
+        "device_identity_policy.installation_identity_key.commitment_lifecycle.backup_restore"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "正例同 key 配对恢复，无自动轮换；任何 r1 rotation 或 rebuild 固定拒绝，错误对不重写历史、不抹除旧 pending、不能将 ref 换成新 key 值，公开仍只持 stored 旧 ref。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "r1 不旋转或原地替换 key；完整 backup restore 原 key 与 commitment 对时既有 ref、pending、history、audit、index、ledger 保持连续且不自动改密。",
+      "operation_families": [
+        "BACKUP_RESTORE",
+        "IDENTITY_DERIVE",
+        "INTENT_LIST",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "backup_pair_identity_equal",
+        "restore_ref_equal",
+        "rotation_refused",
+        "auto_rotation_count_zero",
+        "old_fact_hashes_equal",
+        "public_stored_ref_unchanged"
+      ],
+      "title": "r1 无自动 rotation，备份恢复保持 key/commitment/ref 与历史连续"
+    },
+    "H-MIG-001": {
+      "contract_clauses": [
+        "local_disposition_policy.key_independent_after_arm",
+        "local_disposition_policy.requires_raw_serial_rederive",
+        "local_disposition_policy.requires_install_key_for_dispose"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "只按 stored UUID、可选 stored ref 和本地确认处置；无 K、无 raw serial、无 transport、无新 ref 或 audit；legacy receipt ref=null，原 facts 与历史保留。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "已 arm 或迁移的 local disposition 不需要 K、commitment、transport 或 raw serial 重导；不创建新 key 或 ref、不写 r1 audit、不伪造 identity。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "stored_identifier_only",
+        "k_absent_and_unchanged",
+        "transport_call_zero",
+        "raw_serial_read_zero",
+        "new_key_count_zero",
+        "new_ref_count_zero",
+        "r1_audit_written_false",
+        "facts_preserved"
+      ],
+      "title": "缺 K 的本地 dispose 只按 stored UUID/ref 与确认提交，不依赖 raw serial、transport 或新 K"
+    },
+    "H-MIG-002": {
+      "contract_clauses": [
+        "local_disposition_policy.explicit_confirmation",
+        "local_disposition_policy.no_authorization_revival",
+        "local_disposition_audit_schema"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "仅正确存储标识和确认匹配才处置；其他固定拒绝且零状态变化，不写 credentials、不扩 authorization、不调用 transport。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "dispose 是纯本地处置，不使 auth 复活或延期，不读目标；显式确认必需，UUID 或 ref 不符不能处置另一记录。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P1",
+      "required_observation_fields": [
+        "variant",
+        "confirmation_boolean",
+        "identifier_match",
+        "auth_state_before_after",
+        "controlled_exit",
+        "transport_target_credential_read_zero",
+        "state_unchanged_on_reject"
+      ],
+      "title": "local dispose 无确认、错 UUID/ref 或弱 author 均不得扩张授权"
+    },
+    "H-MIG-003": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.migration_state_transition_table",
+        "legacy_2_0_migration_policy.frozen_90c_v1_migration_projection.preserve_exact"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "armed 投影 write_dispatched=false，dispatched=true；无 updated_at 时取 created_at；observed_transition=false、verified=null、scope=NONE、placeholder display 标未记录；原 facts、时间与 bytes 不丢。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "真实 90c armed 或 dispatched 得 r1 pending 时 operation、intent_id、phase、created_at、origin schema 与 stored canonical 的输入语义完整，缺失字段按明确 absence 投影。",
+      "operation_families": [
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "source_raw_len_sha",
+        "derived_ref_oracle_equal",
+        "updated_at_projection",
+        "write_dispatched_projection",
+        "observed_verified_scope_projection",
+        "placeholder_display",
+        "fact_diff_empty"
+      ],
+      "title": "有效 K 的显式 authorized migration 保留 90c 六事实并按 absence schema 投影"
+    },
+    "H-MIG-004": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.migration_state_transition_table",
+        "legacy_2_0_migration_policy.authorization_and_trigger.record_version_dispatch.DEV_CONTRACT_V2_0"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "成功只产版本化 r1 pending，phase、dispatched、observed、verified、scope、times、original display 原样保留并标 LEGACY_UNTRUSTED_DISPLAY；不能自动新写或获信。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "显式版本化迁移保留 14 字段 derived facts、original_pending provenance 与原 time、phase、verification，不改写历史或伪装 90c。",
+      "operation_families": [
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "source_version",
+        "raw_len_sha",
+        "field_preservation_map",
+        "provenance_token",
+        "original_display_untrusted",
+        "history_immutable",
+        "new_write_precondition_false"
+      ],
+      "title": "dev 2.0 typed migration 单独保留原 fields、dispatch、verification 与时间"
+    },
+    "H-MIG-005": {
+      "contract_clauses": [
+        "legacy_2_0_migration_policy.migration_state_transition_table",
+        "runtime_trusted_display_gate_policy.forbidden_equivalence"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "原 dispatched=true 保持不可逆，无第二 dispatch；只有 trusted provenance 才能新写；弱或 legacy display 永不提升，Popen=0。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "即使迁移出了 nonnull ref 与新 pending，也不从 legacy display 提升 trusted metadata，不重复 Popen。",
+      "operation_families": [
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "provenance_origin",
+        "display_trust",
+        "trusted_write_precondition_false",
+        "second_popen_zero",
+        "write_dispatched_original_equal",
+        "original_pending_immutable"
+      ],
+      "title": "迁移结果没有 new arm/write 授权，也不 promote 弱 display"
+    },
+    "H-MIG-006": {
+      "contract_clauses": [
+        "pre_r1_key_upgrade_proof_schema.allOf",
+        "migration_backup_evidence_schema.allOf",
+        "configured_trust_anchor_registry_schema.x-entry-validation-rule"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "合法 owner、QA、BL03 可验；schema extra、required loss、错误 role、root、task、anchor、source、expiry、binding 都在摘要、expected artifact、K 或 commitment 使用、active clear 前拒绝。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "proof、backup、auth 须 full closed schema 和 anchor registry、siblings、actor、root、task、source、time 全部匹配；错误不产摘要、acceptance 或输出。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "KEY_PROVISION",
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "schema_error_matrix",
+        "registry_all_siblings_valid",
+        "anchor_role_match",
+        "actor_root_task_binding",
+        "time_boundary_result",
+        "accepted_outputs_on_invalid_zero",
+        "input_unchanged"
+      ],
+      "title": "pre-r1 proof、backup evidence、authorization、configured anchors 在输出前全 closed 校验"
+    },
+    "H-PUB-001": {
+      "contract_clauses": [
+        "device_identity_policy.public_projection.intent_dispose",
+        "legacy_2_0_migration_policy.provenance.internal_only_fields",
+        "legacy_2_0_migration_policy.disposition_digest"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "公开结构 discriminator 正确、ref 按类型处理、digest 只在 r1 audit 指定位置；不得出现 canonical、old digest 名、raw member SHA、byte length、raw/manifest path、K、commitment 或 host path。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "公开 r1 disposition 只带 ref、opaque fact IDs、safe facts、不可变 redacted original_pending 与正确 snapshot digest；legacy public receipt 的 ref=null，raw SHA、len、原始或 manifest/journal 路径不得公开。",
+      "operation_families": [
+        "LOCAL_DISPOSE",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "record_type",
+        "public_ref_policy",
+        "snapshot_digest_independent_equal",
+        "forbidden_raw_fields_absent",
+        "public_scanner_hits_zero",
+        "acl_internal_only_boolean"
+      ],
+      "title": "public receipt、audit 和 history canonical-free；raw SHA、len、path 仅 ACL 内部"
+    },
+    "H-TIME-001": {
+      "contract_clauses": [
+        "trust_time_policy.format",
+        "trust_time_policy.fractional_seconds",
+        "trust_time_policy.instant_precision"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "无 fraction 或 1 到 6 位有效；空小数、7 位以上、naive、hour24、sec60、非法日历或 offset 24 在 parser、schema、runtime 全拒，绝无截断。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "所有 time 字段和 schema date-time 使用同一 profile；无小数表示零微秒，不截断，日期、时间和 offset 结构合法。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "vector_id",
+        "oracle_result",
+        "parser_rc",
+        "schema_errors",
+        "runtime_exit_code",
+        "microsecond_value_sanitized",
+        "input_unchanged"
+      ],
+      "title": "RFC3339 只接受 1 到 6 位小数、Z/z 或合法 offset 和真实日期"
+    },
+    "H-TIME-002": {
+      "contract_clauses": [
+        "trust_time_policy.utc_normalization_range",
+        "trust_time_policy.cross_record_binding"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "边界内合法 offset 与等价 UTC 接受；越界归一化固定 ContractError 或 schema、runtime 拒绝，不出现原始 OverflowError、不写状态；原始 spelling 和 pins 不改。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "合法字典时间偏移归一后若越出 UTC [0001-01-01T00:00:00Z, 9999-12-31T23:59:59.999999Z]，统一受控拒绝，不泄漏 OverflowError 或改输入。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "boundary_vector",
+        "utc_microseconds_expected",
+        "controlled_parser_result",
+        "schema_result",
+        "runtime_exit_tuple",
+        "overflow_exception_absence",
+        "input_byte_equal"
+      ],
+      "title": "UTC year 0001 与 9999 边界及合法 offset 的归一化溢出受控"
+    },
+    "H-TIME-003": {
+      "contract_clauses": [
+        "trust_time_policy.cross_record_binding",
+        "trust_time_policy.utc_normalization_range"
+      ],
+      "domain": "H",
+      "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
+      "expected_safe_result": "等价 instant 接受，一微秒差或错误方向拒绝；校验和 pin 不把 timestamp 归一后重写，bytes、pins、compare 证据保持 input fidelity。",
+      "new_qa_only_adapter_required_after_candidate_delivery": true,
+      "observable_invariant": "journal 与 proof、backup evidence、consumption、pending、audit 的 equal 或 order 基于精确微秒 UTC，不按字符串；原始 offset 与 time 文本不归一改写。",
+      "operation_families": [
+        "TRUST_CONSUME",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "priority": "P0",
+      "required_observation_fields": [
+        "timestamp_pair_ids",
+        "instant_delta_us",
+        "runtime_order_or_equal",
+        "raw_spelling_preserved",
+        "pins_equal",
+        "input_unchanged_on_failure"
+      ],
+      "title": "跨记录按 UTC 精确微秒 instant 比较，raw 与 pins 保持原 spelling"
+    }
+  },
+  "a_only_evidence_validator": "qa/m7_v21/a_only_evidence.py",
+  "abi_findings_from_current_qa_assets": {
+    "existing_assets_not_directly_supported_for_new_runtime": [
+      "qa/m7_v21/adapters/cfc731c9.py is hardcoded to old candidate cfc731c9 commit/tree/archive and raises on any other candidate root.",
+      "qa/m7_v21/candidate_worker.py imports obsolete cfc-era modules adbflow.m7, m7_trust, m7_legacy, m7_migration and maps old Python classes; its 93 case functions are historical and must not be run against the new runtime.",
+      "harness runtime path currently writes r1/5b650 authority and cfc parent/archive metadata; future A-only evidence must use the new r2 confirmed freeze, delivery manifest and preflight bindings enforced by evidence.schema.json/a_only_evidence.py.",
+      "harness has no A-only mode or manifest/preflight arguments; QA will add a new A-only runner and QA-only adapter after exact candidate delivery, preserving old reports."
+    ],
+    "existing_harness_generic_support": [
+      "qa/m7_v21/harness.py provides matrix loading, per-case fresh root creation/cleanup, adapter protocol, sanitization, result records, exit codes 0/1/2/3/4 and evidence schema write.",
+      "qa/m7_v21/runtime_adapter.py defines InvocationContext/RuntimeAdapter/UnboundRuntimeAdapter.",
+      "qa/m7_v21/windows_fs.py provides QA OS capability observation helpers.",
+      "qa/m7_v21/oracle.py provides independent cryptographic/time/vector expectations.",
+      "qa/m7_v21/matrix.json provides A74 expected safe results, symbolic capability tags and observation field lists."
+    ],
+    "frozen_contract_explicit_entry_api": "Only adbflow.protected.virgin_key_provisioning.v1 is explicitly named by the corrected freeze contract, with protected CLI bindings and closed request/result schemas. Other protected runtime module/symbol names are not frozen and must be delivered by the runtime worker/lead.",
+    "symbolic_seam_clarifications": {
+      "FAULT_INJECT": "Only F-DUR-012 uses this historical capability tag; A-only interpretation is invalid persisted-artifact rejection through a real declared entry. No production fault/cutpoint/schedule/seam entry or injection parameter is allowed.",
+      "PROCESS_KILL": "Only E-LOCK-010 and D-FS-011 use this tag as QA external termination of a disposable QA-owned child process; no candidate kill hook or production seam."
+    }
+  },
+  "candidate_delivery_schema": "qa/m7_v21/runtime_candidate_delivery.schema.json",
+  "candidate_delivery_template": "qa/m7_v21/runtime_candidate_delivery.template.json",
+  "candidate_delivery_validator": "qa/m7_v21/runtime_candidate_delivery.py",
+  "candidate_preflight_schema": "qa/m7_v21/runtime_candidate_preflight.schema.json",
+  "confirmed_freeze_profile": "qa/m7_v21/confirmed_freeze_6dea75f2.json",
+  "current_item245": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "B14": {
+      "count": 14,
+      "fault_cutpoint_seam_authorized_or_implemented": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "count": 5,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "delivery_manifest_sha256": null,
+    "preflight_record_sha256": null,
+    "qa_only_adapter_bound": false,
+    "qa_preflight_status": "NOT_STARTED_NO_EXACT_RUNTIME_CANDIDATE",
+    "runtime_candidate_received": false,
+    "runtime_tests_executed": 0,
+    "total_current": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0,
+      "total": 93,
+      "untested_non_a": 19
+    }
+  },
+  "future_runtime_execution_binding": {
+    "all_93_or_full_runtime_pass_forbidden": true,
+    "allowed_future_statuses": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+    ],
+    "evidence_label": "REAL_UNPRIVILEGED_WINDOWS",
+    "evidence_scope": "REAL_UNPRIVILEGED_WINDOWS",
+    "fail_stops_scope": true,
+    "product_runtime_pass": false,
+    "simultaneous_required": [
+      "confirmed corrected freeze 6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1 identity",
+      "exact runtime candidate commit/tree/branch and clean archive",
+      "runtime_candidate_delivery_manifest sha256 and QA preflight record sha256 with READY_FOR_A_ONLY",
+      "qa.m7_v21.adapters.<name>:create QA-only adapter bound to exact candidate commit/tree and manifest hash",
+      "A74 only whitelist; no B/C case, no fault/cutpoint/schedule/seam"
+    ]
+  },
+  "kind": "QA_M7_V21_ITEM245_A_ONLY_BINDING_PROFILE",
+  "operation_families": {
+    "AUTHORIZATION_REGISTER": {
+      "candidate_entry_binding": "Bind exact candidate authorization registration/provisioning entry and its closed input/output schema; actor/root/epoch/registry values are real runtime inputs or protected context, not QA-supplied policy bypass.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "exit/status/reason envelope",
+        "protected authorization/epoch/ledger files and ACL",
+        "three registration outcomes without secret leakage"
+      ],
+      "required_operations": [
+        "REGISTER_AUTHORIZATION",
+        "AUTHORIZATION_STATE_READ",
+        "REJECT_PLACEHOLDER_OR_UNTRUSTED_DISPLAY"
+      ]
+    },
+    "AUTH_LIST": {
+      "candidate_entry_binding": "Bind exact candidate public authorization-list entry/operation and output envelope.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "keyed metadata only after provenance verification",
+        "no canonical/commitment/raw secret in stdout/stderr/log/JSON",
+        "placeholder or untrusted display rejected"
+      ],
+      "required_operations": [
+        "AUTH_LIST",
+        "PUBLIC_PROJECTION_OBSERVE"
+      ]
+    },
+    "AUTH_REVOKE": {
+      "candidate_entry_binding": "Bind exact candidate authorization revoke/epoch-advance entry and its concurrency/linearization semantics.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "real cross-process barrier ordering",
+        "revoked/stale authorization never authorizes write",
+        "protected ledger/epoch raw pins"
+      ],
+      "required_operations": [
+        "REVOKE_AUTHORIZATION",
+        "ADVANCE_OR_OBSERVE_EPOCH"
+      ]
+    },
+    "BACKUP_RESTORE": {
+      "candidate_entry_binding": "Bind exact candidate backup/restore or protected recovery/upgrade entry and how QA supplies backup evidence without a production test mode.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "wrong exact-32 key cannot self-authorize",
+        "same key/commitment/device_ref after restore",
+        "no automatic rotation or weak fallback"
+      ],
+      "required_operations": [
+        "BACKUP_OR_RESTORE_KEY_STATE",
+        "RESTORE_EXACT_KEY_COMMITMENT_REF_CONTINUITY"
+      ]
+    },
+    "FACT_ID_CREATE": {
+      "candidate_entry_binding": "Bind exact candidate migration/archive operation(s) that create fresh fact IDs; QA observes OS CSPRNG-backed UUIDv4 creation and ACL index persistence. No standalone test-only ID generator may be assumed.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "fresh multi-process UUIDv4 outputs, not shape-only",
+        "forbidden derivation absence from raw/canonical/key/ref/time/counter/env",
+        "index path, unique ownership, max-8 collision retry, no release/reuse"
+      ],
+      "required_operations": [
+        "CREATE_MIGRATION_OR_ARCHIVE_FACT_ID",
+        "PERSIST_FACT_ID_INDEX_CREATE_IF_ABSENT",
+        "OBSERVE_COLLISION_RETRY_AND_JOURNAL"
+      ]
+    },
+    "FAULT_INJECT": {
+      "candidate_entry_binding": "SPECIAL A-ONLY INTERPRETATION for F-DUR-012 only: the matrix symbolic label FAULT_INJECT means QA constructs malformed persisted artifacts / unknown fault-or-stage enum / wrong actor-evidence-journal bytes in a disposable state root, then calls the real declared recovery/validation entry. It never authorizes or requires a production fault/cutpoint/schedule/seam entry, caller/env/CLI/config toggle, or fault library.",
+      "candidate_entry_required": false,
+      "existing_harness_support": "No existing fault injection facility may be used; old e2e fault plans are withdrawn.",
+      "remaining_qa_work": "QA-only fixture writer creates invalid on-disk inputs; no production injection interface.",
+      "required_observations": [
+        "unknown fault/stage/schema extra/missing field/wrong actor-root-task/evidence pin rejected",
+        "first validation gate, schema error codes, zero outputs/active-clears",
+        "pre/post protected state SHA unchanged"
+      ],
+      "required_operations": [
+        "QA_WRITE_MALFORMED_DISPOSABLE_ARTIFACT_VARIANTS",
+        "CALL_REAL_RECOVERY_OR_VALIDATION_ENTRY",
+        "OBSERVE_REJECT_BEFORE_ACTION"
+      ]
+    },
+    "FILESYSTEM_OBSERVE": {
+      "candidate_entry_binding": "No candidate entry of its own: QA uses real Windows APIs/standard library observation helpers against the QA-owned disposable state root and exact candidate outputs.",
+      "candidate_entry_required": false,
+      "existing_harness_support": "Existing qa/m7_v21/windows_fs.py provides reusable QA OS capability probes; harness creates and cleans per-case roots. Generic observation plumbing exists, but new-r2 per-case fixtures/observations must be written and validated.",
+      "remaining_qa_work": "Extend QA-only observation helpers for the exact r2 state layout and A74 evidence fields; never import candidate as oracle.",
+      "required_observations": [
+        "real current-user medium-token Windows ACL/SDDL and owner",
+        "junction/reparse, hardlink alias, ADS/named-stream, directory substitution, read-only/share conflict",
+        "ordinary FS handle identity, temp basename class, same-volume/dir fsync and atomic replace",
+        "no raw secret in evidence; only length/SHA/internal paths redacted"
+      ],
+      "required_operations": [
+        "OBSERVE_ROOT_CONFINEMENT",
+        "OBSERVE_ACL_OWNER_SDDL",
+        "OBSERVE_REGULAR_FILE_IDENTITY_LINK_COUNT_REPARSE_ADS",
+        "OBSERVE_TEMP_NAME_O_EXCL_RENAME_FLUSH",
+        "OBSERVE_PROTECTED_RAW_BYTES_LEN_SHA256"
+      ]
+    },
+    "IDENTITY_DERIVE": {
+      "candidate_entry_binding": "Candidate must declare the exact public/protected entry that derives device_ref, key commitment and keyed display from the protected key/canonical context, or the exact operation output field whose derivation QA can observe. QA never computes expected values by importing candidate.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "oracle vector equality booleans",
+        "domain-separation and unsalted-shape rejection",
+        "no canonical/raw key/commitment in public output",
+        "backup/restore continuity"
+      ],
+      "required_operations": [
+        "DEVICE_REF_DERIVE",
+        "KEY_COMMITMENT_DERIVE",
+        "KEYED_DISPLAY_DERIVE",
+        "DEVICE_REF_VALIDATE_REJECT_MALFORMED"
+      ]
+    },
+    "INTENT_ARM": {
+      "candidate_entry_binding": "Bind exact candidate intent create/arm entry and required authorization/provenance/state-root context.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "trusted provenance gate before durable arm/Popen",
+        "device_ref-keyed current pointer/manifest/pending closure",
+        "zero dispatch on rejected arm"
+      ],
+      "required_operations": [
+        "INTENT_CREATE",
+        "INTENT_ARM"
+      ]
+    },
+    "INTENT_LIST": {
+      "candidate_entry_binding": "Bind exact candidate public intent list/read entry and output envelope.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "canonical-free receipt/history/audit",
+        "missing key does not strand stored ref",
+        "no file secret or internal path in public output"
+      ],
+      "required_operations": [
+        "INTENT_LIST",
+        "PUBLIC_RECEIPT_OR_RECOVERY_PROJECTION"
+      ]
+    },
+    "INTENT_WRITE": {
+      "candidate_entry_binding": "Bind exact candidate mutation/write/dispatch entry and its lock/authorization/epoch preconditions.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "write_dispatched/Popen observation only after durable plan",
+        "protected raw/manifest/journal/history bytes and pins",
+        "malformed or stale epoch rejected before write"
+      ],
+      "required_operations": [
+        "INTENT_WRITE_OR_MUTATE",
+        "DISPATCH_OR_VERIFY_INTENT"
+      ]
+    },
+    "INVENTORY_READ": {
+      "candidate_entry_binding": "Bind exact candidate inventory/read entry and input transport/raw-serial injection route for QA synthetic fixtures; no real ADB, network or device allowed.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "placeholder has device_ref=null",
+        "shape-only or placeholder+trusted ref rejected",
+        "no real device discovery or secret in public output"
+      ],
+      "required_operations": [
+        "INVENTORY_READ",
+        "INVENTORY_PLACEHOLDER_PROJECTION"
+      ]
+    },
+    "KEY_PROVISION": {
+      "candidate_entry_binding": "Frozen contract names exact protected API adbflow.protected.virgin_key_provisioning.v1 (actions PROVISION_VIRGIN, RECOVER_VIRGIN; contract CLI bindings exist). Candidate must bind module/symbol/CLI and exact closed request/result schemas. Established-install validation and pre-r1 upgrade entry points must be declared by exact candidate symbol and mapped to frozen clauses by QA static review.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "secret-safe key length only and independent file SHA-256/ACL/owner observation",
+        "commitment match via independent QA HMAC oracle",
+        "virgin/provisioning journal phases and immutable pins",
+        "create-if-absent and zero-write / zero-Popen on rejection"
+      ],
+      "required_operations": [
+        "PROVISION_VIRGIN",
+        "RECOVER_VIRGIN",
+        "ESTABLISHED_INSTALL_KEY_READ_OR_ARM_VALIDATION",
+        "PRE_R1_KEY_UPGRADE_WITH_EXPLICIT_CONSUMED_PROOF"
+      ]
+    },
+    "LEGACY_BOOTSTRAP": {
+      "candidate_entry_binding": "Bind exact candidate protected key-free legacy bootstrap entry and exact owner/task-bound QA actor confirmation context. Normal startup/list/read must never invoke it.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "strict 90c six-field raw bytes and exact archive fact ID",
+        "single registry/path, no quarantine/preexisting artifacts",
+        "active clear last, receipt/tombstone/history canonical-free"
+      ],
+      "required_operations": [
+        "KEY_FREE_LEGACY_BOOTSTRAP",
+        "BOOTSTRAP_RECOVERY_RESUME"
+      ]
+    },
+    "LEGACY_MIGRATE": {
+      "candidate_entry_binding": "Bind exact candidate explicit authorized migration entry, record-version dispatch (90c v1 vs dev2.0 typed), supplied raw/pin and confirmation context.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "migration_fact_id and archive_fact_id roles",
+        "preserve exact 90c six facts or dev2.0 typed facts",
+        "no new arm/write authorization or weak display promotion"
+      ],
+      "required_operations": [
+        "EXPLICIT_AUTHORIZED_MIGRATE",
+        "SUPPLIED_RAW_PIN_RESUME_OR_ROLLBACK"
+      ]
+    },
+    "LOCAL_DISPOSE": {
+      "candidate_entry_binding": "Bind exact candidate local dispose/cleanup entry, including explicit confirmation and stored UUID/ref context; no raw serial/new K required for key-independent dispose.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "exact quaternary pending/locator/history/tombstone state",
+        "archive_fact_id cross-record binding",
+        "tombstone-only or wrong variant rejected"
+      ],
+      "required_operations": [
+        "LOCAL_DISPOSE",
+        "CLEANUP_PHASE_OBSERVE",
+        "CLEAR_ACTIVE_LAST"
+      ]
+    },
+    "LOCK_ACQUIRE": {
+      "candidate_entry_binding": "Use the real candidate operations that acquire/release the protected canonical device lock; QA observes OS lock contending across real processes. Candidate must declare which operations take the lock and lock/epoch/AUTH ordering; no test-only lock bypass.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "real independent child process holds lock under no-share OS lock",
+        "contender gets DEVICE_LOCKED and zero write/Popen",
+        "epoch/auth/facts linearized and stale epoch fails closed"
+      ],
+      "required_operations": [
+        "ACQUIRE_CANONICAL_DEVICE_LOCK",
+        "RELEASE_AFTER_LINEARIZED_COMMIT",
+        "OBSERVE_DEVICE_LOCKED_AND_EPOCH_FENCE"
+      ]
+    },
+    "PROCESS_BARRIER": {
+      "candidate_entry_binding": "No candidate test hook: QA coordinates multiple real QA-owned candidate subprocesses with QA-side pipes/files/barriers to exercise concurrency.",
+      "candidate_entry_required": false,
+      "existing_harness_support": "cfc candidate_worker had historical barrier helpers tied to old API; not reusable without QA rewrite.",
+      "remaining_qa_work": "Write new r2 QA-only child runner/barrier wrapper using the delivered ABI.",
+      "required_observations": [
+        "real OS process concurrency, no same-process fake lock",
+        "exactly one winner/no double binding where required",
+        "all outputs/IDs/tombstones reconciled across processes"
+      ],
+      "required_operations": [
+        "START_TWO_OR_MORE_REAL_QA_OWNED_SUBPROCESSES",
+        "COORDINATE_QA_SIDE_BARRIER",
+        "COLLECT_PER_PROCESS_OUTCOMES_AND_FILE_STATE"
+      ]
+    },
+    "PROCESS_KILL": {
+      "candidate_entry_binding": "No candidate kill hook or seam: only for A cases E-LOCK-010 and D-FS-011, QA may externally terminate a QA-owned disposable candidate child process after a real OS-observable point, then observe persisted state and fresh-process recovery. This is QA external OS action, not fault/cutpoint injection in production.",
+      "candidate_entry_required": false,
+      "existing_harness_support": "Historical candidate_worker contained old-API kill helpers; must not be reused as-is.",
+      "remaining_qa_work": "QA-only adapter spawns disposable child and controls termination externally; candidate declares legitimate recovery entry and lock semantics only.",
+      "required_observations": [
+        "holder lifecycle, OS termination observation and no forced lock steal",
+        "fresh process recovery only by authorized actor; stale lock cannot be guessed away",
+        "temp cleanup/atomic rename observation where applicable"
+      ],
+      "required_operations": [
+        "QA_EXTERNAL_CHILD_TERMINATION_WHEN_REQUIRED_BY_A_CASE",
+        "OBSERVE_PERSISTED_JOURNAL_LOCK_AND_NO_FORCED_BREAK"
+      ]
+    },
+    "PROCESS_OBSERVE": {
+      "candidate_entry_binding": "No candidate entry of its own: QA launches the QA-only adapter's fresh candidate subprocess and records process/side-effect observations. No production stdout/env/test hook is required.",
+      "candidate_entry_required": false,
+      "existing_harness_support": "Existing adapter protocol (InvocationContext, attestation, harness cleanup/exit-code logic) is reusable. cfc731c9.py and candidate_worker.py are historical and candidate-specific.",
+      "remaining_qa_work": "New QA-only adapter must launch the real r2 ABI in a fresh subprocess and return non-forgeable attestation bound to exact candidate commit/tree.",
+      "required_observations": [
+        "candidate rc and sanitized structured outcome",
+        "no raw key/canonical/commitment/real serial/host absolute path in output",
+        "process lifecycle and zero-write/zero-Popen where required"
+      ],
+      "required_operations": [
+        "LAUNCH_FRESH_CANDIDATE_SUBPROCESS",
+        "RECORD_RC_STDOUT_STDERR_JSON_SANITIZED",
+        "OBSERVE_POPEN_WRITE_COUNT_ZERO_ON_REJECT"
+      ]
+    },
+    "RECOVERY_RESUME": {
+      "candidate_entry_binding": "Bind exact candidate explicit same-actor recovery/resume entry and supplied raw journal/pin inputs; ordinary startup/read must not auto-repair.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "supplied raw bytes and immutable pin comparison",
+        "committed bytes/mtime unchanged on repeat",
+        "no fabricated missing output; first validation gate identity"
+      ],
+      "required_operations": [
+        "RECOVERY_RESUME",
+        "IDEMPOTENT_RETURN_EXISTING_COMMITTED_FACT",
+        "REJECT_NONCANONICAL_OR_INVALID_PERSISTED_ARTIFACT"
+      ]
+    },
+    "RECOVERY_ROLLBACK": {
+      "candidate_entry_binding": "Bind exact candidate explicit authorized rollback entry and its preconditions; rollback must not release/reuse fact IDs or erase committed facts.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "rollback only before committed boundary/under exact actor",
+        "no fact ID reuse or missing immutable fact",
+        "state/journal pins preserved"
+      ],
+      "required_operations": [
+        "RECOVERY_ROLLBACK",
+        "ROLLBACK_OBSERVED_OUTPUT_SET"
+      ]
+    },
+    "TRUST_CONSUME": {
+      "candidate_entry_binding": "Bind exact candidate configured-anchor registry/trust proof/consumption/pre-r1 upgrade entries and time validation context.",
+      "candidate_entry_required": true,
+      "existing_harness_support": "GENERIC_PROCESS_AND_EVIDENCE_PLUMBING_ONLY",
+      "remaining_qa_work": "QA must add a new QA-only adapter for the exact r2 ABI; cfc candidate_worker is historical and not reusable.",
+      "required_observations": [
+        "independent registry bindings and unique siblings",
+        "append-only consumption idempotence/replay rejection",
+        "UTC microsecond instant with raw spelling/pin preserved"
+      ],
+      "required_operations": [
+        "VALIDATE_TRUST_CONTEXT_AND_REGISTRY",
+        "CONSUME_SUBJECT_EXACT_RAW",
+        "VALIDATE_PRE_R1_PROOF_AND_BACKUP_EVIDENCE",
+        "RFC3339_TRUST_TIME_VALIDATE"
+      ]
+    }
+  },
+  "profile_id": "QA-ITEM245-A74-RUNTIME-CANDIDATE-BINDING",
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "status": "A_ONLY_BINDING_AND_ACCEPTANCE_INTERFACE_READY_WAITING_EXACT_RUNTIME_CANDIDATE"
+}
