@@ -57,9 +57,10 @@
       "a74_blocking": true,
       "disposition": "OPEN_FAIL_CLOSED",
       "entry_id": "A-KEY-011_PROOF_SOURCE_ANCHOR_AND_UPGRADE",
+      "item255_item256_update": "Owner approved Owner-only trusted-backup new-revision drafting; R3 draft v0.1 is not norm; C-01..05 open; Item256 final A74 NOT_RUN_UNVERIFIED; QA parity vectors do not close runtime.",
       "may_waive_existing_runtime_violation": false,
       "notes": "6dea has no positive proof-source anchor/upgrade path for A-KEY-011. Architecture and QA may propose a new contract candidate with independent vectors and oracle; Owner decides trusted backup/canonical policy and custody resources. Until approved, runtime must not invent a norm and A-KEY-011 remains OPEN/fail-closed, never WAIVED or PASS.",
-      "status": "OPEN_FAIL_CLOSED_NOT_WAIVED"
+      "status": "OPEN_FAIL_CLOSED_PENDING_CONTROLLED_REVISION_FREEZE_AND_OWNER_CUSTODY_DECISIONS"
     },
     {
       "disposition": "PRIVATE_ID_NOT_NORMATIVE",
@@ -85,6 +86,18 @@
       "status": "PERMITTED_QA_ACTION_SCOPE_LIMITED"
     }
   ],
+  "item255_item256_update": {
+    "akey011_status": "OPEN_FAIL_CLOSED_PENDING_CONTROLLED_REVISION_FREEZE_AND_OWNER_CUSTODY_DECISIONS",
+    "item255": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+    "item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "may_be_used_as_waiver": false,
+    "production_runtime_or_a74_pass": false,
+    "qa_feedback": "qa/m7_v21/item255_256_r3_feedback.json",
+    "qa_parity_vectors": "16/16 PASS rc=0; TEST_ONLY stdlib rule parity only",
+    "r3_draft_is_norm": false,
+    "r3_draft_v0_1_status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "recorded_date": "2026-12-30"
+  },
   "kind": "QA_M7_V21_ITEM253_SCOPE_ERRATA_AND_EXTENSION_REGISTER",
   "no_runtime_or_a74_pass_created": true,
   "recorded_date": "2026-12-30",

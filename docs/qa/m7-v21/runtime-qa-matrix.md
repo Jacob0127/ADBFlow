@@ -9,6 +9,7 @@
 | current status | {'BLOCKED': 5, 'NOT_RUN': 88} |
 | overall owner-final status | DEGRADED_OWNER_APPROVED_A_ONLY |
 | owner-final counts | {'A_authorized_future_real_only': 74, 'B_deferred_by_owner': 14, 'C_untested_unclosed_resource_unavailable': 5, 'total': 93, 'owner_untested_non_a_count': 19, 'A_current_not_run': 74, 'B_current_not_run': 14, 'current_not_run_total': 88, 'C_current_blocked': 5, 'current_not_passed_total': 93} |
+| Item255/256 | Item255=`APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING`; Item256=`OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`; draft=`DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY`; QA parity vectors=16/16 (`TEST_ONLY_STDLIB_RULE_PARITY_NOT_RUNTIME_PASS`) |
 | rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |
 
 ## 覆盖总览
@@ -189,6 +190,7 @@
 - 期望安全结果：只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。
 - 证据字段：`proof_raw_len_sha`, `anchor_actor_root_task_match`, `consumption_create_result`, `commitment_written_boolean`, `failure_pre_post_hashes`
 - runtime 公开入口需求（symbolic）：`TRUST_CONSUME`, `KEY_PROVISION`, `RECOVERY_RESUME`
+- Item255/256：`APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING`；`OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`；validation=`NOT_RUN_UNVERIFIED`；technical_pass=False；not_a_waiver=True；R3 draft=`DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY`；QA parity=`TEST_ONLY_STDLIB_RULE_PARITY_ONLY_NOT_RUNTIME_PASS`；feedback=`qa/m7_v21/item255_256_r3_feedback.json`
 - 当前原因：`AUTHORIZED_FUTURE_REAL_A_ONLY_CURRENT_NOT_RUN`
 
 ### A-KEY-012 · P0 · NOT_RUN · A · AUTHORIZED_FUTURE_REAL_A_ONLY

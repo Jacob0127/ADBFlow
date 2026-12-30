@@ -1,0 +1,311 @@
+{
+  "actor_enrollment_schema_version": "1.1",
+  "adapter_written": false,
+  "all_93_pass_claimed": false,
+  "counts": {
+    "FAIL": 0,
+    "PASS": 58,
+    "total": 58
+  },
+  "final_ready_control_record_scope": "SYNTHETIC_SCHEMA_VALIDATOR_ONLY_NOT_AN_ACTUAL_QA_PREFLIGHT",
+  "full_runtime_gate_satisfied": false,
+  "kind": "QA_M7_V21_ITEM249_ITEM250_THREE_STAGE_SELFTEST",
+  "product_runtime_pass": false,
+  "recorded_date": "2026-12-30",
+  "results": [
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-001-CONFIRMED-FREEZE-AND-RULING-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-002-PROTECTED-FREEZE-BLOB-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-003-A74-THREE-STAGE-BINDING-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-004-NEW-CONTRACT-EXTENSIONS-POLICY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-005-TEMPLATE-IS-NOT-A-DELIVERY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-006-STAGE1-STABLE-ABI-TEMPLATE-MANIFEST-POSITIVE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-007-FINAL-MANIFEST-ACTOR-ADDENDUM-POSITIVE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-008-STAGE1-PRELIMINARY-ABI-NOT-READY-NOT-BOUND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-009-STAGE1-CANNOT-BECOME-READY-BOUND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-010-STAGE3-NOT-BOUND-BLOCKS-A74"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-011-STAGE3-TEST-ONLY-CANNOT-READY-SCHEMA-ONLY-RECORD"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-012-FINAL-PREFLIGHT-MUTATIONS-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-013-ADDENDUM-MISSING-ID"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-014-ADDENDUM-LEGACY-FREE-TEXT-GENERATION-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-015-ADDENDUM-QA-POSSESSION-BAD-SIGNATURE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-016-ADDENDUM-MISSING-TASK-ANCHOR"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-017-ADDENDUM-BAD-ANCHOR-LIFECYCLE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-018-ADDENDUM-MISSING-REVOCATION-ROTATION"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-019-ADDENDUM-PIN-INJECTION-MISMATCH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-020-ADDENDUM-PIN-NOT-IN-FINAL-BUILD"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-021-ADDENDUM-MISSING-FINAL-BUILD-BINDING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-022-ADDENDUM-MISSING-MANIFEST-CORE-BINDING"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-023-OWNER-ONLY-PIN-CANNOT-SATISFY-STAGE2"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-024-POST-STAGE2-MANIFEST-CHANGE-INVALIDATES-OLD-PREFLIGHT"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-025-POST-STAGE2-BUILD-WHEEL-ARCHIVE-BLOB-CHANGE-INVALIDATES"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-026-STAGE1-TENTATIVE-MANIFEST-CHANGE-INVALIDATES-PRELIMINARY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-027-REAL-A-EVIDENCE-POSITIVE-FINAL-BOUND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-028-PRELIMINARY-PREFLIGHT-CANNOT-PASS-A-EVIDENCE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-029-OLD-READY-FOR-A-ONLY-ENUM-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-030-MISSING-ACTOR-ADDENDUM-HASH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-031-OWNER-ONLY-PIN-USED-IN-EVIDENCE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-032-MISSING-AUTHORITY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-033-OLD-CFC-CANDIDATE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-034-B14-RESULT-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-035-C5-RESULT-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-036-INFLATED-COUNTS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-037-PASS-WITHOUT-PROCESS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-038-FULL-RUNTIME-PASS-FLAG"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-039-PREMATURE-A74-PASS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-040-RESULT-ADDENDUM-HASH-MISMATCH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-041-RESULT-PIN-HASH-MISMATCH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-042-EXTERNAL-KILL-TAG-ALLOWED-A-CASES-ONLY-PROCESS-DEATH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-043-EXTERNAL-KILL-TAG-MISUSE-B14-C5-POWER-ENOSPC-DURABILITY-REJECTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-044-RECOVERY-CHILD-CONFIG-ROOT-PRODUCTION-QA-ENTRY-EXCLUSION"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-045-NEW-EXTENSIONS-CANNOT-BE-CLAIMED-WAIVED-BY-6DEA"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-046-OLD-CFC-CANDIDATE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-047-FROZEN-BINDINGS-DROP"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-048-DELTA-TOUCHES-FROZEN-PATH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-049-WRONG-ARCHIVE-COMMAND"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-050-MISSING-VIRGIN-ENTRY"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-051-INJECTION-BOUNDARY-TRUE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-052-CANDIDATE-SUPPLIES-QA-ADAPTER"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-053-CANDIDATE-QA-PASS-CLAIM"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-054-B-GROUP-ENTRY-EXPOSED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-055-MEMBER-ROW-COUNT-MISMATCH"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-056-STAGE2-REF-MISSING-ON-FINAL"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-057-STAGE1-CLAIMS-STAGE2-ENROLLMENT"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OR_FIXTURE_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-ITEM249-ST-058-PREFLIGHT-REJECTS-TAMPERED-ARCHIVE"
+    }
+  ],
+  "runtime_tests_executed": 0,
+  "schema_version": "1.0",
+  "scope": "HARNESS_SELF_TEST",
+  "test_only_fixture_production_gate": "REJECTED"
+}

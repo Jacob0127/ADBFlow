@@ -79,6 +79,7 @@
     "untested_non_a": 19
   },
   "current_stage": "ITEM252_STAGE1_PRELIMINARY_ABI_ONLY_NOT_READY_NO_QA_READY_CANDIDATE",
+  "current_status_ref": "qa/m7_v21/item256_status.json",
   "deliverables": [
     {
       "bytes": 28849,
@@ -223,6 +224,14 @@
       "docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
       "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json"
     ]
+  },
+  "historical_status": "REFERENCED_BY_ITEM256_CURRENT_STATUS; ITEM253_ACTOR_ADDENDUM_SNAPSHOT_RETAINED",
+  "item255_256_update": {
+    "final_a74_task_bound_qa_status": "NOT_RUN_UNVERIFIED",
+    "item255": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+    "item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "note": "Item254 actor-addendum schema 1.1 ratification remains valid history; current Owner decisions and A-KEY-011 draft feedback are in Item256 status.",
+    "r3_draft_v0_1_is_norm": false
   },
   "kind": "QA_M7_V21_ITEM254_STATUS",
   "publication": {

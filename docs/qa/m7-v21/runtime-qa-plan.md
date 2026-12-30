@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档 ID / 版本 | QA-PLAN-ADBFLOW-M7-V21-RUNTIME-ITEM178 / 1.2（Item253/254 current；§1–12 历史条款由 §13 与当前 banner 约束） |
-| 当前状态 | ITEM253_JOINT_ADDENDUM_V1_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE |
+| 文档 ID / 版本 | QA-PLAN-ADBFLOW-M7-V21-RUNTIME-ITEM178 / 1.3（Item255/256 current；§1–12 历史条款由 §13/§14 与当前 banner 约束） |
+| 当前状态 | ITEM255_256_OWNER_DECISIONS_AND_R3_DRAFT_QA_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE |
 | 产品范围 | 仅 future authorized Windows fake-root 的 M7 runtime 不变量；不授权真机、ADB、认证、API37 或 release |
 | 权威合同 | `adbflow-phase1-v2-hardened-r2` / schema `2.2` / `APPROVED_FROZEN_AUTHORITATIVE`（non-GPG corrected freeze；QA formal signoff PENDING_NOT_SIGNED） |
 | 权威对象 | commit `6dea75f225b86252130b02be914828727a85187a`，tree `51632f327fa57d524b8c77ea8644e310954906c1`，tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda` |
@@ -14,6 +14,8 @@
 > **Item249/250 当前基线提示（2026-12-30）**：以下第 1–10 节是 r1/历史 A-only 计划；第 11 节是 Item245 早期接口快照，已被 Item249 三阶段裁定取代。当前权威仍是已确认 corrected freeze **6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1**（r2 / schema 2.2；non-GPG tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda）。Stage1 尚无 stable ABI/tentative exact manifest；Stage2 尚无 QA/架构 protected-trust-boundary actor enrollment addendum；Stage3 尚无 FINAL_READY_BOUND 与 QA-only adapter。A74 仍全部 **NOT_RUN / 0 PASS**，B14 DEFERRED_BY_OWNER/NOT_RUN、模拟批准撤回且无 seams，C5 资源不可用 BLOCKED，未测 19；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。当前 Item250 状态与三阶段完整口径见第 12 节、`docs/qa/m7-v21/runtime-qa-item250-status.md` 与 `qa/m7_v21/item250_status.json`。
 
 > **Item253/254 当前基线提示（2026-12-30）**：第 12 节 Item249/250 的 1.0 宽松 Stage2/schema 说明是历史；当前 QA actor enrollment 规则以 **Architecture-QA joint addendum v1、schema 1.1、strict validator 与 item253 scope/errata** 为准，见第 13 节、`docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md`、`item254_status.json`。官方 Stage1 tentative `68e51b8…` 已经 Item252 只读 preliminary，结论仍 `PRELIMINARY_ABI_ONLY / NOT_READY`，adapter `NOT_BOUND`、actor `NOT_ENROLLED`，无 QA-ready candidate；A74 0 执行/0 PASS，B14 无 seams，C5 未测，合计 19 未测。Joint addendum 的批准仅是规范/QA-only verifier，不改 6dea、不创造真实 principal/key/registry、不签 formal independent QA、不授权 runtime。
+
+> **Item255/256 最新状态提示（2026-12-30）**：Owner Item255 批准 A-KEY-011 仅采用 **Owner-only TRUSTED_BACKUP_SOURCE** 并授权 Architecture 主笔新修订、QA 共拟 vectors/oracle；R3 draft v0.1 仍为 `DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY`，**不是 norm，不授权 runtime 实现/PASS**。Owner Item256 明确当前无专用 QA 身份/非导出 key/管理 key/受控 registry 资源：QA 记 `OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`，最终依赖 task-bound QA actor 的 A74 保持 `NOT_RUN_UNVERIFIED`（0 执行/0 PASS，不是技术 PASS/waiver），不再向 Owner 索要或等待资源；可继续 Stage1 preliminary、QA-only 静态 schema/validator/oracle 与本地 TEST_ONLY vectors。R3 QA 独立反馈见 `docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md`、`qa/m7_v21/item255_256_r3_feedback.json`、`item256_status.json` 与 §14；6dea/tag、A74 计数、B14/C5 边界和 formal signoff 不变。
 
 ## 1. 权威边界与禁止继承
 
@@ -216,3 +218,32 @@ candidate 不得含 fault/cutpoint/kill-after-N/env/CLI/config seam/test hook；
 - `py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item253-legacy-58-selftest.json`：strict 1.1 兼容迁移后实测 **58/58 PASS、rc=0**；TEST_ONLY fixture 被 production gate 拒绝，evidence validator 的 final-ready control record 明示 schema-only、不是实际 preflight。旧 Item250 evidence 原字节保留。
 - 官方 Stage1 tentative `68e51b8…` 已由 Item252 作只读 preliminary，仍为 `PRELIMINARY_ABI_ONLY / NOT_READY`，adapter NOT_BOUND/actor NOT_ENROLLED；其 CONFIG_ROOT/SubprocessAdbTransport seam/internal primitive observability/A-KEY-011 blockers 未被本次规范 ratify 消除。当前无 QA-ready candidate；Stage2 真实资源/final build/addendum 与 Stage3 adapter 未开始。
 - A74 PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0；B14 DEFERRED_BY_OWNER/NOT_RUN、模拟批准撤回、无 seams；C5 未测/BLOCKED，合计 19 未测；总计 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/product/release/认证/API37/设备 PASS，不继承 cfc。本轮未执行 runtime/A74/B/C/fault/cutpoint/seam、未实现 adapter、未用真实密钥/实际 enroll production actor、未改冻结对象、未 push。
+
+
+## 14. Item255/256 Owner 决定、R3 A-KEY-011 草案 v0.1 QA 独立 vectors/oracle 反馈（2026-12-30）
+
+权威输入只读核对：主草案 `C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.1.md` 41,607 bytes / SHA-256 `22ff64e5f99935befa7d8a624dc3dfac2224100251fb2a3aec2b6685cda1744a`；机器清单 3,460 bytes / SHA-256 `dafdd68bca1078539830906fb70fc508c6cef04d7c07716c1909f780bb75c633`；状态均为明确 **DRAFT，非冻结/非 norm/非实现/非 authority**，无 HOLD。草案不修改 corrected freeze `6dea75f2 / tree 51632f32 / tag object 35c0b5b3`。
+
+### 14.1 Owner 决定与当前状态
+
+- **Item255**：批准 A-KEY-011 采用 Owner-only `OWNER_TRUSTED_BACKUP_SOURCE`，由 Architecture 主笔新修订、QA 共拟独立 vectors/oracle；当前只是草案评审/起草路径，不得预称 revision approved/frozen/new norm。
+- **Item256**：Owner 当前不提供专用 QA Windows 身份、非导出 CNG key、管理 key/registry 资源；QA 标 `OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`，不 production enroll/不伪造 QA actor/READY_BOUND/seam、不再向 Owner 索要或等待。最终依赖 task-bound QA actor 的 A74 为 `NOT_RUN_UNVERIFIED`（0 执行/0 PASS），不是技术 PASS/waiver；允许继续 Stage1 preliminary、QA-only schema/validator/静态 oracle 与 TEST_ONLY local vectors。
+- **当前计数不变**：A74 PASS 0 / FAIL 0 / NOT_RUN 74 / BLOCKED 0；B14 14 项 DEFERRED_BY_OWNER/NOT_RUN，模拟批准撤回、无 seams；C5 5 项资源不可用未测/BLOCKED；非 A 未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal `independent_qa_signoff=PENDING_NOT_SIGNED`；无 all-93/full runtime/H0/product/release/认证/API37/设备 PASS；cfc 不继承；未 push。
+
+### 14.2 QA 独立 oracle/vectors 与实际 rc
+
+- `qa/m7_v21/r3_akey011_owner_backup_oracle.py`：纯 stdlib、QA-only 规则级独立 oracle/fixtures。Owner source/issuer 签名显式为 `TEST_ONLY_SYNTHETIC_HMAC_SHA256_PARITY_ONLY`，仅验域/核心字节/错 key/角色分离；**不是 ECDSA-P256/CNG 生产实现**。无真实 Owner key/QA SID/真实 backup/介质写入，不导入/复制 runtime 实现。
+- `qa/m7_v21/r3_akey011_owner_backup_selftest.py` + `docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json`：实测 **16/16 PASS、rc=0、300 assertions**；10 组完整（组计数 1=4, 2=1, 3=1, 4=1, 5=1, 6=2, 7=1, 8=1, 9=2, 10=2），逐项映射 R3-TB-001…016。覆盖 shared manifest/logical payload/receipt 两 purpose、closed/canonical/base64/duplicate/NaN、Owner source signature/两角色 registry、source cutoff/禁止自铸、P0/P1 custody/durability static、draft-proposed compiled pin/deployment formula/loader override、writer/upgrade protected business ABI、auth hash/token 命名拆分、proof/consumption、forward phases/raw-first journal、rollback/recovery、shared LEGACY migration subset、failure/idempotency/cross identity、secret/private-path leak 与 Item256 状态。
+- **机器反馈** `qa/m7_v21/item255_256_r3_feedback.json` + 人类报告 `docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md`：逐 clause 给 expected/parity actual/rc、runtime NOT_RUN、45 个 ambiguity IDs/建议、C-01…C-05 Owner 问题/风险/测试假设；方便 Architecture 按 `R3-TB-…` 汇总修订。
+- **NOT_RUN/UNVERIFIED（真实实施/资源）**：真实 Owner ECDSA-P256/CNG 签名与 key custody；真实 Owner backup medium ACL/ADS/reparse/hardlink/TOCTOU/root/mount；fsync/flush/reopen/断电/介质耐久/副本/保留；Owner-approved P1 加密/wrapping 与 unlock custody；完整 6dea migration_backup_evidence 32-field schema/crosswalk 与完整 migration journal/oracle 回归；runtime Owner backup writer/loader/pre-r1 proof/journal/commitment/verifier/shared migration verifier；依赖 task-bound QA actor 的最终 A74 A-KEY-011。静态 JSON/receipt/oracle 不证明物理 durability 或生产 crypto。
+
+### 14.3 需 Architecture v0.2 解决的主要歧义（详见机器反馈）
+
+- **TB-003/006 self-hash/signature**：`manifest_digest_input` 是算法常量还是自哈希需澄清（禁止自身 raw SHA 嵌入自身）；manifest signature omitted/empty 二选一；`pin_sha256` 必须明确 exclude-self core；P1 `wrapping_profile_id` 应补入 manifest/pin 条件字段；role token 语法/optional 字段/archive_fact_id 需 closed。
+- **TB-005/006 binding**：6dea registry entry 未明确 public key/key_id/algorithm，Owner source key membership/owner actor/source binding/deployment formula/build_code_identity/fixed root token 需 exact 公式与编码；C-04 未定。
+- **TB-007/008/010/012 closed ABI**：writer action/result、upgrade request/result/exception field names、status/reason/exit 枚举、confirmation 表示、proof_signature 是否必选及域/core、authorization_decision_token_sha256 命名、consumption planned/authored schema、safe DTO allowlist 都不可留给 candidate 自由决定；建议 v0.2 冻结。
+- **TB-009/014 rollback 文字冲突（HIGH）**：TB-009 的 rollback 入口描述与 E-01 “进入前须已有 exact-authored consumption”不完全一致，且 E-01 末句对 pre-r1 的适用范围需明确；建议状态机表冻结 migration/pre-r1 各自 allowed phases（不得早于 authored consumption；COMMITMENT_COMMITTED 起禁 rollback）。
+- **TB-011 共享 migration**：草案未列 6dea 外层 32 字段、八结果/十一 phases/十步的 exact machine schema/crosswalk；完整 32-field/6dea regression 在提供前保持 NOT_RUN，QA 只验证 purpose/shared pins/ten-step guard parity subset。
+- **C-01…C-05 Owner 决定全部 OPEN**：介质/root/access、P0/P1 加密与 custody、副本/保留/轮换/销毁、Owner admin/source credential custody/isolation、丢失/损坏/换账户恢复；QA 只给建议、风险和 TEST_ONLY 假设，不替 Owner 决定、不把未定当 norm。
+
+Architecture 修改为 v0.2 后，contract worker 须在独立受控新分支/commit 产出 full schema/validator/docs + machine diff/crosswalk；QA 在 exact candidate 重跑完整 vectors/负例与 6dea 回归后，才能讨论新 authority。本轮未修改 Architecture 草案/runtime/candidate/冻结对象，未 production enroll/使用真实密钥/QA SID，未执行 runtime/A74/B/C/seams，未提前宣告修订通过/冻结，未 push。

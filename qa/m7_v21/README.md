@@ -7,6 +7,7 @@
 - 权威对象：已确认 corrected freeze commit `6dea75f225b86252130b02be914828727a85187a`，tree `51632f327fa57d524b8c77ea8644e310954906c1`，tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda`，contract `adbflow-phase1-v2-hardened-r2` / schema `2.2`（non-GPG signed；QA formal signoff 仍 `PENDING_NOT_SIGNED`）。
 - 官方 Stage1 tentative `68e51b8…` 的 Item252 只读 preliminary 结论仍为 `PRELIMINARY_ABI_ONLY / NOT_READY`；adapter `NOT_BOUND`、actor `NOT_ENROLLED`，当前无 QA-ready candidate。A74 仍 PASS 0 / FAIL 0 / NOT_RUN 74 / BLOCKED 0；B14 deferred/NOT_RUN 无 seams，C5 unavailable，合计 19 未测；无 all-93/full runtime/H0/product/release/认证/API37/设备 PASS，不继承 cfc。
 - Item253 Architecture-QA joint addendum v1 已由 QA 独立核对并共同 ratify：actor enrollment schema 1.1/validator/T01–T15 evidence 仅证明 QA-only 规范与负例，不触实现、不创建真实 principal/key/registry、不签 independent QA、不运行 runtime。
+- Item255/256 Owner 决定已落账：Item255 批准 A-KEY-011 Owner-only TRUSTED_BACKUP_SOURCE 并授权新修订草案/QA vectors；Item256 明确暂无专用 QA 身份/非导出 key/管理 key/registry 资源，最终依赖 task-bound QA actor 的 A74 保持 NOT_RUN_UNVERIFIED（不技术 PASS、不 waiver、不再索要或等待）。R3 draft v0.1 仍为非冻结/非 norm 草案，QA 16/16 synthetic parity vectors + 反馈已交付；当前状态见 `item256_status.json`、`docs/qa/m7-v21/runtime-qa-item256-status.md`。
 - `HARNESS_SELF_TEST` 证明独立 oracle 命中冻结向量并拒绝 mutation；它不触实现。
 - `HARNESS_ENVIRONMENT_PREFLIGHT` 只在 QA 自有 Windows 临时根测试 OS 能力；symlink 因 WinError 1314 保持 `BLOCKED`。
 
@@ -128,3 +129,16 @@ Architecture 报告 SHA-256 `38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca6
 - `item253_qa_ratification.json` / `docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md`：QA ratify 记录、公式、三阶段、外部进程死亡边界、资源未闭合项。
 - `item253_scope_errata.json` / `docs/qa/m7-v21/item253-scope-errata-and-extension-register.md`：rollback-vs-consumption P1 勘误、H-MIG-002 P2 扩展、全机 single pending、durable backup P0、A-KEY-011 OPEN/fail-closed、private durable label 非 norm、external-kill 仅 QA 动作；任何项均不得当 runtime waiver。
 - 当前无 QA-ready candidate（Stage1 官方 tentative 已经 Item252 preliminary 为 PRELIMINARY_ABI_ONLY/NOT_READY）；Stage2 真实 enrollment/compiled pin/final build 与 Stage3 adapter 均未开始。A74 0 执行/0 PASS，B14 无 seams/C5 未测共 19 未测；未实现 adapter、未运行 runtime、未 push。
+
+
+## Item255/256：Owner 决定与 R3 A-KEY-011 Owner-only Trusted Backup 草案 v0.1 独立 QA 反馈（2026-12-30）
+
+Item255 批准 A-KEY-011 采用 **Owner-only TRUSTED_BACKUP_SOURCE** 并授权 Architecture 主笔新修订、QA 共拟 independent vectors/oracle；**v0.1 仍是非冻结、未实现、非 authority 的草案**。Architecture 主草案 41,607 bytes SHA-256 `22ff64e5f99935befa7d8a624dc3dfac2224100251fb2a3aec2b6685cda1744a`，清单 3,460 bytes SHA-256 `dafdd68bca1078539830906fb70fc508c6cef04d7c07716c1909f780bb75c633`；6dea 未改，草案不能由 runtime 自创为 norm。
+
+- **Item256**：当前无专用 QA Windows 身份、非导出 CNG key、管理 key/受控 registry 资源。标记 `OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`；最终 task-bound QA actor A74 为 `NOT_RUN_UNVERIFIED`（0 执行/0 PASS），不是技术 PASS/waiver；不再向 Owner 索要或等待。允许继续 Stage1 preliminary、QA-only schema/validator/oracle 与本地 TEST_ONLY vectors。B14 DEFERRED/NOT_RUN 无 seams、C5 未测/BLOCKED、合计 19 未测；formal independent QA 仍 PENDING_NOT_SIGNED。
+- `r3_akey011_owner_backup_oracle.py` + `r3_akey011_owner_backup_selftest.py`：纯 stdlib、QA-only 规则级独立 oracle/16 vectors/10 groups/300 assertions，逐条映射 R3-TB-001…016；实际 **16/16 PASS、rc=0**，证据 `docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json`。Synthetic Owner signature 显式 HMAC parity，不是 ECDSA/CNG 实现；真实 crypto/ACL/custody/durability/runtime/A74 均 NOT_RUN/UNVERIFIED。
+- `item255_256_r3_feedback.json` + `docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md`：逐 clause expected/parity actual/NOT_RUN/45 个 ambiguity IDs/建议；C-01…C-05 Owner 问题全部标 OPEN（medium/root/access、P0/P1 encryption/custody、copies/retention/rotation/destruction、Owner admin/source credential custody/isolation、lost/corrupt/account-change recovery），QA 不替 Owner 决定。
+- 关键高风险反馈：manifest/pin self-hash/签名省略规则未封闭；Owner registry source key membership/binding 与 build_code_identity 公式未冻结；TB-007/008/010/012 protected request/result/proof/journal/consumption 的 closed fields/枚举/可选签名留白；**TB-009 rollback 入口与 TB-014 E-01 authored-consumption 文字及 pre-r1 适用范围需统一**；shared migration 32-field/crosswalk/既有十步构成仅 parity subset，完整回归 NOT_RUN；C-01…05 不得默示决定。
+- 当前 matrix/profile/plan/status 已记 Item255/256 决定与 R3 parity scope；架构应按 clause 汇总修订 v0.2、Owner 决定 C-01…05，contract worker 再在独立新分支/commit 产 full candidate/diff/crosswalk，QA 于 exact candidate 复跑后才能谈新 authority。R3 反馈不改草案/runtime/冻结对象；未 production enroll/使用真实 key/QA SID，未执行 runtime/A74/B/C/seams，未 push。
+
+**边界提醒**：Item254 及之前状态仅保留为历史/引用；当前 Owner resource 状态以下列 Item256 machine status 为准。任何 r3 草案字段都不得在正式新修订获批前被 runtime 实现或声称符合；Item256 后 QA 仅继续静态/preliminary/TEST_ONLY vectors。

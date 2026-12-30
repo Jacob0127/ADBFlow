@@ -1,0 +1,341 @@
+{
+  "authoritative_freeze": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "authority_input": {
+    "architecture_draft_modified": false,
+    "bytes_sha_verified": true,
+    "draft_frozen": false,
+    "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.1",
+    "draft_is_normative": false,
+    "draft_manifest": {
+      "bytes": 3460,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-manifest.json",
+      "sha256": "dafdd68bca1078539830906fb70fc508c6cef04d7c07716c1909f780bb75c633"
+    },
+    "draft_status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "main_draft": {
+      "bytes": 41607,
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.1.md",
+      "sha256": "22ff64e5f99935befa7d8a624dc3dfac2224100251fb2a3aec2b6685cda1744a"
+    },
+    "qa_hold": false,
+    "revision_ratified": false,
+    "runtime_or_candidate_modified": false
+  },
+  "claims": {
+    "a74_technical_pass": false,
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "b14_seam_implemented": false,
+    "certification_pass": false,
+    "device_pass": false,
+    "draft_frozen": false,
+    "formal_independent_qa_signed": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "product_pass": false,
+    "production_enrollment_created": false,
+    "real_owner_key_used": false,
+    "real_qa_key_used": false,
+    "release_pass": false,
+    "revision_approved": false,
+    "runtime_executed": false
+  },
+  "clause_ids": [
+    "R3-TB-001",
+    "R3-TB-002",
+    "R3-TB-003",
+    "R3-TB-004",
+    "R3-TB-005",
+    "R3-TB-006",
+    "R3-TB-007",
+    "R3-TB-008",
+    "R3-TB-009",
+    "R3-TB-010",
+    "R3-TB-011",
+    "R3-TB-012",
+    "R3-TB-013",
+    "R3-TB-014",
+    "R3-TB-015",
+    "R3-TB-016"
+  ],
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "validation_status": "NOT_RUN_UNVERIFIED_OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION"
+    },
+    "B14": {
+      "count": 14,
+      "fault_cutpoint_seam": false,
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "count": 5,
+      "resource_available": false,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "total": {
+      "BLOCKED": 5,
+      "FAIL": 0,
+      "NOT_RUN": 88,
+      "PASS": 0,
+      "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+      "total": 93,
+      "untested_non_a": 19
+    }
+  },
+  "deliverables": [
+    {
+      "bytes": 88665,
+      "path": "qa/m7_v21/r3_akey011_owner_backup_oracle.py",
+      "sha256": "3f51e990810240ecb4d10e197b9a9da645129383411c08873a4de7f620fa8e11"
+    },
+    {
+      "bytes": 56329,
+      "path": "qa/m7_v21/r3_akey011_owner_backup_selftest.py",
+      "sha256": "39b26992495195f68fc0ed9003239c5767dd7579e61cadf87f6c556498a948e6"
+    },
+    {
+      "bytes": 45630,
+      "path": "qa/m7_v21/item255_256_r3_feedback.json",
+      "sha256": "54070d5b2dd99d1a5523f9d53f9e4f1c5049b3a27859c51985fb69956175c493"
+    },
+    {
+      "bytes": 15379,
+      "path": "docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md",
+      "sha256": "396e8802f45b611afcffa8995ddecffeb300faa6cb7d1048e2410b815a7d1b27"
+    },
+    {
+      "bytes": 49590,
+      "path": "docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json",
+      "sha256": "3ea9e49ef732e2c82d69d02480ad29cfb1ff3cd42ccbcc36f31b3852af887408"
+    },
+    {
+      "bytes": 9934,
+      "path": "docs/qa/m7-v21/evidence/runtime-qa-item256-legacy-58-selftest.json",
+      "sha256": "e67399380d4c4ad01d7d33910b3bef0e75bb1f388c7dbf9aa7639555b2fa256c"
+    },
+    {
+      "bytes": 214005,
+      "path": "qa/m7_v21/matrix.json",
+      "sha256": "93236a7d5dbb779e86814d49ce1b87152829ae5db01790510efa24bbd57df572"
+    },
+    {
+      "bytes": 143731,
+      "path": "docs/qa/m7-v21/runtime-qa-matrix.md",
+      "sha256": "0fd4f175d94c33ba607ba857aa1144dd83c7aaea60e4400c24cf38451295144f"
+    },
+    {
+      "bytes": 5827,
+      "path": "qa/m7_v21/render_docs.py",
+      "sha256": "e6c9fcca435a429a861579674dd94b58127423742632fc57265e191df0a85335"
+    },
+    {
+      "bytes": 143109,
+      "path": "qa/m7_v21/a_only_binding_profile.json",
+      "sha256": "f9694cf3e871fbd61dbd81cb7fd2eb7ee39f55c081f1539d9ab1e182a5462382"
+    },
+    {
+      "bytes": 49504,
+      "path": "docs/qa/m7-v21/runtime-qa-plan.md",
+      "sha256": "14995ddc2decc3941d897fd1989ab86b399b966c88f44127b6656144f1e6a0b6"
+    },
+    {
+      "bytes": 20912,
+      "path": "qa/m7_v21/README.md",
+      "sha256": "85d2bf4087fb6a75317d61d79b752a2a39a0926823405b9ac5bad17e6203edd8"
+    },
+    {
+      "bytes": 48290,
+      "path": "docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md",
+      "sha256": "eedd08764d97c4cd3a7b97fc62651ebb982dda8004cb67b2a60cf4fdf602e4cd"
+    },
+    {
+      "bytes": 6562,
+      "path": "qa/m7_v21/item253_scope_errata.json",
+      "sha256": "1ff4863d400283733d2643167ac60f7ff23571078b6ced215f6fe095d4a59ece"
+    },
+    {
+      "bytes": 13876,
+      "path": "qa/m7_v21/item254_status.json",
+      "sha256": "bb47ecd1c19c649d692f2cf237c626bf23d7c11b1acdb6aaa8c2dd48414e0838"
+    },
+    {
+      "bytes": 65980,
+      "path": "qa/m7_v21/runtime_delivery_selftest.py",
+      "sha256": "5715ff3ed5561107f7d4b55d97998bde6b3f4b646cae1f8d002a71edd40c4583"
+    },
+    {
+      "bytes": 9561,
+      "path": "docs/qa/m7-v21/runtime-qa-item256-status.md",
+      "sha256": "304b34997efff2aca4ab731913cd2406cebebef157a05563d50caca3a45c84dd"
+    }
+  ],
+  "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+  "historical_references": {
+    "item250": "qa/m7_v21/item250_status.json",
+    "item253_errata_update": "qa/m7_v21/item253_scope_errata.json",
+    "item254": "qa/m7_v21/item254_status.json",
+    "item254_historical_status": "REFERENCED_BY_ITEM256_CURRENT_STATUS; ITEM253_ACTOR_ADDENDUM_SNAPSHOT_RETAINED",
+    "old_evidence_bytes_unchanged": [
+      "docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
+      "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json"
+    ]
+  },
+  "kind": "QA_M7_V21_ITEM256_STATUS",
+  "not_run_unverified_real_items": [
+    "production Owner ECDSA P-256/CNG signature and key custody",
+    "real Owner backup medium ACL/ADS/reparse/hardlink/TOCTOU/root/mount observations",
+    "real fsync/flush/reopen/durability/power-loss/storage-reorder/medium wear and multiple-copy retention",
+    "Owner-approved P1 encryption/wrapping profile and unwrap key custody",
+    "full 6dea migration_backup_evidence 32-field closed schema/crosswalk and full existing migration journal/oracle regression",
+    "real runtime implementation of protected Owner backup writer, verified loader, pre-r1 proof/journal/commitment/verifier, shared migration verifier",
+    "real task-bound QA actor enrollment, non-exportable QA key, protected registry, Stage3 adapter and final A74 A-KEY-011 (Item256 accepted limitation)",
+    "any production/release/H0/G1/G2/API37/device certification or formal independent QA sign-off"
+  ],
+  "owner_item255": {
+    "approved_mode": "OWNER_TRUSTED_BACKUP_SOURCE",
+    "decision": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+    "drafting_only": true,
+    "norm_created": false,
+    "owner_custody_decisions_c01_c05": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+    "runtime_implementation_authorized": false
+  },
+  "owner_item256": {
+    "allowed_continuation": [
+      "Stage1 preliminary static ABI review",
+      "QA-only schema/validator/static oracle",
+      "local TEST_ONLY synthetic vectors"
+    ],
+    "ask_or_wait_for_owner_resources": false,
+    "decision": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "dedicated_qa_identity_available": false,
+    "fabricate_qactor_or_ready_bound": false,
+    "final_task_bound_a74_status": "NOT_RUN_UNVERIFIED",
+    "is_technical_pass": false,
+    "is_waiver": false,
+    "management_key_available": false,
+    "non_exportable_qkey_available": false,
+    "production_qa_enrollment_performed": false,
+    "registry_resources_available": false
+  },
+  "owner_open_decisions": [
+    {
+      "id": "C-01",
+      "status": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+      "topic": "backup medium/volume/location/access model"
+    },
+    {
+      "id": "C-02",
+      "status": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+      "topic": "encryption/wrapping profile and key custody"
+    },
+    {
+      "id": "C-03",
+      "status": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+      "topic": "number of copies, retention, rotation and destruction"
+    },
+    {
+      "id": "C-04",
+      "status": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+      "topic": "Owner trust-admin/source credential/key custody and runtime isolation"
+    },
+    {
+      "id": "C-05",
+      "status": "OPEN_DRAFT_REVIEW_DECISION_REQUIRED",
+      "topic": "lost/corrupt backup or changed Owner account recovery"
+    }
+  ],
+  "publication": {
+    "commit_recorded_in_final_worker_report": true,
+    "pushed": false
+  },
+  "qa_branch": "qa/adbflow-v21-m7-runtime-qa-178",
+  "qa_independent_feedback": {
+    "ambiguity_ids": 45,
+    "assertions": 300,
+    "clauses": 16,
+    "evidence": "docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json",
+    "feedback_json": "qa/m7_v21/item255_256_r3_feedback.json",
+    "feedback_report": "docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md",
+    "feedback_status": "READY_FOR_ARCHITECTURE_AGGREGATION_DRAFT_NOT_APPROVED",
+    "groups": {
+      "1": 4,
+      "10": 2,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 2,
+      "7": 1,
+      "8": 1,
+      "9": 2
+    },
+    "oracle": "qa/m7_v21/r3_akey011_owner_backup_oracle.py",
+    "owner_open_decisions": 5,
+    "production_crypto_status": "NOT_RUN_UNVERIFIED_PRODUCTION_ECDSA_P256_CNG",
+    "production_durability_status": "NOT_RUN_UNVERIFIED_OWNER_CUSTODY_MEDIUM_OS_POWER_RESOURCES_ABSENT",
+    "scope": "TEST_ONLY_STDLIB_RULE_PARITY_NOT_RUNTIME_PASS",
+    "vector_counts": {
+      "FAIL": 0,
+      "PASS": 16,
+      "total": 16
+    },
+    "vectors": "qa/m7_v21/r3_akey011_owner_backup_selftest.py"
+  },
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "selftests": {
+    "legacy_three_stage": {
+      "FAIL": 0,
+      "PASS": 58,
+      "actual_rc": 0,
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.runtime_delivery_selftest",
+        "--output",
+        "docs/qa/m7-v21/evidence/runtime-qa-item256-legacy-58-selftest.json"
+      ],
+      "total": 58
+    },
+    "r3_owner_backup_vectors": {
+      "FAIL": 0,
+      "PASS": 16,
+      "actual_rc": 0,
+      "assertions": 300,
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.r3_akey011_owner_backup_selftest",
+        "--output",
+        "docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json"
+      ],
+      "scope": "HARNESS_SELF_TEST/TEST_ONLY_RULE_PARITY",
+      "total": 16
+    },
+    "supporting": {
+      "base_selftest": "23/23 PASS rc=0",
+      "item253_selftest": "15/15 PASS rc=0",
+      "owner_final_status_selftest": "28/28 PASS rc=0",
+      "py_compile": "rc=0",
+      "resource_selftest": "21/21 PASS rc=0"
+    }
+  },
+  "starting_clean_head": "061b0467cec87b08b3a0cc515390c0ac55a59c6a",
+  "status": "ITEM255_256_OWNER_DECISIONS_AND_R3_DRAFT_QA_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE"
+}

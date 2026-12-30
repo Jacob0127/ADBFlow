@@ -33,6 +33,13 @@ def main() -> int:
         f"| current status | {dict(sorted(status.items()))} |",
         f"| overall owner-final status | {matrix.get('overall_status', matrix['status'])} |",
         f"| owner-final counts | {matrix.get('final_owner_counts', {})} |",
+        *(
+            [
+                f"| Item255/256 | Item255={code(matrix['item255_256_owner_decisions']['item255']['decision'])}; Item256={code(matrix['item255_256_owner_decisions']['item256']['decision'])}; draft={code(matrix['item255_256_owner_decisions']['draft_v0_1']['status'])}; QA parity vectors={matrix['item255_256_owner_decisions']['qa_independent_feedback']['parity_vectors_PASS']}/{matrix['item255_256_owner_decisions']['qa_independent_feedback']['parity_vectors_total']} ({code(matrix['item255_256_owner_decisions']['qa_independent_feedback']['scope'])}) |",
+            ]
+            if isinstance(matrix.get("item255_256_owner_decisions"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",
@@ -72,6 +79,7 @@ def main() -> int:
                     f"- 证据字段：{', '.join(code(item) for item in case['evidence_fields'])}",
                     f"- runtime 公开入口需求（symbolic）：{', '.join(code(item) for item in case['required_runtime_seams'])}",
                     *(([f"- Item183 资源授权：{code(case['resource_authorization']['item'])} / {code(case['resource_authorization']['profile'])} / {code(case['resource_authorization']['resource_status'])}；授权不改变产品断言"] + [f"- 必须真实资源：{'；'.join(case['resource_authorization']['required_real_resources'])}", f"- 禁止替代：{'；'.join(case['resource_authorization']['forbidden_substitutes'])}", f"- 显式配置门：{code(case['resource_authorization']['explicit_harness_config_required'])}"]) if case.get('resource_authorization') else []),
+                    *([f"- Item255/256：{code(case['item255_owner_decision'])}；{code(case['item256_owner_resource_status'])}；validation={code(case['item256_validation_status'])}；technical_pass={case.get('item256_is_technical_pass')}；not_a_waiver={case.get('item256_not_a_waiver')}；R3 draft={code(case['r3_draft_v0_1_status'])}；QA parity={code(case['r3_parity_scope'])}；feedback={code(case['r3_qa_feedback'])}"] if case.get("item255_owner_decision") else []),
                     f"- 当前原因：{code(case['current_reason'])}",
                     "",
                 ]

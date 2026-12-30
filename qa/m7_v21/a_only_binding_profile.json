@@ -234,6 +234,9 @@
       "existing_harness_support": "GENERIC_PROCESS_LIFECYCLE_EVIDENCE_AND_OS_HELPER_ONLY",
       "expected_safe_result": "只有完整闭环经锁内 journal 成功；普通 auth/derive 不升级；失败时 commitment 不写、无消费、无状态变化。",
       "external_os_process_death_action_allowed": false,
+      "item255_owner_decision": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+      "item256_owner_resource_status": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+      "item256_validation_status": "NOT_RUN_UNVERIFIED",
       "new_qa_only_adapter_required_after_candidate_delivery": true,
       "observable_invariant": "对 legacy-only footprint 的 K 自哈希不构成授权；须匹配闭 schema proof、信任锚、一次性消费及锁内 journal。",
       "operation_families": [
@@ -241,8 +244,33 @@
         "KEY_PROVISION",
         "RECOVERY_RESUME"
       ],
+      "owner_only_trusted_backup_mode": "OWNER_TRUSTED_BACKUP_SOURCE",
       "priority": "P0",
+      "production_real_a74_status": "NOT_RUN_UNVERIFIED",
       "qa_external_os_process_death_evidence_tag": null,
+      "r3_draft_is_norm": false,
+      "r3_draft_v0_1_status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+      "r3_parity_is_runtime_or_a74_pass": false,
+      "r3_parity_vector_status": "16/16 PASS rc=0; TEST_ONLY stdlib rule parity only",
+      "r3_pending_clause_refs": [
+        "R3-TB-001",
+        "R3-TB-002",
+        "R3-TB-003",
+        "R3-TB-004",
+        "R3-TB-005",
+        "R3-TB-006",
+        "R3-TB-007",
+        "R3-TB-008",
+        "R3-TB-009",
+        "R3-TB-010",
+        "R3-TB-011",
+        "R3-TB-012",
+        "R3-TB-013",
+        "R3-TB-014",
+        "R3-TB-015",
+        "R3-TB-016"
+      ],
+      "real_owner_or_qa_key_used": false,
       "required_observation_fields": [
         "proof_raw_len_sha",
         "anchor_actor_root_task_match",
@@ -2282,6 +2310,7 @@
     },
     "current_stage": "ITEM252_STAGE1_PRELIMINARY_ABI_ONLY_NOT_READY_NO_QA_READY_CANDIDATE",
     "delivery_manifest_sha256": null,
+    "historical_note": "Item254 remains Item253 actor-addendum snapshot; Item256 current owner resource limitation and A-KEY-011 R3 draft QA feedback are in current_item256/r3_akey011_*.",
     "qa_candidate_ready": false,
     "ruling_item": "Item253",
     "runtime_tests_executed": 0,
@@ -2322,7 +2351,34 @@
       "untested_non_a": 19
     }
   },
-  "current_ruling_item": "Item253",
+  "current_item256": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "A74_validation_status": "NOT_RUN_UNVERIFIED_OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "B14": {
+      "count": 14,
+      "fault_cutpoint_seam": false,
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "count": 5,
+      "resource_available": false,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "adapter_binding": false,
+    "current_stage": "ITEM255_256_R3_DRAFT_QA_INDEPENDENT_VECTORS_DELIVERED_DRAFT_NOT_FROZEN_NO_QA_READY_CANDIDATE",
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "qa_actor_enrollment": false,
+    "runtime_tests_executed": 0,
+    "total_untested_non_a": 19
+  },
+  "current_ruling_item": "Item255/256",
   "external_process_death_recovery": {
     "all_other_a74_cases": {
       "external_os_process_termination_action_allowed": false
@@ -2378,7 +2434,9 @@
     "fail_stops_scope": true,
     "item253_actor_enrollment_schema_ref": "qa/m7_v21/runtime_actor_enrollment.schema.json",
     "item253_selftest_evidence": "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json",
+    "item255_256_owner_decisions": "Owner-only trusted backup allowed for drafted new revision only; Item256 no task-bound QA resources, final A74 NOT_RUN_UNVERIFIED; static/QA-only vectors allowed.",
     "product_runtime_pass": false,
+    "r3_draft_v0_1_status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
     "simultaneous_required": [
       "confirmed corrected freeze 6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1 identity",
       "exact runtime candidate commit/tree/branch and clean archive",
@@ -2405,6 +2463,23 @@
   "item253_ratification_record": "qa/m7_v21/item253_qa_ratification.json",
   "item253_scope_errata": "qa/m7_v21/item253_scope_errata.json",
   "item254_status": "qa/m7_v21/item254_status.json",
+  "item255_256_owner_decisions": {
+    "allowed_continuation": [
+      "Stage1 preliminary static ABI review",
+      "QA-only schema/validator/static oracle",
+      "local TEST_ONLY synthetic vectors"
+    ],
+    "ask_or_wait_for_owner_resources": false,
+    "fabricate_actor_or_ready_bound": false,
+    "item255": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+    "item255_boundary": "mode approved for controlled new revision drafting; draft v0.1 is NOT norm; no runtime implementation/PASS",
+    "item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "item256_a74_PASS": 0,
+    "item256_a74_executed": 0,
+    "item256_final_a74_status": "NOT_RUN_UNVERIFIED",
+    "production_enrollment_allowed": false,
+    "recorded_date": "2026-12-30"
+  },
   "kind": "QA_M7_V21_ITEM245_A_ONLY_BINDING_PROFILE",
   "operation_families": {
     "AUTHORIZATION_REGISTER": {
@@ -2778,10 +2853,34 @@
     }
   },
   "profile_id": "QA-ITEM245-A74-RUNTIME-CANDIDATE-BINDING",
+  "r3_akey011_draft_v0_1": {
+    "bytes": 41607,
+    "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.1",
+    "draft_is_norm": false,
+    "manifest_sha256": "dafdd68bca1078539830906fb70fc508c6cef04d7c07716c1909f780bb75c633",
+    "markdown_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.1.md",
+    "runtime_implementation_authorized": false,
+    "sha256": "22ff64e5f99935befa7d8a624dc3dfac2224100251fb2a3aec2b6685cda1744a",
+    "status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY"
+  },
+  "r3_akey011_qa_feedback": {
+    "assertions": 300,
+    "clauses_mapped": 16,
+    "evidence": "docs/qa/m7-v21/evidence/item256-r3-akey011-trusted-backup-vectors.json",
+    "feedback_json": "qa/m7_v21/item255_256_r3_feedback.json",
+    "feedback_report": "docs/qa/m7-v21/item255-256-r3-akey011-qa-feedback.md",
+    "oracle": "qa/m7_v21/r3_akey011_owner_backup_oracle.py",
+    "owner_custody_questions": 5,
+    "parity_vectors_PASS": 16,
+    "parity_vectors_total": 16,
+    "production_crypto_os_durability_A74": "NOT_RUN_UNVERIFIED",
+    "scope": "TEST_ONLY_STDLIB_PARITY_NOT_RUNTIME_PASS",
+    "vectors": "qa/m7_v21/r3_akey011_owner_backup_selftest.py"
+  },
   "recorded_date": "2026-12-30",
   "ruling": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
   "schema_version": "1.0",
-  "status": "ITEM253_JOINT_ADDENDUM_V1_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE",
+  "status": "ITEM255_256_OWNER_DECISIONS_AND_R3_DRAFT_QA_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE",
   "three_stage_gate": {
     "actor_enrollment_schema_version": "1.1",
     "identity_change_after_stage2": "ANY_SOURCE_WHEEL_ARCHIVE_MANIFEST_OR_BLOB_IDENTITY_CHANGE_INVALIDATES_PREFLIGHT_AND_REQUIRES_NEW_EXACT_FINAL_CANDIDATE_HASH_MANIFEST_ADDENDUM",
