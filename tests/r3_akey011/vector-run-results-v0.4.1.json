@@ -1,0 +1,765 @@
+{
+  "kind": "TEST_ONLY_EXECUTABLE_VECTOR_RESULT",
+  "total": 108,
+  "passed": 108,
+  "assertions": 216,
+  "rc": 0,
+  "results": [
+    {
+      "id": "V041-PURPOSE-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-PURPOSE-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PURPOSE-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PURPOSE-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RELROOT-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CANONICAL-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-CANONICAL-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CANONICAL-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-DER-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-DER-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-DER-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-DER-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-DER-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-B64URL-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-B64URL-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-B64URL-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-B64URL-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-B64URL-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-REGISTRY-008",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CUSTODY-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-002",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-008",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-009",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-AUDIT-010",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-PINS-008",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-WRAPPED-008",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-005",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-008",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-LOGICAL-009",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-002",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-NONCE-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-006",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-008",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-009",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-010",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-011",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-012",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-013",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-014",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-RESULT-015",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-STATEUSE-006",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-001",
+      "expected": "ACCEPT",
+      "validator_ok": true,
+      "oracle_ok": true,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-002",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-003",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-004",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-005",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-006",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    },
+    {
+      "id": "V041-CONSUMPTION-007",
+      "expected": "REJECT",
+      "validator_ok": false,
+      "oracle_ok": false,
+      "pass": true
+    }
+  ]
+}

@@ -8,9 +8,11 @@ from __future__ import annotations
 import base64
 import copy
 import re
-from typing import Any, Callable
+from dataclasses import dataclass, field
+from types import MappingProxyType
+from typing import Any, Callable, Mapping
 
-from .canonical import (ValidationFailure, canonical_v1_bytes, domain_hash, is_hex64, is_uuid,
+from .canonical import (ValidationFailure, canonical_v1_bytes, domain_hash, fail, is_hex64, is_uuid,
     nonnegative_int, parse_der_ecdsa_signature, parse_json, positive_int, sha256_hex,
     strict_b64url_decode, utc_time, validate_ec_p256_spki, validate_rsa3072_spki, validate_t_relroot)
 from .schema import SchemaChecker
@@ -61,6 +63,49 @@ def anchor_binding_digest(entry: dict[str, Any]) -> str:
         domain = "adbflow.trust.owner_wrap_key.v1"
     return domain_hash(domain, canonical_v1_bytes(obj))
 
+@dataclass(frozen=True)
+class ValidationContext:
+    """Trusted context supplied by a caller/loader, never by the candidate JSON."""
+    now: str | None = None
+    previous_audit: tuple[dict[str, Any], bytes] | None = None
+    expected_source_anchor_id: str | None = None
+    expected_owner_admin_key_id: str | None = None
+    expected_lineage_id: str | None = None
+    previous_nonce_ledger: tuple[dict[str, Any], bytes] | None = None
+    nonce_ledger_chain: tuple[tuple[dict[str, Any], bytes], ...] = ()
+    cross_ledger_fingerprints: frozenset[str] = frozenset()
+    custody_audit_raw_by_ref: Mapping[str, bytes] = field(default_factory=lambda: MappingProxyType({}))
+    existing_state_use_raw: bytes | None = None
+    expected_state_use_identity: Mapping[str, Any] | None = None
+    subject_raw_by_ref: Mapping[str, bytes] = field(default_factory=lambda: MappingProxyType({}))
+    existing_consumption_raw: bytes | None = None
+    previous_journal_raw: bytes | None = None
+    observed_journal_outputs: tuple[dict[str, Any], ...] = ()
+    fact_copy_ids: tuple[str, ...] = ()
+    prior_retire: bool = False
+    existing_recovery_claim_raw: bytes | None = None
+
+    @classmethod
+    def from_mapping(cls, value: dict[str, Any] | None) -> "ValidationContext":
+        if not isinstance(value, dict):
+            fail("VALIDATION_CONTEXT_REQUIRED", "trusted ValidationContext/dict required")
+        try:
+            return cls(**value)
+        except TypeError as exc:
+            raise ValidationFailure("VALIDATION_CONTEXT_INVALID", str(exc)) from exc
+
+def _ctx(context: ValidationContext | dict[str, Any] | None, *, keys: tuple[str, ...]) -> ValidationContext:
+    ctx = context if isinstance(context, ValidationContext) else ValidationContext.from_mapping(context)
+    for key in keys:
+        if key not in ctx.__dataclass_fields__:
+            fail("VALIDATION_CONTEXT_INVALID", key)
+        value = getattr(ctx, key)
+        if value is None and key in {"now", "previous_audit", "previous_nonce_ledger", "previous_journal_raw", "existing_state_use_raw"}:
+            # None is meaningful for genesis/revision-1/exclusive-create. The
+            # caller must explicitly construct the context; absence was rejected.
+            continue
+    return ctx
+
 def registry_source_binding(registry: dict[str, Any]) -> str:
     core = {k: v for k, v in registry.items() if k not in {"source_binding_digest", "registry_signature_b64url"}}
     return domain_hash("adbflow.trust.owner_backup_registry_source_binding.v1", canonical_v1_bytes(core))
@@ -93,8 +138,8 @@ def validate_primitive_fields(record: Any) -> None:
                 validate_ec_p256_spki(value)
             if key in {"owner_wrap_public_key_der_spki_b64url", "owner_admin_public_key_der_spki_b64url"} and value is not None:
                 (validate_ec_p256_spki if key.startswith("owner_admin_") else validate_rsa3072_spki)(value)
-            if key.endswith("_time") or key in {"issued_at", "expires_at", "active_from", "active_until", "verified_at",
-                    "not_after", "recorded_at", "used_at", "authorized_at", "appended_at", "created_at", "updated_at",
+            if key.endswith("_time") or key in {"issued_at", "expires_at", "valid_until", "active_from", "active_until", "verified_at",
+                    "not_after", "retention_not_before", "recorded_at", "used_at", "authorized_at", "appended_at", "created_at", "updated_at",
                     "configured_at", "manifest_generated_at", "payload_write_completed_at", "source_snapshot_at", "source_cutoff_at"} and value is not None:
                 utc_time(value, key)
             if key in {"owner_backup_source_fixed_relative_root"}:
@@ -121,15 +166,32 @@ def validate_copy_pins(rows: list[dict[str, Any]]) -> None:
             _assert(token.endswith(":" + copy_id + ":" + role), "COPY_TOKEN_ID_MISMATCH", token)
         _assert(row["custody_audit_entry_ref_token"].startswith("r3audit:"), "COPY_AUDIT_TOKEN_INVALID", "r3audit")
 
-def validate_artifact_pins(pins: dict[str, Any]) -> None:
+def validate_artifact_pins(pins: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(pins, "artifact_pins")
+    ctx = _ctx(context, keys=("custody_audit_raw_by_ref",))
     validate_copy_pins(pins["artifact_copy_pins"])
     _assert(copy_set_digest(pins["artifact_copy_pins"]) == pins["copy_set_digest"], "COPY_SET_DIGEST_INVALID", "digest mismatch")
     _assert(pins["custody_audit_entry_ref_token"].startswith("r3audit:"), "AUDIT_TOKEN_INVALID", "r3audit")
+    top_ref = pins["custody_audit_entry_ref_token"]
+    _assert(all(row["custody_audit_entry_ref_token"] == top_ref for row in pins["artifact_copy_pins"]),
+            "ARTIFACT_PINS_CUSTODY_AUDIT_IDENTITY_SPLIT", "all copies must name the same custody audit fact")
+    _assert(top_ref in ctx.custody_audit_raw_by_ref, "ARTIFACT_PINS_AUDIT_RAW_CONTEXT_MISSING", top_ref)
+    audit_raw = ctx.custody_audit_raw_by_ref[top_ref]
+    _assert(sha256_hex(audit_raw) == pins["audit_entry_sha256"] and len(audit_raw) == pins["audit_entry_byte_length"],
+            "ARTIFACT_PINS_AUDIT_RAW_PIN_MISMATCH", top_ref)
+    audit_record = parse_json(audit_raw)
+    validate_audit(audit_record, context={
+        "now": ctx.now, "previous_audit": ctx.previous_audit,
+        "expected_source_anchor_id": ctx.expected_source_anchor_id,
+        "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id,
+        "expected_lineage_id": ctx.expected_lineage_id,
+    })
     validate_rsa3072_spki(pins["owner_wrap_public_key_der_spki_b64url"])
 
-def validate_registry(record: dict[str, Any], *, now: str | None = None) -> None:
+def validate_registry(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(record, "owner_trusted_backup_registry")
+    ctx = _ctx(context, keys=("now",))
+    _assert(ctx.now is not None, "REGISTRY_CURRENT_TIME_CONTEXT_REQUIRED", "now")
     validate_primitive_fields(record)
     _assert(record["source_binding_digest"] == registry_source_binding(record), "REGISTRY_SOURCE_BINDING_INVALID", "digest")
     ids = [entry["anchor_id"] for entry in record["entries"]]
@@ -139,12 +201,17 @@ def validate_registry(record: dict[str, Any], *, now: str | None = None) -> None
         _assert(entry["anchor_binding_digest"] == anchor_binding_digest(entry), "ANCHOR_BINDING_INVALID", entry["anchor_id"])
         _assert(entry["active_from"] < entry["active_until"], "REGISTRY_WINDOW_INVALID", entry["anchor_id"])
         if entry["status"] == "ACTIVE":
-            if now is not None:
-                _assert(entry["active_from"] <= now < entry["active_until"], "REGISTRY_NOT_ACTIVE", entry["anchor_id"])
+            _assert(entry["active_from"] <= ctx.now < entry["active_until"], "REGISTRY_NOT_ACTIVE", entry["anchor_id"])
             active.setdefault(entry["anchor_kind"], []).append(entry)
     _assert(all(len(active.get(kind, [])) == 1 for kind in ("ISSUER", "BACKUP_SOURCE", "OWNER_ADMIN", "WRAP_KEY")),
             "REGISTRY_ACTIVE_ROLE_COUNT_INVALID", "one active per role")
     admin = active["OWNER_ADMIN"][0]; source = active["BACKUP_SOURCE"][0]; wrap = active["WRAP_KEY"][0]
+    _assert(admin["owner_admin_key_id"] == sha256_hex(validate_ec_p256_spki(admin["owner_admin_key_der_spki_b64url"])),
+            "REGISTRY_ADMIN_KEY_ID_DERIVATION_MISMATCH", admin["anchor_id"])
+    _assert(source["owner_source_key_id"] == sha256_hex(validate_ec_p256_spki(source["owner_source_key_der_spki_b64url"])),
+            "REGISTRY_SOURCE_KEY_ID_DERIVATION_MISMATCH", source["anchor_id"])
+    _assert(wrap["owner_wrap_key_id"] == sha256_hex(validate_rsa3072_spki(wrap["owner_wrap_public_key_der_spki_b64url"])),
+            "REGISTRY_WRAP_KEY_ID_DERIVATION_MISMATCH", wrap["anchor_id"])
     _assert(record["owner_admin_key_id"] == admin["owner_admin_key_id"], "REGISTRY_ADMIN_KEY_MISMATCH", "key id")
     _assert(record["owner_admin_public_key_der_spki_b64url"] == admin["owner_admin_key_der_spki_b64url"], "REGISTRY_ADMIN_SPKI_MISMATCH", "SPKI")
     material = [(admin["owner_admin_key_id"], admin["owner_admin_key_der_spki_b64url"]),
@@ -162,16 +229,35 @@ def validate_wrapped_payload(record: dict[str, Any]) -> None:
     _assert(len(nonce) == 12 and len(dek) == 384 and len(tag) == 16, "WRAPPED_COMPONENT_LENGTH_INVALID", "component length")
     _assert(len(cipher) == record["logical_payload_byte_length"], "CIPHERTEXT_LENGTH_MISMATCH", "GCM ciphertext excludes tag")
 
-def validate_audit(record: dict[str, Any], previous: tuple[dict[str, Any], bytes] | None = None) -> None:
+def validate_audit(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(record, "owner_trusted_backup_custody_audit_entry")
+    ctx = _ctx(context, keys=("previous_audit", "expected_source_anchor_id", "expected_owner_admin_key_id"))
+    _assert(ctx.expected_source_anchor_id is not None, "AUDIT_TRUSTED_SOURCE_ANCHOR_CONTEXT_REQUIRED", "expected_source_anchor_id")
+    _assert(ctx.expected_owner_admin_key_id is not None, "AUDIT_TRUSTED_ADMIN_CONTEXT_REQUIRED", "expected_owner_admin_key_id")
     validate_primitive_fields(record)
+    _assert(record["owner_source_anchor_id"] == ctx.expected_source_anchor_id, "AUDIT_SOURCE_ANCHOR_OWNERSHIP_MISMATCH", record["owner_source_anchor_id"])
+    _assert(record["owner_admin_key_id"] == ctx.expected_owner_admin_key_id, "AUDIT_ADMIN_KEY_OWNERSHIP_MISMATCH", record["owner_admin_key_id"])
+    if ctx.expected_lineage_id is not None and "backup_lineage_id" in record:
+        _assert(record["backup_lineage_id"] == ctx.expected_lineage_id, "AUDIT_LINEAGE_OWNERSHIP_MISMATCH", record["backup_lineage_id"])
     seq = record["audit_sequence"]
     has_prev = record["previous_audit_entry_ref_token"] is not None and record["previous_audit_entry_sha256"] is not None
     _assert((seq == 1 and not has_prev) or (seq > 1 and has_prev), "AUDIT_SEQUENCE_PREVIOUS_MISMATCH", str(seq))
     if seq == 1:
         _assert(record["previous_audit_entry_ref_token"] is None and record["previous_audit_entry_sha256"] is None, "AUDIT_GENESIS_PREVIOUS_MUST_BE_NULL", "seq 1")
-    if previous is not None:
+    if seq == 1:
+        _assert(ctx.previous_audit is None, "AUDIT_GENESIS_UNEXPECTED_PREVIOUS_CONTEXT", "sequence 1 requires previous_audit=None")
+    else:
+        _assert(ctx.previous_audit is not None, "AUDIT_PREVIOUS_CONTEXT_REQUIRED", "sequence > 1 requires actual previous record+raw")
+    if ctx.previous_audit is not None:
+        previous = ctx.previous_audit
+        _assert(isinstance(previous, tuple) and len(previous) == 2 and isinstance(previous[1], bytes),
+                "AUDIT_PREVIOUS_CONTEXT_INVALID", "must be (record, raw_bytes)")
         prev, raw = previous
+        _assert(previous_raw_canonical(prev, raw), "AUDIT_PREVIOUS_RAW_NOT_CANONICAL", "previous raw must be canonical V1")
+        _assert(prev["owner_source_anchor_id"] == record["owner_source_anchor_id"], "AUDIT_CROSS_ROOT_SPLICE", "previous anchor differs")
+        _assert(prev["owner_admin_key_id"] == record["owner_admin_key_id"], "AUDIT_CROSS_ADMIN_SPLICE", "previous admin differs")
+        if "backup_lineage_id" in prev and "backup_lineage_id" in record:
+            _assert(prev["backup_lineage_id"] == record["backup_lineage_id"], "AUDIT_CROSS_LINEAGE_SPLICE", "previous lineage differs")
         _assert(seq == prev["audit_sequence"] + 1, "AUDIT_SEQUENCE_GAP", "must be consecutive")
         _assert(record["previous_audit_entry_ref_token"] == "r3audit:" + prev["audit_entry_id"], "AUDIT_PREVIOUS_REF_MISMATCH", "ref")
         _assert(record["previous_audit_entry_sha256"] == sha256_hex(raw), "AUDIT_PREVIOUS_SHA_MISMATCH", "sha")
@@ -180,69 +266,154 @@ def validate_audit(record: dict[str, Any], previous: tuple[dict[str, Any], bytes
         _assert(record["archive_fact_id"] == record["backup_fact_id"], "AUDIT_ARCHIVE_FACT_MISMATCH", "archive alias")
         _assert(copy_set_digest(record["artifact_copy_pins"]) == record["copy_set_digest"], "AUDIT_COPY_SET_INVALID", "digest")
 
-def validate_authorization(decision: dict[str, Any], *, now: str | None = None) -> None:
+def previous_raw_canonical(record: dict[str, Any], raw: bytes) -> bool:
+    try:
+        return parse_json(raw) == record and canonical_v1_bytes(record) == raw
+    except ValidationFailure:
+        return False
+
+def validate_authorization(decision: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(decision, "owner_pre_r1_authorization_decision")
+    ctx = _ctx(context, keys=("now",)); _assert(ctx.now is not None, "DECISION_CURRENT_TIME_CONTEXT_REQUIRED", "now")
     validate_primitive_fields(decision)
     _assert(decision["issued_at"] < decision["expires_at"], "DECISION_WINDOW_INVALID", "issued < expires")
-    if now is not None:
-        _assert(decision["issued_at"] <= now < decision["expires_at"], "DECISION_NOT_IN_WINDOW", "now outside window")
+    _assert(decision["issued_at"] <= ctx.now < decision["expires_at"], "DECISION_NOT_IN_WINDOW", "now outside window")
 
 def validate_copy_and_replay(previous_raw: bytes | None, current_raw: bytes, *, code: str = "CONSUMPTION_CONFLICT") -> None:
     if previous_raw is not None:
         _assert(previous_raw == current_raw, code, "exclusive-create replay accepts exact raw only")
 
-def validate_record(record: Any, record_type: str, *, now: str | None = None) -> None:
-    check_schema(record, record_type)
-    validate_primitive_fields(record)
-    if record_type == "owner_trusted_backup_registry":
-        validate_registry(record, now=now)
-    elif record_type == "owner_trusted_backup_wrapped_payload":
-        validate_wrapped_payload(record)
-    elif record_type == "artifact_pins":
-        validate_artifact_pins(record)
-    elif record_type == "artifact_copy_pin":
-        validate_copy_pins([record]) if False else check_schema(record, record_type)
-    elif record_type == "owner_trusted_backup_custody_audit_entry":
-        validate_audit(record)
-    elif record_type == "owner_backup_key_custody_evidence":
-        _assert(record["issued_at"] < record["valid_until"], "CUSTODY_WINDOW_INVALID", "issued_at < valid_until")
-    elif record_type == "owner_pre_r1_authorization_decision":
-        validate_authorization(record, now=now)
-    elif record_type == "owner_authorization_nonce_ledger_entry":
-        seq = record["ledger_sequence"]
-        prev = record["previous_ledger_entry_path"] is not None and record["previous_ledger_entry_sha256"] is not None
-        _assert((seq == 1 and not prev) or (seq > 1 and prev), "NONCE_LEDGER_SEQUENCE_PREVIOUS_MISMATCH", str(seq))
-    elif record_type == "owner_backup_recovery_nonce_ledger_entry":
-        _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required")
-    elif record_type == "owner_trusted_backup_recovery_record":
-        _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required")
-        _assert(record["recovery_authorization_nonce_sha256"] == recovery_nonce_sha(record["recovery_authorization_nonce"]), "RECOVERY_NONCE_SHA_INVALID", "sha")
-    elif record_type in {"owner_trusted_backup_manifest", "owner_trusted_backup_creation_receipt", "owner_backup_lineage_entry"}:
-        gen = record["backup_rotation_generation"]
-        prev = record["previous_backup_fact_id"] is not None and record["previous_backup_manifest_sha256"] is not None
-        _assert((gen == 1 and not prev) or (gen > 1 and prev), "LINEAGE_PREVIOUS_GENERATION_MISMATCH", str(gen))
-        if "artifact_copy_pins" in record:
-            validate_copy_pins(record["artifact_copy_pins"])
-            _assert(copy_set_digest(record["artifact_copy_pins"]) == record["copy_set_digest"], "COPY_SET_DIGEST_INVALID", "digest")
-    elif record_type == "owner_trusted_backup_retirement_record":
-        _assert(record["recorded_at"] >= record["retention_not_before"], "RETIREMENT_BEFORE_RETENTION", "recorded_at")
-        if now is not None:
-            _assert(now >= record["retention_not_before"], "RETIREMENT_BEFORE_RETENTION", "now")
-    elif record_type in {"pre_r1_key_upgrade_proof", "trust_consumption_record", "protected_pre_r1_key_upgrade_journal"}:
-        _assert("authorization_evidence_byte_length" not in record, "OLD_AUTH_LENGTH_ALIAS_FORBIDDEN", "authorization_evidence_byte_length")
-        if record_type == "pre_r1_key_upgrade_proof":
-            _assert(record["source_snapshot_at"] <= record["verified_at"] < record["not_after"], "PROOF_TIME_ORDER_INVALID", "cutoff")
-            validate_artifact_pins(record["artifact_pins"])
-        if record_type == "protected_pre_r1_key_upgrade_journal":
-            validate_artifact_pins(record["artifact_pins"])
-            _assert(record["revision"] == 1 and record["previous_journal_pin"] is None or
-                    record["revision"] > 1 and record["previous_journal_pin"] is not None, "JOURNAL_PREVIOUS_MISMATCH", "revision")
-            expected = ["AUTH_KEY", "AUTHORITY_VERIFIER", "UPGRADE_PROOF", "CONSUMPTION_LEDGER"]
-            _assert([row["output_role"] for row in record["planned_old_outputs"]] == expected, "JOURNAL_OLD_ROLE_ORDER_INVALID", "roles")
-            _assert([row["output_role"] for row in record["planned_new_outputs"]] == expected, "JOURNAL_NEW_ROLE_ORDER_INVALID", "roles")
+def validate_logical_payload(record: dict[str, Any]) -> None:
+    check_schema(record, "owner_trusted_backup_logical_payload"); validate_primitive_fields(record)
+    kind = "PRE_R1_KEY_UPGRADE" if "key_material_b64url" in record else "LEGACY_90C_MIGRATION"
+    _assert(record["backup_purpose"] == kind, "LOGICAL_PAYLOAD_PURPOSE_VARIANT_MISMATCH", record["backup_purpose"])
+    if kind == "PRE_R1_KEY_UPGRADE":
+        _assert("legacy_raw_b64url" not in record, "LOGICAL_PAYLOAD_VARIANT_FIELDS_MIXED", "legacy raw in pre-r1")
+        raw = strict_b64url_decode(record["key_material_b64url"], 32); digest = sha256_hex(raw)
+        _assert(record["key_sha256"] == digest, "LOGICAL_PAYLOAD_KEY_SHA_MISMATCH", "key_sha256")
+        _assert(record["subject_original_sha256"] == digest and record["subject_original_byte_length"] == 32,
+                "LOGICAL_PAYLOAD_SUBJECT_PIN_MISMATCH", "pre-r1 subject pins must bind exact K")
+    else:
+        _assert(not ({"key_material_b64url", "key_sha256", "key_byte_length"} & set(record)),
+                "LOGICAL_PAYLOAD_LEGACY_CARRIES_KEY_FIELDS", "legacy branch forbids K fields")
+        raw = strict_b64url_decode(record["legacy_raw_b64url"])
+        _assert(record["subject_original_sha256"] == sha256_hex(raw) and record["subject_original_byte_length"] == len(raw),
+                "LOGICAL_PAYLOAD_SUBJECT_PIN_MISMATCH", "legacy subject pins")
 
-def validate_canonical_raw(raw: bytes, record_type: str) -> dict[str, Any]:
+def validate_nonce_ledger(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
+    check_schema(record, "owner_authorization_nonce_ledger_entry")
+    ctx = _ctx(context, keys=("previous_nonce_ledger", "nonce_ledger_chain", "cross_ledger_fingerprints"))
+    validate_primitive_fields(record); seq = record["ledger_sequence"]; prefix = list(ctx.nonce_ledger_chain); previous = ctx.previous_nonce_ledger
+    if seq == 1:
+        _assert(previous is None and prefix == [], "NONCE_LEDGER_GENESIS_CONTEXT_INVALID", "sequence 1 requires empty chain")
+        _assert(record["previous_ledger_entry_path"] is None and record["previous_ledger_entry_sha256"] is None, "NONCE_LEDGER_GENESIS_PREVIOUS_MISMATCH", "sequence 1 previous null")
+    else:
+        _assert(previous is not None and len(prefix) == seq - 1, "NONCE_LEDGER_CHAIN_CONTEXT_MISSING", "actual contiguous prefix required")
+        _assert(prefix[-1] == previous, "NONCE_LEDGER_PREVIOUS_NOT_CHAIN_TAIL", "previous must equal chain tail")
+        for index, (item, raw) in enumerate(prefix, 1):
+            _assert(item.get("ledger_sequence") == index and previous_raw_canonical(item, raw), "NONCE_LEDGER_CHAIN_ENTRY_INVALID", str(index))
+            if index > 1:
+                prev_item, prev_raw = prefix[index - 2]
+                _assert(item.get("previous_ledger_entry_path") == f"owner-authorization/nonces/{prev_item['decision_nonce_sha256']}.json" and item.get("previous_ledger_entry_sha256") == sha256_hex(prev_raw), "NONCE_LEDGER_CHAIN_LINK_INVALID", str(index))
+        prev_record, prev_raw = previous
+        _assert(seq == prev_record["ledger_sequence"] + 1, "NONCE_LEDGER_SEQUENCE_GAP", str(seq))
+        _assert(record["previous_ledger_entry_path"] == f"owner-authorization/nonces/{prev_record['decision_nonce_sha256']}.json", "NONCE_LEDGER_PREVIOUS_PATH_INVALID", record["previous_ledger_entry_path"])
+        _assert(record["previous_ledger_entry_sha256"] == sha256_hex(prev_raw), "NONCE_LEDGER_PREVIOUS_SHA_MISMATCH", "before-image raw SHA")
+    seen = {item["nonce_fingerprint"] for item, _ in prefix}
+    _assert(record["nonce_fingerprint"] not in seen and record["nonce_fingerprint"] not in ctx.cross_ledger_fingerprints, "NONCE_LEDGER_FINGERPRINT_REPLAY", record["nonce_fingerprint"])
+    all_seqs = [item["ledger_sequence"] for item, _ in prefix] + [seq]; _assert(all_seqs == list(range(1, seq + 1)), "NONCE_LEDGER_SEQUENCE_CHAIN_INVALID", str(all_seqs))
+
+def validate_state_use(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
+    check_schema(record, "authorization_decision_use_record"); ctx = _ctx(context, keys=("existing_state_use_raw",)); validate_primitive_fields(record)
+    raw = canonical_v1_bytes(record)
+    if ctx.existing_state_use_raw is not None: _assert(ctx.existing_state_use_raw == raw, "CONSUMPTION_CONFLICT", "state use exclusive-create accepts exact raw only")
+    if ctx.expected_state_use_identity is not None:
+        for key, expected in ctx.expected_state_use_identity.items(): _assert(record.get(key) == expected, "STATE_USE_IDENTITY_MISMATCH", key)
+
+def validate_trust_consumption(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
+    check_schema(record, "trust_consumption_record"); ctx = _ctx(context, keys=("subject_raw_by_ref", "existing_consumption_raw")); validate_primitive_fields(record)
+    _assert("authorization_evidence_byte_length" not in record, "OLD_AUTH_LENGTH_ALIAS_FORBIDDEN", "authorization_evidence_byte_length")
+    subject = ctx.subject_raw_by_ref.get(record["subject_id"]); _assert(subject is not None, "CONSUMPTION_SUBJECT_RAW_CONTEXT_MISSING", record["subject_id"])
+    _assert(len(subject) == record["subject_raw_byte_length"] and sha256_hex(subject) == record["subject_raw_sha256"], "CONSUMPTION_SUBJECT_PIN_MISMATCH", record["subject_id"])
+    subject_obj = parse_json(subject); expected_subject = subject_obj.get("record_type") if isinstance(subject_obj, dict) else None
+    expected_record_type = {"PRE_R1_KEY_UPGRADE_PROOF": "pre_r1_key_upgrade_proof", "MIGRATION_BACKUP_EVIDENCE": "migration_backup_evidence"}[record["subject_kind"]]
+    _assert(expected_subject == expected_record_type, "CONSUMPTION_SUBJECT_KIND_MISMATCH", str(expected_subject))
+    _assert(record["rollback_releases_consumption"] is False, "CONSUMPTION_RELEASE_FORBIDDEN", "rollback never releases")
+    if ctx.existing_consumption_raw is not None: _assert(ctx.existing_consumption_raw == canonical_v1_bytes(record), "CONSUMPTION_CONFLICT", "same subject path accepts exact raw only")
+
+PHASE_ORDER = ["PREPARED_ACL_ENFORCED", "PROOF_WRITE_PENDING", "PROOF_VERIFIED", "CONSUMPTION_WRITE_PENDING", "CONSUMPTION_AUTHORED", "COMMITMENT_WRITE_PENDING", "COMMITMENT_COMMITTED", "VERIFIER_VERIFIED", "COMPLETED"]
+ROLLBACK_ORDER = ["ROLLBACK_PLAN_PERSISTED", "ROLLBACK_VERIFIER_ABSENT_VERIFIED", "ROLLBACK_FACTS_VERIFIED"]
+
+def validate_journal(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
+    check_schema(record, "protected_pre_r1_key_upgrade_journal"); ctx = _ctx(context, keys=("previous_journal_raw", "observed_journal_outputs", "now", "custody_audit_raw_by_ref")); _assert(ctx.now is not None, "JOURNAL_CURRENT_TIME_CONTEXT_REQUIRED", "now"); validate_primitive_fields(record)
+    validate_artifact_pins(record["artifact_pins"], context={"custody_audit_raw_by_ref": ctx.custody_audit_raw_by_ref, "now": ctx.now, "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id, "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": ctx.expected_lineage_id})
+    expected_roles = ["AUTH_KEY", "AUTHORITY_VERIFIER", "UPGRADE_PROOF", "CONSUMPTION_LEDGER"]
+    _assert([row["output_role"] for row in record["planned_old_outputs"]] == expected_roles, "JOURNAL_OLD_ROLE_ORDER_INVALID", "roles"); _assert([row["output_role"] for row in record["planned_new_outputs"]] == expected_roles, "JOURNAL_NEW_ROLE_ORDER_INVALID", "roles")
+    _assert(len(ctx.observed_journal_outputs) == 4 and tuple(row.get("output_role") for row in ctx.observed_journal_outputs) == tuple(expected_roles), "JOURNAL_OBSERVED_OUTPUTS_CONTEXT_INVALID", "four ordered raw observations required")
+    _assert(list(ctx.observed_journal_outputs) == record["planned_new_outputs"], "JOURNAL_OBSERVED_PLAN_MISMATCH", "actual raw pins must equal planned new outputs")
+    revision = record["revision"]; previous_raw = ctx.previous_journal_raw
+    if revision == 1:
+        _assert(previous_raw is None and record["previous_journal_pin"] is None, "JOURNAL_PREVIOUS_MISMATCH", "revision 1/null"); _assert(record["phase"] == "PREPARED_ACL_ENFORCED", "JOURNAL_INITIAL_PHASE_INVALID", record["phase"])
+    else:
+        _assert(previous_raw is not None, "JOURNAL_PREVIOUS_RAW_CONTEXT_REQUIRED", "revision > 1"); previous = parse_json(previous_raw); _assert(previous_raw_canonical(previous, previous_raw), "JOURNAL_PREVIOUS_RAW_NOT_CANONICAL", "previous")
+        pin = record["previous_journal_pin"]; _assert(pin is not None, "JOURNAL_PREVIOUS_PIN_MISSING", "revision"); _assert(pin["journal_id"] == record["journal_id"] == previous["journal_id"] and pin["revision"] == revision - 1 == previous["revision"], "JOURNAL_PREVIOUS_ID_REVISION_MISMATCH", "chain")
+        _assert(pin["raw_byte_length"] == len(previous_raw) and pin["raw_sha256"] == sha256_hex(previous_raw), "JOURNAL_PREVIOUS_RAW_PIN_MISMATCH", "previous raw"); _assert(previous["phase"] not in {"COMPLETED", "ROLLED_BACK"}, "JOURNAL_TERMINAL_REOPEN_FORBIDDEN", previous["phase"])
+        if previous["phase"] != "ROLLBACK_REQUIRED": _assert(record["phase"] in PHASE_ORDER and PHASE_ORDER.index(record["phase"]) == PHASE_ORDER.index(previous["phase"]) + 1, "JOURNAL_PHASE_TRANSITION_INVALID", f"{previous['phase']}->{record['phase']}")
+        else: _assert(record["phase"] == "ROLLED_BACK" and record["rollback_step"] == "ROLLBACK_FACTS_VERIFIED", "JOURNAL_ROLLBACK_TERMINAL_INVALID", record["rollback_step"])
+    authored = record["consumption_binding_state"] == "CONSUMPTION_AUTHORED"
+    if record["phase"] in {"CONSUMPTION_AUTHORED", "COMMITMENT_WRITE_PENDING", "COMMITMENT_COMMITTED", "VERIFIER_VERIFIED", "COMPLETED", "ROLLBACK_REQUIRED", "ROLLED_BACK"}: _assert(authored, "JOURNAL_AUTHORED_CONSUMPTION_REQUIRED", record["phase"])
+    if record["phase"] == "ROLLED_BACK": _assert(record["rollback_step"] == "ROLLBACK_FACTS_VERIFIED" and authored, "JOURNAL_ROLLED_BACK_FACTS_INVALID", "terminal rollback")
+    elif record["phase"] != "ROLLBACK_REQUIRED": _assert(record["rollback_step"] == "NONE", "JOURNAL_ROLLBACK_STEP_OUTSIDE_ROLLBACK", record["rollback_step"])
+
+def validate_protected_result(record: dict[str, Any]) -> None:
+    check_schema(record, "protected_result"); validate_primitive_fields(record); reason=record["reason_code"]; state=record["result_state"]; code=record["exit_code"]
+    if reason in {"OK", "ROLLBACK_OK", "IDEMPOTENT_OK", "INVALID_REQUEST"}:
+        expected_state={"OK":"COMPLETED","ROLLBACK_OK":"ROLLED_BACK","IDEMPOTENT_OK":"IDEMPOTENT_TERMINAL","INVALID_REQUEST":"NOT_RUN"}[reason]; expected_code=40 if reason=="INVALID_REQUEST" else 0; _assert((state,code)==(expected_state,expected_code), "PROTECTED_RESULT_REASON_STATE_MISMATCH", reason)
+        if reason=="OK": _assert(record["verified"] is True and record["verified_scope"]=="KEY_VERIFIER" and record["write_dispatched"] is True and record["observed_transition"] is True, "PROTECTED_OK_TRANSITION_INVALID", "successful work must be verified and observed")
+        elif reason=="ROLLBACK_OK": _assert(record["verified"] is None and record["verified_scope"]=="NONE" and record["write_dispatched"] is True and record["observed_transition"] is True, "PROTECTED_ROLLBACK_TRANSITION_INVALID", "rollback is a physical transition")
+        elif reason=="IDEMPOTENT_OK": _assert(type(record["verified"]) is bool and record["write_dispatched"] is False and record["observed_transition"] is False and ((record["verified_scope"]=="KEY_VERIFIER") == record["verified"]), "PROTECTED_IDEMPOTENT_TRANSITION_INVALID", "no write; scope follows terminal verification")
+        else: _assert(record["verified"] is None and record["verified_scope"]=="NONE" and record["write_dispatched"] is False and record["observed_transition"] is False, "PROTECTED_INVALID_REQUEST_TRANSITION_INVALID", "bad request zero write")
+        _assert(record["recovery_required"] is False and record["idempotent_replay"] is (reason=="IDEMPOTENT_OK"), "PROTECTED_RESULT_AUX_FLAGS_INVALID", reason)
+    else:
+        _assert(code==30 and state=="FAIL" and record["verified"] is None and record["verified_scope"]=="NONE", "PROTECTED_FAIL_MAPPING_INVALID", reason); _assert(not (record["observed_transition"] is True and record["write_dispatched"] is False), "PROTECTED_OBSERVED_WITHOUT_DISPATCH_INVALID", "cannot observe transition with zero dispatch"); _assert(record["idempotent_replay"] is False, "PROTECTED_FAIL_IDEMPOTENT_FLAG_INVALID", reason)
+        if reason=="RECOVERY_REQUIRED": _assert(record["recovery_required"] is True, "PROTECTED_RECOVERY_REQUIRED_FLAG_MISSING", reason)
+    if "key_material_changed" in record: _assert(record["key_material_changed"] is False, "PROTECTED_KEY_MATERIAL_CHANGED", "r3 proof does not change K")
+
+def validate_record(record: Any, record_type: str, *, context: ValidationContext | dict[str, Any] | None = None) -> None:
+    check_schema(record, record_type)
+    if record_type == "owner_trusted_backup_logical_payload": validate_logical_payload(record); return
+    validate_primitive_fields(record)
+    if record_type == "owner_trusted_backup_registry": validate_registry(record, context=context)
+    elif record_type == "owner_trusted_backup_wrapped_payload": validate_wrapped_payload(record)
+    elif record_type == "artifact_pins": validate_artifact_pins(record, context=context)
+    elif record_type == "owner_trusted_backup_custody_audit_entry": validate_audit(record, context=context)
+    elif record_type == "owner_backup_key_custody_evidence": _assert(record["issued_at"] < record["valid_until"], "CUSTODY_WINDOW_INVALID", "issued_at < valid_until")
+    elif record_type == "owner_pre_r1_authorization_decision": validate_authorization(record, context=context)
+    elif record_type == "owner_authorization_nonce_ledger_entry": validate_nonce_ledger(record, context=context)
+    elif record_type == "authorization_decision_use_record": validate_state_use(record, context=context)
+    elif record_type == "trust_consumption_record": validate_trust_consumption(record, context=context)
+    elif record_type == "protected_pre_r1_key_upgrade_journal": validate_journal(record, context=context)
+    elif record_type == "protected_result": validate_protected_result(record)
+    elif record_type == "owner_backup_recovery_nonce_ledger_entry":
+        ctx=_ctx(context,keys=("cross_ledger_fingerprints","existing_recovery_claim_raw")); _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required"); _assert(record["nonce_fingerprint"] not in ctx.cross_ledger_fingerprints, "NONCE_LEDGER_FINGERPRINT_REPLAY", "cross-ledger recovery fingerprint repeated")
+        if ctx.existing_recovery_claim_raw is not None: _assert(ctx.existing_recovery_claim_raw==canonical_v1_bytes(record),"CONSUMPTION_CONFLICT","same nonce path exact raw only")
+    elif record_type == "owner_trusted_backup_recovery_record":
+        ctx=_ctx(context,keys=("now","cross_ledger_fingerprints")); _assert(ctx.now is not None,"RECOVERY_TIME_CONTEXT_REQUIRED","now"); _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required"); _assert(record["recovery_authorization_nonce_sha256"] == recovery_nonce_sha(record["recovery_authorization_nonce"]), "RECOVERY_NONCE_SHA_INVALID", "sha"); _assert(nonce_fingerprint(record["recovery_authorization_nonce"]) not in ctx.cross_ledger_fingerprints,"NONCE_LEDGER_FINGERPRINT_REPLAY","recovery nonce reused in authorization ledger"); _assert(record["authorized_at"] <= ctx.now,"RECOVERY_TIME_ORDER_INVALID","authorized_at > now")
+    elif record_type in {"owner_trusted_backup_manifest", "owner_trusted_backup_creation_receipt", "owner_backup_lineage_entry"}:
+        gen=record["backup_rotation_generation"]; prev=record["previous_backup_fact_id"] is not None and record["previous_backup_manifest_sha256"] is not None; _assert((gen==1 and not prev) or (gen>1 and prev),"LINEAGE_PREVIOUS_GENERATION_MISMATCH",str(gen))
+        if record_type=="owner_trusted_backup_creation_receipt": mapping={"PRE_R1_KEY_UPGRADE":"PRE_R1_KEY_WITHOUT_VERIFIER","LEGACY_90C_MIGRATION":"LEGACY_90C_MIGRATION"}; _assert(record["subject_kind"]==mapping[record["backup_purpose"]],"RECEIPT_PURPOSE_SUBJECT_KIND_MISMATCH",record["backup_purpose"])
+        if "artifact_copy_pins" in record: _assert(copy_set_digest(record["artifact_copy_pins"])==record["copy_set_digest"],"COPY_SET_DIGEST_INVALID","digest"); _assert(all(row["custody_audit_entry_ref_token"]==record["artifact_copy_pins"][0]["custody_audit_entry_ref_token"] for row in record["artifact_copy_pins"]),"COPY_CUSTODY_AUDIT_IDENTITY_SPLIT","copies disagree")
+    elif record_type == "owner_trusted_backup_retirement_record":
+        ctx=_ctx(context,keys=("now","fact_copy_ids","prior_retire")); _assert(ctx.now is not None,"RETIREMENT_TIME_CONTEXT_REQUIRED","now"); _assert(record["recorded_at"] >= record["retention_not_before"] and ctx.now >= record["retention_not_before"], "RETIREMENT_BEFORE_RETENTION", "retention")
+        if record["action"]=="DESTROY_COPY": _assert(record["copy_id"] in ctx.fact_copy_ids and ctx.prior_retire,"RETIREMENT_DESTROY_COPY_AUTHORITY_INVALID","copy membership/prior retire")
+    elif record_type == "pre_r1_key_upgrade_proof":
+        _assert("authorization_evidence_byte_length" not in record,"OLD_AUTH_LENGTH_ALIAS_FORBIDDEN","authorization_evidence_byte_length"); _assert(record["source_snapshot_at"] <= record["verified_at"] < record["not_after"],"PROOF_TIME_ORDER_INVALID","cutoff"); validate_artifact_pins(record["artifact_pins"],context=context)
+    elif record_type=="migration_backup_evidence":
+        _assert("authorization_evidence_byte_length" not in record and "authorization_evidence_sha256" not in record,"OLD_AUTH_ALIAS_FORBIDDEN","legacy authorization names")
+        if context is not None: validate_artifact_pins(record["artifact_pins"],context=context)
+
+def validate_canonical_raw(raw: bytes, record_type: str, *, context: ValidationContext | dict[str, Any] | None = None) -> dict[str, Any]:
     record = parse_json(raw)
     _assert(canonical_v1_bytes(record) == raw, "CANONICAL_V1_MISMATCH", "raw bytes are not canonical V1")
-    validate_record(record, record_type)
+    validate_record(record, record_type, context=context)
     return record

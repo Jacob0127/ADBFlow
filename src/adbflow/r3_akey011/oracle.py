@@ -7,7 +7,8 @@ or device behavior.
 from __future__ import annotations
 from typing import Any, Callable
 from .canonical import (ValidationFailure, canonical_v1_bytes, domain_hash, is_hex64, is_uuid,
-    parse_der_ecdsa_signature, sha256_hex, strict_b64url_decode, utc_time, validate_t_relroot)
+    parse_der_ecdsa_signature, parse_json, sha256_hex, strict_b64url_decode, utc_time,
+    validate_ec_p256_spki, validate_rsa3072_spki, validate_t_relroot)
 from .synthetic import verify_synthetic
 
 ORACLE_SCOPE = "TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_PRODUCTION_AUTHORITY"
@@ -176,6 +177,108 @@ def recovery_pair_ok(claim: dict[str, Any], recovery: dict[str, Any]) -> bool:
 def canonical_self_hash_forbidden(record: dict[str, Any]) -> bool:
     return not (set(record) & {"self_sha256", "record_sha256", "own_raw_sha256"})
 
+def registry_key_derivation_ok(record: dict[str, Any]) -> bool:
+    try:
+        active = {entry["anchor_kind"]: entry for entry in record["entries"] if entry.get("status") == "ACTIVE"}
+        admin, source, wrap = active["OWNER_ADMIN"], active["BACKUP_SOURCE"], active["WRAP_KEY"]
+        role_ok = (admin.get("key_usage") == "OWNER_ADMIN_REGISTRY_AND_CEREMONY_SIGNING_ONLY" and source.get("key_usage") == "BACKUP_SOURCE_MANIFEST_RECEIPT_SIGNING_ONLY" and wrap.get("key_usage") == "WRAP_KEY_DEK_UNWRAP_ONLY" and all(active[kind].get("private_key_exportable") is False and active[kind].get("private_key_readable_by_runtime") is False for kind in ("OWNER_ADMIN","BACKUP_SOURCE","WRAP_KEY")))
+        issuer = next(entry for entry in record["entries"] if entry.get("anchor_kind") == "ISSUER")
+        issuer_null = all(issuer.get(field) is None for field in ("owner_source_key_id","owner_admin_key_id","owner_wrap_key_id","custody_evidence_id","custody_evidence_byte_length","custody_evidence_sha256","key_usage","key_protection_profile","private_key_exportable","private_key_readable_by_runtime"))
+        return (role_ok and issuer_null and admin["owner_admin_key_id"] == sha256_hex(validate_ec_p256_spki(admin["owner_admin_key_der_spki_b64url"])) and
+                source["owner_source_key_id"] == sha256_hex(validate_ec_p256_spki(source["owner_source_key_der_spki_b64url"])) and
+                wrap["owner_wrap_key_id"] == sha256_hex(validate_rsa3072_spki(wrap["owner_wrap_public_key_der_spki_b64url"])) and
+                len({admin["owner_admin_key_id"], source["owner_source_key_id"], wrap["owner_wrap_key_id"]}) == 3)
+    except Exception:
+        return False
+
+def logical_payload_ok(record: dict[str, Any]) -> bool:
+    try:
+        if "key_material_b64url" in record:
+            raw = strict_b64url_decode(record["key_material_b64url"], 32)
+            return (record.get("backup_purpose") == "PRE_R1_KEY_UPGRADE" and "legacy_raw_b64url" not in record and
+                    record.get("key_sha256") == sha256_hex(raw) and record.get("subject_original_sha256") == sha256_hex(raw) and
+                    record.get("subject_original_byte_length") == 32 and record.get("key_byte_length") == 32)
+        if not {"key_material_b64url", "key_sha256", "key_byte_length"} & set(record):
+            raw = strict_b64url_decode(record["legacy_raw_b64url"])
+            return (record.get("backup_purpose") == "LEGACY_90C_MIGRATION" and
+                    record.get("subject_original_sha256") == sha256_hex(raw) and record.get("subject_original_byte_length") == len(raw))
+        return False
+    except Exception:
+        return False
+
+def protected_result_ok(record: dict[str, Any]) -> bool:
+    reason = record.get("reason_code"); state = record.get("result_state"); code = record.get("exit_code")
+    verified = record.get("verified"); scope = record.get("verified_scope"); dispatched = record.get("write_dispatched")
+    observed = record.get("observed_transition")
+    mapping = {"OK": (0, "COMPLETED"), "ROLLBACK_OK": (0, "ROLLED_BACK"), "IDEMPOTENT_OK": (0, "IDEMPOTENT_TERMINAL"), "INVALID_REQUEST": (40, "NOT_RUN")}
+    if reason in mapping:
+        if (code, state) != mapping[reason]: return False
+        if reason == "OK": return verified is True and scope == "KEY_VERIFIER" and dispatched is True and observed is True and record.get("recovery_required") is False and record.get("idempotent_replay") is False
+        if reason == "ROLLBACK_OK": return verified is None and scope == "NONE" and dispatched is True and observed is True and record.get("recovery_required") is False and record.get("idempotent_replay") is False
+        if reason == "IDEMPOTENT_OK": return type(verified) is bool and scope == ("KEY_VERIFIER" if verified else "NONE") and dispatched is False and observed is False and record.get("recovery_required") is False and record.get("idempotent_replay") is True
+        return verified is None and scope == "NONE" and dispatched is False and observed is False and record.get("recovery_required") is False and record.get("idempotent_replay") is False
+    if reason not in {"MODE_NOT_ALLOWED","BACKUP_SOURCE_NOT_FOUND","BACKUP_SOURCE_AMBIGUOUS","BACKUP_VERIFICATION_FAILED","OWNER_TRUST_CONFIGURATION_INVALID","STATE_INTEGRITY_FAILURE","CONSUMPTION_CONFLICT","ROLLBACK_NOT_ALLOWED","RECOVERY_REQUIRED","INTERNAL_ERROR"}:
+        return False
+    if (code, state, verified, scope) != (30, "FAIL", None, "NONE") or record.get("idempotent_replay") is not False: return False
+    if observed is True and dispatched is False: return False
+    return (record.get("recovery_required") is True) if reason == "RECOVERY_REQUIRED" else isinstance(record.get("recovery_required"), bool)
+
+def audit_ok(record: dict[str, Any], *, previous: tuple[dict[str, Any], bytes] | None, expected_anchor: str | None,
+             expected_admin: str | None, expected_lineage: str | None = None) -> bool:
+    try:
+        if not is_uuid(record.get("audit_entry_id")) or record.get("owner_source_anchor_id") != expected_anchor or record.get("owner_admin_key_id") != expected_admin: return False
+        if expected_lineage is not None and "backup_lineage_id" in record and record.get("backup_lineage_id") != expected_lineage: return False
+        if not verify_synthetic(record, "owner_admin_signature_b64url", "OWNER_ADMIN", "adbflow.owner_trusted_backup.custody_audit_entry.v1"): return False
+        seq = record.get("audit_sequence")
+        if seq == 1: return previous is None and record.get("previous_audit_entry_ref_token") is None and record.get("previous_audit_entry_sha256") is None
+        if previous is None or not isinstance(seq, int) or seq < 2: return False
+        prior, raw = previous
+        return (prior.get("owner_source_anchor_id") == expected_anchor and prior.get("owner_admin_key_id") == expected_admin and (expected_lineage is None or "backup_lineage_id" not in prior or prior.get("backup_lineage_id") == expected_lineage) and
+                prior.get("audit_sequence") == seq - 1 and record.get("previous_audit_entry_ref_token") == "r3audit:" + prior.get("audit_entry_id", "") and
+                record.get("previous_audit_entry_sha256") == sha256_hex(raw) and canonical_v1_bytes(prior) == raw)
+    except Exception:
+        return False
+
+def artifact_pins_semantic_ok(pins: dict[str, Any], audit_raw_by_ref: dict[str, bytes], *, expected_anchor: str | None,
+                              expected_admin: str | None) -> bool:
+    try:
+        rows = pins["artifact_copy_pins"]
+        if not copy_pins_ok(rows) or copy_digest(rows) != pins["copy_set_digest"]: return False
+        top = pins["custody_audit_entry_ref_token"]
+        if any(row["custody_audit_entry_ref_token"] != top for row in rows): return False
+        raw = audit_raw_by_ref[top]; audit = parse_json(raw)
+        if len(raw) != pins["audit_entry_byte_length"] or sha256_hex(raw) != pins["audit_entry_sha256"]: return False
+        return audit_ok(audit, previous=None, expected_anchor=expected_anchor, expected_admin=expected_admin) and audit.get("audit_action") == "BACKUP_CREATED"
+    except Exception:
+        return False
+
+def state_use_replay_ok(existing_raw: bytes | None, record: dict[str, Any]) -> bool:
+    fields={"record_type","schema_version","contract_id","authorization_decision_token_sha256","authorization_decision_id","authorization_record_id","journal_id","actor_binding_digest","state_root_binding_digest","installation_binding_digest","authority_epoch_state","authority_epoch_pin","owner_admin_key_id","owner_trust_registry_id","owner_trust_registry_sha256","used_at","never_public"}
+    try: return set(record)==fields and state_use_shape_ok(record) and utc_time(record.get("used_at","")) is not None and (existing_raw is None or existing_raw == canonical_v1_bytes(record))
+    except Exception: return False
+
+def trust_consumption_ok(record: dict[str, Any], subject_raw: bytes | None, existing_raw: bytes | None) -> bool:
+    if subject_raw is None: return False
+    try:
+        subject = parse_json(subject_raw); expected = {"PRE_R1_KEY_UPGRADE_PROOF":"pre_r1_key_upgrade_proof","MIGRATION_BACKUP_EVIDENCE":"migration_backup_evidence"}[record["subject_kind"]]
+        mapping = {("PRE_R1_KEY_UPGRADE_PROOF","R1_KEY_COMMITMENT_UPGRADE","EXACT_PRE_R1_PROOF_JSON_V1_BYTES_SHA256"), ("MIGRATION_BACKUP_EVIDENCE","LEGACY_2_0_MIGRATION","EXACT_BACKUP_EVIDENCE_JSON_V1_BYTES_SHA256")}
+        return ((record["subject_kind"],record["operation_kind"],record["subject_digest_input"]) in mapping and subject.get("record_type")==expected and len(subject_raw)==record["subject_raw_byte_length"] and sha256_hex(subject_raw)==record["subject_raw_sha256"] and record.get("rollback_releases_consumption") is False and "authorization_evidence_byte_length" not in record and (existing_raw is None or existing_raw==canonical_v1_bytes(record)))
+    except Exception:
+        return False
+
+def nonce_ledger_full_ok(record: dict[str, Any], *, previous: tuple[dict[str, Any], bytes] | None,
+                          prefix: list[tuple[dict[str, Any], bytes]], cross_fingerprints: set[str]) -> bool:
+    seq = record.get("ledger_sequence")
+    if type(seq) is not int or seq < 1 or len(prefix) != seq - 1: return False
+    if seq == 1:
+        if previous is not None or prefix or record.get("previous_ledger_entry_path") is not None or record.get("previous_ledger_entry_sha256") is not None: return False
+    else:
+        if previous is None or not prefix or prefix[-1] != previous or previous[0].get("ledger_sequence") != seq - 1: return False
+        prior, raw = previous
+        if record.get("previous_ledger_entry_path") != f"owner-authorization/nonces/{prior.get('decision_nonce_sha256')}.json" or record.get("previous_ledger_entry_sha256") != sha256_hex(raw): return False
+    if record.get("nonce_fingerprint") in cross_fingerprints or record.get("nonce_fingerprint") in {item.get("nonce_fingerprint") for item, _ in prefix}: return False
+    return nonce_ledger_chain_ok(prefix + [(record, canonical_v1_bytes(record))])
+
 RULES: dict[str, Callable[..., bool]] = {
     "allowed_purposes": allowed_purposes_ok, "der_signature": sig_der_ok, "ciphertext": ciphertext_ok,
     "copy_pins": copy_pins_ok, "relroot": relroot_ok, "c05_policy": c05_policy_ok,
@@ -183,7 +286,50 @@ RULES: dict[str, Callable[..., bool]] = {
     "authorization_replay": authorization_replay_ok, "state_use_shape": state_use_shape_ok,
     "lineage_chain": lineage_chain_ok, "retirement": retirement_ok, "recovery_pair": recovery_pair_ok,
     "canonical_self_hash": canonical_self_hash_forbidden,
+    "registry_key_derivation": registry_key_derivation_ok, "logical_payload": logical_payload_ok,
+    "protected_result": protected_result_ok, "state_use_replay": state_use_replay_ok,
+    "trust_consumption": trust_consumption_ok, "nonce_ledger_full": nonce_ledger_full_ok,
 }
 
 def evaluate(rule: str, *args: Any, **kwargs: Any) -> bool:
     return bool(RULES[rule](*args, **kwargs))
+
+def wrapped_payload_ok(record: dict[str, Any]) -> bool:
+    try:
+        nonce=strict_b64url_decode(record.get("nonce_b64url"),12); dek=strict_b64url_decode(record.get("wrapped_dek_b64url"),384)
+        tag=strict_b64url_decode(record.get("tag_b64url"),16); cipher=strict_b64url_decode(record.get("ciphertext_b64url"))
+        return len(nonce)==12 and len(dek)==384 and len(tag)==16 and type(record.get("logical_payload_byte_length")) is int and len(cipher)==record["logical_payload_byte_length"]
+    except Exception: return False
+
+def custody_evidence_ok(record: dict[str, Any]) -> bool:
+    try:
+        return record.get("private_key_exportable") is False and record.get("private_key_readable_by_runtime") is False and utc_time(record.get("issued_at","")) < utc_time(record.get("valid_until",""))
+    except Exception: return False
+
+def decision_ok(record: dict[str, Any], now: str) -> bool:
+    try:
+        return verify_synthetic(record,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_backup.authorization_decision.v1") and utc_time(record.get("issued_at","")) <= utc_time(now) < utc_time(record.get("expires_at",""))
+    except Exception: return False
+
+def oracle_record_ok(record_type: str, record: dict[str, Any], context: dict[str, Any] | None = None) -> bool:
+    """Dispatch independently implemented semantic rules used by executable vectors."""
+    c = context or {}
+    if record_type == "owner_trusted_backup_registry":
+        try:
+            now=utc_time(c["now"])
+            return registry_key_derivation_ok(record) and all(entry.get("status")!="ACTIVE" or utc_time(entry.get("active_from",""))<=now<utc_time(entry.get("active_until","")) for entry in record.get("entries",[]))
+        except Exception: return False
+    if record_type == "owner_backup_key_custody_evidence": return custody_evidence_ok(record)
+    if record_type == "owner_trusted_backup_wrapped_payload": return wrapped_payload_ok(record)
+    if record_type == "owner_trusted_backup_logical_payload": return logical_payload_ok(record)
+    if record_type == "protected_result": return protected_result_ok(record)
+    if record_type == "owner_trusted_backup_custody_audit_entry": return audit_ok(record,previous=c.get("previous_audit"),expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id"),expected_lineage=c.get("expected_lineage_id"))
+    if record_type == "artifact_pins": return artifact_pins_semantic_ok(record,c.get("custody_audit_raw_by_ref",{}),expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id"))
+    if record_type == "owner_authorization_nonce_ledger_entry": return nonce_ledger_full_ok(record,previous=c.get("previous_nonce_ledger"),prefix=list(c.get("nonce_ledger_chain",())),cross_fingerprints=set(c.get("cross_ledger_fingerprints",())))
+    if record_type == "owner_pre_r1_authorization_decision": return decision_ok(record,c.get("now",""))
+    if record_type == "authorization_decision_use_record": return state_use_replay_ok(c.get("existing_state_use_raw"),record)
+    if record_type == "trust_consumption_record": return trust_consumption_ok(record,c.get("subject_raw_by_ref",{}).get(record.get("subject_id")),c.get("existing_consumption_raw"))
+    if record_type == "owner_trusted_backup_retirement_record": return retirement_ok(record,now=c.get("now",""),fact_copy_ids=c.get("fact_copy_ids"),prior_retire=c.get("prior_retire",False))
+    if record_type == "owner_backup_lineage_entry":
+        return isinstance(record.get("backup_rotation_generation"),int) and ((record.get("backup_rotation_generation")==1 and record.get("previous_backup_fact_id") is None and record.get("previous_backup_manifest_sha256") is None) or (record.get("backup_rotation_generation",0)>1 and record.get("previous_backup_fact_id") is not None and record.get("previous_backup_manifest_sha256") is not None))
+    return False

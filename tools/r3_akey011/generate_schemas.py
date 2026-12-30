@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.0.schema.json"
+OUT = ROOT / "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.1.schema.json"
 CONTRACT = "adbflow-phase1-v2-hardened-r3"
 VERSION = "2.3"
 TOOL = "r3"
@@ -139,16 +139,18 @@ manifest = {
 }
 record("owner_trusted_backup_manifest", manifest, required=sorted(set(manifest) - PRE - LEG), extra=[
     {"if": {"properties": {"backup_purpose": const("PRE_R1_KEY_UPGRADE")}, "required": ["backup_purpose"]},
-     "then": {"required": sorted(PRE), "properties": {"subject_kind": const("PRE_R1_KEY_WITHOUT_VERIFIER")}}},
+     "then": {"required": sorted(PRE), "properties": {"subject_kind": const("PRE_R1_KEY_WITHOUT_VERIFIER")},
+              "allOf": [{"not": {"anyOf": [{"required": [field]} for field in sorted(LEG)]}}]}},
     {"if": {"properties": {"backup_purpose": const("LEGACY_90C_MIGRATION")}, "required": ["backup_purpose"]},
-     "then": {"required": sorted(LEG), "properties": {"subject_kind": const("LEGACY_90C_MIGRATION")}}},
+     "then": {"required": sorted(LEG), "properties": {"subject_kind": const("LEGACY_90C_MIGRATION")},
+              "allOf": [{"not": {"anyOf": [{"required": [field]} for field in sorted(PRE)]}}]}},
 ])
 
 logical = {**common("owner_trusted_backup_logical_payload"), "backup_fact_id": ref("T_UUID"),
     "backup_purpose": enum("PRE_R1_KEY_UPGRADE", "LEGACY_90C_MIGRATION"), "subject_original_byte_length": ref("T_POS_INT"),
     "subject_original_sha256": ref("T_HEX64"), "never_public": const(True)}
-record("logical_payload_pre_r1", {**logical, "key_byte_length": const(32), "key_material_b64url": ref("T_B64URL32"), "key_sha256": ref("T_HEX64")})
-record("logical_payload_legacy", {**logical, "legacy_raw_b64url": ref("T_B64URL_BYTES")})
+record("logical_payload_pre_r1", {**logical, "backup_purpose": const("PRE_R1_KEY_UPGRADE"), "key_byte_length": const(32), "key_material_b64url": ref("T_B64URL32"), "key_sha256": ref("T_HEX64")})
+record("logical_payload_legacy", {**logical, "backup_purpose": const("LEGACY_90C_MIGRATION"), "legacy_raw_b64url": ref("T_B64URL_BYTES")})
 add("owner_trusted_backup_logical_payload", {"oneOf": [ref("logical_payload_pre_r1"), ref("logical_payload_legacy")]})
 
 record("owner_trusted_backup_wrapped_payload", {
@@ -209,7 +211,12 @@ receipt = {
     "retire_requires_owner_confirmation": const(True), "destruction_authority": const("OWNER_OFFLINE_AUDITED_DESTRUCTION_ONLY"),
     "owner_recovery_policy": RULE_POLICY, "owner_source_signature_b64url": ref("T_SIG_DER_B64URL"), "never_public": const(True),
 }
-record("owner_trusted_backup_creation_receipt", receipt)
+record("owner_trusted_backup_creation_receipt", receipt, extra=[
+    {"if": {"properties": {"backup_purpose": const("PRE_R1_KEY_UPGRADE")}, "required": ["backup_purpose"]},
+     "then": {"properties": {"subject_kind": const("PRE_R1_KEY_WITHOUT_VERIFIER")}}},
+    {"if": {"properties": {"backup_purpose": const("LEGACY_90C_MIGRATION")}, "required": ["backup_purpose"]},
+     "then": {"properties": {"subject_kind": const("LEGACY_90C_MIGRATION")}}},
+])
 
 # Four closed registry roles.
 COMMON_ENTRY = {"anchor_id": ref("T_UUID"), "owner_actor_binding_digest": ref("T_HEX64"),
@@ -654,7 +661,7 @@ add("protected_result", {**obj(protected, required=[key for key in protected if 
 bundle = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://adbflow.invalid/contracts/r3-akey011/v0.4.0/r3-akey011-v0.4.0.schema.json",
-    "title": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0 closed machine schemas",
+    "title": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.1 closed machine schemas",
     "description": "DRAFT_FOR_QA_REVIEW. Candidate semantics only; not frozen, not runtime authorization. TEST_ONLY synthetic evidence; no real key/CNG/TPM/RSA/AES/ACL/durability authority.",
     "x-adbflow-base-commit": "6dea75f225b86252130b02be914828727a85187a",
     "x-adbflow-status": "DRAFT_FOR_QA_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",

@@ -1,64 +1,38 @@
 #!/usr/bin/env python3
-"""Write the machine index of synthetic positive/negative vectors."""
+"""Generate replayable v0.4.1 TEST_ONLY vector data."""
 from __future__ import annotations
-import json
+import json, sys
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "tests/r3_akey011/vectors.json"
-rows = []
-def add(prefix, count, category, test, scenarios):
-    assert len(scenarios) == count
-    for index, (scenario, expected) in enumerate(scenarios, 1):
-        rows.append({"id": f"{prefix}-{index:03d}", "category": category, "test_method": test,
-                     "scenario": scenario, "expected": expected})
-add("VEC-P", 12, "primitive_and_policy", "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05", [
-    ("canonical UTF-8 sorted object","ACCEPT"),("duplicate JSON key","REJECT"),("NaN JSON constant","REJECT"),
-    ("allowed_purposes exact ascending","ACCEPT"),("allowed_purposes reversed","REJECT"),("allowed_purposes subset","REJECT"),
-    ("allowed_purposes duplicate","REJECT"),("allowed_purposes extra value","REJECT"),("relroot legal nested","ACCEPT"),
-    ("relroot reserved name CON","REJECT"),("relroot traversal segment","REJECT"),("relroot trailing dot/Unicode","REJECT")])
-add("VEC-W", 12, "wrapped_ciphertext", "test_04_wrapped_ciphertext", [
-    ("canonical ciphertext exact plaintext length","ACCEPT"),("ciphertext padding","REJECT"),("ciphertext length plus one","REJECT"),
-    ("ciphertext truncated","REJECT"),("ciphertext illegal character","REJECT"),("ciphertext non-zero unused bits","REJECT"),
-    ("tag illegal base64url","REJECT"),("tag exactly 16 raw bytes","ACCEPT"),("nonce exactly 12 raw bytes","ACCEPT"),
-    ("wrapped DEK exactly 384 raw bytes","ACCEPT"),("wrapped DEK padded","REJECT"),("tag not counted in ciphertext length","ACCEPT")])
-add("VEC-R", 12, "registry_custody", "test_05_registry_roles_and_mutations/test_06_custody_evidence", [
-    ("four roles closed and one ACTIVE each","ACCEPT"),("P-256 admin and source distinct","ACCEPT"),("RSA-3072 wrap point/key size","ACCEPT"),
-    ("ISSUER key/custody fields null","ACCEPT"),("owner-readable private key flag","REJECT"),("exportable private key flag","REJECT"),
-    ("reuse admin/source key id","REJECT"),("additional ISSUER custody field","REJECT"),("duplicate active BACKUP_SOURCE","REJECT"),
-    ("invalid active window","REJECT"),("top admin SPKI differs from entry","REJECT"),("custody issued_at equals valid_until","REJECT")])
-add("VEC-A", 10, "artifact_pins_audit", "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain", [
-    ("two sorted copy pins exact digest","ACCEPT"),("old durable_copies alias","REJECT"),("old audit_entry_ref_token alias","REJECT"),
-    ("missing custody audit token","REJECT"),("copies reversed","REJECT"),("two PRIMARY roles","REJECT"),
-    ("auth legacy length alias on pins","REJECT"),("audit genesis sequence 1 previous null","ACCEPT"),("audit sequence 2 previous raw pin exact","ACCEPT"),
-    ("audit sequence gap 3 after 1","REJECT")])
-add("VEC-N", 10, "nonce_state_replay", "test_11_nonce_state_use_replay", [
-    ("nonce fingerprint formula","ACCEPT"),("nonce ledger genesis","ACCEPT"),("nonce ledger sequence 2 previous path/SHA","ACCEPT"),
-    ("nonce fingerprint tampered","REJECT"),("nonce previous SHA tampered","REJECT"),("same raw/record replay","ACCEPT"),
-    ("different record same path conflict","REJECT"),("cross-ledger fingerprint duplicate","REJECT"),("PINNED epoch nonnegative integer","ACCEPT"),
-    ("UNINITIALIZED epoch non-null pin","REJECT")])
-add("VEC-D", 8, "der_signature", "test_09_der_and_synthetic_domain", [
-    ("canonical DER r/s positive","ACCEPT"),("empty signature","REJECT"),("base64url padding","REJECT"),
-    ("raw IEEE P1363 or short TLV","REJECT"),("truncated DER","REJECT"),("synthetic exact domain verified","ACCEPT"),
-    ("synthetic changed bytes rejected","REJECT"),("synthetic wrong domain rejected","REJECT")])
-add("VEC-LI", 6, "lineage_authority", "test_12_lineage_authoritative_max", [
-    ("generation 1 previous null","ACCEPT"),("generation 2 previous fact/manifest exact","ACCEPT"),("continuous chain max=2 next=3","ACCEPT"),
-    ("previous fact points orphan","REJECT"),("generation gap or duplicate","REJECT"),("empty lineage authoritative next=1","ACCEPT")])
-add("VEC-T", 6, "retirement", "test_13_retirement_mapping_retention", [
-    ("RETIRE_FACT exact confirmation null copy","ACCEPT"),("DESTROY_COPY exact confirmation/copy","ACCEPT"),("wrong confirmation for action","REJECT"),
-    ("before retention","REJECT"),("destroy without prior retire","REJECT"),("destroy copy not in fact pins","REJECT")])
-add("VEC-RC", 6, "recovery_nonce", "test_14_recovery_nonce_and_domains", [
-    ("signed claim and recovery exact fields","ACCEPT"),("nonce SHA and shared fingerprint formulas","ACCEPT"),("tampered new fact","REJECT"),
-    ("tampered fingerprint","REJECT"),("different claim raw replay","REJECT"),("recovery nonce SHA mismatch","REJECT")])
-add("VEC-X", 6, "protected_result", "test_15_protected_result_and_names/test_16_self_hash_and_time", [
-    ("INVALID_REQUEST 40 NOT_RUN","ACCEPT"),("INVALID_REQUEST with exit 30","REJECT"),("BACKUP_VERIFICATION_FAILED 30 FAIL","ACCEPT"),
-    ("forbidden recovery boolean key","REJECT"),("self SHA field","REJECT"),("uppercase hash and non-six-microsecond time","REJECT")])
-add("VEC-L", 8, "legacy_migration_and_manifest", "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding", [
-    ("frozen evidence 32 required fields","ACCEPT"),("frozen phases 13","ACCEPT"),("frozen rollback steps 11","ACCEPT"),
-    ("frozen raw roles 24","ACCEPT"),("six authoritative closed roles","ACCEPT"),("old auth name unchanged in frozen bytes","ACCEPT"),
-    ("r3 auth name split/rename and old alias absent","ACCEPT"),("45 IDs + 8 gaps + 5 obligations exact input pins","ACCEPT")])
-vectors = {"kind": "TEST_ONLY_SYNTHETIC_CONTRACT_CANDIDATE_VECTORS", "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0",
-    "not_run": ["real ECDSA/CNG","TPM/provider custody","RSA-OAEP/AES-GCM","Windows ACL","fsync/durability","reparse/ADS/volume","runtime/A74"],
-    "counts": {"total": len(rows), "accept": sum(r["expected"]=="ACCEPT" for r in rows), "reject": sum(r["expected"]=="REJECT" for r in rows)},
-    "vectors": rows}
-OUT.write_text(json.dumps(vectors, ensure_ascii=False, sort_keys=True, indent=2)+"\n", encoding="utf-8", newline="\n")
-print(f"wrote {len(rows)} TEST_ONLY vectors: {vectors['counts']}")
+ROOT=Path(__file__).resolve().parents[2]; sys.path.insert(0,str(ROOT/"src"))
+from adbflow.r3_akey011.synthetic import synthetic_sign
+rows=[]
+def rec(family,fixture,mutations,expected,error):
+    idx=sum(1 for row in rows if row["family"]==family)+1
+    rows.append({"id":f"V041-{family}-{idx:03d}","family":family,"fixture":fixture,"exact_mutation":mutations,"expected":expected,"expected_reason_or_error":error,"assertions":["shipped_validator_matches_expected","independent_oracle_matches_expected"]})
+def prim(family,operation,value,expected,error):
+    rows.append({"id":f"V041-{family}-{sum(1 for row in rows if row['family']==family)+1:03d}","family":family,"fixture":"raw:"+operation,"exact_mutation":{"operation":operation,"input":value},"expected":expected,"expected_reason_or_error":error,"assertions":["primitive_validator","oracle_rule"]})
+def s(path,value): return {"op":"set","path":path,"value":value}
+def d(path): return {"op":"delete","path":path}
+def c(name,*args,**kw):
+    if args: kw["index"]=args[0]
+    return {"op":"call","name":name,**kw}
+for value,exp,name in [(["LEGACY_90C_MIGRATION","PRE_R1_KEY_UPGRADE"],"ACCEPT","EXACT_ASCENDING"),(["PRE_R1_KEY_UPGRADE","LEGACY_90C_MIGRATION"],"REJECT","REVERSED"),(["LEGACY_90C_MIGRATION"],"REJECT","SUBSET"),(["LEGACY_90C_MIGRATION","PRE_R1_KEY_UPGRADE","ALIAS"],"REJECT","EXTRA")]: prim("PURPOSE","allowed_purposes",value,exp,name)
+for value,exp in [("AdbFlow/trust-config","ACCEPT"),("CON","REJECT"),("a/../b","REJECT"),("Lpt9.txt","REJECT"),("a/b.","REJECT"),("a\\b","REJECT"),("雪","REJECT")]: prim("RELROOT","relroot",value,exp,"T_RELROOT_INVALID")
+for text,exp in [('{"a":1,"z":"雪"}',"ACCEPT"),('{"a":1,"a":2}',"REJECT"),('{"a":NaN}',"REJECT")]: prim("CANONICAL","canonical_json",text,exp,"CANONICAL_OR_DUPLICATE_REJECT")
+good_sig=synthetic_sign("OWNER_ADMIN","adbflow.owner_backup.retirement_record.v1",b"synthetic")
+for value,exp,name in [(good_sig,"ACCEPT","CANONICAL_DER"),("","REJECT","EMPTY"),(good_sig+"=","REJECT","PADDING"),("AAAA","REJECT","SHORT"),("MEUCIQAB","REJECT","TRUNCATED")]: prim("DER","der_signature",value,exp,name)
+for value,exp,name in [("cg","ACCEPT","CANONICAL_ONE_BYTE"),("cg==","REJECT","PADDING"),("B","REJECT","UNUSED_BITS"),("!!!!","REJECT","ALPHABET"),("A","REJECT","MOD4_ONE")]: prim("B64URL","b64url_one_byte",value,exp,name)
+for mut,exp,name in [([],"ACCEPT","VALID"),([s(["entries",2,"owner_source_key_id"],"0"*64),c("recompute_anchor",2),c("recompute_registry_binding")],"REJECT","SOURCE_KEY_ID_NOT_DER"),([s(["entries",0,"owner_admin_key_id"],"0"*64),s(["owner_admin_key_id"],"0"*64),c("recompute_anchor",0),c("recompute_registry_binding")],"REJECT","ADMIN_KEY_ID_NOT_DER"),([s(["entries",3,"owner_wrap_key_id"],"0"*64),c("recompute_anchor",3),c("recompute_registry_binding")],"REJECT","WRAP_KEY_ID_NOT_DER"),([s(["entries",1,"active_until"],"2026-12-32T00:00:00.000000Z"),c("recompute_anchor",1),c("recompute_registry_binding")],"REJECT","INVALID_CALENDAR"),([s(["entries",1,"active_from"],"2028-01-01T00:00:00.000000Z"),s(["entries",1,"active_until"],"2029-01-01T00:00:00.000000Z"),c("recompute_anchor",1),c("recompute_registry_binding")],"REJECT","CURRENT_WINDOW_OUTSIDE"),([s(["entries",1,"custody_evidence_id"],"00000999-0000-4000-8000-000000000999")],"REJECT","ISSUER_EXTRA_CUSTODY"),([s(["entries",2,"key_usage"],"WRONG")],"REJECT","ROLE_KEY_USAGE")]: rec("REGISTRY","registry",mut,exp,name)
+for mut,exp,name in [([],"ACCEPT","VALID"),([s(["valid_until"],"2026-12-32T00:00:00.000000Z")],"REJECT","CALENDAR_32"),([s(["valid_until"],"2027-01-01T25:00:00.000000Z")],"REJECT","HOUR_25"),([s(["private_key_exportable"],True)],"REJECT","EXPORTABLE"),([s(["private_key_readable_by_runtime"],True)],"REJECT","READABLE"),([s(["valid_until"],"2026-12-01T00:00:00.000000Z")],"REJECT","EQUAL_WINDOW")]: rec("CUSTODY","custody",mut,exp,name)
+for fixture,mut,exp,name in [("audit_genesis",[],"ACCEPT","GENESIS"),("audit_seq2",[],"ACCEPT","CONTINUOUS"),("audit_seq2",[s(["audit_sequence"],3),c("resign_audit")],"REJECT","GAP"),("audit_seq2",[s(["previous_audit_entry_sha256"],"0"*64),c("resign_audit")],"REJECT","WRONG_RAW_SHA"),("audit_seq2",[s(["previous_audit_entry_ref_token"],"r3audit:ffffffff-0000-4000-8000-00000000ffff"),c("resign_audit")],"REJECT","WRONG_REF"),("audit_seq2",[s(["owner_source_anchor_id"],"0000ffff-0000-4000-8000-00000000ffff"),c("resign_audit")],"REJECT","CROSS_ROOT"),("audit_seq2",[s(["owner_admin_key_id"],"0"*64),c("resign_audit")],"REJECT","CROSS_ADMIN"),("audit_seq2",[s(["backup_lineage_id"],"0000ffff-0000-4000-8000-00000000ffff"),c("resign_audit")],"REJECT","CROSS_LINEAGE"),("audit_genesis",[s(["previous_audit_entry_ref_token"],"r3audit:ffffffff-0000-4000-8000-00000000ffff")],"REJECT","GENESIS_PREVIOUS"),("audit_seq2",[s(["backup_fact_id"],"00000065-0000-4000-8000-000000000065"),s(["audit_action"],"RETIREMENT_RECORDED")],"REJECT","MIXED_BRANCH")]: rec("AUDIT",fixture,mut,exp,name)
+for mut,exp,name in [([],"ACCEPT","VALID"),([s(["artifact_copy_pins",1,"custody_audit_entry_ref_token"],"r3audit:ffffffff-0000-4000-8000-00000000ffff"),c("recompute_copy_set")],"REJECT","AUDIT_IDENTITY_SPLIT"),([{"op":"reverse","path":["artifact_copy_pins"]},c("recompute_copy_set")],"REJECT","COPY_ORDER"),([s(["artifact_copy_pins",1,"copy_role"],"PRIMARY")],"REJECT","TWO_PRIMARY"),([s(["artifact_copy_pins",0,"audit_entry_ref_token"],"r3audit:00000000-0000-4000-8000-000000000000")],"REJECT","OLD_ALIAS"),([s(["audit_entry_sha256"],"0"*64)],"REJECT","AUDIT_RAW_PIN"),([s(["custody_audit_entry_ref_token"],"r3audit:ffffffff-0000-4000-8000-00000000ffff")],"REJECT","TOP_IDENTITY_SPLIT"),([d(["custody_audit_entry_ref_token"])],"REJECT","MISSING_AUDIT_TOKEN")]: rec("PINS","artifact_pins",mut,exp,name)
+for mut,exp,name in [([],"ACCEPT","VALID"),([s(["ciphertext_b64url"],"Y2NjY2M=")],"REJECT","PADDING"),([s(["logical_payload_byte_length"],6)],"REJECT","LENGTH_MISMATCH"),([s(["ciphertext_b64url"],"B")],"REJECT","NONCANONICAL_TAIL"),([s(["tag_b64url"],"!"*22)],"REJECT","TAG_ALPHABET"),([s(["nonce_b64url"],"bm5ubm5ubm5ubm4=")],"REJECT","NONCE_PADDING"),([s(["wrapped_dek_b64url"],"ZA")],"REJECT","DEK_LENGTH"),([d(["tag_b64url"])],"REJECT","MISSING_TAG")]: rec("WRAPPED","wrapped",mut,exp,name)
+for fixture,mut,exp,name in [("logical_pre",[],"ACCEPT","PRE_VALID"),("logical_pre",[s(["backup_purpose"],"LEGACY_90C_MIGRATION")],"REJECT","PRE_WRONG_PURPOSE"),("logical_pre",[s(["key_sha256"],"0"*64)],"REJECT","KEY_SHA_ZERO"),("logical_pre",[s(["key_material_b64url"],"QQ")],"REJECT","KEY_LENGTH"),("logical_legacy",[],"ACCEPT","LEGACY_VALID"),("logical_legacy",[s(["backup_purpose"],"PRE_R1_KEY_UPGRADE")],"REJECT","LEGACY_WRONG_PURPOSE"),("logical_legacy",[s(["key_sha256"],"a"*64)],"REJECT","LEGACY_CARRIES_KEY_SHA"),("logical_legacy",[s(["subject_original_sha256"],"0"*64)],"REJECT","LEGACY_SHA_MISMATCH"),("logical_legacy",[s(["legacy_raw_b64url"],"YQ==")],"REJECT","LEGACY_PADDING")]: rec("LOGICAL",fixture,mut,exp,name)
+for fixture,mut,exp,name in [("nonce1",[],"ACCEPT","GENESIS"),("nonce2",[],"ACCEPT","SEQUENCE2"),("nonce2",[s(["previous_ledger_entry_sha256"],"0"*64),c("resign_nonce")],"REJECT","WRONG_PREV_RAW_SHA"),("nonce2",[s(["previous_ledger_entry_path"],"owner-authorization/nonces/"+"0"*64+".json"),c("resign_nonce")],"REJECT","WRONG_PREV_PATH"),("nonce2",[s(["ledger_sequence"],3),c("resign_nonce")],"REJECT","SEQUENCE_GAP"),("nonce1",[s(["previous_ledger_entry_path"],"owner-authorization/nonces/"+"0"*64+".json"),s(["previous_ledger_entry_sha256"],"0"*64),c("resign_nonce")],"REJECT","GENESIS_PREVIOUS"),("nonce_cross",[],"REJECT","CROSS_LEDGER_FINGERPRINT")]: rec("NONCE",fixture,mut,exp,name)
+for mut,exp,name in [([],"ACCEPT","OK_COMPLETE"),([s(["verified_scope"],"NONE")],"REJECT","OK_SCOPE_NONE"),([s(["verified"],False)],"REJECT","OK_UNVERIFIED"),([s(["write_dispatched"],False)],"REJECT","OK_NO_DISPATCH"),([s(["observed_transition"],False)],"REJECT","OK_NOT_OBSERVED")]: rec("RESULT","protected_ok",mut,exp,name)
+for overrides,exp,name in [({"reason_code":"ROLLBACK_OK","result_state":"ROLLED_BACK","exit_code":0,"verified":None,"verified_scope":"NONE","write_dispatched":True,"observed_transition":True},"ACCEPT","ROLLBACK_OK"),({"reason_code":"ROLLBACK_OK","result_state":"ROLLED_BACK","exit_code":0,"verified":None,"verified_scope":"KEY_VERIFIER","write_dispatched":True,"observed_transition":True},"REJECT","ROLLBACK_SCOPE"),({"reason_code":"IDEMPOTENT_OK","result_state":"IDEMPOTENT_TERMINAL","exit_code":0,"verified":True,"verified_scope":"KEY_VERIFIER","write_dispatched":False,"observed_transition":False,"idempotent_replay":True},"ACCEPT","IDEMPOTENT_OK"),({"reason_code":"IDEMPOTENT_OK","result_state":"IDEMPOTENT_TERMINAL","exit_code":0,"verified":True,"verified_scope":"KEY_VERIFIER","write_dispatched":True,"observed_transition":False,"idempotent_replay":True},"REJECT","IDEMPOTENT_WRITE"),({"reason_code":"INVALID_REQUEST","result_state":"NOT_RUN","exit_code":40,"verified":None,"verified_scope":"NONE","write_dispatched":False,"observed_transition":False},"ACCEPT","INVALID_REQUEST"),({"reason_code":"INVALID_REQUEST","result_state":"NOT_RUN","exit_code":30,"verified":None,"verified_scope":"NONE","write_dispatched":False,"observed_transition":False},"REJECT","INVALID_EXIT"),({"reason_code":"BACKUP_VERIFICATION_FAILED","result_state":"FAIL","exit_code":30,"verified":None,"verified_scope":"NONE","write_dispatched":False,"observed_transition":False},"ACCEPT","FAIL_OK"),({"reason_code":"BACKUP_VERIFICATION_FAILED","result_state":"FAIL","exit_code":30,"verified":True,"verified_scope":"KEY_VERIFIER","write_dispatched":False,"observed_transition":False},"REJECT","FAIL_VERIFIED"),({"reason_code":"RECOVERY_REQUIRED","result_state":"FAIL","exit_code":30,"verified":None,"verified_scope":"NONE","write_dispatched":False,"observed_transition":False,"recovery_required":False},"REJECT","RECOVERY_FLAG"),({"reason_code":"INTERNAL_ERROR","result_state":"FAIL","exit_code":30,"verified":None,"verified_scope":"NONE","write_dispatched":False,"observed_transition":True},"REJECT","OBSERVED_WITHOUT_DISPATCH")]: rec("RESULT","protected_ok",[{"op":"merge","value":overrides}],exp,name)
+for mut,exp,name in [([],"ACCEPT","FRESH"),([s(["authority_epoch_pin"],None)],"REJECT","PINNED_NULL"),([s(["authority_epoch_state"],"UNINITIALIZED_VERIFIED"),s(["authority_epoch_pin"],0)],"REJECT","UNINITIALIZED_PIN"),([s(["used_at"],"2026-12-30T25:00:00.000000Z")],"REJECT","INVALID_HOUR"),([s(["extra"],1)],"REJECT","EXTRA_FIELD"),([],"ACCEPT","EXACT_EXISTING_RAW")]: rec("STATEUSE","state_use_existing" if name=="EXACT_EXISTING_RAW" else "state_use",mut,exp,name)
+for mut,exp,name in [([],"ACCEPT","VALID"),([s(["subject_raw_sha256"],"0"*64)],"REJECT","SUBJECT_SHA"),([s(["subject_raw_byte_length"],999)],"REJECT","SUBJECT_LEN"),([s(["subject_kind"],"MIGRATION_BACKUP_EVIDENCE")],"REJECT","KIND_MAPPING"),([s(["rollback_releases_consumption"],True)],"REJECT","RELEASE_FORBIDDEN"),([s(["authorization_evidence_byte_length"],1)],"REJECT","OLD_AUTH_LENGTH"),([],"REJECT","EXISTING_RAW_CONFLICT")]: rec("CONSUMPTION","consumption_conflict" if name=="EXISTING_RAW_CONFLICT" else "consumption",mut,exp,name)
+out={"kind":"TEST_ONLY_EXECUTABLE_VECTOR_DATA","candidate_id":"ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.1","format":"Each row has fixture/raw input and exact_mutation recipes; vector_runner.py executes every row.","counts":{"total":len(rows),"accept":sum(r["expected"]=="ACCEPT" for r in rows),"reject":sum(r["expected"]=="REJECT" for r in rows)},"not_run":["real cryptography/providers/ACL/durability/runtime/A74"],"vectors":rows}
+(ROOT/"tests/r3_akey011/vectors-v0.4.1.json").write_text(json.dumps(out,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8",newline="\n")
+print(f"wrote {len(rows)} executable vectors: {out['counts']}")

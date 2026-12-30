@@ -49,7 +49,8 @@ def copy_pins(fact: str=FACT, payload: bytes=b"payload") -> list[dict[str,Any]]:
     return rows
 def copy_digest(rows:list[dict[str,Any]])->str:
     return domain_hash("adbflow.owner_backup.copy_set.v1",canonical_v1_bytes(rows))
-def artifact_pins(fact:str=FACT,payload:bytes=b"payload",audit_raw:bytes=b'{"TEST_ONLY":"audit"}',lineage_raw:bytes=b'{"TEST_ONLY":"lineage"}')->dict[str,Any]:
+def artifact_pins(fact:str=FACT,payload:bytes=b"payload",audit_raw:bytes|None=None,lineage_raw:bytes=b'{"TEST_ONLY":"lineage"}')->dict[str,Any]:
+    if audit_raw is None: audit_raw=canonical_v1_bytes(audit_backup()[0])
     rows=copy_pins(fact,payload)
     return {"wrapped_payload_profile_id":"OWNER_CNG_PROTECTED_PAYLOAD_V1","wrapped_payload_profile_version":"1.0",
         "wrapped_payload_algorithm":"RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1","owner_wrap_key_id":WRAP_KEY,

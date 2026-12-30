@@ -16,9 +16,31 @@ from adbflow.r3_akey011.validator import validate_artifact_pins, validate_audit,
 ROOT = Path(__file__).resolve().parents[2]
 
 class CandidateTests(unittest.TestCase):
-    def accept(self, record, kind, **kw): validate_record(record, kind, **kw)
+    def context(self, kind, record, **kw):
+        now=kw.get("now","2027-01-03T00:00:01.000000Z")
+        if kind=="owner_trusted_backup_registry": return {"now":now}
+        if kind=="artifact_pins":
+            _,raw=f.audit_backup(); return {"now":now,"previous_audit":None,"expected_source_anchor_id":f.SOURCE_ANCHOR,"expected_owner_admin_key_id":f.ADMIN_KEY,"expected_lineage_id":f.LINEAGE,"custody_audit_raw_by_ref":{"r3audit:"+f.AUDIT_ID:raw}}
+        if kind=="owner_trusted_backup_custody_audit_entry":
+            if record["audit_sequence"]==1: prev=None
+            else:
+                first,first_raw=f.audit_backup(); prev=(first,first_raw)
+            return {"now":now,"previous_audit":prev,"expected_source_anchor_id":f.SOURCE_ANCHOR,"expected_owner_admin_key_id":f.ADMIN_KEY,"expected_lineage_id":f.LINEAGE}
+        if kind=="owner_pre_r1_authorization_decision": return {"now":now}
+        if kind=="owner_authorization_nonce_ledger_entry":
+            if record["ledger_sequence"]==1: return {"previous_nonce_ledger":None,"nonce_ledger_chain":(),"cross_ledger_fingerprints":frozenset()}
+            first,raw=f.nonce_ledger(1); return {"previous_nonce_ledger":(first,raw),"nonce_ledger_chain":((first,raw),),"cross_ledger_fingerprints":frozenset()}
+        if kind=="owner_trusted_backup_retirement_record": return {"now":now,"fact_copy_ids":(f.COPY_A,f.COPY_B),"prior_retire":record["action"]=="RETIRE_FACT" or bool(kw.get("prior_retire",False))}
+        if kind=="owner_backup_recovery_nonce_ledger_entry": return {"cross_ledger_fingerprints":frozenset(),"existing_recovery_claim_raw":None}
+        if kind=="owner_trusted_backup_recovery_record": return {"now":now,"cross_ledger_fingerprints":frozenset()}
+        if kind=="protected_result": return {}
+        return None
+    def accept(self, record, kind, **kw):
+        context=kw.pop("context",None); context=self.context(kind,record,**kw) if context is None else context
+        validate_record(record, kind, context=context)
     def reject(self, record, kind, **kw):
-        with self.assertRaises(ValidationFailure): validate_record(record, kind, **kw)
+        context=kw.pop("context",None); context=self.context(kind,record,**kw) if context is None else context
+        with self.assertRaises(ValidationFailure): validate_record(record, kind, context=context)
 
     def test_01_bundle_and_closed_schemas(self):
         self.assertEqual(SchemaChecker(load_bundle()).check_bundle(), [])
@@ -65,7 +87,7 @@ class CandidateTests(unittest.TestCase):
         bad=copy.deepcopy(good); bad["valid_until"]=good["issued_at"]; self.reject(bad,"owner_backup_key_custody_evidence")
 
     def test_07_artifact_pins_closed_alias(self):
-        good=f.artifact_pins(); validate_artifact_pins(good)
+        good=f.artifact_pins(); validate_artifact_pins(good,context=self.context("artifact_pins",good))
         old=copy.deepcopy(good); old["artifact_copy_pins"][0]["audit_entry_ref_token"]="r3audit:"+f.AUDIT_ID
         self.assertFalse(copy_pins_ok(old["artifact_copy_pins"])); self.assertNotEqual(SchemaChecker().check(old,"artifact_pins"),[])
         missing=copy.deepcopy(good); del missing["custody_audit_entry_ref_token"]; self.assertNotEqual(SchemaChecker().check(missing,"artifact_pins"),[])
@@ -76,9 +98,9 @@ class CandidateTests(unittest.TestCase):
     def test_08_audit_branches_and_chain(self):
         first,first_raw=f.audit_backup(); self.accept(first,"owner_trusted_backup_custody_audit_entry")
         next_id=f.uid(1401); retire={"record_type":"owner_trusted_backup_custody_audit_entry","schema_version":"2.3","contract_id":"adbflow-phase1-v2-hardened-r3","audit_entry_id":next_id,"audit_action":"RETIREMENT_RECORDED","owner_source_anchor_id":f.SOURCE_ANCHOR,"owner_admin_key_id":f.ADMIN_KEY,"ceremony_id":f.uid(1402),"ceremony_nonce":f.nonce("audit2"),"ceremony_sequence":2,"audit_sequence":2,"previous_audit_entry_ref_token":"r3audit:"+first["audit_entry_id"],"previous_audit_entry_sha256":sha256_hex(first_raw),"appended_at":"2026-12-30T09:01:00.000000Z","retirement_id":f.uid(1403),"retirement_record_ref_token":"r3retire:"+f.uid(1403),"retirement_record_byte_length":100,"retirement_record_sha256":f.h("retire"),"never_public":True}
-        sign_record(retire,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_trusted_backup.custody_audit_entry.v1"); validate_audit(retire,(first,first_raw))
+        sign_record(retire,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_trusted_backup.custody_audit_entry.v1"); validate_audit(retire,context={"previous_audit":(first,first_raw),"expected_source_anchor_id":f.SOURCE_ANCHOR,"expected_owner_admin_key_id":f.ADMIN_KEY,"expected_lineage_id":f.LINEAGE,"now":"2027-01-03T00:00:01.000000Z"})
         gap=copy.deepcopy(retire); gap["audit_sequence"]=3; sign_record(gap,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_trusted_backup.custody_audit_entry.v1")
-        with self.assertRaises(ValidationFailure): validate_audit(gap,(first,first_raw))
+        with self.assertRaises(ValidationFailure): validate_audit(gap,context={"previous_audit":(first,first_raw),"expected_source_anchor_id":f.SOURCE_ANCHOR,"expected_owner_admin_key_id":f.ADMIN_KEY,"expected_lineage_id":f.LINEAGE,"now":"2027-01-03T00:00:01.000000Z"})
         mixed=copy.deepcopy(retire); mixed["backup_fact_id"]=f.FACT; self.assertNotEqual(SchemaChecker().check(mixed,"owner_trusted_backup_custody_audit_entry"),[])
         genesis=copy.deepcopy(first); genesis["previous_audit_entry_ref_token"]="r3audit:"+next_id; self.reject(genesis,"owner_trusted_backup_custody_audit_entry")
 
@@ -112,7 +134,7 @@ class CandidateTests(unittest.TestCase):
     def test_13_retirement_mapping_retention(self):
         retire=f.retirement(); self.accept(retire,"owner_trusted_backup_retirement_record"); self.assertTrue(retirement_ok(retire,now="2027-01-03T00:00:01.000000Z")); self.assertFalse(retirement_ok(retire,now="2027-01-01T00:00:00.000000Z"))
         wrong=copy.deepcopy(retire); wrong["confirmation_text"]="CONFIRM_OWNER_OFFLINE_BACKUP_DESTRUCTION"; self.reject(wrong,"owner_trusted_backup_retirement_record")
-        destroy=f.retirement("DESTROY_COPY",f.COPY_A); self.accept(destroy,"owner_trusted_backup_retirement_record")
+        destroy=f.retirement("DESTROY_COPY",f.COPY_A); self.accept(destroy,"owner_trusted_backup_retirement_record",prior_retire=True)
         self.assertTrue(retirement_ok(destroy,now="2027-01-03T00:00:01.000000Z",fact_copy_ids=[f.COPY_A,f.COPY_B],prior_retire=True)); self.assertFalse(retirement_ok(destroy,now="2027-01-03T00:00:01.000000Z",fact_copy_ids=[f.COPY_A,f.COPY_B],prior_retire=False)); self.assertFalse(retirement_ok(destroy,now="2027-01-03T00:00:01.000000Z",fact_copy_ids=[f.COPY_B],prior_retire=True))
 
     def test_14_recovery_nonce_and_domains(self):

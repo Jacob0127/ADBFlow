@@ -1,0 +1,2139 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.1",
+  "counts": {
+    "accept": 23,
+    "reject": 85,
+    "total": 108
+  },
+  "format": "Each row has fixture/raw input and exact_mutation recipes; vector_runner.py executes every row.",
+  "kind": "TEST_ONLY_EXECUTABLE_VECTOR_DATA",
+  "not_run": [
+    "real cryptography/providers/ACL/durability/runtime/A74"
+  ],
+  "vectors": [
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": [
+          "LEGACY_90C_MIGRATION",
+          "PRE_R1_KEY_UPGRADE"
+        ],
+        "operation": "allowed_purposes"
+      },
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "EXACT_ASCENDING",
+      "family": "PURPOSE",
+      "fixture": "raw:allowed_purposes",
+      "id": "V041-PURPOSE-001"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": [
+          "PRE_R1_KEY_UPGRADE",
+          "LEGACY_90C_MIGRATION"
+        ],
+        "operation": "allowed_purposes"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "REVERSED",
+      "family": "PURPOSE",
+      "fixture": "raw:allowed_purposes",
+      "id": "V041-PURPOSE-002"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": [
+          "LEGACY_90C_MIGRATION"
+        ],
+        "operation": "allowed_purposes"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "SUBSET",
+      "family": "PURPOSE",
+      "fixture": "raw:allowed_purposes",
+      "id": "V041-PURPOSE-003"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": [
+          "LEGACY_90C_MIGRATION",
+          "PRE_R1_KEY_UPGRADE",
+          "ALIAS"
+        ],
+        "operation": "allowed_purposes"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "EXTRA",
+      "family": "PURPOSE",
+      "fixture": "raw:allowed_purposes",
+      "id": "V041-PURPOSE-004"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "AdbFlow/trust-config",
+        "operation": "relroot"
+      },
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-001"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "CON",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-002"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "a/../b",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-003"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "Lpt9.txt",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-004"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "a/b.",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-005"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "a\\b",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-006"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "雪",
+        "operation": "relroot"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "T_RELROOT_INVALID",
+      "family": "RELROOT",
+      "fixture": "raw:relroot",
+      "id": "V041-RELROOT-007"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "{\"a\":1,\"z\":\"雪\"}",
+        "operation": "canonical_json"
+      },
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "CANONICAL_OR_DUPLICATE_REJECT",
+      "family": "CANONICAL",
+      "fixture": "raw:canonical_json",
+      "id": "V041-CANONICAL-001"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "{\"a\":1,\"a\":2}",
+        "operation": "canonical_json"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "CANONICAL_OR_DUPLICATE_REJECT",
+      "family": "CANONICAL",
+      "fixture": "raw:canonical_json",
+      "id": "V041-CANONICAL-002"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "{\"a\":NaN}",
+        "operation": "canonical_json"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "CANONICAL_OR_DUPLICATE_REJECT",
+      "family": "CANONICAL",
+      "fixture": "raw:canonical_json",
+      "id": "V041-CANONICAL-003"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "MEYCIQCpAZbXeUx7cT9Wnh5BFc2mqHp7oZE4opvi6_TYAQNb5wIhAJO8ADRjUFhVlxNeulkRKYdHl5bTWzAk5F_-G7MPSHET",
+        "operation": "der_signature"
+      },
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "CANONICAL_DER",
+      "family": "DER",
+      "fixture": "raw:der_signature",
+      "id": "V041-DER-001"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "",
+        "operation": "der_signature"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "EMPTY",
+      "family": "DER",
+      "fixture": "raw:der_signature",
+      "id": "V041-DER-002"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "MEYCIQCpAZbXeUx7cT9Wnh5BFc2mqHp7oZE4opvi6_TYAQNb5wIhAJO8ADRjUFhVlxNeulkRKYdHl5bTWzAk5F_-G7MPSHET=",
+        "operation": "der_signature"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "PADDING",
+      "family": "DER",
+      "fixture": "raw:der_signature",
+      "id": "V041-DER-003"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "AAAA",
+        "operation": "der_signature"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "SHORT",
+      "family": "DER",
+      "fixture": "raw:der_signature",
+      "id": "V041-DER-004"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "MEUCIQAB",
+        "operation": "der_signature"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "TRUNCATED",
+      "family": "DER",
+      "fixture": "raw:der_signature",
+      "id": "V041-DER-005"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "cg",
+        "operation": "b64url_one_byte"
+      },
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "CANONICAL_ONE_BYTE",
+      "family": "B64URL",
+      "fixture": "raw:b64url_one_byte",
+      "id": "V041-B64URL-001"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "cg==",
+        "operation": "b64url_one_byte"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "PADDING",
+      "family": "B64URL",
+      "fixture": "raw:b64url_one_byte",
+      "id": "V041-B64URL-002"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "B",
+        "operation": "b64url_one_byte"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "UNUSED_BITS",
+      "family": "B64URL",
+      "fixture": "raw:b64url_one_byte",
+      "id": "V041-B64URL-003"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "!!!!",
+        "operation": "b64url_one_byte"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "ALPHABET",
+      "family": "B64URL",
+      "fixture": "raw:b64url_one_byte",
+      "id": "V041-B64URL-004"
+    },
+    {
+      "assertions": [
+        "primitive_validator",
+        "oracle_rule"
+      ],
+      "exact_mutation": {
+        "input": "A",
+        "operation": "b64url_one_byte"
+      },
+      "expected": "REJECT",
+      "expected_reason_or_error": "MOD4_ONE",
+      "family": "B64URL",
+      "fixture": "raw:b64url_one_byte",
+      "id": "V041-B64URL-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "VALID",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            2,
+            "owner_source_key_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "index": 2,
+          "name": "recompute_anchor",
+          "op": "call"
+        },
+        {
+          "name": "recompute_registry_binding",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "SOURCE_KEY_ID_NOT_DER",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            0,
+            "owner_admin_key_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "op": "set",
+          "path": [
+            "owner_admin_key_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "index": 0,
+          "name": "recompute_anchor",
+          "op": "call"
+        },
+        {
+          "name": "recompute_registry_binding",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "ADMIN_KEY_ID_NOT_DER",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            3,
+            "owner_wrap_key_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "index": 3,
+          "name": "recompute_anchor",
+          "op": "call"
+        },
+        {
+          "name": "recompute_registry_binding",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "WRAP_KEY_ID_NOT_DER",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            1,
+            "active_until"
+          ],
+          "value": "2026-12-32T00:00:00.000000Z"
+        },
+        {
+          "index": 1,
+          "name": "recompute_anchor",
+          "op": "call"
+        },
+        {
+          "name": "recompute_registry_binding",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "INVALID_CALENDAR",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            1,
+            "active_from"
+          ],
+          "value": "2028-01-01T00:00:00.000000Z"
+        },
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            1,
+            "active_until"
+          ],
+          "value": "2029-01-01T00:00:00.000000Z"
+        },
+        {
+          "index": 1,
+          "name": "recompute_anchor",
+          "op": "call"
+        },
+        {
+          "name": "recompute_registry_binding",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CURRENT_WINDOW_OUTSIDE",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            1,
+            "custody_evidence_id"
+          ],
+          "value": "00000999-0000-4000-8000-000000000999"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "ISSUER_EXTRA_CUSTODY",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "entries",
+            2,
+            "key_usage"
+          ],
+          "value": "WRONG"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "ROLE_KEY_USAGE",
+      "family": "REGISTRY",
+      "fixture": "registry",
+      "id": "V041-REGISTRY-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "VALID",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "valid_until"
+          ],
+          "value": "2026-12-32T00:00:00.000000Z"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CALENDAR_32",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "valid_until"
+          ],
+          "value": "2027-01-01T25:00:00.000000Z"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "HOUR_25",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "private_key_exportable"
+          ],
+          "value": true
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "EXPORTABLE",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "private_key_readable_by_runtime"
+          ],
+          "value": true
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "READABLE",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "valid_until"
+          ],
+          "value": "2026-12-01T00:00:00.000000Z"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "EQUAL_WINDOW",
+      "family": "CUSTODY",
+      "fixture": "custody",
+      "id": "V041-CUSTODY-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "GENESIS",
+      "family": "AUDIT",
+      "fixture": "audit_genesis",
+      "id": "V041-AUDIT-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "CONTINUOUS",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "audit_sequence"
+          ],
+          "value": 3
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "GAP",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_audit_entry_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "WRONG_RAW_SHA",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_audit_entry_ref_token"
+          ],
+          "value": "r3audit:ffffffff-0000-4000-8000-00000000ffff"
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "WRONG_REF",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "owner_source_anchor_id"
+          ],
+          "value": "0000ffff-0000-4000-8000-00000000ffff"
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CROSS_ROOT",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "owner_admin_key_id"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CROSS_ADMIN",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "backup_lineage_id"
+          ],
+          "value": "0000ffff-0000-4000-8000-00000000ffff"
+        },
+        {
+          "name": "resign_audit",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CROSS_LINEAGE",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_audit_entry_ref_token"
+          ],
+          "value": "r3audit:ffffffff-0000-4000-8000-00000000ffff"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "GENESIS_PREVIOUS",
+      "family": "AUDIT",
+      "fixture": "audit_genesis",
+      "id": "V041-AUDIT-009"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "backup_fact_id"
+          ],
+          "value": "00000065-0000-4000-8000-000000000065"
+        },
+        {
+          "op": "set",
+          "path": [
+            "audit_action"
+          ],
+          "value": "RETIREMENT_RECORDED"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "MIXED_BRANCH",
+      "family": "AUDIT",
+      "fixture": "audit_seq2",
+      "id": "V041-AUDIT-010"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "VALID",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "artifact_copy_pins",
+            1,
+            "custody_audit_entry_ref_token"
+          ],
+          "value": "r3audit:ffffffff-0000-4000-8000-00000000ffff"
+        },
+        {
+          "name": "recompute_copy_set",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "AUDIT_IDENTITY_SPLIT",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "reverse",
+          "path": [
+            "artifact_copy_pins"
+          ]
+        },
+        {
+          "name": "recompute_copy_set",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "COPY_ORDER",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "artifact_copy_pins",
+            1,
+            "copy_role"
+          ],
+          "value": "PRIMARY"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "TWO_PRIMARY",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "artifact_copy_pins",
+            0,
+            "audit_entry_ref_token"
+          ],
+          "value": "r3audit:00000000-0000-4000-8000-000000000000"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OLD_ALIAS",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "audit_entry_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "AUDIT_RAW_PIN",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "custody_audit_entry_ref_token"
+          ],
+          "value": "r3audit:ffffffff-0000-4000-8000-00000000ffff"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "TOP_IDENTITY_SPLIT",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "delete",
+          "path": [
+            "custody_audit_entry_ref_token"
+          ]
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "MISSING_AUDIT_TOKEN",
+      "family": "PINS",
+      "fixture": "artifact_pins",
+      "id": "V041-PINS-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "VALID",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "ciphertext_b64url"
+          ],
+          "value": "Y2NjY2M="
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "PADDING",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "logical_payload_byte_length"
+          ],
+          "value": 6
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "LENGTH_MISMATCH",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "ciphertext_b64url"
+          ],
+          "value": "B"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "NONCANONICAL_TAIL",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "tag_b64url"
+          ],
+          "value": "!!!!!!!!!!!!!!!!!!!!!!"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "TAG_ALPHABET",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "nonce_b64url"
+          ],
+          "value": "bm5ubm5ubm5ubm4="
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "NONCE_PADDING",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "wrapped_dek_b64url"
+          ],
+          "value": "ZA"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "DEK_LENGTH",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "delete",
+          "path": [
+            "tag_b64url"
+          ]
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "MISSING_TAG",
+      "family": "WRAPPED",
+      "fixture": "wrapped",
+      "id": "V041-WRAPPED-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "PRE_VALID",
+      "family": "LOGICAL",
+      "fixture": "logical_pre",
+      "id": "V041-LOGICAL-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "backup_purpose"
+          ],
+          "value": "LEGACY_90C_MIGRATION"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "PRE_WRONG_PURPOSE",
+      "family": "LOGICAL",
+      "fixture": "logical_pre",
+      "id": "V041-LOGICAL-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "key_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "KEY_SHA_ZERO",
+      "family": "LOGICAL",
+      "fixture": "logical_pre",
+      "id": "V041-LOGICAL-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "key_material_b64url"
+          ],
+          "value": "QQ"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "KEY_LENGTH",
+      "family": "LOGICAL",
+      "fixture": "logical_pre",
+      "id": "V041-LOGICAL-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "LEGACY_VALID",
+      "family": "LOGICAL",
+      "fixture": "logical_legacy",
+      "id": "V041-LOGICAL-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "backup_purpose"
+          ],
+          "value": "PRE_R1_KEY_UPGRADE"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "LEGACY_WRONG_PURPOSE",
+      "family": "LOGICAL",
+      "fixture": "logical_legacy",
+      "id": "V041-LOGICAL-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "key_sha256"
+          ],
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "LEGACY_CARRIES_KEY_SHA",
+      "family": "LOGICAL",
+      "fixture": "logical_legacy",
+      "id": "V041-LOGICAL-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "subject_original_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "LEGACY_SHA_MISMATCH",
+      "family": "LOGICAL",
+      "fixture": "logical_legacy",
+      "id": "V041-LOGICAL-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "legacy_raw_b64url"
+          ],
+          "value": "YQ=="
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "LEGACY_PADDING",
+      "family": "LOGICAL",
+      "fixture": "logical_legacy",
+      "id": "V041-LOGICAL-009"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "GENESIS",
+      "family": "NONCE",
+      "fixture": "nonce1",
+      "id": "V041-NONCE-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "SEQUENCE2",
+      "family": "NONCE",
+      "fixture": "nonce2",
+      "id": "V041-NONCE-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_ledger_entry_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "name": "resign_nonce",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "WRONG_PREV_RAW_SHA",
+      "family": "NONCE",
+      "fixture": "nonce2",
+      "id": "V041-NONCE-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_ledger_entry_path"
+          ],
+          "value": "owner-authorization/nonces/0000000000000000000000000000000000000000000000000000000000000000.json"
+        },
+        {
+          "name": "resign_nonce",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "WRONG_PREV_PATH",
+      "family": "NONCE",
+      "fixture": "nonce2",
+      "id": "V041-NONCE-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "ledger_sequence"
+          ],
+          "value": 3
+        },
+        {
+          "name": "resign_nonce",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "SEQUENCE_GAP",
+      "family": "NONCE",
+      "fixture": "nonce2",
+      "id": "V041-NONCE-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "previous_ledger_entry_path"
+          ],
+          "value": "owner-authorization/nonces/0000000000000000000000000000000000000000000000000000000000000000.json"
+        },
+        {
+          "op": "set",
+          "path": [
+            "previous_ledger_entry_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "name": "resign_nonce",
+          "op": "call"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "GENESIS_PREVIOUS",
+      "family": "NONCE",
+      "fixture": "nonce1",
+      "id": "V041-NONCE-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "REJECT",
+      "expected_reason_or_error": "CROSS_LEDGER_FINGERPRINT",
+      "family": "NONCE",
+      "fixture": "nonce_cross",
+      "id": "V041-NONCE-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "OK_COMPLETE",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "verified_scope"
+          ],
+          "value": "NONE"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OK_SCOPE_NONE",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "verified"
+          ],
+          "value": false
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OK_UNVERIFIED",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "write_dispatched"
+          ],
+          "value": false
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OK_NO_DISPATCH",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "observed_transition"
+          ],
+          "value": false
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OK_NOT_OBSERVED",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 0,
+            "observed_transition": true,
+            "reason_code": "ROLLBACK_OK",
+            "result_state": "ROLLED_BACK",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": true
+          }
+        }
+      ],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "ROLLBACK_OK",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 0,
+            "observed_transition": true,
+            "reason_code": "ROLLBACK_OK",
+            "result_state": "ROLLED_BACK",
+            "verified": null,
+            "verified_scope": "KEY_VERIFIER",
+            "write_dispatched": true
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "ROLLBACK_SCOPE",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-007"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 0,
+            "idempotent_replay": true,
+            "observed_transition": false,
+            "reason_code": "IDEMPOTENT_OK",
+            "result_state": "IDEMPOTENT_TERMINAL",
+            "verified": true,
+            "verified_scope": "KEY_VERIFIER",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "IDEMPOTENT_OK",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-008"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 0,
+            "idempotent_replay": true,
+            "observed_transition": false,
+            "reason_code": "IDEMPOTENT_OK",
+            "result_state": "IDEMPOTENT_TERMINAL",
+            "verified": true,
+            "verified_scope": "KEY_VERIFIER",
+            "write_dispatched": true
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "IDEMPOTENT_WRITE",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-009"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 40,
+            "observed_transition": false,
+            "reason_code": "INVALID_REQUEST",
+            "result_state": "NOT_RUN",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "INVALID_REQUEST",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-010"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 30,
+            "observed_transition": false,
+            "reason_code": "INVALID_REQUEST",
+            "result_state": "NOT_RUN",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "INVALID_EXIT",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-011"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 30,
+            "observed_transition": false,
+            "reason_code": "BACKUP_VERIFICATION_FAILED",
+            "result_state": "FAIL",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "FAIL_OK",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-012"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 30,
+            "observed_transition": false,
+            "reason_code": "BACKUP_VERIFICATION_FAILED",
+            "result_state": "FAIL",
+            "verified": true,
+            "verified_scope": "KEY_VERIFIER",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "FAIL_VERIFIED",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-013"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 30,
+            "observed_transition": false,
+            "reason_code": "RECOVERY_REQUIRED",
+            "recovery_required": false,
+            "result_state": "FAIL",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "RECOVERY_FLAG",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-014"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "merge",
+          "value": {
+            "exit_code": 30,
+            "observed_transition": true,
+            "reason_code": "INTERNAL_ERROR",
+            "result_state": "FAIL",
+            "verified": null,
+            "verified_scope": "NONE",
+            "write_dispatched": false
+          }
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OBSERVED_WITHOUT_DISPATCH",
+      "family": "RESULT",
+      "fixture": "protected_ok",
+      "id": "V041-RESULT-015"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "FRESH",
+      "family": "STATEUSE",
+      "fixture": "state_use",
+      "id": "V041-STATEUSE-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "authority_epoch_pin"
+          ],
+          "value": null
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "PINNED_NULL",
+      "family": "STATEUSE",
+      "fixture": "state_use",
+      "id": "V041-STATEUSE-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "authority_epoch_state"
+          ],
+          "value": "UNINITIALIZED_VERIFIED"
+        },
+        {
+          "op": "set",
+          "path": [
+            "authority_epoch_pin"
+          ],
+          "value": 0
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "UNINITIALIZED_PIN",
+      "family": "STATEUSE",
+      "fixture": "state_use",
+      "id": "V041-STATEUSE-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "used_at"
+          ],
+          "value": "2026-12-30T25:00:00.000000Z"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "INVALID_HOUR",
+      "family": "STATEUSE",
+      "fixture": "state_use",
+      "id": "V041-STATEUSE-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "extra"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "EXTRA_FIELD",
+      "family": "STATEUSE",
+      "fixture": "state_use",
+      "id": "V041-STATEUSE-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "EXACT_EXISTING_RAW",
+      "family": "STATEUSE",
+      "fixture": "state_use_existing",
+      "id": "V041-STATEUSE-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "ACCEPT",
+      "expected_reason_or_error": "VALID",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-001"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "subject_raw_sha256"
+          ],
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "SUBJECT_SHA",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-002"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "subject_raw_byte_length"
+          ],
+          "value": 999
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "SUBJECT_LEN",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-003"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "subject_kind"
+          ],
+          "value": "MIGRATION_BACKUP_EVIDENCE"
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "KIND_MAPPING",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-004"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "rollback_releases_consumption"
+          ],
+          "value": true
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "RELEASE_FORBIDDEN",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-005"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [
+        {
+          "op": "set",
+          "path": [
+            "authorization_evidence_byte_length"
+          ],
+          "value": 1
+        }
+      ],
+      "expected": "REJECT",
+      "expected_reason_or_error": "OLD_AUTH_LENGTH",
+      "family": "CONSUMPTION",
+      "fixture": "consumption",
+      "id": "V041-CONSUMPTION-006"
+    },
+    {
+      "assertions": [
+        "shipped_validator_matches_expected",
+        "independent_oracle_matches_expected"
+      ],
+      "exact_mutation": [],
+      "expected": "REJECT",
+      "expected_reason_or_error": "EXISTING_RAW_CONFLICT",
+      "family": "CONSUMPTION",
+      "fixture": "consumption_conflict",
+      "id": "V041-CONSUMPTION-007"
+    }
+  ]
+}
