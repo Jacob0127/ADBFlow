@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full v0.4.4 TEST_ONLY validation CLI (schema + semantics + vectors + traceability)."""
+"""Full v0.4.5 TEST_ONLY validation CLI (schema + semantics + vectors + traceability)."""
 from __future__ import annotations
 import argparse, base64, json, os, subprocess, sys, tempfile
 from pathlib import Path
@@ -63,12 +63,12 @@ def encode_context(context):
 
 def matrix_cli_check():
     sys.path.insert(0, str(ROOT / "tools/r3_akey011"))
-    import vector_runner_v044
+    import vector_runner_v045
     checks = []
     with tempfile.TemporaryDirectory(prefix="adbflow-r3044-matrix-") as directory:
         base = Path(directory)
         for kind in SUPPORTED_RECORD_TYPES:
-            record, actual_kind, context = vector_runner_v044.fixture(MATRIX_FIXTURES[kind])
+            record, actual_kind, context = vector_runner_v045.fixture(MATRIX_FIXTURES[kind])
             if actual_kind != kind:
                 raise AssertionError((kind, actual_kind))
             record_path = base / (kind + ".record.json")
@@ -88,22 +88,28 @@ def matrix_cli_check():
             "rc": 0 if len(checks) == len(SUPPORTED_RECORD_TYPES) and all(row["rc"] == 0 and row["status"] == "PASS" for row in checks) else 1}
 
 def full_suite():
-    runner = run([sys.executable,"tools/r3_akey011/vector_runner_v044.py","--report","tests/r3_akey011/vector-run-results-v0.4.4.json"])
+    runner = run([sys.executable,"tools/r3_akey011/vector_runner_v045.py","--report","tests/r3_akey011/vector-run-results-v0.4.5.json"])
     checks=[run([sys.executable,"-m","unittest","discover","-s","tests","-p","test_*.py","-q"]), runner,
-            run([sys.executable,"tools/r3_akey011/check_coverage_v044.py"]),
-            run([sys.executable,"tools/r3_akey011/resolve_crosswalk_v044.py"]),
+            run([sys.executable,"tools/r3_akey011/check_coverage_v045.py"]),
+            run([sys.executable,"tools/r3_akey011/resolve_crosswalk_v045.py"]),
             run([sys.executable,"tools/r3_akey011/test_legacy_6dea.py"])]
     matrix = matrix_cli_check(); checks.append({"command":"py tools/r3_akey011/validate_candidate.py --matrix-check", "rc":matrix["rc"],
                                                 "stdout":json.dumps({k:matrix[k] for k in ("scope","record_types","passed","rc")}),"stderr":""})
-    checks.append(run([sys.executable,"tools/r3_akey011/check_manifest_accounting_v044.py"]))
-    checks.append(run([sys.executable,"tools/r3_akey011/check_noncanonical_audit_cli_v044.py"]))
+    checks.append(run([sys.executable,"tools/r3_akey011/check_closed_gate_v045.py"]))
+    checks.append(run([sys.executable,"tools/r3_akey011/check_manifest_accounting_v045.py"]))
+    checks.append(run([sys.executable,"tools/r3_akey011/check_noncanonical_audit_cli_v045.py"]))
+    checks.append(run([sys.executable,"tools/r3_akey011/check_workspace_hygiene_v045.py"]))
+    checks.append(run([sys.executable,"tools/r3_akey011/check_clean_checkout_v045.py","--commit","HEAD"]))
     errors=SchemaChecker(load_bundle()).check_bundle()
     bundle=load_bundle()
     if len(bundle.get("$defs",{})) != 57 or len(bundle.get("oneOf",[])) != 25:
         errors.append("schema bundle definition/record-type count changed")
-    vector_result=json.loads((ROOT/"tests/r3_akey011/vector-run-results-v0.4.4.json").read_text(encoding="utf-8")) if runner["rc"]==0 else {}
+    vector_result=json.loads((ROOT/"tests/r3_akey011/vector-run-results-v0.4.5.json").read_text(encoding="utf-8")) if runner["rc"]==0 else {}
     coverage=json.loads(checks[2]["stdout"]) if checks[2]["rc"]==0 else {}
     crosswalk=json.loads(checks[3]["stdout"]) if checks[3]["rc"]==0 else {}
+    closed=json.loads(checks[6]["stdout"]) if checks[6]["rc"]==0 else {}
+    hygiene=json.loads(checks[9]["stdout"]) if checks[9]["rc"]==0 else {}
+    clean=json.loads(checks[10]["stdout"]) if checks[10]["rc"]==0 else {}
     rc=0 if not errors and all(x["rc"]==0 for x in checks) and matrix["rc"]==0 else 1
     return {"scope":"TEST_ONLY_FULL_SCHEMA_SEMANTIC_VECTOR_MATRIX_COVERAGE_SUITE","schema_check_errors":errors,
             "schema_definitions":len(bundle.get("$defs",{})),"schema_record_types":len(bundle.get("oneOf",[])),
@@ -111,7 +117,12 @@ def full_suite():
             "counts":{"vectors":vector_result.get("total",0),"vectors_passed":vector_result.get("passed",0),
                       "assertions":vector_result.get("assertions",0),"matrix_types":coverage.get("matrix_complete",0),
                       "crosswalk_dangling":crosswalk.get("dangling"),"family_count_keys":len(coverage.get("mandatory_families",{})),
-                      "audit_raw_consumer_types":coverage.get("audit_raw_canonicality",{}).get("consumer_count",0)},
+                      "audit_raw_consumer_types":coverage.get("audit_raw_canonicality",{}).get("consumer_count",0),
+                      "generic_closed_matrix_types":closed.get("record_types",0),"generic_closed_cases":closed.get("total_cases",0),
+                      "schema_pointers_checked":crosswalk.get("schema_pointers_checked",0),
+                      "silent_unreferenced_vectors":crosswalk.get("silent_unreferenced"),
+                      "diff_check_rc":hygiene.get("diff_check_base_tip",{}).get("rc"),
+                      "clean_checkout_paths":clean.get("tracked_paths_checked",0),"clean_checkout_mismatches":clean.get("mismatches")},
             "rc":rc}
 
 def materialize_context(path):

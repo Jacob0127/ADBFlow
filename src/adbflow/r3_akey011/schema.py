@@ -7,7 +7,7 @@ from typing import Any
 from .canonical import ValidationFailure, canonical_v1_bytes
 
 ROOT = Path(__file__).resolve().parents[3]
-BUNDLE_PATH = ROOT / "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json"
+BUNDLE_PATH = ROOT / "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json"
 
 def load_bundle() -> dict[str, Any]:
     return json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))

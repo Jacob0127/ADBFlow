@@ -23,7 +23,7 @@ class V044(unittest.TestCase):
         cls.results = json.loads((ROOT / "tests/r3_akey011/vector-run-results-v0.4.4.json").read_text(encoding="utf-8"))
 
     def test_v044_counts_and_schema_identities(self):
-        bundle = load_bundle()
+        bundle = json.loads((ROOT / "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(len(bundle["$defs"]), 57)
         self.assertEqual(len(bundle["oneOf"]), 25)
         self.assertIn("v0.4.4", bundle["$id"])

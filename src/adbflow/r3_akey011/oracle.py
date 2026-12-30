@@ -10,6 +10,8 @@ from .canonical import (ValidationFailure, canonical_v1_bytes, domain_hash, is_h
     parse_der_ecdsa_signature, parse_json, sha256_hex, strict_b64url_decode, utc_time,
     validate_ec_p256_spki, validate_rsa3072_spki, validate_t_relroot)
 from .synthetic import verify_synthetic
+from .oracle_closed_v045 import closed_schema_ok as _oracle_closed_schema_ok
+from .oracle_closed_v045 import forbidden_keys_ok as _oracle_forbidden_keys_ok
 
 ORACLE_SCOPE = "TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_PRODUCTION_AUTHORITY"
 
@@ -1293,8 +1295,14 @@ def oracle_record_ok_v043(record_type: str, record: dict[str, Any], context: dic
             return False
         if record_type not in _ORACLE_DISPATCH or not isinstance(record, dict):
             return False
+        if not oracle_closed_gate_v045(record_type, record):
+            return False
         return bool(_ORACLE_DISPATCH[record_type](record, context))
     except Exception:
         return False
 
 oracle_record_ok = oracle_record_ok_v043
+
+def oracle_closed_gate_v045(record_type: str, record: dict[str, Any]) -> bool:
+    """Independent recursive closed-object and forbidden-r3-key gate."""
+    return _oracle_forbidden_keys_ok(record) and _oracle_closed_schema_ok(record_type, record)

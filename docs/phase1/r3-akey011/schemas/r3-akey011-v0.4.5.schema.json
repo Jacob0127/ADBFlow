@@ -1,0 +1,5951 @@
+{
+  "$defs": {
+    "T_AUDIT_REF": {
+      "pattern": "^r3audit:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "T_B64URL12": {
+      "contentEncoding": "base64url",
+      "maxLength": 16,
+      "minLength": 16,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "T_B64URL16": {
+      "contentEncoding": "base64url",
+      "maxLength": 22,
+      "minLength": 22,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "T_B64URL32": {
+      "contentEncoding": "base64url",
+      "maxLength": 43,
+      "minLength": 43,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "T_B64URL384": {
+      "contentEncoding": "base64url",
+      "maxLength": 512,
+      "minLength": 512,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "T_B64URL_BYTES": {
+      "contentEncoding": "base64url",
+      "minLength": 2,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string"
+    },
+    "T_EC_P256_SPKI_B64URL": {
+      "contentEncoding": "base64url",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string",
+      "x-adbflow-der-spki": "id-ecPublicKey/secp256r1, 65-byte uncompressed point on P-256"
+    },
+    "T_HEX64": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "T_LEN": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "T_POS_INT": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "T_RELROOT": {
+      "maxLength": 519,
+      "minLength": 1,
+      "type": "string",
+      "x-adbflow-rule": "T_RELROOT_V04_ASCII_RESERVED"
+    },
+    "T_RSA3072_SPKI_B64URL": {
+      "contentEncoding": "base64url",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string",
+      "x-adbflow-der-spki": "rsaEncryption,NULL,3072-bit modulus,65537"
+    },
+    "T_SHA1": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "T_SID": {
+      "pattern": "^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$",
+      "type": "string"
+    },
+    "T_SIG_DER_B64URL": {
+      "contentEncoding": "base64url",
+      "maxLength": 96,
+      "minLength": 11,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "type": "string",
+      "x-adbflow-der-profile": "single canonical DER ECDSA-Sig-Value; two positive minimal INTEGERs r,s in 1..n-1 for P-256"
+    },
+    "T_TIME": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$",
+      "type": "string"
+    },
+    "T_UUID": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "T_VOLUME": {
+      "pattern": "^r3vol:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "allowed_source_anchor": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "anchor_binding_digest",
+        "owner_source_key_id"
+      ],
+      "type": "object"
+    },
+    "allowed_wrap_key": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "key_protection_profile": {
+          "enum": [
+            "WINDOWS_CNG_RSA3072_NONEXPORTABLE_V1",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE_V1"
+          ]
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_RSA3072_SPKI_B64URL"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "anchor_binding_digest",
+        "owner_wrap_key_id",
+        "owner_wrap_public_key_der_spki_b64url",
+        "key_protection_profile"
+      ],
+      "type": "object"
+    },
+    "artifact_copy_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "copy_audit_entry_ref_token": {
+          "pattern": "^r3backup-copy:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:audit-entry$",
+          "type": "string"
+        },
+        "copy_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "copy_role": {
+          "enum": [
+            "PRIMARY",
+            "SECONDARY_REDUNDANT"
+          ]
+        },
+        "creation_receipt_ref_token": {
+          "pattern": "^r3backup-copy:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:creation-receipt$",
+          "type": "string"
+        },
+        "custody_audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "manifest_ref_token": {
+          "pattern": "^r3backup-copy:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:manifest$",
+          "type": "string"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_ref_token": {
+          "pattern": "^r3backup-copy:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:stored-payload$",
+          "type": "string"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "volume_or_medium_token": {
+          "$ref": "#/$defs/T_VOLUME"
+        }
+      },
+      "required": [
+        "copy_id",
+        "copy_role",
+        "volume_or_medium_token",
+        "manifest_ref_token",
+        "creation_receipt_ref_token",
+        "stored_payload_ref_token",
+        "copy_audit_entry_ref_token",
+        "custody_audit_entry_ref_token",
+        "stored_payload_byte_length",
+        "stored_payload_sha256"
+      ],
+      "type": "object"
+    },
+    "artifact_pins": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_copy_pins": {
+          "items": {
+            "$ref": "#/$defs/artifact_copy_pin"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "audit_entry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "audit_entry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "copy_set_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "custody_audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "lineage_entry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "lineage_entry_ref_token": {
+          "pattern": "^r3lineage:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "lineage_entry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_trust_registry_signature_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_RSA3072_SPKI_B64URL"
+        },
+        "wrapped_payload_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapped_payload_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapped_payload_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "wrapped_payload_profile_id",
+        "wrapped_payload_profile_version",
+        "wrapped_payload_algorithm",
+        "owner_wrap_key_id",
+        "owner_wrap_public_key_der_spki_b64url",
+        "artifact_copy_pins",
+        "copy_set_digest",
+        "custody_audit_entry_ref_token",
+        "audit_entry_byte_length",
+        "audit_entry_sha256",
+        "lineage_entry_ref_token",
+        "lineage_entry_byte_length",
+        "lineage_entry_sha256",
+        "owner_admin_key_id",
+        "owner_trust_registry_signature_sha256"
+      ],
+      "type": "object"
+    },
+    "authorization_decision_use_record": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "authority_epoch_state": {
+                "const": "PINNED"
+              }
+            },
+            "required": [
+              "authority_epoch_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority_epoch_pin": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authority_epoch_state": {
+                "const": "UNINITIALIZED_VERIFIED"
+              }
+            },
+            "required": [
+              "authority_epoch_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority_epoch_pin": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authority_epoch_pin": {
+          "oneOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority_epoch_state": {
+          "enum": [
+            "PINNED",
+            "UNINITIALIZED_VERIFIED"
+          ]
+        },
+        "authorization_decision_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_record_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "installation_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "journal_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_trust_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_trust_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "record_type": {
+          "const": "authorization_decision_use_record"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "used_at": {
+          "$ref": "#/$defs/T_TIME"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "authorization_decision_token_sha256",
+        "authorization_decision_id",
+        "authorization_record_id",
+        "journal_id",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "installation_binding_digest",
+        "authority_epoch_state",
+        "authority_epoch_pin",
+        "owner_admin_key_id",
+        "owner_trust_registry_id",
+        "owner_trust_registry_sha256",
+        "used_at",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "build_inventory_row": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "$ref": "#/$defs/T_LEN"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "relative_path",
+        "byte_length",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "durability_observation": {
+      "additionalProperties": false,
+      "properties": {
+        "copy_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "directory_metadata_flush_observed": {
+          "type": "boolean"
+        },
+        "medium_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "payload_file_fsync_observed": {
+          "type": "boolean"
+        },
+        "payload_write_completed": {
+          "type": "boolean"
+        },
+        "reopen_identity_match": {
+          "type": "boolean"
+        },
+        "reopen_read_byte_length": {
+          "$ref": "#/$defs/T_LEN"
+        },
+        "reopen_read_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "volume_or_medium_token": {
+          "$ref": "#/$defs/T_VOLUME"
+        }
+      },
+      "required": [
+        "copy_id",
+        "volume_or_medium_token",
+        "payload_write_completed",
+        "payload_file_fsync_observed",
+        "directory_metadata_flush_observed",
+        "reopen_read_byte_length",
+        "reopen_read_sha256",
+        "reopen_identity_match",
+        "medium_profile"
+      ],
+      "type": "object"
+    },
+    "local_operator_authorization_evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "actor_trust_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authorization_decision_ref_token": {
+          "pattern": "^r3auth:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_record_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "explicit_local_selection": {
+          "const": true
+        },
+        "issued_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "never_public": {
+          "const": true
+        },
+        "operation_scope": {
+          "const": "R1_KEY_COMMITMENT_UPGRADE"
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "record_type": {
+          "const": "local_operator_authorization_evidence"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "single_transaction": {
+          "const": true
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "trust_anchor_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "trust_anchor_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "trust_anchor_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "authorization_record_id",
+        "operation_scope",
+        "actor_kind",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "authorization_source",
+        "qa_harness_ref",
+        "explicit_local_selection",
+        "single_transaction",
+        "authorization_decision_token_sha256",
+        "authorization_decision_ref_token",
+        "issued_at",
+        "never_public",
+        "actor_trust_anchor_id",
+        "trust_anchor_registry_id",
+        "trust_anchor_registry_byte_length",
+        "trust_anchor_registry_sha256"
+      ],
+      "type": "object"
+    },
+    "logical_payload_legacy": {
+      "additionalProperties": false,
+      "properties": {
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_purpose": {
+          "const": "LEGACY_90C_MIGRATION"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "legacy_raw_b64url": {
+          "$ref": "#/$defs/T_B64URL_BYTES"
+        },
+        "never_public": {
+          "const": true
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_logical_payload"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "subject_original_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_original_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "backup_fact_id",
+        "backup_purpose",
+        "subject_original_byte_length",
+        "subject_original_sha256",
+        "never_public",
+        "legacy_raw_b64url"
+      ],
+      "type": "object"
+    },
+    "logical_payload_pre_r1": {
+      "additionalProperties": false,
+      "properties": {
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_purpose": {
+          "const": "PRE_R1_KEY_UPGRADE"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "key_byte_length": {
+          "const": 32
+        },
+        "key_material_b64url": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "key_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_logical_payload"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "subject_original_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_original_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "backup_fact_id",
+        "backup_purpose",
+        "subject_original_byte_length",
+        "subject_original_sha256",
+        "never_public",
+        "key_byte_length",
+        "key_material_b64url",
+        "key_sha256"
+      ],
+      "type": "object"
+    },
+    "migration_backup_evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "artifact_pins": {
+          "$ref": "#/$defs/artifact_pins"
+        },
+        "audit_entry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "audit_entry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "authorization_evidence_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_ref_token": {
+          "pattern": "^r3auth-evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_manifest_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_manifest_format": {
+          "const": "OWNER_TRUSTED_BACKUP_MANIFEST_V1"
+        },
+        "backup_manifest_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "backup_purpose": {
+          "const": "LEGACY_90C_MIGRATION"
+        },
+        "backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "backup_source_kind": {
+          "const": "OWNER_TRUSTED_DURABLE_BACKUP"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "compiled_pin_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:creation-receipt$",
+          "type": "string"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "deployment_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "issuer_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "issuer_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issuer_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "not_after": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "operation_kind": {
+          "const": "LEGACY_2_0_MIGRATION"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_source_signature_verified": {
+          "type": "boolean"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "previous_backup_fact_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_backup_manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "record_type": {
+          "const": "migration_backup_evidence"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "single_use": {
+          "const": true
+        },
+        "source_cutoff_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "source_snapshot_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "storage_protection_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_contract_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "subject_intent_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "subject_kind": {
+          "const": "MIGRATION_BACKUP_EVIDENCE"
+        },
+        "subject_original_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_original_bytes_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_schema_version": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "trust_anchor_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "trust_anchor_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "trust_anchor_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "verification_result": {
+          "const": "VERIFIED_OWNER_TRUSTED_BACKUP_MATCH"
+        },
+        "verification_tool_id": {
+          "const": "adbflow.protected.owner_trusted_backup_verify"
+        },
+        "verification_tool_version": {
+          "const": "R3"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapping_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapping_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "evidence_id",
+        "issuer_kind",
+        "issuer_binding_digest",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "authorization_source",
+        "qa_harness_ref",
+        "authorization_evidence_record_byte_length",
+        "authorization_evidence_record_sha256",
+        "authorization_decision_token_sha256",
+        "authorization_evidence_ref_token",
+        "backup_fact_id",
+        "backup_source_kind",
+        "backup_source_binding_digest",
+        "backup_manifest_sha256",
+        "backup_manifest_byte_length",
+        "backup_manifest_format",
+        "subject_intent_id",
+        "subject_contract_id",
+        "subject_schema_version",
+        "subject_original_bytes_sha256",
+        "subject_original_byte_length",
+        "subject_kind",
+        "operation_kind",
+        "backup_purpose",
+        "verification_result",
+        "verification_tool_id",
+        "verification_tool_version",
+        "verified_at",
+        "not_after",
+        "single_use",
+        "never_public",
+        "backup_source_anchor_id",
+        "trust_anchor_registry_id",
+        "trust_anchor_registry_byte_length",
+        "trust_anchor_registry_sha256",
+        "issuer_anchor_id",
+        "creation_receipt_ref_token",
+        "creation_receipt_byte_length",
+        "creation_receipt_sha256",
+        "logical_payload_byte_length",
+        "logical_payload_sha256",
+        "stored_payload_byte_length",
+        "stored_payload_sha256",
+        "storage_protection_profile",
+        "wrapping_profile_id",
+        "wrapping_profile_version",
+        "wrapping_algorithm",
+        "owner_wrap_key_id",
+        "owner_source_key_id",
+        "owner_source_signature_verified",
+        "compiled_pin_sha256",
+        "deployment_binding_digest",
+        "source_cutoff_at",
+        "source_snapshot_at",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "audit_entry_ref_token",
+        "audit_entry_byte_length",
+        "audit_entry_sha256",
+        "artifact_pins",
+        "owner_recovery_policy",
+        "backup_lineage_id",
+        "backup_rotation_generation",
+        "previous_backup_fact_id",
+        "previous_backup_manifest_sha256"
+      ],
+      "type": "object"
+    },
+    "owner_authorization_nonce_ledger_entry": {
+      "additionalProperties": false,
+      "properties": {
+        "authorization_decision_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "decision_nonce_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "ledger_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "never_public": {
+          "const": true
+        },
+        "nonce_fingerprint": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "operation_scope": {
+          "const": "R1_KEY_COMMITMENT_UPGRADE"
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "previous_ledger_entry_path": {
+          "oneOf": [
+            {
+              "pattern": "^owner-authorization/nonces/[0-9a-f]{64}\\.json$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_ledger_entry_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "owner_authorization_nonce_ledger_entry"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "schema_version": {
+          "const": "owner_authorization_nonce_ledger_entry.v1"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "ledger_sequence",
+        "authorization_decision_id",
+        "decision_nonce_sha256",
+        "nonce_fingerprint",
+        "authorization_decision_token_sha256",
+        "owner_actor_binding_digest",
+        "authorization_source",
+        "operation_scope",
+        "owner_admin_key_id",
+        "recorded_at",
+        "previous_ledger_entry_path",
+        "previous_ledger_entry_sha256",
+        "owner_admin_signature_b64url",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_backup_build_input_manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "build_code_identity": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "build_recipe_id": {
+          "const": "ADBFLOW_OWNER_BACKUP_BUILD_V1"
+        },
+        "build_recipe_version": {
+          "const": "1.0"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "generated_pin_module_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "generated_pin_module_path": {
+          "const": "adbflow/_compiled_owner_backup_pin.py"
+        },
+        "generated_pin_module_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "pin_core_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "pin_core_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "record_type": {
+          "const": "owner_backup_build_input_manifest"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "source_commit": {
+          "$ref": "#/$defs/T_SHA1"
+        },
+        "source_tree": {
+          "$ref": "#/$defs/T_SHA1"
+        },
+        "source_tree_inventory": {
+          "items": {
+            "$ref": "#/$defs/build_inventory_row"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "wheel_basename": {
+          "pattern": "^adbflow-[A-Za-z0-9._+!-]+-[A-Za-z0-9_.]+-[A-Za-z0-9_.]+-[A-Za-z0-9_.]+\\.whl$",
+          "type": "string"
+        },
+        "wheel_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "wheel_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "source_commit",
+        "source_tree",
+        "source_tree_inventory",
+        "build_recipe_id",
+        "build_recipe_version",
+        "generated_pin_module_path",
+        "generated_pin_module_byte_length",
+        "generated_pin_module_sha256",
+        "pin_core_byte_length",
+        "pin_core_sha256",
+        "build_code_identity",
+        "wheel_basename",
+        "wheel_byte_length",
+        "wheel_sha256"
+      ],
+      "type": "object"
+    },
+    "owner_backup_key_custody_evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "key_role": {
+          "enum": [
+            "OWNER_ADMIN",
+            "BACKUP_SOURCE",
+            "WRAP_KEY"
+          ]
+        },
+        "never_public": {
+          "const": true
+        },
+        "private_key_exportable": {
+          "const": false
+        },
+        "private_key_readable_by_runtime": {
+          "const": false
+        },
+        "provider": {
+          "enum": [
+            "WINDOWS_CNG_NONEXPORTABLE",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE"
+          ]
+        },
+        "provider_attestation_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "provider_attestation_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "provider_attestation_type": {
+          "enum": [
+            "TPM_KEY_ATTESTATION",
+            "WINDOWS_CNG_NONEXPORTABLE_POLICY",
+            "APPROVED_SERVICE_ATTESTATION"
+          ]
+        },
+        "provider_profile": {
+          "enum": [
+            "WINDOWS_CNG_ECDSA_P256_NONEXPORTABLE_V1",
+            "WINDOWS_CNG_RSA3072_NONEXPORTABLE_V1",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE_V1"
+          ]
+        },
+        "public_key_der_spki_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "record_type": {
+          "const": "owner_backup_key_custody_evidence"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "valid_until": {
+          "$ref": "#/$defs/T_TIME"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "evidence_id",
+        "key_id",
+        "key_role",
+        "provider",
+        "provider_profile",
+        "public_key_der_spki_sha256",
+        "private_key_exportable",
+        "private_key_readable_by_runtime",
+        "provider_attestation_type",
+        "provider_attestation_byte_length",
+        "provider_attestation_sha256",
+        "issued_at",
+        "valid_until",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_backup_lineage_entry": {
+      "additionalProperties": false,
+      "properties": {
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "copy_set_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "manifest_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "previous_backup_fact_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_backup_manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "owner_backup_lineage_entry"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "schema_version": {
+          "const": "owner_backup_lineage_entry.v1"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "backup_lineage_id",
+        "backup_rotation_generation",
+        "backup_fact_id",
+        "previous_backup_fact_id",
+        "previous_backup_manifest_sha256",
+        "manifest_byte_length",
+        "manifest_sha256",
+        "creation_receipt_id",
+        "creation_receipt_byte_length",
+        "creation_receipt_sha256",
+        "copy_set_digest",
+        "owner_admin_key_id",
+        "recorded_at",
+        "owner_admin_signature_b64url",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_backup_recovery_nonce_ledger_entry": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "never_public": {
+          "const": true
+        },
+        "new_backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "new_backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "new_backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "nonce_fingerprint": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "prior_backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "record_type": {
+          "const": "owner_backup_recovery_nonce_ledger_entry"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "recovery_authorization_nonce_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "recovery_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "schema_version": {
+          "const": "owner_backup_recovery_nonce_ledger_entry.v1"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "recovery_id",
+        "recovery_authorization_nonce_sha256",
+        "nonce_fingerprint",
+        "prior_backup_fact_id",
+        "new_backup_fact_id",
+        "new_backup_lineage_id",
+        "new_backup_rotation_generation",
+        "owner_admin_key_id",
+        "recorded_at",
+        "owner_admin_signature_b64url",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_backup_source_root_descriptor": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "independent_of_runtime_state_root": {
+          "const": true
+        },
+        "minimum_independent_copies": {
+          "const": 2
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_acl_only": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "owner_backup_source_fixed_relative_root": {
+          "$ref": "#/$defs/T_RELROOT"
+        },
+        "owner_backup_source_fixed_volume_token": {
+          "$ref": "#/$defs/T_VOLUME"
+        },
+        "owner_backup_source_root_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_backup_source_root_profile": {
+          "const": "OWNER_PROTECTED_FIXED_LOCAL_BACKUP_ROOT_V1"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "record_type": {
+          "const": "owner_backup_source_root_descriptor"
+        },
+        "retention_policy_id": {
+          "const": "OWNER_OFFLINE_AUDITED_RETENTION_V1"
+        },
+        "runtime_access": {
+          "const": "READ_ONLY"
+        },
+        "schema_version": {
+          "const": "OWNER_PROTECTED_FIXED_LOCAL_BACKUP_ROOT_V1"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "owner_backup_source_root_id",
+        "owner_backup_source_root_profile",
+        "owner_backup_source_fixed_volume_token",
+        "owner_backup_source_fixed_relative_root",
+        "runtime_access",
+        "owner_acl_only",
+        "independent_of_runtime_state_root",
+        "minimum_independent_copies",
+        "retention_policy_id",
+        "owner_recovery_policy",
+        "never_public",
+        "owner_admin_key_id",
+        "owner_admin_signature_b64url"
+      ],
+      "type": "object"
+    },
+    "owner_pre_r1_authorization_decision": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "authorization_decision_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "confirmation_text": {
+          "const": "CONFIRM_OWNER_PRE_R1_AUTHORIZATION_DECISION"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "decision_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "installation_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "never_public": {
+          "const": true
+        },
+        "operation_scope": {
+          "const": "R1_KEY_COMMITMENT_UPGRADE"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "record_type": {
+          "const": "owner_pre_r1_authorization_decision"
+        },
+        "schema_version": {
+          "const": "owner_pre_r1_authorization_decision.v1"
+        },
+        "single_transaction": {
+          "const": true
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "authorization_decision_id",
+        "decision_nonce",
+        "actor_kind",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "installation_binding_digest",
+        "authorization_source",
+        "operation_scope",
+        "qa_harness_ref",
+        "single_transaction",
+        "confirmation_text",
+        "issued_at",
+        "expires_at",
+        "never_public",
+        "owner_admin_key_id",
+        "owner_admin_signature_b64url"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_compiled_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_copy_volume_tokens": {
+          "items": {
+            "$ref": "#/$defs/T_VOLUME"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "allowed_purposes": {
+          "const": [
+            "LEGACY_90C_MIGRATION",
+            "PRE_R1_KEY_UPGRADE"
+          ]
+        },
+        "allowed_source_anchors": {
+          "items": {
+            "$ref": "#/$defs/allowed_source_anchor"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "allowed_wrap_keys": {
+          "items": {
+            "$ref": "#/$defs/allowed_wrap_key"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "build_code_identity": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "deployment_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "fixed_config_root_id": {
+          "const": "WINDOWS_LOCALAPPDATA_ADBFLOW_TRUST_CONFIG_V1"
+        },
+        "fixed_config_root_relative_components": {
+          "const": [
+            "AdbFlow",
+            "trust-config"
+          ]
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_EC_P256_SPKI_B64URL"
+        },
+        "owner_backup_source_fixed_relative_root": {
+          "$ref": "#/$defs/T_RELROOT"
+        },
+        "owner_backup_source_fixed_volume_token": {
+          "$ref": "#/$defs/T_VOLUME"
+        },
+        "owner_backup_source_policy_id": {
+          "const": "OWNER_TRUSTED_BACKUP_POLICY_V1"
+        },
+        "owner_backup_source_policy_version": {
+          "const": "1.0"
+        },
+        "owner_backup_source_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_backup_source_root_descriptor_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_backup_source_root_descriptor_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_backup_source_root_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_trust_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_trust_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_trust_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_RSA3072_SPKI_B64URL"
+        },
+        "relative_path": {
+          "const": "trust-anchors.registry.json"
+        },
+        "schema_version": {
+          "const": "owner_trusted_backup_compiled_pin.v1"
+        },
+        "storage_protection_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapping_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapping_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "schema_version",
+        "contract_id",
+        "owner_trust_registry_id",
+        "owner_trust_registry_byte_length",
+        "owner_trust_registry_sha256",
+        "fixed_config_root_id",
+        "fixed_config_root_relative_components",
+        "relative_path",
+        "owner_backup_source_root_id",
+        "owner_backup_source_root_descriptor_byte_length",
+        "owner_backup_source_root_descriptor_sha256",
+        "owner_backup_source_fixed_volume_token",
+        "owner_backup_source_fixed_relative_root",
+        "owner_backup_source_root_binding_digest",
+        "owner_backup_source_policy_id",
+        "owner_backup_source_policy_version",
+        "allowed_purposes",
+        "storage_protection_profile",
+        "wrapping_profile_id",
+        "wrapping_profile_version",
+        "wrapping_algorithm",
+        "owner_admin_key_id",
+        "owner_admin_public_key_der_spki_b64url",
+        "allowed_source_anchors",
+        "allowed_wrap_keys",
+        "owner_wrap_key_id",
+        "owner_wrap_public_key_der_spki_b64url",
+        "allowed_copy_volume_tokens",
+        "build_code_identity",
+        "deployment_binding_digest",
+        "owner_recovery_policy"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_creation_receipt": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "backup_purpose": {
+                "const": "PRE_R1_KEY_UPGRADE"
+              }
+            },
+            "required": [
+              "backup_purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject_kind": {
+                "const": "PRE_R1_KEY_WITHOUT_VERIFIER"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backup_purpose": {
+                "const": "LEGACY_90C_MIGRATION"
+              }
+            },
+            "required": [
+              "backup_purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject_kind": {
+                "const": "LEGACY_90C_MIGRATION"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "archive_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "artifact_copy_pins": {
+          "items": {
+            "$ref": "#/$defs/artifact_copy_pin"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "audit_ledger_role": {
+          "const": "OWNER_BACKUP_SOURCE_CUSTODY_AUDIT_LEDGER"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_purpose": {
+          "enum": [
+            "PRE_R1_KEY_UPGRADE",
+            "LEGACY_90C_MIGRATION"
+          ]
+        },
+        "backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "copy_set_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "created_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "destruction_authority": {
+          "const": "OWNER_OFFLINE_AUDITED_DESTRUCTION_ONLY"
+        },
+        "durability_observations": {
+          "items": {
+            "$ref": "#/$defs/durability_observation"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "minimum_independent_copies": {
+          "const": 2
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_source_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "payload_write_completed_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "previous_audit_entry_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_backup_fact_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_backup_manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_creation_receipt"
+        },
+        "retention_not_before": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "retention_policy_id": {
+          "const": "OWNER_OFFLINE_AUDITED_RETENTION_V1"
+        },
+        "retire_requires_owner_confirmation": {
+          "const": true
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "source_snapshot_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "storage_protection_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_contract_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "subject_kind": {
+          "enum": [
+            "PRE_R1_KEY_WITHOUT_VERIFIER",
+            "LEGACY_90C_MIGRATION"
+          ]
+        },
+        "subject_original_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_original_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_schema_version": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tool_id": {
+          "const": "adbflow.protected.owner_trusted_backup_writer"
+        },
+        "tool_version": {
+          "const": "r3"
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapping_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapping_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "tool_id",
+        "tool_version",
+        "receipt_id",
+        "backup_fact_id",
+        "archive_fact_id",
+        "backup_purpose",
+        "subject_kind",
+        "subject_contract_id",
+        "subject_schema_version",
+        "subject_original_byte_length",
+        "subject_original_sha256",
+        "owner_actor_binding_digest",
+        "owner_source_anchor_id",
+        "owner_source_binding_digest",
+        "owner_source_key_id",
+        "signature_algorithm",
+        "created_at",
+        "source_snapshot_at",
+        "payload_write_completed_at",
+        "logical_payload_byte_length",
+        "logical_payload_sha256",
+        "stored_payload_byte_length",
+        "stored_payload_sha256",
+        "storage_protection_profile",
+        "wrapping_profile_id",
+        "wrapping_profile_version",
+        "wrapping_algorithm",
+        "owner_wrap_key_id",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "audit_ledger_role",
+        "previous_audit_entry_sha256",
+        "durability_observations",
+        "backup_lineage_id",
+        "backup_rotation_generation",
+        "previous_backup_fact_id",
+        "previous_backup_manifest_sha256",
+        "minimum_independent_copies",
+        "artifact_copy_pins",
+        "copy_set_digest",
+        "retention_policy_id",
+        "retention_not_before",
+        "retire_requires_owner_confirmation",
+        "destruction_authority",
+        "owner_recovery_policy",
+        "owner_source_signature_b64url",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_custody_audit_entry": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "audit_action": {
+                "const": "BACKUP_CREATED"
+              }
+            },
+            "required": [
+              "audit_action"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "retirement_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_ref_token"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_sha256"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "recovery_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_ref_token"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_sha256"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": [
+              "backup_fact_id",
+              "archive_fact_id",
+              "backup_lineage_id",
+              "backup_rotation_generation",
+              "creation_receipt_id",
+              "creation_receipt_byte_length",
+              "creation_receipt_sha256",
+              "copy_set_digest",
+              "artifact_copy_pins"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "audit_action": {
+                "const": "RETIREMENT_RECORDED"
+              }
+            },
+            "required": [
+              "audit_action"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "backup_fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "archive_fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "backup_lineage_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "backup_rotation_generation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_sha256"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "copy_set_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "artifact_copy_pins"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "recovery_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_ref_token"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_record_sha256"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": [
+              "retirement_id",
+              "retirement_record_ref_token",
+              "retirement_record_byte_length",
+              "retirement_record_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "audit_action": {
+                "const": "RECOVERY_RECORDED"
+              }
+            },
+            "required": [
+              "audit_action"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "backup_fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "archive_fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "backup_lineage_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "backup_rotation_generation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "creation_receipt_sha256"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "copy_set_digest"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "artifact_copy_pins"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "retirement_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_ref_token"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "retirement_record_sha256"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": [
+              "recovery_id",
+              "recovery_record_ref_token",
+              "recovery_record_byte_length",
+              "recovery_record_sha256"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "appended_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "archive_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "artifact_copy_pins": {
+          "items": {
+            "$ref": "#/$defs/artifact_copy_pin"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "audit_action": {
+          "enum": [
+            "BACKUP_CREATED",
+            "RETIREMENT_RECORDED",
+            "RECOVERY_RECORDED"
+          ]
+        },
+        "audit_entry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "audit_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "copy_set_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "previous_audit_entry_ref_token": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_AUDIT_REF"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_audit_entry_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_custody_audit_entry"
+        },
+        "recovery_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "recovery_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "recovery_record_ref_token": {
+          "pattern": "^r3recovery:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "recovery_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "retirement_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "retirement_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "retirement_record_ref_token": {
+          "pattern": "^r3retire:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "retirement_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "schema_version": {
+          "const": "2.3"
+        }
+      },
+      "required": [
+        "appended_at",
+        "audit_action",
+        "audit_entry_id",
+        "audit_sequence",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "contract_id",
+        "never_public",
+        "owner_admin_key_id",
+        "owner_admin_signature_b64url",
+        "owner_source_anchor_id",
+        "previous_audit_entry_ref_token",
+        "previous_audit_entry_sha256",
+        "record_type",
+        "schema_version"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_logical_payload": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/logical_payload_pre_r1"
+        },
+        {
+          "$ref": "#/$defs/logical_payload_legacy"
+        }
+      ]
+    },
+    "owner_trusted_backup_manifest": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "backup_purpose": {
+                "const": "PRE_R1_KEY_UPGRADE"
+              }
+            },
+            "required": [
+              "backup_purpose"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "source_contract_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_intent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_record_type"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "source_schema_version"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "subject_kind": {
+                "const": "PRE_R1_KEY_WITHOUT_VERIFIER"
+              }
+            },
+            "required": [
+              "canonical_device_key_internal",
+              "display_domain_version",
+              "display_formula_version",
+              "expected_device_ref",
+              "expected_existing_keyed_alias",
+              "expected_existing_keyed_masked_serial",
+              "key_byte_length",
+              "key_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backup_purpose": {
+                "const": "LEGACY_90C_MIGRATION"
+              }
+            },
+            "required": [
+              "backup_purpose"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "canonical_device_key_internal"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "display_domain_version"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "display_formula_version"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "expected_device_ref"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "expected_existing_keyed_alias"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "expected_existing_keyed_masked_serial"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "key_byte_length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "key_sha256"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "subject_kind": {
+                "const": "LEGACY_90C_MIGRATION"
+              }
+            },
+            "required": [
+              "source_contract_id",
+              "source_intent_id",
+              "source_record_type",
+              "source_schema_version"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "archive_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "artifact_copy_pins": {
+          "items": {
+            "$ref": "#/$defs/artifact_copy_pin"
+          },
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "audit_entry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "audit_entry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_policy_id": {
+          "const": "OWNER_TRUSTED_BACKUP_POLICY_V1"
+        },
+        "backup_policy_version": {
+          "const": "1.0"
+        },
+        "backup_purpose": {
+          "enum": [
+            "PRE_R1_KEY_UPGRADE",
+            "LEGACY_90C_MIGRATION"
+          ]
+        },
+        "backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_source_role": {
+          "const": "OWNER_CUSTODY_READ_ONLY_BACKUP"
+        },
+        "bundle_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:stored-payload$",
+          "type": "string"
+        },
+        "canonical_device_key_internal": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "copy_set_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:creation-receipt$",
+          "type": "string"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "destruction_authority": {
+          "const": "OWNER_OFFLINE_AUDITED_DESTRUCTION_ONLY"
+        },
+        "display_domain_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "display_formula_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "durable_copy_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "expected_device_ref": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "expected_existing_keyed_alias": {
+          "pattern": "^device-[0-9a-f]{10}$",
+          "type": "string"
+        },
+        "expected_existing_keyed_masked_serial": {
+          "pattern": "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$",
+          "type": "string"
+        },
+        "key_byte_length": {
+          "const": 32
+        },
+        "key_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_format": {
+          "const": "OWNER_TRUSTED_BACKUP_LOGICAL_PAYLOAD_V1"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "manifest_generated_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "manifest_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "minimum_independent_copies": {
+          "const": 2
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_trust_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_trust_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_trust_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "previous_backup_fact_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_backup_manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_manifest"
+        },
+        "retention_not_before": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "retention_policy_id": {
+          "const": "OWNER_OFFLINE_AUDITED_RETENTION_V1"
+        },
+        "retire_requires_owner_confirmation": {
+          "const": true
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "source_contract_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_cutoff_policy_version": {
+          "const": "OWNER_TRUSTED_BACKUP_SOURCE_CUTOFF_V1"
+        },
+        "source_intent_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "source_record_type": {
+          "enum": [
+            "pending_write_intent",
+            "frozen_90c_runtime_intent_v1"
+          ]
+        },
+        "source_schema_version": {
+          "enum": [
+            "1.0",
+            "2.0"
+          ]
+        },
+        "source_snapshot_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "storage_protection_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_contract_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "subject_kind": {
+          "enum": [
+            "PRE_R1_KEY_WITHOUT_VERIFIER",
+            "LEGACY_90C_MIGRATION"
+          ]
+        },
+        "subject_original_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_original_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_schema_version": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tool_id": {
+          "const": "adbflow.protected.owner_trusted_backup_manifest"
+        },
+        "tool_version": {
+          "const": "r3"
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapping_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapping_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "archive_fact_id",
+        "artifact_copy_pins",
+        "audit_entry_byte_length",
+        "audit_entry_ref_token",
+        "audit_entry_sha256",
+        "backup_fact_id",
+        "backup_lineage_id",
+        "backup_policy_id",
+        "backup_policy_version",
+        "backup_purpose",
+        "backup_rotation_generation",
+        "backup_source_role",
+        "bundle_ref_token",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "contract_id",
+        "copy_set_digest",
+        "creation_receipt_byte_length",
+        "creation_receipt_ref_token",
+        "creation_receipt_sha256",
+        "destruction_authority",
+        "durable_copy_generation",
+        "logical_payload_byte_length",
+        "logical_payload_format",
+        "logical_payload_sha256",
+        "manifest_generated_at",
+        "manifest_signature_b64url",
+        "minimum_independent_copies",
+        "never_public",
+        "owner_actor_binding_digest",
+        "owner_recovery_policy",
+        "owner_source_anchor_id",
+        "owner_source_binding_digest",
+        "owner_source_key_id",
+        "owner_trust_registry_byte_length",
+        "owner_trust_registry_id",
+        "owner_trust_registry_sha256",
+        "owner_wrap_key_id",
+        "previous_backup_fact_id",
+        "previous_backup_manifest_sha256",
+        "record_type",
+        "retention_not_before",
+        "retention_policy_id",
+        "retire_requires_owner_confirmation",
+        "schema_version",
+        "signature_algorithm",
+        "source_cutoff_policy_version",
+        "source_snapshot_at",
+        "storage_protection_profile",
+        "stored_payload_byte_length",
+        "stored_payload_sha256",
+        "subject_contract_id",
+        "subject_kind",
+        "subject_original_byte_length",
+        "subject_original_sha256",
+        "subject_schema_version",
+        "tool_id",
+        "tool_version",
+        "wrapping_algorithm",
+        "wrapping_profile_id",
+        "wrapping_profile_version"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_recovery_record": {
+      "additionalProperties": false,
+      "properties": {
+        "audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "authorized_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "confirmation_text": {
+          "const": "CONFIRM_OWNER_OFFLINE_BACKUP_RECOVERY_REAUTHORIZATION"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "never_public": {
+          "const": true
+        },
+        "new_backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "new_backup_lineage_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "new_backup_rotation_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "prior_backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "reason": {
+          "enum": [
+            "OWNER_KEY_LOST",
+            "OWNER_ACCOUNT_CHANGED",
+            "COPY_CORRUPTED",
+            "OWNER_DISASTER_RECOVERY"
+          ]
+        },
+        "recovery_authorization_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "recovery_authorization_nonce_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "recovery_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "schema_version": {
+          "const": "owner_trusted_backup_recovery_record.v1"
+        }
+      },
+      "required": [
+        "recovery_id",
+        "schema_version",
+        "contract_id",
+        "prior_backup_fact_id",
+        "new_backup_fact_id",
+        "new_backup_lineage_id",
+        "new_backup_rotation_generation",
+        "recovery_authorization_nonce_sha256",
+        "recovery_authorization_nonce",
+        "reason",
+        "confirmation_text",
+        "ceremony_id",
+        "ceremony_nonce",
+        "authorized_at",
+        "owner_admin_key_id",
+        "owner_admin_signature_b64url",
+        "audit_entry_ref_token",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_registry": {
+      "additionalProperties": false,
+      "properties": {
+        "configured_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "configured_by": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/registry_entry"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_EC_P256_SPKI_B64URL"
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_registry"
+        },
+        "registry_generation": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "registry_signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "registry_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "registry_id",
+        "registry_generation",
+        "configured_at",
+        "configured_by",
+        "entries",
+        "source_binding_digest",
+        "never_public",
+        "owner_admin_key_id",
+        "owner_admin_public_key_der_spki_b64url",
+        "registry_signature_algorithm",
+        "registry_signature_b64url"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_retirement_record": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "RETIRE_FACT"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmation_text": {
+                "const": "CONFIRM_OWNER_OFFLINE_BACKUP_RETIREMENT"
+              },
+              "copy_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "DESTROY_COPY"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmation_text": {
+                "const": "CONFIRM_OWNER_OFFLINE_BACKUP_DESTRUCTION"
+              },
+              "copy_id": {
+                "$ref": "#/$defs/T_UUID"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "RETIRE_FACT",
+            "DESTROY_COPY"
+          ]
+        },
+        "audit_entry_ref_token": {
+          "$ref": "#/$defs/T_AUDIT_REF"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "confirmation_text": {
+          "enum": [
+            "CONFIRM_OWNER_OFFLINE_BACKUP_RETIREMENT",
+            "CONFIRM_OWNER_OFFLINE_BACKUP_DESTRUCTION"
+          ]
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "copy_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_signature_b64url": {
+          "$ref": "#/$defs/T_SIG_DER_B64URL"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "retention_not_before": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "retention_policy_id": {
+          "const": "OWNER_OFFLINE_AUDITED_RETENTION_V1"
+        },
+        "retirement_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "schema_version": {
+          "const": "owner_trusted_backup_retirement_record.v1"
+        }
+      },
+      "required": [
+        "retirement_id",
+        "schema_version",
+        "contract_id",
+        "action",
+        "backup_fact_id",
+        "copy_id",
+        "ceremony_id",
+        "ceremony_nonce",
+        "recorded_at",
+        "retention_policy_id",
+        "retention_not_before",
+        "confirmation_text",
+        "owner_admin_key_id",
+        "owner_admin_signature_b64url",
+        "audit_entry_ref_token",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "owner_trusted_backup_wrapped_payload": {
+      "additionalProperties": false,
+      "properties": {
+        "archive_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_purpose": {
+          "enum": [
+            "PRE_R1_KEY_UPGRADE",
+            "LEGACY_90C_MIGRATION"
+          ]
+        },
+        "ciphertext_b64url": {
+          "$ref": "#/$defs/T_B64URL_BYTES"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "nonce_b64url": {
+          "$ref": "#/$defs/T_B64URL12"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "record_type": {
+          "const": "owner_trusted_backup_wrapped_payload"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "storage_protection_profile": {
+          "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+        },
+        "stored_payload_format": {
+          "const": "OWNER_WRAPPED_BACKUP_PAYLOAD_V1"
+        },
+        "tag_b64url": {
+          "$ref": "#/$defs/T_B64URL16"
+        },
+        "wrapped_dek_b64url": {
+          "$ref": "#/$defs/T_B64URL384"
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        },
+        "wrapping_profile_id": {
+          "const": "OWNER_CNG_PROTECTED_PAYLOAD_V1"
+        },
+        "wrapping_profile_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "backup_fact_id",
+        "archive_fact_id",
+        "backup_purpose",
+        "storage_protection_profile",
+        "wrapping_profile_id",
+        "wrapping_profile_version",
+        "wrapping_algorithm",
+        "owner_wrap_key_id",
+        "nonce_b64url",
+        "wrapped_dek_b64url",
+        "ciphertext_b64url",
+        "tag_b64url",
+        "logical_payload_byte_length",
+        "logical_payload_sha256",
+        "stored_payload_format",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "pre_r1_key_upgrade_proof": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "artifact_pins": {
+          "$ref": "#/$defs/artifact_pins"
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "authorization_evidence_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_ref_token": {
+          "pattern": "^r3auth-evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_manifest_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_manifest_format": {
+          "const": "OWNER_TRUSTED_BACKUP_MANIFEST_V1"
+        },
+        "backup_manifest_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:manifest$",
+          "type": "string"
+        },
+        "backup_manifest_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "backup_purpose": {
+          "const": "PRE_R1_KEY_UPGRADE"
+        },
+        "canonical_device_key_internal": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "compiled_pin_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:creation-receipt$",
+          "type": "string"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "deployment_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "display_domain_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "display_formula_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "expected_device_ref": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "expected_existing_keyed_alias": {
+          "pattern": "^device-[0-9a-f]{10}$",
+          "type": "string"
+        },
+        "expected_existing_keyed_masked_serial": {
+          "pattern": "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$",
+          "type": "string"
+        },
+        "issuer_anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issuer_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "issuer_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issuer_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "key_byte_length": {
+          "const": 32
+        },
+        "key_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "not_after": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_trust_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_trust_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_trust_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "proof_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "proof_kind": {
+          "const": "TRUSTED_BACKUP_SOURCE"
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "record_type": {
+          "const": "pre_r1_key_upgrade_proof"
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "single_use": {
+          "const": true
+        },
+        "source_cutoff_policy_version": {
+          "const": "OWNER_TRUSTED_BACKUP_SOURCE_CUTOFF_V1"
+        },
+        "source_snapshot_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "trusted_source_policy_id": {
+          "const": "OWNER_TRUSTED_BACKUP_PRE_R1_V1"
+        },
+        "trusted_source_policy_version": {
+          "const": "R3"
+        },
+        "verification_result": {
+          "const": "VERIFIED_OWNER_TRUSTED_BACKUP_MATCH"
+        },
+        "verification_tool_id": {
+          "const": "adbflow.protected.owner_trusted_backup_verify"
+        },
+        "verification_tool_version": {
+          "const": "R3"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/T_TIME"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "proof_id",
+        "proof_kind",
+        "issuer_kind",
+        "issuer_binding_digest",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "authorization_source",
+        "qa_harness_ref",
+        "authorization_evidence_ref_token",
+        "authorization_evidence_record_byte_length",
+        "authorization_evidence_record_sha256",
+        "authorization_decision_token_sha256",
+        "key_byte_length",
+        "key_sha256",
+        "canonical_device_key_internal",
+        "expected_device_ref",
+        "expected_existing_keyed_alias",
+        "expected_existing_keyed_masked_serial",
+        "display_domain_version",
+        "display_formula_version",
+        "backup_fact_id",
+        "backup_purpose",
+        "backup_manifest_format",
+        "backup_manifest_ref_token",
+        "backup_manifest_byte_length",
+        "backup_manifest_sha256",
+        "creation_receipt_ref_token",
+        "creation_receipt_byte_length",
+        "creation_receipt_sha256",
+        "logical_payload_byte_length",
+        "logical_payload_sha256",
+        "stored_payload_byte_length",
+        "stored_payload_sha256",
+        "owner_source_anchor_id",
+        "owner_source_binding_digest",
+        "owner_source_key_id",
+        "owner_trust_registry_id",
+        "owner_trust_registry_byte_length",
+        "owner_trust_registry_sha256",
+        "issuer_anchor_id",
+        "issuer_anchor_binding_digest",
+        "compiled_pin_sha256",
+        "deployment_binding_digest",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "source_snapshot_at",
+        "source_cutoff_policy_version",
+        "verified_at",
+        "not_after",
+        "trusted_source_policy_id",
+        "trusted_source_policy_version",
+        "verification_result",
+        "verification_tool_id",
+        "verification_tool_version",
+        "single_use",
+        "never_public",
+        "artifact_pins",
+        "owner_recovery_policy"
+      ],
+      "type": "object"
+    },
+    "previous_journal_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "journal_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "journal_revision_ref": {
+          "pattern": "^auth/journal-revisions/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*-[0-9a-f]{64}\\.json$",
+          "type": "string"
+        },
+        "raw_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "raw_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "revision": {
+          "$ref": "#/$defs/T_POS_INT"
+        }
+      },
+      "required": [
+        "journal_id",
+        "revision",
+        "journal_revision_ref",
+        "raw_byte_length",
+        "raw_sha256"
+      ],
+      "type": "object"
+    },
+    "protected_pre_r1_key_upgrade_journal": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "consumption_binding_state": {
+                "const": "CONSUMPTION_AUTHORED"
+              }
+            },
+            "required": [
+              "consumption_binding_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "authored_consumption_event_id",
+              "authored_consumption_ref",
+              "authored_consumption_byte_length",
+              "authored_consumption_sha256",
+              "backup_consumed_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "consumption_binding_state": {
+                "enum": [
+                  "PLANNED_BEFORE_CONSUMPTION",
+                  "CONSUMPTION_WRITE_PENDING"
+                ]
+              }
+            },
+            "required": [
+              "consumption_binding_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authored_consumption_byte_length": {
+                "type": "null"
+              },
+              "authored_consumption_event_id": {
+                "type": "null"
+              },
+              "authored_consumption_ref": {
+                "type": "null"
+              },
+              "authored_consumption_sha256": {
+                "type": "null"
+              },
+              "backup_consumed_at": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "artifact_pins": {
+          "$ref": "#/$defs/artifact_pins"
+        },
+        "authored_consumption_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authored_consumption_event_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authored_consumption_ref": {
+          "oneOf": [
+            {
+              "pattern": "^r3consumption:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authored_consumption_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "authorization_evidence_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_ref_token": {
+          "pattern": "^r3auth-evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "backup_consumed_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_TIME"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backup_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "backup_manifest_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "backup_manifest_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:manifest$",
+          "type": "string"
+        },
+        "backup_manifest_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "backup_purpose": {
+          "const": "PRE_R1_KEY_UPGRADE"
+        },
+        "canonical_device_key_internal": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "ceremony_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "ceremony_nonce": {
+          "$ref": "#/$defs/T_B64URL32"
+        },
+        "ceremony_sequence": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "compiled_pin_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "consumption_binding_state": {
+          "enum": [
+            "PLANNED_BEFORE_CONSUMPTION",
+            "CONSUMPTION_WRITE_PENDING",
+            "CONSUMPTION_AUTHORED"
+          ]
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "created_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "creation_receipt_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "creation_receipt_ref_token": {
+          "pattern": "^r3backup:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}:creation-receipt$",
+          "type": "string"
+        },
+        "creation_receipt_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "deployment_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "display_domain_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "display_formula_version": {
+          "const": "OWNER_TRUSTED_BACKUP_DISPLAY_V1"
+        },
+        "epoch_pin": {
+          "oneOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "epoch_state": {
+          "enum": [
+            "PINNED",
+            "UNINITIALIZED_VERIFIED"
+          ]
+        },
+        "expected_device_ref": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "expected_existing_keyed_alias": {
+          "pattern": "^device-[0-9a-f]{10}$",
+          "type": "string"
+        },
+        "expected_existing_keyed_masked_serial": {
+          "pattern": "^\\[REDACTED_HMAC_[0-9a-f]{16}\\]$",
+          "type": "string"
+        },
+        "installation_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issuer_anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "issuer_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "journal_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "journal_revision_ref": {
+          "pattern": "^auth/journal-revisions/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*-[0-9a-f]{64}\\.json$",
+          "type": "string"
+        },
+        "key_byte_length": {
+          "const": 32
+        },
+        "key_path": {
+          "const": "auth/authority-map.key"
+        },
+        "key_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "logical_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "logical_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "never_public": {
+          "const": true
+        },
+        "observed_key_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_verifier_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_verifier_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner_recovery_policy": {
+          "const": "OWNER_OFFLINE_FAIL_CLOSED_RECOVERY_V1"
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_source_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_trust_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "owner_trust_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "owner_trust_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "phase": {
+          "enum": [
+            "PREPARED_ACL_ENFORCED",
+            "PROOF_WRITE_PENDING",
+            "PROOF_VERIFIED",
+            "CONSUMPTION_WRITE_PENDING",
+            "CONSUMPTION_AUTHORED",
+            "COMMITMENT_WRITE_PENDING",
+            "COMMITMENT_COMMITTED",
+            "VERIFIER_VERIFIED",
+            "COMPLETED",
+            "ROLLBACK_REQUIRED",
+            "ROLLED_BACK"
+          ]
+        },
+        "planned_consumption_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "planned_consumption_digest_input": {
+          "const": "EXACT_COMMITTED_CONSUMPTION_JSON_V1_BYTES_SHA256"
+        },
+        "planned_consumption_event_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "planned_consumption_ref": {
+          "pattern": "^r3consumption:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "planned_consumption_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "planned_new_outputs": {
+          "items": {
+            "$ref": "#/$defs/r3_raw_output_pin"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "planned_old_outputs": {
+          "items": {
+            "$ref": "#/$defs/r3_raw_output_pin"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "planned_transition_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "planned_verifier_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "planned_verifier_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "previous_journal_pin": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/previous_journal_pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "proof_raw_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "proof_ref_token": {
+          "pattern": "^r3proof:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "proof_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "record_type": {
+          "const": "protected_pre_r1_key_upgrade_journal"
+        },
+        "requested_action": {
+          "enum": [
+            "PRE_R1_UPGRADE",
+            "RECOVER_PRE_R1_UPGRADE",
+            "ROLLBACK_PRE_R1_UPGRADE"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "rollback_step": {
+          "enum": [
+            "NONE",
+            "ROLLBACK_PLAN_PERSISTED",
+            "ROLLBACK_VERIFIER_ABSENT_VERIFIED",
+            "ROLLBACK_FACTS_VERIFIED"
+          ]
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "source_snapshot_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "stored_payload_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "stored_payload_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "tool_id": {
+          "const": "adbflow.protected.pre_r1_key_upgrade"
+        },
+        "tool_version": {
+          "const": "r3"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "upgrade_fact_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "verifier_path": {
+          "const": "auth/authority-map.commitment.json"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "tool_id",
+        "tool_version",
+        "journal_id",
+        "upgrade_fact_id",
+        "requested_action",
+        "actor_kind",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "installation_binding_digest",
+        "owner_source_anchor_id",
+        "owner_source_binding_digest",
+        "issuer_anchor_id",
+        "issuer_anchor_binding_digest",
+        "owner_trust_registry_id",
+        "owner_trust_registry_byte_length",
+        "owner_trust_registry_sha256",
+        "compiled_pin_sha256",
+        "deployment_binding_digest",
+        "epoch_state",
+        "epoch_pin",
+        "authorization_evidence_ref_token",
+        "authorization_evidence_record_byte_length",
+        "authorization_evidence_record_sha256",
+        "authorization_decision_token_sha256",
+        "backup_fact_id",
+        "backup_purpose",
+        "backup_manifest_ref_token",
+        "backup_manifest_byte_length",
+        "backup_manifest_sha256",
+        "creation_receipt_ref_token",
+        "creation_receipt_byte_length",
+        "creation_receipt_sha256",
+        "logical_payload_byte_length",
+        "logical_payload_sha256",
+        "stored_payload_byte_length",
+        "stored_payload_sha256",
+        "ceremony_id",
+        "ceremony_nonce",
+        "ceremony_sequence",
+        "source_snapshot_at",
+        "proof_id",
+        "proof_ref_token",
+        "proof_raw_byte_length",
+        "proof_sha256",
+        "key_path",
+        "key_byte_length",
+        "key_sha256",
+        "observed_key_sha256",
+        "canonical_device_key_internal",
+        "expected_device_ref",
+        "expected_existing_keyed_alias",
+        "expected_existing_keyed_masked_serial",
+        "display_domain_version",
+        "display_formula_version",
+        "verifier_path",
+        "planned_verifier_byte_length",
+        "planned_verifier_sha256",
+        "observed_verifier_byte_length",
+        "observed_verifier_sha256",
+        "consumption_binding_state",
+        "planned_consumption_event_id",
+        "planned_consumption_ref",
+        "planned_consumption_byte_length",
+        "planned_consumption_sha256",
+        "planned_consumption_digest_input",
+        "authored_consumption_event_id",
+        "authored_consumption_ref",
+        "authored_consumption_byte_length",
+        "authored_consumption_sha256",
+        "backup_consumed_at",
+        "phase",
+        "rollback_step",
+        "revision",
+        "previous_journal_pin",
+        "journal_revision_ref",
+        "planned_transition_id",
+        "planned_old_outputs",
+        "planned_new_outputs",
+        "created_at",
+        "updated_at",
+        "never_public",
+        "artifact_pins",
+        "owner_recovery_policy"
+      ],
+      "type": "object"
+    },
+    "protected_reason_exit": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "exit_code": {
+              "const": 0
+            },
+            "reason_code": {
+              "const": "OK"
+            },
+            "result_state": {
+              "enum": [
+                "COMPLETED"
+              ]
+            },
+            "verified": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 0
+            },
+            "reason_code": {
+              "const": "ROLLBACK_OK"
+            },
+            "result_state": {
+              "enum": [
+                "ROLLED_BACK"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 0
+            },
+            "reason_code": {
+              "const": "IDEMPOTENT_OK"
+            },
+            "result_state": {
+              "enum": [
+                "IDEMPOTENT_TERMINAL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 40
+            },
+            "reason_code": {
+              "const": "INVALID_REQUEST"
+            },
+            "result_state": {
+              "enum": [
+                "NOT_RUN"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "MODE_NOT_ALLOWED"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "BACKUP_SOURCE_NOT_FOUND"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "BACKUP_SOURCE_AMBIGUOUS"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "BACKUP_VERIFICATION_FAILED"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "OWNER_TRUST_CONFIGURATION_INVALID"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "STATE_INTEGRITY_FAILURE"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "CONSUMPTION_CONFLICT"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "ROLLBACK_NOT_ALLOWED"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "RECOVERY_REQUIRED"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "exit_code": {
+              "const": 30
+            },
+            "reason_code": {
+              "const": "INTERNAL_ERROR"
+            },
+            "result_state": {
+              "enum": [
+                "FAIL"
+              ]
+            },
+            "verified": {
+              "enum": [
+                null
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "exit_code": {
+          "enum": [
+            0,
+            30,
+            40
+          ]
+        },
+        "reason_code": {
+          "enum": [
+            "OK",
+            "ROLLBACK_OK",
+            "IDEMPOTENT_OK",
+            "INVALID_REQUEST",
+            "MODE_NOT_ALLOWED",
+            "BACKUP_SOURCE_NOT_FOUND",
+            "BACKUP_SOURCE_AMBIGUOUS",
+            "BACKUP_VERIFICATION_FAILED",
+            "OWNER_TRUST_CONFIGURATION_INVALID",
+            "STATE_INTEGRITY_FAILURE",
+            "CONSUMPTION_CONFLICT",
+            "ROLLBACK_NOT_ALLOWED",
+            "RECOVERY_REQUIRED",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "result_state": {
+          "enum": [
+            "NOT_RUN",
+            "FAIL",
+            "COMPLETED",
+            "ROLLED_BACK",
+            "IDEMPOTENT_TERMINAL"
+          ]
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "reason_code",
+        "exit_code",
+        "result_state",
+        "verified"
+      ],
+      "type": "object"
+    },
+    "protected_result": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "OK"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "result_state": {
+                "enum": [
+                  "COMPLETED"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  true,
+                  false
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "ROLLBACK_OK"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "result_state": {
+                "enum": [
+                  "ROLLED_BACK"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "IDEMPOTENT_OK"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "result_state": {
+                "enum": [
+                  "IDEMPOTENT_TERMINAL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  true,
+                  false
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "INVALID_REQUEST"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 40
+              },
+              "result_state": {
+                "enum": [
+                  "NOT_RUN"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "MODE_NOT_ALLOWED"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "BACKUP_SOURCE_NOT_FOUND"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "BACKUP_SOURCE_AMBIGUOUS"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "BACKUP_VERIFICATION_FAILED"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "OWNER_TRUST_CONFIGURATION_INVALID"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "STATE_INTEGRITY_FAILURE"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "CONSUMPTION_CONFLICT"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "ROLLBACK_NOT_ALLOWED"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "RECOVERY_REQUIRED"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "INTERNAL_ERROR"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 30
+              },
+              "result_state": {
+                "enum": [
+                  "FAIL"
+                ]
+              },
+              "verified": {
+                "enum": [
+                  null
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "backup_fact_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consumption_event_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "created_new": {
+          "type": "boolean"
+        },
+        "creation_receipt_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creation_receipt_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durability_observation_verified": {
+          "type": "boolean"
+        },
+        "exit_code": {
+          "enum": [
+            0,
+            30,
+            40
+          ]
+        },
+        "idempotent_replay": {
+          "type": "boolean"
+        },
+        "journal_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "journal_revision_ref": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "key_material_changed": {
+          "const": false
+        },
+        "logical_payload_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "logical_payload_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manifest_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manifest_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "never_public": {
+          "const": true
+        },
+        "observed_transition": {
+          "type": "boolean"
+        },
+        "phase": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_UUID"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof_raw_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proof_raw_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_code": {
+          "enum": [
+            "OK",
+            "ROLLBACK_OK",
+            "IDEMPOTENT_OK",
+            "INVALID_REQUEST",
+            "MODE_NOT_ALLOWED",
+            "BACKUP_SOURCE_NOT_FOUND",
+            "BACKUP_SOURCE_AMBIGUOUS",
+            "BACKUP_VERIFICATION_FAILED",
+            "OWNER_TRUST_CONFIGURATION_INVALID",
+            "STATE_INTEGRITY_FAILURE",
+            "CONSUMPTION_CONFLICT",
+            "ROLLBACK_NOT_ALLOWED",
+            "RECOVERY_REQUIRED",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "recovery_required": {
+          "type": "boolean"
+        },
+        "request_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "result_state": {
+          "enum": [
+            "NOT_RUN",
+            "FAIL",
+            "COMPLETED",
+            "ROLLED_BACK",
+            "IDEMPOTENT_TERMINAL"
+          ]
+        },
+        "schema_version": {
+          "enum": [
+            "owner_trusted_backup_writer_result.v1",
+            "pre_r1_key_upgrade_result.v1",
+            "migration_backup_verification_result.v1"
+          ]
+        },
+        "storage_protection_profile": {
+          "oneOf": [
+            {
+              "const": "OWNER_APPROVED_WRAPPED_MEDIUM_V1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stored_payload_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stored_payload_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "verified_existing": {
+          "type": "boolean"
+        },
+        "verified_scope": {
+          "enum": [
+            "NONE",
+            "KEY_VERIFIER"
+          ]
+        },
+        "verifier_published": {
+          "type": "boolean"
+        },
+        "write_dispatched": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "contract_id",
+        "request_id",
+        "action",
+        "result_state",
+        "reason_code",
+        "exit_code",
+        "verified",
+        "verified_scope",
+        "write_dispatched",
+        "observed_transition",
+        "idempotent_replay",
+        "recovery_required",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "r3_raw_output_pin": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "presence": {
+                  "const": "PRESENT"
+                }
+              },
+              "required": [
+                "output_ref",
+                "raw_byte_length",
+                "raw_sha256"
+              ]
+            },
+            {
+              "properties": {
+                "output_ref": {
+                  "type": "null"
+                },
+                "presence": {
+                  "const": "ABSENT"
+                },
+                "raw_byte_length": {
+                  "type": "null"
+                },
+                "raw_sha256": {
+                  "type": "null"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "digest_input": {
+          "const": "EXACT_RAW_BYTES_SHA256_V1"
+        },
+        "output_ref": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_role": {
+          "enum": [
+            "AUTH_KEY",
+            "AUTHORITY_VERIFIER",
+            "UPGRADE_PROOF",
+            "CONSUMPTION_LEDGER"
+          ]
+        },
+        "presence": {
+          "enum": [
+            "PRESENT",
+            "ABSENT"
+          ]
+        },
+        "raw_byte_length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_POS_INT"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T_HEX64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "output_role",
+        "presence",
+        "output_ref",
+        "raw_byte_length",
+        "raw_sha256",
+        "digest_input"
+      ],
+      "type": "object"
+    },
+    "registry_entry": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/registry_entry_issuer"
+        },
+        {
+          "$ref": "#/$defs/registry_entry_backup_source"
+        },
+        {
+          "$ref": "#/$defs/registry_entry_owner_admin"
+        },
+        {
+          "$ref": "#/$defs/registry_entry_wrap_key"
+        }
+      ]
+    },
+    "registry_entry_backup_source": {
+      "additionalProperties": false,
+      "properties": {
+        "active_from": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "active_until": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "allowed_actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "allowed_authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "anchor_kind": {
+          "const": "BACKUP_SOURCE"
+        },
+        "custody_evidence_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "custody_evidence_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "custody_evidence_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "key_protection_profile": {
+          "enum": [
+            "WINDOWS_CNG_ECDSA_P256_NONEXPORTABLE_V1",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE_V1"
+          ]
+        },
+        "key_usage": {
+          "const": "BACKUP_SOURCE_MANIFEST_RECEIPT_SIGNING_ONLY"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_principal_id": {
+          "$ref": "#/$defs/T_SID"
+        },
+        "owner_source_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_EC_P256_SPKI_B64URL"
+        },
+        "owner_source_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "private_key_exportable": {
+          "const": false
+        },
+        "private_key_readable_by_runtime": {
+          "const": false
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED"
+          ]
+        }
+      },
+      "required": [
+        "anchor_id",
+        "owner_actor_binding_digest",
+        "owner_principal_id",
+        "allowed_actor_kind",
+        "allowed_authorization_source",
+        "qa_harness_ref",
+        "active_from",
+        "active_until",
+        "status",
+        "anchor_binding_digest",
+        "never_public",
+        "anchor_kind",
+        "owner_source_key_id",
+        "owner_source_key_der_spki_b64url",
+        "signature_algorithm",
+        "key_usage",
+        "key_protection_profile",
+        "private_key_exportable",
+        "private_key_readable_by_runtime",
+        "custody_evidence_id",
+        "custody_evidence_byte_length",
+        "custody_evidence_sha256"
+      ],
+      "type": "object"
+    },
+    "registry_entry_issuer": {
+      "additionalProperties": false,
+      "properties": {
+        "active_from": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "active_until": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "allowed_actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "allowed_authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "anchor_kind": {
+          "const": "ISSUER"
+        },
+        "custody_evidence_byte_length": {
+          "type": "null"
+        },
+        "custody_evidence_id": {
+          "type": "null"
+        },
+        "custody_evidence_sha256": {
+          "type": "null"
+        },
+        "issuer_role": {
+          "const": "PRE_R1_KEY_UPGRADE_ISSUER"
+        },
+        "key_protection_profile": {
+          "type": "null"
+        },
+        "key_usage": {
+          "type": "null"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_key_der_spki_b64url": {
+          "type": "null"
+        },
+        "owner_admin_key_id": {
+          "type": "null"
+        },
+        "owner_principal_id": {
+          "$ref": "#/$defs/T_SID"
+        },
+        "owner_source_key_der_spki_b64url": {
+          "type": "null"
+        },
+        "owner_source_key_id": {
+          "type": "null"
+        },
+        "owner_wrap_key_id": {
+          "type": "null"
+        },
+        "owner_wrap_public_key_der_spki_b64url": {
+          "type": "null"
+        },
+        "private_key_exportable": {
+          "type": "null"
+        },
+        "private_key_readable_by_runtime": {
+          "type": "null"
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "signature_algorithm": {
+          "type": "null"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED"
+          ]
+        },
+        "wrapping_algorithm": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "owner_actor_binding_digest",
+        "owner_principal_id",
+        "allowed_actor_kind",
+        "allowed_authorization_source",
+        "qa_harness_ref",
+        "active_from",
+        "active_until",
+        "status",
+        "anchor_binding_digest",
+        "never_public",
+        "anchor_kind",
+        "issuer_role",
+        "owner_source_key_id",
+        "owner_source_key_der_spki_b64url",
+        "owner_admin_key_id",
+        "owner_admin_key_der_spki_b64url",
+        "owner_wrap_key_id",
+        "owner_wrap_public_key_der_spki_b64url",
+        "signature_algorithm",
+        "wrapping_algorithm",
+        "key_usage",
+        "key_protection_profile",
+        "private_key_exportable",
+        "private_key_readable_by_runtime",
+        "custody_evidence_id",
+        "custody_evidence_byte_length",
+        "custody_evidence_sha256"
+      ],
+      "type": "object"
+    },
+    "registry_entry_owner_admin": {
+      "additionalProperties": false,
+      "properties": {
+        "active_from": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "active_until": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "allowed_actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "allowed_authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "anchor_kind": {
+          "const": "OWNER_ADMIN"
+        },
+        "custody_evidence_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "custody_evidence_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "custody_evidence_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "key_protection_profile": {
+          "enum": [
+            "WINDOWS_CNG_ECDSA_P256_NONEXPORTABLE_V1",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE_V1"
+          ]
+        },
+        "key_usage": {
+          "const": "OWNER_ADMIN_REGISTRY_AND_CEREMONY_SIGNING_ONLY"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_admin_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_EC_P256_SPKI_B64URL"
+        },
+        "owner_admin_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_principal_id": {
+          "$ref": "#/$defs/T_SID"
+        },
+        "private_key_exportable": {
+          "const": false
+        },
+        "private_key_readable_by_runtime": {
+          "const": false
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED"
+          ]
+        }
+      },
+      "required": [
+        "anchor_id",
+        "owner_actor_binding_digest",
+        "owner_principal_id",
+        "allowed_actor_kind",
+        "allowed_authorization_source",
+        "qa_harness_ref",
+        "active_from",
+        "active_until",
+        "status",
+        "anchor_binding_digest",
+        "never_public",
+        "anchor_kind",
+        "owner_admin_key_id",
+        "owner_admin_key_der_spki_b64url",
+        "signature_algorithm",
+        "key_usage",
+        "key_protection_profile",
+        "private_key_exportable",
+        "private_key_readable_by_runtime",
+        "custody_evidence_id",
+        "custody_evidence_byte_length",
+        "custody_evidence_sha256"
+      ],
+      "type": "object"
+    },
+    "registry_entry_wrap_key": {
+      "additionalProperties": false,
+      "properties": {
+        "active_from": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "active_until": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "allowed_actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "allowed_authorization_source": {
+          "const": "REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP"
+        },
+        "anchor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "anchor_kind": {
+          "const": "WRAP_KEY"
+        },
+        "custody_evidence_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "custody_evidence_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "custody_evidence_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "key_protection_profile": {
+          "enum": [
+            "WINDOWS_CNG_RSA3072_NONEXPORTABLE_V1",
+            "OWNER_APPROVED_EQUIVALENT_KEY_SERVICE_V1"
+          ]
+        },
+        "key_usage": {
+          "const": "WRAP_KEY_DEK_UNWRAP_ONLY"
+        },
+        "never_public": {
+          "const": true
+        },
+        "owner_actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_principal_id": {
+          "$ref": "#/$defs/T_SID"
+        },
+        "owner_wrap_key_id": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "owner_wrap_public_key_der_spki_b64url": {
+          "$ref": "#/$defs/T_RSA3072_SPKI_B64URL"
+        },
+        "private_key_exportable": {
+          "const": false
+        },
+        "private_key_readable_by_runtime": {
+          "const": false
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "signature_algorithm": {
+          "type": "null"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "RETIRED"
+          ]
+        },
+        "wrapping_algorithm": {
+          "const": "RSA_OAEP_SHA256_WRAP_32BYTE_DEK_THEN_AES_256_GCM_PAYLOAD_V1"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "owner_actor_binding_digest",
+        "owner_principal_id",
+        "allowed_actor_kind",
+        "allowed_authorization_source",
+        "qa_harness_ref",
+        "active_from",
+        "active_until",
+        "status",
+        "anchor_binding_digest",
+        "never_public",
+        "anchor_kind",
+        "owner_wrap_key_id",
+        "owner_wrap_public_key_der_spki_b64url",
+        "wrapping_algorithm",
+        "signature_algorithm",
+        "key_usage",
+        "key_protection_profile",
+        "private_key_exportable",
+        "private_key_readable_by_runtime",
+        "custody_evidence_id",
+        "custody_evidence_byte_length",
+        "custody_evidence_sha256"
+      ],
+      "type": "object"
+    },
+    "trust_consumption_record": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "operation_kind": {
+                  "const": "R1_KEY_COMMITMENT_UPGRADE"
+                },
+                "subject_digest_input": {
+                  "const": "EXACT_PRE_R1_PROOF_JSON_V1_BYTES_SHA256"
+                },
+                "subject_kind": {
+                  "const": "PRE_R1_KEY_UPGRADE_PROOF"
+                }
+              }
+            },
+            {
+              "properties": {
+                "operation_kind": {
+                  "const": "LEGACY_2_0_MIGRATION"
+                },
+                "subject_digest_input": {
+                  "const": "EXACT_BACKUP_EVIDENCE_JSON_V1_BYTES_SHA256"
+                },
+                "subject_kind": {
+                  "const": "MIGRATION_BACKUP_EVIDENCE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "authority_epoch_state": {
+                "const": "PINNED"
+              }
+            },
+            "required": [
+              "authority_epoch_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority_epoch_pin": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authority_epoch_state": {
+                "const": "UNINITIALIZED_VERIFIED"
+              }
+            },
+            "required": [
+              "authority_epoch_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority_epoch_pin": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "actor_kind": {
+          "const": "STATE_ROOT_OWNER"
+        },
+        "actor_trust_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "authority_epoch_pin": {
+          "oneOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority_epoch_state": {
+          "enum": [
+            "PINNED",
+            "UNINITIALIZED_VERIFIED"
+          ]
+        },
+        "authorization_decision_token_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_record_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "authorization_evidence_record_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "authorization_evidence_ref_token": {
+          "pattern": "^r3auth-evidence:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "consumed_at": {
+          "$ref": "#/$defs/T_TIME"
+        },
+        "consumption_event_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "contract_id": {
+          "const": "adbflow-phase1-v2-hardened-r3"
+        },
+        "installation_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "journal_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "never_public": {
+          "const": true
+        },
+        "operation_kind": {
+          "enum": [
+            "R1_KEY_COMMITMENT_UPGRADE",
+            "LEGACY_2_0_MIGRATION"
+          ]
+        },
+        "owner_source_anchor_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "qa_harness_ref": {
+          "type": "null"
+        },
+        "record_type": {
+          "const": "trust_consumption_record"
+        },
+        "rollback_releases_consumption": {
+          "const": false
+        },
+        "schema_version": {
+          "const": "2.3"
+        },
+        "state_root_binding_digest": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "subject_digest_input": {
+          "enum": [
+            "EXACT_PRE_R1_PROOF_JSON_V1_BYTES_SHA256",
+            "EXACT_BACKUP_EVIDENCE_JSON_V1_BYTES_SHA256"
+          ]
+        },
+        "subject_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "subject_kind": {
+          "enum": [
+            "PRE_R1_KEY_UPGRADE_PROOF",
+            "MIGRATION_BACKUP_EVIDENCE"
+          ]
+        },
+        "subject_raw_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "subject_raw_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        },
+        "trust_anchor_registry_byte_length": {
+          "$ref": "#/$defs/T_POS_INT"
+        },
+        "trust_anchor_registry_id": {
+          "$ref": "#/$defs/T_UUID"
+        },
+        "trust_anchor_registry_sha256": {
+          "$ref": "#/$defs/T_HEX64"
+        }
+      },
+      "required": [
+        "record_type",
+        "schema_version",
+        "contract_id",
+        "consumption_event_id",
+        "subject_id",
+        "subject_raw_byte_length",
+        "subject_raw_sha256",
+        "subject_digest_input",
+        "journal_id",
+        "operation_kind",
+        "subject_kind",
+        "consumed_at",
+        "actor_kind",
+        "actor_binding_digest",
+        "state_root_binding_digest",
+        "installation_binding_digest",
+        "qa_harness_ref",
+        "authorization_evidence_ref_token",
+        "authorization_evidence_record_byte_length",
+        "authorization_evidence_record_sha256",
+        "authorization_decision_token_sha256",
+        "trust_anchor_registry_id",
+        "trust_anchor_registry_byte_length",
+        "trust_anchor_registry_sha256",
+        "actor_trust_anchor_id",
+        "owner_source_anchor_id",
+        "authority_epoch_state",
+        "authority_epoch_pin",
+        "rollback_releases_consumption",
+        "never_public"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://adbflow.invalid/contracts/r3-akey011/v0.4.5/r3-akey011-v0.4.5.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "DRAFT_FOR_QA_REVIEW. Candidate semantics only; not frozen, not runtime authorization. TEST_ONLY synthetic evidence; no real key/CNG/TPM/RSA/AES/ACL/durability authority.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/owner_trusted_backup_registry"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_manifest"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_logical_payload"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_wrapped_payload"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_creation_receipt"
+    },
+    {
+      "$ref": "#/$defs/artifact_copy_pin"
+    },
+    {
+      "$ref": "#/$defs/artifact_pins"
+    },
+    {
+      "$ref": "#/$defs/durability_observation"
+    },
+    {
+      "$ref": "#/$defs/owner_backup_key_custody_evidence"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_compiled_pin"
+    },
+    {
+      "$ref": "#/$defs/owner_backup_build_input_manifest"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_custody_audit_entry"
+    },
+    {
+      "$ref": "#/$defs/owner_pre_r1_authorization_decision"
+    },
+    {
+      "$ref": "#/$defs/owner_authorization_nonce_ledger_entry"
+    },
+    {
+      "$ref": "#/$defs/authorization_decision_use_record"
+    },
+    {
+      "$ref": "#/$defs/local_operator_authorization_evidence"
+    },
+    {
+      "$ref": "#/$defs/pre_r1_key_upgrade_proof"
+    },
+    {
+      "$ref": "#/$defs/trust_consumption_record"
+    },
+    {
+      "$ref": "#/$defs/protected_pre_r1_key_upgrade_journal"
+    },
+    {
+      "$ref": "#/$defs/migration_backup_evidence"
+    },
+    {
+      "$ref": "#/$defs/owner_backup_lineage_entry"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_retirement_record"
+    },
+    {
+      "$ref": "#/$defs/owner_trusted_backup_recovery_record"
+    },
+    {
+      "$ref": "#/$defs/owner_backup_recovery_nonce_ledger_entry"
+    },
+    {
+      "$ref": "#/$defs/protected_result"
+    }
+  ],
+  "title": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5 closed machine schemas",
+  "x-adbflow-base-commit": "6dea75f225b86252130b02be914828727a85187a",
+  "x-adbflow-status": "DRAFT_FOR_QA_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED"
+}

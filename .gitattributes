@@ -1,0 +1,24 @@
+# v0.4.5 byte-preservation governance exceptions. These exact legacy blobs
+# predate the LF-only authored-artifact rule: nine original v0.4 inputs must
+# remain byte-identical, and superseded audit artifacts stay unchanged.
+docs/phase1/r3-akey011/inputs/v04-main-draft.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/v04-manifest.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/v04-matrix.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/v04-cover.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/v04-metadata-correction.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/qa-v04-feedback.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/qa-v04-vectors.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/qa-v04-oracle.py whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/inputs/qa-v04-review.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/candidate-review-report.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/contract-candidate-v0.4.3.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/contract-candidate-v0.4.4.md whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+src/adbflow/r3_akey011/__init__.py whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+src/adbflow/r3_akey011/canonical.py whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+src/adbflow/r3_akey011/synthetic.py whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+tests/r3_akey011/vector-run-results-v0.4.1.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+tests/r3_akey011/vector-run-results-v0.4.2.json whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+tools/r3_akey011/build_evidence_enclosure.py whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
