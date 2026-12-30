@@ -1,0 +1,16 @@
+{
+  "review_id": "QA-ADBFLOW-0150F6C6-ADDENDUM",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "supersedes_prior_gate": "Prior unconditional unsigned acceptance is qualified and no longer a sign/freeze basis.",
+  "candidate": "0150f6c68bdf192357c8c71ef7b5759069b9d051",
+  "qa_base_head": "cf2ff8ef7f3aaff1eb7aa044e924e553a1dcef84",
+  "independently_confirmed": {
+    "SR-01": "source path _test_only_oracle_virgin_key_provisioning_state: PREPARED bypasses actual_key check when outputs absent; KEY_WRITE_PENDING visible-final branch lacks independent final observation binding",
+    "SR-02": "source path validate_commitment_plan checks numeric length/regex SHA/HMAC hex but does not derive/compare planned canonical commitment raw length/SHA",
+    "F1": "ok() converts False to ACCEPT_OK:False; actual0150 log has exactly two such rows marked PASS, strict1240/1242",
+    "F2": "oracle_bootstrap_expected_artifacts public params accept expected_registry_id/SHA; policy claim conflicts and scan false value is one F1 fake pass"
+  },
+  "architect_direct_results_to_rework": {"SR-03": "CREATE pre-Popen rollback target absent unrepresentable; old roles forced PRESENT and ROLLBACK_PRE_POPEN nonnull", "SR-04": "popen_possible_after_crash inert; true with NOT_REQUESTED can rollback", "F3": "pointer immutable prose stale against mutable current pointer replacements", "F4": "lock/confirmation/public-envelope/real primitive regression scope overstated; model-only remainder"},
+  "coverage": "39 COVERED_STATIC/6 GAP/7 RUNTIME summary invalidated by F1 false PASS and SR defects; must rederive after fixes. A-KEY-010/011 static contradictions cannot be deferred to runtime. H-MIG-006/H-CONS-001/E-LOCK-008 may remain runtime authority conditions; F-DUR-013 rederive after SR.",
+  "boundary": "No runtime/Windows/OS/product PASS; cfc41P/45F/7B not inherited; new candidate/re-review then new runtime SHA real fake-root93 required."
+}
