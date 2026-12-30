@@ -1,0 +1,98 @@
+{
+  "authoritative_freeze_unchanged": {
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "schema_version": "2.2",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "untouched": true
+  },
+  "authority_input": {
+    "architecture_evidence_report": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-item253-qa-actor-addendum-evidence.md",
+    "architecture_evidence_sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7",
+    "joint_addendum_id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "qa_ratification_record": "qa/m7_v21/item253_qa_ratification.json"
+  },
+  "entries": [
+    {
+      "disposition": "QA_PLAN_INTERPRETATION_ERRATUM_NO_FREEZE_EDIT",
+      "entry_id": "ROLLBACK_VS_CONSUMPTION_P1_TEXT_DEFECT",
+      "interpretation": {
+        "active_switched_rollback": "FORBIDDEN",
+        "authored_one_shot_consumption": "MUST_RETAIN_EXACT_BYTES_AND_MUST_NOT_DELETE_RELEASE_OR_ARCHIVE",
+        "not_applicable_rollback": "DISABLED",
+        "rollback_phase": "PRE_SWITCH_ONLY",
+        "unauthored_rollback": "FORBIDDEN"
+      },
+      "may_waive_existing_runtime_violation": false,
+      "severity": "P1_TEXTUAL_DEFECT",
+      "status": "INTERPRETED_BY_JOINT_ADDENDUM_AND_QA_ERRATUM"
+    },
+    {
+      "a74_blocking_alone": false,
+      "disposition": "P2_OPTIONAL_EXTENSION_NON_A74_BLOCKER",
+      "entry_id": "H-MIG-002_COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "The complete 21-field protected public result envelope is a P2 optional extension, not by itself an A74 blocker. It must not be inferred from 6dea and does not convert any unrun or failed migration result into PASS.",
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE"
+    },
+    {
+      "a74_blocking_alone": false,
+      "disposition": "NOT_A_6DEA_GUARANTEE_NON_BLOCKER",
+      "entry_id": "MACHINE_WIDE_SINGLE_PENDING",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "6dea does not guarantee a machine-wide single pending record. QA must not infer that guarantee or use its absence to waive another runtime defect.",
+      "status": "UNCLAIMED_NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED"
+    },
+    {
+      "a74_blocking": true,
+      "disposition": "FULL_A74_P0_UNCLOSED",
+      "entry_id": "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "A real backup manifest and durable verifier format remain P0 for full A74 and require an Owner/Architecture contract. The private ADBFLOW_90C_V1_DURABLE_BACKUP_V1 implementation identifier is not the normative format.",
+      "status": "NEW_CONTRACT_REQUIRED_OPEN"
+    },
+    {
+      "a74_blocking": true,
+      "disposition": "OPEN_FAIL_CLOSED",
+      "entry_id": "A-KEY-011_PROOF_SOURCE_ANCHOR_AND_UPGRADE",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "6dea has no positive proof-source anchor/upgrade path for A-KEY-011. Architecture and QA may propose a new contract candidate with independent vectors and oracle; Owner decides trusted backup/canonical policy and custody resources. Until approved, runtime must not invent a norm and A-KEY-011 remains OPEN/fail-closed, never WAIVED or PASS.",
+      "status": "OPEN_FAIL_CLOSED_NOT_WAIVED"
+    },
+    {
+      "disposition": "PRIVATE_ID_NOT_NORMATIVE",
+      "entry_id": "PRIVATE_ADBFLOW_90C_V1_DURABLE_BACKUP_V1",
+      "may_use_as_contract_authority": false,
+      "may_waive_existing_runtime_violation": false,
+      "notes": "A private runtime constant or implementation label cannot substitute for a jointly specified format and independent verifier.",
+      "status": "NOT_A_NORM"
+    },
+    {
+      "disposition": "NORMATIVE_RULES_RATIFIED_RUNTIME_NOT_PROVEN",
+      "entry_id": "QA_ACTOR_ENROLLMENT_RULES",
+      "joint_addendum_status": "ARCHITECTURE_AND_QA_RATIFIED_JOINT_ADDENDUM_V1",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "The joint addendum and QA schema 1.1 supply the missing QA-only enrollment rules and test oracle. They do not establish that any runtime implements them, do not enroll a real actor, and do not make a candidate ready.",
+      "status": "RULES_PUBLISHED_IMPLEMENTATION_AND_RESOURCES_OPEN"
+    },
+    {
+      "disposition": "QA_ONLY_EXTERNAL_OS_ACTION_NOT_A_SEAM",
+      "entry_id": "EXTERNAL_PROCESS_DEATH_RECOVERY",
+      "may_waive_existing_runtime_violation": false,
+      "notes": "Only Stage3 QA may externally terminate a QA-owned candidate subprocess for A74 E-LOCK-010 and D-FS-011 and tag QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY. This proves only process-death recovery state-machine behavior; it is not B14 simulation, C5 coverage, REAL_POWER_LOSS, REAL_WINDOWS_ENOSPC, physical durability, storage reorder or an internal microcutpoint hit.",
+      "status": "PERMITTED_QA_ACTION_SCOPE_LIMITED"
+    }
+  ],
+  "kind": "QA_M7_V21_ITEM253_SCOPE_ERRATA_AND_EXTENSION_REGISTER",
+  "no_runtime_or_a74_pass_created": true,
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "scope_policy": {
+    "limited_owner_scope": "Affected items remain NOT_RUN, BLOCKED or explicitly PARTIAL; they may not be labelled PASS or WAIVED.",
+    "no_silent_freeze_derivation": true,
+    "no_waiver_of_existing_runtime_violation": true,
+    "runtime_must_not_invent_unapproved_norm": true
+  }
+}

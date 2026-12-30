@@ -205,6 +205,8 @@
     "performed_by": "QA_ONLY_ADAPTER_STAGE3",
     "proves_only": "process-death recovery state machine"
   },
+  "historical_note": "Item250 remains the historical Item249 1.0 gate snapshot. Current authority for QA actor enrollment is Architecture-QA joint addendum v1 and runtime_actor_enrollment schema 1.1; see item254_status.json.",
+  "historical_status": "SUPERSEDED_BY_ITEM254_AS_REFERENCE_ONLY",
   "item": "Item250",
   "item249_ruling_profile": "qa/m7_v21/item249_architecture_ruling.json",
   "kind": "QA_M7_V21_ITEM250_STATUS",
@@ -290,6 +292,7 @@
     "qa_only_adapter_written": false
   },
   "status": "A_ONLY_THREE_STAGE_GATE_IMPLEMENTED_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST",
+  "superseded_by": "qa/m7_v21/item254_status.json",
   "unfrozen_extensions": {
     "item_ids": [
       "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",

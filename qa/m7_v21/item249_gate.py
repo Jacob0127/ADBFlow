@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import oracle
+from . import item253_actor_addendum as A253
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 ACTOR_SCHEMA_PATH = PACKAGE_ROOT / "runtime_actor_enrollment.schema.json"
@@ -230,66 +231,36 @@ def build_identity_from_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def validate_actor_enrollment_addendum(addendum: object, addendum_sha256: str | None = None) -> list[str]:
-    """Pure Stage2 actor enrollment schema + cross-field and lifecycle checks."""
-    schema = json.loads(ACTOR_SCHEMA_PATH.read_text(encoding="utf-8"))
-    errors = sorted({f"SCHEMA:{code}" for code, _path in oracle.schema_errors(addendum, schema, schema)})
-    if type(addendum) is not dict:
-        return errors
-    if addendum_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", addendum_sha256):
-        errors.append("ADDENDUM_FILE_SHA256_INVALID")
-    if addendum.get("qa_actor_kind") != QA_ACTOR_KIND:
-        errors.append("STAGE2_REQUIRES_AUTHORIZED_QA_HARNESS_OPERATOR_ACTOR")
-    if addendum.get("owner_only_pin_used") is not False or addendum.get("owner_only_pin_can_satisfy_stage2") is not False:
-        errors.append("OWNER_ONLY_COMPILED_PIN_CANNOT_SATISFY_STAGE2_QA_ACTOR_GATE")
-    if addendum.get("owner_only_pin_status") not in {"CURRENT_OWNER_READINESS_ONLY", "NOT_QA_TASK_BOUND_ACTOR"}:
-        errors.append("OWNER_ONLY_PIN_STATUS_INVALID")
-    if addendum.get("late_enrollment_on_existing_compiled_pin_allowed") is not False:
-        errors.append("LATE_ACTOR_ENROLLMENT_ON_EXISTING_COMPILED_PIN_FORBIDDEN")
-    if addendum.get("compiled_pin_must_be_part_of_final_build_before_archive") is not True:
-        errors.append("COMPILED_PIN_MUST_BE_PART_OF_FINAL_BUILD_BEFORE_ARCHIVE")
-    if addendum.get("identity_change_requires_new_addendum_and_final_build") is not True:
-        errors.append("IDENTITY_CHANGE_MUST_REQUIRE_NEW_ADDENDUM_AND_FINAL_BUILD")
-    registry = addendum.get("qa_registry_entry") if type(addendum.get("qa_registry_entry")) is dict else {}
-    if registry.get("actor_kind") != QA_ACTOR_KIND or registry.get("task_anchor") != addendum.get("task_anchor") or registry.get("entry_status") != "ENROLLED":
-        errors.append("STAGE2_QA_REGISTRY_ENTRY_MUST_BE_ENROLLED_TASK_BOUND_QA_ACTOR")
-    anchor = addendum.get("anchor_assignment") if type(addendum.get("anchor_assignment")) is dict else {}
-    if anchor.get("allowed_actor_kind") != QA_ACTOR_KIND:
-        errors.append("STAGE2_ANCHOR_MUST_ALLOW_AUTHORIZED_QA_HARNESS_OPERATOR")
-    lifecycle = anchor.get("lifecycle") if type(anchor.get("lifecycle")) is dict else {}
-    try:
-        start = oracle.utc_microseconds(lifecycle.get("active_from"))
-        end = oracle.utc_microseconds(lifecycle.get("active_until"))
-        if start >= end:
-            errors.append("STAGE2_ANCHOR_LIFECYCLE_ACTIVE_WINDOW_INVALID")
-    except Exception:
-        errors.append("STAGE2_ANCHOR_LIFECYCLE_TIME_INVALID")
-    policy = addendum.get("revocation_rotation_policy") if type(addendum.get("revocation_rotation_policy")) is dict else {}
-    for key in ("revocation_requires_new_final_build", "rotation_requires_new_final_build", "old_pin_invalidated_on_revocation_or_rotation"):
-        if policy.get(key) is not True:
-            errors.append("STAGE2_REVOCATION_ROTATION_POLICY_INCOMPLETE:" + key)
-    injection = addendum.get("compiled_pin_injection_point") if type(addendum.get("compiled_pin_injection_point")) is dict else {}
-    if injection.get("injected_pin_sha256") != addendum.get("compiled_pin_sha256"):
-        errors.append("STAGE2_COMPILED_PIN_INJECTION_DIGEST_MISMATCH")
-    if injection.get("qa_registry_entry_sha256") != registry.get("registry_entry_sha256"):
-        errors.append("STAGE2_COMPILED_PIN_REGISTRY_ENTRY_DIGEST_MISMATCH")
-    if injection.get("injection_verification_result") != "VERIFIED" or injection.get("injected_into_final_production_build") is not True:
-        errors.append("STAGE2_COMPILED_PIN_INJECTION_NOT_VERIFIED_IN_FINAL_BUILD")
-    if type(addendum.get("actor_binding_digest_generation")) is not str or len(addendum.get("actor_binding_digest_generation", "")) < 1:
-        errors.append("STAGE2_ACTOR_BINDING_DIGEST_GENERATION_MISSING")
-    if addendum.get("actor_binding_digest_proof", {}).get("verification_result") != "VERIFIED":
-        errors.append("STAGE2_ACTOR_BINDING_DIGEST_PROOF_NOT_VERIFIED")
-    manifest_binding = addendum.get("final_manifest_binding") if type(addendum.get("final_manifest_binding")) is dict else {}
-    if manifest_binding.get("binding_rule") != CORE_MANIFEST_RULE:
-        errors.append("STAGE2_FINAL_MANIFEST_BINDING_RULE_INVALID")
-    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest_binding.get("manifest_core_sha256", ""))):
-        errors.append("STAGE2_FINAL_MANIFEST_CORE_SHA256_INVALID")
-    errors.extend(validate_unfrozen_extension_claims(addendum))
+def validate_actor_enrollment_addendum(
+    addendum: object,
+    addendum_sha256: str | None = None,
+    *,
+    allow_test_only: bool = False,
+    now: str | None = None,
+    used_challenges: set[str] | frozenset[str] = frozenset(),
+    manifest: dict[str, Any] | None = None,
+) -> list[str]:
+    """Delegate to the strict Item253 joint-addendum v1 (schema 1.1) verifier.
+
+    Production callers use the defaults: TEST_ONLY fixtures are rejected and
+    time is evaluated against actual UTC now. Only QA selftests pass
+    allow_test_only=True, and those records remain explicitly TEST_ONLY.
+    """
+    errors = A253.validate_actor_enrollment_addendum(
+        addendum,
+        addendum_sha256,
+        now=now,
+        used_challenges=used_challenges,
+        allow_test_only=allow_test_only,
+        manifest=manifest,
+    )
+    if type(addendum) is dict:
+        errors.extend(validate_unfrozen_extension_claims(addendum))
     return sorted(set(errors))
 
 
 def validate_stage2_binding(manifest: dict[str, Any], addendum: Any, addendum_sha256: str) -> list[str]:
-    errors = validate_actor_enrollment_addendum(addendum, addendum_sha256)
+    errors = validate_actor_enrollment_addendum(addendum, addendum_sha256, manifest=manifest)
     if type(addendum) is not dict:
         return sorted(set(errors + ["STAGE2_ADDENDUM_ROOT_NOT_OBJECT"]))
     ref = manifest.get("stage2_actor_enrollment_ref")
@@ -318,18 +289,20 @@ def validate_stage2_binding(manifest: dict[str, Any], addendum: Any, addendum_sh
 
 
 def _stage2_summary_public(addendum: dict[str, Any], addendum_sha256: str) -> dict[str, Any]:
-    injection = addendum.get("compiled_pin_injection_point") if type(addendum.get("compiled_pin_injection_point")) is dict else {}
-    registry = addendum.get("qa_registry_entry") if type(addendum.get("qa_registry_entry")) is dict else {}
+    pin = addendum.get("compiled_pin") if type(addendum.get("compiled_pin")) is dict else {}
+    injection = pin.get("pin_injection") if type(pin.get("pin_injection")) is dict else {}
+    generation = addendum.get("registry_generation") if type(addendum.get("registry_generation")) is dict else {}
+    pinned_anchors = generation.get("pinned_anchor_ids") if type(generation.get("pinned_anchor_ids")) is dict else {}
     policy = addendum.get("revocation_rotation_policy") if type(addendum.get("revocation_rotation_policy")) is dict else {}
-    proof = addendum.get("actor_binding_digest_proof") if type(addendum.get("actor_binding_digest_proof")) is dict else {}
+    proof = addendum.get("enrollment_proof") if type(addendum.get("enrollment_proof")) is dict else {}
     binding = addendum.get("final_manifest_binding") if type(addendum.get("final_manifest_binding")) is dict else {}
     return {
         "addendum_id": addendum.get("addendum_id"),
         "addendum_sha256": addendum_sha256,
         "actor_binding_digest": addendum.get("actor_binding_digest"),
-        "actor_binding_digest_proof_sha256": proof.get("proof_sha256"),
+        "actor_binding_digest_proof_sha256": _sha256_bytes(_canonical_bytes(proof)),
         "task_anchor": addendum.get("task_anchor"),
-        "qa_registry_entry_sha256": registry.get("registry_entry_sha256"),
+        "qa_registry_entry_sha256": _sha256_bytes(_canonical_bytes(pinned_anchors)),
         "qa_actor_kind": addendum.get("qa_actor_kind"),
         "compiled_pin_sha256": addendum.get("compiled_pin_sha256"),
         "compiled_pin_injection_point_sha256": _sha256_bytes(_canonical_bytes(injection)),

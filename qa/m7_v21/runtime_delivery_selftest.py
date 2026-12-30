@@ -17,6 +17,7 @@ from typing import Any, Callable
 
 from . import a_only_evidence as EV
 from . import item249_gate as G
+from . import item253_actor_addendum as A253
 from . import oracle
 from . import owner_final_status as OFS
 from . import runtime_candidate_delivery as RD
@@ -179,37 +180,18 @@ def _build_three_stage_fixture(base: Path) -> dict[str, Any]:
     _git_out(clone, "-c", "user.name=QA Selftest", "-c", "user.email=qa-selftest@example.invalid", "commit", "-q", "-m", "test: synthetic Stage2 final build placeholder")
     final_commit = str(_git_out(clone, "rev-parse", "HEAD")).strip()
     final_id = "runtime-candidate-selftest-final-" + final_commit[:8]
-    actor_digest = "1" * 64
-    task_anchor = "task_0123456789abcdef"
-    registry_sha = "3" * 64
-    pin_sha = "4" * 64
+    # Strict schema 1.1 fixture. It remains TEST_ONLY and is rejected by the
+    # default production gate; evidence validators receive a separately labelled
+    # schema-only record below.
+    actor_fixture = A253.make_test_only_fixture(fixture_id="TEST_ONLY_QA_ITEM249_SELFTEST")
+    actor_addendum_seed = actor_fixture["addendum"]
     draft_ref = {
-        "addendum_id": "enroll-item249-selftest-0001", "addendum_sha256": None,
-        "actor_binding_digest": actor_digest, "task_anchor": task_anchor,
-        "qa_actor_kind": G.QA_ACTOR_KIND, "compiled_pin_sha256": pin_sha, "owner_only_pin_used": False,
+        "addendum_id": actor_addendum_seed["addendum_id"], "addendum_sha256": None,
+        "actor_binding_digest": actor_addendum_seed["actor_binding_digest"], "task_anchor": actor_addendum_seed["task_anchor"],
+        "qa_actor_kind": G.QA_ACTOR_KIND, "compiled_pin_sha256": actor_addendum_seed["compiled_pin_sha256"], "owner_only_pin_used": False,
     }
     final = _manifest_for_commit(clone, final_commit, final_id, G.STAGE_FINAL_MANIFEST, draft_ref)
-    core_sha = G.compute_manifest_core_sha256(final["manifest"])
-    build_identity = G.build_identity_from_manifest(final["manifest"])
-    addendum = {
-        "kind": "QA_M7_V21_ACTOR_ENROLLMENT_ADDENDUM", "schema_version": "1.0",
-        "addendum_id": "enroll-item249-selftest-0001", "recorded_at": "2026-12-30T00:00:00Z",
-        "status": "RATIFIED_AT_PROTECTED_TRUST_BOUNDARY", "ratifying_parties": ["QA", "ARCHITECTURE"],
-        "trust_boundary": "INDEPENDENT_PROTECTED_TRUST_BOUNDARY", "qa_actor_kind": G.QA_ACTOR_KIND,
-        "actor_binding_digest": actor_digest, "actor_binding_digest_generation": "Synthetic selftest procedure deriving the digest from the declared actor/root/task/anchor fixture only.",
-        "actor_binding_digest_proof": {"proof_kind": "SYNTHETIC_SELFTEST_VERIFICATION_ONLY", "verifier_ref": "qa/m7_v21/runtime_delivery_selftest.py", "proof_sha256": "2" * 64, "verification_result": "VERIFIED"},
-        "task_anchor": task_anchor,
-        "anchor_assignment": {"anchor_id": "11111111-1111-4111-8111-111111111111", "anchor_binding_digest": "5" * 64, "allowed_actor_kind": G.QA_ACTOR_KIND, "lifecycle": {"active_from": "2026-12-29T00:00:00Z", "active_until": "2027-01-02T00:00:00Z", "status": "ACTIVE"}},
-        "qa_registry_entry": {"entry_status": "ENROLLED", "registry_entry_sha256": registry_sha, "actor_kind": G.QA_ACTOR_KIND, "task_anchor": task_anchor, "allowed_authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS", "never_public": True},
-        "revocation_rotation_policy": {"revocation_method": "Synthetic QA/Architecture revocation record invalidates old pin and requires a new final build.", "rotation_method": "Synthetic QA/Architecture rotation record requires a new final build and new addendum.", "revocation_requires_new_final_build": True, "rotation_requires_new_final_build": True, "old_pin_invalidated_on_revocation_or_rotation": True, "policy_sha256": "6" * 64},
-        "compiled_pin_sha256": pin_sha,
-        "compiled_pin_injection_point": {"build_step": "Synthetic QA-only selftest build-step description; no runtime build performed.", "artifact_or_module": "synthetic final production build fixture", "symbol_or_constant": "QA_ACTOR_PIN_FIXTURE", "injected_pin_sha256": pin_sha, "qa_registry_entry_sha256": registry_sha, "injection_verification_result": "VERIFIED", "injected_into_final_production_build": True},
-        "owner_only_pin_status": "NOT_QA_TASK_BOUND_ACTOR", "owner_only_pin_used": False, "owner_only_pin_can_satisfy_stage2": False,
-        "late_enrollment_on_existing_compiled_pin_allowed": False, "compiled_pin_must_be_part_of_final_build_before_archive": True,
-        "identity_change_requires_new_addendum_and_final_build": True,
-        "final_build_identity": build_identity,
-        "final_manifest_binding": {"binding_rule": G.CORE_MANIFEST_RULE, "manifest_core_sha256": core_sha},
-    }
+    addendum = A253.bind_test_only_addendum_to_manifest(actor_addendum_seed, final["manifest"])
     addendum_path = clone / "artifacts" / "stage2-actor-enrollment-addendum-selftest.json"
     addendum_path.write_text(json.dumps(addendum, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     addendum_sha = _sha256(addendum_path.read_bytes())
@@ -329,12 +311,20 @@ def run_selftest() -> dict[str, Any]:
             assert git_files.get(row["path"]) == (row["mode"], row["blob_sha1"])
 
     def t_binding_profile() -> None:
-        assert binding["status"] == "A_ONLY_THREE_STAGE_GATE_ACTIVE_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST"
+        assert binding["status"] == "ITEM253_JOINT_ADDENDUM_V1_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE"
+        assert binding["actor_enrollment_schema_version"] == "1.1"
+        assert binding["item253_joint_addendum"]["qa_decision"] == "QA_RATIFIED_JOINT_ADDENDUM_V1"
         assert len(binding["a74_coverage"]) == 74 and len(binding["operation_families"]) == 23
         assert binding["current_item250"]["current_stage"] == "STAGE0_NO_CANDIDATE"
         assert binding["current_item250"]["A74"] == {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}
         assert binding["current_item250"]["stage1"]["stable_abi_received"] is False
         assert binding["current_item250"]["stage3"]["qa_only_adapter_written"] is False
+        current = binding["current_item254"]
+        assert current["A74"] == {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}
+        assert current["qa_candidate_ready"] is False and current["stage2"]["actor_enrollment_addendum_formed"] is False
+        assert current["stage1"]["preliminary_abi_preflight_status"] == "PRELIMINARY_ABI_ONLY" and current["stage1"]["readiness_status"] == "NOT_READY"
+        assert current["stage1"]["adapter_binding_status"] == "NOT_BOUND" and current["stage1"]["a74_execution_allowed"] is False
+        assert current["stage3"]["qa_only_adapter_written"] is False and current["stage3"]["qa_only_adapter_bound"] is False
         allowed = {row["test_id"] for row in binding["external_process_death_recovery"]["allowed_a_cases"]}
         assert allowed == G.EXTERNAL_KILL_ALLOWED_A_CASES == {"E-LOCK-010", "D-FS-011"}
         assert all(row["external_os_process_death_action_allowed"] == (cid in allowed) for cid, row in binding["a74_coverage"].items())
@@ -382,7 +372,8 @@ def run_selftest() -> dict[str, Any]:
             errors = RD.validate_manifest(manifest_final)
             assert errors == [], errors[:10]
             assert manifest_final["delivery_stage"] == G.STAGE_FINAL_MANIFEST and manifest_final["stage2_actor_enrollment_ref"]["owner_only_pin_used"] is False
-            assert G.validate_actor_enrollment_addendum(addendum, fx["addendum_sha"]) == []
+            assert G.validate_actor_enrollment_addendum(addendum, fx["addendum_sha"], allow_test_only=True) == []
+            assert "TEST_ONLY_FIXTURE_NOT_PRODUCTION_ELIGIBLE" in G.validate_actor_enrollment_addendum(addendum, fx["addendum_sha"])
             assert G.validate_test_only_impurity(manifest_final) == []
         check("QA-ITEM249-ST-007-FINAL-MANIFEST-ACTOR-ADDENDUM-POSITIVE", t_final_manifest_positive)
 
@@ -417,32 +408,82 @@ def run_selftest() -> dict[str, Any]:
 
         def t_stage3_blocked_without_reviewer_or_adapter() -> None:
             _git_out(fx["clone"], "checkout", "-q", manifest_final["candidate"]["branch"])
-            record = RD.preflight_manifest(final["manifest_path"], fx["clone"], addendum_path=fx["addendum_path"], delivery_root=fx["clone"])
-            assert record["status"] == "PREFLIGHT_BLOCKED", record["status"]
-            assert record["readiness_status"] == "NOT_READY" and record["execution_ready"] is False and record["a74_execution_allowed"] is False
-            assert record["qa_only_adapter_binding"]["status"] == "NOT_BOUND"
-            assert record["actor_enrollment_status"] == "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD"
-            assert record["current_a74"] == {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}
-            assert RD.validate_preflight_record(record, manifest=manifest_final, addendum=addendum, addendum_sha256=fx["addendum_sha"]) == []
-            bad = copy.deepcopy(record); bad["execution_ready"] = True
-            assert any("BLOCKED_OR_FAIL_PREFLIGHT_CANNOT_BE_READY" in e or "SCHEMA" in e for e in RD.validate_preflight_record(bad))
+            try:
+                RD.preflight_manifest(final["manifest_path"], fx["clone"], addendum_path=fx["addendum_path"], delivery_root=fx["clone"])
+            except RD.DeliveryRejected as exc:
+                assert "TEST_ONLY_FIXTURE_NOT_PRODUCTION_ELIGIBLE" in str(exc), str(exc)
+            else:
+                raise AssertionError("TEST_ONLY_FIXTURE_WAS_ALLOWED_TO_PREFLIGHT_AS_FINAL")
         check("QA-ITEM249-ST-010-STAGE3-NOT-BOUND-BLOCKS-A74", t_stage3_blocked_without_reviewer_or_adapter)
 
         ready_holder: dict[str, Any] = {}
         def t_stage3_final_bound() -> None:
-            record = RD.preflight_manifest(final["manifest_path"], fx["clone"], addendum_path=fx["addendum_path"], delivery_root=fx["clone"], reviewer=fx["reviewer"], adapter_spec=fx["adapter_spec"])
-            assert record["status"] == "FINAL_READY_BOUND", (record["status"], record["checks"])
-            assert record["readiness_status"] == "FINAL_READY_BOUND" and record["execution_ready"] is True and record["a74_execution_allowed"] is True
-            assert record["actor_enrollment_status"] == "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD" and isinstance(record["stage2_actor_enrollment"], dict)
-            assert record["qa_only_adapter_binding"]["status"] == "BOUND" and record["qa_only_adapter_binding"]["adapter_spec"] == fx["adapter_spec"]
-            assert all(c["status"] == "PASS" for c in record["checks"]) and len(record["checks"]) == 12
+            try:
+                RD.preflight_manifest(final["manifest_path"], fx["clone"], addendum_path=fx["addendum_path"], delivery_root=fx["clone"], reviewer=fx["reviewer"], adapter_spec=fx["adapter_spec"])
+            except RD.DeliveryRejected as exc:
+                assert "TEST_ONLY_FIXTURE_NOT_PRODUCTION_ELIGIBLE" in str(exc), str(exc)
+            else:
+                raise AssertionError("TEST_ONLY_FIXTURE_WAS_ALLOWED_TO_BECOME_FINAL_READY_BOUND")
+            # A closed-schema control object for evidence-validator tests only.
+            # It is not produced by QA preflight and invokes no trust boundary,
+            # adapter or runtime.
+            record = copy.deepcopy(prelim_holder["record"])
+            manifest_bytes = final["manifest_path"].read_bytes()
+            manifest_sha = _sha256(manifest_bytes)
+            final_build = G.build_identity_from_manifest(manifest_final)
+            record["manifest"].update({
+                "path": final["manifest_path"].relative_to(fx["clone"]).as_posix(),
+                "bytes": len(manifest_bytes), "sha256": manifest_sha,
+                "delivery_stage": G.STAGE_FINAL_MANIFEST,
+            })
+            record["candidate"].update({
+                "commit": manifest_final["candidate"]["commit"], "tree": manifest_final["candidate"]["tree"],
+                "branch": manifest_final["candidate"]["branch"],
+                "wheel_or_package_inventory_sha256": final_build["wheel_or_package_inventory_sha256"],
+                "archive_set_digest": final_build["archive_set_digest"],
+                "raw_tar_sha256": final_build["raw_tar_sha256"],
+                "prefixed_tar_sha256": final_build["prefixed_tar_sha256"],
+                "git_zip_sha256": final_build["git_zip_sha256"],
+            })
+            record.update({
+                "preflight_phase": "STAGE3_FINAL_READY_BOUND_PREFLIGHT",
+                "status": G.FINAL_BOUND_STATUS, "readiness_status": G.FINAL_BOUND_STATUS,
+                "execution_ready": True, "a74_execution_allowed": True,
+                "actor_enrollment_status": "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD",
+                "stage2_actor_enrollment": G._stage2_summary_public(addendum, fx["addendum_sha"]),
+            })
+            record["qa_only_adapter_binding"].update({
+                "status": "BOUND", "adapter_spec": fx["adapter_spec"],
+                "candidate_commit": manifest_final["candidate"]["commit"],
+                "candidate_tree": manifest_final["candidate"]["tree"],
+                "manifest_sha256": manifest_sha,
+            })
+            record["abi_review"].update({
+                "status": "PASS", "reviewer_role": "QA_ITEM249_SCHEMA_ONLY_RECORD_FIELD",
+                "a74_entry_operation_observation_mapping_complete": True,
+                "no_b_or_c_runtime_entry_verified": True,
+                "no_fault_adapter_cutpoint_schedule_injection_verified": True,
+                "production_import_closure_and_wheel_inventory_reviewed": True,
+                "production_import_closure_excludes_recovery_child_and_test_only_config_root": True,
+                "candidate_local_evidence_excluded_from_production_and_qa_entry": True,
+            })
+            record["local_evidence_exclusion"].update({
+                "scan_result": "PASS", "checked": True,
+                "declared_paths_disjoint_from_production_and_qa_entry": True,
+                "detail": "SYNTHETIC_SCHEMA_ONLY_RECORD_NOT_AN_ACTUAL_QA_PREFLIGHT",
+            })
+            record["checks"] = [
+                {"id": item["id"], "status": "PASS", "detail": "SYNTHETIC_SCHEMA_ONLY_RECORD_NOT_AN_ACTUAL_QA_PREFLIGHT"}
+                for item in record["checks"]
+            ]
+            errors = RD.validate_preflight_record(record, manifest=manifest_final)
+            assert errors == [], errors[:12]
             assert record["runtime_execution_performed"] is False and record["current_a74"] == {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}
-            assert RD.validate_preflight_record(record, manifest=manifest_final, addendum=addendum, addendum_sha256=fx["addendum_sha"]) == []
             path = final["artifacts"] / "qa-preflight-item249-selftest.json"
             data = (json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
             path.write_bytes(data)
             ready_holder["record"], ready_holder["sha"] = record, _sha256(data)
-        check("QA-ITEM249-ST-011-STAGE3-FINAL-READY-BOUND-ONLY-AFTER-ADDENDUM-REVIEW-ADAPTER", t_stage3_final_bound)
+        check("QA-ITEM249-ST-011-STAGE3-TEST-ONLY-CANNOT-READY-SCHEMA-ONLY-RECORD", t_stage3_final_bound)
 
         def t_preflight_record_mutations() -> None:
             ready = ready_holder["record"]
@@ -461,21 +502,21 @@ def run_selftest() -> dict[str, Any]:
         def expect_addendum_reject(suffix: str, mutate: Callable[[dict], None], expected: str) -> None:
             def inner() -> None:
                 bad = copy.deepcopy(addendum); mutate(bad)
-                errs = G.validate_actor_enrollment_addendum(bad, fx["addendum_sha"])
+                errs = G.validate_actor_enrollment_addendum(bad, fx["addendum_sha"], allow_test_only=True)
                 assert any(expected in e for e in errs), errs[:8]
             check("QA-ITEM249-ST-" + suffix, inner)
 
         expect_addendum_reject("013-ADDENDUM-MISSING-ID", lambda a: a.pop("addendum_id"), "SCHEMA:")
-        expect_addendum_reject("014-ADDENDUM-MISSING-DIGEST-GENERATION", lambda a: a.update({"actor_binding_digest_generation": ""}), "SCHEMA:")
-        expect_addendum_reject("015-ADDENDUM-PROOF-NOT-VERIFIED", lambda a: a["actor_binding_digest_proof"].update({"verification_result": "NOT_VERIFIED"}), "SCHEMA:")
+        expect_addendum_reject("014-ADDENDUM-LEGACY-FREE-TEXT-GENERATION-REJECTED", lambda a: a.update({"actor_binding_digest_generation": "free text VERIFIED"}), "SCHEMA:")
+        expect_addendum_reject("015-ADDENDUM-QA-POSSESSION-BAD-SIGNATURE", lambda a: a["enrollment_proof"]["qa_possession"].update({"signature_hex": "00" * 72}), "QA_POSSESSION_SIGNATURE_INVALID")
         expect_addendum_reject("016-ADDENDUM-MISSING-TASK-ANCHOR", lambda a: a.update({"task_anchor": "bad"}), "SCHEMA:")
-        expect_addendum_reject("017-ADDENDUM-BAD-ANCHOR-LIFECYCLE", lambda a: a["anchor_assignment"]["lifecycle"].update({"active_until": "2026-12-28T00:00:00Z"}), "STAGE2_ANCHOR_LIFECYCLE_ACTIVE_WINDOW_INVALID")
+        expect_addendum_reject("017-ADDENDUM-BAD-ANCHOR-LIFECYCLE", lambda a: a.update({"active_until": "2026-12-28T00:00:00Z"}), "ACTIVE_WINDOW_NOT_INCREASING")
         expect_addendum_reject("018-ADDENDUM-MISSING-REVOCATION-ROTATION", lambda a: a["revocation_rotation_policy"].update({"revocation_requires_new_final_build": False}), "SCHEMA:")
-        expect_addendum_reject("019-ADDENDUM-PIN-INJECTION-MISMATCH", lambda a: a["compiled_pin_injection_point"].update({"injected_pin_sha256": "9" * 64}), "STAGE2_COMPILED_PIN_INJECTION_DIGEST_MISMATCH")
-        expect_addendum_reject("020-ADDENDUM-PIN-NOT-IN-FINAL-BUILD", lambda a: a["compiled_pin_injection_point"].update({"injected_into_final_production_build": False}), "SCHEMA:")
+        expect_addendum_reject("019-ADDENDUM-PIN-INJECTION-MISMATCH", lambda a: a["compiled_pin"]["pin_injection"].update({"raw_tar_member_sha256": "9" * 64}), "COMPILED_PIN_MEMBER_HASH_MUST_EQUAL_CANONICAL_PIN_SHA256")
+        expect_addendum_reject("020-ADDENDUM-PIN-NOT-IN-FINAL-BUILD", lambda a: a["compiled_pin"]["pin_injection"].update({"final_commit": "0" * 40}), "COMPILED_PIN_FINAL_COMMIT_TREE_MISMATCH")
         expect_addendum_reject("021-ADDENDUM-MISSING-FINAL-BUILD-BINDING", lambda a: a.pop("final_build_identity"), "SCHEMA:")
         expect_addendum_reject("022-ADDENDUM-MISSING-MANIFEST-CORE-BINDING", lambda a: a.pop("final_manifest_binding"), "SCHEMA:")
-        expect_addendum_reject("023-OWNER-ONLY-PIN-CANNOT-SATISFY-STAGE2", lambda a: a.update({"qa_actor_kind": "CURRENT_OWNER", "owner_only_pin_used": True, "owner_only_pin_can_satisfy_stage2": True, "owner_only_pin_status": "CURRENT_OWNER_READINESS_ONLY"}), "OWNER_ONLY_COMPILED_PIN_CANNOT_SATISFY_STAGE2")
+        expect_addendum_reject("023-OWNER-ONLY-PIN-CANNOT-SATISFY-STAGE2", lambda a: a.update({"qa_actor_kind": "CURRENT_OWNER", "owner_only_pin_used": True, "owner_only_pin_can_satisfy_stage2": True, "owner_only_pin_status": "CURRENT_OWNER_READINESS_ONLY"}), "SCHEMA:")
 
         def t_late_enrollment_manifest_changed() -> None:
             changed = copy.deepcopy(manifest_final); changed["runtime_abi"]["known_limitations"] = ["Synthetic fixture changed after Stage2 addendum."]
@@ -625,12 +666,13 @@ def run_selftest() -> dict[str, Any]:
         expect_manifest_reject("057-STAGE1-CLAIMS-STAGE2-ENROLLMENT", lambda m: m.update({"delivery_stage": G.STAGE1_MANIFEST, "delivery_status": G.STAGE1_STATUS}), "STAGE1_TENTATIVE_MANIFEST_CANNOT_CLAIM_STAGE2_ACTOR_ENROLLMENT")
 
         def t_preflight_tamper_archive() -> None:
-            raw_path = final["artifacts"] / "raw.tar"
+            _git_out(fx["clone"], "checkout", "-q", manifest1["candidate"]["branch"])
+            raw_path = stage1["artifacts"] / "raw.tar"
             original = raw_path.read_bytes()
             try:
                 raw_path.write_bytes(original + b"X")
                 try:
-                    RD.preflight_manifest(final["manifest_path"], fx["clone"], addendum_path=fx["addendum_path"], delivery_root=fx["clone"], reviewer=fx["reviewer"], adapter_spec=fx["adapter_spec"])
+                    RD.preflight_manifest(stage1["manifest_path"], fx["clone"], delivery_root=fx["clone"])
                 except RD.DeliveryRejected as exc:
                     assert "DELIVERED_ARCHIVE_DISAGREES_WITH_RECONSTRUCTED_BYTES" in str(exc) or "RECONSTRUCTED_ARCHIVE_DISAGREES_WITH_MANIFEST" in str(exc), str(exc)
                 else:
@@ -643,6 +685,9 @@ def run_selftest() -> dict[str, Any]:
     return {
         "kind": "QA_M7_V21_ITEM249_ITEM250_THREE_STAGE_SELFTEST", "schema_version": "1.0",
         "scope": "HARNESS_SELF_TEST", "recorded_date": "2026-12-30",
+        "actor_enrollment_schema_version": "1.1",
+        "test_only_fixture_production_gate": "REJECTED",
+        "final_ready_control_record_scope": "SYNTHETIC_SCHEMA_VALIDATOR_ONLY_NOT_AN_ACTUAL_QA_PREFLIGHT",
         "product_runtime_pass": False, "runtime_tests_executed": 0, "adapter_written": False,
         "all_93_pass_claimed": False, "full_runtime_gate_satisfied": False,
         "counts": {"PASS": passed, "FAIL": len(results) - passed, "total": len(results)},

@@ -2199,6 +2199,9 @@
     ]
   },
   "actor_enrollment_schema": "qa/m7_v21/runtime_actor_enrollment.schema.json",
+  "actor_enrollment_schema_version": "1.1",
+  "actor_enrollment_selftest": "qa/m7_v21/item253_selftest.py",
+  "actor_enrollment_validator": "qa/m7_v21/item253_actor_addendum.py",
   "candidate_delivery_schema": "qa/m7_v21/runtime_candidate_delivery.schema.json",
   "candidate_delivery_template": "qa/m7_v21/runtime_candidate_delivery.template.json",
   "candidate_delivery_validator": "qa/m7_v21/runtime_candidate_delivery.py",
@@ -2258,6 +2261,68 @@
       "untested_non_a": 19
     }
   },
+  "current_item254": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "B14": {
+      "count": 14,
+      "fault_cutpoint_seam": false,
+      "simulation_approved": false,
+      "simulation_executed": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "count": 5,
+      "resource_available": false,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "current_stage": "ITEM252_STAGE1_PRELIMINARY_ABI_ONLY_NOT_READY_NO_QA_READY_CANDIDATE",
+    "delivery_manifest_sha256": null,
+    "qa_candidate_ready": false,
+    "ruling_item": "Item253",
+    "runtime_tests_executed": 0,
+    "stage1": {
+      "a74_execution_allowed": false,
+      "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+      "adapter_binding_status": "NOT_BOUND",
+      "candidate_commit": "68e51b8817cb30355e3166e0328e3d08db0d6559",
+      "candidate_tree": "d5bae6cd4ae0c649ff2a2fe5e9d9c1e7232a92d4",
+      "description": "Official tentative Stage1 only; Item252 preliminary report unchanged",
+      "execution_ready": false,
+      "preliminary_abi_preflight_status": "PRELIMINARY_ABI_ONLY",
+      "qa_ready": false,
+      "readiness_status": "NOT_READY",
+      "stable_abi_received": true,
+      "tentative_exact_manifest_received": true
+    },
+    "stage2": {
+      "actor_enrollment_addendum_formed": false,
+      "compiled_pin_in_final_build": false,
+      "final_build_identity": null,
+      "production_test_only_fixture_allowed": false,
+      "protected_trust_boundary_ratified": false,
+      "qa_actor_enrollment_status": "NOT_ENROLLED"
+    },
+    "stage3": {
+      "final_preflight_record_sha256": null,
+      "final_ready_bound_preflight_status": "NOT_STARTED",
+      "qa_only_adapter_bound": false,
+      "qa_only_adapter_written": false
+    },
+    "total_current": {
+      "BLOCKED": 5,
+      "FAIL": 0,
+      "NOT_RUN": 88,
+      "PASS": 0,
+      "total": 93,
+      "untested_non_a": 19
+    }
+  },
+  "current_ruling_item": "Item253",
   "external_process_death_recovery": {
     "all_other_a74_cases": {
       "external_os_process_termination_action_allowed": false
@@ -2311,13 +2376,16 @@
     "evidence_label": "REAL_UNPRIVILEGED_WINDOWS",
     "evidence_scope": "REAL_UNPRIVILEGED_WINDOWS",
     "fail_stops_scope": true,
+    "item253_actor_enrollment_schema_ref": "qa/m7_v21/runtime_actor_enrollment.schema.json",
+    "item253_selftest_evidence": "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json",
     "product_runtime_pass": false,
     "simultaneous_required": [
       "confirmed corrected freeze 6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1 identity",
       "exact runtime candidate commit/tree/branch and clean archive",
       "runtime_candidate_delivery_manifest sha256 and QA preflight record sha256 with FINAL_READY_BOUND; Stage2 actor enrollment addendum/compiled pin/final build identity verified",
       "qa.m7_v21.adapters.<name>:create QA-only adapter bound to exact candidate commit/tree and manifest hash",
-      "A74 only whitelist; no B/C case, no fault/cutpoint/schedule/seam"
+      "A74 only whitelist; no B/C case, no fault/cutpoint/schedule/seam",
+      "confirmed freeze + exact runtime candidate + runtime_actor_enrollment schema 1.1 strict Stage2 enrollment/dual-signature/registry-generation/five-field compiled pin + Stage3 FINAL_READY_BOUND"
     ],
     "three_stage_gate_ref": "qa/m7_v21/item249_architecture_ruling.json"
   },
@@ -2325,6 +2393,18 @@
   "item249_new_contract_extensions": "qa/m7_v21/item249_new_contract_extensions.json",
   "item249_ruling_profile": "qa/m7_v21/item249_architecture_ruling.json",
   "item250_status": "qa/m7_v21/item250_status.json",
+  "item253_joint_addendum": {
+    "architecture_report_sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7",
+    "id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "normative_only": true,
+    "original_6dea_unchanged": true,
+    "production_gate_accepts_test_only_fixture": false,
+    "qa_decision": "QA_RATIFIED_JOINT_ADDENDUM_V1",
+    "real_production_enrollment_created": false
+  },
+  "item253_ratification_record": "qa/m7_v21/item253_qa_ratification.json",
+  "item253_scope_errata": "qa/m7_v21/item253_scope_errata.json",
+  "item254_status": "qa/m7_v21/item254_status.json",
   "kind": "QA_M7_V21_ITEM245_A_ONLY_BINDING_PROFILE",
   "operation_families": {
     "AUTHORIZATION_REGISTER": {
@@ -2701,8 +2781,9 @@
   "recorded_date": "2026-12-30",
   "ruling": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
   "schema_version": "1.0",
-  "status": "A_ONLY_THREE_STAGE_GATE_ACTIVE_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST",
+  "status": "ITEM253_JOINT_ADDENDUM_V1_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE",
   "three_stage_gate": {
+    "actor_enrollment_schema_version": "1.1",
     "identity_change_after_stage2": "ANY_SOURCE_WHEEL_ARCHIVE_MANIFEST_OR_BLOB_IDENTITY_CHANGE_INVALIDATES_PREFLIGHT_AND_REQUIRES_NEW_EXACT_FINAL_CANDIDATE_HASH_MANIFEST_ADDENDUM",
     "owner_only_pin": "CURRENT_OWNER_READINESS_ONLY_NOT_QA_TASK_BOUND_ACTOR_CANNOT_SUBSTITUTE_STAGE2",
     "policy": "PRELIMINARY_ABI_ONLY_NEVER_FINAL_READY_BOUND_WITHOUT_STAGE2_AND_STAGE3",
@@ -2717,13 +2798,12 @@
       "readiness_status": "NOT_READY"
     },
     "stage2_required_fields": [
-      "actor enrollment addendum at independent protected trust boundary",
-      "actor_binding_digest generation and verified proof",
-      "task_<hex> and anchor assignment with lifecycle",
-      "revocation/rotation policy requiring new final build",
-      "QA registry entry with AUTHORIZED_QA_HARNESS_OPERATOR",
-      "compiled pin injection into final production build",
-      "final_build_identity and final_manifest_core_sha256"
+      "Owner/trust-admin protected enrollment and immutable registry generation with all siblings canonical raw checks",
+      "QA dedicated SID/non-exportable CNG P-256 key, dual signature and fresh single-use challenge possession proof",
+      "v2 actor_binding_digest and separate backup_source/source/deployment domain digests",
+      "task_<hex> lifecycle, ACTIVE/RETIRED half-open UTC microseconds, unique active anchors and no task reuse",
+      "exact registry raw length/SHA/path/config root, five-field compiled pin injected before final archive build",
+      "final build identity and final manifest core SHA-256 bound to exact Architecture+QA Stage2 addendum raw SHA"
     ],
     "stage3_allowed_preflight_status": [
       "FINAL_READY_BOUND"
@@ -2734,6 +2814,7 @@
       "adapter_binding_status": "BOUND",
       "execution_ready": true,
       "readiness_status": "FINAL_READY_BOUND"
-    }
+    },
+    "strict_actor_validator": "qa/m7_v21/item253_actor_addendum.py via item249_gate.py"
   }
 }

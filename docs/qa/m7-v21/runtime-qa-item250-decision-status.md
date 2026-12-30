@@ -1,5 +1,7 @@
 # Item250：Item249 架构最终裁定落账与 A-only 三阶段门状态
 
+> **历史/引用提示（Item254）**：本文件及 `item250_status.json` 是 Item249 的 1.0 宽松 Stage2 骨架快照，保留作为历史/引用；其中“Stage1 未收到”、旧 `VERIFIED` proof/1.0 字段等表述已被 Item252 官方 Stage1 preliminary 与 Item253 joint addendum v1/schema 1.1 更新。当前状态见 `runtime-qa-item254-status.md`、`item254_status.json`，actor 规则见 `runtime-qa-item253-joint-addendum-ratification.md` 与 `item253-scope-errata-and-extension-register.md`。任何旧 1.0 Stage2 文本不再作为当前可执行证明格式。
+
 | 项 | 值 |
 |---|---|
 | 状态 | **A_ONLY_THREE_STAGE_GATE_IMPLEMENTED_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST** |

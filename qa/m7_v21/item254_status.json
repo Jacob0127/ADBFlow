@@ -1,0 +1,362 @@
+{
+  "a74": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 74,
+    "PASS": 0,
+    "authorized_future_scope": "REAL_UNPRIVILEGED_WINDOWS",
+    "runtime_tests_executed": 0
+  },
+  "actor_enrollment_schema": {
+    "active_gate": "qa/m7_v21/item249_gate.py",
+    "default_allows_test_only": false,
+    "path": "qa/m7_v21/runtime_actor_enrollment.schema.json",
+    "production_time_evaluation": "actual UTC now",
+    "strict": true,
+    "task_regex": "^task_[0-9a-f]{8,32}$",
+    "task_regex_aligned_in": [
+      "qa/m7_v21/runtime_candidate_delivery.schema.json",
+      "qa/m7_v21/runtime_candidate_preflight.schema.json",
+      "qa/m7_v21/evidence.schema.json"
+    ],
+    "validator": "qa/m7_v21/item253_actor_addendum.py",
+    "version": "1.1"
+  },
+  "authoritative_freeze": {
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "cryptographic_signature": false,
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "schema_version": "2.2",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "untouched": true
+  },
+  "authority_input": {
+    "architecture_report": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-item253-qa-actor-addendum-evidence.md",
+    "bytes": 60954,
+    "qa_copy": "docs/qa/m7-v21/authority/item253-qa-actor-addendum-evidence.md",
+    "qa_hold": false,
+    "sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7"
+  },
+  "b14": {
+    "count": 14,
+    "fault_cutpoint_seam_authorized": false,
+    "fault_cutpoint_seam_implemented": false,
+    "simulation_approval_withdrawn": true,
+    "simulation_approved": false,
+    "simulation_executed": false,
+    "status": "DEFERRED_BY_OWNER/NOT_RUN"
+  },
+  "c5": {
+    "count": 5,
+    "resource_available": false,
+    "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+  },
+  "claims": {
+    "adapter_written": false,
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "independent_qa_signed": false,
+    "product_pass": false,
+    "real_device_pass": false,
+    "real_production_enrollment_performed": false,
+    "release_pass": false,
+    "runtime_executed": false
+  },
+  "current_counts": {
+    "BLOCKED": 5,
+    "FAIL": 0,
+    "NOT_RUN": 88,
+    "PASS": 0,
+    "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+    "total": 93,
+    "untested_non_a": 19
+  },
+  "current_stage": "ITEM252_STAGE1_PRELIMINARY_ABI_ONLY_NOT_READY_NO_QA_READY_CANDIDATE",
+  "deliverables": [
+    {
+      "bytes": 28849,
+      "path": "qa/m7_v21/runtime_actor_enrollment.schema.json",
+      "sha256": "1a734bb5daba5bef9fea9106fc4aad18ad3abd4d37033c0509173b4c2fdcd290"
+    },
+    {
+      "bytes": 78009,
+      "path": "qa/m7_v21/item253_actor_addendum.py",
+      "sha256": "f9f946a17c270e54e26e6b93d59fdb24411d262cbae208746eb06edd7350787b"
+    },
+    {
+      "bytes": 59473,
+      "path": "qa/m7_v21/item253_selftest.py",
+      "sha256": "96dde24244c802f280b21e706925067ebeab779381cd84137a73c55293dd134a"
+    },
+    {
+      "bytes": 37462,
+      "path": "qa/m7_v21/item249_gate.py",
+      "sha256": "9dc27a3f179d184afd1733d183c32824f4e547842e6f6ea82588a0c583319434"
+    },
+    {
+      "bytes": 9001,
+      "path": "qa/m7_v21/item253_qa_ratification.json",
+      "sha256": "167462ad0812995baf94b6bdda2c0f05b6a786c97397837901e6d9c6270a5045"
+    },
+    {
+      "bytes": 5588,
+      "path": "qa/m7_v21/item253_scope_errata.json",
+      "sha256": "87b9acab5f23dbcb585a9876eb6860403303af7cbe620026c3448691f1360ed6"
+    },
+    {
+      "bytes": 4308,
+      "path": "qa/m7_v21/item249_new_contract_extensions.json",
+      "sha256": "3d44eb9696e7823ba242cdf443f2870a9e64c7782d9f734940cfd6d3f94f0698"
+    },
+    {
+      "bytes": 9874,
+      "path": "qa/m7_v21/item249_architecture_ruling.json",
+      "sha256": "2392cb92628c429965e3ec406253157c2b7181b8a84119a0eca4dd51e33d5d17"
+    },
+    {
+      "bytes": 138588,
+      "path": "qa/m7_v21/a_only_binding_profile.json",
+      "sha256": "17cca11672a59ce031c71c6f8cde9e4daef6de5f155de05cf1ad915b1af0a2f9"
+    },
+    {
+      "bytes": 65666,
+      "path": "qa/m7_v21/runtime_delivery_selftest.py",
+      "sha256": "b808b06bca62dbace0f49938348192a7c632dd40d5f69d8e70678df7ea5bbeeb"
+    },
+    {
+      "bytes": 41278,
+      "path": "qa/m7_v21/runtime_candidate_delivery.schema.json",
+      "sha256": "b3edbe771474ac9c3b7dd49d004fc5d4855ebf849e12522c03981fd4ba020fe0"
+    },
+    {
+      "bytes": 22411,
+      "path": "qa/m7_v21/runtime_candidate_preflight.schema.json",
+      "sha256": "f4b1b29b8e1692290326c77c6b241aba1860e098a0870161a9167fee25bfbbbf"
+    },
+    {
+      "bytes": 19781,
+      "path": "qa/m7_v21/evidence.schema.json",
+      "sha256": "1b9a2bc6d9e2f34fbcdd56abbd6332a551bc20994c9b1906ad50ce375c304062"
+    },
+    {
+      "bytes": 11311,
+      "path": "qa/m7_v21/item250_status.json",
+      "sha256": "e98e89fb6380cf3e76c221ebb8b350597689f4d46d937ce9f3f156269df775a0"
+    },
+    {
+      "bytes": 17154,
+      "path": "qa/m7_v21/README.md",
+      "sha256": "d75bfda68c976888876ce6c45a299e90959c08a46af6642a2599f96631411d5c"
+    },
+    {
+      "bytes": 60954,
+      "path": "docs/qa/m7-v21/authority/item253-qa-actor-addendum-evidence.md",
+      "sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7"
+    },
+    {
+      "bytes": 55756,
+      "path": "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json",
+      "sha256": "ff6a186a5cfcde40d31ec7059922c2f9092bd20bd1dd8e1dcf02f88ea3b90493"
+    },
+    {
+      "bytes": 9934,
+      "path": "docs/qa/m7-v21/evidence/runtime-qa-item253-legacy-58-selftest.json",
+      "sha256": "e67399380d4c4ad01d7d33910b3bef0e75bb1f388c7dbf9aa7639555b2fa256c"
+    },
+    {
+      "bytes": 15392,
+      "path": "docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md",
+      "sha256": "ac5256b052b9b38502b8b52e073cad31ed5e831a5c4a4d8eb91aee4581bb889a"
+    },
+    {
+      "bytes": 4746,
+      "path": "docs/qa/m7-v21/item253-scope-errata-and-extension-register.md",
+      "sha256": "0036e18dc7b3bb33c8c52ac97b7a9c6c3fe603a913bdd4e666924454a80e5fca"
+    },
+    {
+      "bytes": 17536,
+      "path": "docs/qa/m7-v21/runtime-qa-item250-decision-status.md",
+      "sha256": "118e9bf4f57ad72f4535ebee4de42b31b575903dc341ba431e9bd64b6a3f464c"
+    },
+    {
+      "bytes": 46502,
+      "path": "docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md",
+      "sha256": "8f9ee60a49f67d07365ce9cc3fe3a9c33d9a3b52f49b0df5292bd091e523abdd"
+    },
+    {
+      "bytes": 42116,
+      "path": "docs/qa/m7-v21/runtime-qa-plan.md",
+      "sha256": "48e1c1fb5a51a014859bd4d72f84d6b554b9806ae48e7af7c3a4d1525f9e78cc"
+    },
+    {
+      "bytes": 10223,
+      "path": "docs/qa/m7-v21/runtime-qa-item254-status.md",
+      "sha256": "9c5d560e6b7bf823a0dfe0a419e3a30e41ec6ab8557b99309c89b5c29ecf0d02"
+    }
+  ],
+  "external_kill_boundary": {
+    "allowed_a74_cases": [
+      "E-LOCK-010",
+      "D-FS-011"
+    ],
+    "candidate_seam_allowed": false,
+    "currently_executed": false,
+    "not_b14_or_c5": true,
+    "not_power_loss_enospc_durability_reorder_internal_microcutpoint": true,
+    "performed_by": "QA_ONLY_ADAPTER_STAGE3",
+    "proves_only": "process-death recovery state machine",
+    "tag": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY"
+  },
+  "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+  "historical_references": {
+    "item250_report": "docs/qa/m7-v21/runtime-qa-item250-decision-status.md",
+    "item250_status": "qa/m7_v21/item250_status.json",
+    "item250_status_value": "HISTORICAL_REFERENCE_SUPERSEDED_BY_ITEM254",
+    "old_evidence_bytes_unchanged": [
+      "docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
+      "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json"
+    ]
+  },
+  "kind": "QA_M7_V21_ITEM254_STATUS",
+  "publication": {
+    "commit_created_by_this_worker": true,
+    "commit_recorded_in_final_worker_report": true,
+    "pushed": false
+  },
+  "qa_branch": "qa/adbflow-v21-m7-runtime-qa-178",
+  "qa_ratification": {
+    "decision": "QA_RATIFIED_JOINT_ADDENDUM_V1",
+    "does_not_modify_6dea": true,
+    "does_not_sign_independent_qa": true,
+    "joint_addendum_id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "normative_only": true,
+    "real_or_production_keys_used": false,
+    "real_production_enrollment_created": false,
+    "record": "qa/m7_v21/item253_qa_ratification.json",
+    "report": "docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md"
+  },
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "scope_errata_and_extensions": {
+    "errata": [
+      "ROLLBACK_VS_CONSUMPTION_P1_TEXT_DEFECT"
+    ],
+    "joint_addendum_v1_ratified_rules": [
+      "QA_ACTOR_ENROLLMENT_RULES"
+    ],
+    "may_waive_existing_runtime_violation": false,
+    "not_6dea_guarantee_non_blocker": [
+      "MACHINE_WIDE_SINGLE_PENDING"
+    ],
+    "p2_optional_non_a74_blocker_alone": [
+      "H-MIG-002_COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT"
+    ],
+    "private_label_not_norm": "ADBFLOW_90C_V1_DURABLE_BACKUP_V1",
+    "register": "qa/m7_v21/item253_scope_errata.json",
+    "report": "docs/qa/m7-v21/item253-scope-errata-and-extension-register.md",
+    "still_open_or_required": [
+      "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+      "A-KEY-011_PROOF_SOURCE_ANCHOR_AND_UPGRADE"
+    ]
+  },
+  "selftests": {
+    "item253": {
+      "FAIL": 0,
+      "PASS": 15,
+      "actual_rc": 0,
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.item253_selftest",
+        "--output",
+        "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json"
+      ],
+      "fixture_scope": "TEST_ONLY_IN_MEMORY_FIXTURE_ONLY",
+      "runtime_tests_executed": 0,
+      "scope": "HARNESS_SELF_TEST",
+      "total": 15
+    },
+    "legacy_three_stage": {
+      "FAIL": 0,
+      "PASS": 58,
+      "actual_rc": 0,
+      "command": [
+        "py",
+        "-3.14",
+        "-B",
+        "-m",
+        "qa.m7_v21.runtime_delivery_selftest",
+        "--output",
+        "docs/qa/m7-v21/evidence/runtime-qa-item253-legacy-58-selftest.json"
+      ],
+      "final_ready_control_record_scope": "SYNTHETIC_SCHEMA_VALIDATOR_ONLY_NOT_AN_ACTUAL_QA_PREFLIGHT",
+      "scope": "HARNESS_SELF_TEST",
+      "test_only_fixture_production_gate": "REJECTED",
+      "total": 58
+    },
+    "supporting": {
+      "owner_final_status_selftest": "28/28 PASS rc=0",
+      "py_compile": "rc=0",
+      "resource_selftest": "21/21 PASS rc=0",
+      "selftest": "23/23 PASS rc=0"
+    }
+  },
+  "stage1": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding_status": "NOT_BOUND",
+    "candidate_commit": "68e51b8817cb30355e3166e0328e3d08db0d6559",
+    "candidate_tree": "d5bae6cd4ae0c649ff2a2fe5e9d9c1e7232a92d4",
+    "execution_ready": false,
+    "item252_report_unchanged": "docs/qa/m7-v21/runtime-preliminary-abi-68e51b88-report.md",
+    "official_tentative_delivery_arrived": true,
+    "open_stage1_blockers": [
+      "production CONFIG_ROOT override surface in wheel/import closure",
+      "SubprocessAdbTransport constructor test seam in production wheel/import closure",
+      "internal primitive public/protected observability",
+      "A-KEY-011 positive proof-source upgrade absent"
+    ],
+    "preliminary_status": "PRELIMINARY_ABI_ONLY",
+    "qa_ready": false,
+    "readiness_status": "NOT_READY"
+  },
+  "stage2": {
+    "actor_enrollment_addendum_formed": false,
+    "compiled_pin_in_final_build": false,
+    "final_build_identity": null,
+    "late_enrollment_preserving_old_hash_allowed": false,
+    "owner_only_pin_can_satisfy_stage2": false,
+    "protected_trust_boundary_ratified_for_exact_instance": false,
+    "qa_actor_enrollment_status": "NOT_ENROLLED",
+    "test_only_fixture_allowed_as_production": false
+  },
+  "stage3": {
+    "final_preflight_record_sha256": null,
+    "final_ready_bound_requires_all_12_checks_pass": true,
+    "final_ready_bound_status": "NOT_STARTED",
+    "qa_only_adapter_bound": false,
+    "qa_only_adapter_written": false
+  },
+  "starting_clean_head": "0c9eae93940be43d09d25554b06c7be3f52bb7e5",
+  "status": "ITEM253_JOINT_ADDENDUM_V1_QA_RATIFIED_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE",
+  "unclosed_resources": [
+    "dedicated or disposable QA Windows SID/profile or VM",
+    "non-exportable CNG ECDSA P-256 QA key held outside candidate/caller",
+    "independent protected Owner/trust-admin management identity and non-exportable key",
+    "independent current-user ACL config root, immutable registry generation and real OS ACL/ADS/reparse/hardlink negatives",
+    "trusted build injecting exact five-field compiled pin into final commit/tree/wheels/archives/manifest",
+    "Architecture+QA exact Stage2 addendum for that final build",
+    "Stage3 QA-only real-subprocess adapter and unprivileged Windows process observations",
+    "A-KEY-011 proof-source/upgrade contract and independent vectors/oracle",
+    "real backup manifest and durable verifier format P0 contract"
+  ]
+}

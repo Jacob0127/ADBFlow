@@ -1,0 +1,183 @@
+{
+  "architecture_input": {
+    "bytes": 60954,
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-item253-qa-actor-addendum-evidence.md",
+    "qa_copy_path": "docs/qa/m7-v21/authority/item253-qa-actor-addendum-evidence.md",
+    "sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7",
+    "verified_sections": [
+      "3_missing_definitions",
+      "4_final_compiled_pin_timing_and_three_stages",
+      "5_preliminary_and_final_preflight",
+      "7_resources_contracts_and_lifecycle",
+      "8_T01_T15_matrix",
+      "appendix_A_A1_A10"
+    ]
+  },
+  "authoritative_freeze_unchanged": {
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "schema_version": "2.2",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "untouched": true
+  },
+  "current_state": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "actor_enrollment": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding": "NOT_BOUND",
+    "b14": {
+      "fault_cutpoint_seam": false,
+      "simulation_executed": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "resource_available": false,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "official_stage1_preliminary_conclusion": "PRELIMINARY_ABI_ONLY/NOT_READY; Item252 report unchanged; no QA-ready candidate",
+    "runtime_executed": false,
+    "total_untested_non_a": 19
+  },
+  "does_not_modify_frozen_freeze": true,
+  "does_not_sign_independent_qa": true,
+  "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+  "implemented_q_only_assets": [
+    "qa/m7_v21/runtime_actor_enrollment.schema.json",
+    "qa/m7_v21/item253_actor_addendum.py",
+    "qa/m7_v21/item253_selftest.py",
+    "qa/m7_v21/item249_gate.py"
+  ],
+  "qa_owned_artifact_sha256": {
+    "docs/qa/m7-v21/authority/item253-qa-actor-addendum-evidence.md": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7",
+    "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json": "ff6a186a5cfcde40d31ec7059922c2f9092bd20bd1dd8e1dcf02f88ea3b90493",
+    "qa/m7_v21/item249_gate.py": "9dc27a3f179d184afd1733d183c32824f4e547842e6f6ea82588a0c583319434",
+    "qa/m7_v21/item249_new_contract_extensions.json": "3d44eb9696e7823ba242cdf443f2870a9e64c7782d9f734940cfd6d3f94f0698",
+    "qa/m7_v21/item253_actor_addendum.py": "f9f946a17c270e54e26e6b93d59fdb24411d262cbae208746eb06edd7350787b",
+    "qa/m7_v21/item253_scope_errata.json": "87b9acab5f23dbcb585a9876eb6860403303af7cbe620026c3448691f1360ed6",
+    "qa/m7_v21/item253_selftest.py": "96dde24244c802f280b21e706925067ebeab779381cd84137a73c55293dd134a",
+    "qa/m7_v21/runtime_actor_enrollment.schema.json": "1a734bb5daba5bef9fea9106fc4aad18ad3abd4d37033c0509173b4c2fdcd290"
+  },
+  "qa_selftest": {
+    "actual_rc": 0,
+    "evidence_path": "docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json",
+    "fixture_scope": "TEST_ONLY_IN_MEMORY_FIXTURE_ONLY",
+    "passed": 15,
+    "scope": "HARNESS_SELF_TEST",
+    "total": 15
+  },
+  "joint_addendum": {
+    "architecture_and_qa_status": "ARCHITECTURE_AND_QA_RATIFIED_JOINT_ADDENDUM_V1",
+    "id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "not_authority_to_modify_6dea": true,
+    "title": "AdbFlow M7 v2.1 task-bound QA actor enrollment, compiled pin and final adapter binding addendum v1"
+  },
+  "kind": "QA_M7_V21_ITEM253_QA_RATIFICATION_RECORD",
+  "normative_decisions": {
+    "actor_binding_v2": {
+      "canonical_field_set": [
+        "schema_version",
+        "enrollment_id",
+        "actor_kind",
+        "qa_harness_ref",
+        "os_principal_id",
+        "credential_key_id"
+      ],
+      "digest": "SHA-256(ASCII('adbflow.authorization.actor_binding.v2') || 0x00 || canonical_v1_json_bytes)",
+      "excluded_from_tuple": [
+        "candidate_commit",
+        "candidate_tree",
+        "wheel_or_package_inventory",
+        "archive_hash",
+        "adapter_hash",
+        "proof",
+        "journal",
+        "registry_hash",
+        "temporary_state_root",
+        "K_install"
+      ],
+      "qa_harness_ref_regex": "^task_[0-9a-f]{8,32}$",
+      "schema_version": "qa_actor_binding.v1"
+    },
+    "backup_source_digest": "SHA-256(ASCII('adbflow.authorization.backup_source_binding.v1') || 0x00 || canonical_v1_json_bytes(enrollment_id,actor_binding_digest,source_principal_id,source_key_id,backup_source_kind))",
+    "compile_pin_fields": [
+      "registry_id",
+      "registry_sha256",
+      "config_root",
+      "relative_path",
+      "deployment_binding_digest"
+    ],
+    "deployment_binding_digest": "SHA-256(ASCII('adbflow.trust.deployment_binding.v1') || 0x00 || canonical_v1_json_bytes(config_root,relative_path,registry_id,registry_sha256))",
+    "enrollment_proof": {
+      "non_candidate_self_sign": true,
+      "owner_completion_signature_domain": "adbflow.trust.qa_enrollment.v1",
+      "owner_signs": "record_core plus QA possession proof",
+      "qa_possession_domain": "adbflow.trust.qa_enrollment_possession.v1",
+      "qa_signs": "record_core SHA-256 plus fresh single-use Owner challenge nonce",
+      "runtime_online_signature_check_required": false,
+      "runtime_requirement": "real compiled pin plus real OS principal/SID and protected handles"
+    },
+    "external_kill": {
+      "allowed_a74_cases": [
+        "E-LOCK-010",
+        "D-FS-011"
+      ],
+      "not_b14_c5_power_enospc_durability_reorder_or_internal_microcutpoint": true,
+      "performer": "QA_ONLY_ADAPTER_STAGE3",
+      "tag": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY"
+    },
+    "lifecycle": {
+      "active_window_half_open": true,
+      "active_window_utc_microseconds": true,
+      "one_active_qa_enrollment_per_deployment_config_root": true,
+      "retired_task_not_reused": true,
+      "revocation_or_rotation": "new generation/new compiled pin/new final exact build/new addendum/new preflight; old principal disabled and files isolated; old journal/ledger/evidence unchanged",
+      "status_enum": [
+        "ACTIVE",
+        "RETIRED"
+      ]
+    },
+    "registry": {
+      "all_siblings_closed_schema_and_unique_anchor_id": true,
+      "configured_by": "STATE_ROOT_OWNER",
+      "location": "independent current-user ACL config root / trust-anchors.registry.json",
+      "never_in_state_root_proof_evidence_or_caller": true,
+      "qa_ordinary_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+      "qa_backup_issuer_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP",
+      "qa_backup_source_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP",
+      "qa_backup_source_kind": "QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE"
+    },
+    "three_stages": {
+      "stage1": "stable ABI plus tentative exact manifest, no adapter source/hash; QA preliminary only PRELIMINARY_ABI_ONLY/NOT_READY/adapter NOT_BOUND/actor NOT_ENROLLED/A74 forbidden",
+      "stage2a": "Owner/trust admin enrollment and immutable registry generation",
+      "stage2b": "trusted build injects exact five-field compiled pin into new final source/wheel/archives/manifest",
+      "stage2c": "Architecture plus QA ratify exact Stage2 addendum",
+      "stage3": "QA authors QA-only real-subprocess adapter and binds final exact candidate after all 12 checks; FINAL_READY_BOUND required before A74"
+    }
+  },
+  "qa_decision": "QA_RATIFIED_JOINT_ADDENDUM_V1",
+  "qa_hold": false,
+  "qa_ratification_conditions": [
+    "Ratification is normative and QA-only; it creates no production enrollment, candidate readiness, adapter or runtime PASS.",
+    "No real dedicated QA Windows SID/profile, non-exportable CNG key, protected registry config root or Owner trust-admin custody resource exists in this work item.",
+    "The active runtime candidate remains unready until stable ABI, Stage2 exact enrollment/final compiled-pin build, Stage3 review and adapter binding all succeed.",
+    "A new contract or joint addendum is still required for backup manifest/durable verifier, A-KEY-011 proof-source/upgrade, complete 21-field envelope, and other registered extensions as scoped."
+  ],
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "unclosed_resources": [
+    "dedicated or disposable QA Windows principal/profile or VM",
+    "non-exportable CNG ECDSA P-256 QA credential key held only by that principal",
+    "independent Owner/trust-admin protected management identity and key",
+    "independent current-user ACL config root with registry generation and ACL/ADS/reparse/hardlink negative tests",
+    "trusted build pipeline that injects the exact five-field pin before archiving",
+    "Stage3 QA-only adapter and real unprivileged Windows process/OS observation",
+    "A-KEY-011 proof-source anchor/upgrade and durable backup verifier contracts"
+  ]
+}

@@ -107,7 +107,7 @@
           "type": "string"
         },
         "task_anchor": {
-          "pattern": "^task_[0-9a-f]{16,64}$",
+          "pattern": "^task_[0-9a-f]{8,32}$",
           "type": "string"
         },
         "trust_boundary": {

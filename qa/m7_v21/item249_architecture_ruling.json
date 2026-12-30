@@ -145,6 +145,15 @@
     "performed_only_by": "QA_ONLY_ADAPTER_IN_STAGE3",
     "proves_only": "process-death recovery state machine"
   },
+  "item253_update": {
+    "actor_enrollment_schema_version": "1.1",
+    "historical_enums_unchanged": true,
+    "joint_addendum_id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "qa_decision": "QA_RATIFIED_JOINT_ADDENDUM_V1",
+    "ratification_record": "qa/m7_v21/item253_qa_ratification.json",
+    "scope_errata": "qa/m7_v21/item253_scope_errata.json",
+    "test_only_fixture_production_eligible": false
+  },
   "kind": "QA_M7_V21_ITEM249_ARCHITECTURE_RULING_PROFILE",
   "new_contract_extension_status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
   "new_contract_extensions_file": "qa/m7_v21/item249_new_contract_extensions.json",

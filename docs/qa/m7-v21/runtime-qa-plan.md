@@ -2,16 +2,18 @@
 
 | 项 | 值 |
 |---|---|
-| 文档 ID / 版本 | QA-PLAN-ADBFLOW-M7-V21-RUNTIME-ITEM178 / 1.0 |
-| 当前状态 | PREPARED_NOT_RUNTIME_EXECUTED |
+| 文档 ID / 版本 | QA-PLAN-ADBFLOW-M7-V21-RUNTIME-ITEM178 / 1.2（Item253/254 current；§1–12 历史条款由 §13 与当前 banner 约束） |
+| 当前状态 | ITEM253_JOINT_ADDENDUM_V1_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE |
 | 产品范围 | 仅 future authorized Windows fake-root 的 M7 runtime 不变量；不授权真机、ADB、认证、API37 或 release |
-| 权威合同 | `adbflow-phase1-v2-hardened-r1` / schema `2.1` / `APPROVED_FROZEN_AUTHORITATIVE` |
-| 权威对象 | commit `5b650c9122ea00ec695f8596ef7fb967d375467a`，tree `0258de812450f0782a76f10add8bbe48f1eb0f79` |
+| 权威合同 | `adbflow-phase1-v2-hardened-r2` / schema `2.2` / `APPROVED_FROZEN_AUTHORITATIVE`（non-GPG corrected freeze；QA formal signoff PENDING_NOT_SIGNED） |
+| 权威对象 | commit `6dea75f225b86252130b02be914828727a85187a`，tree `51632f327fa57d524b8c77ea8644e310954906c1`，tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda` |
 | 规范来源 | 冻结 contract_v2.json、contract_v2.schema.json、contract-v2.md、r1 memo、candidate review、validator/renderer 的原字节归档；QA 只从合同/公开规范构造期望 |
 | 矩阵 | 93 项：A 12、B 10、C 9、D 11、E 10、F 14、G 12、H 15；P0 85、P1 8 |
-| 当前执行 | `HARNESS_SELF_TEST` 与 Windows 能力预演单独计；runtime 0 PASS、0 FAIL、90 NOT_RUN、3 BLOCKED |
+| 当前执行 | `HARNESS_SELF_TEST` 与 Windows 能力预演单独计；A74 PASS 0 / FAIL 0 / NOT_RUN 74 / BLOCKED 0；B14 deferred/NOT_RUN 无 seams；C5 unavailable/BLOCKED；总 93 PASS 0 / NOT_RUN 88 / BLOCKED 5，非 A 未测 19 |
 
 > **Item249/250 当前基线提示（2026-12-30）**：以下第 1–10 节是 r1/历史 A-only 计划；第 11 节是 Item245 早期接口快照，已被 Item249 三阶段裁定取代。当前权威仍是已确认 corrected freeze **6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1**（r2 / schema 2.2；non-GPG tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda）。Stage1 尚无 stable ABI/tentative exact manifest；Stage2 尚无 QA/架构 protected-trust-boundary actor enrollment addendum；Stage3 尚无 FINAL_READY_BOUND 与 QA-only adapter。A74 仍全部 **NOT_RUN / 0 PASS**，B14 DEFERRED_BY_OWNER/NOT_RUN、模拟批准撤回且无 seams，C5 资源不可用 BLOCKED，未测 19；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。当前 Item250 状态与三阶段完整口径见第 12 节、`docs/qa/m7-v21/runtime-qa-item250-status.md` 与 `qa/m7_v21/item250_status.json`。
+
+> **Item253/254 当前基线提示（2026-12-30）**：第 12 节 Item249/250 的 1.0 宽松 Stage2/schema 说明是历史；当前 QA actor enrollment 规则以 **Architecture-QA joint addendum v1、schema 1.1、strict validator 与 item253 scope/errata** 为准，见第 13 节、`docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md`、`item254_status.json`。官方 Stage1 tentative `68e51b8…` 已经 Item252 只读 preliminary，结论仍 `PRELIMINARY_ABI_ONLY / NOT_READY`，adapter `NOT_BOUND`、actor `NOT_ENROLLED`，无 QA-ready candidate；A74 0 执行/0 PASS，B14 无 seams，C5 未测，合计 19 未测。Joint addendum 的批准仅是规范/QA-only verifier，不改 6dea、不创造真实 principal/key/registry、不签 formal independent QA、不授权 runtime。
 
 ## 1. 权威边界与禁止继承
 
@@ -174,3 +176,43 @@ A74 绑定 profile 逐项明确：`E-LOCK-010` 与 `D-FS-011` 是唯一允许 St
 当前 Stage5/5c 无 QA-ready 候选；Stage1 stable ABI/tentative manifest 未到；Stage2 addendum/final compiled pin 未形成；Stage3 QA-only adapter 未写、未绑定、FINAL_READY_BOUND 未取得。A74 全部 NOT_RUN（PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0）；B14 deferred/NOT_RUN、模拟批准撤回、无 seams；C5 resource unavailable/BLOCKED；未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED；corrected freeze 6dea75f2/tag35c0b5b3 不变；无 all-93/full runtime/H0/产品/release/认证/API37/凭据/设备 PASS；cfc 不继承。
 
 实际 QA-only selftest：`py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json`，58/58 PASS、rc=0（HARNESS_SELF_TEST；仅临时 OS Git fixture，不写 adapter、不执行 runtime/A74）。覆盖 Stage1 不能 READY/BOUND、Stage2 缺入网/digest/task-anchor/revocation-rotation/pin-injection/final-build/core-manifest-bind 任一阻断、owner-only pin 冒充拒绝、Stage2 后 manifest/build/wheel/archive/blob 变化失效、Stage3 未最终 BOUND 禁止 A74、external-kill 标签只允许 E-LOCK-010/D-FS-011 且禁 B14/C5/power-loss/ENOSPC/durability/reorder、recovery_child/CONFIG_ROOT 进入 production/QA entry 被拒、新外延 waiver 被拒及旧证据/B-C/未测计 PASS 等负例。Item250 当前状态与完整文件哈希见 `docs/qa/m7-v21/runtime-qa-item250-status.md`、`qa/m7_v21/item250_status.json` 与 evidence JSON。旧 Item245 selftest evidence 与历史 cfc 证据原字节保留。
+
+
+## 13. Item253 final ruling：joint addendum v1、schema 1.1、scope/errata 与 Item254 当前状态
+
+架构证据报告 `C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-item253-qa-actor-addendum-evidence.md` 已独立计算 SHA-256 `38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7` 并通读 §3–5、§7–8、T01–T15 与 Appendix A；内容与 Architecture Item253 最终裁定一致，无 QA HOLD。QA 原字节副本在 `docs/qa/m7-v21/authority/item253-qa-actor-addendum-evidence.md`。QA 与 Architecture **共同 ratify `ARCH-QA-ITEM253-JOINT-ADDENDUM-v1`**，仅作为 QA actor enrollment 的 normative joint addendum；不冒称公式原属 6dea，不修改 corrected freeze，不创建真实资源/入网，也不签 formal independent QA。
+
+### 13.1 Trust boundary、proof 与 registry generation
+
+- Owner/trust admin 使用独立受保护管理身份和非导出管理密钥，负责 enrollment/anchor/task/window、registry generation 与最终 production build；candidate/caller/adapter 不能自签或代签。
+- QA harness principal 是专用/一次性 Windows SID/profile 或 VM，持有仅由 QA 提供 possession proof 的非导出 CNG ECDSA P-256 key。普通 owner/candidate/caller 不得读私钥或冒充 QA context。runtime 在生产只用 compiled pin + 真实 SID/handle；verifier 在入网时重验实际 SID/key/ACL/challenge single-use。
+- QA tuple 固定六字段 `schema_version="qa_actor_binding.v1" / enrollment_id(UUIDv4) / actor_kind="AUTHORIZED_QA_HARNESS_OPERATOR" / qa_harness_ref="^task_[0-9a-f]{8,32}$" / os_principal_id / credential_key_id(DER SPKI SHA-256)`；`actor_binding_digest=SHA-256("adbflow.authorization.actor_binding.v2"||0x00||canonical_v1_bytes(tuple))`。tuple 不得包含 candidate/wheel/archive/adapter/proof/journal/registry hash/临时 root/K_install。备用 source 使用独立 `backup_source_binding.v1` domain、不同 principal/key/anchor；不能与 issuer 互换或自证。
+- QA proof 双签：QA key 签 record-core SHA-256 + Owner fresh nonce；Owner completion 签 record core + QA possession proof。Owner/QA/backup key 必须两两不同；文本 `VERIFIED` 与 candidate 自算公开 hash 不授权。
+- `trust-anchors.registry.json` 位于独立 current-user ACL config root（不在 state root/proof/evidence/caller）；raw canonical JSON、长度/SHA、all siblings closed schema、anchor_id 全局唯一、非零 digest、strict UTC 半开窗口 full-match。QA ordinary source `QA_TASK_OPERATOR_AUTHORIZED_HARNESS`；backup issuer/source `..._DURABLE_BACKUP` / frozen backup kind `QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE`。每 (deployment,config root) 只一个 active QA enrollment/task；每 role/source/backup-kind 只一个 active anchor；task RETIRED 后不复用。
+- 6dea 无 `REVOKED`；撤销/轮换采用新 generation 的 `RETIRED` + 禁用旧 OS principal/隔离旧 config/build/新 pin/新 final build/新 addendum/新 preflight；旧 journal/ledger/evidence 不改，旧 consumption 不释放，新 actor 不能接管。离线旧 binary 不能靠新 build 加密撤销，需在线不可逆撤销时必须另立契约。
+
+### 13.2 三阶段封闭门（Item249 枚举不增加伪阶段）
+
+- **Stage1**：stable ABI + tentative exact manifest（无 adapter source/hash）；QA preliminary 恒 `PRELIMINARY_ABI_ONLY / NOT_READY / actor NOT_ENROLLED_STAGE1_PRELIMINARY / adapter NOT_BOUND / execution_ready=false / A74 forbidden`。Stage1 带 addendum/adapter 必拒，绝不升格 READY。
+- **Stage2a**：Owner/trust admin 完成 enrollment/PoP/immutable registry generation；**Stage2b**：可信 build 从 exact registry 生成五字段 compiled pin（registry_id、raw byte length/SHA、fixed config root、relative path、deployment_binding_digest），编入最终 production source/wheel 后重新 commit/archive/manifest；**Stage2c**：Architecture+QA 对 exact final commit/tree/wheel/archive/manifest-core 出 addendum，manifest 再以 raw addendum SHA 绑定。任何晚入网保旧 hash 不允许；若确需 hash 不变，只能新 versioned signed registry 契约。
+- **Stage3**：QA 才写 QA-only 真实子进程 adapter；必须对最终 exact candidate 重算全部 12 checks、三归档/member、registry/pin、最终 build/manifest core、static ABI/no-injection/local evidence exclusion 并绑定 adapter，全部 PASS 才 `FINAL_READY_BOUND`。缺任一 check 或 TEST_ONLY/owner-only pin 只能 `PREFLIGHT_BLOCKED/NOT_READY`。Stage2 后 source/wheel/archive/manifest/registry/pin/addendum 任一 byte 变都使旧 preflight/adapter 失效并重做 final build/addendum/preflight。
+
+### 13.3 External kill 与 static boundary
+
+candidate 不得含 fault/cutpoint/kill-after-N/env/CLI/config seam/test hook；`recovery_child`、test-only `CONFIG_ROOT`、fixture 不得进 production wheel/import closure/QA entry。candidate 本地子进程重启/self-test 仅 local evidence。只有 Stage3 QA-only adapter 可启动 QA 自有 candidate 进程、记录 PID/退出状态、从 OS 外部终止、再调用声明 recovery ABI；仅 `E-LOCK-010` 与 `D-FS-011` 允许，tag `QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY`。只证 process-death recovery 状态机，不得计 B14/C5/REAL_POWER_LOSS/REAL_WINDOWS_ENOSPC/物理耐久/storage reorder/内部微切点命中。
+
+### 13.4 Scope/errata 与不 waiver 原则
+
+- **Rollback-vs-consumption P1**：未 authored 不得 rollback；migration rollback 仅 pre-switch 且保留 exact authored one-shot consumption，不得删/释放/换 journal 重放；`ACTIVE_SWITCHED` 后禁 rollback；`NOT_APPLICABLE_ROLLBACK` 禁用。按 Architecture 解释写入 QA plan/binding，不改 6dea。
+- **H-MIG-002 完整 21-field public envelope**：P2 可选扩展，非 A74 本身 blocker；仍须新规范，非 PASS。
+- **全机 single pending**：非 6dea 保证、非额外 blocker；不得声称满足或 waiver。
+- **真实 backup manifest/durable verifier**：完整 A74 P0，须 Owner/Architecture 新规范与独立 verifier；私有 `ADBFLOW_90C_V1_DURABLE_BACKUP_V1` 不是 norm。
+- **A-KEY-011**：6dea 无正向 proof-source anchor/upgrade，OPEN/fail-closed，不得 WAIVE/PASS；Architecture/QA 可拟新契约候选与独立 vectors/oracle，Owner 决定 trusted backup/canonical policy/custody；未批前 runtime 不得自创 norm。
+- affected limited scope 项只能 NOT_RUN/BLOCKED/PARTIAL。新外延不能用 6dea 单独背书或 waiver。机器登记 `item253_scope_errata.json`、`item249_new_contract_extensions.json`（含 Item253 解释），人类说明见 `item253-scope-errata-and-extension-register.md`。
+
+### 13.5 实际验证与当前状态
+
+- `py -3.14 -B -m qa.m7_v21.item253_selftest --output docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json`：实测 **15/15 PASS、rc=0**；T01–T15 独立 QA-only oracle/TEST_ONLY fixture，逐项含正例/篡改/越权/跨 context/双签/PoP/registry ACL/五字段 pin/rotation/consumption/entry actor/Stage1/Stage3/external-kill/边界等负例。不是 runtime/A74 PASS。
+- `py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item253-legacy-58-selftest.json`：strict 1.1 兼容迁移后实测 **58/58 PASS、rc=0**；TEST_ONLY fixture 被 production gate 拒绝，evidence validator 的 final-ready control record 明示 schema-only、不是实际 preflight。旧 Item250 evidence 原字节保留。
+- 官方 Stage1 tentative `68e51b8…` 已由 Item252 作只读 preliminary，仍为 `PRELIMINARY_ABI_ONLY / NOT_READY`，adapter NOT_BOUND/actor NOT_ENROLLED；其 CONFIG_ROOT/SubprocessAdbTransport seam/internal primitive observability/A-KEY-011 blockers 未被本次规范 ratify 消除。当前无 QA-ready candidate；Stage2 真实资源/final build/addendum 与 Stage3 adapter 未开始。
+- A74 PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0；B14 DEFERRED_BY_OWNER/NOT_RUN、模拟批准撤回、无 seams；C5 未测/BLOCKED，合计 19 未测；总计 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/product/release/认证/API37/设备 PASS，不继承 cfc。本轮未执行 runtime/A74/B/C/fault/cutpoint/seam、未实现 adapter、未用真实密钥/实际 enroll production actor、未改冻结对象、未 push。

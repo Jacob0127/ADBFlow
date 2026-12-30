@@ -1,6 +1,22 @@
 {
   "authoritative_freeze_6dea75f2_is_sufficient_for_these_extensions": false,
   "claim_policy": "No runtime satisfaction claim, waiver, or clearance of an existing violation may be based on 6dea75f2 alone. Any such true claim is rejected by QA-only validators; until new contract/addendum exists these items remain unclaimed.",
+  "item253_update": {
+    "architecture_evidence_sha256": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7",
+    "joint_addendum_id": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1",
+    "joint_addendum_status": "ARCHITECTURE_AND_QA_RATIFIED_JOINT_ADDENDUM_V1",
+    "may_be_used_to_waive_existing_runtime_violation": false,
+    "per_extension_explanation": {
+      "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT": "FULL_A74_P0_OPEN_NEW_CONTRACT_REQUIRED; private ADBFLOW_90C_V1_DURABLE_BACKUP_V1 is not the norm",
+      "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT": "P2_OPTIONAL_EXTENSION_NOT_AN_A74_BLOCKER_ALONE; not inferred from 6dea and not a PASS",
+      "MACHINE_WIDE_SINGLE_PENDING": "NOT_A_6DEA_GUARANTEE; not an extra A74 blocker without a new requirement and not a PASS",
+      "QA_ACTOR_ENROLLMENT_RULES": "JOINT_ADDENDUM_V1_AND_QA_SCHEMA_1_1_PUBLISHED; normative rules only, no real enrollment/runtime implementation/READY",
+      "ROLLBACK_WORDING": "ITEM253_ERRATUM: pre-switch authored rollback only; retain exact one-shot consumption; ACTIVE_SWITCHED and NOT_APPLICABLE_ROLLBACK forbid rollback; no freeze edit"
+    },
+    "qa_errata_record": "qa/m7_v21/item253_scope_errata.json",
+    "qa_ratification_record": "qa/m7_v21/item253_qa_ratification.json",
+    "six_dea_alone_still_sufficient": false
+  },
   "items": [
     {
       "extension_id": "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",

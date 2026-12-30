@@ -4,8 +4,9 @@
 
 ## 当前结论
 
-- 权威对象：commit `5b650c9122ea00ec695f8596ef7fb967d375467a`，tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，contract `adbflow-phase1-v2-hardened-r1` / schema `2.1`。
-- runtime 候选与公开入口尚未交付，93 项矩阵结果只有 `NOT_RUN` 与 `BLOCKED`；`product_runtime_pass=false`。
+- 权威对象：已确认 corrected freeze commit `6dea75f225b86252130b02be914828727a85187a`，tree `51632f327fa57d524b8c77ea8644e310954906c1`，tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda`，contract `adbflow-phase1-v2-hardened-r2` / schema `2.2`（non-GPG signed；QA formal signoff 仍 `PENDING_NOT_SIGNED`）。
+- 官方 Stage1 tentative `68e51b8…` 的 Item252 只读 preliminary 结论仍为 `PRELIMINARY_ABI_ONLY / NOT_READY`；adapter `NOT_BOUND`、actor `NOT_ENROLLED`，当前无 QA-ready candidate。A74 仍 PASS 0 / FAIL 0 / NOT_RUN 74 / BLOCKED 0；B14 deferred/NOT_RUN 无 seams，C5 unavailable，合计 19 未测；无 all-93/full runtime/H0/product/release/认证/API37/设备 PASS，不继承 cfc。
+- Item253 Architecture-QA joint addendum v1 已由 QA 独立核对并共同 ratify：actor enrollment schema 1.1/validator/T01–T15 evidence 仅证明 QA-only 规范与负例，不触实现、不创建真实 principal/key/registry、不签 independent QA、不运行 runtime。
 - `HARNESS_SELF_TEST` 证明独立 oracle 命中冻结向量并拒绝 mutation；它不触实现。
 - `HARNESS_ENVIRONMENT_PREFLIGHT` 只在 QA 自有 Windows 临时根测试 OS 能力；symlink 因 WinError 1314 保持 `BLOCKED`。
 
@@ -104,6 +105,8 @@ py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evide
 
 ## Item249/250：三阶段 actor 入网、external kill 与新外延（2026-12-30）
 
+> 历史提示：本节是 Item249/250 的 1.0 骨架记录，已由下节 Item253/254 strict schema 1.1 补充；其中旧 addendum 字段说明不得再作为当前证明格式。Item252 已对官方 Stage1 作只读 preliminary，结论仍 PRELIMINARY_ABI_ONLY / NOT_READY，无 QA-ready candidate。
+
 架构 Item249 最终裁定已落 QA-only 计划/schema/validator/selftest；旧 Item245 证据保留。机器裁定 `item249_architecture_ruling.json`；新外延 `item249_new_contract_extensions.json`；Stage2 addendum schema `runtime_actor_enrollment.schema.json`；三阶段 validator/preflight `item249_gate.py`；当前状态 `item250_status.json` 与 `docs/qa/m7-v21/runtime-qa-item250-status.md`。
 
 - **Stage1**：候选交 stable ABI + tentative exact manifest（不需 QA adapter 源码/hash）；QA preliminary 只能 `PRELIMINARY_ABI_ONLY / NOT_READY / adapter NOT_BOUND / execution_ready=false`，A74 禁止。
@@ -113,3 +116,15 @@ py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evide
 - **新外延**：backup manifest/durable verifier format、rollback wording、complete 21-field protected public result、machine-wide single pending、QA actor enrollment rules 均 `NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE`；未新契约/addendum 前不得声称 runtime 满足或 waiver 既有违约，validator 拒绝任何 satisfied/waived by 6dea 声明。
 
 当前 Stage5/5c 无 QA-ready 候选：Stage1 stable ABI/tentative manifest 未到，Stage2 addendum 未形成，Stage3 adapter 未写；A74 全部 NOT_RUN（0 PASS/0 FAIL/74 NOT_RUN/0 BLOCKED），B14 deferred/NOT_RUN（模拟批准撤回、无 seams），C5 BLOCKED，未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/产品/release/认证/API37/设备 PASS。本轮未写 adapter、未执行 runtime/A74/B/C/fault/cutpoint/seam、未改冻结对象、未 push。
+
+
+## Item253/254：task-bound QA actor joint addendum v1 ratification、schema 1.1、scope/errata（2026-12-30）
+
+Architecture 报告 SHA-256 `38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7` 已独立核对；QA 共同 ratify `ARCH-QA-ITEM253-JOINT-ADDENDUM-v1`（仅规范，不改 6dea）。`item250_status.json` 保留为历史/引用，当前状态见 `item254_status.json` 与 `docs/qa/m7-v21/runtime-qa-item254-status.md`。
+
+- `runtime_actor_enrollment.schema.json`：严格 1.1（task `^task_[0-9a-f]{8,32}$`、v2 actor/backup/source/deployment digest、Owner completion + QA possession ECDSA P-256 双签、canonical registry raw/all siblings、五字段 compiled pin、final build/manifest core、显式 TEST_ONLY vs PRODUCTION_TRUST_BOUNDARY）。
+- `item253_actor_addendum.py`：QA-only 独立 oracle/TEST_ONLY memory fixtures（不落盘私钥，不触真实 Windows principal/CNG/ACL）；`item249_gate.py` 默认 `allow_test_only=false`，TEST_ONLY 永不进入 production Stage2/final preflight。
+- `item253_selftest.py` + `docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json`：T01–T15 独立正负 vectors，实测 15/15 PASS、rc=0（HARNESS_SELF_TEST，不是 runtime/A74 PASS）。`runtime_delivery_selftest.py` 已迁移 strict fixture；新证据 `evidence/runtime-qa-item253-legacy-58-selftest.json` 实测 58/58 PASS、rc=0，旧 Item250 evidence 原字节保留。
+- `item253_qa_ratification.json` / `docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md`：QA ratify 记录、公式、三阶段、外部进程死亡边界、资源未闭合项。
+- `item253_scope_errata.json` / `docs/qa/m7-v21/item253-scope-errata-and-extension-register.md`：rollback-vs-consumption P1 勘误、H-MIG-002 P2 扩展、全机 single pending、durable backup P0、A-KEY-011 OPEN/fail-closed、private durable label 非 norm、external-kill 仅 QA 动作；任何项均不得当 runtime waiver。
+- 当前无 QA-ready candidate（Stage1 官方 tentative 已经 Item252 preliminary 为 PRELIMINARY_ABI_ONLY/NOT_READY）；Stage2 真实 enrollment/compiled pin/final build 与 Stage3 adapter 均未开始。A74 0 执行/0 PASS，B14 无 seams/C5 未测共 19 未测；未实现 adapter、未运行 runtime、未 push。

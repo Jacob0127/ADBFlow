@@ -1,5 +1,252 @@
 {
   "$defs": {
+    "actor_binding_tuple": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
+        "credential_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "enrollment_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "os_principal_id": {
+          "pattern": "^S-1-[0-9]{1,12}(?:-[0-9]{1,12}){1,14}$",
+          "type": "string"
+        },
+        "qa_harness_ref": {
+          "pattern": "^task_[0-9a-f]{8,32}$",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "qa_actor_binding.v1"
+        }
+      },
+      "required": [
+        "schema_version",
+        "enrollment_id",
+        "actor_kind",
+        "qa_harness_ref",
+        "os_principal_id",
+        "credential_key_id"
+      ],
+      "type": "object"
+    },
+    "backup_source_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "backup_source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "backup_source_kind": {
+          "const": "QA_HARNESS_AUTHORIZED_DURABLE_BACKUP_FIXTURE"
+        },
+        "source_key_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER_SPKI"
+        },
+        "source_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_principal_id": {
+          "pattern": "^S-1-[0-9]{1,12}(?:-[0-9]{1,12}){1,14}$",
+          "type": "string"
+        },
+        "source_public_key_spki_base64": {
+          "maxLength": 262144,
+          "minLength": 4,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_principal_id",
+        "source_key_id",
+        "source_key_algorithm",
+        "source_public_key_spki_base64",
+        "backup_source_kind",
+        "backup_source_binding_digest"
+      ],
+      "type": "object"
+    },
+    "compiled_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "pin_fields": {
+          "$ref": "#/$defs/pin_fields"
+        },
+        "pin_injection": {
+          "$ref": "#/$defs/pin_injection"
+        },
+        "pin_raw_base64": {
+          "maxLength": 262144,
+          "minLength": 4,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "type": "string"
+        },
+        "pin_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "registry_byte_length": {
+          "maximum": 262144,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pin_fields",
+        "registry_byte_length",
+        "pin_raw_base64",
+        "pin_sha256",
+        "pin_injection"
+      ],
+      "type": "object"
+    },
+    "enrollment_proof": {
+      "additionalProperties": false,
+      "properties": {
+        "owner_completion_signature": {
+          "$ref": "#/$defs/owner_completion_signature"
+        },
+        "qa_possession": {
+          "$ref": "#/$defs/qa_possession"
+        },
+        "record_core": {
+          "$ref": "#/$defs/enrollment_record_core"
+        },
+        "record_core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "verifier_scope": {
+          "enum": [
+            "QA_ORACLE_TEST_ONLY",
+            "PRODUCTION_PROTECTED_TRUST_ADMIN"
+          ]
+        }
+      },
+      "required": [
+        "record_core",
+        "record_core_sha256",
+        "qa_possession",
+        "owner_completion_signature",
+        "verifier_scope"
+      ],
+      "type": "object"
+    },
+    "enrollment_record_core": {
+      "additionalProperties": false,
+      "properties": {
+        "active_from": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "active_until": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "actor_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "allowed_sources": {
+          "const": [
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP",
+            "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP"
+          ]
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "credential_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "enrollment_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "qa_actor_enrollment"
+        },
+        "os_principal_id": {
+          "pattern": "^S-1-[0-9]{1,12}(?:-[0-9]{1,12}){1,14}$",
+          "type": "string"
+        },
+        "qa_harness_ref": {
+          "pattern": "^task_[0-9a-f]{8,32}$",
+          "type": "string"
+        },
+        "qa_roles": {
+          "const": [
+            "QA_ORDINARY_ISSUER",
+            "QA_BACKUP_ISSUER",
+            "QA_BACKUP_SOURCE"
+          ]
+        },
+        "registry_generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "registry_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "registry_raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.1"
+        },
+        "signed_provisioning_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "task_lease_active_until": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "trust_admin_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "schema_version",
+        "enrollment_id",
+        "qa_harness_ref",
+        "os_principal_id",
+        "credential_key_id",
+        "actor_binding_digest",
+        "registry_id",
+        "registry_generation",
+        "active_from",
+        "active_until",
+        "task_lease_active_until",
+        "qa_roles",
+        "allowed_sources",
+        "trust_admin_key_id",
+        "created_at",
+        "registry_raw_sha256",
+        "signed_provisioning_record_sha256",
+        "source_binding_digest"
+      ],
+      "type": "object"
+    },
     "final_build_identity": {
       "additionalProperties": false,
       "properties": {
@@ -42,152 +289,6 @@
         "git_zip_sha256"
       ],
       "type": "object"
-    }
-  },
-  "$id": "https://adbflow.invalid/qa/m7-v21/runtime-actor-enrollment.schema.json",
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties": false,
-  "properties": {
-    "actor_binding_digest": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
-    "actor_binding_digest_generation": {
-      "maxLength": 3000,
-      "minLength": 1,
-      "type": "string"
-    },
-    "actor_binding_digest_proof": {
-      "additionalProperties": false,
-      "properties": {
-        "proof_kind": {
-          "maxLength": 200,
-          "minLength": 1,
-          "type": "string"
-        },
-        "proof_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "verification_result": {
-          "const": "VERIFIED"
-        },
-        "verifier_ref": {
-          "maxLength": 500,
-          "minLength": 1,
-          "type": "string"
-        }
-      },
-      "required": [
-        "proof_kind",
-        "verifier_ref",
-        "proof_sha256",
-        "verification_result"
-      ],
-      "type": "object"
-    },
-    "addendum_id": {
-      "pattern": "^enroll-[a-z0-9-]{8,64}$",
-      "type": "string"
-    },
-    "anchor_assignment": {
-      "additionalProperties": false,
-      "properties": {
-        "allowed_actor_kind": {
-          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
-        },
-        "anchor_binding_digest": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "anchor_id": {
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-          "type": "string"
-        },
-        "lifecycle": {
-          "additionalProperties": false,
-          "properties": {
-            "active_from": {
-              "format": "date-time",
-              "type": "string"
-            },
-            "active_until": {
-              "format": "date-time",
-              "type": "string"
-            },
-            "status": {
-              "const": "ACTIVE"
-            }
-          },
-          "required": [
-            "active_from",
-            "active_until",
-            "status"
-          ],
-          "type": "object"
-        }
-      },
-      "required": [
-        "anchor_id",
-        "anchor_binding_digest",
-        "allowed_actor_kind",
-        "lifecycle"
-      ],
-      "type": "object"
-    },
-    "compiled_pin_injection_point": {
-      "additionalProperties": false,
-      "properties": {
-        "artifact_or_module": {
-          "maxLength": 500,
-          "minLength": 1,
-          "type": "string"
-        },
-        "build_step": {
-          "maxLength": 1000,
-          "minLength": 1,
-          "type": "string"
-        },
-        "injected_into_final_production_build": {
-          "const": true
-        },
-        "injected_pin_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "injection_verification_result": {
-          "const": "VERIFIED"
-        },
-        "qa_registry_entry_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "symbol_or_constant": {
-          "maxLength": 300,
-          "minLength": 1,
-          "type": "string"
-        }
-      },
-      "required": [
-        "build_step",
-        "artifact_or_module",
-        "symbol_or_constant",
-        "injected_pin_sha256",
-        "qa_registry_entry_sha256",
-        "injection_verification_result",
-        "injected_into_final_production_build"
-      ],
-      "type": "object"
-    },
-    "compiled_pin_must_be_part_of_final_build_before_archive": {
-      "const": true
-    },
-    "compiled_pin_sha256": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
-    "final_build_identity": {
-      "$ref": "#/$defs/final_build_identity"
     },
     "final_manifest_binding": {
       "additionalProperties": false,
@@ -206,8 +307,611 @@
       ],
       "type": "object"
     },
+    "owner_completion_signature": {
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "const": "adbflow.trust.qa_enrollment.v1"
+        },
+        "owner_signed_payload_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "signature_hex": {
+          "pattern": "^[0-9a-f]{130,170}$",
+          "type": "string"
+        },
+        "trust_admin_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "signature_algorithm",
+        "trust_admin_key_id",
+        "owner_signed_payload_sha256",
+        "signature_hex"
+      ],
+      "type": "object"
+    },
+    "pin_fields": {
+      "additionalProperties": false,
+      "properties": {
+        "config_root": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "deployment_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "registry_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "registry_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "relative_path": {
+          "const": "trust-anchors.registry.json"
+        }
+      },
+      "required": [
+        "registry_id",
+        "registry_sha256",
+        "config_root",
+        "relative_path",
+        "deployment_binding_digest"
+      ],
+      "type": "object"
+    },
+    "pin_injection": {
+      "additionalProperties": false,
+      "properties": {
+        "archive_set_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "final_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "final_tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "git_zip_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "manifest_core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "prefixed_tar_member_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "prefixed_tar_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "prefixed_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "raw_tar_member_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "raw_tar_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "raw_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "symbol_or_constant": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "wheel_member_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "wheel_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "wheel_or_package_inventory_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "zip_member_path": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+          "type": "string"
+        },
+        "zip_member_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path",
+        "source_member_sha256",
+        "symbol_or_constant",
+        "final_commit",
+        "final_tree",
+        "wheel_or_package_inventory_sha256",
+        "wheel_member_path",
+        "wheel_member_sha256",
+        "raw_tar_member_path",
+        "raw_tar_member_sha256",
+        "prefixed_tar_member_path",
+        "prefixed_tar_member_sha256",
+        "zip_member_path",
+        "zip_member_sha256",
+        "archive_set_digest",
+        "raw_tar_sha256",
+        "prefixed_tar_sha256",
+        "git_zip_sha256",
+        "manifest_core_sha256"
+      ],
+      "type": "object"
+    },
+    "pinned_anchor_ids": {
+      "additionalProperties": false,
+      "properties": {
+        "owner_issuer_anchor_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "qa_backup_issuer_anchor_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "qa_backup_source_anchor_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "qa_ordinary_issuer_anchor_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "retired_audit_anchor_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "owner_issuer_anchor_id",
+        "qa_ordinary_issuer_anchor_id",
+        "qa_backup_issuer_anchor_id",
+        "qa_backup_source_anchor_id",
+        "retired_audit_anchor_ids"
+      ],
+      "type": "object"
+    },
+    "production_attestation": {
+      "additionalProperties": false,
+      "properties": {
+        "attestation_kind": {
+          "const": "EXTERNAL_PROTECTED_TRUST_ADMIN_VERIFIER"
+        },
+        "attestation_raw_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "challenge_single_use_verified": {
+          "const": true
+        },
+        "config_root_acl_verified": {
+          "const": true
+        },
+        "dedicated_principal_sid_verified": {
+          "const": true
+        },
+        "non_exportable_key_verified": {
+          "const": true
+        },
+        "real_os_principal_verified": {
+          "const": true
+        },
+        "registry_all_siblings_closed_schema_verified": {
+          "const": true
+        },
+        "trust_admin_identity_distinct_from_qa_verified": {
+          "const": true
+        },
+        "trust_admin_key_is_independent_nonexportable_protected_service": {
+          "const": true
+        }
+      },
+      "required": [
+        "attestation_kind",
+        "real_os_principal_verified",
+        "dedicated_principal_sid_verified",
+        "non_exportable_key_verified",
+        "config_root_acl_verified",
+        "challenge_single_use_verified",
+        "attestation_raw_sha256",
+        "trust_admin_identity_distinct_from_qa_verified",
+        "trust_admin_key_is_independent_nonexportable_protected_service",
+        "registry_all_siblings_closed_schema_verified"
+      ],
+      "type": "object"
+    },
+    "qa_possession": {
+      "additionalProperties": false,
+      "properties": {
+        "challenge_nonce": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "credential_key_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "domain": {
+          "const": "adbflow.trust.qa_enrollment_possession.v1"
+        },
+        "record_core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "signature_algorithm": {
+          "const": "ECDSA_P256_SHA256_DER"
+        },
+        "signature_hex": {
+          "pattern": "^[0-9a-f]{130,170}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "challenge_nonce",
+        "record_core_sha256",
+        "signature_algorithm",
+        "credential_key_id",
+        "signature_hex"
+      ],
+      "type": "object"
+    },
+    "registry_generation": {
+      "additionalProperties": false,
+      "properties": {
+        "config_root": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "pinned_anchor_ids": {
+          "$ref": "#/$defs/pinned_anchor_ids"
+        },
+        "registry_byte_length": {
+          "maximum": 262144,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "registry_class": {
+          "enum": [
+            "TEST_ONLY_FIXTURE",
+            "PRODUCTION_TRUST_BOUNDARY"
+          ]
+        },
+        "registry_generation": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "registry_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "registry_observation": {
+          "$ref": "#/$defs/registry_observation"
+        },
+        "registry_raw_base64": {
+          "maxLength": 262144,
+          "minLength": 4,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "type": "string"
+        },
+        "registry_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "relative_path": {
+          "const": "trust-anchors.registry.json"
+        },
+        "root_mode": {
+          "enum": [
+            "TEST_ONLY_FIXTURE_CONFIG_ROOT",
+            "INDEPENDENT_ACL_PROTECTED_CONFIG_ROOT"
+          ]
+        },
+        "signed_provisioning_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "source_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "registry_class",
+        "config_root",
+        "root_mode",
+        "relative_path",
+        "registry_generation",
+        "registry_id",
+        "registry_raw_base64",
+        "registry_byte_length",
+        "registry_sha256",
+        "source_binding_digest",
+        "signed_provisioning_record_sha256",
+        "pinned_anchor_ids",
+        "registry_observation"
+      ],
+      "type": "object"
+    },
+    "registry_observation": {
+      "additionalProperties": false,
+      "properties": {
+        "acl_current_user_only": {
+          "type": "boolean"
+        },
+        "ads_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "config_root_role": {
+          "enum": [
+            "INDEPENDENT_CURRENT_USER_ACL_CONFIG_ROOT",
+            "TEST_ONLY_FIXTURE_CONFIG_ROOT",
+            "STATE_ROOT",
+            "UNKNOWN"
+          ]
+        },
+        "hardlink_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "owner_is_current_principal": {
+          "type": "boolean"
+        },
+        "pre_post_identity_match": {
+          "type": "boolean"
+        },
+        "regular_file": {
+          "type": "boolean"
+        },
+        "reparse": {
+          "type": "boolean"
+        },
+        "root_escape": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "config_root_role",
+        "acl_current_user_only",
+        "owner_is_current_principal",
+        "ads_count",
+        "hardlink_count",
+        "reparse",
+        "root_escape",
+        "regular_file",
+        "pre_post_identity_match"
+      ],
+      "type": "object"
+    },
+    "revocation_rotation_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "new_actor_cannot_take_over_old_journal": {
+          "const": true
+        },
+        "offline_old_copy_requires_os_revocation": {
+          "const": true
+        },
+        "old_config_and_build_quarantined": {
+          "const": true
+        },
+        "old_journal_ledger_evidence_preserved": {
+          "const": true
+        },
+        "old_principal_must_be_disabled": {
+          "const": true
+        },
+        "old_retirement_representation": {
+          "const": "NEW_GENERATION_RETIRED_ENTRY_NO_REVOKED_ENUM"
+        },
+        "policy_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "policy_version": {
+          "const": "QA_ACTOR_LIFECYCLE_V1"
+        },
+        "requires_new_anchor_ids": {
+          "const": true
+        },
+        "requires_new_compiled_pin": {
+          "const": true
+        },
+        "requires_new_credential_key_id": {
+          "const": true
+        },
+        "requires_new_enrollment_id": {
+          "const": true
+        },
+        "requires_new_final_build": {
+          "const": true
+        },
+        "requires_new_registry_generation": {
+          "const": true
+        }
+      },
+      "required": [
+        "policy_version",
+        "old_retirement_representation",
+        "requires_new_enrollment_id",
+        "requires_new_credential_key_id",
+        "requires_new_anchor_ids",
+        "requires_new_registry_generation",
+        "requires_new_compiled_pin",
+        "requires_new_final_build",
+        "old_principal_must_be_disabled",
+        "old_config_and_build_quarantined",
+        "old_journal_ledger_evidence_preserved",
+        "new_actor_cannot_take_over_old_journal",
+        "offline_old_copy_requires_os_revocation",
+        "policy_sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://adbflow.invalid/qa/m7-v21/runtime-actor-enrollment.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "active_from": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "active_until": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "actor_binding_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "actor_binding_tuple": {
+      "$ref": "#/$defs/actor_binding_tuple"
+    },
+    "actor_binding_tuple_canonical_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "addendum_id": {
+      "pattern": "^enroll-[a-z0-9-]{8,64}$",
+      "type": "string"
+    },
+    "allowed_sources": {
+      "const": [
+        "QA_TASK_OPERATOR_AUTHORIZED_HARNESS",
+        "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP",
+        "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_DURABLE_BACKUP"
+      ]
+    },
+    "backup_source_binding": {
+      "$ref": "#/$defs/backup_source_binding"
+    },
+    "compiled_pin": {
+      "$ref": "#/$defs/compiled_pin"
+    },
+    "compiled_pin_must_be_part_of_final_build_before_archive": {
+      "const": true
+    },
+    "compiled_pin_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "credential_key_algorithm": {
+      "const": "ECDSA_P256_SHA256_DER_SPKI"
+    },
+    "credential_key_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "credential_public_key_spki_base64": {
+      "maxLength": 262144,
+      "minLength": 4,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "type": "string"
+    },
+    "enrollment_class": {
+      "enum": [
+        "TEST_ONLY_FIXTURE",
+        "PRODUCTION_TRUST_BOUNDARY"
+      ]
+    },
+    "enrollment_proof": {
+      "$ref": "#/$defs/enrollment_proof"
+    },
+    "final_build_identity": {
+      "$ref": "#/$defs/final_build_identity"
+    },
+    "final_manifest_binding": {
+      "$ref": "#/$defs/final_manifest_binding"
+    },
+    "fixture_id": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^TEST_ONLY_[A-Z0-9_-]{3,80}$",
+          "type": "string"
+        }
+      ]
+    },
     "identity_change_requires_new_addendum_and_final_build": {
       "const": true
+    },
+    "joint_addendum": {
+      "additionalProperties": false,
+      "properties": {
+        "addendum_id": {
+          "const": "ARCH-QA-ITEM253-JOINT-ADDENDUM-v1"
+        },
+        "ratified": {
+          "const": true
+        },
+        "source_report_sha256": {
+          "const": "38202cc0c4470459ab5cdb9dc166d0c0e2e680b2485865c8ca60c3dc60c229e7"
+        }
+      },
+      "required": [
+        "addendum_id",
+        "source_report_sha256",
+        "ratified"
+      ],
+      "type": "object"
     },
     "kind": {
       "const": "QA_M7_V21_ACTOR_ENROLLMENT_ADDENDUM"
@@ -227,44 +931,28 @@
     "owner_only_pin_used": {
       "const": false
     },
+    "production_attestation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/production_attestation"
+        }
+      ]
+    },
+    "production_eligible": {
+      "type": "boolean"
+    },
     "qa_actor_kind": {
       "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
     },
-    "qa_registry_entry": {
-      "additionalProperties": false,
-      "properties": {
-        "actor_kind": {
-          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
-        },
-        "allowed_authorization_source": {
-          "maxLength": 300,
-          "minLength": 1,
-          "type": "string"
-        },
-        "entry_status": {
-          "const": "ENROLLED"
-        },
-        "never_public": {
-          "const": true
-        },
-        "registry_entry_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "task_anchor": {
-          "pattern": "^task_[0-9a-f]{16,64}$",
-          "type": "string"
-        }
-      },
-      "required": [
-        "entry_status",
-        "registry_entry_sha256",
-        "actor_kind",
-        "task_anchor",
-        "allowed_authorization_source",
-        "never_public"
-      ],
-      "type": "object"
+    "qa_roles": {
+      "const": [
+        "QA_ORDINARY_ISSUER",
+        "QA_BACKUP_ISSUER",
+        "QA_BACKUP_SOURCE"
+      ]
     },
     "ratifying_parties": {
       "const": [
@@ -276,51 +964,43 @@
       "format": "date-time",
       "type": "string"
     },
+    "registry_generation": {
+      "$ref": "#/$defs/registry_generation"
+    },
     "revocation_rotation_policy": {
-      "additionalProperties": false,
-      "properties": {
-        "old_pin_invalidated_on_revocation_or_rotation": {
-          "const": true
-        },
-        "policy_sha256": {
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string"
-        },
-        "revocation_method": {
-          "maxLength": 1000,
-          "minLength": 1,
-          "type": "string"
-        },
-        "revocation_requires_new_final_build": {
-          "const": true
-        },
-        "rotation_method": {
-          "maxLength": 1000,
-          "minLength": 1,
-          "type": "string"
-        },
-        "rotation_requires_new_final_build": {
-          "const": true
-        }
-      },
-      "required": [
-        "revocation_method",
-        "rotation_method",
-        "revocation_requires_new_final_build",
-        "rotation_requires_new_final_build",
-        "old_pin_invalidated_on_revocation_or_rotation",
-        "policy_sha256"
-      ],
-      "type": "object"
+      "$ref": "#/$defs/revocation_rotation_policy"
     },
     "schema_version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "status": {
-      "const": "RATIFIED_AT_PROTECTED_TRUST_BOUNDARY"
+      "enum": [
+        "TEST_ONLY_FIXTURE",
+        "RATIFIED_AT_PROTECTED_TRUST_BOUNDARY"
+      ]
     },
     "task_anchor": {
-      "pattern": "^task_[0-9a-f]{16,64}$",
+      "pattern": "^task_[0-9a-f]{8,32}$",
+      "type": "string"
+    },
+    "task_lease_active_until": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "trust_admin_key_algorithm": {
+      "const": "ECDSA_P256_SHA256_DER_SPKI"
+    },
+    "trust_admin_key_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "trust_admin_public_key_spki_base64": {
+      "maxLength": 262144,
+      "minLength": 4,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
       "type": "string"
     },
     "trust_boundary": {
@@ -336,24 +1016,42 @@
     "ratifying_parties",
     "trust_boundary",
     "qa_actor_kind",
+    "joint_addendum",
+    "enrollment_class",
+    "test_only",
+    "production_eligible",
+    "fixture_id",
+    "trust_admin_key_id",
+    "trust_admin_public_key_spki_base64",
+    "trust_admin_key_algorithm",
+    "credential_key_id",
+    "credential_public_key_spki_base64",
+    "credential_key_algorithm",
+    "actor_binding_tuple",
+    "actor_binding_tuple_canonical_sha256",
     "actor_binding_digest",
-    "actor_binding_digest_generation",
-    "actor_binding_digest_proof",
     "task_anchor",
-    "anchor_assignment",
-    "qa_registry_entry",
-    "revocation_rotation_policy",
+    "active_from",
+    "active_until",
+    "task_lease_active_until",
+    "qa_roles",
+    "allowed_sources",
+    "backup_source_binding",
+    "enrollment_proof",
+    "production_attestation",
+    "registry_generation",
     "compiled_pin_sha256",
-    "compiled_pin_injection_point",
+    "compiled_pin",
+    "final_build_identity",
+    "final_manifest_binding",
+    "revocation_rotation_policy",
     "owner_only_pin_status",
     "owner_only_pin_used",
     "owner_only_pin_can_satisfy_stage2",
     "late_enrollment_on_existing_compiled_pin_allowed",
     "compiled_pin_must_be_part_of_final_build_before_archive",
-    "identity_change_requires_new_addendum_and_final_build",
-    "final_build_identity",
-    "final_manifest_binding"
+    "identity_change_requires_new_addendum_and_final_build"
   ],
-  "title": "AdbFlow M7 v2.1 QA-only Stage2 actor enrollment protected-trust-boundary addendum",
+  "title": "AdbFlow M7 v2.1 QA-only Stage2 actor enrollment protected-trust-boundary addendum v1.1",
   "type": "object"
 }

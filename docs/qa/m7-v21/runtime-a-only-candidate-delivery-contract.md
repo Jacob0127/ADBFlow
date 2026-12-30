@@ -1,11 +1,11 @@
-# Item245→Item249/250：M7 v2.1 A-only runtime 三阶段候选交付契约与 QA 预检清单
+# Item245→Item254：M7 v2.1 A-only runtime 三阶段候选交付契约与 QA 预检清单
 
 | 项 | 值 |
 |---|---|
-| 文档 ID / 当前口径 | QA-ITEM245-A-ONLY-RUNTIME-CANDIDATE-DELIVERY / 1.1（按 Item249 最终裁定与 Item250 更新） |
+| 文档 ID / 当前口径 | QA-ITEM245-A-ONLY-RUNTIME-CANDIDATE-DELIVERY / 1.2（按 Item253 joint addendum v1、schema 1.1 与 Item254 更新；Item249/250 条款为历史） |
 | 日期 | 2026-12-30 |
 | QA worktree / 分支 | qa/adbflow-v21-m7-runtime-qa-178；起点 clean HEAD bf8e2e70976aa9492d0539319a5075d947675e4c |
-| 当前状态 | **ITEM249_THREE_STAGE_GATE_ACTIVE_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST**；Stage5/5c 无 QA-ready 候选，A74 全 NOT_RUN/0 PASS |
+| 当前状态 | **ITEM253_JOINT_ADDENDUM_V1_QA_RATIFIED_SCHEMA_1_1_ACTIVE_NO_QA_READY_CANDIDATE**；官方 Stage1 tentative 已经 Item252 只读 preliminary 为 PRELIMINARY_ABI_ONLY/NOT_READY；A74 全 NOT_RUN/0 PASS |
 | 权威 corrected freeze | commit 6dea75f225b86252130b02be914828727a85187a；tree 51632f327fa57d524b8c77ea8644e310954906c1；contract adbflow-phase1-v2-hardened-r2 / schema 2.2；status APPROVED_FROZEN_AUTHORITATIVE |
 | corrected annotated tag | refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected -> tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda -> commit 6dea75f2...；ANNOTATED_NON_GPG_TAG；GPG/OpenPGP/SSH 签名均不存在；commit %G?=N |
 | 唯一父（audit only） | 9b702281064bf4747878869853aba69d3152eb53（tree 790a11ef...；旧 tag object 6152d6ee...）仅被拒 audit，绝不是权威 freeze 或 runtime/candidate 基线 |
@@ -17,7 +17,9 @@
 | 当前总数 | 93：PASS 0 / NOT_RUN 88 / BLOCKED 5；**无 all-93、full runtime、H0、产品、release、认证、API37、真机/设备 PASS，不继承 cfc** |
 | 本轮实际执行 | 仅 QA-only 静态自测；未实现/运行 fault、cutpoint、seams、runtime 测试或任何候选代码 |
 
-机器文件：权威 freeze/双投影规则 `qa/m7_v21/confirmed_freeze_6dea75f2.json`；冻结 blob 集合 `qa/m7_v21/freeze_6dea75f2_protected_blobs.json`；候选交付 schema/模板 `qa/m7_v21/runtime_candidate_delivery.schema.json`、`runtime_candidate_delivery.template.json`；预检 schema `qa/m7_v21/runtime_candidate_preflight.schema.json`；Stage2 addendum schema `qa/m7_v21/runtime_actor_enrollment.schema.json`；三阶段 policy/profile `qa/m7_v21/item249_architecture_ruling.json`；新外延跟踪 `qa/m7_v21/item249_new_contract_extensions.json`；QA-only validator/preflight `qa/m7_v21/item249_gate.py`、`runtime_candidate_delivery.py`；A74 绑定 profile `qa/m7_v21/a_only_binding_profile.json`；证据语义门 `qa/m7_v21/a_only_evidence.py`；当前 Item250 状态 `qa/m7_v21/item250_status.json` / `docs/qa/m7-v21/runtime-qa-item250-status.md`。Item245 原状态与 selftest 证据保留为历史快照。
+机器文件：权威 freeze/双投影规则 `qa/m7_v21/confirmed_freeze_6dea75f2.json`；冻结 blob 集合 `qa/m7_v21/freeze_6dea75f2_protected_blobs.json`；候选交付 schema/模板 `qa/m7_v21/runtime_candidate_delivery.schema.json`、`runtime_candidate_delivery.template.json`；预检 schema `qa/m7_v21/runtime_candidate_preflight.schema.json`；**Stage2 addendum strict schema 1.1** `qa/m7_v21/runtime_actor_enrollment.schema.json`；Item253 joint addendum ratification `qa/m7_v21/item253_qa_ratification.json`、独立 oracle/TEST_ONLY fixture `qa/m7_v21/item253_actor_addendum.py`、T01–T15 selftest `qa/m7_v21/item253_selftest.py`、scope/errata `qa/m7_v21/item253_scope_errata.json`；三阶段 policy/profile `qa/m7_v21/item249_architecture_ruling.json`；新外延跟踪 `qa/m7_v21/item249_new_contract_extensions.json`；QA-only validator/preflight `qa/m7_v21/item249_gate.py`、`runtime_candidate_delivery.py`；A74 绑定 profile `qa/m7_v21/a_only_binding_profile.json`；证据语义门 `qa/m7_v21/a_only_evidence.py`；**当前 Item254 状态** `qa/m7_v21/item254_status.json` / `docs/qa/m7-v21/runtime-qa-item254-status.md`；`item250_status.json` 保留为历史/引用。Item245 原状态与 selftest 证据保留为历史快照。
+
+> **Item253/254 当前口径提示**：下面第 2–5 节保留 Item249/250 的历史措辞；其中旧 1.0 `actor_binding_digest_proof.verification_result=VERIFIED` 自由文本、旧 task regex、旧 owner-only addendum 骨架、旧 five/skeleton 说明已废止。当前可执行的 Stage2 交付必须以 strict `runtime_actor_enrollment.schema.json` 1.1 与 §7 为准：Owner completion + QA possession 真双签，canonical registry raw/all siblings，五字段 compiled pin 编译进新 final build，final manifest core 绑定，Architecture+QA exact Stage2 addendum；TEST_ONLY fixture 永不被 production gate 接受。官方 Stage1 tentative `68e51b88…` 已经 Item252 只读 preliminary，仍是 `PRELIMINARY_ABI_ONLY/NOT_READY`，其 CONFIG_ROOT/transport seam/internal primitive/A-KEY-011 blockers 未消除，无 QA-ready candidate。
 
 ## 1. 权威 freeze 与双投影公开规则
 
@@ -133,3 +135,29 @@ A74 未来通过的报告最多只能写“74 项 A 真实非特权范围通过�
 - 历史 Item245 42/42 selftest evidence `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json` 与历史 cfc/旧评估/旧 A-only 落账原字节保留；旧 Item245 READY_FOR_A_ONLY 语义只作为历史快照，不再被当前 schema/validator 接受。
 - 当前无 QA-ready 候选：Stage1 尚无 stable ABI/tentative manifest；Stage2 尚无 actor addendum/final compiled pin build；Stage3 未写 adapter/未 FINAL_READY_BOUND。A74 全 NOT_RUN（0 PASS/0 FAIL/74 NOT_RUN/0 BLOCKED）；B14 deferred/NOT_RUN（模拟批准撤回、无 seams）；C5 blocked；未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；corrected freeze 6dea75f2/tree51632f/tag35c0b5b3 未变；无 all-93/full runtime/H0/产品/release/认证/API37/设备 PASS；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。
 - 当前状态与文件哈希见 `docs/qa/m7-v21/runtime-qa-item250-status.md`、`qa/m7_v21/item250_status.json`；Item245 状态文档/JSON 标记为 commit 7804f33 的历史快照。待 Stage1 交付 stable ABI + tentative exact manifest 后才进入 QA preliminary ABI preflight。
+
+
+## 7. Item253/254 当前 strict schema 1.1 与交付 checklist（取代前文冲突条款）
+
+### 7.1 给 runtime worker/lead 的当前 Stage2 请求（规范化）
+
+1. 保持 corrected freeze 6dea75f2/tag35c0b5b3/55 protected git blobs 不变；candidate 必须是明确后代且 clean，按正式 manifest 交 exact commit/tree/branch/ancestry/diff、三归档 bytes/SHA/member hashes、wheel/import closure、public/protected ABI 与 known limitations。Stage1 tentative manifest 不含 QA adapter source/hash，不能自报 READY/PASS。
+2. **真实 Stage2 前先取得 Owner/trust admin 与 QA protected resources**：独立管理身份/非导出管理密钥、专用/一次性 QA Windows SID/profile 与 **非导出 CNG ECDSA P-256** key、独立 current-user ACL config root、registry generation、challenge/nonce ceremony、可信 build。没有资源就不产生 production schema 1.1 object；QA 只用 TEST_ONLY fixture 做 oracle/负例。
+3. `actor_binding_tuple` 恰为六字段，`qa_harness_ref=^task_[0-9a-f]{8,32}$`，`credential_key_id=DER SPKI SHA-256`；`actor_binding_digest=SHA-256("adbflow.authorization.actor_binding.v2"||0x00||canonical_v1_bytes)`。Owner/QA/backup key 两两不同；backup source 用独立 domain、principal/key/anchor，不得自证。
+4. QA key 签 record hash + fresh single-use challenge；Owner completion 签 record core + QA possession；verifier 核对实际 OS SID/CNG key/ACL/all-sibling registry 后才写 generation。free-text `VERIFIED`、legacy `actor_binding_digest_proof`、TEST_ONLY/D2 身份、Owner 伪造 QA 签名或复用管理 key 全部拒绝。
+5. `trust-anchors.registry.json` 全量 raw canonical、length/SHA、all siblings、unique anchor_id、nonzero digest、strict UTC microsecond 半开窗口、ACTIVE/RETIRED 枚举（无 REVOKED）；多 sibling 可同时存在 Owner ISSUER、QA ordinary/backup ISSUER、QA BACKUP_SOURCE 与 RETIRED audit，但 callers 不能选 anchor，必须由真实内部 OS/protected context 选唯一匹配项。
+6. 五字段 compiled pin（registry_id/raw hash/config_root/relative_path/deployment_binding_digest）必须由可信 build 写进最终 source 常量与 wheel/package，再重新提交和归档。Stage2 后 source/wheel/archive/manifest/registry/pin/addendum 任一 byte 变化 => 新 final build + 新 manifest + 新 addendum + 新 preflight；不允许动态添加 registry entry 保留旧 hash。hash 不变的晚入网只可另立 versioned signed registry 契约。
+7. Stage2c addendum 精确绑定 registry raw、compiled pin、final commit/tree/wheel/archive identity 与 final manifest core；final manifest 引用 addendum raw SHA。Architecture+QA ratify 该 **exact instance**，不因 joint addendum v1 已发布而自动通过任何候选。
+8. Stage3 由 QA 才写 QA-only real-subprocess adapter；必须绑定最终 exact candidate、12/12 preflight checks、三归档重建/安全解包、member/blob 一致性、static ABI/no-injection、local evidence exclusion 与 adapter binding。TEST_ONLY 或 owner-only pin 只能阻断，不能 `FINAL_READY_BOUND`。
+
+### 7.2 证据引用与不可 waiver 项
+
+A74 每条 REAL_UNPRIVILEGED_WINDOWS 证据继续必须引用 confirmed freeze commit/tree、exact runtime candidate、delivery manifest SHA、QA preflight SHA、actor enrollment addendum SHA、compiled pin SHA，且报告级/结果级一致；缺 freeze/candidate、旧 9b702/cfc、B/C 或 NOT_RUN 计 PASS、full/93/product 声明均拒绝。`evidence.schema.json`、delivery/preflight schema 的 task regex 已与 1.1 对齐为 `^task_[0-9a-f]{8,32}$`；preflight schema 无 crypto signature 字段，签名保留于 companion addendum/envelope，机器强制签名需正式 schema 修订。
+
+Rollback-vs-consumption P1 按 Item253 errata：未 authored 不得 rollback；仅 pre-switch rollback 且保留 exact authored one-shot consumption，不得删除/释放/换 journal 重放；`ACTIVE_SWITCHED` 后禁 rollback，`NOT_APPLICABLE_ROLLBACK` 禁用。H-MIG-002 完整 21-field 为 P2 可选扩展非 A74 本身 blocker；全机 single pending 非 6dea 保证；真实 backup manifest/durable verifier 是完整 A74 P0 须新规范；A-KEY-011 在 6dea 无正向 proof-source，OPEN/fail-closed，不得 WAIVE/PASS；私有 durable label 不是 norm。详见 `item253-scope-errata-and-extension-register.md`。
+
+### 7.3 本轮实际验证与当前阻塞
+
+- `py -3.14 -B -m qa.m7_v21.item253_selftest --output docs/qa/m7-v21/evidence/runtime-actor-enrollment-addendum-v1-selftest.json`：**T01–T15 15/15 PASS、rc=0**（TEST_ONLY in-memory fixture + QA-only 独立 oracle；不运行 runtime/A74、不写 adapter、无真实 principal/key/registry）。逐项结果见 `docs/qa/m7-v21/runtime-qa-item253-joint-addendum-ratification.md` §7。
+- `py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item253-legacy-58-selftest.json`：strict schema 1.1 迁移后 **58/58 PASS、rc=0**；旧 Item250 evidence 原字节保留。
+- 仍阻塞于：官方 Stage1 tentative 只到 `PRELIMINARY_ABI_ONLY/NOT_READY`，其 CONFIG_ROOT/SubprocessAdbTransport seam/internal primitive observability/A-KEY-011 blockers 未消除；无真实 QA SID/CNG key/registry/trust build/Stage2 exact addendum/Stage3 adapter；真实 backup manifest/durable verifier 与 A-KEY-011 新契约未闭合。A74 PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0，B14 deferred/NOT_RUN 无 seams，C5 未测，共 19 未测；formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/product/release/certification/API37/设备 PASS，不继承 cfc。未 push。
