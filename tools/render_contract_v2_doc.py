@@ -10,6 +10,26 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "src/adbflow/contract_v2.json"
 DOC_PATH = ROOT / "docs/phase1/contract-v2.md"
 REVIEW_PATH = ROOT / "docs/phase1/contract-v2-candidate-review.md"
+FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
+CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
+
+
+def governance_mode(contract: dict[str, Any]) -> str:
+    authority = contract.get("authority", {})
+    status = contract.get("status")
+    if (
+        status == FROZEN_STATUS
+        and authority.get("final_authority") is True
+        and authority.get("authoritative_runtime_contract") is True
+    ):
+        return "frozen_authority"
+    if (
+        status == CANDIDATE_STATUS
+        and authority.get("final_authority") is False
+        and authority.get("authoritative_runtime_contract") is False
+    ):
+        return "unsigned_candidate"
+    raise ValueError("contract status/authority is neither frozen authority nor unsigned candidate")
 
 
 def compact(value: Any) -> str:
@@ -26,24 +46,33 @@ def table(headers: list[str], table_rows: Iterable[Iterable[Any]]) -> list[str]:
 
 def render(contract: dict[str, Any]) -> str:
     out: list[str] = []
+    frozen = governance_mode(contract) == "frozen_authority"
 
     def w(line: str = "") -> None:
         out.append(line)
 
-    w("# AdbFlow v2.2 r2 Option1 device_ref 受控修订候选契约（生成式可读索引）")
+    title = (
+        "# AdbFlow v2.2 r2 Option1 device_ref 权威冻结契约（FROZEN AUTHORITATIVE / 生成式可读索引）"
+        if frozen
+        else "# AdbFlow v2.2 r2 Option1 device_ref 受控修订候选契约（UNSIGNED CANDIDATE / 生成式可读索引）"
+    )
+    w(title)
     w()
     w("> 机器唯一权威：[contract_v2.json](../../src/adbflow/contract_v2.json)。结构性 companion：[contract_v2.schema.json](../../src/adbflow/contract_v2.schema.json)。本文由 `tools/render_contract_v2_doc.py` 从契约 JSON 生成；如有差异，以 JSON 为准。")
     w()
     w(f"契约标识：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。")
     w()
     review = contract["candidate_review"]
-    w(f"候选修订：`{contract['revision']['revision_id']}`；精确父冻结基线：`{contract['revision']['parent_authority_commit']}` / tree `{contract['revision']['parent_authority_tree']}`。候选状态 `{contract['status']}`，`final_authority=false` 且 `authoritative_runtime_contract=false`；架构签核：`{compact(review['architect_signoff'])}`，独立 QA：`{review['independent_qa_signoff']}`。本候选不得自签、冻结为权威或迁移 runtime；必须经架构对精确 r2 commit/tree 重新 sign/freeze 与 QA 独立复核。产品 PASS、发布、最终 G1/G2、认证、API37 与真机执行均未宣称或授权。")
-    w(f"候选迭代：`{contract['revision']['candidate_iteration']}`；父 v2.1 5b650 只作历史基线与回归输入。`cfc731` 仅是局部 WIP，不是验收或集成基线。")
+    if frozen:
+        w(f"冻结修订：`{contract['revision']['revision_id']}`；精确父冻结基线：`{contract['revision']['parent_authority_commit']}` / tree `{contract['revision']['parent_authority_tree']}`。状态 `{contract['status']}`，`final_authority=true` 且 `authoritative_runtime_contract=true`；Git 对象真实无 OpenPGP 签名：`unsigned=true`、`cryptographically_signed=false`；架构治理批准 `architect_governance_signoff=true`（治理签核不是密码学签名）。架构治理签核记录：`{compact(review['architect_signoff'])}`，独立 QA：`{review['independent_qa_signoff']}`。本对象是取代被拒 `9b702281064bf4747878869853aba69d3152eb53` 的 metadata-only 治理更正冻结对象；旧 commit 与旧 tag 保留为审计记录。剩余门是架构对精确 corrected commit/tree 的确认及 QA exact-freeze review 与 runtime obligations；此前不迁移或启动 runtime。产品 PASS、发布、最终 G1/G2、认证、API37 与真机执行均未宣称或授权。")
+    else:
+        w(f"候选修订：`{contract['revision']['revision_id']}`；精确父冻结基线：`{contract['revision']['parent_authority_commit']}` / tree `{contract['revision']['parent_authority_tree']}`。状态 `{contract['status']}`，`final_authority=false` 且 `authoritative_runtime_contract=false`；结构签核：`{compact(review['architect_signoff'])}`，独立 QA：`{review['independent_qa_signoff']}`。本候选不得自签、冻结为权威或迁移 runtime；必须经架构对精确 r2 commit/tree 重新 sign/freeze 与 QA 独立复核。产品 PASS、发布、最终 G1/G2、认证、API37 与真机执行均未宣称或授权。")
+    w(f"修订迭代：`{contract['revision']['candidate_iteration']}`；父 v2.1 5b650 只作历史基线与回归输入。`cfc731` 仅是局部 WIP，不是验收或集成基线。")
     w()
     w(f"冻结 v1 raw SHA-256（不可变 Git blob/LF archive 原始字节）：`{contract['v1_preservation_and_mapping']['v1_sha256']}`；Windows CRLF 工作树的 `{contract['v1_preservation_and_mapping']['worktree_crlf_auxiliary_sha256']}` 仅为辅助观察，不是权威或门禁。v1 与历史证据不继承 PASS。")
     w()
 
-    w("## r2 候选身份、Owner Option1 与阻塞门")
+    w("## r2 权威冻结身份、Owner Option1 与阻塞门" if frozen else "## r2 候选身份、Owner Option1 与阻塞门")
     w()
     w(f"- 修订元数据：`{compact(contract['revision'])}`。")
     w(f"- Owner 决定：`{compact(review['owner_decision'])}`。")
@@ -428,6 +457,8 @@ def render(contract: dict[str, Any]) -> str:
     w()
     for key, value in contract["governance_boundaries"].items():
         w(f"- `{key}`：{value if isinstance(value, str) else compact(value)}")
+    if "runtime_qa_scope" in contract["production_implementation_start"]:
+        w(f"- Owner 最新 runtime QA 范围：`{compact(contract['production_implementation_start']['runtime_qa_scope'])}`。")
     w()
 
     return "\n".join(out).rstrip("\n") + "\n"
@@ -438,11 +469,26 @@ def render_review(contract: dict[str, Any]) -> str:
     def w(line: str = "") -> None:
         out.append(line)
     review = contract["candidate_review"]
-    w("# AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）")
+    frozen = governance_mode(contract) == "frozen_authority"
+    title = (
+        "# AdbFlow v2.2 r2 权威冻结治理复核报告（FROZEN AUTHORITATIVE）"
+        if frozen
+        else "# AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）"
+    )
+    w(title)
     w()
-    w(f"候选契约：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。")
-    w(f"权威历史冻结基线：`{contract['revision']['parent_authority_commit']}`（tree `{contract['revision']['parent_authority_tree']}`，v2.1 r1，已签候选 `{contract['revision']['parent_signed_candidate_commit']}`）。上一 unsigned HOLD 候选 `{contract['revision']['supersedes_candidate_commit']}` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。")
-    w(f"候选语义投影：`{review['r2_semantic_projection_sha256']}`；架构状态：`{compact(review['architect_signoff'])}`；独立 QA：`{review['independent_qa_signoff']}`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。")
+    if frozen:
+        w(f"冻结契约：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。`final_authority=true`、`authoritative_runtime_contract=true`；`unsigned=true`、`cryptographically_signed=false` 表示真实 Git commit/tag 无 OpenPGP 签名；`architect_governance_signoff=true` 表示独立的架构治理批准，二者不得混义。")
+        w(f"权威历史冻结基线：`{contract['revision']['parent_authority_commit']}`（tree `{contract['revision']['parent_authority_tree']}`，v2.1 r1，已签候选 `{contract['revision']['parent_signed_candidate_commit']}`）。本次 corrected metadata-only freeze 取代被拒 `9b702281064bf4747878869853aba69d3152eb53`；旧 commit 与旧 tag 保留作审计，不是本权威对象。`cfc731` 只是局部 WIP，不是验收或集成基线。")
+        projection = review["r2_projection_policy"]
+        w(f"语义投影双值：raw live=`{projection['live_raw_projection_sha256']}`（{projection['live_raw_projection_key_count']} keys / {projection['live_raw_projection_utf8_bytes']} bytes，顶层 status=`{projection['live_raw_projection_status']}`）；reviewed normalized=`{projection['reviewed_normalized_projection_sha256']}`（{projection['reviewed_normalized_projection_key_count']} keys / {projection['reviewed_normalized_projection_utf8_bytes']} bytes，仅将 status 归一化回 reviewed unsigned baseline，不是 freeze raw live）。其余 {projection['reviewed_non_status_semantic_key_count']} 个 reviewed semantic keys 不变，payload=`{projection['reviewed_non_status_semantic_payload_sha256']}`。")
+        w(f"架构治理签核记录：`{compact(review['architect_signoff'])}`；独立 QA：`{review['independent_qa_signoff']}`。架构治理批准不等同于 OpenPGP 签名，也不能代替独立 QA。剩余门是 QA 对精确 corrected commit/tree 的 exact-freeze review、架构最终 hash/scope confirmation 及 runtime obligations；此前不得启动或更新 runtime。")
+    else:
+        w(f"候选契约：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。")
+        w(f"权威历史冻结基线：`{contract['revision']['parent_authority_commit']}`（tree `{contract['revision']['parent_authority_tree']}`，v2.1 r1，已签候选 `{contract['revision']['parent_signed_candidate_commit']}`）。上一 unsigned HOLD 候选 `{contract['revision']['supersedes_candidate_commit']}` 仅作返工对照；`cfc731` 只是局部 WIP，不是验收或集成基线。")
+        w(f"候选语义投影：`{review['r2_semantic_projection_sha256']}`；架构状态：`{compact(review['architect_signoff'])}`；独立 QA：`{review['independent_qa_signoff']}`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。")
+    if "runtime_qa_scope" in contract["production_implementation_start"]:
+        w(f"Owner 最新 runtime QA 范围：`{compact(contract['production_implementation_start']['runtime_qa_scope'])}`。")
     w("产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证保持未宣称、未授权或冻结。")
     w()
     w("## 受控修订范围")
@@ -451,7 +497,7 @@ def render_review(contract: dict[str, Any]) -> str:
         w(f"- `{item}`")
     w("- 保留 Owner Option1：同一 32-byte `K_install`（复用 BL03 `auth/authority-map.key`）、同一 commitment/device_ref HMAC 域与全宽 64hex、ACL/no-follow、无弱 fallback；pre-r1 upgrade proof/consumption 规则不变。")
     w("- 已吸收独立 QA 对 cfc731c9 精确归档的 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN 结果：全部非 PASS 面分别映射到身份/密钥/ACL/ADS、runtime provenance、独立 trust、cross-root consumption、durable fact index、真实 Windows directory flush、planned native/migration/bootstrap/rollback、stale locator/keyless list 与 public outcome；7 项资源受限保持 BLOCKED，契约定义仅授权 fake-root/fault seam，不计 PASS。")
-    w("- cfc QA 结果只绑定其精确归档，不继承到 r2 runtime；新精确 runtime SHA 必须重新执行同一 93 项矩阵并重新分账。")
+    w("- cfc QA 结果只绑定其精确归档，不继承到 r2 runtime，也不授权新的全 93 项执行。Owner 最新范围仅允许 future corrected freeze confirmed 且 exact runtime SHA 钉定后的 74 项 A 真实检查；14 项 B 为 DEFERRED_BY_OWNER/NOT_RUN（撤回模拟批准，不授权/实现 fault/cutpoint seams）；5 项 C 为未测/资源不可用，共 19 项未测；不宣称 93 项全 PASS。")
     w("- 保留 H1/H2/F1-F4/QA84D 静态语义与 v1 字节映射回归；旧 schema/profile 仅作历史兼容，不能作为 r2 virgin null-proof 旁路。")
     w("- 架构师对 f0f 的 HOLD 已进入本轮：模型 A 统一 immutable generation+manifest+current pointer；模型 B 固定 ACTIVE_SWITCHED 不可回滚终态；模型 C 固定真实 90c 六字段 v1 输入与普通 cleanup/protected recovery 分型。")
     w("- B1-B6 与 HOLD-1/3/4/规范勘误全部进入 schema/policy/validator：virgin scope/staging/phase edge、native 全角色 pin、bootstrap immutable revision、migration 完整 planned/terminal/rollback 链、cleanup discriminator、fact-index reservation journal、90c audit token 与独立 trust config root。")
@@ -491,8 +537,11 @@ def render_review(contract: dict[str, Any]) -> str:
     w("## 5. 生成、验证与门禁")
     w()
     w("- 生成来源：`tools/render_contract_v2_doc.py`；结构验证：`tools/validate_contract_v2.py`；`--self-test` 除既有回归外执行 virgin、planned migration/bootstrap、native pending/cleanup、trust/read 定向正负注入。")
-    w("- 允许 delta 仅契约/schema/生成文档/renderer/validator/本候选 memo；不得修改 5b650、90c、历史候选、runtime、官方 tests、README、认证、v1、QA/main。")
-    w("- 当前仅提交 unsigned 候选供架构复核；架构 sign/freeze 与 QA 精确对象复核前不得迁移 runtime。实际 render/check/validate/self-test、commit/tree、双归档与成员 hash 记录于交付回报，不在候选内预填通过。")
+    w("- 允许 delta 仅契约/schema/生成文档/renderer/validator 治理元数据；不得修改 5b650、90c、旧被拒 9b702281/tag 6152d6ee、runtime、官方 tests、README、认证、v1、QA/main。")
+    if frozen:
+        w("- 当前提交 corrected metadata-only 治理更正冻结对象供 QA 对 exact corrected freeze review 与架构最终 freeze confirmation；两门完成前不启动、更新或集成 runtime。实际 render/check/validate/self-test、commit/tree、三归档与成员 hash 由交付证据记录，不在生成文档内自证通过。")
+    else:
+        w("- 当前仅提交 unsigned 候选供架构复核；架构 sign/freeze 与 QA 精确对象复核前不得迁移 runtime。实际 render/check/validate/self-test、commit/tree、双归档与成员 hash 记录于交付回报，不在候选内预填通过。")
     return "\n".join(out).rstrip("\n") + "\n"
 
 

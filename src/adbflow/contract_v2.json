@@ -8,8 +8,10 @@
     "normative_for_frozen_v2_contract": true,
     "final_authority": true,
     "authoritative_runtime_contract": true,
-    "source": "Architect-approved metadata-only freeze of reviewed unsigned v2.2 r2 candidate 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc, semantic projection d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f) over exact frozen v2.1 baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79, signed candidate 9ef7c29161770e0446014316e20e1fa33f91ae18). Independent QA static acceptance is recorded at branch head 1c80ebfd0fc83c74726fdb5b3d7a764665d00462. Freeze confirmation remains pending exact architect hash/scope verification and QA review of this freeze commit. No runtime replacement has started or is authorized before those checks. No runtime/filesystem proof, product PASS, release, final integrated G1/G2, certification, API37 or real-device authority is claimed.",
-    "freeze_confirmation_status": "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW"
+    "source": "Architect-governance-approved corrected metadata-only authoritative freeze object replacing rejected 9b702281064bf4747878869853aba69d3152eb53 (tree 790a11ef4c9c5d73749f1c64974ab6ca797c2683, retained annotated tag object 6152d6ee6a11f0548de75312a5e728f44ae62599), retained only as rejected audit. Its semantic input is reviewed non-GPG r2 candidate 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc). Raw live projection: 102 keys, 597386 UTF-8 bytes, SHA-256 76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d, preserving live frozen status. Reviewed normalized projection: 102 keys, 597392 UTF-8 bytes, SHA-256 d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f, replacing only top-level status with the reviewed candidate status for comparison and therefore not a raw live projection. The 101 reviewed non-status semantic values are unchanged: 597345 UTF-8 bytes, SHA-256 39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0. This freeze overlays exact frozen v2.1 baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79, signed candidate 9ef7c29161770e0446014316e20e1fa33f91ae18). Independent QA static acceptance of 8365602a is recorded at branch head 1c80ebfd0fc83c74726fdb5b3d7a764665d00462. The real Git commit and annotated tag are unsigned=true and cryptographically_signed=false; architect_governance_signoff=true is non-cryptographic governance approval. Freeze confirmation remains pending exact architect verification of the corrected metadata-only hash/scope and QA review of the exact corrected freeze object. No runtime replacement has started or is authorized before those checks. No runtime/filesystem proof, product PASS, release, final integrated G1/G2, certification, API37 or real-device authority is claimed.",
+    "freeze_confirmation_status": "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW",
+    "architect_governance_signoff": true,
+    "cryptographically_signed": false
   },
   "supersedes": "5b650c9122ea00ec695f8596ef7fb967d375467a (frozen v2.1 adbflow-phase1-v2-hardened-r1, tree 0258de812450f0782a76f10add8bbe48f1eb0f79, signed candidate 9ef7c29161770e0446014316e20e1fa33f91ae18) is the exact historical baseline. This unsigned r2 candidate does not self-authorize, self-freeze, inherit runtime authority or rewrite any frozen object.",
   "state_exit": {
@@ -8964,7 +8966,7 @@
       {
         "id": "INDEPENDENT_QA_SIGNOFF",
         "status": "PENDING_NOT_SIGNED",
-        "meaning": "QA static technical review accepted exact unsigned 8365602a with runtime obligations; formal independent QA signoff remains pending review of the exact freeze commit. No product PASS, release, certification, real-device or runtime authority is claimed."
+        "meaning": "Independent QA static technical review accepted exact unsigned 8365602a with runtime obligations; formal independent QA signoff remains PENDING_NOT_SIGNED and applies neither to this correction commit nor to runtime. Architect governance approval cannot sign for QA. Latest Owner runtime scope is 74 permitted group-A real checks only after corrected freeze confirmation and exact runtime SHA, 14 group-B DEFERRED_BY_OWNER/NOT_RUN, 5 group-C unavailable/NOT_RUN, 19 untested; no all-93 PASS claim."
       },
       {
         "id": "P1",
@@ -9004,7 +9006,8 @@
     ],
     "pending_cases_remain_pending": true,
     "release_no_go_until_required_gates": true,
-    "items": []
+    "items": [],
+    "owner_runtime_qa_scope_ref": "production_implementation_start.runtime_qa_scope"
   },
   "governance_boundaries": {
     "document_status": "APPROVED_FROZEN_AUTHORITATIVE",
@@ -9014,7 +9017,7 @@
       "architect",
       "independent QA"
     ],
-    "owner_policy_input": "Owner Item132 Option1 unchanged. Architect passed the exact unsigned r2 8365602a static content and approved this metadata-only freeze; QA static review accepted the same unsigned with runtime obligations at 1c80ebfd. Runtime implementation starts only after architect verifies this exact freeze commit and scope and QA reviews the exact freeze object. Formal QA signoff, product PASS, release, final integrated G1/G2, certification, API37 and real-device authority remain pending, frozen or not authorized.",
+    "owner_policy_input": "Owner Item132 Option1 unchanged and Owner latest runtime QA scope recorded: 74 group-A real checks only after future corrected freeze confirmation and exact runtime SHA, 14 group-B DEFERRED_BY_OWNER/NOT_RUN with simulation approval withdrawn and no authorized/implemented fault or cutpoint seams, 5 group-C unavailable/NOT_RUN, 19 untested total, never all-93 PASS. Architect passed exact reviewed non-GPG r2 8365602a static content, requested a metadata-only governance truthfulness correction to rejected 9b702281, and records governance approval separate from absent OpenPGP signature. QA static review accepted 8365602a with runtime obligations at 1c80ebfd. Runtime starts only after architect verifies the exact corrected freeze commit/scope and independent QA reviews that exact corrected object. Formal QA signoff, product PASS, release, final integrated G1/G2, certification, API37 and real-device authority remain pending, frozen or not authorized.",
     "historical_v1": {
       "schema_version": "1.0",
       "contract_id": "adbflow-phase1-v1-closed",
@@ -9048,7 +9051,7 @@
     },
     "architect_semantic_review_complete": true,
     "release_confirmation_status": "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED",
-    "implementation_start_authority": "OWNER_ITEM132_OPTION1_AND_ARCHITECT_R2_STATIC_FREEZE_SIGN_APPROVAL_CONDITIONAL_ON_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
+    "implementation_start_authority": "OWNER_ITEM132_OPTION1_AND_ARCHITECT_GOVERNANCE_APPROVAL_CONDITIONAL_ON_CORRECTED_FREEZE_HASH_SCOPE_CONFIRMATION_AND_QA_EXACT_CORRECTED_OBJECT_REVIEW",
     "architect_signoff_status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
     "historical_90c": {
       "commit": "90c5b5f0fec5406e94a8342a12598a680a63aec1",
@@ -9066,6 +9069,9 @@
     "architect_signoff_record": {
       "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
       "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+      "governance_approval": true,
+      "approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+      "cryptographically_signed": false,
       "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
       "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
       "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
@@ -9076,7 +9082,7 @@
         "rows": 230,
         "v1_pairs": 142
       },
-      "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"
+      "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics; metadata-only governance correction requested without semantic projection change"
     },
     "production_implementation_start": "SEE_TOP_LEVEL_PRODUCTION_IMPLEMENTATION_START_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
     "historical_r1_freeze_record": {
@@ -9085,7 +9091,10 @@
       "status": "APPROVED_FROZEN_AUTHORITATIVE_HISTORICAL_BASELINE_ONLY",
       "candidate": "9ef7c29161770e0446014316e20e1fa33f91ae18",
       "applies_to_r2": false
-    }
+    },
+    "architect_governance_signoff": true,
+    "cryptographically_signed": false,
+    "signature_semantics": "unsigned=true and cryptographically_signed=false describe absent Git/OpenPGP signatures; architect_governance_signoff=true and governance_approval=true are non-cryptographic governance approval, not an OpenPGP signature, and never establish a GPG signature."
   },
   "prior_freeze_hold": {
     "commit": "c85afacfb8b8212dfe7d3c0d99036328bb498862",
@@ -9109,19 +9118,47 @@
     "parent_schema_version": "2.1",
     "parent_signed_candidate_commit": "9ef7c29161770e0446014316e20e1fa33f91ae18",
     "parent_role": "EXACT_FROZEN_HISTORICAL_BASELINE_ONLY_UNTIL_R2_SIGN_FREEZE",
-    "delivery_scope": "Metadata-only freeze authoritative v2.2 r2 over reviewed unsigned candidate 8365602a; authority/status/signoff/governance metadata, generated status docs and validator metadata assertions changed only; no runtime, official tests, README, certification, QA/main, v1, history, 5b650 object change or semantic projection change.",
+    "delivery_scope": "Corrected metadata-only authoritative freeze over rejected 9b702281/tag 6152d6ee and reviewed non-GPG semantic baseline 8365602a; governance/truthfulness/signoff/projection/report metadata, generated docs, renderer metadata templates and validator truthfulness assertions changed only. No runtime, official tests, README, certification, QA/main, v1, history, 5b650, 9b702281 or 8365602a object changed and the 101 non-status reviewed semantic values plus status-normalized projection identity remain unchanged.",
     "required_review_before_authority": [
-      "ARCHITECT_SEMANTIC_REVIEW_AND_EXACT_R2_SIGN_FREEZE",
-      "INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT"
+      "ARCHITECT_FINAL_EXACT_CORRECTED_OBJECT_HASH_SCOPE_CONFIRMATION",
+      "INDEPENDENT_QA_EXACT_CORRECTED_FREEZE_OBJECT_REVIEW"
     ],
-    "unsigned": false,
-    "candidate_iteration": "r2-authoritative-freeze-metadata-only",
+    "unsigned": true,
+    "candidate_iteration": "r2-authoritative-freeze-governance-correction-metadata-only",
     "supersedes_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
-    "supersedes_candidate_role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+    "supersedes_candidate_role": "REVIEWED_NON_GPG_SEMANTIC_BASELINE_FROZEN_BY_CORRECTED_METADATA_ONLY_COMMIT",
     "metadata_only_freeze_commit": true,
-    "freeze_hash_scope_verification": "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT_AND_QA_EXACT_FREEZE_REVIEW",
+    "freeze_hash_scope_verification": "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_CORRECTED_FREEZE_COMMIT_AND_QA_EXACT_CORRECTED_OBJECT_REVIEW",
     "previous_held_candidate_tree": "067bd9a86d91a69945bb8f0ab1833195616d3df7",
-    "previous_held_candidate_disposition": "ARCHITECT_AND_QA_HOLD_BC01_BC11_H_CONS_REQUIRED_NOT_SIGNED"
+    "previous_held_candidate_disposition": "ARCHITECT_AND_QA_HOLD_BC01_BC11_H_CONS_REQUIRED_NOT_SIGNED",
+    "cryptographically_signed": false,
+    "architect_governance_signoff": true,
+    "governance_approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+    "signature_evidence": {
+      "commit_gpg_status": "N",
+      "commit_has_gpgsig": false,
+      "annotated_tag_gpg_verified": false,
+      "annotated_tag_kind": "ANNOTATED_NON_GPG_TAG",
+      "scope": "Cryptographic observations of the corrected freeze commit and annotated tag; unsigned=true describes absent Git/OpenPGP signatures only and does not deny non-cryptographic architect governance approval."
+    },
+    "supersedes_rejected_freeze_commit": "9b702281064bf4747878869853aba69d3152eb53",
+    "supersedes_rejected_freeze_tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+    "supersedes_rejected_freeze_role": "REJECTED_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+    "rejected_freeze_audit": {
+      "commit": "9b702281064bf4747878869853aba69d3152eb53",
+      "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+      "parent": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+      "annotated_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "tag_kind": "ANNOTATED_NON_GPG_TAG",
+      "disposition": "WITHHELD_REJECTED_AUTHORITATIVE_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+      "rejection_reasons": [
+        "revision.unsigned=false contradicted the cryptographically unsigned commit and non-GPG annotated tag",
+        "generated frozen-authority documents and schema title contradicted live authority metadata",
+        "raw live and reviewed normalized projections were not distinguished in contract and published evidence",
+        "future runtime QA scope had not recorded the Owner's latest 74/14/5 partition"
+      ]
+    }
   },
   "record_provenance_schema": {
     "type": "object",
@@ -11184,6 +11221,9 @@
     "architect_signoff": {
       "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
       "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+      "governance_approval": true,
+      "approval_kind": "ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE",
+      "cryptographically_signed": false,
       "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
       "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
       "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
@@ -11194,7 +11234,7 @@
         "rows": 230,
         "v1_pairs": 142
       },
-      "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"
+      "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics; metadata-only governance correction requested without semantic projection change"
     },
     "independent_qa_signoff": "PENDING_NOT_SIGNED",
     "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
@@ -11237,14 +11277,14 @@
       "H1_H2_F1_F2_F3_F4_QA84D_STATIC_SEMANTICS_AND_V1_BYTE_MAPPING"
     ],
     "remaining_signoff_questions": [
-      "Architect must confirm the exact metadata-only freeze commit hash and scope before runtime implementation starts.",
-      "Independent QA must review the exact freeze commit; formal independent_qa_signoff remains PENDING_NOT_SIGNED.",
-      "Authorized runtime implementation and new exact-runtime-SHA 93-item/final G1/G2 validation remain pending; no runtime/product/device authority is asserted here."
+      "Independent QA must review this exact corrected metadata-only freeze commit/tree and scope; formal independent_qa_signoff remains PENDING_NOT_SIGNED and architecture governance approval cannot sign for QA.",
+      "Architect must confirm this exact corrected commit/tree and metadata-only file scope after QA exact-freeze review before runtime implementation or integration begins.",
+      "After those gates, exact-runtime-SHA QA is limited to 74 group-A real checks; group-B 14 are DEFERRED_BY_OWNER/NOT_RUN and group-C 5 are NOT_RUN resources unavailable (19 untested); all-93 PASS is never claimed."
     ],
     "prior_candidate_review": {
       "commit": "8365602a2fdf741b31038403c5db5ed904f69027",
       "tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
-      "role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+      "role": "REVIEWED_NON_GPG_SEMANTIC_BASELINE_ADOPTED_BY_GOVERNANCE_CORRECTION",
       "architect_disposition": "ARCHITECT_PASS_STATIC_AND_APPROVED_FOR_R2_FREEZE",
       "used_for_runtime_or_product_signoff": false
     },
@@ -11280,6 +11320,11 @@
       {
         "commit": "8365602a2fdf741b31038403c5db5ed904f69027",
         "disposition": "ARCHITECT_PASS_STATIC_AND_QA_STATIC_ACCEPTED_FOR_R2_FREEZE"
+      },
+      {
+        "commit": "9b702281064bf4747878869853aba69d3152eb53",
+        "tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+        "disposition": "AUTHORITATIVE_FREEZE_WITHHELD_REJECTED_GOVERNANCE_TRUTHFULNESS_AND_SIGNATURE_SEMANTICS"
       }
     ],
     "r2_change_summary": [
@@ -11294,7 +11339,8 @@
       "static_trust_boundary_no_public_authority_capability",
       "device_ref_current_pointer_protected_index",
       "protected_key_provisioning_closed_envelope",
-      "honest_derived_static_coverage_classification"
+      "honest_derived_static_coverage_classification",
+      "corrected_metadata_only_governance_truthfulness_and_projection_dual_values"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
     "r2_semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
@@ -11329,23 +11375,72 @@
       "final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
       "runtime_obligations": [
         "Authorized protected-component/runtime QA must close H-MIG-006, H-CONS-001, E-LOCK-008 and F-DUR-013 beyond IN_MEMORY_CONTRACT_ORACLE_ONLY evidence.",
-        "Real Windows ACL/ADS/handle/flush/short-write/kill/power-loss and OS CSPRNG provenance remain runtime-only and the seven BLOCKED resources remain not PASS.",
+        "Real Windows ACL/ADS/handle/flush/short-write/kill/power-loss and OS CSPRNG provenance remain runtime-only and the seven historical cfc BLOCKED resources remain not PASS.",
         "H-1 requires trusted previous raw/pin sources and append-only immutable revision storage in the runtime.",
         "B-1 requires runtime-trusted immutable CREATE_ARM snapshot provenance; a same-content Python copy is not source proof.",
-        "The new runtime SHA must run all 93 Windows/fake-root cases and establish final G1/G2 without inheriting cfc 41P/45F/7B.",
-        "Real-device write/login/positive validation, certification, API37 production, product PASS and final QA signoff remain frozen or pending not claimed."
+        "After future corrected freeze confirmation and exact runtime SHA, Owner permits only 74 group-A real checks; 14 group-B items are DEFERRED_BY_OWNER/NOT_RUN and 5 group-C items are NOT_RUN_RESOURCES_UNAVAILABLE, leaving 19 untested and never an all-93 PASS claim.",
+        "Real-device write/login/positive validation, certification, API37 production, product PASS and formal QA signoff remain frozen or pending, not claimed."
       ],
-      "scope": "workflow-qa-eng full static review of exact unsigned 8365602a accepted for architect r2 sign/freeze only; not runtime, product, release, certification or formal QA signoff"
+      "scope": "workflow-qa-eng full static review of exact unsigned 8365602a accepted for architect r2 sign/freeze only; not runtime, product, release, certification or formal QA signoff of this corrected exact object"
     },
     "architect_final_review": {
-      "status": "PASS_STATIC_AND_APPROVED_FOR_METADATA_ONLY_R2_FREEZE",
+      "status": "ARCHITECT_APPROVED_GOVERNANCE_CORRECTION_SCOPE_PENDING_FINAL_CORRECTED_OBJECT_CONFIRMATION",
       "reviewed_unsigned_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
       "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
       "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
-      "authorized_change_scope": "AUTHORITY_STATUS_SIGNOFF_RELEASE_GOVERNANCE_METADATA_ONLY",
+      "authorized_change_scope": "CORRECTED_AUTHORITY_STATUS_SIGNOFF_SIGNING_SEMANTICS_PROJECTION_AND_RUNTIME_QA_SCOPE_METADATA_ONLY",
+      "architect_governance_signoff": true,
+      "cryptographically_signed": false,
       "freeze_confirmation_status": "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW",
       "runtime_authorized": false,
       "product_authorized": false
+    },
+    "rejected_freeze_audit": {
+      "commit": "9b702281064bf4747878869853aba69d3152eb53",
+      "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+      "parent": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+      "annotated_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "tag_kind": "ANNOTATED_NON_GPG_TAG",
+      "disposition": "WITHHELD_REJECTED_AUTHORITATIVE_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+      "rejection_reasons": [
+        "revision.unsigned=false contradicted the cryptographically unsigned commit and non-GPG annotated tag",
+        "generated frozen-authority documents and schema title contradicted live authority metadata",
+        "raw live and reviewed normalized projections were not distinguished in contract and published evidence",
+        "future runtime QA scope had not recorded the Owner's latest 74/14/5 partition"
+      ]
+    },
+    "r2_projection_role": "REVIEWED_NORMALIZED_COMPARISON_ONLY_NOT_RAW_LIVE_FREEZE_PROJECTION",
+    "r2_projection_policy": {
+      "reviewed_baseline_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "reviewed_baseline_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
+      "excluded_top_level_metadata_keys": [
+        "authority",
+        "r2_baseline_and_authority_transition",
+        "revision",
+        "candidate_review",
+        "governance_boundaries",
+        "production_implementation_start",
+        "prior_freeze_hold",
+        "item_mappings",
+        "r2_oracle_case_matrix",
+        "not_covered"
+      ],
+      "semantic_key_selection_rule": "Build the live projection as a mapping of every top-level contract key except excluded_top_level_metadata_keys; do not recursively normalize or omit nested fields.",
+      "canonical_hash_rule": "Serialize the selected mapping as compact JSON with ensure_ascii=false, sort_keys=true and separators=(comma,colon), then UTF-8 encode and SHA-256 hash it.",
+      "live_raw_projection_status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "live_raw_projection_key_count": 102,
+      "live_raw_projection_utf8_bytes": 597386,
+      "live_raw_projection_sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+      "reviewed_normalized_projection_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "reviewed_normalized_projection_key_count": 102,
+      "reviewed_normalized_projection_utf8_bytes": 597392,
+      "reviewed_normalized_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+      "reviewed_non_status_semantic_key_count": 101,
+      "reviewed_non_status_semantic_payload_utf8_bytes": 597345,
+      "reviewed_non_status_semantic_payload_sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+      "normalization_rule": "The normalized reviewed projection copies the 102 selected keys and replaces only top-level status with CANDIDATE_PENDING_ARCHITECT_SIGNOFF before canonical hashing; the other 101 selected values remain unchanged. This normalization exists only for reviewed semantic comparison in the validator and report.",
+      "purpose": "The raw live hash identifies the actual contract JSON including current live status. The reviewed normalized hash is a comparison value, not a raw projection of the freeze object. The validator independently requires the exact live status before computing and reporting both values."
     }
   },
   "installation_key_commitment_schema": {
@@ -17315,14 +17410,15 @@
     "status": "BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
     "authorization_basis": [
       "OWNER_ITEM132_OPTION1",
+      "OWNER_LATEST_RUNTIME_QA_SCOPE_74A_14B_DEFERRED_5C_UNAVAILABLE",
       "ARCHITECT_STATIC_PASS_ON_8365602A_AND_APPROVAL_FOR_METADATA_ONLY_R2_FREEZE",
       "QA_STATIC_ACCEPTANCE_ON_8365602A"
     ],
     "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
     "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
     "semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
-    "blocked_until": "ARCHITECT_VERIFIES_THIS_FREEZE_COMMIT_HASH_AND_METADATA_ONLY_SCOPE_AND_QA_REVIEWS_EXACT_FREEZE_OBJECT",
-    "scope": "No runtime implementation has started and runtime migration is not yet authorized by this metadata-only freeze. Only after architect freeze hash/scope verification and independent QA exact-freeze review may authorized M7 runtime implementation/integration begin. No product PASS, release, final G1/G2, certification, API37 or real-device authority is claimed.",
+    "blocked_until": "ARCHITECT_VERIFIES_CORRECTED_METADATA_ONLY_FREEZE_COMMIT_HASH_AND_SCOPE_AND_QA_REVIEWS_EXACT_CORRECTED_FREEZE_OBJECT",
+    "scope": "No runtime implementation has started and runtime migration is not yet authorized by this corrected metadata-only freeze. Only after architect exact corrected freeze hash/scope verification and independent QA exact-corrected-object review may authorized M7 runtime implementation/integration begin. Runtime QA permission is then limited to the Owner-scoped 74 group-A real checks with exact runtime SHA; 14 group-B items remain DEFERRED_BY_OWNER/NOT_RUN and 5 group-C items remain NOT_RUN resources unavailable, 19 untested total, with no all-93 PASS claim. No product PASS, release, final G1/G2, certification, API37 or real-device authority is claimed.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
     "product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
@@ -17333,7 +17429,35 @@
     "r2_semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
     "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor.",
     "runtime_implementation_started": false,
-    "runtime_migration_authorized": false
+    "runtime_migration_authorized": false,
+    "runtime_qa_scope": {
+      "record_status": "OWNER_LATEST_RUNTIME_QA_SCOPE_RECORDED_NOT_RUNTIME_PASS",
+      "total_items": 93,
+      "group_a_permitted_real_checks": {
+        "item_count": 74,
+        "permission": "ONLY_74_A_REAL_CHECKS_PERMITTED_AFTER_FUTURE_FREEZE_CONFIRMED_AND_EXACT_RUNTIME_SHA",
+        "current_execution_status": "NOT_STARTED_NOT_YET_PERMITTED",
+        "preconditions": [
+          "FUTURE_CORRECTED_FREEZE_CONFIRMED_BY_ARCHITECT_AND_QA_EXACT_CORRECTED_OBJECT_REVIEW",
+          "EXACT_AUTHORIZED_RUNTIME_SHA_PINNED_BEFORE_EXECUTION"
+        ]
+      },
+      "group_b_deferred_by_owner": {
+        "item_count": 14,
+        "status": "DEFERRED_BY_OWNER/NOT_RUN",
+        "simulation_approval_withdrawn": true,
+        "fault_or_cutpoint_seams_authorized": false,
+        "fault_or_cutpoint_seams_implemented": false
+      },
+      "group_c_unavailable": {
+        "item_count": 5,
+        "status": "NOT_RUN_RESOURCES_UNAVAILABLE"
+      },
+      "not_run_total": 19,
+      "not_run_formula": "14 deferred_by_owner group-B items + 5 unavailable group-C items = 19 NOT_RUN",
+      "all_93_pass_claimed": false,
+      "historical_cfc_matrix_status": "HISTORICAL_SCOPE_ONLY_NOT_FUTURE_PERMISSION_OR_PASS_INHERITANCE"
+    }
   },
   "r2_baseline_and_authority_transition": {
     "baseline_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
@@ -17351,10 +17475,10 @@
     "candidate_authoritative_runtime_contract": true,
     "candidate_self_sign_allowed": false,
     "runtime_migration_gate": [
-      "ARCHITECT_REVIEWED_EXACT_R2_UNSIGNED_8365602A_AND_APPROVED_METADATA_ONLY_FREEZE",
-      "ARCHITECT_VERIFIES_THIS_EXACT_FREEZE_COMMIT_HASH_AND_METADATA_ONLY_SCOPE_PENDING",
-      "INDEPENDENT_QA_REVIEWS_EXACT_FREEZE_OBJECT_PENDING",
-      "ONLY_THEN_MAY_AUTHORIZED_RUNTIME_MIGRATE"
+      "ARCHITECT_REVIEWED_EXACT_R2_UNSIGNED_8365602A_AND_APPROVED_CORRECTED_METADATA_ONLY_GOVERNANCE_FREEZE",
+      "ARCHITECT_VERIFIES_CORRECTED_FREEZE_COMMIT_HASH_AND_METADATA_ONLY_SCOPE_PENDING",
+      "INDEPENDENT_QA_REVIEWS_EXACT_CORRECTED_FREEZE_OBJECT_PENDING_AND_DOES_NOT_REPLACE_FORMAL_SIGNOFF",
+      "ONLY_THEN_MAY_AUTHORIZED_RUNTIME_MIGRATE_WITH_EXACT_RUNTIME_SHA_AND_OWNER_SCOPED_QA"
     ],
     "immutable_objects": [
       "5b650c9122ea00ec695f8596ef7fb967d375467a",
@@ -17364,7 +17488,10 @@
       "cfc731c98b16d58d6773869c263410ffb7d8bf30",
       "f0f219edd90e998a9fd93573a1854e304a9a0c62",
       "b3e657ec396150e459fd6f390d284326e8fbc4d6",
-      "8365602a2fdf741b31038403c5db5ed904f69027"
+      "8365602a2fdf741b31038403c5db5ed904f69027",
+      "9b702281064bf4747878869853aba69d3152eb53",
+      "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+      "6152d6ee6a11f0548de75312a5e728f44ae62599"
     ],
     "cfc731_role": "LOCAL_WIP_ONLY_NOT_ACCEPTED_NOT_INTEGRATION_BASELINE",
     "allowed_delta_paths": [
@@ -17390,7 +17517,22 @@
     "real_device_claim": false,
     "certification_claim": false,
     "api37_claim": false,
-    "f0f_role": "HELD_UNSIGNED_CANDIDATE_CORRECTIONS_REQUIRED"
+    "f0f_role": "HELD_UNSIGNED_CANDIDATE_CORRECTIONS_REQUIRED",
+    "rejected_freeze_audit": {
+      "commit": "9b702281064bf4747878869853aba69d3152eb53",
+      "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+      "parent": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+      "annotated_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "tag_kind": "ANNOTATED_NON_GPG_TAG",
+      "disposition": "WITHHELD_REJECTED_AUTHORITATIVE_FREEZE_CONFIRMATION_RETAINED_AS_AUDIT_ONLY",
+      "rejection_reasons": [
+        "revision.unsigned=false contradicted the cryptographically unsigned commit and non-GPG annotated tag",
+        "generated frozen-authority documents and schema title contradicted live authority metadata",
+        "raw live and reviewed normalized projections were not distinguished in contract and published evidence",
+        "future runtime QA scope had not recorded the Owner's latest 74/14/5 partition"
+      ]
+    }
   },
   "raw_output_pin_schema": {
     "title": "ACL-internal exact planned/observed raw output pin",

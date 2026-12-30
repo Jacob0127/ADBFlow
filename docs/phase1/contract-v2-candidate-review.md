@@ -1,8 +1,10 @@
-# AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）
+# AdbFlow v2.2 r2 权威冻结治理复核报告（FROZEN AUTHORITATIVE）
 
-候选契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。
-权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `8365602a2fdf741b31038403c5db5ed904f69027` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。
-候选语义投影：`d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f`；架构状态：`{"status":"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF","decision":"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE","reviewed_candidate_commit":"8365602a2fdf741b31038403c5db5ed904f69027","reviewed_candidate_tree":"c117d44db2d9513defb4093c5abde55b3d929adc","semantic_projection_sha256":"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f","approved_date":"2026-12-30","approved_counts":{"operations":14,"reasons":46,"rows":230,"v1_pairs":142},"scope":"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"}`；独立 QA：`PENDING_NOT_SIGNED`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。
+冻结契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。`final_authority=true`、`authoritative_runtime_contract=true`；`unsigned=true`、`cryptographically_signed=false` 表示真实 Git commit/tag 无 OpenPGP 签名；`architect_governance_signoff=true` 表示独立的架构治理批准，二者不得混义。
+权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。本次 corrected metadata-only freeze 取代被拒 `9b702281064bf4747878869853aba69d3152eb53`；旧 commit 与旧 tag 保留作审计，不是本权威对象。`cfc731` 只是局部 WIP，不是验收或集成基线。
+语义投影双值：raw live=`76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d`（102 keys / 597386 bytes，顶层 status=`APPROVED_FROZEN_AUTHORITATIVE`）；reviewed normalized=`d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f`（102 keys / 597392 bytes，仅将 status 归一化回 reviewed unsigned baseline，不是 freeze raw live）。其余 101 个 reviewed semantic keys 不变，payload=`39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0`。
+架构治理签核记录：`{"status":"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF","decision":"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE","governance_approval":true,"approval_kind":"ARCHITECT_GOVERNANCE_APPROVAL_NOT_OPENPGP_SIGNATURE","cryptographically_signed":false,"reviewed_candidate_commit":"8365602a2fdf741b31038403c5db5ed904f69027","reviewed_candidate_tree":"c117d44db2d9513defb4093c5abde55b3d929adc","semantic_projection_sha256":"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f","approved_date":"2026-12-30","approved_counts":{"operations":14,"reasons":46,"rows":230,"v1_pairs":142},"scope":"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics; metadata-only governance correction requested without semantic projection change"}`；独立 QA：`PENDING_NOT_SIGNED`。架构治理批准不等同于 OpenPGP 签名，也不能代替独立 QA。剩余门是 QA 对精确 corrected commit/tree 的 exact-freeze review、架构最终 hash/scope confirmation 及 runtime obligations；此前不得启动或更新 runtime。
+Owner 最新 runtime QA 范围：`{"record_status":"OWNER_LATEST_RUNTIME_QA_SCOPE_RECORDED_NOT_RUNTIME_PASS","total_items":93,"group_a_permitted_real_checks":{"item_count":74,"permission":"ONLY_74_A_REAL_CHECKS_PERMITTED_AFTER_FUTURE_FREEZE_CONFIRMED_AND_EXACT_RUNTIME_SHA","current_execution_status":"NOT_STARTED_NOT_YET_PERMITTED","preconditions":["FUTURE_CORRECTED_FREEZE_CONFIRMED_BY_ARCHITECT_AND_QA_EXACT_CORRECTED_OBJECT_REVIEW","EXACT_AUTHORIZED_RUNTIME_SHA_PINNED_BEFORE_EXECUTION"]},"group_b_deferred_by_owner":{"item_count":14,"status":"DEFERRED_BY_OWNER/NOT_RUN","simulation_approval_withdrawn":true,"fault_or_cutpoint_seams_authorized":false,"fault_or_cutpoint_seams_implemented":false},"group_c_unavailable":{"item_count":5,"status":"NOT_RUN_RESOURCES_UNAVAILABLE"},"not_run_total":19,"not_run_formula":"14 deferred_by_owner group-B items + 5 unavailable group-C items = 19 NOT_RUN","all_93_pass_claimed":false,"historical_cfc_matrix_status":"HISTORICAL_SCOPE_ONLY_NOT_FUTURE_PERMISSION_OR_PASS_INHERITANCE"}`。
 产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证保持未宣称、未授权或冻结。
 
 ## 受控修订范围
@@ -19,9 +21,10 @@
 - `device_ref_current_pointer_protected_index`
 - `protected_key_provisioning_closed_envelope`
 - `honest_derived_static_coverage_classification`
+- `corrected_metadata_only_governance_truthfulness_and_projection_dual_values`
 - 保留 Owner Option1：同一 32-byte `K_install`（复用 BL03 `auth/authority-map.key`）、同一 commitment/device_ref HMAC 域与全宽 64hex、ACL/no-follow、无弱 fallback；pre-r1 upgrade proof/consumption 规则不变。
 - 已吸收独立 QA 对 cfc731c9 精确归档的 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN 结果：全部非 PASS 面分别映射到身份/密钥/ACL/ADS、runtime provenance、独立 trust、cross-root consumption、durable fact index、真实 Windows directory flush、planned native/migration/bootstrap/rollback、stale locator/keyless list 与 public outcome；7 项资源受限保持 BLOCKED，契约定义仅授权 fake-root/fault seam，不计 PASS。
-- cfc QA 结果只绑定其精确归档，不继承到 r2 runtime；新精确 runtime SHA 必须重新执行同一 93 项矩阵并重新分账。
+- cfc QA 结果只绑定其精确归档，不继承到 r2 runtime，也不授权新的全 93 项执行。Owner 最新范围仅允许 future corrected freeze confirmed 且 exact runtime SHA 钉定后的 74 项 A 真实检查；14 项 B 为 DEFERRED_BY_OWNER/NOT_RUN（撤回模拟批准，不授权/实现 fault/cutpoint seams）；5 项 C 为未测/资源不可用，共 19 项未测；不宣称 93 项全 PASS。
 - 保留 H1/H2/F1-F4/QA84D 静态语义与 v1 字节映射回归；旧 schema/profile 仅作历史兼容，不能作为 r2 virgin null-proof 旁路。
 - 架构师对 f0f 的 HOLD 已进入本轮：模型 A 统一 immutable generation+manifest+current pointer；模型 B 固定 ACTIVE_SWITCHED 不可回滚终态；模型 C 固定真实 90c 六字段 v1 输入与普通 cleanup/protected recovery 分型。
 - B1-B6 与 HOLD-1/3/4/规范勘误全部进入 schema/policy/validator：virgin scope/staging/phase edge、native 全角色 pin、bootstrap immutable revision、migration 完整 planned/terminal/rollback 链、cleanup discriminator、fact-index reservation journal、90c audit token 与独立 trust config root。
@@ -58,5 +61,5 @@ Production composition=`{"policy_id":"R2_INDEPENDENT_PRODUCTION_TRUST_COMPOSITIO
 ## 5. 生成、验证与门禁
 
 - 生成来源：`tools/render_contract_v2_doc.py`；结构验证：`tools/validate_contract_v2.py`；`--self-test` 除既有回归外执行 virgin、planned migration/bootstrap、native pending/cleanup、trust/read 定向正负注入。
-- 允许 delta 仅契约/schema/生成文档/renderer/validator/本候选 memo；不得修改 5b650、90c、历史候选、runtime、官方 tests、README、认证、v1、QA/main。
-- 当前仅提交 unsigned 候选供架构复核；架构 sign/freeze 与 QA 精确对象复核前不得迁移 runtime。实际 render/check/validate/self-test、commit/tree、双归档与成员 hash 记录于交付回报，不在候选内预填通过。
+- 允许 delta 仅契约/schema/生成文档/renderer/validator 治理元数据；不得修改 5b650、90c、旧被拒 9b702281/tag 6152d6ee、runtime、官方 tests、README、认证、v1、QA/main。
+- 当前提交 corrected metadata-only 治理更正冻结对象供 QA 对 exact corrected freeze review 与架构最终 freeze confirmation；两门完成前不启动、更新或集成 runtime。实际 render/check/validate/self-test、commit/tree、三归档与成员 hash 由交付证据记录，不在生成文档内自证通过。
