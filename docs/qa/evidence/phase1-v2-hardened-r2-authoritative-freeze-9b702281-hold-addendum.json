@@ -1,0 +1,990 @@
+{
+  "review_id": "QA-ADBFLOW-FREEZE-9B702281-HOLD-ADDENDUM",
+  "audit_timestamp_utc": "2026-12-30T06:55:18.205551+00:00",
+  "decision": {
+    "status": "WITHHELD_BLOCKED",
+    "freeze_confirmation": "NOT_GRANTED",
+    "reason_codes": [
+      "B1_SIGNATURE_GOVERNANCE_CONFLATION",
+      "B2_GENERATED_TEXT_AUTHORITY_CONTRADICTION_AND_FALSE_GREEN"
+    ],
+    "runtime_migration": "NOT_AUTHORIZED",
+    "tag_and_subject_rewrite": "FORBIDDEN_GOVERNANCE_MUST_CREATE_CORRECTED_OBJECT_AND_NEW_TAG",
+    "prior_review_scope_limit": "Historical exact object/tag/archive/static-tool evidence only; not a basis for authoritative freeze confirmation."
+  },
+  "start_state": {
+    "qa_branch": "Xiaowei/adbflow-qa-stage1",
+    "qa_head": "df8dd6ee9ee555768d3b13a6856454ce171c1356",
+    "expected_qa_head": "df8dd6ee9ee555768d3b13a6856454ce171c1356",
+    "starting_worktree_clean_observed": true
+  },
+  "audit_subject": {
+    "commit": "9b702281064bf4747878869853aba69d3152eb53",
+    "tree": "790a11ef4c9c5d73749f1c64974ab6ca797c2683",
+    "sole_parent": "8365602a2fdf741b31038403c5db5ed904f69027",
+    "tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+    "annotated_tag_object": "6152d6ee6a11f0548de75312a5e728f44ae62599"
+  },
+  "method": {
+    "repository_reads": "Git object reads only; no checkout, reset, tag update, or freeze-object/worktree edit.",
+    "shadow": "git -c core.autocrlf=false archive --format=tar <exact-commit>, extracted by Python tarfile under the OS temp directory.",
+    "shadow_archive": {
+      "commit": "9b702281064bf4747878869853aba69d3152eb53",
+      "archive_bytes": 3338240,
+      "archive_sha256": "a90dc9f24c14692742db89c36d16491c24cce3d84e690f532c4eb9ac0974bf37"
+    },
+    "probes": "Each mutation ran on a separate copytree under the OS temp directory; the exact shadow was not edited.",
+    "projection_algorithm": "Independent Python JSON parse. semantic keys = contract keys in source order excluding the validator non_semantic set. Bytes = UTF-8 of json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(',', ':')). Normalization replaces only top-level status with CANDIDATE_PENDING_ARCHITECT_SIGNOFF. No validator module or constant was imported.",
+    "non_semantic_keys": [
+      "authority",
+      "candidate_review",
+      "governance_boundaries",
+      "item_mappings",
+      "not_covered",
+      "prior_freeze_hold",
+      "production_implementation_start",
+      "r2_baseline_and_authority_transition",
+      "r2_oracle_case_matrix",
+      "revision"
+    ]
+  },
+  "git_object_evidence": {
+    "starting_qa_head": {
+      "id": "starting_qa_head",
+      "command": "git rev-parse HEAD",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "df8dd6ee9ee555768d3b13a6856454ce171c1356\n",
+      "stderr": "",
+      "stdout_sha256": "e0c20567e7638808bbc1a10d05ff6f9a3eb9cc1cbd6784a6e9a0dadd3d303f28",
+      "stdout_bytes": 41,
+      "stdout_lines": 1
+    },
+    "freeze_rev": {
+      "id": "freeze_rev",
+      "command": "git rev-parse 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "9b702281064bf4747878869853aba69d3152eb53\n",
+      "stderr": "",
+      "stdout_sha256": "c28f02c69de3917f1a9df3a807f9be19d12ca81d252973a7aad3c561b626a943",
+      "stdout_bytes": 41,
+      "stdout_lines": 1
+    },
+    "freeze_tree": {
+      "id": "freeze_tree",
+      "command": "git rev-parse 9b702281064bf4747878869853aba69d3152eb53^{tree}",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "790a11ef4c9c5d73749f1c64974ab6ca797c2683\n",
+      "stderr": "",
+      "stdout_sha256": "1cf4fec78f293def550c227653ee129b5c8d3582a3114d2ab0ddd94d2875d318",
+      "stdout_bytes": 41,
+      "stdout_lines": 1
+    },
+    "parents": {
+      "id": "parents",
+      "command": "git rev-list --parents -n 1 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "9b702281064bf4747878869853aba69d3152eb53 8365602a2fdf741b31038403c5db5ed904f69027\n",
+      "stderr": "",
+      "stdout_sha256": "f72b30db4efd0d0cd17c980b60ffdb2836b94d270008022d77b33573606658c5",
+      "stdout_bytes": 82,
+      "stdout_lines": 1
+    },
+    "freeze_type": {
+      "id": "freeze_type",
+      "command": "git cat-file -t 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "commit\n",
+      "stderr": "",
+      "stdout_sha256": "50836eee574ecff79dea3b4fd40673d7d000f7a5f177d8a6a3000b59c78383b8",
+      "stdout_bytes": 7,
+      "stdout_lines": 1
+    },
+    "freeze_raw_object": {
+      "id": "freeze_raw_object",
+      "command": "git cat-file commit 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "tree 790a11ef4c9c5d73749f1c64974ab6ca797c2683\nparent 8365602a2fdf741b31038403c5db5ed904f69027\nauthor Xiaowei <644986039@qq.com> 1798610688 +0800\ncommitter Xiaowei <644986039@qq.com> 1798610688 +0800\n\ncontract: authorize metadata-only v2.2 r2 freeze\n",
+      "stderr": "",
+      "stdout_sha256": "57966e3a8ffec4e8a0eae41befc271dcd957b9c0016b31cac9a6637c7e22c3ba",
+      "stdout_bytes": 249,
+      "stdout_lines": 6
+    },
+    "commit_signature_code": {
+      "id": "commit_signature_code",
+      "command": "git log -1 --format=%G? 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "N\n",
+      "stderr": "",
+      "stdout_sha256": "28312e346b76a3f91e8283519baab5f103d79547dedff5fb7ccc0dc3c5119bbe",
+      "stdout_bytes": 2,
+      "stdout_lines": 1
+    },
+    "verify_commit": {
+      "id": "verify_commit",
+      "command": "git verify-commit 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_lines": 0
+    },
+    "tag_ref_resolves_to": {
+      "id": "tag_ref_resolves_to",
+      "command": "git rev-parse refs/tags/adbflow-v2.2-r2-authoritative-freeze",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "6152d6ee6a11f0548de75312a5e728f44ae62599\n",
+      "stderr": "",
+      "stdout_sha256": "0dd7aabffe0ffb49fed6ccf0491c7c7615602685e2bce9c2dae041f26c861f78",
+      "stdout_bytes": 41,
+      "stdout_lines": 1
+    },
+    "tag_ref_peeled": {
+      "id": "tag_ref_peeled",
+      "command": "git rev-parse refs/tags/adbflow-v2.2-r2-authoritative-freeze^{}",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "9b702281064bf4747878869853aba69d3152eb53\n",
+      "stderr": "",
+      "stdout_sha256": "c28f02c69de3917f1a9df3a807f9be19d12ca81d252973a7aad3c561b626a943",
+      "stdout_bytes": 41,
+      "stdout_lines": 1
+    },
+    "tag_type": {
+      "id": "tag_type",
+      "command": "git cat-file -t 6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "tag\n",
+      "stderr": "",
+      "stdout_sha256": "ccda8f9a2cb0295182b9a99e4c8270badcc89525850e1e737a294fb426363ac9",
+      "stdout_bytes": 4,
+      "stdout_lines": 1
+    },
+    "tag_raw_object": {
+      "id": "tag_raw_object",
+      "command": "git cat-file tag 6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "object 9b702281064bf4747878869853aba69d3152eb53\ntype commit\ntag adbflow-v2.2-r2-authoritative-freeze\ntagger Xiaowei <644986039@qq.com> 1798610706 +0800\n\nAdbFlow v2.2 r2 metadata-only authoritative freeze over reviewed unsigned 8365602a\n",
+      "stderr": "",
+      "stdout_sha256": "67b6638296dde8c50d534b2cdbe386abf86c6799bf77582b63ce054ec7017cdd",
+      "stdout_bytes": 236,
+      "stdout_lines": 6
+    },
+    "verify_tag": {
+      "id": "verify_tag",
+      "command": "git verify-tag 6152d6ee6a11f0548de75312a5e728f44ae62599",
+      "cwd_role": "<qa-repo>",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "error: no signature found\n",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 0,
+      "stdout_lines": 0
+    },
+    "freeze_parent_name_status": {
+      "id": "freeze_parent_name_status",
+      "command": "git diff-tree --no-commit-id --name-status -r 9b702281064bf4747878869853aba69d3152eb53",
+      "cwd_role": "<qa-repo>",
+      "returncode": 0,
+      "stdout": "M\tdocs/phase1/contract-v2-candidate-review.md\nM\tdocs/phase1/contract-v2.md\nM\tsrc/adbflow/contract_v2.json\nM\tsrc/adbflow/contract_v2.schema.json\nM\ttools/validate_contract_v2.py\n",
+      "stderr": "",
+      "stdout_sha256": "3b76bd4584f9d3b170150a4f84b225551d5c11d445256974e6c88183f439ee73",
+      "stdout_bytes": 176,
+      "stdout_lines": 5
+    },
+    "object_safety_checks": {
+      "commit_raw_contains_gpgsig_header": false,
+      "commit_raw_sha256": "57966e3a8ffec4e8a0eae41befc271dcd957b9c0016b31cac9a6637c7e22c3ba",
+      "tag_raw_contains_pgp_signature_block": false,
+      "tag_raw_contains_ssh_signature_block": false,
+      "tag_raw_sha256": "67b6638296dde8c50d534b2cdbe386abf86c6799bf77582b63ce054ec7017cdd",
+      "commit_signature_code_stdout_stripped": "N"
+    }
+  },
+  "source_blobs_at_9b702281": {
+    "src/adbflow/contract_v2.json": {
+      "bytes": 850521,
+      "sha256": "b0fbded9c20a574f0f8b40d9c3ec7cf1cd1f3d1fec214ee18306bdbdd342f475"
+    },
+    "src/adbflow/contract_v2.schema.json": {
+      "bytes": 379016,
+      "sha256": "a87e025408bb1f61893fd4bbb6e0b4cd7ac8f9651c9f8ceef6751e4eee40228a"
+    },
+    "docs/phase1/contract-v2.md": {
+      "bytes": 509693,
+      "sha256": "2813b4773a78bb7578872fc356cff47b4765972f1129e7d0d428982727be6109"
+    },
+    "docs/phase1/contract-v2-candidate-review.md": {
+      "bytes": 27254,
+      "sha256": "5a98f521a90944ebbee07fe5e5ac134d5cf13d6e5bcc0539500239e548c2e270"
+    },
+    "tools/render_contract_v2_doc.py": {
+      "bytes": 35777,
+      "sha256": "d14867b95015a34f47cefc23d19ec05f92a7db901ac7842fb1a2d24bdd468de4"
+    },
+    "tools/validate_contract_v2.py": {
+      "bytes": 1006250,
+      "sha256": "629f8918234d82d8f358547f200c6281b417b62028dd0568f8f3c642e687b5e7"
+    }
+  },
+  "source_blobs_at_parent": {
+    "src/adbflow/contract_v2.json": {
+      "bytes": 844548,
+      "sha256": "f46d6a6021955712a4c760989d57c90e59e64d900b95bed49f990bde4751c3fa"
+    }
+  },
+  "b1_signature_governance": {
+    "selected_freeze_values": {
+      "status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "authority": {
+        "candidate_only": false,
+        "normative_for_current_candidate_review": false,
+        "normative_for_frozen_v2_contract": true,
+        "final_authority": true,
+        "authoritative_runtime_contract": true,
+        "source": "Architect-approved metadata-only freeze of reviewed unsigned v2.2 r2 candidate 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc, semantic projection d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f) over exact frozen v2.1 baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79, signed candidate 9ef7c29161770e0446014316e20e1fa33f91ae18). Independent QA static acceptance is recorded at branch head 1c80ebfd0fc83c74726fdb5b3d7a764665d00462. Freeze confirmation remains pending exact architect hash/scope verification and QA review of this freeze commit. No runtime replacement has started or is authorized before those checks. No runtime/filesystem proof, product PASS, release, final integrated G1/G2, certification, API37 or real-device authority is claimed.",
+        "freeze_confirmation_status": "PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW"
+      },
+      "revision.unsigned": false,
+      "revision.candidate_status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "revision.metadata_only_freeze_commit": true,
+      "revision.candidate_iteration": "r2-authoritative-freeze-metadata-only",
+      "revision.supersedes_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "revision.supersedes_candidate_role": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT",
+      "revision.freeze_hash_scope_verification": "PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT_AND_QA_EXACT_FREEZE_REVIEW",
+      "revision.required_review_before_authority": [
+        "ARCHITECT_SEMANTIC_REVIEW_AND_EXACT_R2_SIGN_FREEZE",
+        "INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT"
+      ],
+      "candidate_review.architect_signoff": {
+        "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+        "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+        "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+        "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
+        "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+        "approved_date": "2026-12-30",
+        "approved_counts": {
+          "operations": 14,
+          "reasons": 46,
+          "rows": 230,
+          "v1_pairs": 142
+        },
+        "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"
+      },
+      "candidate_review.independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "candidate_review.product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+      "candidate_review.release_status": "NOT_RELEASED_NOT_AUTHORIZED",
+      "candidate_review.implementation_status": "RUNTIME_MIGRATION_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
+      "not_covered.independent_qa_signoff": {
+        "status": "PENDING_NOT_SIGNED",
+        "independent_qa_required": true,
+        "signed": false,
+        "claimed_product_pass": false
+      },
+      "production_implementation_start.status": "BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
+      "production_implementation_start.independent_qa_signoff": "PENDING_NOT_SIGNED",
+      "production_implementation_start.runtime_implementation_started": false,
+      "production_implementation_start.runtime_migration_authorized": false,
+      "production_implementation_start.product_pass": "NOT_CLAIMED_NOT_AUTHORIZED",
+      "production_implementation_start.release_status": "NOT_RELEASED_NOT_AUTHORIZED",
+      "production_implementation_start.final_integrated_g1_g2": "NOT_CLAIMED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW",
+      "production_implementation_start.real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
+      "production_implementation_start.certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
+      "production_implementation_start.api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
+      "governance_boundaries.document_status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "governance_boundaries.architect_signoff_status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+      "governance_boundaries.authoritative_runtime_replacement": false,
+      "governance_boundaries.implementation_authorized_by_this_file": false,
+      "governance_boundaries.release_confirmation_status": "NOT_REQUESTED_NOT_SIGNED_NOT_AUTHORIZED",
+      "qa_runtime_cfc731_failure_absorption.source_candidate": "cfc731c98b16d58d6773869c263410ffb7d8bf30",
+      "qa_runtime_cfc731_failure_absorption.observed_matrix": {
+        "PASS": 41,
+        "FAIL": 45,
+        "BLOCKED": 7,
+        "NOT_RUN": 0
+      },
+      "qa_runtime_cfc731_failure_absorption.claim_boundary": "These QA results apply only to exact cfc731 archive. r2 does not inherit PASS/Fail runtime status and no runtime/product/certification/device PASS is claimed.",
+      "qa_runtime_cfc731_failure_absorption.rework_disposition.runtime_status": "cfc remains 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN and was not rerun by this contract-only revision. No cfc runtime PASS is inherited; all static results are IN_MEMORY_CONTRACT_ORACLE_ONLY; 7 BLOCKED IDs are not PASS.",
+      "qa_runtime_cfc731_failure_absorption.rework_disposition.current_static_absorption_matrix": {
+        "COVERED_STATIC": 41,
+        "CONTRACT_GAP": 4,
+        "RUNTIME_ONLY_PENDING": 7
+      }
+    },
+    "selected_parent_values": {
+      "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "revision.unsigned": true,
+      "revision.candidate_status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "candidate_review.architect_signoff": {
+        "status": "NOT_SIGNED_R2_CANDIDATE_REQUIRES_EXACT_OBJECT_REVIEW",
+        "signed": false,
+        "reviewed_candidate_commit": null,
+        "reviewed_candidate_tree": null
+      },
+      "authority": {
+        "candidate_only": true,
+        "normative_for_current_candidate_review": true,
+        "normative_for_frozen_v2_contract": false,
+        "final_authority": false,
+        "authoritative_runtime_contract": false,
+        "source": "Unsigned v2.2 r2 candidate over exact frozen v2.1 baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79, signed candidate 9ef7c29161770e0446014316e20e1fa33f91ae18). Review candidate only. No runtime replacement or migration until architect re-signs/freezes exact r2 commit/tree and independent QA reviews that object. No product PASS, certification, API37, real-device or runtime/filesystem proof claim."
+      }
+    },
+    "signed_or_unsigned_paths_in_freeze_contract": [
+      {
+        "path": "$.not_covered.independent_qa_signoff.signed",
+        "value": false
+      },
+      {
+        "path": "$.governance_boundaries.historical_90c.historically_signed_semantics_are_inputs_not_r1_signoff",
+        "value": true
+      },
+      {
+        "path": "$.revision.parent_signed_candidate_commit",
+        "value": "9ef7c29161770e0446014316e20e1fa33f91ae18"
+      },
+      {
+        "path": "$.revision.unsigned",
+        "value": false
+      },
+      {
+        "path": "$.revision.supersedes_candidate_role",
+        "value": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT"
+      },
+      {
+        "path": "$.candidate_review.prior_candidate_review.role",
+        "value": "REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT"
+      },
+      {
+        "path": "$.candidate_review.architect_hold_evidence.f0f_signed",
+        "value": false
+      },
+      {
+        "path": "$.candidate_review.independent_qa_static_review.reviewed_unsigned_candidate_commit",
+        "value": "8365602a2fdf741b31038403c5db5ed904f69027"
+      },
+      {
+        "path": "$.candidate_review.architect_final_review.reviewed_unsigned_candidate_commit",
+        "value": "8365602a2fdf741b31038403c5db5ed904f69027"
+      },
+      {
+        "path": "$.r2_baseline_and_authority_transition.baseline_signed_candidate_commit",
+        "value": "9ef7c29161770e0446014316e20e1fa33f91ae18"
+      },
+      {
+        "path": "$.r2_baseline_and_authority_transition.f0f_role",
+        "value": "HELD_UNSIGNED_CANDIDATE_CORRECTIONS_REQUIRED"
+      }
+    ],
+    "architect_signoff_keys": [
+      "status",
+      "decision",
+      "reviewed_candidate_commit",
+      "reviewed_candidate_tree",
+      "semantic_projection_sha256",
+      "approved_date",
+      "approved_counts",
+      "scope"
+    ],
+    "architect_signoff_signed_key_present": false,
+    "cryptographically_signed_key_paths": [],
+    "schema_authority_fields": {
+      "title": "AdbFlow v2.2 r2 unsigned candidate envelope and versioned device-reference records",
+      "description": "Structural companion to src/adbflow/contract_v2.json. APPROVED_FROZEN_AUTHORITATIVE r2 freeze metadata over exact reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc, semantic projection d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f) and frozen baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79). final_authority=true and authoritative_runtime_contract=true; freeze confirmation remains pending architect exact hash/scope verification and independent QA exact-freeze review.",
+      "x-authority": "Frozen r2 structural companion over reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 and baseline 5b650c91. Authority is metadata-only; pending architect hash/scope verification and independent QA exact-freeze review precede runtime. No runtime implementation, product PASS, release, final G1/G2, certification, API37, real-device or formal QA signoff is claimed.",
+      "x-candidate-authority.contract_status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "x-candidate-authority.architect_signoff": {
+        "status": "APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF",
+        "decision": "APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE",
+        "reviewed_candidate_commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+        "reviewed_candidate_tree": "c117d44db2d9513defb4093c5abde55b3d929adc",
+        "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+        "approved_date": "2026-12-30",
+        "approved_counts": {
+          "operations": 14,
+          "reasons": 46,
+          "rows": 230,
+          "v1_pairs": 142
+        },
+        "scope": "v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics"
+      },
+      "x-candidate-authority.independent_qa_signoff": "PENDING_NOT_SIGNED"
+    }
+  },
+  "source_line_evidence": {
+    "contract_v2_json": {
+      "path": "src/adbflow/contract_v2.json",
+      "numbers": [
+        4,
+        9117,
+        11184
+      ],
+      "lines": {
+        "4": "  \"status\": \"APPROVED_FROZEN_AUTHORITATIVE\",",
+        "9117": "    \"unsigned\": false,",
+        "11184": "    \"architect_signoff\": {"
+      }
+    },
+    "schema_json": {
+      "path": "src/adbflow/contract_v2.schema.json",
+      "numbers": [
+        4,
+        5,
+        13675,
+        13676
+      ],
+      "lines": {
+        "4": "  \"title\": \"AdbFlow v2.2 r2 unsigned candidate envelope and versioned device-reference records\",",
+        "5": "  \"description\": \"Structural companion to src/adbflow/contract_v2.json. APPROVED_FROZEN_AUTHORITATIVE r2 freeze metadata over exact reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 (tree c117d44db2d9513defb4093c5abde55b3d929adc, semantic projection d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f) and frozen baseline 5b650c9122ea00ec695f8596ef7fb967d375467a (tree 0258de812450f0782a76f10add8bbe48f1eb0f79). final_authority=true and authoritative_runtime_contract=true; freeze confirmation remains pending architect exact hash/scope verification and independent QA exact-freeze review.\",",
+        "13675": "  \"x-authority\": \"Frozen r2 structural companion over reviewed unsigned 8365602a2fdf741b31038403c5db5ed904f69027 and baseline 5b650c91. Authority is metadata-only; pending architect hash/scope verification and independent QA exact-freeze review precede runtime. No runtime implementation, product PASS, release, final G1/G2, certification, API37, real-device or formal QA signoff is claimed.\",",
+        "13676": "  \"x-candidate-authority\": {"
+      }
+    },
+    "generated_contract": {
+      "path": "docs/phase1/contract-v2.md",
+      "numbers": [
+        1,
+        5,
+        7,
+        8,
+        14
+      ],
+      "lines": {
+        "1": "# AdbFlow v2.2 r2 Option1 device_ref 受控修订候选契约（生成式可读索引）",
+        "5": "契约标识：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。",
+        "7": "候选修订：`adbflow-v2-m7-option1-recoverable-r2`；精确父冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a` / tree `0258de812450f0782a76f10add8bbe48f1eb0f79`。候选状态 `APPROVED_FROZEN_AUTHORITATIVE`，`final_authority=false` 且 `authoritative_runtime_contract=false`；架构签核：`{\"status\":\"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF\",\"decision\":\"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE\",\"reviewed_candidate_commit\":\"8365602a2fdf741b31038403c5db5ed904f69027\",\"reviewed_candidate_tree\":\"c117d44db2d9513defb4093c5abde55b3d929adc\",\"semantic_projection_sha256\":\"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f\",\"approved_date\":\"2026-12-30\",\"approved_counts\":{\"operations\":14,\"reasons\":46,\"rows\":230,\"v1_pairs\":142},\"scope\":\"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics\"}`，独立 QA：`PENDING_NOT_SIGNED`。本候选不得自签、冻结为权威或迁移 runtime；必须经架构对精确 r2 commit/tree 重新 sign/freeze 与 QA 独立复核。产品 PASS、发布、最终 G1/G2、认证、API37 与真机执行均未宣称或授权。",
+        "8": "候选迭代：`r2-authoritative-freeze-metadata-only`；父 v2.1 5b650 只作历史基线与回归输入。`cfc731` 仅是局部 WIP，不是验收或集成基线。",
+        "14": "- 修订元数据：`{\"revision_id\":\"adbflow-v2-m7-option1-recoverable-r2\",\"candidate_status\":\"APPROVED_FROZEN_AUTHORITATIVE\",\"parent_authority_commit\":\"5b650c9122ea00ec695f8596ef7fb967d375467a\",\"parent_authority_tree\":\"0258de812450f0782a76f10add8bbe48f1eb0f79\",\"parent_contract_id\":\"adbflow-phase1-v2-hardened-r1\",\"parent_schema_version\":\"2.1\",\"parent_signed_candidate_commit\":\"9ef7c29161770e0446014316e20e1fa33f91ae18\",\"parent_role\":\"EXACT_FROZEN_HISTORICAL_BASELINE_ONLY_UNTIL_R2_SIGN_FREEZE\",\"delivery_scope\":\"Metadata-only freeze authoritative v2.2 r2 over reviewed unsigned candidate 8365602a; authority/status/signoff/governance metadata, generated status docs and validator metadata assertions changed only; no runtime, official tests, README, certification, QA/main, v1, history, 5b650 object change or semantic projection change.\",\"required_review_before_authority\":[\"ARCHITECT_SEMANTIC_REVIEW_AND_EXACT_R2_SIGN_FREEZE\",\"INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT\"],\"unsigned\":false,\"candidate_iteration\":\"r2-authoritative-freeze-metadata-only\",\"supersedes_candidate_commit\":\"8365602a2fdf741b31038403c5db5ed904f69027\",\"supersedes_candidate_role\":\"REVIEWED_UNSIGNED_SEMANTIC_BASELINE_FROZEN_BY_METADATA_ONLY_COMMIT\",\"metadata_only_freeze_commit\":true,\"freeze_hash_scope_verification\":\"PENDING_ARCHITECT_CONFIRMATION_OF_THIS_FREEZE_COMMIT_AND_QA_EXACT_FREEZE_REVIEW\",\"previous_held_candidate_tree\":\"067bd9a86d91a69945bb8f0ab1833195616d3df7\",\"previous_held_candidate_disposition\":\"ARCHITECT_AND_QA_HOLD_BC01_BC11_H_CONS_REQUIRED_NOT_SIGNED\"}`。"
+      }
+    },
+    "generated_review": {
+      "path": "docs/phase1/contract-v2-candidate-review.md",
+      "numbers": [
+        1,
+        3,
+        4,
+        49,
+        62
+      ],
+      "lines": {
+        "1": "# AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）",
+        "3": "候选契约：`adbflow-phase1-v2-hardened-r2`；schema：`2.2`；状态：`APPROVED_FROZEN_AUTHORITATIVE`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。",
+        "4": "权威历史冻结基线：`5b650c9122ea00ec695f8596ef7fb967d375467a`（tree `0258de812450f0782a76f10add8bbe48f1eb0f79`，v2.1 r1，已签候选 `9ef7c29161770e0446014316e20e1fa33f91ae18`）。上一 unsigned HOLD 候选 `8365602a2fdf741b31038403c5db5ed904f69027` 仅作返工对照，不获签；`cfc731` 只是局部 WIP，不是验收或集成基线。",
+        "49": "`intent.list` 按 stored ref 只读，K 缺失不 stranded；不完整 journal/orphan fail-closed 指向显式授权恢复。Locator health 必须验当前 authority epoch/origin/updated_at；revoked/old epoch 永不健康。",
+        "62": "- 当前仅提交 unsigned 候选供架构复核；架构 sign/freeze 与 QA 精确对象复核前不得迁移 runtime。实际 render/check/validate/self-test、commit/tree、双归档与成员 hash 记录于交付回报，不在候选内预填通过。"
+      }
+    },
+    "renderer": {
+      "path": "tools/render_contract_v2_doc.py",
+      "numbers": [
+        27,
+        33,
+        37,
+        39,
+        40,
+        41,
+        427,
+        429,
+        433,
+        441,
+        443,
+        445,
+        446,
+        493,
+        494,
+        495,
+        504,
+        505,
+        507,
+        508,
+        509,
+        511,
+        512,
+        513,
+        515,
+        516
+      ],
+      "lines": {
+        "27": "def render(contract: dict[str, Any]) -> str:",
+        "33": "    w(\"# AdbFlow v2.2 r2 Option1 device_ref 受控修订候选契约（生成式可读索引）\")",
+        "37": "    w(f\"契约标识：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。\")",
+        "39": "    review = contract[\"candidate_review\"]",
+        "40": "    w(f\"候选修订：`{contract['revision']['revision_id']}`；精确父冻结基线：`{contract['revision']['parent_authority_commit']}` / tree `{contract['revision']['parent_authority_tree']}`。候选状态 `{contract['status']}`，`final_authority=false` 且 `authoritative_runtime_contract=false`；架构签核：`{compact(review['architect_signoff'])}`，独立 QA：`{review['independent_qa_signoff']}`。本候选不得自签、冻结为权威或迁移 runtime；必须经架构对精确 r2 commit/tree 重新 sign/freeze 与 QA 独立复核。产品 PASS、发布、最终 G1/G2、认证、API37 与真机执行均未宣称或授权。\")",
+        "41": "    w(f\"候选迭代：`{contract['revision']['candidate_iteration']}`；父 v2.1 5b650 只作历史基线与回归输入。`cfc731` 仅是局部 WIP，不是验收或集成基线。\")",
+        "427": "    w(\"## 治理、QA 与执行冻结边界\")",
+        "429": "    for key, value in contract[\"governance_boundaries\"].items():",
+        "433": "    return \"\\n\".join(out).rstrip(\"\\n\") + \"\\n\"",
+        "441": "    w(\"# AdbFlow v2.2 r2 受控修订候选复核报告（UNSIGNED）\")",
+        "443": "    w(f\"候选契约：`{contract['contract_id']}`；schema：`{contract['schema_version']}`；状态：`{contract['status']}`。`final_authority=false`、`authoritative_runtime_contract=false`；本对象自签/自冻结/确立 runtime authority 均被禁止。\")",
+        "445": "    w(f\"候选语义投影：`{review['r2_semantic_projection_sha256']}`；架构状态：`{compact(review['architect_signoff'])}`；独立 QA：`{review['independent_qa_signoff']}`。必须架构对精确 r2 commit/tree 重新 sign/freeze，并由 QA 独立复核同一精确对象后才可迁移 runtime。\")",
+        "446": "    w(\"产品 PASS、发布、最终集成 G1/G2、认证、API37 生产与真机写入/登录/正例验证保持未宣称、未授权或冻结。\")",
+        "493": "    w(\"- 生成来源：`tools/render_contract_v2_doc.py`；结构验证：`tools/validate_contract_v2.py`；`--self-test` 除既有回归外执行 virgin、planned migration/bootstrap、native pending/cleanup、trust/read 定向正负注入。\")",
+        "494": "    w(\"- 允许 delta 仅契约/schema/生成文档/renderer/validator/本候选 memo；不得修改 5b650、90c、历史候选、runtime、官方 tests、README、认证、v1、QA/main。\")",
+        "495": "    w(\"- 当前仅提交 unsigned 候选供架构复核；架构 sign/freeze 与 QA 精确对象复核前不得迁移 runtime。实际 render/check/validate/self-test、commit/tree、双归档与成员 hash 记录于交付回报，不在候选内预填通过。\")",
+        "504": "    generated = render(contract)",
+        "505": "    review = render_review(contract)",
+        "507": "        existing = DOC_PATH.read_text(encoding=\"utf-8\")",
+        "508": "        if existing != generated:",
+        "509": "            print(\"contract-v2.md is stale; regenerate with tools/render_contract_v2_doc.py\")",
+        "511": "        existing_review = REVIEW_PATH.read_text(encoding=\"utf-8\")",
+        "512": "        if existing_review != review:",
+        "513": "            print(\"contract-v2-candidate-review.md is stale; regenerate with tools/render_contract_v2_doc.py\")",
+        "515": "        print(\"contract-v2.md matches generated output\")",
+        "516": "        print(\"contract-v2-candidate-review.md matches generated output\")"
+      }
+    },
+    "validator": {
+      "path": "tools/validate_contract_v2.py",
+      "numbers": [
+        20,
+        22,
+        211,
+        212,
+        213,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        249,
+        250,
+        252,
+        255,
+        256,
+        257,
+        361,
+        362,
+        364,
+        372,
+        373,
+        376,
+        4401,
+        4406,
+        4407,
+        4420,
+        4444,
+        4445,
+        4446,
+        4447,
+        4448,
+        4449,
+        4464,
+        4775,
+        4776,
+        4777,
+        4778,
+        4779,
+        4780,
+        4781,
+        4782,
+        4860,
+        4861,
+        4862,
+        4863,
+        4864,
+        4865,
+        4866,
+        4867,
+        4868,
+        4869,
+        7496,
+        7497
+      ],
+      "lines": {
+        "20": "ROOT = Path(__file__).resolve().parents[1]",
+        "22": "from render_contract_v2_doc import render, render_review  # noqa: E402",
+        "211": "    if type(value) is dict:",
+        "212": "        properties = schema.get(\"properties\", {})",
+        "213": "        required = schema.get(\"required\", [])",
+        "220": "        if schema.get(\"additionalProperties\") is False and any(key not in properties for key in value):",
+        "221": "            return False",
+        "222": "        for key, child in properties.items():",
+        "223": "            if key in value and not schema_instance_valid(value[key], child, root):",
+        "224": "                return False",
+        "225": "    return True",
+        "249": "NEW_CONTRACT_ID = \"adbflow-phase1-v2-hardened-r2\"",
+        "250": "NEW_SCHEMA_VERSION = \"2.2\"",
+        "252": "CANDIDATE_STATUS = \"CANDIDATE_PENDING_ARCHITECT_SIGNOFF\"",
+        "255": "R2_SEMANTIC_PROJECTION_SHA256 = \"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f\"",
+        "256": "R2_PROJECTION_KEY_COUNT = 102",
+        "257": "R2_PROJECTION_UTF8_BYTES = 597392",
+        "361": "    \"decision\": \"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE\",",
+        "362": "    \"reviewed_candidate_commit\": REVIEWED_FROZEN_CANDIDATE_COMMIT,",
+        "364": "    \"semantic_projection_sha256\": SEMANTIC_PROJECTION_SHA256,",
+        "372": "    \"technical_review_status\": \"STATIC_CONTRACT_AND_TOOLS_CONTENT_TECHNICAL_REVIEW_ACCEPTED_HOLD_LIFTED\",",
+        "373": "    \"qa_branch_head\": QA_STATIC_REVIEW_HEAD,",
+        "376": "    \"product_pass\": \"NOT_CLAIMED_NOT_AUTHORIZED\",",
+        "4401": "    require(revision[\"candidate_status\"] == AUTHORITY_STATUS and revision[\"unsigned\"] is False and revision[\"metadata_only_freeze_commit\"] is True, \"r2 frozen metadata-only revision identity\")",
+        "4406": "    expected_architect = {\"status\": \"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF\", \"decision\": \"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE\", \"reviewed_candidate_commit\": R2_REVIEWED_CANDIDATE_COMMIT, \"reviewed_candidate_tree\": R2_REVIEWED_CANDIDATE_TREE, \"semantic_projection_sha256\": R2_SEMANTIC_PROJECTION_SHA256, \"approved_date\": \"2026-12-30\", \"approved_counts\": {\"operations\": 14, \"reasons\": 46, \"rows\": 230, \"v1_pairs\": 142}, \"scope\": \"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics\"}",
+        "4407": "    require(review[\"candidate_status\"] == AUTHORITY_STATUS and review[\"architect_signoff\"] == expected_architect and review[\"independent_qa_signoff\"] == \"PENDING_NOT_SIGNED\", \"r2 architect freeze signoff binds reviewed unsigned and QA final signoff remains pending\")",
+        "4420": "    semantic_keys = [",
+        "4444": "    non_semantic = {\"authority\", \"r2_baseline_and_authority_transition\", \"revision\", \"candidate_review\", \"governance_boundaries\", \"production_implementation_start\", \"prior_freeze_hold\", \"item_mappings\", \"not_covered\", \"r2_oracle_case_matrix\"}",
+        "4445": "    semantic_keys = [key for key in contract if key not in non_semantic]",
+        "4446": "    projection = {key: contract[key] for key in semantic_keys}",
+        "4447": "    # Normalize the reviewed unsigned status so a metadata-only freeze cannot change semantic identity.",
+        "4448": "    projection[\"status\"] = CANDIDATE_STATUS",
+        "4449": "    projection_sha = hashlib.sha256(json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")).encode()).hexdigest()",
+        "4464": "    require(not_covered[\"independent_qa_signoff\"] == {\"status\": \"PENDING_NOT_SIGNED\", \"independent_qa_required\": True, \"signed\": False, \"claimed_product_pass\": False}, \"independent QA must remain pending/unsigned\")",
+        "4775": "    require(len(projection) == R2_PROJECTION_KEY_COUNT and len(json.dumps(projection, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")).encode()) == R2_PROJECTION_UTF8_BYTES, \"r2 semantic projection key/byte count drift\")",
+        "4776": "    require(projection_sha == R2_SEMANTIC_PROJECTION_SHA256 and review.get(\"r2_semantic_projection_sha256\") == projection_sha, \"r2 semantic projection drift\")",
+        "4777": "    if check_doc:",
+        "4778": "        expected_doc = render(contract)",
+        "4779": "        actual_doc = (ROOT / \"docs/phase1/contract-v2.md\").read_text(encoding=\"utf-8\")",
+        "4780": "        require(actual_doc == expected_doc, \"Markdown drift from authoritative JSON\")",
+        "4781": "        actual_review = (ROOT / \"docs/phase1/contract-v2-candidate-review.md\").read_text(encoding=\"utf-8\")",
+        "4782": "        require(actual_review == render_review(contract), \"candidate review drift from authoritative JSON\")",
+        "4860": "    require(\"x-frozen-authority\" not in schema, \"schema must not carry historical frozen-authority block\")",
+        "4861": "    require(schema.get(\"$schema\") == \"https://json-schema.org/draft/2020-12/schema\", \"schema draft\")",
+        "4862": "    require(AUTHORITY_STATUS in schema.get(\"description\", \"\") and BASELINE_COMMIT in schema.get(\"description\", \"\") and BASELINE_TREE in schema.get(\"description\", \"\") and \"final_authority=true\" in schema.get(\"description\", \"\") and \"freeze confirmation\" in schema.get(\"description\", \"\").lower(), \"schema r2 frozen authority description with pending confirmation\")",
+        "4863": "    require(\"Frozen r2 structural companion\" in schema.get(\"x-authority\", \"\") and \"pending architect hash/scope verification\" in schema.get(\"x-authority\", \"\") and \"independent QA exact-freeze review\" in schema.get(\"x-authority\", \"\"), \"schema r2 authority boundary and pending verification\")",
+        "4864": "    candidate_meta = schema.get(\"x-candidate-authority\", {})",
+        "4865": "    expected_architect = {\"status\": \"APPROVED_FOR_FREEZE_SEMANTIC_SIGNOFF\", \"decision\": \"APPROVED_FOR_FREEZE_AUTHORITATIVE_STATIC_BASELINE\", \"reviewed_candidate_commit\": R2_REVIEWED_CANDIDATE_COMMIT, \"reviewed_candidate_tree\": R2_REVIEWED_CANDIDATE_TREE, \"semantic_projection_sha256\": R2_SEMANTIC_PROJECTION_SHA256, \"approved_date\": \"2026-12-30\", \"approved_counts\": {\"operations\": 14, \"reasons\": 46, \"rows\": 230, \"v1_pairs\": 142}, \"scope\": \"v2.2 r2 static contract, schema, generated docs, renderer and validator/oracle semantics\"}",
+        "4866": "    require(candidate_meta.get(\"contract_status\") == AUTHORITY_STATUS and candidate_meta.get(\"architect_signoff\") == expected_architect and candidate_meta.get(\"independent_qa_signoff\") == \"PENDING_NOT_SIGNED\", \"schema r2 freeze signoff and pending QA metadata\")",
+        "4867": "    require(candidate_meta.get(\"product_pass\") == \"NOT_CLAIMED_NOT_AUTHORIZED\" and candidate_meta.get(\"release_status\") == \"NOT_RELEASED_NOT_AUTHORIZED\" and candidate_meta.get(\"implementation_status\") == \"RUNTIME_MIGRATION_BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW\" and candidate_meta.get(\"production_implementation_start_status\") == \"BLOCKED_PENDING_ARCHITECT_FREEZE_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_REVIEW\" and candidate_meta.get(\"freeze_confirmation_status\") == \"PENDING_ARCHITECT_FINAL_HASH_SCOPE_VERIFICATION_AND_QA_EXACT_FREEZE_OBJECT_REVIEW\", \"schema r2 blocked/product/release/freeze-confirmation metadata\")",
+        "4868": "    require(candidate_meta.get(\"supersedes_historical_commit\") == BASELINE_COMMIT and candidate_meta.get(\"candidate_iteration\") == \"r2-authoritative-freeze-metadata-only\" and candidate_meta.get(\"metadata_only_freeze_commit\") is True and candidate_meta.get(\"semantic_projection_sha256\") == R2_SEMANTIC_PROJECTION_SHA256, \"schema r2 frozen baseline/projection metadata\")",
+        "4869": "    require(candidate_meta.get(\"real_device_write_login_positive_validation\") == \"FROZEN_NOT_AUTHORIZED_NO_GO\" and candidate_meta.get(\"certification\") == \"FROZEN_NOT_AUTHORIZED_NO_GO\" and candidate_meta.get(\"api37_production\") == \"FROZEN_NOT_AUTHORIZED_NO_GO\", \"schema r2 frozen external gates\")",
+        "7496": "    require_true = [contract[\"virgin_key_provisioning_policy\"][\"reuses_or_opens_proof_bound_upgrade_journal\"] is False, contract[\"device_identity_policy\"][\"installation_identity_key\"][\"commitment_lifecycle\"][\"provisioning_transaction\"][\"virgin_only\"] is False, contract[\"identifier_and_path_policy\"][\"path_derivation\"][\"current_pair_pointer\"] == \"intents/.pairs/<validated-intent-uuid>.current.json\", contract[\"recoverable_migration_transition_policy\"][\"terminal_role_matrix\"][\"ACTIVE_SWITCHED\"][\"pending_only_success\"] is False, contract[\"fact_id_index_persistence_policy\"][\"uniqueness_scope\"].startswith(\"One global slot per fact_id\"), contract[\"production_trust_composition_policy\"][\"independent_of_state_root\"] is True and contract[\"production_trust_composition_policy\"][\"not_present_in_virgin_state_root\"] is True, contract[\"qa_runtime_cfc731_failure_absorption\"][\"observed_matrix\"] == {\"PASS\": 41, \"FAIL\": 45, \"BLOCKED\": 7, \"NOT_RUN\": 0}, len(contract[\"qa_runtime_cfc731_failure_absorption\"][\"blocked_preserved\"]) == 7, contract[\"authority\"][\"final_authority\"] is True and contract[\"revision\"][\"unsigned\"] is False]",
+        "7497": "    ok(f\"Item186/f0f-HOLD model A-C closure policies installed ({len(require_true)} assertions)\", lambda: None if all(require_true) else False)"
+      }
+    }
+  },
+  "b2_generated_text_and_false_green": {
+    "baseline_exact_shadow": {
+      "renderer": {
+        "id": "exact_renderer_check",
+        "command": "py tools/render_contract_v2_doc.py --check",
+        "cwd_role": "<exact-shadow>",
+        "returncode": 0,
+        "stdout": "contract-v2.md matches generated output\r\ncontract-v2-candidate-review.md matches generated output\r\n",
+        "stderr": "",
+        "stdout_sha256": "1f370ef78235f223a6ecb9603ce601134c00a0357d692cbf3e7d900de89f651d",
+        "stdout_bytes": 99,
+        "stdout_lines": 2
+      },
+      "validator": {
+        "id": "exact_validator",
+        "command": "py tools/validate_contract_v2.py",
+        "cwd_role": "<exact-shadow>",
+        "returncode": 0,
+        "stdout": "VALIDATION_OK {\"independent_qa\": \"PENDING_NOT_SIGNED\", \"operations\": 14, \"reasons\": 46, \"rows\": 230, \"semantic_projection_sha256\": \"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f\", \"status\": \"APPROVED_FROZEN_AUTHORITATIVE\", \"v1_hash_mode\": \"CANONICAL_ARCHIVE_RAW_LF_GATE\", \"v1_pairs\": 142}\r\nV1_CANONICAL_AUTHORITY_SHA256 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e\r\nV1_CANONICAL_RAW_LF_GATE_OK 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e\r\nMARKDOWN_REPRODUCIBLE_OK docs/phase1/contract-v2.md\r\n",
+        "stderr": "",
+        "stdout_sha256": "fe262cfa8de990bf65c90990c9bae78933169796656b957823e2e07aa6955778",
+        "stdout_bytes": 552,
+        "stdout_lines": 4
+      },
+      "selftest": {
+        "id": "exact_selftest",
+        "command": "py tools/validate_contract_v2.py --self-test",
+        "cwd_role": "<exact-shadow>",
+        "returncode": 0,
+        "stderr": "",
+        "parsed": {
+          "stdout_sha256": "0252b5b50382896d8e85d9d77bffafb3489fb3dd0a6e557de68c589facb84818",
+          "stdout_bytes": 251623,
+          "stdout_lines": 1310,
+          "pass_rows": 1303,
+          "parsed_names": 1303,
+          "unique_names": 1303,
+          "malformed_pass_rows": 0,
+          "in_memory_scoped_names": 371,
+          "run_level_names": 932,
+          "last_line": "SELF_TESTS_OK 1303/1303",
+          "tail": [
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index actual per-domain slot instead of global fact_id slot rejected | expected=actual global slot differs from entry fact_id | observed=opaque fact index actual global slot differs from entry fact_id",
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal per-domain entry_ref rejected | expected=r2 journal revision closed schema invalid | observed=r2 journal revision closed schema invalid missing=[] extra=[] bad_props=['entry_ref'] bad_all=[]",
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal entry_ref for another fact UUID rejected | expected=fact index entry_ref/actual slot must bind exact global fact_id slot | observed=fact index entry_ref/actual slot must bind exact global fact_id slot",
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 cfc absorption matrix derived from per-ID classification without hardcoded 45/0 | expected=ACCEPT_OK | observed=ACCEPT_OK",
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 classification mutation changes derived coverage count | expected=ACCEPT_OK | observed=ACCEPT_OK",
+            "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY Item186/f0f-HOLD model A-C closure policies installed (9 assertions) | expected=ACCEPT_OK | observed=ACCEPT_OK",
+            "SELF_TEST_LABEL_ACCOUNTING_OK total=1303 unique=1303 name_set_sha256=eb4567ff3b193b30617f4fec5024d3f63b615829581ffd2206cd4be9b4f3f7ea individually_prefixed=371 run_level_scope_only=932 8365602a=1301+2=1303,absent=2, 9f93c5f8=1299+4=1303,absent=2, 014a8345=1295+8=1303,absent=2, 9d6c0f3f=1285+18=1303,absent=2, a862c4c3=1266+37=1303,absent=3, 0150f6c6=1240+63=1303,absent=2, f87a2f5e=1135+168=1303,absent=32, 589c90e8=1094+209=1303,absent=12, 99d9b0f2=1072+231=1303,absent=21, 01203b15=1034+269=1303,absent=18, b96653c0=955+348=1303,absent=16, f0f219ed=879+424=1303,absent=82, 5b650c91=845+458=1303,absent=15 negative_guards=4",
+            "SELF_TESTS_OK 1303/1303"
+          ]
+        }
+      }
+    },
+    "renderer_hardcoding": {
+      "contract_doc_status_line": 37,
+      "contract_doc_hardcoded_false_line": 40,
+      "review_unsigned_title_line": 441,
+      "review_hardcoded_false_line": 443,
+      "review_current_unsigned_only_line": 495
+    },
+    "validator_self_comparison": {
+      "import": 22,
+      "expected_doc_computed_from_same_renderer": [
+        4778
+      ],
+      "actual_doc_equals_expected": [
+        4779,
+        4780
+      ],
+      "review_equals_same_renderer_review": [
+        4781,
+        4782
+      ]
+    },
+    "schema_title_annotation_ignored_by_instance_checker": {
+      "checker_relevant_keywords": [
+        211,
+        212,
+        213,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225
+      ],
+      "validate_schema_checks_description_and_x_authority_but_not_title": [
+        4861,
+        4862,
+        4863,
+        4864,
+        4865,
+        4866,
+        4867,
+        4868,
+        4869
+      ]
+    },
+    "probe_schema_title_contradiction": {
+      "mutation": "Only isolated shadow copy schema.title replaced; exact shadow untouched.",
+      "original_title": "AdbFlow v2.2 r2 unsigned candidate envelope and versioned device-reference records",
+      "probe_title": "QA PROBE CONTRADICTION: unsigned candidate envelope; final_authority=false; authoritative_runtime_contract=false; UNSIGNED; 不得冻结",
+      "renderer": {
+        "id": "schema_title_contradiction_renderer",
+        "command": "py tools/render_contract_v2_doc.py --check",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 0,
+        "stdout": "contract-v2.md matches generated output\r\ncontract-v2-candidate-review.md matches generated output\r\n",
+        "stderr": "",
+        "stdout_sha256": "1f370ef78235f223a6ecb9603ce601134c00a0357d692cbf3e7d900de89f651d",
+        "stdout_bytes": 99,
+        "stdout_lines": 2
+      },
+      "validator": {
+        "id": "schema_title_contradiction_validator",
+        "command": "py tools/validate_contract_v2.py",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 0,
+        "stdout": "VALIDATION_OK {\"independent_qa\": \"PENDING_NOT_SIGNED\", \"operations\": 14, \"reasons\": 46, \"rows\": 230, \"semantic_projection_sha256\": \"d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f\", \"status\": \"APPROVED_FROZEN_AUTHORITATIVE\", \"v1_hash_mode\": \"CANONICAL_ARCHIVE_RAW_LF_GATE\", \"v1_pairs\": 142}\r\nV1_CANONICAL_AUTHORITY_SHA256 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e\r\nV1_CANONICAL_RAW_LF_GATE_OK 3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e\r\nMARKDOWN_REPRODUCIBLE_OK docs/phase1/contract-v2.md\r\n",
+        "stderr": "",
+        "stdout_sha256": "fe262cfa8de990bf65c90990c9bae78933169796656b957823e2e07aa6955778",
+        "stdout_bytes": 552,
+        "stdout_lines": 4
+      },
+      "finding": "Contradictory schema title accepted with rc=0; validator never asserts schema.title against live governance metadata."
+    },
+    "probe_partial_truthful_doc": {
+      "mutation": "Only isolated shadow copy docs/phase1/contract-v2.md changed final_authority=false to true and authoritative_runtime_contract=false to true; no renderer change.",
+      "original_doc_sha256": "2813b4773a78bb7578872fc356cff47b4765972f1129e7d0d428982727be6109",
+      "mutated_doc_sha256": "bf0e4a1904b079569f2a0494becdc62cd7fd209de2332f07ccb9c93a47078066",
+      "renderer": {
+        "id": "truthful_doc_renderer",
+        "command": "py tools/render_contract_v2_doc.py --check",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 1,
+        "stdout": "contract-v2.md is stale; regenerate with tools/render_contract_v2_doc.py\r\n",
+        "stderr": "",
+        "stdout_sha256": "e53f8229ada5e568f96a686eccf54ac0ad12d8011d3a9af550e1735ed33682de",
+        "stdout_bytes": 74,
+        "stdout_lines": 1
+      },
+      "validator": {
+        "id": "truthful_doc_validator",
+        "command": "py tools/validate_contract_v2.py",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-truthful-doc\\tools\\validate_contract_v2.py\", line 7607, in <module>\r\n    raise SystemExit(main())\r\n                     ~~~~^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-truthful-doc\\tools\\validate_contract_v2.py\", line 7575, in main\r\n    summary = validate_catalog(contract, schema, v1, check_doc=True)\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-truthful-doc\\tools\\validate_contract_v2.py\", line 4780, in validate_catalog\r\n    require(actual_doc == expected_doc, \"Markdown drift from authoritative JSON\")\r\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-truthful-doc\\tools\\validate_contract_v2.py\", line 31, in require\r\n    raise ContractError(message)\r\nContractError: Markdown drift from authoritative JSON\r\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_lines": 0
+      },
+      "finding": "Truth-aligned generated text is rejected because it differs from the unchanged old renderer output. Self-comparison enforces the stale prose."
+    },
+    "probe_unsigned_true_rejected": {
+      "mutation": "Only isolated shadow copy revision.unsigned changed false to true; no cryptographic object changed.",
+      "validator": {
+        "id": "cryptographic_truth_unsigned_true_validator",
+        "command": "py tools/validate_contract_v2.py",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-unsigned-true\\tools\\validate_contract_v2.py\", line 7607, in <module>\r\n    raise SystemExit(main())\r\n                     ~~~~^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-unsigned-true\\tools\\validate_contract_v2.py\", line 7575, in main\r\n    summary = validate_catalog(contract, schema, v1, check_doc=True)\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-unsigned-true\\tools\\validate_contract_v2.py\", line 4401, in validate_catalog\r\n    require(revision[\"candidate_status\"] == AUTHORITY_STATUS and revision[\"unsigned\"] is False and revision[\"metadata_only_freeze_commit\"] is True, \"r2 frozen metadata-only revision identity\")\r\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-unsigned-true\\tools\\validate_contract_v2.py\", line 31, in require\r\n    raise ContractError(message)\r\nContractError: r2 frozen metadata-only revision identity\r\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_lines": 0
+      },
+      "finding": "Validator insists on unsigned=false for this metadata-only freeze, contradicting actual unsigned Git objects."
+    },
+    "probe_architect_signed_false_added_rejected": {
+      "mutation": "Only isolated shadow copy architect_signoff.signed=false added.",
+      "validator": {
+        "id": "architect_signed_false_added_validator",
+        "command": "py tools/validate_contract_v2.py",
+        "cwd_role": "<audit-temp-probe>",
+        "returncode": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-architect-signed-false\\tools\\validate_contract_v2.py\", line 7607, in <module>\r\n    raise SystemExit(main())\r\n                     ~~~~^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-architect-signed-false\\tools\\validate_contract_v2.py\", line 7575, in main\r\n    summary = validate_catalog(contract, schema, v1, check_doc=True)\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-architect-signed-false\\tools\\validate_contract_v2.py\", line 4407, in validate_catalog\r\n    require(review[\"candidate_status\"] == AUTHORITY_STATUS and review[\"architect_signoff\"] == expected_architect and review[\"independent_qa_signoff\"] == \"PENDING_NOT_SIGNED\", \"r2 architect freeze signoff binds reviewed unsigned and QA final signoff remains pending\")\r\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\admin38\\AppData\\Local\\Temp\\adbflow-qa-hold-9b702281-audit-a8s21g75\\probe-architect-signed-false\\tools\\validate_contract_v2.py\", line 31, in require\r\n    raise ContractError(message)\r\nContractError: r2 architect freeze signoff binds reviewed unsigned and QA final signoff remains pending\r\n",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stdout_lines": 0
+      },
+      "finding": "Exact expected signoff dictionary rejects the removed signed field even when explicitly false."
+    },
+    "selftest_limit": "rc=0 and 1303/1303 in_memory rows only exercise implementation/model consistency and the validator's own assertions; they do not compare governance prose with cryptographic facts or authority truth."
+  },
+  "dual_projection": {
+    "algorithm": "See method.projection_algorithm; calculated without importing validator code.",
+    "live_raw": {
+      "status": "APPROVED_FROZEN_AUTHORITATIVE",
+      "key_count": 102,
+      "canonical_utf8_bytes": 597386,
+      "sha256": "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d",
+      "key_order_sha256": "752cf550a7aff968a043bf57f61d69dca2e84e1fde178dc1b07ec93f03aa4d59"
+    },
+    "reviewed_normalized": {
+      "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "key_count": 102,
+      "canonical_utf8_bytes": 597392,
+      "sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+      "normalization_rule": "Replace only top-level semantic projection status APPROVED_FROZEN_AUTHORITATIVE with CANDIDATE_PENDING_ARCHITECT_SIGNOFF."
+    },
+    "comparison": {
+      "same_key_set_and_order": true,
+      "differing_keys": [
+        "status"
+      ],
+      "identical_other_key_count": 101,
+      "status_only_canonical_bytes_equal": true,
+      "without_status_key_count": 101,
+      "without_status_canonical_bytes": 597345,
+      "without_status_sha256": "39be17c4c3a7b78072047878430b2f0f210d073f8158618c235237856e14adc0",
+      "full_bytes_delta_normalized_minus_raw": 6,
+      "raw_status_utf8_bytes": 29,
+      "normalized_status_utf8_bytes": 35
+    },
+    "reviewed_parent_actual": {
+      "commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+      "status": "CANDIDATE_PENDING_ARCHITECT_SIGNOFF",
+      "key_count": 102,
+      "canonical_utf8_bytes": 597392,
+      "sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+      "equals_freeze_normalized": true,
+      "equals_freeze_raw": false
+    },
+    "identity_interpretation": "d5d3b803...370f is reviewed-parent semantic identity and the normalized reviewed projection. It is not the raw live projection of freeze object 9b702281. Raw live projection is 76531e1d...c2b2d."
+  },
+  "selftest_name_accounting": {
+    "freeze_9b702281": {
+      "stdout_sha256": "0252b5b50382896d8e85d9d77bffafb3489fb3dd0a6e557de68c589facb84818",
+      "stdout_bytes": 251623,
+      "stdout_lines": 1310,
+      "pass_rows": 1303,
+      "parsed_names": 1303,
+      "unique_names": 1303,
+      "malformed_pass_rows": 0,
+      "in_memory_scoped_names": 371,
+      "run_level_names": 932,
+      "last_line": "SELF_TESTS_OK 1303/1303",
+      "tail": [
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index actual per-domain slot instead of global fact_id slot rejected | expected=actual global slot differs from entry fact_id | observed=opaque fact index actual global slot differs from entry fact_id",
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal per-domain entry_ref rejected | expected=r2 journal revision closed schema invalid | observed=r2 journal revision closed schema invalid missing=[] extra=[] bad_props=['entry_ref'] bad_all=[]",
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal entry_ref for another fact UUID rejected | expected=fact index entry_ref/actual slot must bind exact global fact_id slot | observed=fact index entry_ref/actual slot must bind exact global fact_id slot",
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 cfc absorption matrix derived from per-ID classification without hardcoded 45/0 | expected=ACCEPT_OK | observed=ACCEPT_OK",
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 classification mutation changes derived coverage count | expected=ACCEPT_OK | observed=ACCEPT_OK",
+        "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY Item186/f0f-HOLD model A-C closure policies installed (9 assertions) | expected=ACCEPT_OK | observed=ACCEPT_OK",
+        "SELF_TEST_LABEL_ACCOUNTING_OK total=1303 unique=1303 name_set_sha256=eb4567ff3b193b30617f4fec5024d3f63b615829581ffd2206cd4be9b4f3f7ea individually_prefixed=371 run_level_scope_only=932 8365602a=1301+2=1303,absent=2, 9f93c5f8=1299+4=1303,absent=2, 014a8345=1295+8=1303,absent=2, 9d6c0f3f=1285+18=1303,absent=2, a862c4c3=1266+37=1303,absent=3, 0150f6c6=1240+63=1303,absent=2, f87a2f5e=1135+168=1303,absent=32, 589c90e8=1094+209=1303,absent=12, 99d9b0f2=1072+231=1303,absent=21, 01203b15=1034+269=1303,absent=18, b96653c0=955+348=1303,absent=16, f0f219ed=879+424=1303,absent=82, 5b650c91=845+458=1303,absent=15 negative_guards=4",
+        "SELF_TESTS_OK 1303/1303"
+      ]
+    },
+    "parent_8365602a_historical": {
+      "archive": {
+        "commit": "8365602a2fdf741b31038403c5db5ed904f69027",
+        "archive_bytes": 3328000,
+        "archive_sha256": "02e7594a33293c81a72ae3805fe4bf66edc7a0317e4731e46fd594dade1a8e73"
+      },
+      "returncode": 0,
+      "stderr": "",
+      "parsed": {
+        "stdout_sha256": "3731d6cc4ac862aab762b85f5814aeb439ec75631344f7083a61ff14d24a4da5",
+        "stdout_bytes": 251542,
+        "stdout_lines": 1310,
+        "pass_rows": 1303,
+        "parsed_names": 1303,
+        "unique_names": 1303,
+        "malformed_pass_rows": 0,
+        "in_memory_scoped_names": 371,
+        "run_level_names": 932,
+        "last_line": "SELF_TESTS_OK 1303/1303",
+        "tail": [
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index actual per-domain slot instead of global fact_id slot rejected | expected=actual global slot differs from entry fact_id | observed=opaque fact index actual global slot differs from entry fact_id",
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal per-domain entry_ref rejected | expected=r2 journal revision closed schema invalid | observed=r2 journal revision closed schema invalid missing=[] extra=[] bad_props=['entry_ref'] bad_all=[]",
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY BC11 fact-index journal entry_ref for another fact UUID rejected | expected=fact index entry_ref/actual slot must bind exact global fact_id slot | observed=fact index entry_ref/actual slot must bind exact global fact_id slot",
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 cfc absorption matrix derived from per-ID classification without hardcoded 45/0 | expected=ACCEPT_OK | observed=ACCEPT_OK",
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY P1-10 classification mutation changes derived coverage count | expected=ACCEPT_OK | observed=ACCEPT_OK",
+          "SELF_TEST PASS IN_MEMORY_CONTRACT_ORACLE_ONLY Item186/f0f-HOLD model A-C closure policies installed (9 assertions) | expected=ACCEPT_OK | observed=ACCEPT_OK",
+          "SELF_TEST_LABEL_ACCOUNTING_OK total=1303 unique=1303 name_set_sha256=315407fc76a41d71f3df0eea3e003e2175db6e2232675aa31a923bbd4731d53b individually_prefixed=371 run_level_scope_only=932 9f93c5f8=1301+2=1303,absent=0, 014a8345=1297+6=1303,absent=0, 9d6c0f3f=1287+16=1303,absent=0, a862c4c3=1268+35=1303,absent=1, 0150f6c6=1242+61=1303,absent=0, f87a2f5e=1137+166=1303,absent=30, 589c90e8=1096+207=1303,absent=10, 99d9b0f2=1074+229=1303,absent=19, 01203b15=1036+267=1303,absent=16, b96653c0=957+346=1303,absent=14, f0f219ed=881+422=1303,absent=80, 5b650c91=845+458=1303,absent=15 negative_guards=4",
+          "SELF_TESTS_OK 1303/1303"
+        ]
+      }
+    },
+    "common_names": 1301,
+    "freeze_only_names": [
+      "frozen authority downgraded to unsigned candidate rejected",
+      "frozen authority final_authority=false rejected"
+    ],
+    "parent_only_names": [
+      "candidate final authority true rejected",
+      "candidate status upgraded to frozen authority without sign/freeze rejected"
+    ],
+    "finding": "Current rc0 count/name accounting is not evidence of governance truth. Any corrected object must add truthfulness/negative cases and report resulting names/count/hash honestly rather than keeping historical totals."
+  },
+  "historical_qa_artifacts": {
+    "start_head": "df8dd6ee9ee555768d3b13a6856454ce171c1356",
+    "paths_preserved_unchanged": [
+      "docs/qa/phase1-v2-hardened-r2-authoritative-freeze-9b70228-review.md",
+      "docs/qa/evidence/phase1-v2-hardened-r2-authoritative-freeze-9b70228-review.json"
+    ],
+    "sha256": {
+      "docs/qa/phase1-v2-hardened-r2-authoritative-freeze-9b70228-review.md": "c875f0b95977ae10c5a7889d5b2cfcf62b8c6fec0e9634d507d409d9e1385714",
+      "docs/qa/evidence/phase1-v2-hardened-r2-authoritative-freeze-9b70228-review.json": "5552494f292ff0c657327d3600b5a834c31bacf426626c0adec3e33c62cdd5a4"
+    },
+    "prior_review_id": "QA-ADBFLOW-FREEZE-9B702281",
+    "prior_decision": "FREEZE_METADATA_AUTHORITY_TAG_EVIDENCE_ACCEPTABLE_FOR_ARCHITECT_FINAL_CONFIRMATION",
+    "superseding_scope_limit": "The prior acceptance is retained only as history of the exact 9b702281 metadata/tag/archive/static-tool checks. It is not freeze confirmation and cannot authorize runtime migration."
+  },
+  "required_corrections": {
+    "B1": [
+      "For unsigned Git commit/tag objects set revision.unsigned=true and add an unambiguous cryptographic status such as cryptographically_signed=false.",
+      "Represent governance approval in a separate field with an explicit namespace/semantics; it must never overwrite cryptographic signature state.",
+      "Keep independent_qa_signoff PENDING_NOT_SIGNED and signed=false until QA actually signs."
+    ],
+    "B2": [
+      "Choose one truth-consistent frozen mode: make renderer generate FROZEN AUTHORITATIVE prose from live metadata/status, or keep unsigned prose and make schema.title/description/x-authority/live governance agree.",
+      "In freeze mode add validator truthfulness assertions rejecting contrary final_authority=false, authoritative_runtime_contract=false, UNSIGNED, 不得冻结, re-sign/re-freeze wording, and mismatched schema title/metadata/live status.",
+      "Do not rely only on actual_doc == render(contract) using the same stale renderer. Add mutation/negative probes for authority/signature/title/prose contradictions and update selftest names/count/hash transparently.",
+      "Publish raw and normalized projections with explicit normalization rule in contract/schema/docs rather than only inside validator; preserve an independent exact check of live status."
+    ],
+    "governance_process": "Do not rewrite 9b702281 or its tag. Produce a new corrected governance commit from the proper governance flow and a new tag."
+  },
+  "boundaries": {
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_runtime_scope_required_statement": "Owner runtime scope remains only A74 real/19 untested; B simulated withdrawal must not be rewritten; cfc, product, real-device, and API37 remain frozen.",
+    "runtime_scope_matches_inside_contract": [],
+    "note": "A74/19 and B simulated-withdrawal wording is a retained QA/Owner boundary from the task; those exact tokens are not present in contract_v2.json. This addendum does not rewrite or reinterpret that boundary."
+  }
+}
