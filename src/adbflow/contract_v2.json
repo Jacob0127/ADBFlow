@@ -11268,7 +11268,7 @@
       "honest_derived_static_coverage_classification"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "925cc1174814e249678035f76c6ea82a31fed241f2c0194679a85f1f67052f48",
+    "r2_semantic_projection_sha256": "4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -11285,7 +11285,7 @@
       ]
     },
     "r2_semantic_projection_key_count": 102,
-    "r2_semantic_projection_utf8_bytes": 594058,
+    "r2_semantic_projection_utf8_bytes": 595648,
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a"
   },
   "installation_key_commitment_schema": {
@@ -17269,7 +17269,7 @@
     "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "independent_qa_signoff": "PENDING_NOT_SUBMITTED",
     "final_integrated_g1_g2": "NOT_CLAIMED",
-    "r2_semantic_projection_sha256": "925cc1174814e249678035f76c6ea82a31fed241f2c0194679a85f1f67052f48"
+    "r2_semantic_projection_sha256": "4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa"
   },
   "r2_baseline_and_authority_transition": {
     "baseline_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
@@ -20075,7 +20075,16 @@
       }
     ],
     "x-access-boundary": "Protected internal only. Raw K, serial, canonical key and target values are forbidden. One pair-generation commit pointer makes complete old or new pair visible; mixed halves are never healthy.",
-    "x-create-rollback-raw-closure": "CREATE pre-Popen ROLLBACK_REQUIRED and ROLLED_BACK must match the exact step/role/presence/raw pin set at every crash cut, including ABSENT pending/locator steps; closure checks are never skipped merely because pending is absent."
+    "x-create-rollback-raw-closure": "CREATE pre-Popen ROLLBACK_REQUIRED and ROLLED_BACK must match the exact step/role/presence/raw pin set at every crash cut, including ABSENT pending/locator steps; closure checks are never skipped merely because pending is absent.",
+    "x-observed-ref-closure": {
+      "allowed_refs": "exact union of planned_old_outputs and planned_new_outputs output_ref values",
+      "unknown_ref_rule": "FAIL_CLOSED_UNKNOWN_RESIDUAL_OUTPUT_REF",
+      "absent_representation": [
+        "explicit null for planned ref",
+        "omit planned absent ref"
+      ],
+      "create_rollback_old_observed": "REQUIRED_SEPARATE_IMMUTABLE_ORIGINAL_RAW_MAP"
+    }
   },
   "planned_journal_revision_policy": {
     "policy_id": "R2_PLAN_BEFORE_OUTPUT_IMMUTABLE_REVISION_CHAIN",
@@ -21160,8 +21169,11 @@
       "create_rollback_pending_cleared_arbitrary_locator_reshape",
       "create_rollback_locator_clear_arbitrary_locator_reshape",
       "create_rollback_locator_cleared_residual_locator",
-      "create_rollback_facts_verified_residual_manifest"
-    ]
+      "create_rollback_facts_verified_residual_manifest",
+      "create_rollback_extra_observed_rogue_ref_at_each_cut",
+      "create_rollback_omitted_old_observed_fallback"
+    ],
+    "planned_transition_observed_ref_closure": "Every caller supplied observed mapping, and old_observed when separate, is a closed projection over the journal planned old/new output refs. Any extra rogue, unpinned residual, arbitrary path or role ref fails closed before value checks. A planned ABSENT ref may be explicitly None or legally omitted; both express absence. CREATE rollback requires a separate mandatory old_observed map of immutable original raw state; omission cannot fall back to current observed state."
   },
   "read_key_independence_and_health_policy": {
     "policy_id": "R2_KEY_INDEPENDENT_READ_ONLY_LIST_AND_LIVE_LOCATOR_HEALTH",
@@ -21740,7 +21752,8 @@
       "flush_short_write_power_loss": "Static oracle pins full raw roles and planned directory flush ordering; it does not execute FlushFileBuffers, short writes, kill or power cut.",
       "public_envelope_H_MIG_002": "Missing-confirmation behavior is directly tested at oracle_ordinary_locator_cleanup and its closed actor/journal schema. Full public v2 CLI/API envelope execution for H-MIG-002 is NOT_RUN in this static validator and remains runtime/authorized-entry evidence."
     },
-    "strict_self_test_acceptance_sink": "The positive ACCEPT_OK marker is matched by exact equality in both classic record/expect_ok and r2 rec/ok sinks. Only callback None or boolean True is accepted; False, zero, the string ACCEPT_OK and arbitrary objects encode to a rejection without the marker and fail. Negative guards may continue to use expected substring diagnostics."
+    "strict_self_test_acceptance_sink": "The positive ACCEPT_OK marker is matched by exact equality in both classic record/expect_ok and r2 rec/ok sinks. Only callback None or boolean True is accepted; False, zero, the string ACCEPT_OK and arbitrary objects encode to a rejection without the marker and fail. Negative guards may continue to use expected substring diagnostics.",
+    "strict_self_test_negative_guard": "The positive ACCEPT_OK marker matches by exact equality. Rejected values always use fixed NON_BOOLEAN encoding with safe repr fallback, independent of hostile class names or __repr__. Negative guards accept diagnostic substrings only from exact ContractError; builtin exception expectations match exact exception class, so synthetic TypeError messages cannot satisfy diagnostic guards."
   },
   "qa_runtime_cfc731_failure_absorption": {
     "source_report": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/runtime-candidate-cfc731c9-report.md",
@@ -21942,7 +21955,7 @@
         "CONTRACT_GAP": 4,
         "RUNTIME_ONLY_PENDING": 7
       },
-      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and direct positive and negative regressions; policy prose alone counts as zero coverage. The strict ACCEPT_OK sink now matches exactly and is regression-tested. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008 and authority-dependent recovery execution for F-DUR-013 remain CONTRACT_GAP for the authorized runtime protected component; the static recovery phase/order/crash-cut model is direct-tested but real protected recovery remains runtime evidence.",
+      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and direct positive and negative regressions; policy prose alone counts as zero coverage. Positive ACCEPT_OK matches exactly and negative guards cannot be satisfied by synthetic builtin diagnostic text. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008 and authority-dependent recovery execution for F-DUR-013 remain CONTRACT_GAP for the authorized runtime protected component; the static recovery phase/order/crash-cut/observed-ref model is direct-tested but real protected recovery and immutable revision storage remain runtime obligations.",
       "per_fail_id_static_mapping": {
         "A-KEY-001": "virgin_key_provisioning_policy closed per-phase output role matrix + _test_only_oracle_virgin_key_provisioning_state unknown/wrong-phase/leak role rejection across every phase",
         "A-KEY-003": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
@@ -21975,7 +21988,7 @@
         "F-DUR-009": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_planned_transition migration/native/cleanup recovery models",
         "F-DUR-010": "migration planned consumption-before-journal ordering + _test_only_oracle_migration_journal_pins",
         "F-DUR-013": "virgin/migration/native/cleanup recovery oracle matrices",
-        "F-DUR-014": "oracle_migration_rollback_matrix + CREATE pre-Popen exact intermediate role/raw state negatives + explicit protected rollback step raw-pin walk",
+        "F-DUR-014": "oracle_migration_rollback_matrix + CREATE pre-Popen exact intermediate role/raw state negatives + observed/old_observed planned-ref set closure rejecting rogue residuals + mandatory separate original old_observed + explicit protected rollback step raw-pin walk",
         "G-BOOT-002": "oracle_frozen_90c_pending vs oracle_dev_v2_contract_pending + bootstrap direct dev2 rejection",
         "G-BOOT-007": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume immutable revision pins + private _test_only_oracle_bootstrap_expected_artifacts raw verification",
         "G-BOOT-008": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume interrupted pairing/active clear recovery",

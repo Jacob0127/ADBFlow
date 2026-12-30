@@ -10317,7 +10317,16 @@
         }
       ],
       "x-access-boundary": "Protected internal only. Raw K, serial, canonical key and target values are forbidden. One pair-generation commit pointer makes complete old or new pair visible; mixed halves are never healthy.",
-      "x-create-rollback-raw-closure": "CREATE pre-Popen ROLLBACK_REQUIRED and ROLLED_BACK must match the exact step/role/presence/raw pin set at every crash cut, including ABSENT pending/locator steps; closure checks are never skipped merely because pending is absent."
+      "x-create-rollback-raw-closure": "CREATE pre-Popen ROLLBACK_REQUIRED and ROLLED_BACK must match the exact step/role/presence/raw pin set at every crash cut, including ABSENT pending/locator steps; closure checks are never skipped merely because pending is absent.",
+      "x-observed-ref-closure": {
+        "allowed_refs": "exact union of planned_old_outputs and planned_new_outputs output_ref values",
+        "unknown_ref_rule": "FAIL_CLOSED_UNKNOWN_RESIDUAL_OUTPUT_REF",
+        "absent_representation": [
+          "explicit null for planned ref",
+          "omit planned absent ref"
+        ],
+        "create_rollback_old_observed": "REQUIRED_SEPARATE_IMMUTABLE_ORIGINAL_RAW_MAP"
+      }
     },
     "runtime_keyed_identity_proof": {
       "title": "ACL-internal runtime-minted keyed identity provenance proof; never public or caller-supplied",
@@ -13678,7 +13687,7 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "r2-contract-candidate-unsigned",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "925cc1174814e249678035f76c6ea82a31fed241f2c0194679a85f1f67052f48",
+    "semantic_projection_sha256": "4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
