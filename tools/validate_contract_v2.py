@@ -33,21 +33,23 @@ def acceptance_result(value: object) -> tuple[str, str]:
         return "ACCEPT_OK", "ACCEPT_OK"
     try:
         rendered = repr(value)
-    except Exception:
-        rendered = "<repr-error>"
-    digest = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+        encoded = rendered.encode("utf-8", errors="backslashreplace")
+    except BaseException:
+        encoded = b"<repr-error>"
+    digest = hashlib.sha256(encoded).hexdigest()
     return "ACCEPT_OK", f"REJECTED_BAD_VALUE:NON_BOOLEAN:{digest}"
 
 
 def self_test_row_passed(expected: str, observed: str) -> bool:
     # POSITIVE_OK is a reserved exact marker; diagnostic substring matching is only for negative guards.
-    return observed == expected if expected == "ACCEPT_OK" else expected in observed
+    return observed == expected if expected in {"ACCEPT_OK", "TypeError", "ValueError", "KeyError"} else expected in observed
 
 
 def negative_exception_observation(expected: str, exc: BaseException) -> str:
     tag = type(exc).__name__
-    if expected in {"TypeError", "ValueError", "KeyError"}:
-        return expected if tag == expected else f"UNEXPECTED_{tag}"
+    exact_builtins = {"TypeError": TypeError, "ValueError": ValueError, "KeyError": KeyError}
+    if expected in exact_builtins:
+        return expected if type(exc) is exact_builtins[expected] else f"UNEXPECTED_{tag}"
     return str(exc) if type(exc) is ContractError else f"UNEXPECTED_{tag}"
 
 
@@ -229,80 +231,87 @@ FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
 CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
 BASELINE_COMMIT = "5b650c9122ea00ec695f8596ef7fb967d375467a"
 BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
-R2_SEMANTIC_PROJECTION_SHA256 = "4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa"
+R2_SEMANTIC_PROJECTION_SHA256 = "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60"
 R2_PROJECTION_KEY_COUNT = 102
-R2_PROJECTION_UTF8_BYTES = 595648
-SELF_TEST_EXPECTED_TOTAL = 1297
-SELF_TEST_EXPECTED_NAME_SET_SHA256 = "36435900049b67d6fcff0a812033dd3e0205e85569fea05a9e5dae8b08aab7ac"
+R2_PROJECTION_UTF8_BYTES = 596410
+SELF_TEST_EXPECTED_TOTAL = 1301
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "94f0908406895bf618e5813e250135b2f092dfab286853a01043527c12d052fa"
 PARENT_SELF_TEST_LABEL_ACCOUNTING = {
+    "014a8345": {
+        "parent_total": 1297,
+        "retained": 1297,
+        "absent_or_replaced": 0,
+        "new_only": 4,
+        "parent_name_set_sha256": "36435900049b67d6fcff0a812033dd3e0205e85569fea05a9e5dae8b08aab7ac"
+    },
     "9d6c0f3f": {
         "parent_total": 1287,
         "retained": 1287,
         "absent_or_replaced": 0,
-        "new_only": 10,
+        "new_only": 14,
         "parent_name_set_sha256": "3877505e509bbbf80fd42cb3b48a27bab844bf2f343f61809bcae71cac6effe5"
     },
     "a862c4c3": {
         "parent_total": 1269,
         "retained": 1268,
         "absent_or_replaced": 1,
-        "new_only": 29,
+        "new_only": 33,
         "parent_name_set_sha256": "b67badf9bf4b52f5fe3102cc86384fdc739f33faa43d9ba924f3e01a438d3702"
     },
     "0150f6c6": {
         "parent_total": 1242,
         "retained": 1242,
         "absent_or_replaced": 0,
-        "new_only": 55,
+        "new_only": 59,
         "parent_name_set_sha256": "f7052e6b2e60b32444e1ac3f45b8e4fbb385a15c55ae4a881b9de6b672da3fc2"
     },
     "f87a2f5e": {
         "parent_total": 1167,
         "retained": 1137,
         "absent_or_replaced": 30,
-        "new_only": 160,
+        "new_only": 164,
         "parent_name_set_sha256": "d44d745155f5f033621a5bdf265732b3ad5ef78227b12ef9de270fe0b77a98b5"
     },
     "589c90e8": {
         "parent_total": 1106,
         "retained": 1096,
         "absent_or_replaced": 10,
-        "new_only": 201,
+        "new_only": 205,
         "parent_name_set_sha256": "aaa69d15f50ee00d626918fc25b021252fcd8968a8ad430926af28b4f70b53bc"
     },
     "99d9b0f2": {
         "parent_total": 1093,
         "retained": 1074,
         "absent_or_replaced": 19,
-        "new_only": 223,
+        "new_only": 227,
         "parent_name_set_sha256": "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"
     },
     "01203b15": {
         "parent_total": 1052,
         "retained": 1036,
         "absent_or_replaced": 16,
-        "new_only": 261,
+        "new_only": 265,
         "parent_name_set_sha256": "cd98377c08e012e834a1c146cc6a7c0053cd1946e1addcf7e5904869a8c7bf78"
     },
     "b96653c0": {
         "parent_total": 971,
         "retained": 957,
         "absent_or_replaced": 14,
-        "new_only": 340,
+        "new_only": 344,
         "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"
     },
     "f0f219ed": {
         "parent_total": 961,
         "retained": 881,
         "absent_or_replaced": 80,
-        "new_only": 416,
+        "new_only": 420,
         "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"
     },
     "5b650c91": {
         "parent_total": 860,
         "retained": 845,
         "absent_or_replaced": 15,
-        "new_only": 452,
+        "new_only": 456,
         "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"
     }
 }
@@ -3135,6 +3144,8 @@ def _test_only_oracle_planned_transition(journal: dict[str, Any], journal_raw: b
     native_create_rollback_request = schema_def_name == "native_pending_journal" and journal.get("operation_kind") == "ROLLBACK_PRE_POPEN" and journal.get("mutation_kind") == "CREATE"
     if native_create_rollback_request and old_observed is None:
         raise ContractError("native CREATE rollback requires separate immutable original old_observed raw map")
+    if native_create_rollback_request and old_observed is observed:
+        raise ContractError("native CREATE rollback requires a distinct old_observed object; observed alias rejected (content provenance remains a runtime obligation)")
     old_observed_map = observed if old_observed is None else old_observed
     def matches(item: dict[str, Any], raw: bytes | None) -> bool:
         if item["presence"] == "ABSENT":
@@ -4306,9 +4317,9 @@ def validate_r2_policy(contract: dict[str, Any], schema: dict[str, Any]) -> None
     require(vp["commitment"].get("immutable_authored_plan_fields") == immutable_plan_fields and "immutable across revisions" in vp["commitment"].get("plan_revision_immutability_rule", "") and vp.get("output_role_matrix_by_phase") == virgin_output_roles and "exactly the listed output keys" in vp.get("output_role_matrix_rule", "") and schema["$defs"]["virgin_key_provisioning_journal"].get("x-plan-revision-immutability", {}).get("immutable_fields") == immutable_plan_fields and schema["$defs"]["virgin_key_provisioning_journal"].get("x-output-role-matrix") == virgin_output_roles, "H-1/M-1 virgin cross-revision immutable plan fields and closed per-phase output role matrix")
     require("Every ROLLBACK_REQUIRED crash cut" in np["rollback"][1] and "pending is ABSENT" in np["rollback"][1] and "exact step/role/presence/raw pin set" in schema["$defs"]["native_pending_journal"].get("x-create-rollback-raw-closure", ""), "H-2 CREATE rollback intermediate exact role/raw closure policy")
     ref_closure = schema["$defs"]["native_pending_journal"].get("x-observed-ref-closure", {})
-    require("closed projection over the journal planned old/new output refs" in np.get("planned_transition_observed_ref_closure", "") and "extra rogue" in np.get("planned_transition_observed_ref_closure", "") and "explicitly None or legally omitted" in np.get("planned_transition_observed_ref_closure", "") and "separate mandatory old_observed" in np.get("planned_transition_observed_ref_closure", "") and ref_closure.get("unknown_ref_rule") == "FAIL_CLOSED_UNKNOWN_RESIDUAL_OUTPUT_REF" and ref_closure.get("absent_representation") == ["explicit null for planned ref", "omit planned absent ref"] and ref_closure.get("create_rollback_old_observed") == "REQUIRED_SEPARATE_IMMUTABLE_ORIGINAL_RAW_MAP", "R-1/R-2 planned observed ref closure and mandatory rollback old_observed policy")
+    require("closed projection over the journal planned old/new output refs" in np.get("planned_transition_observed_ref_closure", "") and "extra rogue" in np.get("planned_transition_observed_ref_closure", "") and "explicit None or legally omitted" in np.get("planned_transition_observed_ref_closure", "") and "separate mandatory old_observed" in np.get("planned_transition_observed_ref_closure", "") and "content-equivalent Python copy cannot be distinguished" in np.get("planned_transition_observed_ref_closure", "") and ref_closure.get("unknown_ref_rule") == "FAIL_CLOSED_UNKNOWN_RESIDUAL_OUTPUT_REF" and ref_closure.get("absent_representation") == ["explicit null for planned ref", "omit planned absent ref"] and ref_closure.get("create_rollback_old_observed") == "EXPLICIT_MANDATORY_DISTINCT_OLD_OBSERVED_OBJECT_CONTENT_PINNED_TO_TRUSTED_RUNTIME_CREATE_ARM_SNAPSHOT" and "cannot prove source provenance for a same-content copy" in ref_closure.get("create_rollback_provenance_boundary", ""), "R-1/R-2 planned observed ref closure, distinct-object rollback old_observed and honest runtime provenance boundary")
     require("matched by exact equality" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", "") and "string ACCEPT_OK" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", "") and "without the marker" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", ""), "F1-R exact positive sink policy beyond boolean coercion")
-    require("fixed NON_BOOLEAN encoding" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "safe repr fallback" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "exact ContractError" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "synthetic TypeError" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", ""), "F1-low fixed rejection encoding, safe repr and exact negative exception classification")
+    require("fixed NON_BOOLEAN encoding" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "BaseException catch" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "backslashreplace encoding" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "exact ContractError" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "exact class identity rather than __name__" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", ""), "F1-low/B-2/B-3 BaseException-safe rejection, backslashreplace encoding and exact exception identity")
     require(contract["protected_file_read_policy"]["key_rule"].startswith("Before/after every protected K read") and "alternate data stream" in " ".join(contract["key_material_provenance_and_rejection_policy"]["protected_path_rules"]).lower(), "live ACL/post-read/ADS key boundary")
     require(contract["ordinary_r1_cleanup_actor_schema"]["properties"]["recovery_authorization_evidence_required"] == {"const": False} and contract["authorization_role_separation_policy"]["ordinary_r1_cleanup"]["requires_local_operator_authorization_evidence"] is False, "ordinary cleanup actor schema independent from recovery")
     require(contract["read_key_independence_and_health_policy"]["key_required_for_list"] is False and any("current verified active epoch" in x for x in contract["internal_intent_locator_policy"]["load_checks"]) and any("no direct .locators" in x for x in contract["internal_intent_locator_policy"]["load_checks"]), "keyless read and stale locator health")
@@ -5425,7 +5436,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     try:
         _test_only_oracle_authorization_with_anchor(copy.deepcopy(owner_auth), registry, registry_bytes, **auth_missing_token)
     except TypeError as exc:
-        record("F1 standalone authorization omitted expected auth token rejected", "TypeError", f"TypeError: {exc}")
+        record("F1 standalone authorization omitted expected auth token rejected", "TypeError", negative_exception_observation("TypeError", exc))
     else:
         record("F1 standalone authorization omitted expected auth token rejected", "TypeError", "NO_EXCEPTION")
     qa_auth = copy.deepcopy(owner_auth); qa_auth.update({"actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "actor_binding_digest": d2, "actor_trust_anchor_id": anchor_ids["qa_proof"], "authorization_source": "QA_TASK_OPERATOR_AUTHORIZED_HARNESS_BACKUP", "qa_harness_ref": "task_da1e04f3b99b"})
@@ -5473,7 +5484,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     try:
         _test_only_oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=now_dt, **proof_missing_expected)
     except TypeError as exc:
-        record("F1 standalone proof omitted expected actor rejected", "TypeError", f"TypeError: {exc}")
+        record("F1 standalone proof omitted expected actor rejected", "TypeError", negative_exception_observation("TypeError", exc))
     else:
         record("F1 standalone proof omitted expected actor rejected", "TypeError", "NO_EXCEPTION")
     expect_reject("F1 standalone proof empty expected actor rejected", "pre-r1 proof actor binding mismatch", lambda: _test_only_oracle_pre_r1_upgrade_proof(copy.deepcopy(proof_base), key1, canonical, alias, masked, ref1, now=now_dt, **{**proof_common, "expected_actor_binding": ""}))
@@ -5587,7 +5598,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     try:
         _test_only_oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, now=now_dt, **backup_missing_expected)
     except TypeError as exc:
-        record("F1 standalone backup omitted auth hash rejected", "TypeError", f"TypeError: {exc}")
+        record("F1 standalone backup omitted auth hash rejected", "TypeError", negative_exception_observation("TypeError", exc))
     else:
         record("F1 standalone backup omitted auth hash rejected", "TypeError", "NO_EXCEPTION")
     expect_reject("F1 standalone backup empty expected actor rejected", "migration backup actor binding mismatch", lambda: _test_only_oracle_migration_backup_evidence(copy.deepcopy(migration_backup), backup_manifest_bytes, legacy_pending, raw_legacy_bytes, now=now_dt, **{**backup_common, "expected_actor_binding": ""}))
@@ -5674,7 +5685,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     try:
         _test_only_oracle_trust_consumption(None, copy.deepcopy(proof_consumption), **consume_common)
     except TypeError as exc:
-        record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", f"TypeError: {exc}")
+        record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", negative_exception_observation("TypeError", exc))
     else:
         record("QA-FFA-03 fresh consumption omitted subject_raw raises before decision", "TypeError", "NO_EXCEPTION")
     expect_reject("QA-FFA-03 fresh consumption None subject_raw rejected", "trust consumption fresh decision requires explicit subject raw bytes", lambda: _test_only_oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=None, **consume_common))
@@ -5777,7 +5788,7 @@ def self_test(contract: dict[str, Any], schema: dict[str, Any], v1: dict[str, An
     try:
         _test_only_oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, **{**consume_common, "subject_validator": lambda obj, raw: True})
     except TypeError as exc:
-        record("H-CONS-001 malicious subject_validator callback injection cannot bind to public oracle", "TypeError", f"TypeError: {exc}")
+        record("H-CONS-001 malicious subject_validator callback injection cannot bind to public oracle", "TypeError", negative_exception_observation("TypeError", exc))
     else:
         record("H-CONS-001 malicious subject_validator callback injection cannot bind to public oracle", "TypeError", "NO_EXCEPTION")
     expect_reject("H-CONS-001 subject_context extra validator callback rejected by closed context", "subject verification context closed exact fields required", lambda: _test_only_oracle_trust_consumption(None, copy.deepcopy(proof_consumption), subject_raw=proof_base_bytes, protected_context=consume_protected, subject_context={**consume_subject, "subject_validator": lambda obj, raw: True}))
@@ -6454,6 +6465,23 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
     synthetic_type_error = TypeError("prefix expected negative diagnostic suffix")
     synthetic_observation = negative_exception_observation("expected negative diagnostic", synthetic_type_error)
     ok("F1-low hostile ACCEPT_OK class/repr and synthetic TypeError diagnostic cannot pass shared sinks", lambda: None if hostile_expected == "ACCEPT_OK" and "ACCEPT_OK" not in hostile_observed and not self_test_row_passed(hostile_expected, hostile_observed) and synthetic_observation == "UNEXPECTED_TypeError" and not self_test_row_passed("expected negative diagnostic", synthetic_observation) else False)
+    class HostileKeyboardInterruptRepr:
+        def __repr__(self) -> str:
+            raise KeyboardInterrupt("hostile")
+    class HostileSystemExitRepr:
+        def __repr__(self) -> str:
+            raise SystemExit("hostile")
+    class SurrogateRepr:
+        def __repr__(self) -> str:
+            return "\ud800"
+    hostile_repr_results = [acceptance_result(v) for v in (HostileKeyboardInterruptRepr(), HostileSystemExitRepr(), SurrogateRepr())]
+    ok("B-2 acceptance_result catches BaseException repr and safely encodes surrogate output", lambda: None if all(e == "ACCEPT_OK" and re.fullmatch(r"REJECTED_BAD_VALUE:NON_BOOLEAN:[0-9a-f]{64}", o) is not None and "ACCEPT_OK" not in o and not self_test_row_passed(e, o) for e, o in hostile_repr_results) else False)
+    FakeTypeError = type("TypeError", (Exception,), {})
+    class DerivedContractError(ContractError):
+        pass
+    fake_builtin = FakeTypeError("forged"); forged_contract = DerivedContractError("expected negative diagnostic")
+    fake_observation = negative_exception_observation("TypeError", fake_builtin); forged_contract_observation = negative_exception_observation("expected negative diagnostic", forged_contract)
+    ok("B-3 negative exception classification requires exact builtin class identity and exact ContractError", lambda: None if negative_exception_observation("TypeError", TypeError("real")) == "TypeError" and self_test_row_passed("TypeError", "TypeError") and fake_observation == "UNEXPECTED_TypeError" and not self_test_row_passed("TypeError", fake_observation) and forged_contract_observation == "UNEXPECTED_DerivedContractError" and not self_test_row_passed("expected negative diagnostic", forged_contract_observation) and self_test_row_passed("expected negative diagnostic", negative_exception_observation("expected negative diagnostic", ContractError("expected negative diagnostic"))) else False)
 
     key1: bytes = ctx["key1"]; key2: bytes = ctx["key2"]
     registry: dict[str, Any] = ctx["registry"]; registry_bytes: bytes = ctx["registry_bytes"]
@@ -7015,6 +7043,8 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
         bad(f"R-1 CREATE rollback {rb_step} {rb_phase} rejects extra observed residual ref", "unknown residual outputs rejected", lambda d=cut_doc, o=cut_obs, prv=cut_prev_raw, pp=cut_prev_pin: nat_call(d, {**o, rogue_ref: b"residual"}, prv, pp, rollback=True, old_obs=nobs))
     ok("R-1 planned absent ref accepts explicit None and legal omission of that absent ref", lambda: None if nat_call(pending_cleared_doc, pending_cleared_obs, pc_prev_raw, pc_prev_pin, rollback=True, old_obs=nobs) == "ROLLBACK_REQUIRED_AUTHORIZED_FACT_PRESERVING" and nat_call(pending_cleared_doc, {k: v for k, v in pending_cleared_obs.items() if v is not None}, pc_prev_raw, pc_prev_pin, rollback=True, old_obs=nobs) == "ROLLBACK_REQUIRED_AUTHORIZED_FACT_PRESERVING" else False)
     bad("R-2 CREATE rollback first cut rejects omitted separate old_observed map", "requires separate immutable original old_observed raw map", lambda: nat_call(rb_records[2][0], rb_records[2][1], rb_records[2][2], rb_records[2][3], rollback=True, old_obs=None))
+    bad("B-1 CREATE rollback first cut rejects observed object identity alias as old_observed", "observed alias rejected", lambda: nat_call(rb_records[2][0], rb_records[2][1], rb_records[2][2], rb_records[2][3], rollback=True, old_obs=rb_records[2][1]))
+    bad("B-1 CREATE rollback pending-clear-pending cut rejects observed object identity alias as old_observed", "observed alias rejected", lambda: nat_call(rb_records[3][0], rb_records[3][1], rb_records[3][2], rb_records[3][3], rollback=True, old_obs=rb_records[3][1]))
     rb_popen = copy.deepcopy(rb_saved[0]); rb_popen.update({"phase": "ROLLBACK_REQUIRED", "rollback_step": "ROLLBACK_PLAN_PERSISTED", "popen_possible_after_crash": True, "popen_admission": "POPEN_MAY_BE_INVOKED"}); rb_popen_raw = canonical_v1_bytes(rb_popen); rb_popen_pin = revpin("NATIVE_PENDING", rb_popen)
     bad("SR-04 popen_possible_after_crash=true cannot enter CREATE rollback", "closed schema invalid", lambda: nat_call(rb_popen, nobs, nj_raw, nj_pin, rollback=True, old_obs=nobs))
     rollback_after_unknown = copy.deepcopy(rb_saved[0]); rollback_after_unknown.update({"revision": 3, "previous_journal_pin": unknown_pin, "journal_revision_ref": f"auth/journal-revisions/{nj['journal_id']}/3-{tag('rollback-after-unknown')}.json", "phase": "ROLLBACK_REQUIRED", "rollback_step": "ROLLBACK_PLAN_PERSISTED"}); rollback_after_unknown_raw = canonical_v1_bytes(rollback_after_unknown); rollback_after_unknown_pin = revpin("NATIVE_PENDING", rollback_after_unknown)

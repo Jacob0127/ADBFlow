@@ -10325,7 +10325,8 @@
           "explicit null for planned ref",
           "omit planned absent ref"
         ],
-        "create_rollback_old_observed": "REQUIRED_SEPARATE_IMMUTABLE_ORIGINAL_RAW_MAP"
+        "create_rollback_old_observed": "EXPLICIT_MANDATORY_DISTINCT_OLD_OBSERVED_OBJECT_CONTENT_PINNED_TO_TRUSTED_RUNTIME_CREATE_ARM_SNAPSHOT",
+        "create_rollback_provenance_boundary": "Static oracle rejects None and identity alias and validates full content pins; it cannot prove source provenance for a same-content copy, which runtime immutable CREATE_ARM storage must bind."
       }
     },
     "runtime_keyed_identity_proof": {
@@ -13687,7 +13688,7 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "r2-contract-candidate-unsigned",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa",
+    "semantic_projection_sha256": "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
