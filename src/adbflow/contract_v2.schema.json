@@ -9349,7 +9349,58 @@
           }
         }
       ],
-      "x-access-boundary": "Closed proof-free ACL-internal profile. It contains no raw K, serial/canonical/target, proof ID/digest, proof consumption ID/digest or nullable proof bypass field. Authority is this profile plus protected entry authorization and verified absent footprint."
+      "x-access-boundary": "Closed proof-free ACL-internal profile. It contains no raw K, serial/canonical/target, proof ID/digest, proof consumption ID/digest or nullable proof bypass field. Authority is this profile plus protected entry authorization and verified absent footprint.",
+      "x-plan-revision-immutability": {
+        "immutable_fields": [
+          "key_path",
+          "commitment_path",
+          "key_byte_length",
+          "execution_mode",
+          "authorization_scope",
+          "authorization_evidence_sha256",
+          "authorization_evidence_byte_length",
+          "planned_key_sha256",
+          "planned_commitment_hex",
+          "planned_commitment_domain",
+          "planned_commitment_version",
+          "planned_commitment_byte_length",
+          "planned_commitment_sha256",
+          "planned_staging_root_ref",
+          "planned_key_temp_ref",
+          "planned_commitment_temp_ref",
+          "planned_directory_flush_state",
+          "created_at"
+        ],
+        "rule": "Once the first authored plan revision exists, every later revision must match the immediately previous immutable raw revision on all listed fields. A later revision may not reseal a changed created_at, plan SHA/hex, staging root/temporary refs or authorization context with the same K/HMAC; drift fails closed with immutable across revisions."
+      },
+      "x-output-role-matrix": {
+        "VIRGIN_PREPARED": [],
+        "KEY_WRITE_PENDING": [
+          "AUTH_KEY",
+          "KEY_TEMP_STAGING"
+        ],
+        "KEY_COMMITTED": [
+          "AUTH_KEY"
+        ],
+        "COMMITMENT_WRITE_PENDING": [
+          "AUTH_KEY",
+          "KEY_COMMITMENT",
+          "COMMITMENT_TEMP_STAGING"
+        ],
+        "COMMITTED": [
+          "AUTH_KEY",
+          "KEY_COMMITMENT"
+        ],
+        "VERIFIER_VERIFIED": [
+          "AUTH_KEY",
+          "KEY_COMMITMENT"
+        ],
+        "COMPLETED": [
+          "AUTH_KEY",
+          "KEY_COMMITMENT"
+        ],
+        "ABORTED_BEFORE_KEY": []
+      }
     },
     "native_pending_journal": {
       "title": "ACL-internal closed native pending CREATE/ARM and every mutable-update pair journal",
@@ -10265,7 +10316,8 @@
           }
         }
       ],
-      "x-access-boundary": "Protected internal only. Raw K, serial, canonical key and target values are forbidden. One pair-generation commit pointer makes complete old or new pair visible; mixed halves are never healthy."
+      "x-access-boundary": "Protected internal only. Raw K, serial, canonical key and target values are forbidden. One pair-generation commit pointer makes complete old or new pair visible; mixed halves are never healthy.",
+      "x-create-rollback-raw-closure": "CREATE pre-Popen ROLLBACK_REQUIRED and ROLLED_BACK must match the exact step/role/presence/raw pin set at every crash cut, including ABSENT pending/locator steps; closure checks are never skipped merely because pending is absent."
     },
     "runtime_keyed_identity_proof": {
       "title": "ACL-internal runtime-minted keyed identity provenance proof; never public or caller-supplied",
@@ -13626,7 +13678,7 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "r2-contract-candidate-unsigned",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "5459f4ed03ee8c526b61ee0dcf132631f866a3a1003ecb473f5e04c2e379a16b",
+    "semantic_projection_sha256": "925cc1174814e249678035f76c6ea82a31fed241f2c0194679a85f1f67052f48",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
