@@ -1,0 +1,6 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.3",
+  "status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+  "machine_subject": {"commit": "PENDING_EVIDENCE_COMMIT", "tree": "PENDING_EVIDENCE_COMMIT"},
+  "authority": {"frozen": false, "normative": false, "runtime_authorized": false, "new_tag_created": false}
+}
