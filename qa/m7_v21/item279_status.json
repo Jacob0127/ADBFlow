@@ -1,0 +1,130 @@
+{
+  "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_RUNTIME_NOT_RUN",
+  "OBS-02": "CLOSED_STATIC_A_B_C_D_E_F_ZERO_RESIDUALS",
+  "OBS-02_sections": {
+    "A_ADS": "CLOSED",
+    "B_root_binding": "CLOSED_STATIC",
+    "C_read_lifecycle": "CLOSED",
+    "D_rejection": "CLOSED",
+    "E_wait_reap": "CLOSED",
+    "F_whole_schema": "CLOSED"
+  },
+  "a74_execution_allowed": false,
+  "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+  "adapter_binding_status": "NOT_BOUND",
+  "adapter_written": false,
+  "authority": {
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+  "candidate_commit": "1e9b781c1c7546c81efa387856946a51054d7d3f",
+  "candidate_modified": false,
+  "candidate_tree": "ffb312f17a2b1a5225e13a24f06fac10b60febc5",
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence": {
+    "audit_json": {
+      "bytes": 77105,
+      "path": "docs/qa/m7-v21/evidence/item279-stage5l-independent-audit.json",
+      "sha256": "94f560a990db6a2fc817d900d8fddbe65c7026b694eab6748bf694138afe271d"
+    },
+    "audit_script": {
+      "bytes": 116872,
+      "path": "qa/m7_v21/item279_stage5l_audit.py",
+      "sha256": "75f11d97341258f0deff5fbcb084ec2e678cd005297df0a5f7c2eec88fa61a6b"
+    },
+    "feedback": {
+      "bytes": 21150,
+      "path": "qa/m7_v21/item279_stage5l_feedback.json",
+      "sha256": "bcb50462949704482f3d150c022bbac1064c6697373f63fbe86e3094d2ba01f1"
+    },
+    "gate_record": {
+      "bytes": 8409,
+      "path": "docs/qa/m7-v21/evidence/item279-stage5l-1e9b781c-preflight.json",
+      "sha256": "09ff98100c319ef6ec925211aac9903671518b292233a256f2ae78c9e6be3097"
+    },
+    "report": {
+      "bytes": 12738,
+      "path": "docs/qa/m7-v21/runtime-preliminary-abi-1e9b781c-report.md",
+      "sha256": "b8578ecc8db9e533f228cb58bfe5369fea609054af74f3da249f599101c2807e"
+    }
+  },
+  "execution_ready": false,
+  "frozen_or_architecture_modified": false,
+  "key_results": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "archive_member_rows": 115,
+    "archive_regular_members": 115,
+    "compiled_expected_pin_static": "07c07026b878e6795556d62d3e569b52ec259b7cb44f5f951214aacacb790456",
+    "diff_files_vs_freeze": 52,
+    "diff_files_vs_parent": 18,
+    "git_diff_check_rc": 0,
+    "import_closure_rows": 32,
+    "non_ads_ads_contaminated_cases": 120,
+    "protected_blobs_equal": 55,
+    "root_binding_synthetic_digest": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5",
+    "stage1_not_run_checks": [
+      "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+      "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+      "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION"
+    ],
+    "validator_schema_parity_cases": 329,
+    "validator_schema_parity_mismatches": 0,
+    "wheel_members": 40
+  },
+  "kind": "QA_M7_V21_ITEM279_STAGE5L_PRELIMINARY_STATUS",
+  "manifest_sha256": "d1f15f1ffcb6e200a9f659723ab0098c7d629c0739542c0e98bc6d5a44c3591e",
+  "not_run": [
+    "real OS root handle/open/fstat/ACL/reparse/ADS/::$DATA",
+    "actual runtime recomputation of compiled expected pin 07c07026...",
+    "real root swap",
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "durability/fsync/physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime/A74/B/C/fault/seam",
+    "Stage1 ABI/injection/local-evidence reviews",
+    "device/product/release/H0/G1/G2/certification/API37"
+  ],
+  "parent": "369634a83081755de8dfb0dc54f77ce79495a587",
+  "push": false,
+  "qa_item": 279,
+  "readiness_status": "NOT_READY",
+  "recorded_date": "2026-12-31",
+  "residual_ids": [],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "status": "PRELIMINARY_ABI_ONLY"
+}

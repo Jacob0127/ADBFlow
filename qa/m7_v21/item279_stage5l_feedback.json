@@ -1,0 +1,569 @@
+{
+  "OBS-01": {
+    "evidence": {
+      "bootstrap_inspect_forbidden_calls": [],
+      "migration_class_exposes_inspect_state": true,
+      "migration_inspect_calls": [
+        "_closed_rejection_record",
+        "exc.rejection_record",
+        "inspect_migration_read_only",
+        "self._observation_compiled_root_pin",
+        "validate_migration_observation",
+        "validate_observation_rejection_record"
+      ],
+      "migration_inspect_forbidden_calls": [],
+      "observer_inspect_calls": [
+        "_closed_rejection_record",
+        "exc.rejection_record",
+        "inspect_migration_read_only",
+        "self._observation_compiled_root_pin",
+        "validate_migration_observation",
+        "validate_observation_rejection_record"
+      ],
+      "readonly_fdopen_calls": [
+        "os.fdopen(descriptor, 'rb', closefd=True)"
+      ],
+      "readonly_imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "m7",
+        "os",
+        "pathlib",
+        "posixpath",
+        "re",
+        "runtime_schema",
+        "stat",
+        "state",
+        "typing"
+      ],
+      "readonly_mutating_or_authority_calls": [],
+      "readonly_os_open_calls": [
+        "os.open(root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | nofollow)",
+        "os.open(path, os.O_RDONLY | nofollow)"
+      ]
+    },
+    "runtime_os_no_write": "NOT_RUN_UNVERIFIED",
+    "status": "CLOSED_STATIC_STRUCTURAL"
+  },
+  "OBS-02": {
+    "A_C_E_regression": {
+      "A_ADS": "CLOSED",
+      "C_read_lifecycle": "CLOSED",
+      "E_wait_reap": "CLOSED"
+    },
+    "B_root_binding": {
+      "compiled_deployment_fields": [
+        "registry",
+        "registry_raw",
+        "registry_id",
+        "registry_sha256",
+        "registry_byte_length",
+        "config_root",
+        "relative_path",
+        "deployment_binding_digest",
+        "compiled_fixed_root_id",
+        "expected_root_binding_digest",
+        "source_binding_digest"
+      ],
+      "compiled_expected_pin_actual_os_recompute": "NOT_RUN_UNVERIFIED",
+      "compiled_expected_pin_constant": "07c07026b878e6795556d62d3e569b52ec259b7cb44f5f951214aacacb790456",
+      "compiled_fixed_root_id_constant": "adbflow.r2.compiled_fixed_root.owner_trust_config.v1",
+      "domain": "adbflow.m7.observation.root_binding.v1",
+      "domain_prefix_bytes": "ASCII+0x00",
+      "flat_root_fields": [
+        "schema_version",
+        "compiled_fixed_root_id",
+        "deployment_binding_digest",
+        "state_root_binding_digest",
+        "root_open_mode",
+        "root_volume_or_device_id",
+        "root_file_id_or_inode",
+        "root_file_type",
+        "root_reparse_or_alias_state"
+      ],
+      "pre_return_reverify_calls": 2,
+      "pure_function_vectors": {
+        "baseline": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5",
+        "compiled_changed": "9abdc2cb9acdcf685a8aa55a7d3d1cf0eab1c138e337fea4536ba6b8e281c309",
+        "deployment_changed": "d4c1ed02bfac6ee1d81fe7ede0f561d3a8b7726a476664b041cb198f425d5103",
+        "empty_compiled_rejected": true,
+        "extra_field_rejected": true,
+        "file_changed": "88b7f5a37ccd8126bb2a4aed4f0cf758ae0c8edd34927b4e4a4bc90c462b5e3e",
+        "invalid_file_type_rejected": true,
+        "invalid_reparse_rejected": true,
+        "state_changed": "8da906ab6d3fbd95c97d0733ac9c123de9d81b8ede19e456020378f0f0e7381a",
+        "uppercase_digest_rejected": true,
+        "volume_changed": "207b85edec399fe7e19b0e864028c1f666cb3cbc4ffc9784cda6cdc34c74a438"
+      },
+      "read_only_handle_open": true,
+      "synthetic_vector_actual": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5",
+      "synthetic_vector_expected": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5"
+    },
+    "D_rejection_parity": {
+      "all_parity": true,
+      "candidate_schema_mismatches": [],
+      "case_group_counts": {
+        "ads_invalid_values": 10,
+        "ads_missing_both": 1,
+        "ads_missing_one": 2,
+        "ads_valid_count": 3,
+        "ads_wrong_stage": 9,
+        "common_semantics": 5,
+        "non_ads_with_ads_keys": 120,
+        "old_reject_code_alias": 1,
+        "old_reject_stage_alias": 1,
+        "review_vector_corrupt_with_ads": 1,
+        "unknown_extra_field": 16,
+        "valid_base": 16,
+        "wrong_stage": 144
+      },
+      "child_rc": 0,
+      "expected_accept": 19,
+      "expected_reject": 310,
+      "hand_validator_mismatches": [],
+      "qa_schema_mismatches": [],
+      "result_validator_mismatches": [],
+      "total": 329,
+      "unexpected_exceptions": []
+    },
+    "F_whole_schema": {
+      "contract_matches_own_schema": true,
+      "contract_version": "1.2",
+      "parity_cases": 329,
+      "top_oneOf": [
+        "#/$defs/bootstrap_disposition_observation",
+        "#/$defs/legacy_migration_observation",
+        "#/$defs/read_only_rejection_record"
+      ],
+      "typed_object_violations": [],
+      "validator_schema_parity_all": true
+    },
+    "contract_sha256": "261e72061c6a4a39e2da049f961204b2ca2f073cc5f9e9f6566686310c0b2388",
+    "contract_version": "1.2",
+    "sections": {
+      "A_ADS": "CLOSED",
+      "B_root_binding": "CLOSED",
+      "C_read_lifecycle": "CLOSED",
+      "D_rejection": "CLOSED",
+      "E_wait_reap": "CLOSED",
+      "F_whole_schema": "CLOSED"
+    },
+    "status": "CLOSED"
+  },
+  "a74_execution_allowed": false,
+  "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+  "adapter_binding": "NOT_BOUND",
+  "adapter_written": false,
+  "archives": {
+    "git_zip": {
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 957043,
+      "official_sha256": "ea7c867310d627813d33cf11a557d4f929d16607a6d5e93873b7ac832192e720",
+      "rebuilt_bytes": 957043,
+      "rebuilt_sha256": "ea7c867310d627813d33cf11a557d4f929d16607a6d5e93873b7ac832192e720",
+      "regular_files": 115
+    },
+    "prefixed_tar": {
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4587520,
+      "official_sha256": "b7d183a88873cc6e3dc702878f2a24317e7a7bb106bca01e0747dff56b5d1120",
+      "rebuilt_bytes": 4587520,
+      "rebuilt_sha256": "b7d183a88873cc6e3dc702878f2a24317e7a7bb106bca01e0747dff56b5d1120",
+      "regular_files": 115
+    },
+    "raw_tar": {
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4587520,
+      "official_sha256": "20ead3637be269c3f0c994b14ce2c71c720fe53f8909b425873776171ac28260",
+      "rebuilt_bytes": 4587520,
+      "rebuilt_sha256": "20ead3637be269c3f0c994b14ce2c71c720fe53f8909b425873776171ac28260",
+      "regular_files": 115
+    }
+  },
+  "archives_extra": {
+    "git_zip_crc_testzip": null,
+    "git_zip_encrypted": false,
+    "member_hashes": {
+      "archive_member_sets_equal": true,
+      "bad_rows": [],
+      "bytes": 32655,
+      "rows": 115,
+      "sha256": "4c93d026c0e346e95339b843ca00fce99fa7dc51a7e9af937716ce1a54cb2781",
+      "unique": true
+    },
+    "prefixed_pax_global_headers": [
+      "comment"
+    ],
+    "raw_pax_global_headers": [
+      "comment"
+    ]
+  },
+  "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+  "candidate_id": "STAGE5L_RUNTIME_1E9B781C",
+  "candidate_modified": false,
+  "closure_table": {
+    "bytes": 4532,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence\\STAGE5L-OBS02-BDF-CLOSURE-TABLE.md",
+    "sha256": "d7df5c6af5c5463c170fd95999868fafa2cdc26c80b0a78323bb1a42b4a1bb7f"
+  },
+  "counts": {
+    "A74_BLOCKED": 0,
+    "A74_FAIL": 0,
+    "A74_NOT_RUN": 74,
+    "A74_PASS": 0,
+    "B14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "C5": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "executed": 0,
+    "formal_signoff": "PENDING_NOT_SIGNED",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence": {
+    "audit_json": {
+      "bytes": 77105,
+      "path": "docs/qa/m7-v21/evidence/item279-stage5l-independent-audit.json",
+      "sha256": "94f560a990db6a2fc817d900d8fddbe65c7026b694eab6748bf694138afe271d"
+    },
+    "audit_script": {
+      "bytes": 116872,
+      "path": "qa/m7_v21/item279_stage5l_audit.py",
+      "sha256": "75f11d97341258f0deff5fbcb084ec2e678cd005297df0a5f7c2eec88fa61a6b"
+    },
+    "gate_record": {
+      "bytes": 8409,
+      "path": "docs/qa/m7-v21/evidence/item279-stage5l-1e9b781c-preflight.json",
+      "sha256": "09ff98100c319ef6ec925211aac9903671518b292233a256f2ae78c9e6be3097"
+    }
+  },
+  "exact_tip": "1e9b781c1c7546c81efa387856946a51054d7d3f",
+  "exact_tree": "ffb312f17a2b1a5225e13a24f06fac10b60febc5",
+  "execution_ready": false,
+  "external_specs": {
+    "clarification1": {
+      "bytes": 7500,
+      "expected_sha256": "dfa295f851cfb7664c7985772928d132437d91f23f907f4658cf5102dab172ec",
+      "matches": true,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification.md",
+      "sha256": "dfa295f851cfb7664c7985772928d132437d91f23f907f4658cf5102dab172ec"
+    },
+    "clarification2": {
+      "bytes": 5530,
+      "expected_sha256": "f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270",
+      "matches": true,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification-2.md",
+      "sha256": "f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270"
+    },
+    "clarification3": {
+      "bytes": 3546,
+      "expected_sha256": "fe77bd2e936ffda21376aa75fdf76144cc1633261bd47becdc1291800cfe610c",
+      "matches": true,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification-3.md",
+      "sha256": "fe77bd2e936ffda21376aa75fdf76144cc1633261bd47becdc1291800cfe610c"
+    },
+    "ruling": {
+      "bytes": 8104,
+      "expected_sha256": "3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767",
+      "matches": true,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-ruling.md",
+      "sha256": "3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767"
+    }
+  },
+  "git": {
+    "delta_files_vs_freeze": 52,
+    "diff_check_freeze_rc": 0,
+    "diff_check_parent_rc": 0,
+    "diff_stat_freeze": "52 files changed, 24666 insertions(+), 485 deletions(-)",
+    "diff_stat_parent": "18 files changed, 698 insertions(+), 90 deletions(-)",
+    "direct_parent_is_ancestor": true,
+    "freeze_is_ancestor": true,
+    "observed_branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "observed_commit": "1e9b781c1c7546c81efa387856946a51054d7d3f",
+    "observed_parents": [
+      "369634a83081755de8dfb0dc54f77ce79495a587"
+    ],
+    "observed_tree": "ffb312f17a2b1a5225e13a24f06fac10b60febc5",
+    "rejected_cfc_is_ancestor": false,
+    "worktree_clean": true
+  },
+  "handoff": {
+    "bytes": 5646,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence\\STAGE5L-HANDOFF.md",
+    "sha256": "63a03d695c79a331681212ff8f30a13f07176275a9bd4866a7742a4002b299c3"
+  },
+  "import_closure": {
+    "all_equal": true,
+    "row_count": 32
+  },
+  "integrity": {
+    "all_ok": true,
+    "archive_rebuild": true,
+    "archive_safe_and_lf": true,
+    "git_identity": true,
+    "manifest_accounting": true,
+    "member_hashes": true,
+    "qa_gate": true,
+    "root_pin_crossrefs": true,
+    "spec_hashes": true,
+    "wheel_and_import_closure": true
+  },
+  "kind": "QA_M7_V21_ITEM279_STAGE5L_PRELIMINARY_FEEDBACK",
+  "manifest": {
+    "bytes": 122080,
+    "candidate_commit": "1e9b781c1c7546c81efa387856946a51054d7d3f",
+    "delivery_id": "adbflow-r2-stage1-1e9b781",
+    "delivery_stage": "STAGE1_TENTATIVE_EXACT_MANIFEST",
+    "delivery_status": "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+    "expected_bytes": 122080,
+    "expected_sha256": "d1f15f1ffcb6e200a9f659723ab0098c7d629c0739542c0e98bc6d5a44c3591e",
+    "manifest_schema_version": "1.0",
+    "matches_expected": true,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence\\stage1-production-abi\\stage1-tentative-manifest.json",
+    "sha256": "d1f15f1ffcb6e200a9f659723ab0098c7d629c0739542c0e98bc6d5a44c3591e",
+    "validate_manifest_errors": []
+  },
+  "not_run": [
+    "real OS root handle/open/fstat/ACL/reparse/ADS/::$DATA",
+    "actual runtime recomputation of compiled expected pin 07c07026...",
+    "root swap on real filesystem",
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "durability/fsync/physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime/A74/B/C/fault/seam",
+    "Stage1 ABI/injection/local-evidence gate notifications",
+    "device/product/release/H0/G1/G2/certification/API37"
+  ],
+  "parent": "369634a83081755de8dfb0dc54f77ce79495a587",
+  "push": false,
+  "qa_gate": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding": "NOT_BOUND",
+    "atomic_publish_call": true,
+    "checks": [
+      {
+        "id": "FREEZE_OBJECT_AND_TAG_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+        "status": "PASS"
+      },
+      {
+        "id": "ANCESTRY_AND_NO_CFC_ABSORPTION",
+        "status": "PASS"
+      },
+      {
+        "id": "FROZEN_BLOB_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "DELTA_FILE_LIST_AND_DIFF",
+        "status": "PASS"
+      },
+      {
+        "id": "ARCHIVE_REPRODUCTION_TAR_ZIP",
+        "status": "PASS"
+      },
+      {
+        "id": "MEMBER_HASHES_AND_SAFE_UNPACK",
+        "status": "PASS"
+      },
+      {
+        "id": "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "QA_ADAPTER_BINDING",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "A74_NOT_RUN_AT_PREFLIGHT",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
+        "status": "NOT_RUN"
+      }
+    ],
+    "contained": true,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "disjoint": true,
+    "execution_ready": false,
+    "gate_sources_sha256": {
+      "qa/m7_v21/item249_gate.py": "269a93ba1bda165affa6bf38d16536cdad3fa8436b2ee871b0dc23f81fa7fc3c",
+      "qa/m7_v21/runtime_candidate_delivery.py": "5b835f6e18ff3121e4a67d9a1c582831c3bce15022349eb691d76f29cd107315"
+    },
+    "no_staging_residue": true,
+    "old_reversed_replace_absent": true,
+    "protected_roots": [
+      "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item279-isolated\\repo",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence\\stage1-production-abi",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence"
+    ],
+    "qa_head": "1035ca4b07b8b14f52fccf6f42cdba7c7c69032c",
+    "readiness_status": "NOT_READY",
+    "record_bytes": 8409,
+    "record_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item279-stage5l-1e9b781c-preflight.json",
+    "record_schema_errors": [],
+    "record_sha256": "09ff98100c319ef6ec925211aac9903671518b292233a256f2ae78c9e6be3097",
+    "resolved_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item279-stage5l-1e9b781c-preflight.json",
+    "runtime_execution_performed": false,
+    "stage1_abi_injection_local_exclusion_not_run": true,
+    "stage1_not_run_checks": [
+      "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+      "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+      "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION"
+    ],
+    "staging_residue": [],
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "qa_item": 279,
+  "qa_static_verdict": "OBS01_CLOSED_STATIC_OBS02_ALL_A_F_CLOSED_STATIC_ZERO_RESIDUALS_NO_RUNTIME_SIGNOFF",
+  "readiness_status": "NOT_READY",
+  "recorded_date": "2026-12-31",
+  "regression": {
+    "OBS-01_readonly_structure": "CLOSED_STATIC_RUNTIME_NOT_RUN",
+    "OBS-02_contract_machine_fields": "CLOSED",
+    "actor_fixture_and_caller_override": "CLOSED",
+    "deployment_loader_and_monkeypatch": "CLOSED",
+    "helper_wheel_diff_check": "CLOSED",
+    "internal_only_and_protected_surface": "CLOSED",
+    "transport_and_service_injection": "CLOSED"
+  },
+  "residual_ids": [],
+  "root_binding_pin_binding": {
+    "actual_os_pin_recompute": "NOT_RUN_UNVERIFIED",
+    "compiled_fields_present_in_abi_materials": true,
+    "compiled_fixed_root_id": "adbflow.r2.compiled_fixed_root.owner_trust_config.v1",
+    "expected_root_binding_digest": "07c07026b878e6795556d62d3e569b52ec259b7cb44f5f951214aacacb790456",
+    "review_materials": [
+      {
+        "bytes": 92330,
+        "bytes_match": true,
+        "path": "artifacts/adbflow-r2-stage1-1e9b781/abi-and-entry-signatures.md",
+        "role": "STAGE1_ABI_SIGNATURES_AND_ENTRY_SURFACES",
+        "sha256": "55ad077da4cafa26a6afea22a8fbe31a7825ec3f6f87a6c7c94402177f1b38c2",
+        "sha256_match": true,
+        "token_counts": {
+          "_root_binding_digest_for": 1,
+          "compiled_fixed_root_id": 8,
+          "expected_root_binding_digest": 7,
+          "m7_observation.schema.json": 1
+        }
+      },
+      {
+        "bytes": 19694,
+        "bytes_match": true,
+        "path": "artifacts/adbflow-r2-stage1-1e9b781/import-closure-wheel-inventory.json",
+        "role": "IMPORT_CLOSURE_WHEEL_PACKAGE_INVENTORY",
+        "sha256": "e39d24462212178773bbb8baa6c2a0df84fe35d896667476a95fb3371953d537",
+        "sha256_match": true,
+        "token_counts": {
+          "_root_binding_digest_for": 0,
+          "compiled_fixed_root_id": 0,
+          "expected_root_binding_digest": 0,
+          "m7_observation.schema.json": 0
+        }
+      },
+      {
+        "bytes": 84635,
+        "bytes_match": true,
+        "path": "artifacts/adbflow-r2-stage1-1e9b781/abi-object-inventory.json",
+        "role": "EXHAUSTIVE_MODULE_CLASS_METHOD_SIGNATURE_INVENTORY",
+        "sha256": "5cd9633e2c081cd9ae94a121faa78d7a27773389fec782ecc2bbbac97a88f226",
+        "sha256_match": true,
+        "token_counts": {
+          "_root_binding_digest_for": 1,
+          "compiled_fixed_root_id": 6,
+          "expected_root_binding_digest": 5,
+          "m7_observation.schema.json": 0
+        }
+      }
+    ],
+    "schema_contract_root_binding": "T_HEX64_RECOMPUTED_FROM_PROTECTED_ROOT_AND_COMPILED_DEPLOYMENT_NOT_CALLER",
+    "vector_file": {
+      "bytes": 11596,
+      "expected_pin_present": true,
+      "path": "runtime-tests/test_stage5l_observation_contract.py",
+      "sha256": "1c500a972cd9c57815498a8a68ea9f927438ce06878b0d53e7ee270c596e7c9d",
+      "synthetic_digest_present": true
+    }
+  },
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "stage1_report": {
+    "bytes": 11779,
+    "expected_sha256": "19a76560ecd413111af90b3fe593cbca5967f0976b50d8cc7038b1d6ff39076c",
+    "matches_expected": true,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5l-evidence\\stage1-production-abi\\STAGE1_PRELIMINARY_ABI_REPORT.md",
+    "sha256": "19a76560ecd413111af90b3fe593cbca5967f0976b50d8cc7038b1d6ff39076c"
+  },
+  "static_ast_summary": {
+    "actor_has_ActorMaterial": false,
+    "actor_init": "self, state: SecureStateRoot",
+    "loader_signature": "",
+    "mutable_CONFIG_ROOT_assignment": false,
+    "protected_entries": {
+      "count": 3,
+      "entries": [
+        {
+          "entry_id": "VIRGIN_KEY_PROVISIONING_V1",
+          "module": "adbflow.m7_provision",
+          "symbol_or_command": "ProtectedVirginKeyProvisioning.provision/recover"
+        },
+        {
+          "entry_id": "KEY_FREE_LEGACY_BOOTSTRAP",
+          "module": "adbflow.m7_bootstrap",
+          "symbol_or_command": "KeyFreeBootstrapDisposition.dispose/resume/rollback/inspect_state"
+        },
+        {
+          "entry_id": "LEGACY_MIGRATION_READ_ONLY_OBSERVATION",
+          "module": "adbflow.m7_observation",
+          "symbol_or_command": "LegacyMigrationReadOnlyObserver.inspect_state"
+        }
+      ],
+      "internal_only_ids_absent": true
+    },
+    "service_init": "self, *, clock: Clock, state_root: SecureStateRoot, certified: CertifiedMatrix, cancel: CancelToken",
+    "transport_immutable_setattr": true,
+    "transport_init": "self, *, clock: Clock | None=None"
+  },
+  "status": "PRELIMINARY_ABI_ONLY",
+  "wheel": {
+    "bytes": 360405,
+    "crc_testzip": null,
+    "encrypted": false,
+    "extra_py": [],
+    "helper_members": [],
+    "manifest_match": true,
+    "member_count": 40,
+    "observation_schema_present": true,
+    "production_files_missing": [],
+    "pycache_members": [],
+    "sha256": "cb1047ecc0109bd2430e9232c159d3b774b29d3484ae5985440b1ddea35a1566",
+    "test_or_helper_members": [],
+    "unsafe_members": []
+  }
+}
