@@ -1,0 +1,12 @@
+{
+  "review_id": "QA-ADBFLOW-8365602A",
+  "decision": "UNSIGNED_TECHNICAL_CONTENT_ACCEPTABLE_FOR_ARCHITECT_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS",
+  "candidate": {"commit": "8365602a2fdf741b31038403c5db5ed904f69027", "tree": "c117d44db2d9513defb4093c5abde55b3d929adc", "parent": "9f93c5f8c999d7cd2b19b374d0740f85833793a1", "signature": "N", "unsigned": true},
+  "qa_base_head": "53eeaaa24940622427961cc4b8609a31d4c2c452",
+  "archives": {"prefixed_tar": [3328000, "526e2eebba063bf3546638296693a881ea41f70698d0f70916f649d3c69f60b4"], "raw_tar": [3328000, "02e7594a33293c81a72ae3805fe4bf66edc7a0317e4731e46fd594dade1a8e73"], "git_zip": [675319, "6cb96f5d16116db5461fbecaff167ea0bf0bef9c4a52158250a80c567ab3eb1c"], "prefix": "adbflow-v2.2-r2-8365602a2fdf/"},
+  "runs": {"tar_renderer": "rc0", "tar_validator": "rc0/projectiond5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f", "tar_selftest": "1303 PASS", "zip_renderer": "rc0", "zip_validator": "rc0 same projection", "zip_selftest": "1303 PASS", "offline85": "NOT_RUN", "timing": "NOT_INSTRUMENTED"},
+  "stdout": {"rows": 1303, "unique": 1303, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "REJECTED_BAD_ACCEPT": 0, "individually_prefixed": 371, "run_level": 932, "digest": "315407fc76a41d71f3df0eea3e003e2175db6e2232675aa31a923bbd4731d53b", "sets": {"b966": [957, 14, 346], "f0f": [881, 80, 422], "5b65": [845, 15, 458], "99d": [1074, 19, 229], "0150": [1242, 0, 61]}},
+  "B2_probes": {"A_KeyboardInterrupt_reentry": "returns fixed610646...7af", "B_ACCEPT_OK_fake_hasher": "returns fixed610646...7af,no marker,sinkFalse", "D1_hostileContractError_str": "UNEXPECTED_ContractError_STR_SAFETY", "globals_restored": true},
+  "findings": {"B2-MED": "PASS closure-bound native digest and fixed fallback", "B3": "PASS exact types and safe ContractError diagnosis", "coverage": "41 COVERED_STATIC/4 GAP/7 RUNTIME", "gaps": ["E-LOCK-008", "F-DUR-013", "H-CONS-001", "H-MIG-006"], "blocked": ["B-HMAC-005", "C-FACT-004", "C-FACT-005", "D-FS-004", "F-DUR-007", "F-DUR-008", "F-DUR-011"]},
+  "boundary": "Accept unsigned content for architect sign/freeze; not authority/product/runtime/Windows/OS PASS. New frozen-object QA and new runtime SHA real fake-root93/resources/e2e G1/G2 remain pending; cfc41-45-7 not inherited."
+}
