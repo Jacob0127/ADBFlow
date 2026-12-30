@@ -1,0 +1,1119 @@
+{
+  "abi_review": {
+    "all_24_declared_entries_have_required_abi_fields": true,
+    "all_24_declared_modules_classes_methods_functions_present_in_exact_source": true,
+    "call_order": {
+      "cleanup": "NativePairStore archive/cleanup -> durable history/journal revision plan -> history bytes/pins -> tombstone/clear pointer LAST -> verified terminal; pre-pointer collision resumes forward or explicit protected rollback restores immutable original pair; local disposition records closed audit before cleanup.",
+      "explicit_recovery_resume_rollback": "ProtectedVirginKeyProvisioning.recover(request), KeyFreeBootstrapDisposition.resume/rollback/inspect_state, AuthorizedLegacyMigrationR2.recover(action=RESUME|ROLLBACK)/rollback/inspect_state and NativePairStore.recover_cleanup revalidate same actor/root/journal/pins/raw/evidence/epoch under canonical lock; inspect methods are read-only and redacted; ordinary incomplete journals fail closed; no auto recovery or test-only hook.",
+      "intent_create_arm_write_dispatch": "parse closed CLI request -> exact serial/action/expiry authorization -> canonical lock -> host/device baseline -> IntentStore.arm with ProtectedKeyedIdentity proof -> pinned ADB Popen admission -> pending/dispatch/terminal facts -> closed envelope; no second dispatch or implicit recovery.",
+      "legacy_migration": "confirm=True and provisional backup manifest bytes -> valid K/commitment -> unique strict 90c source -> per-device_ref conflict check -> canonical lock/epoch -> local operator evidence -> R1_LEGACY_MIGRATION revision 1 planned consumption -> same-journal CONSUMPTION_WRITE_PENDING/AUTHORED -> five raw-first pending/result pairs -> ACTIVE_SWITCH_WRITE_PENDING -> ACTIVE_SWITCHED; recover/rollback verify immutable chain and exact pins.",
+      "lock_epoch_and_authorization": "SecureStateRoot -> load_compiled_deployment/fixed pin -> ProtectedActorResolver derives actor context from protected OS/ACL handles + registry + state-root/installation/epoch (Owner production; QA path TEST_ONLY only) -> AuthorizationStore/InstallationIdentity checks -> canonical device lock -> operation; protected requests accept business inputs only and parse rejection precedes service/lock/state.",
+      "public_list_and_receipt_observation": "Old caller TrustContext paths fail closed. auth.list/intent.list read stored safe projections without requiring key rederivation where specified; local disposition receipt is device_ref=null canonical-free; CLI emits one compact stdout JSON envelope, fixed stderr diagnostic, and state_exit code."
+    },
+    "dependencies": [],
+    "entry_field_check": "all 20 public and 4 protected entries contain entry_id/entry_api/kind/module/symbol_or_command/signature/input_schema/output_schema/exceptions/exit_codes/actor_auth_requirements/state_root_binding/lock_epoch_idempotency/contract_refs",
+    "known_limitations": [
+      "QA jointly ratified Item253 joint addendum v1/schema 1.1; generic multi-entry resolver, Owner/QA/backup role logic, actor_binding_digest v2 and TEST_ONLY parity are implemented. Production compiled deployment remains owner-only for current Windows owner SID, with no real QA SID/non-exportable CNG key/trust-admin key/registry or final compiled pin; no production actor is enrolled (H-MIG-006/E-LOCK-008 PARTIAL/OPEN).",
+      "Frozen 6dea A-KEY-011 historical proof-bound pre-r1 upgrade remains OPEN; fixed owner-only registry has no configured backup/protected-consistency proof-source anchor and runtime has no protected upgrade entry; ordinary derive and virgin provisioning fail closed.",
+      "Migration backup manifest ADBFLOW_90C_V1_DURABLE_BACKUP_V1 is runtime-provisional; backup manifest/durable verifier and complete 21-field protected migration public result require new contract or joint addendum; machine-wide single pending not claimed, per-device_ref current slot only.",
+      "A74 independent QA is NOT_RUN with PASS 0; QA external-kill, hard power loss, ENOSPC, storage reorder and physical durability are not proven by candidate local tests; B14 DEFERRED_BY_OWNER/NOT_RUN with no seams; C5 resources unavailable/NOT_RUN; total 19 unexecuted.",
+      "runtime-tests/recovery_child.py, runtime-tests/lock_child.py, runtime-tests/test_r2_runtime.py, runtime-tests/actor_fixture.py, runtime-tests/test_actor_enrollment.py and test-only fixture roots are local evidence utilities excluded from production package/import closure/wheel and QA entries. Production modules contain no mutable CONFIG_ROOT or SubprocessAdbTransport executable/hash injection constructor parameters.",
+      "Stage1 does not supply QA adapter source/hash; QA-only adapter authoring/binding is Stage3-only after Stage2 final build and new exact manifest; no independent QA signoff/runtime/product/H0/release/certification/API37/device pass is claimed."
+    ],
+    "manual_static_review_verdict": "NOT_READY: declared structure exists and manifest structurally validates, but residual test-only bypass/public injection/protected deployment loader/observation schema issues keep final ABI/static boundary from PASS.",
+    "observation_surfaces": [
+      "CLI stdout: one-line compact JSON 21-field v2.2 envelope; stderr fixed sanitized message; exit code state_exit PASS=0/MANUAL_REQUIRED=10/BLOCKED=20/FAIL=30/NOT_RUN=40.",
+      "Durable state files under SecureStateRoot: auth/, approvals/, locks/, intents/, intents/.pairs/, intents/pair-generations/<intent>/<gen>/, auth/journal-revisions/<journal>/<rev>-<hash>.json + .pin.json, auth/virgin-key-provisioning/, legacy-quarantine/active|audit/, intent-history/, auth/trust-consumption/.",
+      "Read-only protected observation: KeyFreeBootstrapDisposition.inspect_state returns phase/revision/previous pin/planned+result pins/artifact presence+hash/terminal flags; AuthorizedLegacyMigrationR2.inspect_state returns phase/revision/planned+result/consumption binding+presence+SHA/artifact presence+hash/terminal flags. Outputs omit raw K, paths, output_ref and device_ref and reject arbitrary path/authority inputs.",
+      "Windows OS observations: real ACL/SDDL current-user-only, no-follow handle, pre/post file identity, link/reparse/ADS checks, FlushFileBuffers directory, MoveFileExW no-clobber/write-through, canonical OS lock/DeviceLocked and real child process exit.",
+      "Process observations: pinned ADB subprocess path/SHA and closed argv/env; QA external OS termination only in Stage3 for E-LOCK-010/D-FS-011 with QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY; candidate local new-process replay is local evidence only."
+    ],
+    "package_layout_declared": [
+      "src/adbflow/ (production package only)",
+      "runtime-delivery/ (deployment/evidence helpers outside package import closure)",
+      "runtime-tests/ (local evidence only; excluded from production package/import closure/wheel)",
+      "src/adbflow/__init__.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/__main__.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/auth.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/certified.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/cli.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/clock.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/contracts.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/intents.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/locking.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7.py [PRODUCTION_PROTECTED]",
+      "src/adbflow/m7_actor.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_bootstrap.py [PRODUCTION_PROTECTED]",
+      "src/adbflow/m7_consumption_r2.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_deployment.py [PRODUCTION_PROTECTED]",
+      "src/adbflow/m7_fact_index.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_legacy.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_migration.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_migration_r2.py [PRODUCTION_PROTECTED]",
+      "src/adbflow/m7_native.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_provision.py [PRODUCTION_PROTECTED]",
+      "src/adbflow/m7_revisions.py [INTERNAL_RUNTIME]",
+      "src/adbflow/m7_trust.py [INTERNAL_RUNTIME]",
+      "src/adbflow/parsers.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/redaction.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/runtime_contract.py [INTERNAL_RUNTIME]",
+      "src/adbflow/runtime_schema.py [INTERNAL_RUNTIME]",
+      "src/adbflow/state.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/transport.py [PRODUCTION_PUBLIC]",
+      "src/adbflow/workflow.py [PRODUCTION_PUBLIC]"
+    ],
+    "protected_entry_count": 4,
+    "protected_entry_ids": [
+      "VIRGIN_KEY_PROVISIONING_V1",
+      "KEY_FREE_LEGACY_BOOTSTRAP",
+      "AUTHORIZED_LEGACY_MIGRATION",
+      "DEPLOYMENT_LOADER"
+    ],
+    "public_entry_count": 20,
+    "public_entry_ids": [
+      "CLI_MAIN",
+      "CLI_INVENTORY",
+      "CLI_CHECK",
+      "CLI_WIFI_STATUS",
+      "CLI_WIFI_CONNECT",
+      "CLI_WIFI_MANUAL",
+      "CLI_WIFI_RECOVER",
+      "CLI_GOOGLE_GUIDE",
+      "CLI_GOOGLE_VERIFY",
+      "CLI_AUTH_REGISTER",
+      "CLI_AUTH_LIST",
+      "CLI_AUTH_REVOKE",
+      "CLI_AUTH_APPROVE_OPEN",
+      "CLI_INTENT_LIST",
+      "CLI_INTENT_DISPOSE",
+      "PUBLIC_ADBFLOW_SERVICE",
+      "PUBLIC_STATE_ROOT",
+      "PUBLIC_INSTALLATION_IDENTITY",
+      "PUBLIC_AUTHORIZATION_STORE",
+      "PUBLIC_INTENT_STORE"
+    ],
+    "python_version": "3.14.0 (CPython MSC v.1944 64-bit AMD64); requires-python >=3.11",
+    "requirements": "CPython 3.14.0; requires-python >=3.11",
+    "runtime_abi_requirements_check": {
+      "modeled_gaps": "owner-only pin/current SID; production QA actor path is fixture-only/not enrolled; A-KEY-011 and durable backup/migration verification extensions remain OPEN; migration backup manifest is runtime-provisional; observation DTOs lack formal machine schema; DEPLOYMENT_LOADER and AdbFlowService transport injection remain protected/public surfaces.",
+      "no_all93_runtime_product_claim": true,
+      "owner_only_pin_preserved_honestly": true,
+      "production_qa_actor_enrolled_claimed": false,
+      "qa_adapter_source_or_hash_supplied": false,
+      "stage2_actor_enrollment_ref_null": true,
+      "unfrozen_extension_status": {
+        "extension_claim_under_6dea": false,
+        "satisfied_by_6dea": false,
+        "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+        "tracked_extension_ids": [
+          "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+          "ROLLBACK_WORDING",
+          "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+          "MACHINE_WIDE_SINGLE_PENDING",
+          "QA_ACTOR_ENROLLMENT_RULES"
+        ],
+        "waiver_or_violation_cleared": false
+      }
+    }
+  },
+  "archives": {
+    "delivered_matches_rebuilt_and_manifest": true,
+    "member_summary": {
+      "encoding_line_endings": {
+        "empty_file_count": 1,
+        "empty_files": [
+          "tests/__init__.py"
+        ],
+        "ends_lf": 98,
+        "has_cr": 0,
+        "has_nul": 0,
+        "text_without_final_lf": 1,
+        "utf8_decodable": 99,
+        "utf8_invalid": 0
+      },
+      "git_zip": {
+        "bad_crc": null,
+        "bytes": 870546,
+        "directories": 12,
+        "duplicates": 0,
+        "encrypted_members": [],
+        "regular_files": 99,
+        "sha256": "d50794046671c0fd44a1546386375b4eda4203ff08e9b728e3649db7be83e78b",
+        "unsafe_members": []
+      },
+      "member_hashes_tsv": {
+        "bytes": 27870,
+        "mismatches": [],
+        "rows": 99,
+        "sha256": "37e0f6fe0c85755d92720a8862849f380b2459b154c08fe361cb80e239a8af70"
+      },
+      "mismatch_git_blobs": [],
+      "mismatch_raw_pref": [],
+      "mismatch_raw_zip": [],
+      "pax": {
+        "members_with_git_comment_header": 110,
+        "path_or_link_override_headers": [],
+        "policy": "ALL_110_TAR_MEMBERS_HAVE_ONLY_GIT_COMMENT_PAX_HEADER_EQUAL_TO_COMMIT; NO_PATH_OVERRIDE_OR_UNKNOWN_KEYS"
+      },
+      "prefixed_tar": {
+        "bytes": 4136960,
+        "directories": 12,
+        "outside_prefix": [
+          "adbflow-r2-runtime-adefb768af030fe419af85f9df587c78cdd3b5c7"
+        ],
+        "prefix": "adbflow-r2-runtime-adefb768af030fe419af85f9df587c78cdd3b5c7/",
+        "regular_files": 99,
+        "sha256": "d1cff037a0775c7b52d6583c7f92789b4c7d2635bed8e0c11cd8539e1c5ceab8"
+      },
+      "raw_tar": {
+        "bytes": 4136960,
+        "directories": 11,
+        "duplicates": 0,
+        "nonregular_special_members": 0,
+        "regular_files": 99,
+        "sha256": "f57dfadd8ffb6b473b8862939f72ec4f3244dc12b4cff99cd8f1a5129ab9eee7",
+        "unsafe_members": []
+      },
+      "unpacked_safe_regular_files": 99,
+      "unpacked_symlinks": 0
+    },
+    "rebuild_command_template": "git -C <isolated-clone> -c core.autocrlf=false archive --format={tar|zip} [--prefix=<manifest prefix>] --output=<rebuilt-path> adefb768...",
+    "results": {
+      "git_zip": {
+        "delivered_bytes": 870546,
+        "delivered_sha256": "d50794046671c0fd44a1546386375b4eda4203ff08e9b728e3649db7be83e78b",
+        "manifest_bytes": 870546,
+        "manifest_sha256": "d50794046671c0fd44a1546386375b4eda4203ff08e9b728e3649db7be83e78b",
+        "match": true,
+        "rebuilt_bytes": 870546,
+        "rebuilt_sha256": "d50794046671c0fd44a1546386375b4eda4203ff08e9b728e3649db7be83e78b"
+      },
+      "prefixed_tar": {
+        "delivered_bytes": 4136960,
+        "delivered_sha256": "d1cff037a0775c7b52d6583c7f92789b4c7d2635bed8e0c11cd8539e1c5ceab8",
+        "manifest_bytes": 4136960,
+        "manifest_sha256": "d1cff037a0775c7b52d6583c7f92789b4c7d2635bed8e0c11cd8539e1c5ceab8",
+        "match": true,
+        "rebuilt_bytes": 4136960,
+        "rebuilt_sha256": "d1cff037a0775c7b52d6583c7f92789b4c7d2635bed8e0c11cd8539e1c5ceab8"
+      },
+      "raw_tar": {
+        "delivered_bytes": 4136960,
+        "delivered_sha256": "f57dfadd8ffb6b473b8862939f72ec4f3244dc12b4cff99cd8f1a5129ab9eee7",
+        "manifest_bytes": 4136960,
+        "manifest_sha256": "f57dfadd8ffb6b473b8862939f72ec4f3244dc12b4cff99cd8f1a5129ab9eee7",
+        "match": true,
+        "rebuilt_bytes": 4136960,
+        "rebuilt_sha256": "f57dfadd8ffb6b473b8862939f72ec4f3244dc12b4cff99cd8f1a5129ab9eee7"
+      }
+    }
+  },
+  "audit_result": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding_status": "NOT_BOUND",
+    "adapter_written": false,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "validation_status": "NOT_RUN_UNVERIFIED"
+    },
+    "execution_ready": false,
+    "final_ready_bound": false,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_item256_resource_status": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "qa_static_review_result": "NOT_READY_RESIDUAL_BLOCKERS_FOUND",
+    "readiness_status": "NOT_READY",
+    "runtime_execution_performed": false,
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "audit_scope": {
+    "candidate_imported_by_qa": false,
+    "candidate_runtime_executed": false,
+    "candidate_tests_executed_by_qa": false,
+    "exact_isolated_clone": "qa/m7_v21/.runtime-tmp/adefb768-audit (temporary, not committed)",
+    "git_object_and_isolated_clone_only": true,
+    "mutated_candidate_or_freeze_or_delivery": false,
+    "ran_runtime_or_A74_or_B_C_fault_seams": false,
+    "read_only": true,
+    "source_access": "exact Git commit adefb768af030fe419af85f9df587c78cdd3b5c7, tree 59f32556608bbd17006a04885c7ae246d4ae160f via isolated clone",
+    "wrote_adapter": false
+  },
+  "blocker_closure": [
+    {
+      "blocker_id": "STAGE1-BLOCKER-01",
+      "closed_or_present": [
+        "m7_actor.py implements QA actor binding v2 domain, task regex, backup/source/deployment domains, multi-entry unique active roles/window checks, Owner/QA/backup role separation, one active QA task/actor check.",
+        "test_actor_enrollment.py exercises TEST_ONLY actor/registry/role behavior; manifest keeps actor NOT_ENROLLED and Stage2 ref null."
+      ],
+      "residual": [
+        "Production compiled pin remains one STATE_ROOT_OWNER ISSUER (836 bytes SHA f9bd9024...); prepare_trust_deployment.py builds only owner LOCAL ISSUER from current Windows SID.",
+        "ProtectedActorResolver QA branch requires fixture_only=True plus fixture_qa_material; production non-fixture path falls back to Owner binding, so no production QA/CNG key/trust-admin/registry actor path is implemented.",
+        "Owner Item256 accepts no real QA resources; A-KEY-011 Open; no production enrollment/READY claim allowed."
+      ],
+      "source_evidence": [
+        "src/adbflow/m7_actor.py:71-100 (v2/backup formulas)",
+        "src/adbflow/m7_actor.py:240-355 (multi-entry/role checks)",
+        "src/adbflow/m7_actor.py:436-462 (Owner vs fixture-only QA branch)",
+        "runtime-delivery/prepare_trust_deployment.py:28-52 (single Owner ISSUER)",
+        "manifest.runtime_abi.known_limitations[0]"
+      ],
+      "status": "PARTIAL",
+      "title": "Owner-only actor/Stage2 QA actor"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-02",
+      "closed_or_present": [
+        "No mutable CONFIG_ROOT global in 29 production modules or wheel.",
+        "m7_deployment.compiled_config_root() takes no args and recomputes fixed known-folder trust-config path; load_compiled_deployment() takes no args and uses fixed root.",
+        "root-confined no-follow/ACL/regular/hardlink checks remain in _read_registry_raw."
+      ],
+      "residual": [
+        "Production m7_deployment.CompiledDeployment adds fixture_only/fixture_qa_material and validate_compiled_deployment has a fixture_only branch that bypasses the compiled registry constants (lines 55-95). This bypass code is in production import closure and wheel.",
+        "Production m7_actor.ProtectedActorResolver accepts optional config_root override (lines 379-389); fixture QA material only path uses it.",
+        "runtime-tests/recovery_child.py:16 assigns m7_deployment.load_compiled_deployment = lambda ...; runtime-tests/test_r2_runtime.py:199-204 uses mock.patch on adbflow.m7_deployment.load_compiled_deployment; production loader remains monkeypatchable by local test helpers (helpers excluded from wheel, but bypass/global patch method remains)."
+      ],
+      "source_evidence": [
+        "src/adbflow/m7_deployment.py:38-40,55-95,104-187",
+        "src/adbflow/m7_actor.py:379-389,443-462",
+        "runtime-tests/recovery_child.py:12-16",
+        "runtime-tests/test_r2_runtime.py:27-28,199-204",
+        "wheel payload matches exact Git blobs"
+      ],
+      "status": "PARTIAL",
+      "title": "Mutable CONFIG_ROOT/test override in production"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-03",
+      "closed_or_present": [
+        "SubprocessAdbTransport.__init__(self, *, clock=None) has no program/leading_args/required_hash parameters; _program fixed WINDOWS_ADB_PATH, _required_hash fixed PINNED_ADB_SHA256, _leading_args=().",
+        "verify_trust() checks fixed program and pinned binary hash; _run() calls verify_trust before every Popen; production_transport() calls zero-arg constructor.",
+        "no required_hash=None bypass; no fake program in production transport tests; runtime-tests fake transport is not packaged."
+      ],
+      "residual": [
+        "Public manifest/Python entry PUBLIC_ADBFLOW_SERVICE still declares AdbFlowService(*, transport: AdbTransport, ...) and workflow.py stores caller transport; runtime-tests/test_r2_runtime.py:1358-1361 constructs it with self.transport fake.",
+        "Production CLI build_production_service uses fixed production_transport(), but public caller injection surface remains.",
+        "SubprocessAdbTransport._program/_leading_args/_required_hash are mutable instance attributes and set_popen_admission/set_popen_resume_commit public setters exist (verify catches program/hash mutation, _leading_args is not checked)."
+      ],
+      "source_evidence": [
+        "src/adbflow/transport.py:138-178,221-232,475-478",
+        "src/adbflow/workflow.py:86-108,1404-1412",
+        "manifest.runtime_abi.public_entries[PUBLIC_ADBFLOW_SERVICE]",
+        "runtime-tests/test_r2_runtime.py:1358-1361",
+        "delta from 68e does not include workflow.py"
+      ],
+      "status": "PARTIAL",
+      "title": "SubprocessAdbTransport general test constructor and AdbFlowService transport injection"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-04",
+      "closed_or_present": [
+        "TRUST_CONSUMPTION_R2, NATIVE_PAIR_STORE, REVISION_STORE, FACT_INDEX are absent from protected_entries/public_entries and marked INTERNAL_RUNTIME in import closure.",
+        "protected methods provision/recover/dispose/resume/rollback/migrate and inspect_state take only business inputs (request/intent_id/confirm/backup_manifest_raw/now/action); constructors take SecureStateRoot only.",
+        "No raw K/raw ledger/authority flags/callback parameters in protected method signatures; no raw_k/key_material token scan hits."
+      ],
+      "residual": [
+        "DEPLOYMENT_LOADER remains in protected_entries with module adbflow.m7_deployment classified PRODUCTION_PROTECTED, and exposes validate_compiled_deployment(deployment: CompiledDeployment), whose fixture_only branch accepts caller-constructed fixture deployment.",
+        "AUTHORIZED_LEGACY_MIGRATION still accepts backup_manifest_raw: bytes; this is not raw K but remains a provisional sensitive input pending new R3/Owner trusted-backup contract.",
+        "pop_cleanup_faults/_cleanup_faults/_record_release_failure remain internal in locking.py/workflow.py (not protected entries); these are real release-failure observations, not injection setters. Naming is misleading; rename advised."
+      ],
+      "source_evidence": [
+        "manifest.runtime_abi.protected_entries only includes VIRGIN_KEY_PROVISIONING_V1, KEY_FREE_LEGACY_BOOTSTRAP, AUTHORIZED_LEGACY_MIGRATION, DEPLOYMENT_LOADER",
+        "src/adbflow/m7_deployment.py:50-95,185-187",
+        "src/adbflow/locking.py:182-199",
+        "src/adbflow/workflow.py:510-520",
+        "manifest.runtime_abi.import_closure roles 13 PUBLIC / 5 PROTECTED / 11 INTERNAL"
+      ],
+      "status": "PARTIAL",
+      "title": "Internal-only primitives and protected ABI exposure"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-05",
+      "closed_or_present": [
+        "KeyFreeBootstrapDisposition.inspect_state and AuthorizedLegacyMigrationR2.inspect_state exist, declared in protected entries and ABI observation description.",
+        "Direct AST call lists show no CanonicalLockManager.acquire/acquire_key or direct write APIs in inspect_state; bootstrap inspect_state reachability has no mutation call. Outputs omit raw K, output_ref, device_ref and private paths; fixed literal keys include phase/revision/previous pin/planned-result pins/artifact presence/hash/terminal.",
+        "Stage3 QA is NOT_RUN/UNVERIFIED; local test_actor_enrollment observation tests are candidate local evidence only."
+      ],
+      "residual": [
+        "No formal machine schema definition for KEY_FREE_BOOTSTRAP_DISPOSITION_OBSERVATION/PROTECTED_LEGACY_MIGRATION_OBSERVATION found in contract_v2.schema.json or an ABI schema artifact; manifest uses CLOSED_SCHEMA_REF prose, not a closed machine schema.",
+        "Architecture requested external read-only durable-file DTO/path/role declaration for QA-owned disposable roots; candidate instead adds protected query methods and does not provide declared external paths/roles/read schema mapping.",
+        "m7_migration_r2.inspect_state calls _reconstruct, which calls m7_consumption_r2.prepare_migration; prepare_migration contains atomic_bytes_new when approval evidence is absent (lines 143-176). Pre-read check in inspect_state is unlocked, so strict no-write/no-repair is not statically guaranteed under a race; add explicit create=False/read-only reconstruction or no-write guard."
+      ],
+      "source_evidence": [
+        "src/adbflow/m7_bootstrap.py:622-704",
+        "src/adbflow/m7_migration_r2.py:519-571,930-1010",
+        "src/adbflow/m7_consumption_r2.py:143-176",
+        "runtime-tests/test_actor_enrollment.py:433-510 (candidate local evidence only)",
+        "search found observation_kind literals only in source/tests, no schema definition"
+      ],
+      "status": "PARTIAL",
+      "title": "Read-only bootstrap/migration observation and closed redacted DTO"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-06",
+      "closed_or_present": [
+        "Manifest honestly retains owner-only pin, A-KEY-011 OPEN, backup manifest/durable verifier OPEN, 21-field public migration envelope and machine-wide single pending unclaimed.",
+        "unfrozen_extensions remains NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE with all waiver flags false."
+      ],
+      "residual": [
+        "R3 A-KEY-011 Owner-only trusted-backup draft v0.1 remains DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY; QA Item255/256 vectors are parity-only and do not change norm/runtime.",
+        "Owner Item256 accepts no dedicated QA actor/key/registry resources: final task-bound A74 NOT_RUN/UNVERIFIED (0 execution/0 PASS), not technical PASS/waiver."
+      ],
+      "source_evidence": [
+        "manifest.runtime_abi.known_limitations",
+        "manifest.unfrozen_extensions",
+        "qa/m7_v21/item255_256_r3_feedback.json",
+        "qa/m7_v21/item256_status.json"
+      ],
+      "status": "OPEN",
+      "title": "Known normative extensions / trusted backup pre-r1 upgrade"
+    },
+    {
+      "blocker_id": "STAGE1-BLOCKER-07",
+      "closed_or_present": [
+        "git diff --check 68e..adefb rc=0 empty output; git diff --check freeze..adefb rc=0 empty output.",
+        "two trailing blank lines removed from runtime candidate docs relative to 68e."
+      ],
+      "residual": [],
+      "source_evidence": [
+        "git diff --check 68e51b8..adefb768 rc=0",
+        "git diff --check 6dea75f2..adefb768 rc=0"
+      ],
+      "status": "CLOSED",
+      "title": "Trailing blank lines / diff-check"
+    },
+    {
+      "blocker_id": "HELPER_FILES_WHEEL_EXCLUSION",
+      "closed_or_present": [
+        "runtime-tests/recovery_child.py, lock_child.py, test_r2_runtime.py, actor_fixture.py, test_actor_enrollment.py are local_evidence_only_paths.",
+        "Wheel 36 members contains no runtime-tests/recovery_child/lock_child/test_r2_runtime/actor_fixture/test_actor_enrollment; import closure 29 modules contains no runtime-tests module; wheel payload matches exact Git blobs."
+      ],
+      "residual": [
+        "Test-only bypass code remains in production modules (m7_deployment.fixture_only/fixture_qa_material, m7_actor fixture QA branch) and local tests still monkeypatch production load_compiled_deployment; exclusion of helper files does not remove those production branches/global patchability."
+      ],
+      "source_evidence": [
+        "manifest.injection_boundary.local_evidence_only_paths",
+        "wheel member names/record check",
+        "runtime-tests/recovery_child.py:16",
+        "runtime-tests/test_r2_runtime.py:199-204"
+      ],
+      "status": "CLOSED_FOR_FILE_EXCLUSION_ONLY",
+      "title": "recovery_child/lock_child/test_r2_runtime/test helper exclusion from production wheel/import closure"
+    },
+    {
+      "blocker_id": "TEST_ONLY_BYPASS_REMOVAL",
+      "closed_or_present": [
+        "No runtime-tests helper modules in wheel/import closure; no mutable CONFIG_ROOT global."
+      ],
+      "residual": [
+        "production m7_deployment.py includes fixture_only branch and fixture_qa_material field; production m7_actor.py includes ActorMaterial/fixture QA branch and config_root override; these are in wheel and import closure.",
+        "AdbFlowService public entry still accepts caller transport; runtime-tests/test_r2_runtime.py uses fake transport."
+      ],
+      "source_evidence": [
+        "src/adbflow/m7_deployment.py:50-95",
+        "src/adbflow/m7_actor.py:133-190,379-462",
+        "src/adbflow/workflow.py:86-108",
+        "wheel member payloads"
+      ],
+      "status": "OPEN",
+      "title": "Remove test-only fixture bypass from production modules/QA entry"
+    }
+  ],
+  "claims": {
+    "a74_executed": false,
+    "adapter_written": false,
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "draft_r3_norm": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "independent_qa_signed": false,
+    "product_pass": false,
+    "ready_bound_claimed": false,
+    "real_device_pass": false,
+    "release_pass": false,
+    "runtime_executed": false,
+    "stage2_actor_enrolled": false
+  },
+  "exact_identity": {
+    "ancestry_from_freeze_commits": 11,
+    "authoritative_freeze": {
+      "cfc_is_ancestor": false,
+      "commit": "6dea75f225b86252130b02be914828727a85187a",
+      "freeze_is_ancestor": true,
+      "freeze_parent_audit_only": "9b702281064bf4747878869853aba69d3152eb53",
+      "freeze_tag_commit_tree_unchanged": true,
+      "old_cfc_not_absorbed": true,
+      "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+      "tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+      "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+    },
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "candidate_commit": "adefb768af030fe419af85f9df587c78cdd3b5c7",
+    "candidate_tree": "59f32556608bbd17006a04885c7ae246d4ae160f",
+    "candidate_worktree_clean": true,
+    "delta_from_68e_changed_files": 19,
+    "delta_from_68e_files": [
+      "M\tdocs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+      "M\tdocs/phase1/runtime-candidate-6dea-report.md",
+      "A\tdocs/phase1/runtime-candidate-stage5f-actor-report.md",
+      "M\truntime-delivery/build_delivery_draft.py",
+      "M\truntime-delivery/prepare_trust_deployment.py",
+      "A\truntime-tests/actor_fixture.py",
+      "M\truntime-tests/recovery_child.py",
+      "A\truntime-tests/test_actor_enrollment.py",
+      "M\truntime-tests/test_r2_runtime.py",
+      "A\tsrc/adbflow/m7_actor.py",
+      "M\tsrc/adbflow/m7_bootstrap.py",
+      "M\tsrc/adbflow/m7_consumption_r2.py",
+      "M\tsrc/adbflow/m7_deployment.py",
+      "M\tsrc/adbflow/m7_fact_index.py",
+      "M\tsrc/adbflow/m7_migration_r2.py",
+      "M\tsrc/adbflow/m7_native.py",
+      "M\tsrc/adbflow/m7_provision.py",
+      "M\tsrc/adbflow/m7_revisions.py",
+      "M\tsrc/adbflow/transport.py"
+    ],
+    "delta_from_freeze_changed_files": 36,
+    "delta_from_freeze_diff_bytes": 843355,
+    "delta_from_freeze_diff_sha256": "54543e8286f0afc00c32d1b7801c4fe146df6e9b16a60edcab2d783acbd14179",
+    "delta_from_freeze_files": [
+      "A\tdocs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+      "A\tdocs/phase1/runtime-candidate-6dea-report.md",
+      "A\tdocs/phase1/runtime-candidate-stage5f-actor-report.md",
+      "A\truntime-delivery/DEPLOYMENT_ABI.md",
+      "A\truntime-delivery/build_delivery_draft.py",
+      "A\truntime-delivery/prepare_trust_deployment.py",
+      "A\truntime-tests/actor_fixture.py",
+      "A\truntime-tests/lock_child.py",
+      "A\truntime-tests/recovery_child.py",
+      "A\truntime-tests/test_actor_enrollment.py",
+      "A\truntime-tests/test_r2_runtime.py",
+      "M\tsrc/adbflow/auth.py",
+      "M\tsrc/adbflow/cli.py",
+      "M\tsrc/adbflow/contracts.py",
+      "M\tsrc/adbflow/intents.py",
+      "M\tsrc/adbflow/locking.py",
+      "A\tsrc/adbflow/m7.py",
+      "A\tsrc/adbflow/m7_actor.py",
+      "A\tsrc/adbflow/m7_bootstrap.py",
+      "A\tsrc/adbflow/m7_consumption_r2.py",
+      "A\tsrc/adbflow/m7_deployment.py",
+      "A\tsrc/adbflow/m7_fact_index.py",
+      "A\tsrc/adbflow/m7_legacy.py",
+      "A\tsrc/adbflow/m7_migration.py",
+      "A\tsrc/adbflow/m7_migration_r2.py",
+      "A\tsrc/adbflow/m7_native.py",
+      "A\tsrc/adbflow/m7_provision.py",
+      "A\tsrc/adbflow/m7_revisions.py",
+      "A\tsrc/adbflow/m7_trust.py",
+      "M\tsrc/adbflow/parsers.py",
+      "M\tsrc/adbflow/redaction.py",
+      "A\tsrc/adbflow/runtime_contract.py",
+      "A\tsrc/adbflow/runtime_schema.py",
+      "M\tsrc/adbflow/state.py",
+      "M\tsrc/adbflow/transport.py",
+      "M\tsrc/adbflow/workflow.py"
+    ],
+    "full_history_commits_from_root": 52,
+    "git_diff_check_output_empty": true,
+    "git_diff_check_vs_68e_rc": 0,
+    "git_diff_check_vs_freeze_rc": 0,
+    "isolated_clone_clean": true,
+    "manifest_ancestry_matches_actual": true,
+    "manifest_parents_match_actual": true,
+    "parent": "68e51b8817cb30355e3166e0328e3d08db0d6559",
+    "protected_frozen_blob_count": 55,
+    "protected_frozen_blob_mismatches": []
+  },
+  "fixed_status_statement": "PRELIMINARY_ABI_ONLY/NOT_READY; adapter NOT_BOUND; actor NOT_ENROLLED; A74 NOT_RUN/UNVERIFIED (0 executed, 0 PASS); draft/test vectors or local candidate tests are not QA runtime or product PASS.",
+  "item": "STAGE5F_STAGE1_PRELIMINARY_ADEFB768",
+  "kind": "QA_M7_V21_RUNTIME_PRELIMINARY_ABI_ADEFB768",
+  "not_run_not_verified": [
+    "candidate runtime/A74/B/C execution and QA adapter binding",
+    "real task-bound QA actor enrollment/CNG key/administrator key/registry resources (Owner Item256 accepted limitation)",
+    "real Windows ACL/SDDL/reparse/link/ADS/hardlink/TOCTOU observations for this candidate",
+    "real external process termination (only Stage3 QA action allowed for E-LOCK-010/D-FS-011)",
+    "real hard power loss, ENOSPC/quota, storage reorder, physical durability/C5 resources",
+    "A-KEY-011 proof-source upgrade and trusted-backup draft implementation/norm freeze",
+    "full 6dea migration_backup_evidence 32-field/crosswalk regression and R3 implementation",
+    "candidate local worker tests/logs as QA evidence (not executed; not trusted or counted)"
+  ],
+  "official_delivery": {
+    "abi_stability": {
+      "abi_version": "adbflow.r2.stage1-stable-abi.v2",
+      "breaking_abi_change_requires_new_stage1_manifest": true,
+      "candidate_supplies_qa_adapter_source_or_hash": false,
+      "qa_adapter_authoring_stage": "STAGE3_QA_ONLY_AFTER_FINAL_BUILD",
+      "stable_abi_for_qa_adapter_stage3": true
+    },
+    "candidate_self_report_flags": {
+      "actor_enrollment_self_claimed": false,
+      "all_93_or_full_runtime_claimed": false,
+      "candidate_supplies_qa_adapter_source_or_hash": false,
+      "environment_ready_claimed": false,
+      "independent_qa_signoff_claimed": false,
+      "local_evidence_only_claimed_as_runtime_or_product_evidence": false,
+      "qa_pass_claimed": false
+    },
+    "delivery_files": [
+      {
+        "bytes": 4136960,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/raw.tar",
+        "sha256": "f57dfadd8ffb6b473b8862939f72ec4f3244dc12b4cff99cd8f1a5129ab9eee7"
+      },
+      {
+        "bytes": 4136960,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/prefixed.tar",
+        "sha256": "d1cff037a0775c7b52d6583c7f92789b4c7d2635bed8e0c11cd8539e1c5ceab8"
+      },
+      {
+        "bytes": 870546,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/git.zip",
+        "sha256": "d50794046671c0fd44a1546386375b4eda4203ff08e9b728e3649db7be83e78b"
+      },
+      {
+        "bytes": 27870,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/member-hashes.tsv",
+        "sha256": "37e0f6fe0c85755d92720a8862849f380b2459b154c08fe361cb80e239a8af70"
+      },
+      {
+        "bytes": 80833,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/abi-and-entry-signatures.md",
+        "sha256": "09b62a260032cab6ece688f994a7749e04d15f7d91da055294003ff3bf0fa3ff"
+      },
+      {
+        "bytes": 17866,
+        "match": true,
+        "path": "artifacts/adbflow-r2-stage1-adefb768/import-closure-wheel-inventory.json",
+        "sha256": "fc2b192fc1d9def2c0f17f4cb1dd02027034824042a30d52aba646c0439889d6"
+      }
+    ],
+    "delivery_files_all_present_and_hash_match": true,
+    "delivery_stage": "STAGE1_TENTATIVE_EXACT_MANIFEST",
+    "delivery_status": "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+    "directory": "C:/Users/admin38/.orca/bots/workflow-automation-lead/reports/item177-runtime-6dea-stage1-adefb768-abi-evidence",
+    "manifest": {
+      "bytes": 115135,
+      "path": "C:/Users/admin38/.orca/bots/workflow-automation-lead/reports/item177-runtime-6dea-stage1-adefb768-abi-evidence/stage1-tentative-manifest.json",
+      "sha256": "5f11bf019fd229a17986824ebbca1cb5b832c89bd2848e8e31527c96c5ab9945",
+      "validate_manifest_errors": 0
+    },
+    "report": {
+      "bytes": 10373,
+      "path": "C:/Users/admin38/.orca/bots/workflow-automation-lead/reports/item177-runtime-6dea-stage1-adefb768-abi-evidence/STAGE1_PRELIMINARY_ABI_REPORT.md",
+      "sha256": "449d25f0f215ff0e7a58ac56e4936308749c7859b31f5c5045cd31a18fcc783e",
+      "trusted_as_substitute_for_qa_review": false
+    },
+    "stage2_actor_enrollment_ref": null
+  },
+  "owner_normative_boundary": {
+    "a74_BLOCKED": 0,
+    "a74_FAIL": 0,
+    "a74_NOT_RUN": 74,
+    "a74_PASS": 0,
+    "a74_executed": 0,
+    "b14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "c5": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE/BLOCKED",
+    "final_task_bound_a74": "NOT_RUN_UNVERIFIED",
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "item255": "APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING",
+    "item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "no_owner_resource_request_or_wait": true,
+    "no_ready_bound_or_runtime_or_product_pass": true,
+    "qa_r3_parity_vectors": "16/16 PASS rc=0; 300 assertions; TEST_ONLY stdlib parity only, not runtime/crypto/durability",
+    "r3_draft_is_norm": false,
+    "r3_draft_v0_1_status": "DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+    "untested_non_a": 19
+  },
+  "recorded_date": "2026-12-30",
+  "residual_findings_and_convergence": [
+    {
+      "finding": "DEPLOYMENT_LOADER remains a protected entry and production m7_deployment contains fixture_only/fixture_qa_material pin-validation bypass; protections can be exercised with caller-constructed CompiledDeployment.",
+      "id": "ADEFB-RES-01",
+      "recommendation": "Remove test-only fixture_only branch/fields from production import closure/wheel; expose only zero-arg fixed loader or read-only validation that cannot accept caller-constructed fixture deployment; regenerate exact Stage1 manifest/archives/wheel.",
+      "severity": "BLOCKER"
+    },
+    {
+      "finding": "Public AdbFlowService still accepts arbitrary caller transport; runtime tests pass a fake transport. Production CLI uses fixed production_transport but public composition surface remains callable.",
+      "id": "ADEFB-RES-02",
+      "recommendation": "Remove transport parameter from public production service or separate QA-only composition adapter outside production public ABI; keep fixed transport pin inside production constructor; regenerate candidate.",
+      "severity": "BLOCKER"
+    },
+    {
+      "finding": "runtime-tests helpers still monkeypatch production m7_deployment.load_compiled_deployment; production module exposes _load_registry_at_root and fixture-only path.",
+      "id": "ADEFB-RES-03",
+      "recommendation": "Move test fixture loader out of production module/wheel or use injected QA-only wrapper not importable via production API; add static/AST guard against monkeypatch targets; regenerate manifest.",
+      "severity": "BLOCKER"
+    },
+    {
+      "finding": "Production QA actor resolver path is fixture-only; no non-fixture production QA material/credential-NG path exists.",
+      "id": "ADEFB-RES-04",
+      "recommendation": "Keep NOT_ENROLLED under Item256; if QA actor resources ever arrive, implement production protected material/CNG verification as new exact build/Stage2 resources; do not relabel test-only resolver as production actor.",
+      "severity": "HIGH"
+    },
+    {
+      "finding": "inspect_state observation DTOs lack formal machine schema/path-role declaration and migration inspect_state can reach atomic_bytes_new through unlocked precheck/reconstruct path.",
+      "id": "ADEFB-RES-05",
+      "recommendation": "Publish closed DTO schema and declared external read-only file/path/role/redaction policy; make migration reconstruction explicitly create=False/no-write and verify no lock/refresh/write; keep Stage3 observation NOT_RUN until QA material exists.",
+      "severity": "HIGH"
+    },
+    {
+      "finding": "A-KEY-011 trusted backup/R3 and durable verifier/extensions remain not frozen; migration backup raw input is provisional.",
+      "id": "ADEFB-RES-06",
+      "recommendation": "Track separately under Item255/256 R3 feedback; do not implement draft norm before governance freeze; retain OPEN/NOT_RUN/UNVERIFIED.",
+      "severity": "OPEN_NORM"
+    }
+  ],
+  "schema_version": "1.0",
+  "static_boundary": {
+    "claim_assessment": "No fault/cutpoint/schedule phrase hits and no helper files in wheel/import closure; however production fixture_only branch, config_root override, caller transport injection and global monkeypatchability contradict a blanket production_test_hook_or_seam=false claim. Keep static boundary NOT_READY.",
+    "cleanup_faults_internal_note": "pop_cleanup_faults/_cleanup_faults/_record_release_failure exist in src/adbflow/locking.py and workflow.py:510, not in public/protected entries. They record real lock-release failures and retain uncertainty; no injection setter found. Rename internal observation recommended to avoid fault-seam ambiguity.",
+    "fixture_only_tokens_in_production_wheel": [
+      "m7_deployment.fixture_only",
+      "m7_deployment.fixture_qa_material",
+      "m7_actor.fixture_only",
+      "m7_actor.fixture_qa_material",
+      "m7_actor config_root optional"
+    ],
+    "manifest_injection_boundary_claims": {
+      "b_c_runtime_entry": "NONE",
+      "production_env_cli_config_injection": false,
+      "production_fault_adapter_cutpoint_schedule_caller_entry": false,
+      "production_test_hook_or_seam": false,
+      "qa_entry_exposes_recovery_child_or_test_only_config_root": false,
+      "recovery_child_in_production_wheel_or_import_closure": false,
+      "test_only_config_root_in_production_or_qa_entry": false
+    },
+    "production_module_count": 29,
+    "protected_entry_parameters": {
+      "AUTHORIZED_LEGACY_MIGRATION": {
+        "inspect_state": [
+          "self",
+          "intent_id",
+          "now"
+        ],
+        "migrate": [
+          "self",
+          "intent_id",
+          "confirm",
+          "backup_manifest_raw",
+          "now"
+        ],
+        "recover": [
+          "self",
+          "intent_id",
+          "confirm",
+          "backup_manifest_raw",
+          "now",
+          "action"
+        ],
+        "rollback": [
+          "self",
+          "intent_id",
+          "confirm",
+          "backup_manifest_raw",
+          "now"
+        ]
+      },
+      "DEPLOYMENT_LOADER": {
+        "load_compiled_deployment": [],
+        "validate_compiled_deployment": [
+          "deployment"
+        ]
+      },
+      "KEY_FREE_LEGACY_BOOTSTRAP": {
+        "dispose": [
+          "self",
+          "intent_id",
+          "confirm",
+          "now"
+        ],
+        "inspect_state": [
+          "self",
+          "intent_id",
+          "now"
+        ],
+        "resume": [
+          "self",
+          "intent_id",
+          "now"
+        ],
+        "rollback": [
+          "self",
+          "intent_id",
+          "now"
+        ]
+      },
+      "VIRGIN_KEY_PROVISIONING_V1": {
+        "provision": [
+          "self",
+          "request",
+          "now"
+        ],
+        "recover": [
+          "self",
+          "request",
+          "now"
+        ]
+      }
+    },
+    "public_entry_transport_injection": {
+      "constructor_parameters": [
+        "self",
+        "transport",
+        "clock",
+        "state_root",
+        "certified",
+        "cancel"
+      ],
+      "entry": "PUBLIC_ADBFLOW_SERVICE",
+      "module": "adbflow.workflow",
+      "production_service_factory_uses_fixed_transport": true
+    },
+    "test_helper_monkeypatch": [
+      "runtime-tests/recovery_child.py:16 assigns m7_deployment.load_compiled_deployment = lambda ...",
+      "runtime-tests/test_r2_runtime.py:199-204 mock.patch adbflow.m7_deployment.load_compiled_deployment"
+    ],
+    "token_scan": {
+      "fault_inject_cutpoint_kill_after_schedule_test_hook_M7QA": 0,
+      "fixed_production_constants": "template/source constants fixed WINDOWS_ADB_PATH/PINNED_ADB_SHA256",
+      "mutable_CONFIG_ROOT_uppercase": 0,
+      "os_environ_hits": [
+        "transport.py:89 safe_child_env whitelist only (no fault/path/digest injection)"
+      ],
+      "raw_k_key_material_params_in_protected_entries": 0,
+      "recovery_child_lock_child_test_r2_import_tokens": 0,
+      "required_hash_None_bypass": 0
+    }
+  },
+  "validate_manifest_preflight_dryrun": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "checks": [
+      {
+        "detail": "EXACT_CORRECTED_FREEZE_OBJECT_TREE_TAG_UNSIGNED_GOVERNANCE_CONFIRMED",
+        "id": "FREEZE_OBJECT_AND_TAG_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "detail": "EXACT_COMMIT_TREE_BRANCH_CLEAN_WORKTREE_REGULAR_FILE_COUNT_MATCH",
+        "id": "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+        "status": "PASS"
+      },
+      {
+        "detail": "COMPLETE_KNOWN_PARENT_CHAIN_FROM_FREEZE_COMMITS=11_CFC_NOT_ANCESTOR",
+        "id": "ANCESTRY_AND_NO_CFC_ABSORPTION",
+        "status": "PASS"
+      },
+      {
+        "detail": "PROTECTED_FROZEN_BLOBS_IDENTICAL=55_SET_SHA256=f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e",
+        "id": "FROZEN_BLOB_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "detail": "CHANGED_FILES=36_DIFF_BYTES=843355_DIFF_SHA256=54543e8286f0afc00c32d1b7801c4fe146df6e9b16a60edcab2d783acbd14179",
+        "id": "DELTA_FILE_LIST_AND_DIFF",
+        "status": "PASS"
+      },
+      {
+        "detail": "RAW_PREFIXED_TAR_AND_GIT_ZIP_INDEPENDENTLY_RECONSTRUCTED_BYTES_SHA256_EXACT",
+        "id": "ARCHIVE_REPRODUCTION_TAR_ZIP",
+        "status": "PASS"
+      },
+      {
+        "detail": "REGULAR_MEMBERS=99_TSV_COLUMNS_AND_HASHES_MATCH_SAFE_UNPACK_MATCH_GIT_BLOBS",
+        "id": "MEMBER_HASHES_AND_SAFE_UNPACK",
+        "status": "PASS"
+      },
+      {
+        "detail": "STAGE1_PRELIMINARY_STATIC_REVIEW_PENDING",
+        "id": "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+        "status": "NOT_RUN"
+      },
+      {
+        "detail": "STAGE1_PRELIMINARY_STATIC_REVIEW_PENDING",
+        "id": "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+        "status": "NOT_RUN"
+      },
+      {
+        "detail": "QA_ONLY_ADAPTER_NOT_YET_BOUND",
+        "id": "QA_ADAPTER_BINDING",
+        "status": "BLOCKED"
+      },
+      {
+        "detail": "PREFLIGHT_NEVER_RUNS_RUNTIME_A74_ALL_NOT_RUN",
+        "id": "A74_NOT_RUN_AT_PREFLIGHT",
+        "status": "PASS"
+      },
+      {
+        "detail": "QA_STATIC_LOCAL_EVIDENCE_EXCLUSION_REVIEW_PENDING",
+        "id": "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
+        "status": "NOT_RUN"
+      }
+    ],
+    "command": "py -3.14 -B: qa.m7_v21.runtime_candidate_delivery.validate_manifest(official manifest)",
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "execution_ready": false,
+    "manifest_bytes": 115135,
+    "manifest_sha256": "5f11bf019fd229a17986824ebbca1cb5b832c89bd2848e8e31527c96c5ab9945",
+    "operator_note": "No reviewer was supplied to the dry-run, so static ABI/no-injection/local-evidence check rows stay NOT_RUN rather than pre-claiming PASS; this report records QA manual static findings separately and keeps overall NOT_READY.",
+    "preflight_function": "qa.m7_v21.item249_gate.preflight_v2(official manifest, isolated exact clone, delivery_root=official delivery dir, no reviewer, no adapter_spec, no output_path)",
+    "preflight_phase": "STAGE1_PRELIMINARY_ABI_PREFLIGHT",
+    "preflight_status": "PRELIMINARY_ABI_ONLY",
+    "qa_gate_output_path_bug": {
+      "candidate_effect": "none; does not change manifest/archive/ABI preflight values",
+      "issue": "target.replace(temp_target) is reversed; output_path may not publish atomically to target",
+      "location": "qa/m7_v21/item249_gate.py:471-477",
+      "qa_action": "did not modify QA gate; called preflight_v2 without output_path and handled returned record in QA evidence builder",
+      "status": "INDEPENDENTLY_CONFIRMED_EXISTING_QA_HELPER_BUG_NOT_CANDIDATE_DEFECT"
+    },
+    "qa_only_adapter_binding": {
+      "adapter_spec": null,
+      "binding_kind": "QA_ONLY_REAL_SUBPROCESS_ADAPTER_NO_PRODUCTION_SEAM",
+      "candidate_commit": "adefb768af030fe419af85f9df587c78cdd3b5c7",
+      "candidate_tree": "59f32556608bbd17006a04885c7ae246d4ae160f",
+      "manifest_sha256": "5f11bf019fd229a17986824ebbca1cb5b832c89bd2848e8e31527c96c5ab9945",
+      "status": "NOT_BOUND"
+    },
+    "readiness_status": "NOT_READY",
+    "result_scope": "PREFLIGHT_ONLY_NO_RUNTIME_TESTS_NO_A74_RESULTS",
+    "runtime_execution_performed": false,
+    "validate_manifest_errors": 0
+  },
+  "wheel_and_import_closure": {
+    "all_source_hashes_match_git_blobs": true,
+    "import_closure": [
+      {
+        "module": "adbflow",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "99ae2dc9cdf83a0620431b3ce0922e14e63b7dbd9261881a4641ddcd22351eb2",
+        "source_path": "src/adbflow/__init__.py"
+      },
+      {
+        "module": "adbflow.__main__",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "0f7d54f3fbb1f79a85eb8110f11793db99da6f3c61ee979de5abe9a1b5f3fdb3",
+        "source_path": "src/adbflow/__main__.py"
+      },
+      {
+        "module": "adbflow.auth",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "1aec074cc74b4d94286f8655cb315b1c12b3db33e5423e078e6cb859b0d0334e",
+        "source_path": "src/adbflow/auth.py"
+      },
+      {
+        "module": "adbflow.certified",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "576ae832aece948bdac5903083644c70f3ac616cf7c47a2cedb832878947bec7",
+        "source_path": "src/adbflow/certified.py"
+      },
+      {
+        "module": "adbflow.cli",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "d51ee92b1ca60d0982374b199339eca3890d8d3f4240a8c2e276fb8ae399edad",
+        "source_path": "src/adbflow/cli.py"
+      },
+      {
+        "module": "adbflow.clock",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "8a6e860628cb0a37992f56a4fd791694c74fcef70aff580bd6a99591058eb148",
+        "source_path": "src/adbflow/clock.py"
+      },
+      {
+        "module": "adbflow.contracts",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "1c77f2485c118114e909a4534968360966fdab528a7a1e6bb1aff84a5d217dc6",
+        "source_path": "src/adbflow/contracts.py"
+      },
+      {
+        "module": "adbflow.intents",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "a8aaddae5198a0d1532d26f45675a3e805f92b3c632a7e5878f6fd43808614e7",
+        "source_path": "src/adbflow/intents.py"
+      },
+      {
+        "module": "adbflow.locking",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "7004ed779f64a2b46691eb251f8987f0451693c0f363ad2196bb09d0627a232d",
+        "source_path": "src/adbflow/locking.py"
+      },
+      {
+        "module": "adbflow.m7",
+        "role": "PRODUCTION_PROTECTED",
+        "sha256": "b491b25a10c58436294785f88b586a19baaaa566ca75362ca5cd38e9d0a175b5",
+        "source_path": "src/adbflow/m7.py"
+      },
+      {
+        "module": "adbflow.m7_actor",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "be388977670f2a095b45f3e7f7e99032540b2f0cfbb6c9f2cd30516611e00910",
+        "source_path": "src/adbflow/m7_actor.py"
+      },
+      {
+        "module": "adbflow.m7_bootstrap",
+        "role": "PRODUCTION_PROTECTED",
+        "sha256": "c490c485ad4fd353b0a318cd67f6fa8ce00e5bccede43a0bb573e68052ae894d",
+        "source_path": "src/adbflow/m7_bootstrap.py"
+      },
+      {
+        "module": "adbflow.m7_consumption_r2",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "514404f406ae143e7325ecaf8516c7f0baaaf3a73e326149588bcdf808d65403",
+        "source_path": "src/adbflow/m7_consumption_r2.py"
+      },
+      {
+        "module": "adbflow.m7_deployment",
+        "role": "PRODUCTION_PROTECTED",
+        "sha256": "1397d63c1c52e84842fd9e8d1a70cfce6112951b28832fe2c10b54df792599e3",
+        "source_path": "src/adbflow/m7_deployment.py"
+      },
+      {
+        "module": "adbflow.m7_fact_index",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "7f8c2d13e952cf26b88952e0d43a89004a22d63035fd8554c0ea59cc07a6463c",
+        "source_path": "src/adbflow/m7_fact_index.py"
+      },
+      {
+        "module": "adbflow.m7_legacy",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "8a05041efe0ad2d54e399bf9b520985663988dba451bc37d15bf59c22bd000a8",
+        "source_path": "src/adbflow/m7_legacy.py"
+      },
+      {
+        "module": "adbflow.m7_migration",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "9ec22f8e9a56f4274de54821e568b5398ff80e7a04760b86a6639008e593cbe2",
+        "source_path": "src/adbflow/m7_migration.py"
+      },
+      {
+        "module": "adbflow.m7_migration_r2",
+        "role": "PRODUCTION_PROTECTED",
+        "sha256": "bbbe736233d15dc9e2d35f3fc51c12c0a910d2df98daa7198933da090e596355",
+        "source_path": "src/adbflow/m7_migration_r2.py"
+      },
+      {
+        "module": "adbflow.m7_native",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "509a9798b727d97634d439b4e53b1b6aff390ae6d5ef04487f8065d81e76a2ce",
+        "source_path": "src/adbflow/m7_native.py"
+      },
+      {
+        "module": "adbflow.m7_provision",
+        "role": "PRODUCTION_PROTECTED",
+        "sha256": "82c06b922e2b193ac774e0b8193ca97a7e958c58865349108b56ebe43a7dc1f4",
+        "source_path": "src/adbflow/m7_provision.py"
+      },
+      {
+        "module": "adbflow.m7_revisions",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "46df031f008e07abcc9b25ef2bc22243b55726164e9324a63800d31f935fa4a9",
+        "source_path": "src/adbflow/m7_revisions.py"
+      },
+      {
+        "module": "adbflow.m7_trust",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "d4ea8205ab737a2cb4c7b87eac5443876e4b6cd6c8850d95e08092ec70ff5373",
+        "source_path": "src/adbflow/m7_trust.py"
+      },
+      {
+        "module": "adbflow.parsers",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "f1ba3cbf97b71b86f1c76a89a6aaf82e400b4b92a9c607d369252cc456ae4a90",
+        "source_path": "src/adbflow/parsers.py"
+      },
+      {
+        "module": "adbflow.redaction",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "17bbee922ef409dbb4deda87e15483472c4b88e28b3704cc04284e5c0f9ea4bb",
+        "source_path": "src/adbflow/redaction.py"
+      },
+      {
+        "module": "adbflow.runtime_contract",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "6495c6a2098fb192e78493debfe242e8602f32db86a22da473318c0552023518",
+        "source_path": "src/adbflow/runtime_contract.py"
+      },
+      {
+        "module": "adbflow.runtime_schema",
+        "role": "INTERNAL_RUNTIME",
+        "sha256": "e3d109c27edbf16c1cc2b3df617d66248a8d594b87719207f243cd226b8befa8",
+        "source_path": "src/adbflow/runtime_schema.py"
+      },
+      {
+        "module": "adbflow.state",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "ace1f32f293efeb564a814ccd33618e7ad425da406d6f2daffc225dc39167c36",
+        "source_path": "src/adbflow/state.py"
+      },
+      {
+        "module": "adbflow.transport",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "af58d55c9a28b3ccbad02789eeb6c9d28aba0004a4971a27b950dc83031ecbbb",
+        "source_path": "src/adbflow/transport.py"
+      },
+      {
+        "module": "adbflow.workflow",
+        "role": "PRODUCTION_PUBLIC",
+        "sha256": "00f6a268388c10b1b8d7d6d2570a4ea0d0000c533cb73eded6ec4990a1fbcdb3",
+        "source_path": "src/adbflow/workflow.py"
+      }
+    ],
+    "import_closure_count": 29,
+    "internal_runtime_modules": [
+      "adbflow.locking",
+      "adbflow.m7_actor",
+      "adbflow.m7_consumption_r2",
+      "adbflow.m7_fact_index",
+      "adbflow.m7_legacy",
+      "adbflow.m7_migration",
+      "adbflow.m7_native",
+      "adbflow.m7_revisions",
+      "adbflow.m7_trust",
+      "adbflow.runtime_contract",
+      "adbflow.runtime_schema"
+    ],
+    "local_evidence_only_paths": [
+      "runtime-tests/recovery_child.py",
+      "runtime-tests/lock_child.py",
+      "runtime-tests/test_r2_runtime.py",
+      "runtime-tests/actor_fixture.py",
+      "runtime-tests/test_actor_enrollment.py"
+    ],
+    "roles": {
+      "INTERNAL_RUNTIME": 11,
+      "PRODUCTION_PROTECTED": 5,
+      "PRODUCTION_PUBLIC": 13
+    },
+    "runtime_tests_in_import_closure": false,
+    "runtime_tests_in_wheel": false,
+    "wheel": {
+      "bytes": 327758,
+      "forbidden_members": [],
+      "git_payload_matches": 33,
+      "git_payload_mismatches": [],
+      "manifest_inventory_match": true,
+      "members": 36,
+      "record_mismatches": [],
+      "record_rows": 36,
+      "sha256": "afa0d105208dc7de5b72acf603dda397b9a0b8127b9b6d76eaaaeed89c1b38ef"
+    },
+    "wheel_contains_production_test_support_branches": [
+      "adbflow/m7_deployment.py: fixture_only / fixture_qa_material branch",
+      "adbflow/m7_actor.py: fixture_only QA resolver branch and ActorMaterial TEST_ONLY path"
+    ]
+  }
+}
