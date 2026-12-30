@@ -1303,7 +1303,24 @@
         "KEY_PROVISION"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM"
+      "current_reason": "OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM",
+      "resource_authorization": {
+        "item": 183,
+        "authorized": true,
+        "owner_selection": "ONE_TIME_ISOLATED_QA_RESOURCES",
+        "profile": "SYMLINK_ISOLATED_QA",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "resource_authorization_is_not_product_pass": true,
+        "required_real_resources": [
+          "dedicated isolated QA Windows account with Developer Mode or SeCreateSymbolicLinkPrivilege",
+          "real symlink creation only under authorized QA temp root"
+        ],
+        "forbidden_substitutes": [
+          "ordinary junction/file as substitute",
+          "current admin38 medium token without capability"
+        ],
+        "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
+      }
     },
     {
       "id": "D-FS-005",
@@ -2261,7 +2278,26 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM"
+      "current_reason": "NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM",
+      "resource_authorization": {
+        "item": 183,
+        "authorized": true,
+        "owner_selection": "ONE_TIME_ISOLATED_QA_RESOURCES",
+        "profile": "ISOLATED_VM_ENOSPC",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "resource_authorization_is_not_product_pass": true,
+        "required_real_resources": [
+          "isolated QA VM",
+          "separate marked disposable fault VHDX",
+          "real filesystem ENOSPC/ERROR_DISK_FULL"
+        ],
+        "forbidden_substitutes": [
+          "ordinary host directory",
+          "mocked OSError",
+          "process kill"
+        ],
+        "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
+      }
     },
     {
       "id": "F-DUR-009",
@@ -2376,7 +2412,26 @@
         "FILESYSTEM_OBSERVE"
       ],
       "current_status": "BLOCKED",
-      "current_reason": "NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM"
+      "current_reason": "NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM",
+      "resource_authorization": {
+        "item": 183,
+        "authorized": true,
+        "owner_selection": "ONE_TIME_ISOLATED_QA_RESOURCES",
+        "profile": "ISOLATED_VM_POWER_CUT_REORDER",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "resource_authorization_is_not_product_pass": true,
+        "required_real_resources": [
+          "isolated QA VM and disposable fault VHDX",
+          "real hard power cut plus reboot from same snapshot/volume",
+          "owner-approved storage delay/reorder controller attestation"
+        ],
+        "forbidden_substitutes": [
+          "graceful shutdown",
+          "process kill",
+          "power cut without storage reorder evidence"
+        ],
+        "explicit_harness_config_required": "--resource-config with RESOURCE_READY profile for future exact candidate"
+      }
     },
     {
       "id": "F-DUR-012",
@@ -3528,5 +3583,16 @@
       "current_status": "NOT_RUN",
       "current_reason": "NEEDS_RUNTIME_SEAM"
     }
-  ]
+  ],
+  "item183_resource_authorization": {
+    "item": 183,
+    "owner_selection": "ONE_TIME_ISOLATED_QA_RESOURCES",
+    "authorization_is_not_product_pass": true,
+    "readiness_evidence": "docs/qa/m7-v21/evidence/runtime-qa-resource-readiness.json",
+    "profiles": {
+      "D-FS-004": "SYMLINK_ISOLATED_QA",
+      "F-DUR-008": "ISOLATED_VM_ENOSPC",
+      "F-DUR-011": "ISOLATED_VM_POWER_CUT_REORDER"
+    }
+  }
 }

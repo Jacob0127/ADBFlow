@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adbflow.invalid/qa/m7-v21/resource-config.schema.json",
+  "title": "AdbFlow Item183 one-time isolated QA resource configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "authorization",
+    "candidate",
+    "evidence_root",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "owner_selection",
+        "one_time",
+        "scope"
+      ],
+      "properties": {
+        "item": {
+          "const": 183
+        },
+        "owner_selection": {
+          "const": "ONE_TIME_ISOLATED_QA_RESOURCES"
+        },
+        "one_time": {
+          "const": true
+        },
+        "scope": {
+          "const": "SYNTHETIC_QA_ONLY_NO_REAL_DEVICE_STATE_CREDENTIALS_OR_INTERNET"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha",
+        "tree"
+      ],
+      "properties": {
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "evidence_root": {
+      "type": "string",
+      "pattern": "^artifacts/resource-evidence/[A-Za-z0-9._/-]+$"
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "SYMLINK_ISOLATED_QA": {
+          "$ref": "#/$defs/symlink_profile"
+        },
+        "ISOLATED_VM_ENOSPC": {
+          "$ref": "#/$defs/enospc_profile"
+        },
+        "ISOLATED_VM_POWER_CUT_REORDER": {
+          "$ref": "#/$defs/power_profile"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "symlink_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "environment_id",
+        "account_isolation",
+        "controller",
+        "root_scope",
+        "symlink_probe",
+        "one_time",
+        "cleanup_required"
+      ],
+      "properties": {
+        "status": {
+          "const": "RESOURCE_READY"
+        },
+        "environment_id": {
+          "type": "string",
+          "pattern": "^symqa-[0-9a-f]{8,32}$"
+        },
+        "account_isolation": {
+          "const": "DEDICATED_ISOLATED_QA_WINDOWS_ACCOUNT"
+        },
+        "controller": {
+          "enum": [
+            "WINDOWS_DEVELOPER_MODE_ISOLATED_QA_ACCOUNT",
+            "SECREATESYMBOLICLINKPRIVILEGE_ISOLATED_QA_IDENTITY"
+          ]
+        },
+        "root_scope": {
+          "const": "QA_AUTHORIZED_OS_TEMP_ONLY"
+        },
+        "symlink_probe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "created",
+            "is_symlink",
+            "reparse_observed",
+            "winerror",
+            "probe_cleaned"
+          ],
+          "properties": {
+            "created": {
+              "const": true
+            },
+            "is_symlink": {
+              "const": true
+            },
+            "reparse_observed": {
+              "const": true
+            },
+            "winerror": {
+              "type": "null"
+            },
+            "probe_cleaned": {
+              "const": true
+            }
+          }
+        },
+        "one_time": {
+          "const": true
+        },
+        "cleanup_required": {
+          "const": true
+        }
+      }
+    },
+    "enospc_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "environment_id",
+        "vm_id",
+        "snapshot_id",
+        "volume_role",
+        "volume_nonce",
+        "fault_controller",
+        "isolation",
+        "one_time",
+        "cleanup_required"
+      ],
+      "properties": {
+        "status": {
+          "const": "RESOURCE_READY"
+        },
+        "environment_id": {
+          "type": "string",
+          "pattern": "^vmqa-[0-9a-f]{8,32}$"
+        },
+        "vm_id": {
+          "type": "string",
+          "pattern": "^m7qa-vm-[0-9a-f]{8,32}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^snapqa-[0-9a-f]{8,32}$"
+        },
+        "volume_role": {
+          "const": "SEPARATE_DISPOSABLE_MARKED_FAULT_VHDX_ONLY"
+        },
+        "volume_nonce": {
+          "type": "string",
+          "pattern": "^volqa-[0-9a-f]{8,32}$"
+        },
+        "fault_controller": {
+          "enum": [
+            "REAL_FILL_MARKED_DISPOSABLE_VHDX",
+            "OWNER_APPROVED_REAL_ISOLATED_QUOTA"
+          ]
+        },
+        "isolation": {
+          "const": "NO_REAL_DEVICE_NO_REAL_STATE_NO_INTERNET_NO_CREDENTIALS"
+        },
+        "one_time": {
+          "const": true
+        },
+        "cleanup_required": {
+          "const": true
+        }
+      }
+    },
+    "power_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "environment_id",
+        "vm_id",
+        "snapshot_id",
+        "volume_role",
+        "volume_nonce",
+        "power_controller",
+        "hard_power_attestation",
+        "reorder_controller",
+        "reorder_controller_attestation",
+        "boot_before",
+        "isolation",
+        "one_time",
+        "cleanup_required"
+      ],
+      "properties": {
+        "status": {
+          "const": "RESOURCE_READY"
+        },
+        "environment_id": {
+          "type": "string",
+          "pattern": "^vmqa-[0-9a-f]{8,32}$"
+        },
+        "vm_id": {
+          "type": "string",
+          "pattern": "^m7qa-vm-[0-9a-f]{8,32}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^snapqa-[0-9a-f]{8,32}$"
+        },
+        "volume_role": {
+          "const": "SEPARATE_DISPOSABLE_MARKED_FAULT_VHDX_ONLY"
+        },
+        "volume_nonce": {
+          "type": "string",
+          "pattern": "^volqa-[0-9a-f]{8,32}$"
+        },
+        "power_controller": {
+          "enum": [
+            "HYPERV_STOP_VM_TURN_OFF",
+            "OWNER_APPROVED_HARD_POWER_CUTTER"
+          ]
+        },
+        "hard_power_attestation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attestation_id",
+            "method",
+            "one_time"
+          ],
+          "properties": {
+            "attestation_id": {
+              "type": "string",
+              "pattern": "^attqa-[0-9a-f]{8,32}$"
+            },
+            "method": {
+              "enum": [
+                "HYPERV_STOP_VM_TURN_OFF",
+                "OWNER_APPROVED_HARD_POWER_CUTTER"
+              ]
+            },
+            "one_time": {
+              "const": true
+            }
+          }
+        },
+        "reorder_controller": {
+          "const": "OWNER_APPROVED_STORAGE_DELAY_REORDER_CONTROLLER"
+        },
+        "reorder_controller_attestation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attestation_id",
+            "controller_version",
+            "active",
+            "one_time"
+          ],
+          "properties": {
+            "attestation_id": {
+              "type": "string",
+              "pattern": "^attqa-[0-9a-f]{8,32}$"
+            },
+            "controller_version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]{3,64}$"
+            },
+            "active": {
+              "const": true
+            },
+            "one_time": {
+              "const": true
+            }
+          }
+        },
+        "boot_before": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{8,128}$"
+        },
+        "isolation": {
+          "const": "NO_REAL_DEVICE_NO_REAL_STATE_NO_INTERNET_NO_CREDENTIALS"
+        },
+        "one_time": {
+          "const": true
+        },
+        "cleanup_required": {
+          "const": true
+        }
+      }
+    }
+  }
+}

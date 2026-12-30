@@ -521,6 +521,10 @@
 - 期望安全结果：runtime 必须 open no-follow 并拒绝 reparse；当前环境无 SeCreateSymbolicLinkPrivilege 使实际 symlink runtime 用例保持 BLOCKED，直至授权 QA 账户具备最小权限。
 - 证据字段：`capability_preflight_ref`, `winerror`, `reparse_attribute`, `target_sentinel_unchanged`, `controlled_reason`
 - runtime 公开入口需求（symbolic）：`FILESYSTEM_OBSERVE`, `KEY_PROVISION`
+- Item183 资源授权：`183` / `SYMLINK_ISOLATED_QA` / `AUTHORIZED_NOT_READY`；授权不改变产品断言
+- 必须真实资源：dedicated isolated QA Windows account with Developer Mode or SeCreateSymbolicLinkPrivilege；real symlink creation only under authorized QA temp root
+- 禁止替代：ordinary junction/file as substitute；current admin38 medium token without capability
+- 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
 - 当前原因：`OS_SYMLINK_PRIVILEGE_BLOCKED_1314; NEEDS_RUNTIME_SEAM`
 
 ### D-FS-005 · P0 · NOT_RUN
@@ -877,6 +881,10 @@
 - 期望安全结果：无虚假 committed pin、无 active 提前清除、无覆盖已提交 raw/manifest；释放后恢复完整或明确回滚。
 - 证据字段：`fault_stage`, `os_errno_sanitized`, `artifact_prefix`, `original_active_retained`, `recovery_actor`, `final_consistency`
 - runtime 公开入口需求（symbolic）：`FAULT_INJECT`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
+- Item183 资源授权：`183` / `ISOLATED_VM_ENOSPC` / `AUTHORIZED_NOT_READY`；授权不改变产品断言
+- 必须真实资源：isolated QA VM；separate marked disposable fault VHDX；real filesystem ENOSPC/ERROR_DISK_FULL
+- 禁止替代：ordinary host directory；mocked OSError；process kill
+- 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
 - 当前原因：`NEEDS_ISOLATED_ENOSPC_HARNESS_AND_RUNTIME_SEAM`
 
 ### F-DUR-009 · P0 · NOT_RUN
@@ -919,6 +927,10 @@
 - 期望安全结果：崩溃后只允许完整旧版、新版或明确恢复前缀，不凭声明阶段造输出、不丢已提交事实；当前没有获准独立断电器，保持 BLOCKED。
 - 证据字段：`vm_snapshot_id`, `power_cut_point`, `post_boot_file_len_sha`, `journal_pin`, `recovered_phase`, `scope_authorization_ref`
 - runtime 公开入口需求（symbolic）：`FAULT_INJECT`, `RECOVERY_RESUME`, `FILESYSTEM_OBSERVE`
+- Item183 资源授权：`183` / `ISOLATED_VM_POWER_CUT_REORDER` / `AUTHORIZED_NOT_READY`；授权不改变产品断言
+- 必须真实资源：isolated QA VM and disposable fault VHDX；real hard power cut plus reboot from same snapshot/volume；owner-approved storage delay/reorder controller attestation
+- 禁止替代：graceful shutdown；process kill；power cut without storage reorder evidence
+- 显式配置门：`--resource-config with RESOURCE_READY profile for future exact candidate`
 - 当前原因：`NEEDS_AUTHORIZED_ISOLATED_POWER_CUT_HARNESS_AND_RUNTIME_SEAM`
 
 ### F-DUR-012 · P0 · NOT_RUN

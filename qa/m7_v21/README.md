@@ -59,3 +59,16 @@ adapter 必须把真实 runtime 进程运行在 harness 新建的 `m7qa-runtime-
 ## 证据
 
 `evidence.schema.json` 约束每份报告的 authority、harness SHA、candidate SHA/tree、命令、seed、rc、状态、期望、脱敏 actual、耗时与计数。runtime 报告始终写 `product_runtime_pass=false`，因为 fake-root runtime QA 不等于 release/product/certification 结论。字节证据只存长度与 SHA；禁用字段和 Windows 绝对路径会被脱敏。
+
+
+## Item183 授权资源与显式门禁
+
+Item183 已授权三类一次性隔离 QA 资源，但授权不是 runtime PASS。当前机器审计与剩余 Owner/ops 条件见 `../../docs/qa/m7-v21/runtime-qa-resource-readiness.md`、`../../docs/qa/m7-v21/runtime-qa-item183-ops-runbook.md` 和 `resource_profiles.json`。
+
+- D-FS-004 → `SYMLINK_ISOLATED_QA`：独立 QA 身份的 Developer Mode 或最小 SeCreateSymbolicLinkPrivilege；只允许 QA 自有临时根。
+- F-DUR-008 → `ISOLATED_VM_ENOSPC`：隔离 VM + 独立可丢弃 fault VHDX 上的真实 ENOSPC。
+- F-DUR-011 → `ISOLATED_VM_POWER_CUT_REORDER`：隔离 VM/卷、真实硬断电与同日快照卷重启，以及 Owner 批准的存储延迟/乱序控制器证据。
+
+默认不带 `--resource-config` 时，绑定 adapter 会对这三项直接返回 `BLOCKED / NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE`，不创建 runtime root、不调用产品进程。只有 Operator/QA 提供完整、无凭据、候选 SHA/tree 匹配、证据根存在且各 profile 为 `RESOURCE_READY` 的配置时才把 profile 传给未来 adapter。当前 cfc adapter 明确拒绝对旧 cfc 追加 Item183 profile，防止改写历史 cfc FAIL。
+
+未来 exact runtime 运行命令只在原有 `--candidate-root --candidate-sha --candidate-tree --temp-root --adapter` 参数上增加 `--resource-config artifacts/resource-evidence/<run>/resource-config.json`。资源实验必须另交 `m7_v21_resource_experiment_envelope`，其 schema 与负控在 `resource_envelope.schema.json` / `resource_selftest.py`；普通目录 ENOSPC、mock errno、junction 替代 symlink、进程 kill 替代断电均被拒绝。

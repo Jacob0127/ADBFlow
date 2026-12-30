@@ -152,6 +152,17 @@
             "null"
           ]
         },
+        "resource_profile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "pattern": "^(?:SYMLINK_ISOLATED_QA|ISOLATED_VM_ENOSPC|ISOLATED_VM_POWER_CUT_REORDER)$",
+              "type": "string"
+            }
+          ]
+        },
         "scope": {
           "enum": [
             "RUNTIME_FAKE_ROOT_CANDIDATE",
@@ -261,6 +272,16 @@
         },
         "product_runtime_pass": {
           "const": false
+        },
+        "resource_config": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
         },
         "results": {
           "items": {

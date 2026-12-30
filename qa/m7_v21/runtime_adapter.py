@@ -29,6 +29,7 @@ class InvocationContext:
     candidate_tree: str
     seed: str
     command_sha256: str
+    resource_profile: dict[str, Any] | None = None
 
 
 class RuntimeAdapter(Protocol):

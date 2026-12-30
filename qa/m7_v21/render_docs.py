@@ -68,6 +68,7 @@ def main() -> int:
                     f"- 期望安全结果：{case['expected_safe_result']}",
                     f"- 证据字段：{', '.join(code(item) for item in case['evidence_fields'])}",
                     f"- runtime 公开入口需求（symbolic）：{', '.join(code(item) for item in case['required_runtime_seams'])}",
+                    *(([f"- Item183 资源授权：{code(case['resource_authorization']['item'])} / {code(case['resource_authorization']['profile'])} / {code(case['resource_authorization']['resource_status'])}；授权不改变产品断言"] + [f"- 必须真实资源：{'；'.join(case['resource_authorization']['required_real_resources'])}", f"- 禁止替代：{'；'.join(case['resource_authorization']['forbidden_substitutes'])}", f"- 显式配置门：{code(case['resource_authorization']['explicit_harness_config_required'])}"]) if case.get('resource_authorization') else []),
                     f"- 当前原因：{code(case['current_reason'])}",
                     "",
                 ]

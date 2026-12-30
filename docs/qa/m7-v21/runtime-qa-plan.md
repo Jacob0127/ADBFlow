@@ -103,3 +103,14 @@ adapter 绑定至少需要：
 future exact candidate 的 authorized Windows fake-root runtime 报告可以支持该范围内“M7 runtime QA 适用项全 PASS”的结论。它仍不授权或证明真机/API37/认证/release/最终产品，也不能替代最终的 integrated G1/G2。
 
 通过后必须从 H0 叠加权威契约和 BL01/02/03 集成产生新的、干净 integrated P0 SHA，由 lead 钉死完整 commit/tree/archive；QA 再对该精确对象执行正式 G1/G2、边界、原始证据与签名/归档核验。本准备交付不签 G1/G2、不签 release、不发送外部消息。
+
+
+## 9. Item183 一次性隔离 QA 资源授权与门禁（2026-12-30）
+
+Owner Item183 选择一次性隔离 QA 资源：D-FS-004 可由独立隔离 QA Windows 身份使用 Developer Mode 或最小 SeCreateSymbolicLinkPrivilege；F-DUR-008/F-DUR-011 可由独立隔离 QA VM/专用可丢弃 fault VHDX 做真实 ENOSPC、真实硬断电/重启和批准的存储乱序实验。该授权只解除“无授权资源”的行政阻碍，不改变任何冻结契约、矩阵期望或产品状态。
+
+当前只读审计见 `docs/qa/m7-v21/runtime-qa-resource-readiness.md` 与机器 JSON。落在当前 admin38 中等完整性 token 时，Administrators 为 deny-only，无 SeCreateSymbolicLinkPrivilege，Developer Mode 未启用，symlink 实测 WinError 1314；当前 host HypervisorPresent=false，Hyper-V/PowerShell VM/VBox/QEMU 管理工具和 vmms/vmcompute 不可用，只有普通 C/D 固定盘，不能创建隔离 VM/VHDX/断电实验。故三项资源状态为 `AUTHORIZED_NOT_READY`，产品状态继续 `BLOCKED`，不是 PASS/NOT_RUN 产品结果。
+
+Harness 以 `--resource-config` 显式绑定 Item183 profile。没有配置时不运行这三个产品测试并返回 `NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE`；配置必须候选 SHA/tree 精确匹配、证据根位于 `artifacts/resource-evidence/`、无 password/token/secret 字段、profile 为 RESOURCE_READY。真实运行后 adapter 还必须返回 resource experiment envelope。symlink 不得用 junction/普通文件替代；ENOSPC 必须是隔离标记卷上的真实 filesystem error；power cut 必须有 `Stop-VM -TurnOff` 或批准 cutter、boot ID 变化、同日快照卷重启与独立 storage reorder attestation。普通目录、mock errno、进程 kill、graceful shutdown 都不能通过。
+
+Owner/ops 最小无凭据步骤与参数化脚本见 `docs/qa/m7-v21/runtime-qa-item183-ops-runbook.md` 和 `qa/m7_v21/ops/`。脚本默认 dry-run，只在 Owner/ops 显式 `-Execute -Confirm...` 时变更隔离资源；不接收/保存密码、token 或凭据，不自动改当前 host。未来新 signed v2.2/runtime 新 SHA 仍需重新执行全部适用矩阵；Item183 不豁免其他 FAIL/BLOCKED。

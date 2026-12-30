@@ -1,0 +1,169 @@
+{
+  "audit": {
+    "command_rc": 0,
+    "evidence": "docs/qa/m7-v21/evidence/runtime-qa-resource-readiness.json",
+    "global_changes_made": false,
+    "resources": {
+      "D-FS-004": {
+        "authorization_status": "AUTHORIZED_BY_ITEM183",
+        "current_product_status": "BLOCKED",
+        "observed_winerror": 1314,
+        "product_pass": false,
+        "reason": "CURRENT_MEDIUM_ISOLATED_TOKEN_LACKS_SYMLINK_CAPABILITY",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "test_id": "D-FS-004"
+      },
+      "F-DUR-008": {
+        "authorization_status": "AUTHORIZED_BY_ITEM183",
+        "current_product_status": "BLOCKED",
+        "product_pass": false,
+        "reason": "NO_USABLE_HYPERVISOR_VM_TOOL_OR_DISPOSABLE_FAULT_VOLUME",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "test_id": "F-DUR-008"
+      },
+      "F-DUR-011": {
+        "authorization_status": "AUTHORIZED_BY_ITEM183",
+        "current_product_status": "BLOCKED",
+        "product_pass": false,
+        "reason": "NO_ISOLATED_VM_POWER_CUT_AND_STORAGE_REORDER_CONTROLLER",
+        "resource_status": "AUTHORIZED_NOT_READY",
+        "test_id": "F-DUR-011"
+      }
+    },
+    "sha256": "035acb84ecea257a558d2595caac57539b006bc9e4e67b5e4dec4a3578b47c80",
+    "symlink_probe_cleaned": true,
+    "symlink_winerror": 1314
+  },
+  "authorization_is_not_product_pass": true,
+  "default_resource_guard": {
+    "command_rc": 2,
+    "counts": {
+      "BLOCKED": 3,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 0
+    },
+    "results": [
+      {
+        "reason": "NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE",
+        "resource_profile": "SYMLINK_ISOLATED_QA",
+        "runtime_process_invoked": false,
+        "status": "BLOCKED",
+        "test_id": "D-FS-004"
+      },
+      {
+        "reason": "NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE",
+        "resource_profile": "ISOLATED_VM_ENOSPC",
+        "runtime_process_invoked": false,
+        "status": "BLOCKED",
+        "test_id": "F-DUR-008"
+      },
+      {
+        "reason": "NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE",
+        "resource_profile": "ISOLATED_VM_POWER_CUT_REORDER",
+        "runtime_process_invoked": false,
+        "status": "BLOCKED",
+        "test_id": "F-DUR-011"
+      }
+    ]
+  },
+  "explicit_config_gate": "--resource-config with RESOURCE_READY Item183 profile and exact future candidate SHA/tree",
+  "harness_selftest": {
+    "command_rc": 0,
+    "counts": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 23
+    },
+    "harness_sha": "cfee4e10e4d76fd28bb01d18d358cb7a2f617c2fb6f25d5714bcdbaba82263d8",
+    "scope": "HARNESS_SELF_TEST"
+  },
+  "item": 183,
+  "kind": "m7_v21_item183_resource_preparation_checks",
+  "negative_config_guard": {
+    "command_rc": 4,
+    "error_codes": [
+      "CANDIDATE_IDENTITY_MISMATCH",
+      "EVIDENCE_ROOT_NOT_PREPARED_QA_OWNED_ROOT"
+    ],
+    "runtime_process_invoked": false
+  },
+  "owner_ops_scripts": {
+    "ast_parse_errors": 0,
+    "executed_to_modify_host": false,
+    "plan_only_rc": 0,
+    "scripts": {
+      "qa/m7_v21/ops/Invoke-GuestEnospc.ps1": {
+        "bytes": 2770,
+        "sha256": "70d665f5da115a863e9d9d439f068c145e20568959b6c6e84d522a6f0d765279"
+      },
+      "qa/m7_v21/ops/Invoke-HardPowerCut.ps1": {
+        "bytes": 3058,
+        "sha256": "4dbc41f5f0f0b2ec056e09c3cb80e36fc36b9f4a0dee1a7622697a11f036f31e"
+      },
+      "qa/m7_v21/ops/Prepare-IsolatedQAVm.ps1": {
+        "bytes": 3951,
+        "sha256": "df036f706d7a9ea0502c5ed8eacc4b3a4da80832d2f476fcf466dbf0da798427"
+      }
+    }
+  },
+  "prepared_files": {
+    "qa/m7_v21/ops/Invoke-GuestEnospc.ps1": {
+      "bytes": 2770,
+      "sha256": "70d665f5da115a863e9d9d439f068c145e20568959b6c6e84d522a6f0d765279"
+    },
+    "qa/m7_v21/ops/Invoke-HardPowerCut.ps1": {
+      "bytes": 3058,
+      "sha256": "4dbc41f5f0f0b2ec056e09c3cb80e36fc36b9f4a0dee1a7622697a11f036f31e"
+    },
+    "qa/m7_v21/ops/Prepare-IsolatedQAVm.ps1": {
+      "bytes": 3951,
+      "sha256": "df036f706d7a9ea0502c5ed8eacc4b3a4da80832d2f476fcf466dbf0da798427"
+    },
+    "qa/m7_v21/resource_audit.py": {
+      "bytes": 17439,
+      "sha256": "5b2742532e6e95c9e706502aa56f5184ba77f6c613d94ceefae0f06990451156"
+    },
+    "qa/m7_v21/resource_config.py": {
+      "bytes": 12480,
+      "sha256": "e732dde719f2cb48680f86b6e78615065e903020c597b7baa04194e7af04fb84"
+    },
+    "qa/m7_v21/resource_config.schema.json": {
+      "bytes": 8030,
+      "sha256": "df0e31dc375a79030020639f1e50a41525226171c782fc3f362149cdc5a0bfb6"
+    },
+    "qa/m7_v21/resource_envelope.schema.json": {
+      "bytes": 5215,
+      "sha256": "a5c52608c9c253948f4a787827983820923731311e03f6c3e7dd307020c8027a"
+    },
+    "qa/m7_v21/resource_profiles.json": {
+      "bytes": 2797,
+      "sha256": "68f74126a9e360525dfff58342628c1868fa0bc328b93aa730353bca96ed50e0"
+    },
+    "qa/m7_v21/resource_selftest.py": {
+      "bytes": 12701,
+      "sha256": "55d3c799b7e4f14a0a984ca05f64cad0b4937918e2c676fb1fc796c218ec24b1"
+    }
+  },
+  "product_runtime_pass": false,
+  "remaining_resource_blockers": {
+    "D-FS-004": "Need isolated QA identity capability; current WinError 1314",
+    "F-DUR-008": "Need isolated VM plus marked disposable VHDX and real ENOSPC controller",
+    "F-DUR-011": "Need isolated VM/hard power cut plus independent storage delay/reorder controller attestation"
+  },
+  "resource_selftest": {
+    "command_rc": 0,
+    "counts": {
+      "FAIL": 0,
+      "PASS": 21,
+      "total": 21
+    },
+    "scope": "HARNESS_RESOURCE_SELFTEST",
+    "temp_cleanup": {
+      "performed": true,
+      "succeeded": true
+    }
+  },
+  "schema_version": "1.0"
+}

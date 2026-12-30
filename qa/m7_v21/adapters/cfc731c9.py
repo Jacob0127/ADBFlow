@@ -46,6 +46,12 @@ class Cfc731Adapter:
         }
 
     def invoke(self, context: InvocationContext) -> dict[str, object]:
+        if context.resource_profile is not None:
+            return {
+                "status": "BLOCKED", "rc": None,
+                "actual": {"reason": "ITEM183_RESOURCE_PROFILE_REQUIRES_NEW_EXACT_RUNTIME_CANDIDATE_ADAPTER", "historical_cfc_report_is_immutable": True, "runtime_process_invoked": False},
+                "command": [],
+            }
         candidate_root = context.candidate_root.resolve()
         expected = (REPO_ROOT / CANDIDATE_RELATIVE).resolve()
         if candidate_root != expected:

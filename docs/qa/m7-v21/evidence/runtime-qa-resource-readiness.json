@@ -1,0 +1,322 @@
+{
+  "accounts_created": 0,
+  "audited_at_utc": "2026-12-30T01:16:48Z",
+  "authorization": {
+    "item": 183,
+    "resource_authorization_is_not_product_pass": true,
+    "scope": "ONE_TIME_ISOLATED_QA_RESOURCES"
+  },
+  "capability_conclusions": {
+    "disposable_fault_vhdx_ready_now": false,
+    "hyperv_management_available": false,
+    "hypervisor_present": false,
+    "isolated_vm_ready_now": false,
+    "other_vm_tool_available": false,
+    "real_enospc_controller_ready_now": false,
+    "real_power_cut_controller_ready_now": false,
+    "storage_reorder_controller_ready_now": false,
+    "symlink_ready_now": false
+  },
+  "cim": {
+    "computer_system": {
+      "HypervisorPresent": false,
+      "Manufacturer": "System manufacturer",
+      "Model": "System Product Name",
+      "NumberOfLogicalProcessors": 8,
+      "TotalPhysicalMemory": 34250903552
+    },
+    "operating_system": {
+      "BuildNumber": "19045",
+      "Caption": "Microsoft Windows 10 专业版",
+      "OSArchitecture": "64 位",
+      "ProductType": 1,
+      "Version": "10.0.19045"
+    },
+    "optional_features": [
+      {
+        "InstallState": 2,
+        "Name": "HypervisorPlatform"
+      },
+      {
+        "InstallState": 2,
+        "Name": "VirtualMachinePlatform"
+      },
+      {
+        "InstallState": 2,
+        "Name": "Containers-DisposableClientVM"
+      },
+      {
+        "InstallState": 2,
+        "Name": "Microsoft-Hyper-V-All"
+      },
+      {
+        "InstallState": 2,
+        "Name": "Microsoft-Hyper-V-Management-PowerShell"
+      },
+      {
+        "InstallState": 2,
+        "Name": "Microsoft-Hyper-V-Hypervisor"
+      }
+    ],
+    "processor": {
+      "Name": "Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz",
+      "NumberOfCores": 4,
+      "NumberOfLogicalProcessors": 8,
+      "SecondLevelAddressTranslationExtensions": true,
+      "VMMonitorModeExtensions": true,
+      "VirtualizationFirmwareEnabled": false
+    }
+  },
+  "developer_mode_registry": {
+    "current_user_app_model_unlock": {
+      "key_present": false,
+      "values": {}
+    },
+    "developer_mode_observed_enabled": false,
+    "local_machine_app_model_unlock": {
+      "key_present": true,
+      "values": {
+        "AllowAllTrustedApps": "VALUE_ABSENT",
+        "AllowDevelopmentWithoutDevLicense": "VALUE_ABSENT"
+      }
+    }
+  },
+  "global_changes_made": false,
+  "host_identity": {
+    "host_name_redacted": "QA_HOST",
+    "os_release": "10",
+    "os_version": "10.0.19045",
+    "platform": "Windows",
+    "process_identity": {
+      "account_name": "admin38",
+      "administrators_deny_only": true,
+      "elevated_admin_token_observed": false,
+      "groups_of_interest": [
+        {
+          "deny_only": true,
+          "name": "BUILTIN\\Administrators",
+          "present": true
+        }
+      ],
+      "integrity_level": "Medium Mandatory Level",
+      "privilege_names_and_states": [
+        {
+          "name": "SeShutdownPrivilege",
+          "state": "Disabled"
+        },
+        {
+          "name": "SeChangeNotifyPrivilege",
+          "state": "Enabled"
+        },
+        {
+          "name": "SeUndockPrivilege",
+          "state": "Disabled"
+        },
+        {
+          "name": "SeIncreaseWorkingSetPrivilege",
+          "state": "Disabled"
+        },
+        {
+          "name": "SeTimeZonePrivilege",
+          "state": "Disabled"
+        }
+      ],
+      "se_create_symbolic_link_privilege_present": false,
+      "whoami_groups_rc": 0,
+      "whoami_privileges_rc": 0,
+      "whoami_user_rc": 0
+    },
+    "python_version": "3.14.0"
+  },
+  "kind": "m7_v21_resource_readiness_audit",
+  "owner_operator_next": [
+    "Provide an isolated QA identity or explicitly enable the Owner-selected symlink capability for that isolated identity only; do not grant the QA worker elevated Administrator privileges.",
+    "Provide an isolated VM (Hyper-V enabled host or external Owner-supplied VM) with a guest OS/Python and exact candidate archive access, separated from any production disk/network/state.",
+    "Attach a uniquely marked disposable fault VHDX for real ENOSPC fill and hard power-cut/reboot; provide an approved storage delay/reorder controller for deterministic reorder evidence.",
+    "Return only non-secret environment identifiers, snapshot/volume nonces, controller attestations and evidence-root location; never return passwords/tokens."
+  ],
+  "product_runtime_pass": false,
+  "resources": {
+    "D-FS-004": {
+      "authorization_status": "AUTHORIZED_BY_ITEM183",
+      "current_product_status": "BLOCKED",
+      "observed_winerror": 1314,
+      "product_pass": false,
+      "reason": "CURRENT_MEDIUM_ISOLATED_TOKEN_LACKS_SYMLINK_CAPABILITY",
+      "resource_status": "AUTHORIZED_NOT_READY",
+      "test_id": "D-FS-004"
+    },
+    "F-DUR-008": {
+      "authorization_status": "AUTHORIZED_BY_ITEM183",
+      "current_product_status": "BLOCKED",
+      "product_pass": false,
+      "reason": "NO_USABLE_HYPERVISOR_VM_TOOL_OR_DISPOSABLE_FAULT_VOLUME",
+      "resource_status": "AUTHORIZED_NOT_READY",
+      "test_id": "F-DUR-008"
+    },
+    "F-DUR-011": {
+      "authorization_status": "AUTHORIZED_BY_ITEM183",
+      "current_product_status": "BLOCKED",
+      "product_pass": false,
+      "reason": "NO_ISOLATED_VM_POWER_CUT_AND_STORAGE_REORDER_CONTROLLER",
+      "resource_status": "AUTHORIZED_NOT_READY",
+      "test_id": "F-DUR-011"
+    }
+  },
+  "schema_version": "1.0",
+  "scope": "Read-only host/OS/token/registry/CIM/service/tool queries plus one cleaned symlink attempt in a QA-owned ignored temporary root.",
+  "services_tools_volumes": {
+    "commands_query_rc": 0,
+    "fsutil_quota_query": {
+      "rc": 1,
+      "result": "NOT_ENABLED_OR_ACCESS_DENIED_RAW_OUTPUT_DISCARDED"
+    },
+    "local_fixed_volumes_size_and_free_only": [
+      {
+        "Drive": "C",
+        "DriveType": "Fixed",
+        "FileSystemType": "NTFS",
+        "FreeGB": 76.0,
+        "HealthStatus": "Healthy",
+        "SizeGB": 293.21
+      },
+      {
+        "Drive": "D",
+        "DriveType": "Fixed",
+        "FileSystemType": "NTFS",
+        "FreeGB": 79.51,
+        "HealthStatus": "Healthy",
+        "SizeGB": 153.32
+      }
+    ],
+    "services": [
+      {
+        "name": "HvHost",
+        "start_type": "Manual",
+        "status": "Stopped"
+      },
+      {
+        "name": "vmms",
+        "start_type": "NOT_FOUND",
+        "status": "NOT_FOUND"
+      },
+      {
+        "name": "vmcompute",
+        "start_type": "NOT_FOUND",
+        "status": "NOT_FOUND"
+      },
+      {
+        "name": "VBoxSDrv",
+        "start_type": "NOT_FOUND",
+        "status": "NOT_FOUND"
+      },
+      {
+        "name": "vhdsvc",
+        "start_type": "NOT_FOUND",
+        "status": "NOT_FOUND"
+      }
+    ],
+    "services_query_rc": 0,
+    "tools": [
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "Get-VM"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "New-VM"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "New-VHD"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "Mount-VHD"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "VBoxManage"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "vmrun"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "qemu-img"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "qemu-system-x86_64"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "dism"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "diskpart"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "fsutil"
+      },
+      {
+        "available": false,
+        "kind": "ABSENT",
+        "name": "vmconnect"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "icacls"
+      },
+      {
+        "available": true,
+        "kind": "Cmdlet",
+        "name": "New-LocalUser"
+      },
+      {
+        "available": true,
+        "kind": "Cmdlet",
+        "name": "Add-LocalGroupMember"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "secedit"
+      },
+      {
+        "available": true,
+        "kind": "EXECUTABLE",
+        "name": "Subst"
+      }
+    ],
+    "volumes_query_rc": 0
+  },
+  "symlink_probe": {
+    "created": false,
+    "errno": 22,
+    "exception_type": "OSError",
+    "is_symlink": false,
+    "probe_cleaned": true,
+    "probe_root_label": "QA_OWNED_IGNORED_TEMP",
+    "rc": 1,
+    "reparse_observed": false,
+    "result": "SYMLINK_CREATION_DENIED",
+    "winerror": 1314
+  },
+  "volumes_or_vms_created_or_mounted": 0
+}

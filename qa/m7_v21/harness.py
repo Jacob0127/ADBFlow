@@ -142,6 +142,7 @@ def result_record(
     priority: str,
     fixture_id: str,
     temp_root_label: str,
+    resource_profile: str | None = None,
 ) -> dict[str, Any]:
     return {
         "test_id": test_id,
@@ -161,6 +162,7 @@ def result_record(
         "priority": priority,
         "fixture_id": fixture_id,
         "temp_root_label": temp_root_label,
+        "resource_profile": resource_profile,
     }
 
 
@@ -214,6 +216,15 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
     elif any([args.candidate_sha, args.candidate_tree]):
         raise ValueError("UNBOUND_ADAPTER_CANNOT_ASSERT_CANDIDATE_IDENTITY")
 
+    resource_configuration = None
+    resource_configuration_sanitized = None
+    if args.resource_config:
+        if not bound:
+            raise ValueError("RESOURCE_CONFIG_REQUIRES_BOUND_EXACT_CANDIDATE_ADAPTER")
+        from .resource_config import load_resource_config, sanitize_resource_config
+        resource_configuration = load_resource_config(args.resource_config, expected_candidate_sha=args.candidate_sha, expected_candidate_tree=args.candidate_tree)
+        resource_configuration_sanitized = sanitize_resource_config(resource_configuration)
+
     run_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{os.getpid()}"
     results: list[dict[str, Any]] = []
     started = utc_now()
@@ -226,12 +237,23 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
             rc = None
             actual = {"reason": case["current_reason"], "runtime_process_invoked": False, "product_runtime_pass": False}
         else:
+            selected_resource = None
             supported = set(info.get("supported_seams", []))
             missing = sorted(set(case["required_runtime_seams"]) - supported)
             if missing:
                 status, rc = "BLOCKED", None
                 actual = {"reason": "ADAPTER_CAPABILITY_NOT_BOUND", "missing": missing, "runtime_process_invoked": False}
             else:
+                from .resource_config import PROFILE_TEST_MAP, profile_for_test
+                selected_resource = profile_for_test(case["id"], resource_configuration) if resource_configuration else None
+                if case["id"] in PROFILE_TEST_MAP and selected_resource is None:
+                    status, rc = "BLOCKED", None
+                    actual = {"reason": "NEEDS_EXPLICIT_ITEM183_RESOURCE_CONFIG_PROFILE", "required_profile": PROFILE_TEST_MAP[case["id"]], "runtime_process_invoked": False, "resource_authorization_is_not_product_pass": True}
+                    duration = int((time.monotonic() - per_start) * 1000)
+                    results.append(result_record(test_id=case["id"], candidate_sha=args.candidate_sha, candidate_tree=args.candidate_tree, harness_sha=harness_sha, command=command, seed=seed, rc=rc, status=status, scope="RUNTIME_FAKE_ROOT_CANDIDATE", expected=case["expected_safe_result"], actual=actual, duration_ms=duration, domain=case["domain"], priority=case["priority"], fixture_id=case["synthetic_fixture"].split("：", 1)[0].split(":", 1)[0][:96], temp_root_label="NOT_CREATED_RESOURCE_PROFILE_MISSING", resource_profile=PROFILE_TEST_MAP[case["id"]]))
+                    if args.fail_fast and status == "FAIL":
+                        break
+                    continue
                 fake_root = Path(tempfile.mkdtemp(prefix="m7qa-runtime-", dir=temp_parent))
                 context = InvocationContext(
                     run_id=run_id,
@@ -242,6 +264,7 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
                     candidate_tree=args.candidate_tree,
                     seed=seed,
                     command_sha256=hashlib.sha256(json.dumps(command).encode("utf-8")).hexdigest(),
+                    resource_profile=selected_resource,
                 )
                 try:
                     returned = adapter.invoke(context)
@@ -295,6 +318,7 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
             priority=case["priority"],
             fixture_id=case["synthetic_fixture"].split("：", 1)[0].split(":", 1)[0][:96],
             temp_root_label="QA_OWNED_OS_TEMP/m7qa-runtime-<unique>" if bound else "NOT_CREATED_UNBOUND_SEAM",
+            resource_profile=(selected_resource or {}).get("name") if bound else None,
         )
         results.append(record)
         if args.fail_fast and status == "FAIL":
@@ -321,6 +345,7 @@ def run_runtime(args: argparse.Namespace, matrix: dict[str, Any], harness_sha: s
         "seed": args.seed,
         "authority": {"contract_id": oracle.CONTRACT_ID, "schema_version": oracle.SCHEMA_VERSION, "commit": AUTHORITY_COMMIT, "tree": AUTHORITY_TREE},
         "candidate": {"sha": args.candidate_sha, "tree": args.candidate_tree, "adapter": info, "parent_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a", "archive_sha256": "22a12beb1cc4e1f84cec597b72e71ab7366cc8bbead22b4b8c34703e473b7d02", "archive_bytes": 2744320},
+        "resource_config": resource_configuration_sanitized,
         "scope_boundary": "Only an authorized synthetic fake-root against the exact candidate can contribute to RUNTIME_FAKE_ROOT_CANDIDATE results.",
         "product_runtime_pass": False,
         "counts": counts,
@@ -478,6 +503,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--fail-fast", action="store_true")
     parser.add_argument("--seed", default="m7-v21-item178-preparation")
     parser.add_argument("--adapter", help="qa.m7_v21.adapters.module:factory")
+    parser.add_argument("--resource-config", help="Explicit Item183 RESOURCE_READY config for D-FS-004/F-DUR-008/F-DUR-011")
     return parser
 
 

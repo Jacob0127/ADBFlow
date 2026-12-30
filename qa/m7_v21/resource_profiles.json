@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "document_id": "QA-RESOURCE-PROFILES-ITEM183",
+  "authorization": {
+    "item": 183,
+    "owner_selection": "ONE_TIME_ISOLATED_QA_RESOURCES",
+    "authorized_resources": [
+      "D-FS-004 isolated QA Windows account with Developer Mode or minimal SeCreateSymbolicLinkPrivilege",
+      "F-DUR-008 and F-DUR-011 isolated QA VM with disposable fault VHDX for real ENOSPC and real power-cut/storage-reorder injection"
+    ],
+    "not_authorized_or_not_covered": [
+      "B-HMAC-005 inventory transport",
+      "C-FACT-004/005 public RNG collision fault seam",
+      "F-DUR-007 short-write fault seam",
+      "real device/ADB/network/credentials/state roots"
+    ]
+  },
+  "profiles": {
+    "SYMLINK_ISOLATED_QA": {
+      "test_ids": ["D-FS-004"],
+      "purpose": "Create symlinks only in an explicitly authorized, one-time QA temporary root under an isolated QA Windows identity.",
+      "allowed_controllers": ["WINDOWS_DEVELOPER_MODE_ISOLATED_QA_ACCOUNT", "SECREATESYMBOLICLINKPRIVILEGE_ISOLATED_QA_IDENTITY"],
+      "required_ready_fields": ["environment_id", "account_isolation", "controller", "root_scope", "symlink_probe", "one_time", "cleanup_required"],
+      "product_status_until_exact_runtime_run": "NOT_RUN"
+    },
+    "ISOLATED_VM_ENOSPC": {
+      "test_ids": ["F-DUR-008"],
+      "purpose": "Run exact runtime on a marked disposable data VHDX in an isolated VM and cause a real filesystem ENOSPC.",
+      "allowed_controllers": ["REAL_FILL_MARKED_DISPOSABLE_VHDX", "OWNER_APPROVED_REAL_ISOLATED_QUOTA"],
+      "required_ready_fields": ["environment_id", "vm_id", "snapshot_id", "volume_role", "volume_nonce", "fault_controller", "isolation", "one_time", "cleanup_required"],
+      "forbidden_substitutes": ["ordinary host directory", "process kill", "mocked OSError(ENOSPC)", "candidate fault monkeypatch"],
+      "product_status_until_exact_runtime_run": "NOT_RUN"
+    },
+    "ISOLATED_VM_POWER_CUT_REORDER": {
+      "test_ids": ["F-DUR-011"],
+      "purpose": "Run exact runtime on a marked disposable VHDX in an isolated VM, hard power-cut it, reboot from the same snapshot/volume, and obtain approved storage-order fault evidence.",
+      "allowed_power_controllers": ["HYPERV_STOP_VM_TURN_OFF", "OWNER_APPROVED_HARD_POWER_CUTTER"],
+      "allowed_reorder_controllers": ["OWNER_APPROVED_STORAGE_DELAY_REORDER_CONTROLLER"],
+      "required_ready_fields": ["environment_id", "vm_id", "snapshot_id", "volume_role", "volume_nonce", "power_controller", "reorder_controller", "boot_before", "isolation", "one_time", "cleanup_required"],
+      "forbidden_substitutes": ["Stop-Computer graceful shutdown", "process kill", "guest reset without controller attestation", "hypervisor absent"],
+      "product_status_until_exact_runtime_run": "NOT_RUN"
+    }
+  }
+}

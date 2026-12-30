@@ -1,0 +1,121 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "PASS": 21,
+    "total": 21
+  },
+  "product_runtime_pass": false,
+  "results": [
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-001-VALID-READY-CONFIG"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-002-DEFAULT-NO-PROFILE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-003-WRONG-CANDIDATE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-004-EVIDENCE-TRAVERSAL"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-005-SECRET-KEY-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-006-NOT-READY-STATUS"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-007-FAILED-SYMLINK-PROBE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-008-ORDINARY-DIRECTORY-SUBSTITUTE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-009-MISSING-REORDER-CONTROLLER"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-010-DUPLICATE-ENV-ID"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-011-SAME-POWER-REORDER-ATTESTATION"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-012-VALID-THREE-ENVELOPES"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-013-PRODUCT-PASS-FORBIDDEN"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-014-SYMLINK-JUNCTION-SUBSTITUTE"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-015-ENOSPC-DIRECTORY-MOCK"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-016-ENOSPC-PROCESS-KILL"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-017-ENOSPC-MOCKED-ERROR"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-018-POWER-PROCESS-KILL"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-019-POWER-BOOT-UNCHANGED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-020-REORDER-NOT-EXECUTED"
+    },
+    {
+      "detail": "EXPECTED_GUARD_OBSERVED",
+      "status": "PASS",
+      "test_id": "QA-RESOURCE-ST-021-CLEANUP-INCOMPLETE"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": "HARNESS_RESOURCE_SELFTEST",
+  "temp_cleanup": {
+    "performed": true,
+    "succeeded": true
+  }
+}
