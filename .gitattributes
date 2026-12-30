@@ -1,3 +1,4 @@
+/.gitattributes text eol=lf
 # v0.4.5 byte-preservation governance exceptions. These exact legacy blobs
 # predate the LF-only authored-artifact rule: nine original v0.4 inputs must
 # remain byte-identical, and superseded audit artifacts stay unchanged.
