@@ -10,7 +10,7 @@ def rec(family,fixture,mutations,expected,error):
     idx=sum(1 for row in rows if row["family"]==family)+1
     rows.append({"id":f"V041-{family}-{idx:03d}","family":family,"fixture":fixture,"exact_mutation":mutations,"expected":expected,"expected_reason_or_error":error,"assertions":["shipped_validator_matches_expected","independent_oracle_matches_expected"]})
 def prim(family,operation,value,expected,error):
-    rows.append({"id":f"V041-{family}-{sum(1 for row in rows if row['family']==family)+1:03d}","family":family,"fixture":"raw:"+operation,"exact_mutation":{"operation":operation,"input":value},"expected":expected,"expected_reason_or_error":error,"assertions":["primitive_validator","oracle_rule"]})
+    rows.append({"id":f"V041-{family}-{sum(1 for row in rows if row['family']==family)+1:03d}","family":family,"fixture":"raw:"+operation,"exact_mutation":{"operation":operation,"input":value},"expected":expected,"expected_reason_or_error":error,"assertions":["canonical_primitive_check"]})
 def s(path,value): return {"op":"set","path":path,"value":value}
 def d(path): return {"op":"delete","path":path}
 def c(name,*args,**kw):

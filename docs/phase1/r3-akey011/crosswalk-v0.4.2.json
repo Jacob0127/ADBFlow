@@ -1,0 +1,1008 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.1",
+  "gap09_obligations": [
+    {
+      "delivery": "legacy 32/13/11/6/24 machine diff and regression",
+      "id": "Q-R3-TB-011-01",
+      "implementation_paths": [
+        "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+        "tools/r3_akey011/test_legacy_6dea.py"
+      ],
+      "status": "DELIVERED_PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "delivery": "45-ID/8-gap crosswalk and executable vectors",
+      "id": "Q-R3-TB-011-02",
+      "implementation_paths": [
+        "docs/phase1/r3-akey011/crosswalk-v0.4.1.json",
+        "tests/r3_akey011/vectors-v0.4.1.json"
+      ],
+      "status": "DELIVERED_PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "delivery": "closed schema, validator and independent oracle",
+      "id": "Q-R3-TB-011-03",
+      "implementation_paths": [
+        "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.1.schema.json",
+        "src/adbflow/r3_akey011/validator.py",
+        "src/adbflow/r3_akey011/oracle.py"
+      ],
+      "status": "DELIVERED_PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "delivery": "journal/consumption/state-use replay vectors and rules",
+      "id": "Q-R3-TB-014-03",
+      "implementation_paths": [
+        "src/adbflow/r3_akey011/validator.py",
+        "tools/r3_akey011/vector_runner.py"
+      ],
+      "status": "DELIVERED_PENDING_INDEPENDENT_REVIEW"
+    },
+    {
+      "delivery": "full-suite CLI, dangling resolver, exact-envelope audit",
+      "id": "Q-R3-TB-016-01",
+      "implementation_paths": [
+        "tools/r3_akey011/validate_candidate.py",
+        "tools/r3_akey011/resolve_crosswalk.py",
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.1.json"
+      ],
+      "status": "DELIVERED_PENDING_INDEPENDENT_REVIEW"
+    }
+  ],
+  "record_type": "adbflow_r3_akey011_machine_crosswalk",
+  "resolutions": [
+    {
+      "candidate_document_clauses": "C/§2",
+      "clause_id": "R3-TB-001",
+      "id": "Q-R3-TB-001-01",
+      "rule_symbols": [
+        "validator.validate_primitive_fields",
+        "canonical.utc_time"
+      ],
+      "schema_paths": [
+        "schema.T_UUID",
+        "schema.T_HEX64",
+        "schema.T_TIME",
+        "schema.T_SID"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-RELROOT-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§2",
+      "clause_id": "R3-TB-001",
+      "id": "Q-R3-TB-001-02",
+      "rule_symbols": [
+        "validator.validate_primitive_fields",
+        "canonical.utc_time"
+      ],
+      "schema_paths": [
+        "schema.T_UUID",
+        "schema.T_HEX64",
+        "schema.T_TIME",
+        "schema.T_SID"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-RELROOT-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-002",
+      "id": "Q-R3-TB-002-01",
+      "rule_symbols": [
+        "validator.validate_primitive_fields",
+        "oracle.decision_ok"
+      ],
+      "schema_paths": [
+        "schema.T_TIME",
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CUSTODY-001..006",
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-002",
+      "id": "Q-R3-TB-002-02",
+      "rule_symbols": [
+        "validator.validate_primitive_fields",
+        "oracle.decision_ok"
+      ],
+      "schema_paths": [
+        "schema.T_TIME",
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CUSTODY-001..006",
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-01",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-02",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-03",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-04",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_manifest"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-01",
+      "rule_symbols": [
+        "validator.validate_logical_payload",
+        "validator.validate_wrapped_payload",
+        "oracle.wrapped_payload_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_logical_payload",
+        "schema.owner_trusted_backup_wrapped_payload"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009",
+        "V041-WRAPPED-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-02",
+      "rule_symbols": [
+        "validator.validate_logical_payload",
+        "validator.validate_wrapped_payload",
+        "oracle.wrapped_payload_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_logical_payload",
+        "schema.owner_trusted_backup_wrapped_payload"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009",
+        "V041-WRAPPED-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-03",
+      "rule_symbols": [
+        "validator.validate_logical_payload",
+        "validator.validate_wrapped_payload",
+        "oracle.wrapped_payload_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_logical_payload",
+        "schema.owner_trusted_backup_wrapped_payload"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009",
+        "V041-WRAPPED-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-01",
+      "rule_symbols": [
+        "validator.validate_registry",
+        "oracle.registry_key_derivation_ok",
+        "oracle.custody_evidence_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_registry"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-REGISTRY-001..008",
+        "V041-CUSTODY-001..006"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-02",
+      "rule_symbols": [
+        "validator.validate_registry",
+        "oracle.registry_key_derivation_ok",
+        "oracle.custody_evidence_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_registry"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-REGISTRY-001..008",
+        "V041-CUSTODY-001..006"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-03",
+      "rule_symbols": [
+        "validator.validate_registry",
+        "oracle.registry_key_derivation_ok",
+        "oracle.custody_evidence_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_registry"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-REGISTRY-001..008",
+        "V041-CUSTODY-001..006"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§8",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-01",
+      "rule_symbols": [
+        "canonical.validate_ec_p256_spki",
+        "canonical.validate_rsa3072_spki",
+        "oracle.allowed_purposes_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004",
+        "V041-DER-001..005"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§8",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-02",
+      "rule_symbols": [
+        "canonical.validate_ec_p256_spki",
+        "canonical.validate_rsa3072_spki",
+        "oracle.allowed_purposes_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004",
+        "V041-DER-001..005"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§8",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-03",
+      "rule_symbols": [
+        "canonical.validate_ec_p256_spki",
+        "canonical.validate_rsa3072_spki",
+        "oracle.allowed_purposes_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004",
+        "V041-DER-001..005"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-01",
+      "rule_symbols": [
+        "validator.validate_artifact_pins",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.artifact_copy_pin",
+        "schema.artifact_pins",
+        "schema.owner_trusted_backup_creation_receipt"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-02",
+      "rule_symbols": [
+        "validator.validate_artifact_pins",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.artifact_copy_pin",
+        "schema.artifact_pins",
+        "schema.owner_trusted_backup_creation_receipt"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-03",
+      "rule_symbols": [
+        "validator.validate_artifact_pins",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.artifact_copy_pin",
+        "schema.artifact_pins",
+        "schema.owner_trusted_backup_creation_receipt"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-01",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.protected_reason_exit"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-02",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.protected_reason_exit"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-03",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.protected_reason_exit"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-01",
+      "rule_symbols": [
+        "validator.validate_trust_consumption",
+        "oracle.trust_consumption_ok"
+      ],
+      "schema_paths": [
+        "schema.pre_r1_key_upgrade_proof",
+        "schema.local_operator_authorization_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-02",
+      "rule_symbols": [
+        "validator.validate_trust_consumption",
+        "oracle.trust_consumption_ok"
+      ],
+      "schema_paths": [
+        "schema.pre_r1_key_upgrade_proof",
+        "schema.local_operator_authorization_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-03",
+      "rule_symbols": [
+        "validator.validate_trust_consumption",
+        "oracle.trust_consumption_ok"
+      ],
+      "schema_paths": [
+        "schema.pre_r1_key_upgrade_proof",
+        "schema.local_operator_authorization_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-01",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.state_use_replay_ok"
+      ],
+      "schema_paths": [
+        "schema.trust_consumption_record",
+        "schema.protected_pre_r1_key_upgrade_journal"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-STATEUSE-001..006",
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-02",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.state_use_replay_ok"
+      ],
+      "schema_paths": [
+        "schema.trust_consumption_record",
+        "schema.protected_pre_r1_key_upgrade_journal"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-STATEUSE-001..006",
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-03",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.state_use_replay_ok"
+      ],
+      "schema_paths": [
+        "schema.trust_consumption_record",
+        "schema.protected_pre_r1_key_upgrade_journal"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-STATEUSE-001..006",
+        "V041-CONSUMPTION-001..007"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-01",
+      "rule_symbols": [
+        "validator.validate_record"
+      ],
+      "schema_paths": [
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-02",
+      "rule_symbols": [
+        "validator.validate_record"
+      ],
+      "schema_paths": [
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-03",
+      "rule_symbols": [
+        "validator.validate_record"
+      ],
+      "schema_paths": [
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-01",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.artifact_pins"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-02",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.artifact_pins"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-03",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.protected_result_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.artifact_pins"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-01",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.retirement_ok",
+        "oracle.recovery_pair_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_retirement_record",
+        "schema.owner_trusted_backup_recovery_record"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-AUDIT-001..010"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-02",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.retirement_ok",
+        "oracle.recovery_pair_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_retirement_record",
+        "schema.owner_trusted_backup_recovery_record"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-AUDIT-001..010"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-03",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.retirement_ok",
+        "oracle.recovery_pair_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_retirement_record",
+        "schema.owner_trusted_backup_recovery_record"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-AUDIT-001..010"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-04",
+      "rule_symbols": [
+        "validator.validate_record",
+        "oracle.retirement_ok",
+        "oracle.recovery_pair_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_retirement_record",
+        "schema.owner_trusted_backup_recovery_record"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-CANONICAL-001..003",
+        "V041-AUDIT-001..010"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-01",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.lineage_chain_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_pre_r1_key_upgrade_journal",
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-02",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.lineage_chain_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_pre_r1_key_upgrade_journal",
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-03",
+      "rule_symbols": [
+        "validator.validate_journal",
+        "oracle.lineage_chain_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_pre_r1_key_upgrade_journal",
+        "schema.migration_backup_evidence"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-LOGICAL-001..009"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-015",
+      "id": "Q-R3-TB-015-01",
+      "rule_symbols": [
+        "oracle.c05_policy_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004",
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-015",
+      "id": "Q-R3-TB-015-02",
+      "rule_symbols": [
+        "oracle.c05_policy_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004",
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§16",
+      "clause_id": "R3-TB-016",
+      "id": "Q-R3-TB-016-01",
+      "rule_symbols": [
+        "validator.validate_protected_result",
+        "oracle.registry_key_derivation_ok",
+        "oracle.audit_ok"
+      ],
+      "schema_paths": [
+        "schema.protected_result",
+        "schema.artifact_pins",
+        "schema.owner_trusted_backup_registry"
+      ],
+      "status": "DELIVERED_IN_V041_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RESULT-001..015",
+        "V041-REGISTRY-001..008",
+        "V041-AUDIT-001..010"
+      ]
+    }
+  ],
+  "status": "DRAFT_FOR_QA_REVIEW_NOT_FROZEN_NOT_RUNTIME_AUTHORIZED",
+  "summary": {
+    "exact_residual_ids": 0,
+    "executable_vector_count": 108,
+    "gap09_machine_obligations": 5,
+    "ids": 45,
+    "v03_gap_groups": 8
+  },
+  "v03_gap_crosswalk": [
+    {
+      "candidate_document_clauses": "C/§8",
+      "id": "V03-GAP-01",
+      "rule_symbols": [
+        "oracle.allowed_purposes_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PURPOSE-001..004"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§9",
+      "id": "V03-GAP-02",
+      "rule_symbols": [
+        "validator.validate_audit",
+        "oracle.audit_ok",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_custody_audit_entry",
+        "schema.artifact_copy_pin"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§6",
+      "id": "V03-GAP-03",
+      "rule_symbols": [
+        "canonical.strict_b64url_decode",
+        "validator.validate_wrapped_payload",
+        "oracle.wrapped_payload_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_wrapped_payload"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-WRAPPED-001..008",
+        "V041-B64URL-001..005"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§7",
+      "id": "V03-GAP-04",
+      "rule_symbols": [
+        "validator.validate_registry",
+        "oracle.registry_key_derivation_ok",
+        "oracle.custody_evidence_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_trusted_backup_registry",
+        "schema.registry_entry_owner_admin",
+        "schema.registry_entry_backup_source",
+        "schema.registry_entry_wrap_key"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-REGISTRY-001..008",
+        "V041-CUSTODY-001..006"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§9",
+      "id": "V03-GAP-05",
+      "rule_symbols": [
+        "validator.validate_artifact_pins",
+        "oracle.artifact_pins_semantic_ok"
+      ],
+      "schema_paths": [
+        "schema.artifact_copy_pin",
+        "schema.artifact_pins"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-PINS-001..008"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§10",
+      "id": "V03-GAP-06",
+      "rule_symbols": [
+        "canonical.parse_der_ecdsa_signature",
+        "validator.validate_nonce_ledger",
+        "oracle.nonce_ledger_full_ok",
+        "oracle.state_use_replay_ok"
+      ],
+      "schema_paths": [
+        "schema.T_SIG_DER_B64URL",
+        "schema.owner_authorization_nonce_ledger_entry",
+        "schema.authorization_decision_use_record"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-DER-001..005",
+        "V041-NONCE-001..007",
+        "V041-STATEUSE-001..006"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§3.4",
+      "id": "V03-GAP-07",
+      "rule_symbols": [
+        "canonical.validate_t_relroot",
+        "oracle.c05_policy_ok"
+      ],
+      "schema_paths": [
+        "schema.T_RELROOT",
+        "schema.owner_trusted_backup_compiled_pin"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-RELROOT-001..007",
+        "V041-RESULT-001..015"
+      ]
+    },
+    {
+      "candidate_document_clauses": "C/§12-13",
+      "id": "V03-GAP-08",
+      "rule_symbols": [
+        "oracle.lineage_chain_ok",
+        "oracle.retirement_ok",
+        "oracle.recovery_pair_ok"
+      ],
+      "schema_paths": [
+        "schema.owner_backup_lineage_entry",
+        "schema.owner_trusted_backup_retirement_record",
+        "schema.owner_backup_recovery_nonce_ledger_entry"
+      ],
+      "status": "V041_TEXT_AND_MACHINE_DELIVERED_PENDING_INDEPENDENT_REVIEW",
+      "vector_refs": [
+        "V041-AUDIT-001..010",
+        "V041-CANONICAL-001..003"
+      ]
+    }
+  ]
+}

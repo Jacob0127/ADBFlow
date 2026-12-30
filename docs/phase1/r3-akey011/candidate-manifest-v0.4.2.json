@@ -1,0 +1,25 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.2",
+  "status": "DRAFT_FOR_QA_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+  "prior_superseded": "aad4b3c4edab1d5e2fa9ffe1df7799b46421b569",
+  "verification_context": "adbflow.r3.akey011.verification_context.v1",
+  "validation": {
+    "full_suite_rc": 0,
+    "unittest_methods": 4,
+    "executable_vectors": 108,
+    "independent_assertions": 192,
+    "crosswalk_dangling": 0,
+    "legacy": "32/13/11/6/24"
+  },
+  "scope": "TEST_ONLY",
+  "known_remaining": [
+    "H-02 oracle branches integrated only partially; full subject proof/evidence consumption and recovery audit bindings need review.",
+    "H-03 mandatory new vector families LINEAGE/JOURNAL/RETIREMENT/RECOVERY/DECISION/PROOF/MANIFEST/RECEIPT/MIGRATION are not all present."
+  ],
+  "authority": {
+    "frozen": false,
+    "normative": false,
+    "runtime_authorized": false,
+    "new_tag_created": false
+  }
+}

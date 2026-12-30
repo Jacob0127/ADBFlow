@@ -1,0 +1,1 @@
+# v0.4.2 interim remediation report`n`nStatus remains HOLD. Lineage and state-use empty-context bypasses were tightened; protected tuple closed table and honest 192 assertions implemented. H-02/H-03 remain incomplete as listed in candidate-manifest-v0.4.2.json; no freeze/runtime authority.

@@ -61,7 +61,12 @@ def fixture(name):
         second,_=f.nonce_ledger(2,(first,raw),{"decision_nonce":f.nonce("decision-2")}); return second,"owner_authorization_nonce_ledger_entry",{"previous_nonce_ledger":(first,raw),"nonce_ledger_chain":((first,raw),),"cross_ledger_fingerprints":frozenset()}
     if name=="protected_ok": return protected_ok(),"protected_result",{}
     if name in {"state_use","state_use_existing"}:
-        record=state_use(); return record,"authorization_decision_use_record",{"existing_state_use_raw":canonical_v1_bytes(record) if name=="state_use_existing" else None}
+        from adbflow.r3_akey011.canonical import domain_hash
+        decision=f.decision(); registry=f.registry(); registry_raw=canonical_v1_bytes(registry); token=domain_hash("adbflow.owner_backup.authorization_decision_token.v1",canonical_v1_bytes(decision))
+        auth={"record_type":"local_operator_authorization_evidence","schema_version":"2.3","contract_id":"adbflow-phase1-v2-hardened-r3","authorization_record_id":f.uid(2201),"operation_scope":"R1_KEY_COMMITMENT_UPGRADE","actor_kind":"STATE_ROOT_OWNER","actor_binding_digest":decision["actor_binding_digest"],"state_root_binding_digest":decision["state_root_binding_digest"],"authorization_source":"REAL_STATE_ROOT_OWNER_TRUSTED_BACKUP","qa_harness_ref":None,"explicit_local_selection":True,"single_transaction":True,"authorization_decision_token_sha256":token,"authorization_decision_ref_token":"r3auth:"+decision["authorization_decision_id"],"issued_at":"2026-12-30T08:40:00.000000Z","never_public":True,"actor_trust_anchor_id":f.ISSUER_ANCHOR,"trust_anchor_registry_id":registry["registry_id"],"trust_anchor_registry_byte_length":len(registry_raw),"trust_anchor_registry_sha256":sha256_hex(registry_raw)}
+        journal={"record_type":"protected_pre_r1_key_upgrade_journal","contract_id":"adbflow-phase1-v2-hardened-r3","journal_id":f.uid(2202),"authorization_decision_token_sha256":token,"actor_binding_digest":decision["actor_binding_digest"],"state_root_binding_digest":decision["state_root_binding_digest"],"installation_binding_digest":decision["installation_binding_digest"],"epoch_state":"PINNED","epoch_pin":1}
+        record=state_use(); record.update({"authorization_decision_token_sha256":token,"authorization_decision_id":decision["authorization_decision_id"],"authorization_record_id":auth["authorization_record_id"],"journal_id":journal["journal_id"],"actor_binding_digest":decision["actor_binding_digest"],"state_root_binding_digest":decision["state_root_binding_digest"],"installation_binding_digest":decision["installation_binding_digest"],"owner_admin_key_id":registry["owner_admin_key_id"],"owner_trust_registry_id":registry["registry_id"],"owner_trust_registry_sha256":sha256_hex(registry_raw)})
+        return record,"authorization_decision_use_record",{"now":"2026-12-30T09:30:00.000000Z","owner_decision":(decision,canonical_v1_bytes(decision)),"authorization_evidence":(auth,canonical_v1_bytes(auth)),"journal":(journal,canonical_v1_bytes(journal)),"owner_trust_registry":(registry,registry_raw),"epoch_state":"PINNED","epoch_pin":1,"existing_state_use_raw":canonical_v1_bytes(record) if name=="state_use_existing" else None}
     if name in {"consumption","consumption_conflict"}:
         record=consumption(); subject=canonical_v1_bytes({"record_type":"pre_r1_key_upgrade_proof"}); record["subject_raw_byte_length"]=len(subject); record["subject_raw_sha256"]=sha256_hex(subject)
         return record,"trust_consumption_record",{"subject_raw_by_ref":{record["subject_id"]:subject},"existing_consumption_raw":b"{}" if name=="consumption_conflict" else None}
@@ -93,10 +98,11 @@ def run():
         if vector["fixture"].startswith("raw:"): validator_ok,oracle_ok=primitive(vector)
         else:
             record,kind,context=fixture(vector["fixture"]); record=apply_ops(record,vector["exact_mutation"])
+            if isinstance(context,dict): context.setdefault("context_version","adbflow.r3.akey011.verification_context.v1")
             try: validate_record(record,kind,context=context); validator_ok=True
             except ValidationFailure: validator_ok=False
             oracle_ok=oracle_record_ok(kind,record,context)
-        ok=validator_ok==expected and oracle_ok==expected; assertions+=2
+        ok=validator_ok==expected and oracle_ok==expected; assertions+=len(vector["assertions"])
         results.append({"id":vector["id"],"expected":vector["expected"],"validator_ok":validator_ok,"oracle_ok":oracle_ok,"pass":ok})
     return {"kind":"TEST_ONLY_EXECUTABLE_VECTOR_RESULT","total":len(results),"passed":sum(x["pass"] for x in results),"assertions":assertions,"rc":0 if all(x["pass"] for x in results) else 1,"results":results}
 def main():

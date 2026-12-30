@@ -2,7 +2,7 @@
   "kind": "TEST_ONLY_EXECUTABLE_VECTOR_RESULT",
   "total": 108,
   "passed": 108,
-  "assertions": 216,
+  "assertions": 192,
   "rc": 0,
   "results": [
     {

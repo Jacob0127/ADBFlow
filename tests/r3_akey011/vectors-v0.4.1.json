@@ -13,8 +13,7 @@
   "vectors": [
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": [
@@ -31,8 +30,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": [
@@ -49,8 +47,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": [
@@ -66,8 +63,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": [
@@ -85,8 +81,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "AdbFlow/trust-config",
@@ -100,8 +95,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "CON",
@@ -115,8 +109,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "a/../b",
@@ -130,8 +123,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "Lpt9.txt",
@@ -145,8 +137,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "a/b.",
@@ -160,8 +151,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "a\\b",
@@ -175,8 +165,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "雪",
@@ -190,8 +179,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "{\"a\":1,\"z\":\"雪\"}",
@@ -205,8 +193,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "{\"a\":1,\"a\":2}",
@@ -220,8 +207,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "{\"a\":NaN}",
@@ -235,8 +221,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "MEYCIQCpAZbXeUx7cT9Wnh5BFc2mqHp7oZE4opvi6_TYAQNb5wIhAJO8ADRjUFhVlxNeulkRKYdHl5bTWzAk5F_-G7MPSHET",
@@ -250,8 +235,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "",
@@ -265,8 +249,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "MEYCIQCpAZbXeUx7cT9Wnh5BFc2mqHp7oZE4opvi6_TYAQNb5wIhAJO8ADRjUFhVlxNeulkRKYdHl5bTWzAk5F_-G7MPSHET=",
@@ -280,8 +263,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "AAAA",
@@ -295,8 +277,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "MEUCIQAB",
@@ -310,8 +291,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "cg",
@@ -325,8 +305,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "cg==",
@@ -340,8 +319,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "B",
@@ -355,8 +333,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "!!!!",
@@ -370,8 +347,7 @@
     },
     {
       "assertions": [
-        "primitive_validator",
-        "oracle_rule"
+        "canonical_primitive_check"
       ],
       "exact_mutation": {
         "input": "A",

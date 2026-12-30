@@ -66,6 +66,7 @@ def anchor_binding_digest(entry: dict[str, Any]) -> str:
 @dataclass(frozen=True)
 class ValidationContext:
     """Trusted context supplied by a caller/loader, never by the candidate JSON."""
+    context_version: str = "adbflow.r3.akey011.verification_context.v1"
     now: str | None = None
     previous_audit: tuple[dict[str, Any], bytes] | None = None
     expected_source_anchor_id: str | None = None
@@ -84,17 +85,43 @@ class ValidationContext:
     fact_copy_ids: tuple[str, ...] = ()
     prior_retire: bool = False
     existing_recovery_claim_raw: bytes | None = None
+    previous_lineage_entry: tuple[dict[str, Any], bytes] | None = None
+    previous_manifest_raw: bytes | None = None
+    owner_decision: tuple[dict[str, Any], bytes] | None = None
+    authorization_evidence: tuple[dict[str, Any], bytes] | None = None
+    journal: tuple[dict[str, Any], bytes] | None = None
+    owner_trust_registry: tuple[dict[str, Any], bytes] | None = None
+    epoch_state: str | None = None
+    epoch_pin: int | None = None
+    recovery_record: tuple[dict[str, Any], bytes] | None = None
+    recovery_claim: tuple[dict[str, Any], bytes] | None = None
+    prior_lineage_entries: tuple[tuple[dict[str, Any], bytes], ...] = ()
+    audit_raw_by_ref: Mapping[str, bytes] = field(default_factory=lambda: MappingProxyType({}))
 
     @classmethod
     def from_mapping(cls, value: dict[str, Any] | None) -> "ValidationContext":
         if not isinstance(value, dict):
             fail("VALIDATION_CONTEXT_REQUIRED", "trusted ValidationContext/dict required")
+        if value.get("context_version") != "adbflow.r3.akey011.verification_context.v1":
+            fail("VERIFICATION_CONTEXT_VERSION_REQUIRED", "context_version=adbflow.r3.akey011.verification_context.v1")
+        allowed = {"context_version", "now", "previous_audit", "expected_source_anchor_id", "expected_owner_admin_key_id",
+            "expected_lineage_id", "previous_nonce_ledger", "nonce_ledger_chain", "cross_ledger_fingerprints",
+            "custody_audit_raw_by_ref", "existing_state_use_raw", "expected_state_use_identity", "subject_raw_by_ref",
+            "existing_consumption_raw", "previous_journal_raw", "observed_journal_outputs", "fact_copy_ids",
+            "prior_retire", "existing_recovery_claim_raw", "previous_lineage_entry", "previous_manifest_raw",
+            "owner_decision", "authorization_evidence", "journal", "owner_trust_registry", "epoch_state", "epoch_pin",
+            "recovery_record", "recovery_claim", "prior_lineage_entries", "audit_raw_by_ref"}
+        extra = set(value) - allowed
+        if extra: fail("VERIFICATION_CONTEXT_FIELDS_NOT_CLOSED", ",".join(sorted(extra)))
         try:
             return cls(**value)
         except TypeError as exc:
             raise ValidationFailure("VALIDATION_CONTEXT_INVALID", str(exc)) from exc
 
 def _ctx(context: ValidationContext | dict[str, Any] | None, *, keys: tuple[str, ...]) -> ValidationContext:
+    if isinstance(context, dict):
+        missing = [key for key in keys if key not in context]
+        if missing: fail("VERIFICATION_CONTEXT_REQUIRED_FIELD_MISSING", ",".join(missing))
     ctx = context if isinstance(context, ValidationContext) else ValidationContext.from_mapping(context)
     for key in keys:
         if key not in ctx.__dataclass_fields__:
@@ -181,7 +208,7 @@ def validate_artifact_pins(pins: dict[str, Any], *, context: ValidationContext |
             "ARTIFACT_PINS_AUDIT_RAW_PIN_MISMATCH", top_ref)
     audit_record = parse_json(audit_raw)
     validate_audit(audit_record, context={
-        "now": ctx.now, "previous_audit": ctx.previous_audit,
+        "context_version": ctx.context_version, "now": ctx.now, "previous_audit": ctx.previous_audit,
         "expected_source_anchor_id": ctx.expected_source_anchor_id,
         "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id,
         "expected_lineage_id": ctx.expected_lineage_id,
@@ -324,11 +351,30 @@ def validate_nonce_ledger(record: dict[str, Any], *, context: ValidationContext 
     all_seqs = [item["ledger_sequence"] for item, _ in prefix] + [seq]; _assert(all_seqs == list(range(1, seq + 1)), "NONCE_LEDGER_SEQUENCE_CHAIN_INVALID", str(all_seqs))
 
 def validate_state_use(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
-    check_schema(record, "authorization_decision_use_record"); ctx = _ctx(context, keys=("existing_state_use_raw",)); validate_primitive_fields(record)
-    raw = canonical_v1_bytes(record)
-    if ctx.existing_state_use_raw is not None: _assert(ctx.existing_state_use_raw == raw, "CONSUMPTION_CONFLICT", "state use exclusive-create accepts exact raw only")
-    if ctx.expected_state_use_identity is not None:
-        for key, expected in ctx.expected_state_use_identity.items(): _assert(record.get(key) == expected, "STATE_USE_IDENTITY_MISMATCH", key)
+    check_schema(record, "authorization_decision_use_record"); validate_primitive_fields(record)
+    ctx = _ctx(context, keys=("now","owner_decision","authorization_evidence","journal","owner_trust_registry","epoch_state","epoch_pin","existing_state_use_raw"))
+    _assert(ctx.now is not None, "STATE_USE_CURRENT_TIME_CONTEXT_REQUIRED", "now")
+    for name in ("owner_decision","authorization_evidence","journal","owner_trust_registry"):
+        pair=getattr(ctx,name); _assert(isinstance(pair,tuple) and len(pair)==2 and isinstance(pair[0],dict) and isinstance(pair[1],bytes),"STATE_USE_BOUND_RECORD_CONTEXT_INVALID",name)
+        _assert(previous_raw_canonical(pair[0],pair[1]),"STATE_USE_BOUND_RAW_NOT_CANONICAL",name)
+    decision,decision_raw=ctx.owner_decision; auth,auth_raw=ctx.authorization_evidence; journal,journal_raw=ctx.journal; registry,registry_raw=ctx.owner_trust_registry
+    validate_authorization(decision,context={"context_version":ctx.context_version,"now":ctx.now})
+    token=decision_token_sha(decision); _assert(token==record["authorization_decision_token_sha256"],"STATE_USE_DECISION_TOKEN_MISMATCH","token must derive from signed bound decision")
+    for key in ("authorization_decision_id","actor_binding_digest","state_root_binding_digest","installation_binding_digest","owner_admin_key_id"):
+        _assert(record[key]==decision[key],"STATE_USE_DECISION_BINDING_MISMATCH",key)
+    check_schema(auth,"local_operator_authorization_evidence"); validate_primitive_fields(auth)
+    _assert(auth["authorization_decision_token_sha256"]==token and auth["authorization_decision_ref_token"]=="r3auth:"+decision["authorization_decision_id"],"STATE_USE_AUTH_EVIDENCE_DECISION_MISMATCH","auth decision binding")
+    for key in ("actor_binding_digest","state_root_binding_digest"):
+        _assert(auth[key]==decision[key]==record[key],"STATE_USE_AUTH_EVIDENCE_ACTOR_ROOT_MISMATCH",key)
+    _assert(auth["authorization_record_id"]==record["authorization_record_id"],"STATE_USE_AUTH_RECORD_ID_MISMATCH","authorization_record_id")
+    _assert(journal.get("record_type")=="protected_pre_r1_key_upgrade_journal" and journal.get("contract_id")=="adbflow-phase1-v2-hardened-r3","STATE_USE_JOURNAL_RECORD_TYPE_INVALID","journal")
+    _assert(record["journal_id"]==journal["journal_id"] and journal["authorization_decision_token_sha256"]==token and journal["actor_binding_digest"]==record["actor_binding_digest"] and journal["state_root_binding_digest"]==record["state_root_binding_digest"] and journal["installation_binding_digest"]==record["installation_binding_digest"],"STATE_USE_JOURNAL_BINDING_MISMATCH","journal identity")
+    validate_registry(registry,context={"context_version":ctx.context_version,"now":ctx.now})
+    _assert(record["owner_trust_registry_id"]==registry["registry_id"] and record["owner_trust_registry_sha256"]==sha256_hex(registry_raw),"STATE_USE_REGISTRY_RAW_PIN_MISMATCH","registry id/raw SHA")
+    _assert(record["owner_admin_key_id"]==registry["owner_admin_key_id"],"STATE_USE_ADMIN_KEY_REGISTRY_MISMATCH","admin key")
+    _assert(record["authority_epoch_state"]==ctx.epoch_state==journal["epoch_state"] and record["authority_epoch_pin"]==ctx.epoch_pin==journal["epoch_pin"],"STATE_USE_EPOCH_BINDING_MISMATCH","epoch")
+    _assert(decision["issued_at"]<=record["used_at"]<=ctx.now<decision["expires_at"],"STATE_USE_CURRENT_TIME_WINDOW_INVALID","used_at must lie in bound decision/current window")
+    if ctx.existing_state_use_raw is not None: _assert(ctx.existing_state_use_raw == canonical_v1_bytes(record), "CONSUMPTION_CONFLICT", "state use exclusive-create accepts exact raw only")
 
 def validate_trust_consumption(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(record, "trust_consumption_record"); ctx = _ctx(context, keys=("subject_raw_by_ref", "existing_consumption_raw")); validate_primitive_fields(record)
@@ -346,7 +392,7 @@ ROLLBACK_ORDER = ["ROLLBACK_PLAN_PERSISTED", "ROLLBACK_VERIFIER_ABSENT_VERIFIED"
 
 def validate_journal(record: dict[str, Any], *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(record, "protected_pre_r1_key_upgrade_journal"); ctx = _ctx(context, keys=("previous_journal_raw", "observed_journal_outputs", "now", "custody_audit_raw_by_ref")); _assert(ctx.now is not None, "JOURNAL_CURRENT_TIME_CONTEXT_REQUIRED", "now"); validate_primitive_fields(record)
-    validate_artifact_pins(record["artifact_pins"], context={"custody_audit_raw_by_ref": ctx.custody_audit_raw_by_ref, "now": ctx.now, "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id, "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": ctx.expected_lineage_id})
+    validate_artifact_pins(record["artifact_pins"], context={"context_version": ctx.context_version, "custody_audit_raw_by_ref": ctx.custody_audit_raw_by_ref, "context_version": ctx.context_version, "now": ctx.now, "previous_audit": ctx.previous_audit, "expected_source_anchor_id": ctx.expected_source_anchor_id, "expected_owner_admin_key_id": ctx.expected_owner_admin_key_id, "expected_lineage_id": ctx.expected_lineage_id})
     expected_roles = ["AUTH_KEY", "AUTHORITY_VERIFIER", "UPGRADE_PROOF", "CONSUMPTION_LEDGER"]
     _assert([row["output_role"] for row in record["planned_old_outputs"]] == expected_roles, "JOURNAL_OLD_ROLE_ORDER_INVALID", "roles"); _assert([row["output_role"] for row in record["planned_new_outputs"]] == expected_roles, "JOURNAL_NEW_ROLE_ORDER_INVALID", "roles")
     _assert(len(ctx.observed_journal_outputs) == 4 and tuple(row.get("output_role") for row in ctx.observed_journal_outputs) == tuple(expected_roles), "JOURNAL_OBSERVED_OUTPUTS_CONTEXT_INVALID", "four ordered raw observations required")
@@ -358,7 +404,10 @@ def validate_journal(record: dict[str, Any], *, context: ValidationContext | dic
         _assert(previous_raw is not None, "JOURNAL_PREVIOUS_RAW_CONTEXT_REQUIRED", "revision > 1"); previous = parse_json(previous_raw); _assert(previous_raw_canonical(previous, previous_raw), "JOURNAL_PREVIOUS_RAW_NOT_CANONICAL", "previous")
         pin = record["previous_journal_pin"]; _assert(pin is not None, "JOURNAL_PREVIOUS_PIN_MISSING", "revision"); _assert(pin["journal_id"] == record["journal_id"] == previous["journal_id"] and pin["revision"] == revision - 1 == previous["revision"], "JOURNAL_PREVIOUS_ID_REVISION_MISMATCH", "chain")
         _assert(pin["raw_byte_length"] == len(previous_raw) and pin["raw_sha256"] == sha256_hex(previous_raw), "JOURNAL_PREVIOUS_RAW_PIN_MISMATCH", "previous raw"); _assert(previous["phase"] not in {"COMPLETED", "ROLLED_BACK"}, "JOURNAL_TERMINAL_REOPEN_FORBIDDEN", previous["phase"])
-        if previous["phase"] != "ROLLBACK_REQUIRED": _assert(record["phase"] in PHASE_ORDER and PHASE_ORDER.index(record["phase"]) == PHASE_ORDER.index(previous["phase"]) + 1, "JOURNAL_PHASE_TRANSITION_INVALID", f"{previous['phase']}->{record['phase']}")
+        if previous["phase"] != "ROLLBACK_REQUIRED" and record["phase"]=="ROLLBACK_REQUIRED":
+            _assert(previous["phase"] in {"CONSUMPTION_AUTHORED","COMMITMENT_WRITE_PENDING"} and previous["consumption_binding_state"]=="CONSUMPTION_AUTHORED" and record["rollback_step"]=="ROLLBACK_PLAN_PERSISTED","JOURNAL_ROLLBACK_ENTRY_INVALID",f"{previous['phase']}->ROLLBACK_REQUIRED")
+            _assert(previous["observed_verifier_byte_length"] is None and previous["observed_verifier_sha256"] is None,"JOURNAL_ROLLBACK_VERIFIER_MUST_BE_ABSENT","cannot rollback after verifier visible")
+        elif previous["phase"] != "ROLLBACK_REQUIRED": _assert(record["phase"] in PHASE_ORDER and PHASE_ORDER.index(record["phase"]) == PHASE_ORDER.index(previous["phase"]) + 1, "JOURNAL_PHASE_TRANSITION_INVALID", f"{previous['phase']}->{record['phase']}")
         else: _assert(record["phase"] == "ROLLED_BACK" and record["rollback_step"] == "ROLLBACK_FACTS_VERIFIED", "JOURNAL_ROLLBACK_TERMINAL_INVALID", record["rollback_step"])
     authored = record["consumption_binding_state"] == "CONSUMPTION_AUTHORED"
     if record["phase"] in {"CONSUMPTION_AUTHORED", "COMMITMENT_WRITE_PENDING", "COMMITMENT_COMMITTED", "VERIFIER_VERIFIED", "COMPLETED", "ROLLBACK_REQUIRED", "ROLLED_BACK"}: _assert(authored, "JOURNAL_AUTHORED_CONSUMPTION_REQUIRED", record["phase"])
@@ -366,18 +415,45 @@ def validate_journal(record: dict[str, Any], *, context: ValidationContext | dic
     elif record["phase"] != "ROLLBACK_REQUIRED": _assert(record["rollback_step"] == "NONE", "JOURNAL_ROLLBACK_STEP_OUTSIDE_ROLLBACK", record["rollback_step"])
 
 def validate_protected_result(record: dict[str, Any]) -> None:
-    check_schema(record, "protected_result"); validate_primitive_fields(record); reason=record["reason_code"]; state=record["result_state"]; code=record["exit_code"]
-    if reason in {"OK", "ROLLBACK_OK", "IDEMPOTENT_OK", "INVALID_REQUEST"}:
-        expected_state={"OK":"COMPLETED","ROLLBACK_OK":"ROLLED_BACK","IDEMPOTENT_OK":"IDEMPOTENT_TERMINAL","INVALID_REQUEST":"NOT_RUN"}[reason]; expected_code=40 if reason=="INVALID_REQUEST" else 0; _assert((state,code)==(expected_state,expected_code), "PROTECTED_RESULT_REASON_STATE_MISMATCH", reason)
-        if reason=="OK": _assert(record["verified"] is True and record["verified_scope"]=="KEY_VERIFIER" and record["write_dispatched"] is True and record["observed_transition"] is True, "PROTECTED_OK_TRANSITION_INVALID", "successful work must be verified and observed")
-        elif reason=="ROLLBACK_OK": _assert(record["verified"] is None and record["verified_scope"]=="NONE" and record["write_dispatched"] is True and record["observed_transition"] is True, "PROTECTED_ROLLBACK_TRANSITION_INVALID", "rollback is a physical transition")
-        elif reason=="IDEMPOTENT_OK": _assert(type(record["verified"]) is bool and record["write_dispatched"] is False and record["observed_transition"] is False and ((record["verified_scope"]=="KEY_VERIFIER") == record["verified"]), "PROTECTED_IDEMPOTENT_TRANSITION_INVALID", "no write; scope follows terminal verification")
-        else: _assert(record["verified"] is None and record["verified_scope"]=="NONE" and record["write_dispatched"] is False and record["observed_transition"] is False, "PROTECTED_INVALID_REQUEST_TRANSITION_INVALID", "bad request zero write")
-        _assert(record["recovery_required"] is False and record["idempotent_replay"] is (reason=="IDEMPOTENT_OK"), "PROTECTED_RESULT_AUX_FLAGS_INVALID", reason)
+    check_schema(record,"protected_result"); validate_primitive_fields(record)
+    reason=record["reason_code"]; actual=(record["result_state"],record["exit_code"],record["verified"],record["verified_scope"],record["write_dispatched"],record["observed_transition"],record["recovery_required"],record["idempotent_replay"])
+    if reason=="IDEMPOTENT_OK": allowed={("IDEMPOTENT_TERMINAL",0,v,"KEY_VERIFIER" if v else "NONE",False,False,False,True) for v in (True,False)}
+    elif reason in EXECUTION_FAILURES: allowed={("FAIL",30,None,"NONE",False,False,False,False),("FAIL",30,None,"NONE",True,False,False,False),("FAIL",30,None,"NONE",True,True,False,False)}
+    else: allowed={FROZEN_REASON_TABLE[reason]}
+    _assert(actual in allowed,"PROTECTED_RESULT_TUPLE_NOT_ALLOWED",f"{reason}:{actual}")
+    if "key_material_changed" in record: _assert(record["key_material_changed"] is False,"PROTECTED_KEY_MATERIAL_CHANGED","r3 proof does not change K")
+
+FROZEN_REASON_TABLE={
+ "OK":("COMPLETED",0,True,"KEY_VERIFIER",True,True,False,False),"ROLLBACK_OK":("ROLLED_BACK",0,None,"NONE",True,True,False,False),
+ "INVALID_REQUEST":("NOT_RUN",40,None,"NONE",False,False,False,False),"MODE_NOT_ALLOWED":("FAIL",30,None,"NONE",False,False,False,False),
+ "BACKUP_SOURCE_NOT_FOUND":("FAIL",30,None,"NONE",False,False,False,False),"BACKUP_SOURCE_AMBIGUOUS":("FAIL",30,None,"NONE",False,False,False,False),
+ "BACKUP_VERIFICATION_FAILED":("FAIL",30,None,"NONE",False,False,False,False),"OWNER_TRUST_CONFIGURATION_INVALID":("FAIL",30,None,"NONE",False,False,False,False),
+ "STATE_INTEGRITY_FAILURE":("FAIL",30,None,"NONE",False,False,False,False),"CONSUMPTION_CONFLICT":("FAIL",30,None,"NONE",False,False,False,False),
+ "ROLLBACK_NOT_ALLOWED":("FAIL",30,None,"NONE",False,False,False,False),"RECOVERY_REQUIRED":("FAIL",30,None,"NONE",False,False,True,False),
+ "INTERNAL_ERROR":("FAIL",30,None,"NONE",False,False,False,False)}
+EXECUTION_FAILURES={"BACKUP_VERIFICATION_FAILED","STATE_INTEGRITY_FAILURE","INTERNAL_ERROR"}
+
+def validate_lineage_entry(record:dict[str,Any],*,context:ValidationContext|dict[str,Any]|None=None)->None:
+    check_schema(record,"owner_backup_lineage_entry"); validate_primitive_fields(record)
+    ctx=_ctx(context,keys=("previous_lineage_entry","previous_manifest_raw"))
+    gen=record["backup_rotation_generation"]
+    if gen==1:
+        _assert(ctx.previous_lineage_entry is None and ctx.previous_manifest_raw is None,"LINEAGE_GEN1_PREVIOUS_CONTEXT_MUST_BE_NULL","authoritative initial generation has no predecessor")
+        _assert(record["previous_backup_fact_id"] is None and record["previous_backup_manifest_sha256"] is None,"LINEAGE_GEN1_PREVIOUS_MUST_BE_NULL","generation 1")
     else:
-        _assert(code==30 and state=="FAIL" and record["verified"] is None and record["verified_scope"]=="NONE", "PROTECTED_FAIL_MAPPING_INVALID", reason); _assert(not (record["observed_transition"] is True and record["write_dispatched"] is False), "PROTECTED_OBSERVED_WITHOUT_DISPATCH_INVALID", "cannot observe transition with zero dispatch"); _assert(record["idempotent_replay"] is False, "PROTECTED_FAIL_IDEMPOTENT_FLAG_INVALID", reason)
-        if reason=="RECOVERY_REQUIRED": _assert(record["recovery_required"] is True, "PROTECTED_RECOVERY_REQUIRED_FLAG_MISSING", reason)
-    if "key_material_changed" in record: _assert(record["key_material_changed"] is False, "PROTECTED_KEY_MATERIAL_CHANGED", "r3 proof does not change K")
+        _assert(ctx.previous_lineage_entry is not None and ctx.previous_manifest_raw is not None,"LINEAGE_PREVIOUS_RECORD_AND_MANIFEST_CONTEXT_REQUIRED",str(gen))
+        previous_pair=ctx.previous_lineage_entry
+        _assert(isinstance(previous_pair,tuple) and len(previous_pair)==2 and isinstance(previous_pair[1],bytes),"LINEAGE_PREVIOUS_CONTEXT_INVALID","record+raw")
+        previous,previous_raw=previous_pair
+        _assert(previous_raw_canonical(previous,previous_raw),"LINEAGE_PREVIOUS_RAW_NOT_CANONICAL","previous raw")
+        check_schema(previous,"owner_backup_lineage_entry")
+        _assert(previous["backup_lineage_id"]==record["backup_lineage_id"],"LINEAGE_PREVIOUS_CROSS_LINEAGE","same lineage")
+        _assert(previous["backup_rotation_generation"]==gen-1,"LINEAGE_GENERATION_GAP","previous generation must be current-1")
+        _assert(record["previous_backup_fact_id"]==previous["backup_fact_id"],"LINEAGE_PREVIOUS_FACT_MISMATCH","previous fact")
+        manifest_raw=ctx.previous_manifest_raw
+        _assert(len(manifest_raw)==previous["manifest_byte_length"] and sha256_hex(manifest_raw)==previous["manifest_sha256"]==record["previous_backup_manifest_sha256"],"LINEAGE_PREVIOUS_MANIFEST_RAW_MISMATCH","previous manifest raw/SHA")
+        _assert(previous["manifest_sha256"]!=record["manifest_sha256"],"LINEAGE_MANIFEST_NOT_NEW","rotation must pin a distinct manifest")
+    _assert(record["owner_admin_key_id"]==ctx.expected_owner_admin_key_id or ctx.expected_owner_admin_key_id is None,"LINEAGE_OWNER_ADMIN_CONTEXT_MISMATCH","admin")
 
 def validate_record(record: Any, record_type: str, *, context: ValidationContext | dict[str, Any] | None = None) -> None:
     check_schema(record, record_type)
@@ -394,12 +470,13 @@ def validate_record(record: Any, record_type: str, *, context: ValidationContext
     elif record_type == "trust_consumption_record": validate_trust_consumption(record, context=context)
     elif record_type == "protected_pre_r1_key_upgrade_journal": validate_journal(record, context=context)
     elif record_type == "protected_result": validate_protected_result(record)
+    elif record_type == "owner_backup_lineage_entry": validate_lineage_entry(record,context=context)
     elif record_type == "owner_backup_recovery_nonce_ledger_entry":
         ctx=_ctx(context,keys=("cross_ledger_fingerprints","existing_recovery_claim_raw")); _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required"); _assert(record["nonce_fingerprint"] not in ctx.cross_ledger_fingerprints, "NONCE_LEDGER_FINGERPRINT_REPLAY", "cross-ledger recovery fingerprint repeated")
         if ctx.existing_recovery_claim_raw is not None: _assert(ctx.existing_recovery_claim_raw==canonical_v1_bytes(record),"CONSUMPTION_CONFLICT","same nonce path exact raw only")
     elif record_type == "owner_trusted_backup_recovery_record":
         ctx=_ctx(context,keys=("now","cross_ledger_fingerprints")); _assert(ctx.now is not None,"RECOVERY_TIME_CONTEXT_REQUIRED","now"); _assert(record["prior_backup_fact_id"] != record["new_backup_fact_id"], "RECOVERY_FACT_REUSE", "new fact required"); _assert(record["recovery_authorization_nonce_sha256"] == recovery_nonce_sha(record["recovery_authorization_nonce"]), "RECOVERY_NONCE_SHA_INVALID", "sha"); _assert(nonce_fingerprint(record["recovery_authorization_nonce"]) not in ctx.cross_ledger_fingerprints,"NONCE_LEDGER_FINGERPRINT_REPLAY","recovery nonce reused in authorization ledger"); _assert(record["authorized_at"] <= ctx.now,"RECOVERY_TIME_ORDER_INVALID","authorized_at > now")
-    elif record_type in {"owner_trusted_backup_manifest", "owner_trusted_backup_creation_receipt", "owner_backup_lineage_entry"}:
+    elif record_type in {"owner_trusted_backup_manifest", "owner_trusted_backup_creation_receipt"}:
         gen=record["backup_rotation_generation"]; prev=record["previous_backup_fact_id"] is not None and record["previous_backup_manifest_sha256"] is not None; _assert((gen==1 and not prev) or (gen>1 and prev),"LINEAGE_PREVIOUS_GENERATION_MISMATCH",str(gen))
         if record_type=="owner_trusted_backup_creation_receipt": mapping={"PRE_R1_KEY_UPGRADE":"PRE_R1_KEY_WITHOUT_VERIFIER","LEGACY_90C_MIGRATION":"LEGACY_90C_MIGRATION"}; _assert(record["subject_kind"]==mapping[record["backup_purpose"]],"RECEIPT_PURPOSE_SUBJECT_KIND_MISMATCH",record["backup_purpose"])
         if "artifact_copy_pins" in record: _assert(copy_set_digest(record["artifact_copy_pins"])==record["copy_set_digest"],"COPY_SET_DIGEST_INVALID","digest"); _assert(all(row["custody_audit_entry_ref_token"]==record["artifact_copy_pins"][0]["custody_audit_entry_ref_token"] for row in record["artifact_copy_pins"]),"COPY_CUSTODY_AUDIT_IDENTITY_SPLIT","copies disagree")
@@ -410,7 +487,7 @@ def validate_record(record: Any, record_type: str, *, context: ValidationContext
         _assert("authorization_evidence_byte_length" not in record,"OLD_AUTH_LENGTH_ALIAS_FORBIDDEN","authorization_evidence_byte_length"); _assert(record["source_snapshot_at"] <= record["verified_at"] < record["not_after"],"PROOF_TIME_ORDER_INVALID","cutoff"); validate_artifact_pins(record["artifact_pins"],context=context)
     elif record_type=="migration_backup_evidence":
         _assert("authorization_evidence_byte_length" not in record and "authorization_evidence_sha256" not in record,"OLD_AUTH_ALIAS_FORBIDDEN","legacy authorization names")
-        if context is not None: validate_artifact_pins(record["artifact_pins"],context=context)
+        validate_artifact_pins(record["artifact_pins"],context=context)
 
 def validate_canonical_raw(raw: bytes, record_type: str, *, context: ValidationContext | dict[str, Any] | None = None) -> dict[str, Any]:
     record = parse_json(raw)

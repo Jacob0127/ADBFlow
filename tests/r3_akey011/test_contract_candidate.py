@@ -37,10 +37,10 @@ class CandidateTests(unittest.TestCase):
         return None
     def accept(self, record, kind, **kw):
         context=kw.pop("context",None); context=self.context(kind,record,**kw) if context is None else context
-        validate_record(record, kind, context=context)
+        context.setdefault("context_version","adbflow.r3.akey011.verification_context.v1") if isinstance(context,dict) else None; validate_record(record, kind, context=context)
     def reject(self, record, kind, **kw):
         context=kw.pop("context",None); context=self.context(kind,record,**kw) if context is None else context
-        with self.assertRaises(ValidationFailure): validate_record(record, kind, context=context)
+        with self.assertRaises(ValidationFailure): context.setdefault("context_version","adbflow.r3.akey011.verification_context.v1") if isinstance(context,dict) else None; validate_record(record, kind, context=context)
 
     def test_01_bundle_and_closed_schemas(self):
         self.assertEqual(SchemaChecker(load_bundle()).check_bundle(), [])

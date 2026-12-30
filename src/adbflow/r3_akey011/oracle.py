@@ -220,8 +220,11 @@ def protected_result_ok(record: dict[str, Any]) -> bool:
     if reason not in {"MODE_NOT_ALLOWED","BACKUP_SOURCE_NOT_FOUND","BACKUP_SOURCE_AMBIGUOUS","BACKUP_VERIFICATION_FAILED","OWNER_TRUST_CONFIGURATION_INVALID","STATE_INTEGRITY_FAILURE","CONSUMPTION_CONFLICT","ROLLBACK_NOT_ALLOWED","RECOVERY_REQUIRED","INTERNAL_ERROR"}:
         return False
     if (code, state, verified, scope) != (30, "FAIL", None, "NONE") or record.get("idempotent_replay") is not False: return False
-    if observed is True and dispatched is False: return False
-    return (record.get("recovery_required") is True) if reason == "RECOVERY_REQUIRED" else isinstance(record.get("recovery_required"), bool)
+    recovery=record.get("recovery_required")
+    if reason=="RECOVERY_REQUIRED": return recovery is True and dispatched is False and observed is False
+    if recovery is not False: return False
+    if reason in {"MODE_NOT_ALLOWED","BACKUP_SOURCE_NOT_FOUND","BACKUP_SOURCE_AMBIGUOUS","OWNER_TRUST_CONFIGURATION_INVALID","CONSUMPTION_CONFLICT","ROLLBACK_NOT_ALLOWED"}: return dispatched is False and observed is False
+    return (dispatched,observed) in {(False,False),(True,False),(True,True)}
 
 def audit_ok(record: dict[str, Any], *, previous: tuple[dict[str, Any], bytes] | None, expected_anchor: str | None,
              expected_admin: str | None, expected_lineage: str | None = None) -> bool:
@@ -255,6 +258,24 @@ def artifact_pins_semantic_ok(pins: dict[str, Any], audit_raw_by_ref: dict[str, 
 def state_use_replay_ok(existing_raw: bytes | None, record: dict[str, Any]) -> bool:
     fields={"record_type","schema_version","contract_id","authorization_decision_token_sha256","authorization_decision_id","authorization_record_id","journal_id","actor_binding_digest","state_root_binding_digest","installation_binding_digest","authority_epoch_state","authority_epoch_pin","owner_admin_key_id","owner_trust_registry_id","owner_trust_registry_sha256","used_at","never_public"}
     try: return set(record)==fields and state_use_shape_ok(record) and utc_time(record.get("used_at","")) is not None and (existing_raw is None or existing_raw == canonical_v1_bytes(record))
+    except Exception: return False
+
+def oracle_state_use_bound_ok(record:dict[str,Any],c:dict[str,Any])->bool:
+    try:
+        required=("now","owner_decision","authorization_evidence","journal","owner_trust_registry","epoch_state","epoch_pin","existing_state_use_raw")
+        if any(k not in c for k in required) or not state_use_replay_ok(c["existing_state_use_raw"],record): return False
+        decision,dbytes=c["owner_decision"]; auth,abytes=c["authorization_evidence"]; journal,jbytes=c["journal"]; registry,rbytes=c["owner_trust_registry"]
+        for obj,raw in ((decision,dbytes),(auth,abytes),(journal,jbytes),(registry,rbytes)):
+            if not isinstance(obj,dict) or not isinstance(raw,bytes) or canonical_v1_bytes(obj)!=raw: return False
+        token=domain_hash("adbflow.owner_backup.authorization_decision_token.v1",canonical_v1_bytes(decision))
+        if token!=record.get("authorization_decision_token_sha256") or not verify_synthetic(decision,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_backup.authorization_decision.v1"): return False
+        for k in ("authorization_decision_id","actor_binding_digest","state_root_binding_digest","installation_binding_digest","owner_admin_key_id"):
+            if record.get(k)!=decision.get(k): return False
+        if auth.get("authorization_decision_token_sha256")!=token or auth.get("authorization_decision_ref_token")!="r3auth:"+decision.get("authorization_decision_id","") or auth.get("authorization_record_id")!=record.get("authorization_record_id") or auth.get("actor_binding_digest")!=record.get("actor_binding_digest") or auth.get("state_root_binding_digest")!=record.get("state_root_binding_digest"): return False
+        if journal.get("journal_id")!=record.get("journal_id") or journal.get("authorization_decision_token_sha256")!=token or journal.get("actor_binding_digest")!=record.get("actor_binding_digest") or journal.get("state_root_binding_digest")!=record.get("state_root_binding_digest") or journal.get("installation_binding_digest")!=record.get("installation_binding_digest"): return False
+        if registry.get("registry_id")!=record.get("owner_trust_registry_id") or sha256_hex(rbytes)!=record.get("owner_trust_registry_sha256") or registry.get("owner_admin_key_id")!=record.get("owner_admin_key_id") or not registry_key_derivation_ok(registry): return False
+        if record.get("authority_epoch_state")!=c["epoch_state"] or record.get("authority_epoch_pin")!=c["epoch_pin"] or journal.get("epoch_state")!=c["epoch_state"] or journal.get("epoch_pin")!=c["epoch_pin"]: return False
+        return decision.get("issued_at","z")<=record.get("used_at","")<=c["now"]<decision.get("expires_at","")
     except Exception: return False
 
 def trust_consumption_ok(record: dict[str, Any], subject_raw: bytes | None, existing_raw: bytes | None) -> bool:
@@ -311,9 +332,60 @@ def decision_ok(record: dict[str, Any], now: str) -> bool:
         return verify_synthetic(record,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_backup.authorization_decision.v1") and utc_time(record.get("issued_at","")) <= utc_time(now) < utc_time(record.get("expires_at",""))
     except Exception: return False
 
+def oracle_journal_ok(record:dict[str,Any],c:dict[str,Any])->bool:
+    try:
+        if "previous_journal_raw" not in c or "observed_journal_outputs" not in c or c.get("now") is None: return False
+        utc_time(c["now"]); roles=[x.get("output_role") for x in c["observed_journal_outputs"]]
+        if roles!=record.get("planned_new_outputs") or roles!=record.get("planned_old_outputs"): return False
+        rev=record.get("revision"); prev_raw=c.get("previous_journal_raw"); phase=record.get("phase"); step=record.get("rollback_step")
+        forward=["PREPARED_ACL_ENFORCED","PROOF_WRITE_PENDING","PROOF_VERIFIED","CONSUMPTION_WRITE_PENDING","CONSUMPTION_AUTHORED","COMMITMENT_WRITE_PENDING","COMMITMENT_COMMITTED","VERIFIER_VERIFIED","COMPLETED"]
+        if rev==1: return prev_raw is None and record.get("previous_journal_pin") is None and phase=="PREPARED_ACL_ENFORCED" and step=="NONE"
+        if not isinstance(prev_raw,bytes) or canonical_v1_bytes(parse_json(prev_raw))!=prev_raw: return False
+        prior=parse_json(prev_raw); pin=record.get("previous_journal_pin") or {}
+        if prior.get("journal_id")!=record.get("journal_id") or prior.get("revision")!=rev-1 or pin.get("raw_sha256")!=sha256_hex(prev_raw) or pin.get("raw_byte_length")!=len(prev_raw): return False
+        if prior.get("phase") in {"COMPLETED","ROLLED_BACK"}: return False
+        if phase=="ROLLBACK_REQUIRED": return prior.get("phase") in {"CONSUMPTION_AUTHORED","COMMITMENT_WRITE_PENDING"} and prior.get("consumption_binding_state")=="CONSUMPTION_AUTHORED" and step=="ROLLBACK_PLAN_PERSISTED" and prior.get("observed_verifier_byte_length") is None
+        if prior.get("phase")=="ROLLBACK_REQUIRED": return phase=="ROLLED_BACK" and step=="ROLLBACK_FACTS_VERIFIED" and record.get("consumption_binding_state")=="CONSUMPTION_AUTHORED"
+        if phase not in forward or forward.index(phase)!=forward.index(prior.get("phase"))+1 or step!="NONE": return False
+        return phase not in forward[4:] or record.get("consumption_binding_state")=="CONSUMPTION_AUTHORED"
+    except Exception: return False
+
+def oracle_pinned_record_version_ok(record_type:str,record:dict[str,Any],c:dict[str,Any])->bool:
+    try:
+        if "authorization_evidence_byte_length" in record or "authorization_evidence_sha256" in record: return False
+        pins=record["artifact_pins"]; rawmap=c.get("custody_audit_raw_by_ref",{})
+        if not artifact_pins_semantic_ok(pins,rawmap,expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id")): return False
+        if record_type=="pre_r1_key_upgrade_proof": return record.get("backup_purpose")=="PRE_R1_KEY_UPGRADE" and record.get("verification_result")=="VERIFIED_OWNER_TRUSTED_BACKUP_MATCH" and record.get("source_snapshot_at","z")<=record.get("verified_at","")<record.get("not_after","")
+        if record_type=="migration_backup_evidence": return record.get("operation_kind")=="LEGACY_2_0_MIGRATION" and record.get("subject_kind")=="MIGRATION_BACKUP_EVIDENCE" and record.get("backup_purpose")=="LEGACY_90C_MIGRATION" and record.get("backup_manifest_format")=="OWNER_TRUSTED_BACKUP_MANIFEST_V1"
+        return False
+    except Exception: return False
+
+def oracle_manifest_receipt_ok(record_type:str,record:dict[str,Any],c:dict[str,Any])->bool:
+    try:
+        mapping={"PRE_R1_KEY_UPGRADE":"PRE_R1_KEY_WITHOUT_VERIFIER","LEGACY_90C_MIGRATION":"LEGACY_90C_MIGRATION"}
+        if mapping.get(record.get("backup_purpose"))!=record.get("subject_kind"): return False
+        rows=record["artifact_copy_pins"]; top=record["audit_entry_ref_token"] if record_type=="owner_trusted_backup_manifest" else rows[0]["custody_audit_entry_ref_token"]
+        if not copy_pins_ok(rows) or copy_digest(rows)!=record["copy_set_digest"] or any(r["custody_audit_entry_ref_token"]!=top for r in rows): return False
+        audit_raw=c.get("custody_audit_raw_by_ref",{})[top]; audit=parse_json(audit_raw)
+        if record_type=="owner_trusted_backup_manifest" and (len(audit_raw)!=record["audit_entry_byte_length"] or sha256_hex(audit_raw)!=record["audit_entry_sha256"]): return False
+        return audit_ok(audit,previous=None,expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id")) and audit.get("audit_action")=="BACKUP_CREATED" and audit.get("backup_fact_id")==record.get("backup_fact_id")
+    except Exception: return False
+
+def oracle_recovery_ok(record_type:str,record:dict[str,Any],c:dict[str,Any])->bool:
+    try:
+        if record_type=="owner_backup_recovery_nonce_ledger_entry":
+            pair=c.get("recovery_record")
+            return pair is not None and recovery_pair_ok(record,pair[0]) and pair[0].get("new_backup_rotation_generation")==len(c.get("prior_lineage_entries",()))+1
+        if record_type=="owner_trusted_backup_recovery_record":
+            pair=c.get("recovery_claim")
+            return pair is not None and recovery_pair_ok(pair[0],record)
+        return False
+    except Exception: return False
+
 def oracle_record_ok(record_type: str, record: dict[str, Any], context: dict[str, Any] | None = None) -> bool:
     """Dispatch independently implemented semantic rules used by executable vectors."""
-    c = context or {}
+    if context is None: return False
+    c = context
     if record_type == "owner_trusted_backup_registry":
         try:
             now=utc_time(c["now"])
@@ -327,9 +399,19 @@ def oracle_record_ok(record_type: str, record: dict[str, Any], context: dict[str
     if record_type == "artifact_pins": return artifact_pins_semantic_ok(record,c.get("custody_audit_raw_by_ref",{}),expected_anchor=c.get("expected_source_anchor_id"),expected_admin=c.get("expected_owner_admin_key_id"))
     if record_type == "owner_authorization_nonce_ledger_entry": return nonce_ledger_full_ok(record,previous=c.get("previous_nonce_ledger"),prefix=list(c.get("nonce_ledger_chain",())),cross_fingerprints=set(c.get("cross_ledger_fingerprints",())))
     if record_type == "owner_pre_r1_authorization_decision": return decision_ok(record,c.get("now",""))
-    if record_type == "authorization_decision_use_record": return state_use_replay_ok(c.get("existing_state_use_raw"),record)
+    if record_type == "authorization_decision_use_record": return oracle_state_use_bound_ok(record,c)
     if record_type == "trust_consumption_record": return trust_consumption_ok(record,c.get("subject_raw_by_ref",{}).get(record.get("subject_id")),c.get("existing_consumption_raw"))
     if record_type == "owner_trusted_backup_retirement_record": return retirement_ok(record,now=c.get("now",""),fact_copy_ids=c.get("fact_copy_ids"),prior_retire=c.get("prior_retire",False))
     if record_type == "owner_backup_lineage_entry":
-        return isinstance(record.get("backup_rotation_generation"),int) and ((record.get("backup_rotation_generation")==1 and record.get("previous_backup_fact_id") is None and record.get("previous_backup_manifest_sha256") is None) or (record.get("backup_rotation_generation",0)>1 and record.get("previous_backup_fact_id") is not None and record.get("previous_backup_manifest_sha256") is not None))
+        if "previous_lineage_entry" not in c or "previous_manifest_raw" not in c: return False
+        gen=record.get("backup_rotation_generation")
+        if gen==1: return c["previous_lineage_entry"] is None and c["previous_manifest_raw"] is None and record.get("previous_backup_fact_id") is None and record.get("previous_backup_manifest_sha256") is None
+        pair=c["previous_lineage_entry"]; rawm=c["previous_manifest_raw"]
+        if not isinstance(pair,tuple) or not isinstance(rawm,bytes): return False
+        prior,raw=pair
+        return (gen>1 and prior.get("backup_lineage_id")==record.get("backup_lineage_id") and prior.get("backup_rotation_generation")==gen-1 and record.get("previous_backup_fact_id")==prior.get("backup_fact_id") and len(rawm)==prior.get("manifest_byte_length") and sha256_hex(rawm)==prior.get("manifest_sha256")==record.get("previous_backup_manifest_sha256") and canonical_v1_bytes(prior)==raw and verify_synthetic(prior,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_backup.lineage_entry.v1") and verify_synthetic(record,"owner_admin_signature_b64url","OWNER_ADMIN","adbflow.owner_backup.lineage_entry.v1"))
+    if record_type=="protected_pre_r1_key_upgrade_journal": return oracle_journal_ok(record,c)
+    if record_type in {"pre_r1_key_upgrade_proof","migration_backup_evidence"}: return oracle_pinned_record_version_ok(record_type,record,c)
+    if record_type in {"owner_trusted_backup_manifest","owner_trusted_backup_creation_receipt"}: return oracle_manifest_receipt_ok(record_type,record,c)
+    if record_type in {"owner_backup_recovery_nonce_ledger_entry","owner_trusted_backup_recovery_record"}: return oracle_recovery_ok(record_type,record,c)
     return False

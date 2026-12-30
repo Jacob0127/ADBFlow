@@ -15,7 +15,7 @@ def run(cmd):
     return {"command":" ".join(cmd),"rc":p.returncode,"stdout":p.stdout.strip(),"stderr":p.stderr.strip()}
 
 def full_suite():
-    checks=[run([sys.executable,"-m","unittest","tests.r3_akey011.test_contract_candidate","-q"]),
+    checks=[run([sys.executable,"-m","unittest","tests.r3_akey011.test_v042","-q"]),
             run([sys.executable,"tools/r3_akey011/vector_runner.py","--report","tests/r3_akey011/vector-run-results-v0.4.1.json"]),
             run([sys.executable,"tools/r3_akey011/resolve_crosswalk.py"]),
             run([sys.executable,"tools/r3_akey011/test_legacy_6dea.py"])]
