@@ -1,0 +1,14 @@
+{
+  "review_id": "QA-ADBFLOW-9D6C0F3-R1-ADDENDUM",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "supersedes_prior_final_acceptance": true,
+  "candidate": "9d6c0f3fa1efccbda4a6e53270e06fddb8864a0c",
+  "qa_base_head": "906d3e80be28f0124661d93d08542600cd96639b",
+  "confirmed": {
+    "R-1": {"severity": "MEDIUM_BLOCKING", "source": "r2_role_pins/r2_role_state:2993-3012 closes planned roles only; observed get/matches at3110-3116/3365-3377 no set equality/unknown rejection", "architect_probe": "extra observed rogue/extra-residual-role.json residual accepted at all seven CREATE rollback cuts", "required_fix": "closed observed ref set equal planned refs; reject extras, preserve omitted/None planned absent positives, seven extra-residual negatives"},
+    "R-2": {"severity": "LOW_MEDIUM", "source": "line3112 old_observed_map falls back to observed when old_observed None", "issue": "first ROLLBACK_PLAN_PERSISTED accepts omitted old observation whereas later cuts reject", "required_fix": "require original state or derive explicitly from immutable CREATE_ARM raw"},
+    "F1-low": {"severity": "LOW", "source": "bad at6414 substring matches exception text; diagnostic marker can be spoofed by class name/repr", "required_fix": "fixed type codes/safe repr; exact exception class/prefix or ContractError-only; helper/adversarial regression"}
+  },
+  "positive_retained": ["ZIP provenance", "archives/projection925cc117", "v1", "strict1287 printed count", "H-1 18-field binding", "M-1 phase-exact roles", "F1-R ordinary strict values", "H-2 planned-ref subset"],
+  "coverage": "41/4/7 recompute required; H-2 overall static closure unreliable until R-1 fixed. Four runtime gaps/seven BLOCKED unchanged; no cfc runtime inheritance. New candidate/review and real Windows/fake-root new-runtime93 remain."
+}
