@@ -1,0 +1,3056 @@
+{
+  "artifact_accounting": {
+    "evidence_files": [
+      "tools/r3_akey011/build_evidence_enclosure_v045.py",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md"
+    ],
+    "evidence_files_pinned_from": "final evidence tip blob / external envelope manifest pin",
+    "manifest_self_hash": "external review-envelope.json only",
+    "subject_artifacts_pinned_from": "git cat-file blob e1a055fa859c2b456658286a87145ab3d8c33b9d:<path>",
+    "subject_files_changed_from_superseded_candidate": 29
+  },
+  "authority": {
+    "architecture_review": "PENDING_AFTER_QA_REWORK",
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_RE_REVIEW_AFTER_V045",
+    "runtime_authorized": false
+  },
+  "base": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "immutable": true,
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+  "continuation_base": {
+    "commit": "528b2665b9ec49881ccd105838a4e1c96b696a14",
+    "status": "PRIOR_V044_CANDIDATE_SUPERSEDED_AUDIT_ONLY"
+  },
+  "diff_statistics": {
+    "deletions": 20,
+    "files_changed": 29,
+    "insertions": 59176,
+    "numstat": [
+      {
+        "added": 25,
+        "deleted": 0,
+        "path": ".gitattributes"
+      },
+      {
+        "added": 247,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md"
+      },
+      {
+        "added": 6522,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json"
+      },
+      {
+        "added": 381,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json"
+      },
+      {
+        "added": 5951,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json"
+      },
+      {
+        "added": 8,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/oracle.py"
+      },
+      {
+        "added": 2444,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/oracle_closed_v045.py"
+      },
+      {
+        "added": 1,
+        "deleted": 1,
+        "path": "src/adbflow/r3_akey011/schema.py"
+      },
+      {
+        "added": 1,
+        "deleted": 1,
+        "path": "tests/r3_akey011/test_v044.py"
+      },
+      {
+        "added": 77,
+        "deleted": 0,
+        "path": "tests/r3_akey011/test_v045.py"
+      },
+      {
+        "added": 28544,
+        "deleted": 0,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.5.json"
+      },
+      {
+        "added": 12702,
+        "deleted": 0,
+        "path": "tests/r3_akey011/vectors-v0.4.5.json"
+      },
+      {
+        "added": 110,
+        "deleted": 0,
+        "path": "tools/r3_akey011/build_review_envelope_v045.py"
+      },
+      {
+        "added": 84,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_clean_checkout_v045.py"
+      },
+      {
+        "added": 69,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_closed_gate_v045.py"
+      },
+      {
+        "added": 217,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_coverage_v045.py"
+      },
+      {
+        "added": 139,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_manifest_accounting_v045.py"
+      },
+      {
+        "added": 62,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_noncanonical_audit_cli_v045.py"
+      },
+      {
+        "added": 112,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_workspace_hygiene_v045.py"
+      },
+      {
+        "added": 126,
+        "deleted": 0,
+        "path": "tools/r3_akey011/crosswalk_contract_v045.py"
+      },
+      {
+        "added": 112,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_crosswalk_v045.py"
+      },
+      {
+        "added": 66,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_legacy_diff_v045.py"
+      },
+      {
+        "added": 154,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_oracle_closed_v045.py"
+      },
+      {
+        "added": 17,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_schema_v045.py"
+      },
+      {
+        "added": 430,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_vectors_v045.py"
+      },
+      {
+        "added": 191,
+        "deleted": 0,
+        "path": "tools/r3_akey011/resolve_crosswalk_v045.py"
+      },
+      {
+        "added": 35,
+        "deleted": 8,
+        "path": "tools/r3_akey011/test_legacy_6dea.py"
+      },
+      {
+        "added": 21,
+        "deleted": 10,
+        "path": "tools/r3_akey011/validate_candidate.py"
+      },
+      {
+        "added": 328,
+        "deleted": 0,
+        "path": "tools/r3_akey011/vector_runner_v045.py"
+      }
+    ]
+  },
+  "evidence_files": [
+    {
+      "bytes": 19144,
+      "path": "tools/r3_akey011/build_evidence_enclosure_v045.py",
+      "sha256": "d2ba04d80443760e1e40733a39b3dd4526ce32648c6448bfbe782e586f4c7812"
+    },
+    {
+      "bytes": 5167,
+      "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.5.md",
+      "sha256": "54d501df1388249e29cea28d12136f9b56a2bfa7f510155b46df3bba746dd0ef"
+    }
+  ],
+  "legacy_diff_artifact": {
+    "bytes": 12466,
+    "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+    "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+  },
+  "machine_crosswalk": {
+    "exact_residual_ids": 0,
+    "gap09_machine_obligations": 5,
+    "ids": 45,
+    "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+    "schema_binding": {
+      "bytes": 158213,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+    },
+    "schema_pointers": 208,
+    "supplemental_families": 1,
+    "v03_gap_groups": 8
+  },
+  "machine_subject": {
+    "commit": "e1a055fa859c2b456658286a87145ab3d8c33b9d",
+    "parent": "0d10cd39e494496ba19e78f1f3748103e7e8ae01",
+    "subject_lineage": [
+      "0d10cd39e494496ba19e78f1f3748103e7e8ae01",
+      "e1a055fa859c2b456658286a87145ab3d8c33b9d"
+    ],
+    "tree": "2e358270403d14f91d7a9924d044df8246415b80"
+  },
+  "manifest_evidence_record": {
+    "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+    "pin_location": "external_review_envelope.tracked_review_inputs.manifest",
+    "role": "evidence_manifest_self",
+    "self_hash_embedded": false
+  },
+  "manifest_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5-REVIEW-ENCLOSURE",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync",
+    "physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime",
+    "A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37"
+  ],
+  "qa_review_input": {
+    "audit_sha256": "c737f37499c5df36ca3eb23b5fe22e245bbc72f73fe20834f9f590be3505e0b2",
+    "feedback_sha256": "d60c8b9ce612b80a3f9bfcf99a7639fd1f2e1dbb5ad1352b9f58e77f406b7380",
+    "report_path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/runtime-qa-item276-r3-akey011-v044-contract-candidate-review.md",
+    "report_sha256": "27c1bf438dcad947101ee33b6517fa055b4bc72908c0cabfd75cf8ead1e62927",
+    "verdict": "QA_REVIEW_HOLD_THREE_ITEMS"
+  },
+  "schema_binding": {
+    "bytes": 158213,
+    "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+    "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+  },
+  "status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+  "subject_artifacts": [
+    {
+      "bytes": 2451,
+      "path": ".gitattributes",
+      "sha256": "8fe2ae9fb19b77511231a5f59490ebe08da3f4ca31232c6001efb59be34d62af"
+    },
+    {
+      "bytes": 22082,
+      "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+      "sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b"
+    },
+    {
+      "bytes": 220576,
+      "path": "docs/phase1/r3-akey011/crosswalk-v0.4.5.json",
+      "sha256": "f80b37fdc7cd96ebe8a4298b2d3b189c39692b216f72aa5383410d4e430906b4"
+    },
+    {
+      "bytes": 12466,
+      "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+      "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+    },
+    {
+      "bytes": 158213,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+      "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+    },
+    {
+      "bytes": 101734,
+      "path": "src/adbflow/r3_akey011/oracle.py",
+      "sha256": "9a939d9ae74e90c71ea61a0f20145a811ff1d73d6ffb39a0e94e6571b8711222"
+    },
+    {
+      "bytes": 239275,
+      "path": "src/adbflow/r3_akey011/oracle_closed_v045.py",
+      "sha256": "c6538d6ebb257e3c187d48d3e84913438fb43dca3943d1b1f2ef2dabd2cc04b9"
+    },
+    {
+      "bytes": 6387,
+      "path": "src/adbflow/r3_akey011/schema.py",
+      "sha256": "54e30e05f522a2d10b8a12b007c6596ff7e7f0bf0089f78214d509f6f1e98de0"
+    },
+    {
+      "bytes": 3326,
+      "path": "tests/r3_akey011/test_v044.py",
+      "sha256": "9ef0dba922e32afb268312e9be06a828c4c6bf32eee95f56cf49def4fd31f92e"
+    },
+    {
+      "bytes": 4008,
+      "path": "tests/r3_akey011/test_v045.py",
+      "sha256": "46314f2fe82417104d21ae49abce883e88adff14d2305d0ea1e365b379ca6cb5"
+    },
+    {
+      "bytes": 825446,
+      "path": "tests/r3_akey011/vector-run-results-v0.4.5.json",
+      "sha256": "88b2d28dd45b64c4ed6e0dbe727b8a5f27120b7a0d6e64f143e97fba7d7f79fb"
+    },
+    {
+      "bytes": 345518,
+      "path": "tests/r3_akey011/vectors-v0.4.5.json",
+      "sha256": "989564693f6c902b3d91d932b3ecb12061e937348ac1a0a60e54a5434dc90841"
+    },
+    {
+      "bytes": 6546,
+      "path": "tools/r3_akey011/build_review_envelope_v045.py",
+      "sha256": "93cf9e5eea4d108c2282b2621a3c14f5ee45032c06c767dca36b0165af3bdc6d"
+    },
+    {
+      "bytes": 4595,
+      "path": "tools/r3_akey011/check_clean_checkout_v045.py",
+      "sha256": "4555ffc79c49e96d743ebdd3a52cbd5d2e35803a736c62aa91de24ea3d98d574"
+    },
+    {
+      "bytes": 3793,
+      "path": "tools/r3_akey011/check_closed_gate_v045.py",
+      "sha256": "a66c7615df8c301f713ca80f5e313253f074006441ed6e6e991ef0f5f18b6db6"
+    },
+    {
+      "bytes": 13898,
+      "path": "tools/r3_akey011/check_coverage_v045.py",
+      "sha256": "3e844c5e9a28d293cb1746a4531092a387063712a3e22659c82c13b64bda7bea"
+    },
+    {
+      "bytes": 7165,
+      "path": "tools/r3_akey011/check_manifest_accounting_v045.py",
+      "sha256": "381dea202b6658ce0e899b39da5c0272cbb046cf54fe4466f8c61f18ad67aa84"
+    },
+    {
+      "bytes": 3090,
+      "path": "tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+      "sha256": "b7dbc021342405148d7ae0dc4941978dca9557c2dc89f0927b9ee908c24a2677"
+    },
+    {
+      "bytes": 6268,
+      "path": "tools/r3_akey011/check_workspace_hygiene_v045.py",
+      "sha256": "8965266e2bb9b9fe160afe5e61c4ca14e05066f1b2e554bc17d7ebda8d9e9584"
+    },
+    {
+      "bytes": 8271,
+      "path": "tools/r3_akey011/crosswalk_contract_v045.py",
+      "sha256": "2608c030bc6b3adb45cb8e8c96d566ea0d8c6c6155c406c81c52e1248d7f30e1"
+    },
+    {
+      "bytes": 6780,
+      "path": "tools/r3_akey011/generate_crosswalk_v045.py",
+      "sha256": "49b7ddb43c82c92b7ea265c01e2b7016802dacfe448033c8b15d0c7a57198442"
+    },
+    {
+      "bytes": 3881,
+      "path": "tools/r3_akey011/generate_legacy_diff_v045.py",
+      "sha256": "aa4023d38f3a6a07e4ebe8dd7eb30c739ccb8ad2cceea97e44c71cd670ae9ce6"
+    },
+    {
+      "bytes": 6129,
+      "path": "tools/r3_akey011/generate_oracle_closed_v045.py",
+      "sha256": "ec51a4c4be1db2e251dd72221ef7777c0c1b31831a3dd06ca793b1c920e5bbaf"
+    },
+    {
+      "bytes": 806,
+      "path": "tools/r3_akey011/generate_schema_v045.py",
+      "sha256": "5abb90b19d4e7048d186fe9096f80bfc64f0caa977dee01da783216f2a641446"
+    },
+    {
+      "bytes": 30981,
+      "path": "tools/r3_akey011/generate_vectors_v045.py",
+      "sha256": "4a55e88faf6964a45eeca1d7324e51e8a1f1ef611e45940ec8423c23c499459f"
+    },
+    {
+      "bytes": 10383,
+      "path": "tools/r3_akey011/resolve_crosswalk_v045.py",
+      "sha256": "ebad4729480f00b10e0fd71c93425c095a9a87d68a45ce25cf087cc01bc97208"
+    },
+    {
+      "bytes": 2184,
+      "path": "tools/r3_akey011/test_legacy_6dea.py",
+      "sha256": "b9697892a6350db3d03c2d66ebfd6257b6acafcfb44d5deba1599283705f13f7"
+    },
+    {
+      "bytes": 11139,
+      "path": "tools/r3_akey011/validate_candidate.py",
+      "sha256": "0c503fd68c8d9e43090bf0ad7ff8dd8cc80173020319ebdec2933de560823c1c"
+    },
+    {
+      "bytes": 19754,
+      "path": "tools/r3_akey011/vector_runner_v045.py",
+      "sha256": "947d04e7fafeb91b1ce5ff95ba07466311a5039157cbef84ee074a199b1c3b42"
+    }
+  ],
+  "validation": {
+    "all_unittests": {
+      "command": "PYTHONPATH=src; py -m unittest discover -s tests -p test_*.py -q",
+      "methods": 125,
+      "rc": 0
+    },
+    "audit_raw_canonicality": {
+      "all_consumers_have_indented_reject_and_both_helpers": true,
+      "consumer_count": 9,
+      "consumers": {
+        "artifact_pins": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "PINS",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-PINS-008"
+          ]
+        },
+        "migration_backup_evidence": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "MIGRATION",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-MIGRATION-007"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECOVERY",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-RECOVERY-018"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECEIPT",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-RECEIPT-008"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "MANIFEST",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-MANIFEST-007"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECOVERY",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-RECOVERY-017"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RETIREMENT",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-RETIREMENT-008"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "PROOF",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-PROOF-008"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "JOURNAL",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V045-JOURNAL-023"
+          ]
+        }
+      },
+      "direct_parse_json_audit_raw_count": 0
+    },
+    "clean_checkout_bytes": {
+      "command": "py tools/r3_akey011/check_clean_checkout_v045.py --commit e1a055fa859c2b456658286a87145ab3d8c33b9d",
+      "core_autocrlf": "true",
+      "mismatches": 0,
+      "original_inputs_checked": 9,
+      "rc": 0,
+      "status_clean": true,
+      "tracked_paths_checked": 114
+    },
+    "closed_schema_gate": {
+      "all_types_all_forbidden_rejected": true,
+      "forbidden_keys_per_type": 7,
+      "matrix": {
+        "artifact_copy_pin": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-002"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-003"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-005"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-007"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-004"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-006"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-001"
+          ]
+        },
+        "artifact_pins": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-009"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-010"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-012"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-014"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-011"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-013"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-008"
+          ]
+        },
+        "authorization_decision_use_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-016"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-017"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-019"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-021"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-018"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-020"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-015"
+          ]
+        },
+        "durability_observation": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-023"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-024"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-026"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-028"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-025"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-027"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-022"
+          ]
+        },
+        "local_operator_authorization_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-030"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-031"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-033"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-035"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-032"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-034"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-029"
+          ]
+        },
+        "migration_backup_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-037"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-038"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-040"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-042"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-039"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-041"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-036"
+          ]
+        },
+        "owner_authorization_nonce_ledger_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-044"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-045"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-047"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-049"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-046"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-048"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-043"
+          ]
+        },
+        "owner_backup_build_input_manifest": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-051"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-052"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-054"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-056"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-053"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-055"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-050"
+          ]
+        },
+        "owner_backup_key_custody_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-058"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-059"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-061"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-063"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-060"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-062"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-057"
+          ]
+        },
+        "owner_backup_lineage_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-065"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-066"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-068"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-070"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-067"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-069"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-064"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-072"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-073"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-075"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-077"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-074"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-076"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-071"
+          ]
+        },
+        "owner_pre_r1_authorization_decision": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-079"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-080"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-082"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-084"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-081"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-083"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-078"
+          ]
+        },
+        "owner_trusted_backup_compiled_pin": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-086"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-087"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-089"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-091"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-088"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-090"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-085"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-093"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-094"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-096"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-098"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-095"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-097"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-092"
+          ]
+        },
+        "owner_trusted_backup_custody_audit_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-100"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-101"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-103"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-105"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-102"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-104"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-099"
+          ]
+        },
+        "owner_trusted_backup_logical_payload": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-107"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-108"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-110"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-112"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-109"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-111"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-106"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-114"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-115"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-117"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-119"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-116"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-118"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-113"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-121"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-122"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-124"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-126"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-123"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-125"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-120"
+          ]
+        },
+        "owner_trusted_backup_registry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-128"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-129"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-131"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-133"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-130"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-132"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-127"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-135"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-136"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-138"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-140"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-137"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-139"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-134"
+          ]
+        },
+        "owner_trusted_backup_wrapped_payload": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-142"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-143"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-145"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-147"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-144"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-146"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-141"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-149"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-150"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-152"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-154"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-151"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-153"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-148"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-156"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-157"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-159"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-161"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-158"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-160"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-155"
+          ]
+        },
+        "protected_result": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-163"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-164"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-166"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-168"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-165"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-167"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-162"
+          ]
+        },
+        "trust_consumption_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-170"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-171"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-173"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-175"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-172"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-174"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-169"
+          ]
+        }
+      },
+      "nested_cases": 10,
+      "nested_vector_ids": [
+        "V045-CLOSED_SCHEMA-176",
+        "V045-CLOSED_SCHEMA-177",
+        "V045-CLOSED_SCHEMA-178",
+        "V045-CLOSED_SCHEMA-179",
+        "V045-CLOSED_SCHEMA-180",
+        "V045-CLOSED_SCHEMA-181",
+        "V045-CLOSED_SCHEMA-182",
+        "V045-CLOSED_SCHEMA-183",
+        "V045-CLOSED_SCHEMA-184",
+        "V045-CLOSED_SCHEMA-185"
+      ],
+      "oracle_gate_integration_count": 1,
+      "oracle_gate_source_independent": true,
+      "oracle_rule_symbol": "oracle.oracle_closed_gate_v045",
+      "record_types": 25,
+      "top_level_cases": 175,
+      "total_cases": 185
+    },
+    "closed_schema_gate_explicit": {
+      "accept_controls": 45,
+      "accept_controls_with_oracle_gate_call": 45,
+      "errors": [],
+      "forbidden_keys_per_type": 7,
+      "matrix": {
+        "artifact_copy_pin": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-002"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-003"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-005"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-007"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-004"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-006"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-001"
+          ]
+        },
+        "artifact_pins": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-009"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-010"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-012"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-014"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-011"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-013"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-008"
+          ]
+        },
+        "authorization_decision_use_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-016"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-017"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-019"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-021"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-018"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-020"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-015"
+          ]
+        },
+        "durability_observation": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-023"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-024"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-026"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-028"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-025"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-027"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-022"
+          ]
+        },
+        "local_operator_authorization_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-030"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-031"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-033"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-035"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-032"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-034"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-029"
+          ]
+        },
+        "migration_backup_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-037"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-038"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-040"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-042"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-039"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-041"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-036"
+          ]
+        },
+        "owner_authorization_nonce_ledger_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-044"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-045"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-047"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-049"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-046"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-048"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-043"
+          ]
+        },
+        "owner_backup_build_input_manifest": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-051"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-052"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-054"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-056"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-053"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-055"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-050"
+          ]
+        },
+        "owner_backup_key_custody_evidence": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-058"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-059"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-061"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-063"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-060"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-062"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-057"
+          ]
+        },
+        "owner_backup_lineage_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-065"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-066"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-068"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-070"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-067"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-069"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-064"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-072"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-073"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-075"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-077"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-074"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-076"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-071"
+          ]
+        },
+        "owner_pre_r1_authorization_decision": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-079"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-080"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-082"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-084"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-081"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-083"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-078"
+          ]
+        },
+        "owner_trusted_backup_compiled_pin": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-086"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-087"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-089"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-091"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-088"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-090"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-085"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-093"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-094"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-096"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-098"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-095"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-097"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-092"
+          ]
+        },
+        "owner_trusted_backup_custody_audit_entry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-100"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-101"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-103"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-105"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-102"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-104"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-099"
+          ]
+        },
+        "owner_trusted_backup_logical_payload": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-107"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-108"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-110"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-112"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-109"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-111"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-106"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-114"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-115"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-117"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-119"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-116"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-118"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-113"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-121"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-122"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-124"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-126"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-123"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-125"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-120"
+          ]
+        },
+        "owner_trusted_backup_registry": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-128"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-129"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-131"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-133"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-130"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-132"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-127"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-135"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-136"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-138"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-140"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-137"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-139"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-134"
+          ]
+        },
+        "owner_trusted_backup_wrapped_payload": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-142"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-143"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-145"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-147"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-144"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-146"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-141"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-149"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-150"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-152"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-154"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-151"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-153"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-148"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-156"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-157"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-159"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-161"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-158"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-160"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-155"
+          ]
+        },
+        "protected_result": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-163"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-164"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-166"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-168"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-165"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-167"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-162"
+          ]
+        },
+        "trust_consumption_record": {
+          "authorization_evidence_byte_length": [
+            "V045-CLOSED_SCHEMA-170"
+          ],
+          "authorization_evidence_sha256": [
+            "V045-CLOSED_SCHEMA-171"
+          ],
+          "automatic_recovery": [
+            "V045-CLOSED_SCHEMA-173"
+          ],
+          "consumption_release_on_recovery": [
+            "V045-CLOSED_SCHEMA-175"
+          ],
+          "durable_copies": [
+            "V045-CLOSED_SCHEMA-172"
+          ],
+          "old_proof_reconstruction": [
+            "V045-CLOSED_SCHEMA-174"
+          ],
+          "unexpected_extra_field": [
+            "V045-CLOSED_SCHEMA-169"
+          ]
+        }
+      },
+      "nested_cases": 10,
+      "nested_vector_ids": [
+        "V045-CLOSED_SCHEMA-176",
+        "V045-CLOSED_SCHEMA-177",
+        "V045-CLOSED_SCHEMA-178",
+        "V045-CLOSED_SCHEMA-179",
+        "V045-CLOSED_SCHEMA-180",
+        "V045-CLOSED_SCHEMA-181",
+        "V045-CLOSED_SCHEMA-182",
+        "V045-CLOSED_SCHEMA-183",
+        "V045-CLOSED_SCHEMA-184",
+        "V045-CLOSED_SCHEMA-185"
+      ],
+      "oracle_rule_symbol": "oracle.oracle_closed_gate_v045",
+      "rc": 0,
+      "record_types": 25,
+      "scope": "V045_GENERIC_CLOSED_AND_FORBIDDEN_KEY_ORACLE_MATRIX",
+      "top_level_cases": 175,
+      "total_cases": 185
+    },
+    "crosswalk_resolver": {
+      "command": "py tools/r3_akey011/resolve_crosswalk_v045.py",
+      "dangling": 0,
+      "gaps": 8,
+      "legacy_diff_binding": {
+        "bytes": 12466,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+        "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+      },
+      "owner_input_binding": {
+        "bytes": 5866,
+        "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+        "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+      },
+      "rc": 0,
+      "resolutions": 45,
+      "rule_symbol_calls_checked": 2965,
+      "schema_binding": {
+        "bytes": 158213,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+        "sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0"
+      },
+      "schema_pointer_rows": 53,
+      "schema_pointers_checked": 208,
+      "silent_unreferenced": 0,
+      "supplemental_families": [
+        "CLOSED_SCHEMA"
+      ],
+      "supplemental_vectors": 185,
+      "vector_refs_resolved": 1770,
+      "vectors_classified": 362
+    },
+    "executable_vectors": {
+      "accept": 50,
+      "assertions": 1373,
+      "command": "py tools/r3_akey011/vector_runner_v045.py --report tests/r3_akey011/vector-run-results-v0.4.5.json",
+      "family_counts": {
+        "AUDIT": 6,
+        "BUILD": 4,
+        "CLOSED_SCHEMA": 185,
+        "COMPILED": 4,
+        "CUSTODY": 3,
+        "DECISION": 4,
+        "DURABILITY": 3,
+        "JOURNAL": 23,
+        "LINEAGE": 7,
+        "LOCAL_AUTH": 3,
+        "LOGICAL": 5,
+        "MANIFEST": 7,
+        "MIGRATION": 7,
+        "NONCE": 6,
+        "PINS": 8,
+        "PRIMITIVE": 10,
+        "PROOF": 8,
+        "RECEIPT": 8,
+        "RECOVERY": 18,
+        "REGISTRY": 4,
+        "RESULT": 4,
+        "RETIREMENT": 8,
+        "STATE_USE": 8,
+        "TRUST_CONSUMPTION": 15,
+        "WRAPPED": 4
+      },
+      "passed": 362,
+      "rc": 0,
+      "reject": 312,
+      "rule_symbols_invoked": 129,
+      "self_test": {
+        "checks": {
+          "assertion_tamper_detected": true,
+          "expected_tamper_detected": true,
+          "input_mutation_tamper_detected": true
+        },
+        "ok": true,
+        "passed": 3,
+        "total": 3
+      },
+      "total": 362
+    },
+    "full_suite": {
+      "checks": [
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -m unittest discover -s tests -p test_*.py -q",
+          "output_summary": "----------------------------------------------------------------------\nRan 125 tests in 22.495s\n\nOK",
+          "rc": 0
+        },
+        {
+          "accept": 50,
+          "assertions": 1373,
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/vector_runner_v045.py --report tests/r3_akey011/vector-run-results-v0.4.5.json",
+          "passed": 362,
+          "rc": 0,
+          "reject": 312,
+          "total": 362
+        },
+        {
+          "all_mandatory_families_accept_and_reject": true,
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_coverage_v045.py",
+          "matrix_complete": 25,
+          "rc": 0,
+          "scope": "TEST_ONLY_RECORD_TYPE_FAMILY_AND_RULE_CALL_COVERAGE",
+          "supported_record_types": 25
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/resolve_crosswalk_v045.py",
+          "dangling": 0,
+          "gaps": 8,
+          "rc": 0,
+          "resolutions": 45,
+          "rule_symbol_calls_checked": 2965,
+          "scope": "V045_CROSSWALK_REAL_VECTOR_AND_RULE_CALL_RESOLVER",
+          "vector_refs_resolved": 1770
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/test_legacy_6dea.py",
+          "counts": {
+            "evidence_fields": 32,
+            "phases": 13,
+            "raw_roles": 24,
+            "rollback_steps": 11,
+            "six_roles": 6
+          },
+          "rc": 0,
+          "scope": "READONLY_FROZEN_6DEA_V045_DIFF_BOUND"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/validate_candidate.py --matrix-check",
+          "passed": 25,
+          "rc": 0,
+          "record_types": 25,
+          "scope": "TEST_ONLY_CLI_VALIDATOR_ORACLE_MATRIX"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_closed_gate_v045.py",
+          "rc": 0,
+          "record_types": 25,
+          "scope": "V045_GENERIC_CLOSED_AND_FORBIDDEN_KEY_ORACLE_MATRIX"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_manifest_accounting_v045.py",
+          "rc": 0,
+          "scope": "V045_MANIFEST_SUBJECT_EVIDENCE_BLOB_ACCOUNTING"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_noncanonical_audit_cli_v045.py",
+          "passed": 9,
+          "rc": 0,
+          "scope": "V045_CLI_NONCANONICAL_CUSTODY_AUDIT_RAW_REJECTS"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_workspace_hygiene_v045.py",
+          "rc": 0,
+          "scope": "V045_WHITESPACE_DIFF_CHECK_AND_BYTE_GOVERNANCE"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_clean_checkout_v045.py --commit e1a055fa859c2b456658286a87145ab3d8c33b9d",
+          "rc": 0,
+          "scope": "CLEAN_DETACHED_CHECKOUT_CORE_AUTOCRLF_TRUE_BYTE_RECOMPUTATION"
+        }
+      ],
+      "command": "py tools/r3_akey011/validate_candidate.py --full-suite",
+      "rc": 0
+    },
+    "legacy_regression": {
+      "command": "py tools/r3_akey011/test_legacy_6dea.py",
+      "counts": {
+        "evidence_fields": 32,
+        "phases": 13,
+        "raw_roles": 24,
+        "rollback_steps": 11,
+        "six_roles": 6
+      },
+      "legacy_diff_binding": {
+        "bytes": 12466,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.5.json",
+        "sha256": "e41d2be5940e834e28378cf523907cac9c6a33264d645f43efcb23085bfdd44a"
+      },
+      "rc": 0
+    },
+    "mandatory_families": {
+      "DECISION": {
+        "accept": 1,
+        "reject": 3,
+        "total": 4
+      },
+      "JOURNAL": {
+        "accept": 12,
+        "reject": 11,
+        "total": 23
+      },
+      "LINEAGE": {
+        "accept": 2,
+        "reject": 5,
+        "total": 7
+      },
+      "MANIFEST": {
+        "accept": 1,
+        "reject": 6,
+        "total": 7
+      },
+      "MIGRATION": {
+        "accept": 1,
+        "reject": 6,
+        "total": 7
+      },
+      "PROOF": {
+        "accept": 1,
+        "reject": 7,
+        "total": 8
+      },
+      "RECEIPT": {
+        "accept": 1,
+        "reject": 7,
+        "total": 8
+      },
+      "RECOVERY": {
+        "accept": 4,
+        "reject": 14,
+        "total": 18
+      },
+      "RETIREMENT": {
+        "accept": 2,
+        "reject": 6,
+        "total": 8
+      },
+      "STATE_USE": {
+        "accept": 2,
+        "reject": 6,
+        "total": 8
+      },
+      "TRUST_CONSUMPTION": {
+        "accept": 2,
+        "reject": 13,
+        "total": 15
+      }
+    },
+    "record_type_matrix": {
+      "complete": 25,
+      "matrix": {
+        "artifact_copy_pin": {
+          "accept_vector_ids": [
+            "V045-PINS-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_copy_pin_v043",
+          "oracle_branch_vector_ids": [
+            "V045-PINS-001",
+            "V045-PINS-003"
+          ],
+          "reject_vector_ids": [
+            "V045-PINS-003",
+            "V045-PINS-004",
+            "V045-CLOSED_SCHEMA-001",
+            "V045-CLOSED_SCHEMA-002",
+            "V045-CLOSED_SCHEMA-003",
+            "V045-CLOSED_SCHEMA-004",
+            "V045-CLOSED_SCHEMA-005",
+            "V045-CLOSED_SCHEMA-006",
+            "V045-CLOSED_SCHEMA-007"
+          ],
+          "validator_branch": "validator.validate_artifact_copy_pin_v043",
+          "validator_branch_vector_ids": [
+            "V045-PINS-001",
+            "V045-PINS-003"
+          ]
+        },
+        "artifact_pins": {
+          "accept_vector_ids": [
+            "V045-PINS-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_artifact_pins_v043",
+          "oracle_branch_vector_ids": [
+            "V045-PINS-002",
+            "V045-PINS-005",
+            "V045-PINS-006",
+            "V045-PINS-007",
+            "V045-PINS-008"
+          ],
+          "reject_vector_ids": [
+            "V045-PINS-005",
+            "V045-PINS-006",
+            "V045-PINS-007",
+            "V045-PINS-008",
+            "V045-CLOSED_SCHEMA-008",
+            "V045-CLOSED_SCHEMA-009",
+            "V045-CLOSED_SCHEMA-010",
+            "V045-CLOSED_SCHEMA-011",
+            "V045-CLOSED_SCHEMA-012",
+            "V045-CLOSED_SCHEMA-013",
+            "V045-CLOSED_SCHEMA-014",
+            "V045-CLOSED_SCHEMA-179",
+            "V045-CLOSED_SCHEMA-180"
+          ],
+          "validator_branch": "validator.validate_artifact_pins",
+          "validator_branch_vector_ids": [
+            "V045-PINS-002",
+            "V045-PINS-005",
+            "V045-PINS-006",
+            "V045-PINS-007",
+            "V045-PINS-008"
+          ]
+        },
+        "authorization_decision_use_record": {
+          "accept_vector_ids": [
+            "V045-STATE_USE-001",
+            "V045-STATE_USE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_state_use_v043",
+          "oracle_branch_vector_ids": [
+            "V045-STATE_USE-001",
+            "V045-STATE_USE-002",
+            "V045-STATE_USE-003",
+            "V045-STATE_USE-004",
+            "V045-STATE_USE-005",
+            "V045-STATE_USE-006",
+            "V045-STATE_USE-007",
+            "V045-STATE_USE-008"
+          ],
+          "reject_vector_ids": [
+            "V045-STATE_USE-003",
+            "V045-STATE_USE-004",
+            "V045-STATE_USE-005",
+            "V045-STATE_USE-006",
+            "V045-STATE_USE-007",
+            "V045-STATE_USE-008",
+            "V045-CLOSED_SCHEMA-015",
+            "V045-CLOSED_SCHEMA-016",
+            "V045-CLOSED_SCHEMA-017",
+            "V045-CLOSED_SCHEMA-018",
+            "V045-CLOSED_SCHEMA-019",
+            "V045-CLOSED_SCHEMA-020",
+            "V045-CLOSED_SCHEMA-021"
+          ],
+          "validator_branch": "validator.validate_state_use_v043",
+          "validator_branch_vector_ids": [
+            "V045-STATE_USE-001",
+            "V045-STATE_USE-002",
+            "V045-STATE_USE-003",
+            "V045-STATE_USE-004",
+            "V045-STATE_USE-005",
+            "V045-STATE_USE-006",
+            "V045-STATE_USE-007",
+            "V045-STATE_USE-008"
+          ]
+        },
+        "durability_observation": {
+          "accept_vector_ids": [
+            "V045-DURABILITY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_durability_v043",
+          "oracle_branch_vector_ids": [
+            "V045-DURABILITY-001"
+          ],
+          "reject_vector_ids": [
+            "V045-DURABILITY-002",
+            "V045-DURABILITY-003",
+            "V045-CLOSED_SCHEMA-022",
+            "V045-CLOSED_SCHEMA-023",
+            "V045-CLOSED_SCHEMA-024",
+            "V045-CLOSED_SCHEMA-025",
+            "V045-CLOSED_SCHEMA-026",
+            "V045-CLOSED_SCHEMA-027",
+            "V045-CLOSED_SCHEMA-028"
+          ],
+          "validator_branch": "validator.validate_durability_observation_v043",
+          "validator_branch_vector_ids": [
+            "V045-DURABILITY-001"
+          ]
+        },
+        "local_operator_authorization_evidence": {
+          "accept_vector_ids": [
+            "V045-LOCAL_AUTH-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_local_auth_v043",
+          "oracle_branch_vector_ids": [
+            "V045-LOCAL_AUTH-001",
+            "V045-LOCAL_AUTH-002",
+            "V045-LOCAL_AUTH-003"
+          ],
+          "reject_vector_ids": [
+            "V045-LOCAL_AUTH-002",
+            "V045-LOCAL_AUTH-003",
+            "V045-CLOSED_SCHEMA-029",
+            "V045-CLOSED_SCHEMA-030",
+            "V045-CLOSED_SCHEMA-031",
+            "V045-CLOSED_SCHEMA-032",
+            "V045-CLOSED_SCHEMA-033",
+            "V045-CLOSED_SCHEMA-034",
+            "V045-CLOSED_SCHEMA-035"
+          ],
+          "validator_branch": "validator.validate_local_auth_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V045-LOCAL_AUTH-001",
+            "V045-LOCAL_AUTH-002",
+            "V045-LOCAL_AUTH-003"
+          ]
+        },
+        "migration_backup_evidence": {
+          "accept_vector_ids": [
+            "V045-MIGRATION-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_migration_v043",
+          "oracle_branch_vector_ids": [
+            "V045-MIGRATION-001",
+            "V045-MIGRATION-002",
+            "V045-MIGRATION-003",
+            "V045-MIGRATION-004",
+            "V045-MIGRATION-005",
+            "V045-MIGRATION-006",
+            "V045-MIGRATION-007"
+          ],
+          "reject_vector_ids": [
+            "V045-MIGRATION-002",
+            "V045-MIGRATION-003",
+            "V045-MIGRATION-004",
+            "V045-MIGRATION-005",
+            "V045-MIGRATION-006",
+            "V045-MIGRATION-007",
+            "V045-CLOSED_SCHEMA-036",
+            "V045-CLOSED_SCHEMA-037",
+            "V045-CLOSED_SCHEMA-038",
+            "V045-CLOSED_SCHEMA-039",
+            "V045-CLOSED_SCHEMA-040",
+            "V045-CLOSED_SCHEMA-041",
+            "V045-CLOSED_SCHEMA-042",
+            "V045-CLOSED_SCHEMA-185"
+          ],
+          "validator_branch": "validator.validate_migration_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V045-MIGRATION-001",
+            "V045-MIGRATION-002",
+            "V045-MIGRATION-003",
+            "V045-MIGRATION-004",
+            "V045-MIGRATION-005",
+            "V045-MIGRATION-006",
+            "V045-MIGRATION-007"
+          ]
+        },
+        "owner_authorization_nonce_ledger_entry": {
+          "accept_vector_ids": [
+            "V045-NONCE-001",
+            "V045-NONCE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_nonce_v043",
+          "oracle_branch_vector_ids": [
+            "V045-NONCE-001",
+            "V045-NONCE-002",
+            "V045-NONCE-003",
+            "V045-NONCE-004",
+            "V045-NONCE-005",
+            "V045-NONCE-006"
+          ],
+          "reject_vector_ids": [
+            "V045-NONCE-003",
+            "V045-NONCE-004",
+            "V045-NONCE-005",
+            "V045-NONCE-006",
+            "V045-CLOSED_SCHEMA-043",
+            "V045-CLOSED_SCHEMA-044",
+            "V045-CLOSED_SCHEMA-045",
+            "V045-CLOSED_SCHEMA-046",
+            "V045-CLOSED_SCHEMA-047",
+            "V045-CLOSED_SCHEMA-048",
+            "V045-CLOSED_SCHEMA-049"
+          ],
+          "validator_branch": "validator.validate_nonce_ledger_v043",
+          "validator_branch_vector_ids": [
+            "V045-NONCE-001",
+            "V045-NONCE-002",
+            "V045-NONCE-003",
+            "V045-NONCE-004",
+            "V045-NONCE-005",
+            "V045-NONCE-006"
+          ]
+        },
+        "owner_backup_build_input_manifest": {
+          "accept_vector_ids": [
+            "V045-BUILD-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_build_input_v043",
+          "oracle_branch_vector_ids": [
+            "V045-BUILD-001",
+            "V045-BUILD-002",
+            "V045-BUILD-003"
+          ],
+          "reject_vector_ids": [
+            "V045-BUILD-002",
+            "V045-BUILD-003",
+            "V045-BUILD-004",
+            "V045-CLOSED_SCHEMA-050",
+            "V045-CLOSED_SCHEMA-051",
+            "V045-CLOSED_SCHEMA-052",
+            "V045-CLOSED_SCHEMA-053",
+            "V045-CLOSED_SCHEMA-054",
+            "V045-CLOSED_SCHEMA-055",
+            "V045-CLOSED_SCHEMA-056",
+            "V045-CLOSED_SCHEMA-182"
+          ],
+          "validator_branch": "validator.validate_build_input_manifest_v043",
+          "validator_branch_vector_ids": [
+            "V045-BUILD-001",
+            "V045-BUILD-002",
+            "V045-BUILD-003"
+          ]
+        },
+        "owner_backup_key_custody_evidence": {
+          "accept_vector_ids": [
+            "V045-CUSTODY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_custody_v043",
+          "oracle_branch_vector_ids": [
+            "V045-CUSTODY-001",
+            "V045-CUSTODY-002",
+            "V045-CUSTODY-003"
+          ],
+          "reject_vector_ids": [
+            "V045-CUSTODY-002",
+            "V045-CUSTODY-003",
+            "V045-CLOSED_SCHEMA-057",
+            "V045-CLOSED_SCHEMA-058",
+            "V045-CLOSED_SCHEMA-059",
+            "V045-CLOSED_SCHEMA-060",
+            "V045-CLOSED_SCHEMA-061",
+            "V045-CLOSED_SCHEMA-062",
+            "V045-CLOSED_SCHEMA-063"
+          ],
+          "validator_branch": "validator.validate_custody_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V045-CUSTODY-001",
+            "V045-CUSTODY-002",
+            "V045-CUSTODY-003"
+          ]
+        },
+        "owner_backup_lineage_entry": {
+          "accept_vector_ids": [
+            "V045-LINEAGE-001",
+            "V045-LINEAGE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_lineage_v043",
+          "oracle_branch_vector_ids": [
+            "V045-LINEAGE-001",
+            "V045-LINEAGE-002",
+            "V045-LINEAGE-003",
+            "V045-LINEAGE-004",
+            "V045-LINEAGE-005",
+            "V045-LINEAGE-006",
+            "V045-LINEAGE-007"
+          ],
+          "reject_vector_ids": [
+            "V045-LINEAGE-003",
+            "V045-LINEAGE-004",
+            "V045-LINEAGE-005",
+            "V045-LINEAGE-006",
+            "V045-LINEAGE-007",
+            "V045-CLOSED_SCHEMA-064",
+            "V045-CLOSED_SCHEMA-065",
+            "V045-CLOSED_SCHEMA-066",
+            "V045-CLOSED_SCHEMA-067",
+            "V045-CLOSED_SCHEMA-068",
+            "V045-CLOSED_SCHEMA-069",
+            "V045-CLOSED_SCHEMA-070"
+          ],
+          "validator_branch": "validator.validate_lineage_entry_v043",
+          "validator_branch_vector_ids": [
+            "V045-LINEAGE-001",
+            "V045-LINEAGE-002",
+            "V045-LINEAGE-003",
+            "V045-LINEAGE-004",
+            "V045-LINEAGE-005",
+            "V045-LINEAGE-006",
+            "V045-LINEAGE-007"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "accept_vector_ids": [
+            "V045-RECOVERY-001",
+            "V045-RECOVERY-002",
+            "V045-RECOVERY-003"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_recovery_claim_v043",
+          "oracle_branch_vector_ids": [
+            "V045-RECOVERY-001",
+            "V045-RECOVERY-002",
+            "V045-RECOVERY-003",
+            "V045-RECOVERY-005",
+            "V045-RECOVERY-006",
+            "V045-RECOVERY-007",
+            "V045-RECOVERY-008",
+            "V045-RECOVERY-009",
+            "V045-RECOVERY-010",
+            "V045-RECOVERY-011",
+            "V045-RECOVERY-012",
+            "V045-RECOVERY-018"
+          ],
+          "reject_vector_ids": [
+            "V045-RECOVERY-005",
+            "V045-RECOVERY-006",
+            "V045-RECOVERY-007",
+            "V045-RECOVERY-008",
+            "V045-RECOVERY-009",
+            "V045-RECOVERY-010",
+            "V045-RECOVERY-011",
+            "V045-RECOVERY-012",
+            "V045-RECOVERY-018",
+            "V045-CLOSED_SCHEMA-071",
+            "V045-CLOSED_SCHEMA-072",
+            "V045-CLOSED_SCHEMA-073",
+            "V045-CLOSED_SCHEMA-074",
+            "V045-CLOSED_SCHEMA-075",
+            "V045-CLOSED_SCHEMA-076",
+            "V045-CLOSED_SCHEMA-077"
+          ],
+          "validator_branch": "validator.validate_recovery_claim_v043",
+          "validator_branch_vector_ids": [
+            "V045-RECOVERY-001",
+            "V045-RECOVERY-002",
+            "V045-RECOVERY-003",
+            "V045-RECOVERY-005",
+            "V045-RECOVERY-006",
+            "V045-RECOVERY-007",
+            "V045-RECOVERY-008",
+            "V045-RECOVERY-009",
+            "V045-RECOVERY-010",
+            "V045-RECOVERY-011",
+            "V045-RECOVERY-012",
+            "V045-RECOVERY-018"
+          ]
+        },
+        "owner_pre_r1_authorization_decision": {
+          "accept_vector_ids": [
+            "V045-DECISION-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_decision_v043",
+          "oracle_branch_vector_ids": [
+            "V045-DECISION-001",
+            "V045-DECISION-002",
+            "V045-DECISION-003",
+            "V045-DECISION-004"
+          ],
+          "reject_vector_ids": [
+            "V045-DECISION-002",
+            "V045-DECISION-003",
+            "V045-DECISION-004",
+            "V045-CLOSED_SCHEMA-078",
+            "V045-CLOSED_SCHEMA-079",
+            "V045-CLOSED_SCHEMA-080",
+            "V045-CLOSED_SCHEMA-081",
+            "V045-CLOSED_SCHEMA-082",
+            "V045-CLOSED_SCHEMA-083",
+            "V045-CLOSED_SCHEMA-084"
+          ],
+          "validator_branch": "validator.validate_authorization_v043",
+          "validator_branch_vector_ids": [
+            "V045-DECISION-001",
+            "V045-DECISION-002",
+            "V045-DECISION-003",
+            "V045-DECISION-004"
+          ]
+        },
+        "owner_trusted_backup_compiled_pin": {
+          "accept_vector_ids": [
+            "V045-COMPILED-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_compiled_pin_v043",
+          "oracle_branch_vector_ids": [
+            "V045-COMPILED-001",
+            "V045-COMPILED-002",
+            "V045-COMPILED-003",
+            "V045-COMPILED-004"
+          ],
+          "reject_vector_ids": [
+            "V045-COMPILED-002",
+            "V045-COMPILED-003",
+            "V045-COMPILED-004",
+            "V045-CLOSED_SCHEMA-085",
+            "V045-CLOSED_SCHEMA-086",
+            "V045-CLOSED_SCHEMA-087",
+            "V045-CLOSED_SCHEMA-088",
+            "V045-CLOSED_SCHEMA-089",
+            "V045-CLOSED_SCHEMA-090",
+            "V045-CLOSED_SCHEMA-091",
+            "V045-CLOSED_SCHEMA-181"
+          ],
+          "validator_branch": "validator.validate_compiled_pin_v043",
+          "validator_branch_vector_ids": [
+            "V045-COMPILED-001",
+            "V045-COMPILED-002",
+            "V045-COMPILED-003",
+            "V045-COMPILED-004"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "accept_vector_ids": [
+            "V045-RECEIPT-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_receipt_v043",
+          "oracle_branch_vector_ids": [
+            "V045-RECEIPT-001",
+            "V045-RECEIPT-002",
+            "V045-RECEIPT-003",
+            "V045-RECEIPT-004",
+            "V045-RECEIPT-005",
+            "V045-RECEIPT-006",
+            "V045-RECEIPT-007",
+            "V045-RECEIPT-008"
+          ],
+          "reject_vector_ids": [
+            "V045-RECEIPT-002",
+            "V045-RECEIPT-003",
+            "V045-RECEIPT-004",
+            "V045-RECEIPT-005",
+            "V045-RECEIPT-006",
+            "V045-RECEIPT-007",
+            "V045-RECEIPT-008",
+            "V045-CLOSED_SCHEMA-092",
+            "V045-CLOSED_SCHEMA-093",
+            "V045-CLOSED_SCHEMA-094",
+            "V045-CLOSED_SCHEMA-095",
+            "V045-CLOSED_SCHEMA-096",
+            "V045-CLOSED_SCHEMA-097",
+            "V045-CLOSED_SCHEMA-098",
+            "V045-CLOSED_SCHEMA-178"
+          ],
+          "validator_branch": "validator.validate_creation_receipt_v043",
+          "validator_branch_vector_ids": [
+            "V045-RECEIPT-001",
+            "V045-RECEIPT-002",
+            "V045-RECEIPT-003",
+            "V045-RECEIPT-004",
+            "V045-RECEIPT-005",
+            "V045-RECEIPT-006",
+            "V045-RECEIPT-007",
+            "V045-RECEIPT-008"
+          ]
+        },
+        "owner_trusted_backup_custody_audit_entry": {
+          "accept_vector_ids": [
+            "V045-AUDIT-001",
+            "V045-AUDIT-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_audit_v043",
+          "oracle_branch_vector_ids": [
+            "V045-AUDIT-001",
+            "V045-AUDIT-002",
+            "V045-AUDIT-003",
+            "V045-AUDIT-004",
+            "V045-AUDIT-005",
+            "V045-AUDIT-006"
+          ],
+          "reject_vector_ids": [
+            "V045-AUDIT-003",
+            "V045-AUDIT-004",
+            "V045-AUDIT-005",
+            "V045-AUDIT-006",
+            "V045-CLOSED_SCHEMA-099",
+            "V045-CLOSED_SCHEMA-100",
+            "V045-CLOSED_SCHEMA-101",
+            "V045-CLOSED_SCHEMA-102",
+            "V045-CLOSED_SCHEMA-103",
+            "V045-CLOSED_SCHEMA-104",
+            "V045-CLOSED_SCHEMA-105"
+          ],
+          "validator_branch": "validator.validate_audit",
+          "validator_branch_vector_ids": [
+            "V045-AUDIT-001",
+            "V045-AUDIT-002",
+            "V045-AUDIT-003",
+            "V045-AUDIT-004",
+            "V045-AUDIT-005",
+            "V045-AUDIT-006"
+          ]
+        },
+        "owner_trusted_backup_logical_payload": {
+          "accept_vector_ids": [
+            "V045-LOGICAL-001",
+            "V045-LOGICAL-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_logical_v043",
+          "oracle_branch_vector_ids": [
+            "V045-LOGICAL-001",
+            "V045-LOGICAL-002",
+            "V045-LOGICAL-003",
+            "V045-LOGICAL-004"
+          ],
+          "reject_vector_ids": [
+            "V045-LOGICAL-003",
+            "V045-LOGICAL-004",
+            "V045-LOGICAL-005",
+            "V045-CLOSED_SCHEMA-106",
+            "V045-CLOSED_SCHEMA-107",
+            "V045-CLOSED_SCHEMA-108",
+            "V045-CLOSED_SCHEMA-109",
+            "V045-CLOSED_SCHEMA-110",
+            "V045-CLOSED_SCHEMA-111",
+            "V045-CLOSED_SCHEMA-112"
+          ],
+          "validator_branch": "validator.validate_logical_payload",
+          "validator_branch_vector_ids": [
+            "V045-LOGICAL-001",
+            "V045-LOGICAL-002",
+            "V045-LOGICAL-003",
+            "V045-LOGICAL-004"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "accept_vector_ids": [
+            "V045-MANIFEST-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_manifest_v043",
+          "oracle_branch_vector_ids": [
+            "V045-MANIFEST-001",
+            "V045-MANIFEST-002",
+            "V045-MANIFEST-003",
+            "V045-MANIFEST-004",
+            "V045-MANIFEST-005",
+            "V045-MANIFEST-006",
+            "V045-MANIFEST-007"
+          ],
+          "reject_vector_ids": [
+            "V045-MANIFEST-002",
+            "V045-MANIFEST-003",
+            "V045-MANIFEST-004",
+            "V045-MANIFEST-005",
+            "V045-MANIFEST-006",
+            "V045-MANIFEST-007",
+            "V045-CLOSED_SCHEMA-113",
+            "V045-CLOSED_SCHEMA-114",
+            "V045-CLOSED_SCHEMA-115",
+            "V045-CLOSED_SCHEMA-116",
+            "V045-CLOSED_SCHEMA-117",
+            "V045-CLOSED_SCHEMA-118",
+            "V045-CLOSED_SCHEMA-119",
+            "V045-CLOSED_SCHEMA-177"
+          ],
+          "validator_branch": "validator.validate_manifest_v043",
+          "validator_branch_vector_ids": [
+            "V045-MANIFEST-001",
+            "V045-MANIFEST-002",
+            "V045-MANIFEST-003",
+            "V045-MANIFEST-004",
+            "V045-MANIFEST-005",
+            "V045-MANIFEST-006",
+            "V045-MANIFEST-007"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "accept_vector_ids": [
+            "V045-RECOVERY-004"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_recovery_record_v043",
+          "oracle_branch_vector_ids": [
+            "V045-RECOVERY-004",
+            "V045-RECOVERY-013",
+            "V045-RECOVERY-014",
+            "V045-RECOVERY-015",
+            "V045-RECOVERY-016",
+            "V045-RECOVERY-017"
+          ],
+          "reject_vector_ids": [
+            "V045-RECOVERY-013",
+            "V045-RECOVERY-014",
+            "V045-RECOVERY-015",
+            "V045-RECOVERY-016",
+            "V045-RECOVERY-017",
+            "V045-CLOSED_SCHEMA-120",
+            "V045-CLOSED_SCHEMA-121",
+            "V045-CLOSED_SCHEMA-122",
+            "V045-CLOSED_SCHEMA-123",
+            "V045-CLOSED_SCHEMA-124",
+            "V045-CLOSED_SCHEMA-125",
+            "V045-CLOSED_SCHEMA-126"
+          ],
+          "validator_branch": "validator.validate_recovery_record_v043",
+          "validator_branch_vector_ids": [
+            "V045-RECOVERY-004",
+            "V045-RECOVERY-013",
+            "V045-RECOVERY-014",
+            "V045-RECOVERY-015",
+            "V045-RECOVERY-016",
+            "V045-RECOVERY-017"
+          ]
+        },
+        "owner_trusted_backup_registry": {
+          "accept_vector_ids": [
+            "V045-REGISTRY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_registry_v043",
+          "oracle_branch_vector_ids": [
+            "V045-REGISTRY-001",
+            "V045-REGISTRY-002",
+            "V045-REGISTRY-003",
+            "V045-REGISTRY-004"
+          ],
+          "reject_vector_ids": [
+            "V045-REGISTRY-002",
+            "V045-REGISTRY-003",
+            "V045-REGISTRY-004",
+            "V045-CLOSED_SCHEMA-127",
+            "V045-CLOSED_SCHEMA-128",
+            "V045-CLOSED_SCHEMA-129",
+            "V045-CLOSED_SCHEMA-130",
+            "V045-CLOSED_SCHEMA-131",
+            "V045-CLOSED_SCHEMA-132",
+            "V045-CLOSED_SCHEMA-133",
+            "V045-CLOSED_SCHEMA-176"
+          ],
+          "validator_branch": "validator.validate_registry",
+          "validator_branch_vector_ids": [
+            "V045-REGISTRY-001",
+            "V045-REGISTRY-002",
+            "V045-REGISTRY-003",
+            "V045-REGISTRY-004"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "accept_vector_ids": [
+            "V045-RETIREMENT-001",
+            "V045-RETIREMENT-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_retirement_v043",
+          "oracle_branch_vector_ids": [
+            "V045-RETIREMENT-001",
+            "V045-RETIREMENT-002",
+            "V045-RETIREMENT-003",
+            "V045-RETIREMENT-004",
+            "V045-RETIREMENT-005",
+            "V045-RETIREMENT-006",
+            "V045-RETIREMENT-007",
+            "V045-RETIREMENT-008"
+          ],
+          "reject_vector_ids": [
+            "V045-RETIREMENT-003",
+            "V045-RETIREMENT-004",
+            "V045-RETIREMENT-005",
+            "V045-RETIREMENT-006",
+            "V045-RETIREMENT-007",
+            "V045-RETIREMENT-008",
+            "V045-CLOSED_SCHEMA-134",
+            "V045-CLOSED_SCHEMA-135",
+            "V045-CLOSED_SCHEMA-136",
+            "V045-CLOSED_SCHEMA-137",
+            "V045-CLOSED_SCHEMA-138",
+            "V045-CLOSED_SCHEMA-139",
+            "V045-CLOSED_SCHEMA-140"
+          ],
+          "validator_branch": "validator.validate_retirement_v043",
+          "validator_branch_vector_ids": [
+            "V045-RETIREMENT-001",
+            "V045-RETIREMENT-002",
+            "V045-RETIREMENT-003",
+            "V045-RETIREMENT-004",
+            "V045-RETIREMENT-005",
+            "V045-RETIREMENT-006",
+            "V045-RETIREMENT-007",
+            "V045-RETIREMENT-008"
+          ]
+        },
+        "owner_trusted_backup_wrapped_payload": {
+          "accept_vector_ids": [
+            "V045-WRAPPED-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_wrapped_v043",
+          "oracle_branch_vector_ids": [
+            "V045-WRAPPED-001",
+            "V045-WRAPPED-002",
+            "V045-WRAPPED-004"
+          ],
+          "reject_vector_ids": [
+            "V045-WRAPPED-002",
+            "V045-WRAPPED-003",
+            "V045-WRAPPED-004",
+            "V045-CLOSED_SCHEMA-141",
+            "V045-CLOSED_SCHEMA-142",
+            "V045-CLOSED_SCHEMA-143",
+            "V045-CLOSED_SCHEMA-144",
+            "V045-CLOSED_SCHEMA-145",
+            "V045-CLOSED_SCHEMA-146",
+            "V045-CLOSED_SCHEMA-147"
+          ],
+          "validator_branch": "validator.validate_wrapped_payload",
+          "validator_branch_vector_ids": [
+            "V045-WRAPPED-001",
+            "V045-WRAPPED-002",
+            "V045-WRAPPED-004"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "accept_vector_ids": [
+            "V045-PROOF-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_proof_v043",
+          "oracle_branch_vector_ids": [
+            "V045-PROOF-001",
+            "V045-PROOF-002",
+            "V045-PROOF-003",
+            "V045-PROOF-004",
+            "V045-PROOF-005",
+            "V045-PROOF-006",
+            "V045-PROOF-007",
+            "V045-PROOF-008"
+          ],
+          "reject_vector_ids": [
+            "V045-PROOF-002",
+            "V045-PROOF-003",
+            "V045-PROOF-004",
+            "V045-PROOF-005",
+            "V045-PROOF-006",
+            "V045-PROOF-007",
+            "V045-PROOF-008",
+            "V045-CLOSED_SCHEMA-148",
+            "V045-CLOSED_SCHEMA-149",
+            "V045-CLOSED_SCHEMA-150",
+            "V045-CLOSED_SCHEMA-151",
+            "V045-CLOSED_SCHEMA-152",
+            "V045-CLOSED_SCHEMA-153",
+            "V045-CLOSED_SCHEMA-154",
+            "V045-CLOSED_SCHEMA-183"
+          ],
+          "validator_branch": "validator.validate_proof_v043",
+          "validator_branch_vector_ids": [
+            "V045-PROOF-001",
+            "V045-PROOF-002",
+            "V045-PROOF-003",
+            "V045-PROOF-004",
+            "V045-PROOF-005",
+            "V045-PROOF-006",
+            "V045-PROOF-007",
+            "V045-PROOF-008"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "accept_vector_ids": [
+            "V045-JOURNAL-001",
+            "V045-JOURNAL-002",
+            "V045-JOURNAL-003",
+            "V045-JOURNAL-004",
+            "V045-JOURNAL-005",
+            "V045-JOURNAL-006",
+            "V045-JOURNAL-007",
+            "V045-JOURNAL-008",
+            "V045-JOURNAL-009",
+            "V045-JOURNAL-010",
+            "V045-JOURNAL-011",
+            "V045-JOURNAL-012"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_journal_v043",
+          "oracle_branch_vector_ids": [
+            "V045-JOURNAL-001",
+            "V045-JOURNAL-002",
+            "V045-JOURNAL-003",
+            "V045-JOURNAL-004",
+            "V045-JOURNAL-005",
+            "V045-JOURNAL-006",
+            "V045-JOURNAL-007",
+            "V045-JOURNAL-008",
+            "V045-JOURNAL-009",
+            "V045-JOURNAL-010",
+            "V045-JOURNAL-011",
+            "V045-JOURNAL-012",
+            "V045-JOURNAL-013",
+            "V045-JOURNAL-014",
+            "V045-JOURNAL-015",
+            "V045-JOURNAL-016",
+            "V045-JOURNAL-017",
+            "V045-JOURNAL-018",
+            "V045-JOURNAL-019",
+            "V045-JOURNAL-020",
+            "V045-JOURNAL-021",
+            "V045-JOURNAL-022",
+            "V045-JOURNAL-023"
+          ],
+          "reject_vector_ids": [
+            "V045-JOURNAL-013",
+            "V045-JOURNAL-014",
+            "V045-JOURNAL-015",
+            "V045-JOURNAL-016",
+            "V045-JOURNAL-017",
+            "V045-JOURNAL-018",
+            "V045-JOURNAL-019",
+            "V045-JOURNAL-020",
+            "V045-JOURNAL-021",
+            "V045-JOURNAL-022",
+            "V045-JOURNAL-023",
+            "V045-CLOSED_SCHEMA-155",
+            "V045-CLOSED_SCHEMA-156",
+            "V045-CLOSED_SCHEMA-157",
+            "V045-CLOSED_SCHEMA-158",
+            "V045-CLOSED_SCHEMA-159",
+            "V045-CLOSED_SCHEMA-160",
+            "V045-CLOSED_SCHEMA-161",
+            "V045-CLOSED_SCHEMA-184"
+          ],
+          "validator_branch": "validator.validate_journal_v043",
+          "validator_branch_vector_ids": [
+            "V045-JOURNAL-001",
+            "V045-JOURNAL-002",
+            "V045-JOURNAL-003",
+            "V045-JOURNAL-004",
+            "V045-JOURNAL-005",
+            "V045-JOURNAL-006",
+            "V045-JOURNAL-007",
+            "V045-JOURNAL-008",
+            "V045-JOURNAL-009",
+            "V045-JOURNAL-010",
+            "V045-JOURNAL-011",
+            "V045-JOURNAL-012",
+            "V045-JOURNAL-013",
+            "V045-JOURNAL-014",
+            "V045-JOURNAL-015",
+            "V045-JOURNAL-016",
+            "V045-JOURNAL-017",
+            "V045-JOURNAL-018",
+            "V045-JOURNAL-019",
+            "V045-JOURNAL-020",
+            "V045-JOURNAL-021",
+            "V045-JOURNAL-022",
+            "V045-JOURNAL-023"
+          ]
+        },
+        "protected_result": {
+          "accept_vector_ids": [
+            "V045-RESULT-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_protected_result_v043",
+          "oracle_branch_vector_ids": [
+            "V045-RESULT-001",
+            "V045-RESULT-002",
+            "V045-RESULT-003"
+          ],
+          "reject_vector_ids": [
+            "V045-RESULT-002",
+            "V045-RESULT-003",
+            "V045-RESULT-004",
+            "V045-CLOSED_SCHEMA-162",
+            "V045-CLOSED_SCHEMA-163",
+            "V045-CLOSED_SCHEMA-164",
+            "V045-CLOSED_SCHEMA-165",
+            "V045-CLOSED_SCHEMA-166",
+            "V045-CLOSED_SCHEMA-167",
+            "V045-CLOSED_SCHEMA-168"
+          ],
+          "validator_branch": "validator.validate_protected_result",
+          "validator_branch_vector_ids": [
+            "V045-RESULT-001",
+            "V045-RESULT-002",
+            "V045-RESULT-003"
+          ]
+        },
+        "trust_consumption_record": {
+          "accept_vector_ids": [
+            "V045-TRUST_CONSUMPTION-001",
+            "V045-TRUST_CONSUMPTION-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_trust_consumption_v043",
+          "oracle_branch_vector_ids": [
+            "V045-TRUST_CONSUMPTION-001",
+            "V045-TRUST_CONSUMPTION-002",
+            "V045-TRUST_CONSUMPTION-003",
+            "V045-TRUST_CONSUMPTION-004",
+            "V045-TRUST_CONSUMPTION-005",
+            "V045-TRUST_CONSUMPTION-006",
+            "V045-TRUST_CONSUMPTION-007",
+            "V045-TRUST_CONSUMPTION-008",
+            "V045-TRUST_CONSUMPTION-009",
+            "V045-TRUST_CONSUMPTION-010",
+            "V045-TRUST_CONSUMPTION-011",
+            "V045-TRUST_CONSUMPTION-012",
+            "V045-TRUST_CONSUMPTION-013",
+            "V045-TRUST_CONSUMPTION-014",
+            "V045-TRUST_CONSUMPTION-015"
+          ],
+          "reject_vector_ids": [
+            "V045-TRUST_CONSUMPTION-003",
+            "V045-TRUST_CONSUMPTION-004",
+            "V045-TRUST_CONSUMPTION-005",
+            "V045-TRUST_CONSUMPTION-006",
+            "V045-TRUST_CONSUMPTION-007",
+            "V045-TRUST_CONSUMPTION-008",
+            "V045-TRUST_CONSUMPTION-009",
+            "V045-TRUST_CONSUMPTION-010",
+            "V045-TRUST_CONSUMPTION-011",
+            "V045-TRUST_CONSUMPTION-012",
+            "V045-TRUST_CONSUMPTION-013",
+            "V045-TRUST_CONSUMPTION-014",
+            "V045-TRUST_CONSUMPTION-015",
+            "V045-CLOSED_SCHEMA-169",
+            "V045-CLOSED_SCHEMA-170",
+            "V045-CLOSED_SCHEMA-171",
+            "V045-CLOSED_SCHEMA-172",
+            "V045-CLOSED_SCHEMA-173",
+            "V045-CLOSED_SCHEMA-174",
+            "V045-CLOSED_SCHEMA-175"
+          ],
+          "validator_branch": "validator.validate_trust_consumption_v043",
+          "validator_branch_vector_ids": [
+            "V045-TRUST_CONSUMPTION-001",
+            "V045-TRUST_CONSUMPTION-002",
+            "V045-TRUST_CONSUMPTION-003",
+            "V045-TRUST_CONSUMPTION-004",
+            "V045-TRUST_CONSUMPTION-005",
+            "V045-TRUST_CONSUMPTION-006",
+            "V045-TRUST_CONSUMPTION-007",
+            "V045-TRUST_CONSUMPTION-008",
+            "V045-TRUST_CONSUMPTION-009",
+            "V045-TRUST_CONSUMPTION-010",
+            "V045-TRUST_CONSUMPTION-011",
+            "V045-TRUST_CONSUMPTION-012",
+            "V045-TRUST_CONSUMPTION-013",
+            "V045-TRUST_CONSUMPTION-014",
+            "V045-TRUST_CONSUMPTION-015"
+          ]
+        }
+      },
+      "rc": 0,
+      "supported_record_types": 25
+    },
+    "schema_self_check": {
+      "command": "py tools/r3_akey011/validate_candidate.py --schema-check",
+      "definitions": 57,
+      "errors": [],
+      "rc": 0,
+      "record_types": 25
+    },
+    "workspace_hygiene": {
+      "base": "6dea75f225b86252130b02be914828727a85187a",
+      "diff_check_base_tip": {
+        "command": "git diff --check 6dea75f225b86252130b02be914828727a85187a..HEAD",
+        "diagnostics": 0,
+        "rc": 0
+      },
+      "diff_check_v044_tip": {
+        "diagnostics": 0,
+        "rc": 0
+      },
+      "errors": [],
+      "exceptions_unchanged_from_v044": true,
+      "legacy_whitespace_exceptions": [
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.2.json",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.2.md",
+        "docs/phase1/r3-akey011/candidate-review-report.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.3.md",
+        "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+        "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+        "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+        "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+        "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+        "docs/phase1/r3-akey011/inputs/v04-cover.md",
+        "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+        "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+        "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+        "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+        "docs/phase1/r3-akey011/legacy-6dea-diff-v0.4.1.json",
+        "src/adbflow/r3_akey011/__init__.py",
+        "src/adbflow/r3_akey011/canonical.py",
+        "src/adbflow/r3_akey011/synthetic.py",
+        "tests/r3_akey011/vector-run-results-v0.4.1.json",
+        "tests/r3_akey011/vector-run-results-v0.4.2.json",
+        "tools/r3_akey011/build_evidence_enclosure.py"
+      ],
+      "original_inputs": [
+        {
+          "bytes": 34612,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+          "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"
+        },
+        {
+          "bytes": 19684,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+          "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+        },
+        {
+          "bytes": 5542,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/v04-cover.md",
+          "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+        },
+        {
+          "bytes": 2635,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+          "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+        },
+        {
+          "bytes": 5866,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+          "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+        },
+        {
+          "bytes": 64130,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+          "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df"
+        },
+        {
+          "bytes": 14313,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+          "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508"
+        },
+        {
+          "bytes": 50215,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+          "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e"
+        },
+        {
+          "bytes": 9035,
+          "ok": true,
+          "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+          "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994"
+        }
+      ],
+      "prior_v044": "528b2665b9ec49881ccd105838a4e1c96b696a14",
+      "rc": 0,
+      "scope": "V045_WHITESPACE_DIFF_CHECK_AND_BYTE_GOVERNANCE",
+      "v045_authored_crlf_paths": [],
+      "v045_authored_paths_checked": 31,
+      "v045_authored_paths_checked_at_machine_subject": 28,
+      "v045_authored_trailing_whitespace_paths": []
+    }
+  }
+}
