@@ -311,7 +311,7 @@ def run_selftest() -> dict[str, Any]:
             assert git_files.get(row["path"]) == (row["mode"], row["blob_sha1"])
 
     def t_binding_profile() -> None:
-        assert binding["status"] == "ITEM262_R3_V02_QA_HOLD_FEEDBACK_AND_PARITY_VECTORS_ACTIVE_NO_QA_READY_CANDIDATE"
+        assert binding["status"] == "ITEM265_QA_OUTPUT_PATH_FIXED_NO_QA_READY_CANDIDATE"
         assert binding["item255_256_owner_decisions"]["item256"] == "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION"
         assert binding["current_item256"]["A74_validation_status"].startswith("NOT_RUN_UNVERIFIED")
         assert binding["r3_akey011_draft_v0_1"]["draft_is_norm"] is False
@@ -687,6 +687,43 @@ def run_selftest() -> dict[str, Any]:
             finally:
                 raw_path.write_bytes(original)
         check("QA-ITEM249-ST-058-PREFLIGHT-REJECTS-TAMPERED-ARCHIVE", t_preflight_tamper_archive)
+
+        def t_preflight_output_path_publication() -> None:
+            output_root = fx["clone"].parent / "qa-preflight-output-root"
+            output_root.mkdir()
+            output_path = output_root / "stage1" / "preflight.json"
+            published = RD.preflight_manifest(
+                stage1["manifest_path"], fx["clone"], delivery_root=fx["clone"],
+                output_path=output_path, output_root=output_root,
+            )
+            assert published["status"] == "PRELIMINARY_ABI_ONLY"
+            assert published["readiness_status"] == "NOT_READY" and published["execution_ready"] is False
+            parsed = json.loads(output_path.read_text(encoding="utf-8"))
+            assert parsed["preflight_id"] == published["preflight_id"] and parsed["current_a74"] == published["current_a74"]
+            assert parsed["current_a74"] == {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}
+            assert not list(output_path.parent.glob(".preflight.json.*.tmp"))
+            try:
+                RD.preflight_manifest(
+                    stage1["manifest_path"], fx["clone"], delivery_root=fx["clone"],
+                    output_path=output_root / "missing-root.json",
+                )
+            except RD.DeliveryRejected as exc:
+                assert "PREFLIGHT_OUTPUT_PATH_REJECTED:OUTPUT_ROOT_REQUIRED" in str(exc)
+            else:
+                raise AssertionError("OUTPUT_PATH_WITHOUT_EXPLICIT_QA_ROOT_WAS_ACCEPTED")
+            protected_overlap = fx["clone"] / "qa-output-must-not-be-created"
+            protected_overlap.mkdir()
+            try:
+                RD.preflight_manifest(
+                    stage1["manifest_path"], fx["clone"], delivery_root=fx["clone"],
+                    output_path=protected_overlap / "preflight.json", output_root=protected_overlap,
+                )
+            except RD.DeliveryRejected as exc:
+                assert "OUTPUT_ROOT_OVERLAPS_PROTECTED_CANDIDATE_OR_DELIVERY_ROOT" in str(exc)
+            else:
+                raise AssertionError("OUTPUT_INSIDE_CANDIDATE_OR_DELIVERY_ROOT_WAS_ACCEPTED")
+            assert not (protected_overlap / "preflight.json").exists()
+        check("QA-ITEM265-ST-059-PREFLIGHT-OUTPUT-SAFE-ATOMIC-QA-ROOT", t_preflight_output_path_publication)
 
     passed = sum(item["status"] == "PASS" for item in results)
     return {

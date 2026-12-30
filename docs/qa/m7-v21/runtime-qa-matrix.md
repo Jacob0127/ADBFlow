@@ -11,6 +11,7 @@
 | owner-final counts | {'A_authorized_future_real_only': 74, 'B_deferred_by_owner': 14, 'C_untested_unclosed_resource_unavailable': 5, 'total': 93, 'owner_untested_non_a_count': 19, 'A_current_not_run': 74, 'B_current_not_run': 14, 'current_not_run_total': 88, 'C_current_blocked': 5, 'current_not_passed_total': 93} |
 | Item255/256 | Item255=`APPROVED_OWNER_ONLY_TRUSTED_BACKUP_SOURCE_AND_AUTHORIZED_NEW_REVISION_DRAFTING`; Item256=`OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION`; draft=`DRAFT_FOR_GOVERNANCE_AND_QA_VECTOR_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY`; QA parity vectors=16/16 (`TEST_ONLY_STDLIB_RULE_PARITY_NOT_RUNTIME_PASS`) |
 | Item258/262 | R3 v0.2=`QA_HOLD_FEEDBACK_DELIVERED_DRAFT_NOT_RATIFIED_NOT_NORM`; owner input=`OWNER_SELECTED_A_ITEM263_E2690`; vectors=11/11 (`TEST_ONLY_STDLIB_SCHEMA_RULE_SYNTHETIC_HMAC_PARITY_NOT_RUNTIME`); real runtime/A74=NOT_RUN_UNVERIFIED |
+| Item265 | QA-only output_path=`FIXED_QA_TOOL_ONLY_TESTS_PASS_NO_RUNTIME_OR_CANDIDATE_CHANGE`; path selftest=11/11; gate/preflight regression=59/59; runtime/A74 unchanged |
 | rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |
 
 ## 覆盖总览

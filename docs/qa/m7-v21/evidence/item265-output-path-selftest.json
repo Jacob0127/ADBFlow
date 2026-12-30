@@ -1,0 +1,171 @@
+{
+  "a74_executed": 0,
+  "candidate_invoked": false,
+  "counts": {
+    "FAIL": 0,
+    "PASS": 11,
+    "assertion_counting": "EXECUTED_CONDITION_LINES_IN_QA_SELFTEST",
+    "assertions": 49,
+    "total": 11
+  },
+  "historical_bug": {
+    "code": "target.replace(temp_target)",
+    "commit": "6c2a0f5651d60b24b2c372e54fe9ffe5f7ea5512",
+    "source": "qa/m7_v21/item249_gate.py:471-477"
+  },
+  "kind": "QA_M7_V21_ITEM265_OUTPUT_PATH_SELFTEST",
+  "real_reparse_capabilities": {
+    "junction": "PASS",
+    "symlink": "BLOCKED_1314"
+  },
+  "recorded_date": "2026-12-30",
+  "results": [
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 3,
+      "expected_rc": 0,
+      "observations": [
+        "existing target: target missing; .tmp contains old target; newly written record was overwritten",
+        "missing target: old reverse replace raised FileNotFoundError and left staged bytes"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-01-OLD-REVERSE-REPLACE-EXISTING"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 2,
+      "expected_rc": 0,
+      "observations": [
+        "prefix collision rewrote sibling root text",
+        "basename/suffix token was rewritten by global str.replace"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-02-OLD-STRING-REPLACE-PREFIX-TOKEN"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 2,
+      "expected_rc": 0,
+      "observations": [
+        "relative path mapped under explicit root",
+        "mixed separators and duplicate separators normalized",
+        "trailing separator on root accepted"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-03-RELATIVE-NORMALIZED-ROOT"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 3,
+      "expected_rc": 0,
+      "observations": [
+        "absolute path under root accepted",
+        "Windows case-insensitive root comparison accepted equivalent path"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-04-ABSOLUTE-WINDOWS-CASE"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 10,
+      "expected_rc": 0,
+      "observations": [
+        "OUTPUT_TARGET_PARENT_COMPONENT_NOT_ALLOWED",
+        "OUTPUT_TARGET_OUTSIDE_ALLOWED_ROOT",
+        "OUTPUT_TARGET_PARENT_COMPONENT_NOT_ALLOWED",
+        "OUTPUT_TARGET_EQUALS_OUTPUT_ROOT",
+        "OUTPUT_TARGET_EQUALS_OUTPUT_ROOT",
+        "OUTPUT_TARGET_TRAILING_SEPARATOR_NOT_A_FILE",
+        "NUL_IN_PATH",
+        "OUTPUT_TARGET_ALTERNATE_DATA_STREAM_NOT_ALLOWED",
+        "OUTPUT_TARGET_ALTERNATE_DATA_STREAM_NOT_ALLOWED",
+        "OUTPUT_TARGET_IS_DIRECTORY"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-05-ESCAPE-PARENT-ROOT-ADS"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 5,
+      "expected_rc": 0,
+      "observations": [
+        "OUTPUT_TARGET_UNC_OR_DEVICE_PATH_NOT_ALLOWED",
+        "OUTPUT_TARGET_UNC_OR_DEVICE_PATH_NOT_ALLOWED",
+        "OUTPUT_TARGET_OUTSIDE_ALLOWED_ROOT",
+        "OUTPUT_TARGET_DRIVE_RELATIVE_PATH_NOT_ALLOWED"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-06-DIFFERENT-DRIVE-UNC-DEVICE"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 6,
+      "expected_rc": 0,
+      "observations": [
+        "real NTFS junction under QA root rejected before publication"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-07-REAL-JUNCTION-SYMLINK"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 5,
+      "expected_rc": 0,
+      "observations": [
+        "relative/absolute contained temp targets mapped by relative path",
+        "root-token basename preserved",
+        "prefix sibling/root/.. refused"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-08-TEMP-ROOT-COMPONENT-MAPPING"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 8,
+      "expected_rc": 0,
+      "observations": [
+        "atomic os.replace published record at intended target",
+        "staging file cleaned",
+        "protected root overlap and attempted sentinel write refused; sentinel unchanged"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-09-ATOMIC-PUBLICATION-PROTECTED"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 2,
+      "expected_rc": 0,
+      "observations": [
+        "historical QA-only gate object contains exactly one target.replace(temp_target) at the repaired location"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-10-HISTORICAL-SOURCE-OBJECT"
+    },
+    {
+      "actual": "EXPECTED_QA_PATH_OR_REJECTION_OBSERVED",
+      "actual_rc": 0,
+      "condition_checks": 3,
+      "expected_rc": 0,
+      "observations": [
+        "current gate uses explicit output_root and contained atomic writer",
+        "runtime_candidate_delivery wrapper forwards output_root"
+      ],
+      "status": "PASS",
+      "test_id": "QA-ITEM265-PATH-11-CURRENT-GATE-WRAPPER-FIXED"
+    }
+  ],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "scope": "QA_OUTPUT_PATH_FIXTURES_ONLY",
+  "static_boundary_limitation": "Reparse checks use lstat/pathlib and resolved containment; an attacker with concurrent write access after validation and before publication could still race. The QA output root must be a trusted disposable/QA-owned root."
+}

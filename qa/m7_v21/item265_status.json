@@ -1,0 +1,97 @@
+{
+  "kind": "QA_M7_V21_ITEM265_OUTPUT_PATH_FIX_STATUS",
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-30",
+  "qa_item": 265,
+  "starting_head": "6c2a0f5651d60b24b2c372e54fe9ffe5f7ea5512",
+  "historical_defect": {
+    "introduced_by_qa_commit": "7acf5da",
+    "file": "qa/m7_v21/item249_gate.py",
+    "function": "qa.m7_v21.item249_gate.preflight_v2",
+    "old_lines": "471-477",
+    "old_code": "target.replace(temp_target)",
+    "failure_mode": "Reversed Path.replace: missing target raises FileNotFoundError; existing target is moved over .tmp, the target disappears and newly staged record is lost."
+  },
+  "fix": {
+    "new_module": "qa/m7_v21/qa_output_paths.py",
+    "gate": "qa/m7_v21/item249_gate.py:preflight_v2",
+    "gate_output_path_lines": "473-480",
+    "wrapper": "qa/m7_v21/runtime_candidate_delivery.py:preflight_manifest",
+    "wrapper_output_root_line": 829,
+    "explicit_output_root_required": true,
+    "component_containment": true,
+    "windows_case_normalization": true,
+    "unanchored_string_replace_mapping_removed": true,
+    "temp_root_relative_mapping_helper": "map_temp_target_to_output_root",
+    "protected_root_overlap_rejected": true,
+    "atomic_publication": "mkstemp in same parent + flush/fsync + os.replace",
+    "reparse_policy": "Reject any existing symlink/junction/reparse component below explicit output_root before resolve/use.",
+    "residual_limit": "Static checks do not eliminate a concurrent-writer TOCTOU; use a trusted QA-owned evidence/temp output root."
+  },
+  "path_tests": {
+    "evidence": "docs/qa/m7-v21/evidence/item265-output-path-selftest.json",
+    "evidence_bytes": 5850,
+    "evidence_sha256": "bd8ff546245cdf2e1091ffe045eb7806b91afb5310d3986003489db574bf68c9",
+    "actual_rc": 0,
+    "PASS": 11,
+    "FAIL": 0,
+    "total": 11,
+    "assertions": 49,
+    "real_reparse_capabilities": {
+      "junction": "PASS",
+      "symlink": "BLOCKED_1314"
+    }
+  },
+  "gate_preflight_regression": {
+    "evidence": "docs/qa/m7-v21/evidence/item265-runtime-delivery-and-preflight-selftest.json",
+    "evidence_bytes": 10099,
+    "evidence_sha256": "02c61f9d197b0d723cc5ef2cb34f07a89ae628ac5dfd01573aad5142e062b474",
+    "actual_rc": 0,
+    "PASS": 59,
+    "FAIL": 0,
+    "total": 59,
+    "new_case": "QA-ITEM265-ST-059-PREFLIGHT-OUTPUT-SAFE-ATOMIC-QA-ROOT",
+    "fixture_scope": "EXISTING_QA_ONLY_SYNTHETIC_STAGE1_FIXTURE_NO_RUNTIME",
+    "published_status": "PRELIMINARY_ABI_ONLY/NOT_READY/NOT_BOUND"
+  },
+  "other_regressions": {
+    "qa_selftest": {"PASS": 23, "FAIL": 0, "rc": 0},
+    "item253_selftest": {"PASS": 15, "FAIL": 0, "rc": 0},
+    "owner_final_status_selftest": {"PASS": 28, "FAIL": 0, "rc": 0},
+    "resource_selftest": {"PASS": 21, "FAIL": 0, "rc": 0},
+    "harness_selftest": {"PASS": 23, "FAIL": 0, "BLOCKED": 0, "NOT_RUN": 0, "rc": 0}
+  },
+  "artifacts": {
+    "qa_output_paths_py": {"bytes": 8344, "sha256": "eaf90e31ec4fb410fb081b49ac1a908ea3f0017197792a1df22a13f3a5079df0"},
+    "qa_output_paths_selftest_py": {"bytes": 18931, "sha256": "34eb46a87786e747bd1352a866ca0a68e9dd929e2876e2a631fabd5ec9380dc0"},
+    "item249_gate_py": {"bytes": 37654, "sha256": "269a93ba1bda165affa6bf38d16536cdad3fa8436b2ee871b0dc23f81fa7fc3c"},
+    "runtime_candidate_delivery_py": {"bytes": 48585, "sha256": "5b835f6e18ff3121e4a67d9a1c582831c3bce15022349eb691d76f29cd107315"},
+    "runtime_delivery_selftest_py": {"bytes": 68616, "sha256": "f074fe18c43b624d3ea2683d65f7a559c79a2552afa88f0894e3d76c309b5959"},
+    "report": "docs/qa/m7-v21/runtime-qa-item265-output-path-fix.md"
+  },
+  "historical_output_impact": {
+    "committed_evidence_using_old_output_path_branch": [],
+    "adefb768_preflight_used_output_path": false,
+    "reason": "QA evidence builders serialized the returned record and passed no output_path; the defect executes only when output_path is non-None.",
+    "old_evidence_rewritten": false,
+    "future_use_requires_fixed_head": true
+  },
+  "scope": {
+    "qa_tools_only": true,
+    "candidate_runtime_freeze_delivery_architecture_modified": false,
+    "runtime_executed": false,
+    "adapter_written": false,
+    "a74_executed": 0,
+    "candidate_norm_or_pass_created": false,
+    "push": false
+  },
+  "item256_counts_unchanged": {
+    "owner_status": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "A74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "B14": {"status": "DEFERRED_BY_OWNER/NOT_RUN", "seams": false},
+    "C5": {"status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"},
+    "untested_non_a": 19,
+    "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5},
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED"
+  }
+}

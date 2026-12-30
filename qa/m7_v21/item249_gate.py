@@ -15,6 +15,7 @@ from typing import Any
 
 from . import oracle
 from . import item253_actor_addendum as A253
+from . import qa_output_paths as QOP
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 ACTOR_SCHEMA_PATH = PACKAGE_ROOT / "runtime_actor_enrollment.schema.json"
@@ -351,6 +352,7 @@ def preflight_v2(
     addendum_path: str | Path | None = None,
     delivery_root: str | Path | None = None,
     output_path: str | Path | None = None,
+    output_root: str | Path | None = None,
     reviewer: dict[str, Any] | None = None,
     adapter_spec: str | None = None,
 ) -> dict[str, Any]:
@@ -469,11 +471,13 @@ def preflight_v2(
     if record_errors:
         raise RD.DeliveryRejected("PREFLIGHT_RECORD_SCHEMA_INVALID:" + ",".join(record_errors[:8]))
     if output_path is not None:
-        target = Path(output_path).resolve()
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temp_target = target.with_name("." + target.name + ".tmp")
-        temp_target.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-        target.replace(temp_target)
+        if output_root is None:
+            raise RD.DeliveryRejected("PREFLIGHT_OUTPUT_PATH_REJECTED:OUTPUT_ROOT_REQUIRED")
+        try:
+            QOP.ensure_disjoint_from_protected_roots(output_root, (repo, delivery, manifest_file.parent))
+            QOP.atomic_write_json(output_path, output_root, record)
+        except QOP.QAOutputPathRejected as exc:
+            raise RD.DeliveryRejected("PREFLIGHT_OUTPUT_PATH_REJECTED:" + str(exc)) from exc
     return record
 
 

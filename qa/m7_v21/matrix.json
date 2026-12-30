@@ -4659,5 +4659,37 @@
     "runtime_executed": false,
     "adapter_written": false,
     "push": false
+  },
+  "item265_qa_output_path_fix": {
+    "qa_item": 265,
+    "status": "FIXED_QA_TOOL_ONLY_TESTS_PASS_NO_RUNTIME_OR_CANDIDATE_CHANGE",
+    "historical_gate_commit": "6c2a0f5651d60b24b2c372e54fe9ffe5f7ea5512",
+    "historical_defect": "qa/m7_v21/item249_gate.py:471-477 reversed target.replace(temp_target)",
+    "new_module": "qa/m7_v21/qa_output_paths.py",
+    "explicit_output_root_required": true,
+    "output_root_message": "output_path is published atomically below an explicit QA-owned root; candidate/delivery/protected root overlap is rejected",
+    "path_selftest": {
+      "PASS": 11,
+      "FAIL": 0,
+      "assertions": 49,
+      "rc": 0,
+      "evidence": "docs/qa/m7-v21/evidence/item265-output-path-selftest.json"
+    },
+    "gate_preflight_regression": {
+      "PASS": 59,
+      "FAIL": 0,
+      "rc": 0,
+      "evidence": "docs/qa/m7-v21/evidence/item265-runtime-delivery-and-preflight-selftest.json"
+    },
+    "real_junction_rejected": true,
+    "symlink_creation": "BLOCKED_WINERROR_1314",
+    "old_evidence_rewritten": false,
+    "committed_old_output_path_evidence_affected": false,
+    "runtime_executed": false,
+    "candidate_or_runtime_or_freeze_or_architecture_modified": false,
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "counts_changed": false,
+    "report": "docs/qa/m7-v21/runtime-qa-item265-output-path-fix.md",
+    "status_file": "qa/m7_v21/item265_status.json"
   }
 }

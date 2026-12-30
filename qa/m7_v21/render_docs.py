@@ -47,6 +47,13 @@ def main() -> int:
             if isinstance(matrix.get("item258_262_r3_v02_review"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item265 | QA-only output_path={code(matrix['item265_qa_output_path_fix']['status'])}; path selftest={matrix['item265_qa_output_path_fix']['path_selftest']['PASS']}/{matrix['item265_qa_output_path_fix']['path_selftest']['PASS'] + matrix['item265_qa_output_path_fix']['path_selftest']['FAIL']}; gate/preflight regression={matrix['item265_qa_output_path_fix']['gate_preflight_regression']['PASS']}/{matrix['item265_qa_output_path_fix']['gate_preflight_regression']['PASS'] + matrix['item265_qa_output_path_fix']['gate_preflight_regression']['FAIL']}; runtime/A74 unchanged |",
+            ]
+            if isinstance(matrix.get("item265_qa_output_path_fix"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",

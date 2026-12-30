@@ -276,3 +276,26 @@ v0.2 输入只读核对：主草案 51,128 bytes / SHA-256 1d930adfa3fabc9508d01
 - **candidate obligation**：32-field prose 已与 6dea 一致，不等于 machine schema/validator/diff/legacy regression 已实现；后续 controlled candidate 须交机器产物与独立回归，QA 再复核。
 
 Human report: docs/qa/m7-v21/runtime-qa-item262-r3-akey011-v02-review.md。Status: qa/m7_v21/item262_status.json。Item258/262 只更新 QA 自有记录，不改 Architecture v0.2、冻结 6dea/tag、runtime/candidate、旧 v0.1 oracle/evidence；未写 adapter、未运行 runtime/A74/B/C/seams、未使用真实密钥/Owner资源、未 push。
+
+
+## 16. Item265：QA-only gate/preflight output_path 路径缺陷修复（2026-12-30）
+
+定位：旧 Item249 提交 7acf5da 引入，修复起点 6c2a0f5651d60b24b2c372e54fe9ffe5f7ea5512 的 qa/m7_v21/item249_gate.py:471-477，函数 preflight_v2；wrapper runtime_candidate_delivery.preflight_manifest 透传。旧代码先写 .target.tmp，再执行反向 target.replace(temp_target)。纯 QA fixture 实测：目标缺失抛 FileNotFoundError；目标存在时旧目标被搬到 .tmp、正式 target 消失且新 record 被覆盖。旧 output_path 结果不可采信；旧无 output_path 的 committed evidence 保留历史、不改写。
+
+### 16.1 修复与安全边界
+
+- 新增 qa/m7_v21/qa_output_paths.py：resolve_contained_output_path 要求显式存在且绝对的 output_root，并用 normcase/commonpath/相对组件检查；支持 root 内 relative、重复/混合分隔符、root trailing separator、Windows 等价大小写；拒 root 自身、target 文件尾分隔符、任何 ..、escape/prefix sibling、different drive/UNC/device、NUL/ADS、目录目标和已存在 symlink/junction/reparse。map_temp_target_to_output_root 仅在 target 位于 temp_root 内按相对组件映射，禁止 str.replace。ensure_disjoint_from_protected_roots 拒 output_root 与 repo/delivery/manifest root 相同、包含或被包含。atomic_write_text/json 用同父目录 mkstemp + flush/fsync + os.replace，不覆盖外部路径，失败清理 staging。
+- 静态 reparse 检查与路径解析不能消除并发写者 TOCTOU；未来输出根必须是 QA-owned/可信 evidence 或 disposable temp root，本修复不声称 race-free OS 保证。
+- item249_gate.preflight_v2 与 runtime_candidate_delivery.preflight_manifest 增加 output_root；output_path 非空且缺 root 拒绝；protected overlap 拒绝；最终文件原子发布。Record 仍由同一 schema/semantics 校验，不新增 runtime/adapter/A74 执行路径。
+
+### 16.2 实际测试与证据
+
+- qa.m7_v21.qa_output_paths_selftest：实际 11/11 PASS、49 个实际 condition checks（assertions）、rc=0；覆盖 old reverse replace/old str.replace 复现、relative/absolute/case/repeated/mixed/trailing 正例、escape/prefix sibling/../root/尾分隔符/ADS/NUL/different drive/UNC/device 负例、真实 NTFS junction 被拒、symlink WinError 1314 记 BLOCKED、temp-root mapping、atomic/protected sentinel、历史对象/当前源码检查。Evidence docs/qa/m7-v21/evidence/item265-output-path-selftest.json。
+- qa.m7_v21.runtime_delivery_selftest：59/59 PASS、rc=0；新 QA-ITEM265-ST-059 使用既有 synthetic Stage1 fixture 实际调用 output_path + output_root，输出为 PRELIMINARY_ABI_ONLY/NOT_READY/NOT_BOUND，文件回读一致且无 .tmp；缺 output_root 和 output_root 位于 candidate/delivery 内均拒绝且无输出。Evidence docs/qa/m7-v21/evidence/item265-runtime-delivery-and-preflight-selftest.json。
+- 回归：qa selftest 23/23；item253 15/15；owner_final_status 28/28；resource 21/21；harness --mode selftest 23 PASS/0 FAIL/0 BLOCKED/0 NOT_RUN；全部 rc=0。py_compile、render_docs、git diff --check 通过。
+
+### 16.3 历史影响、状态与限制
+
+- QA/docs 检索未发现旧 output_path 分支产生的已提交正式结果；adefb768 report/evidence 明确 preflight_v2 调用未传 output_path，返回 record 由证据脚本序列化，故无既有 gate/preflight evidence 需要重写。任何临时旧 output_path 调用都无效，须用修复版本重跑；目前没有这样的保留结果。
+- 本次只改 QA 输出路径工具、wrapper、tests、plan/description/status；未改 candidate/runtime、冻结 6dea/tag、官方交付或架构草案；未运行 runtime/A74/B/C/seams、未使用真实密钥，未把修复计 candidate norm/PASS。
+- Item256 计数不变：A74 0执行/0PASS/74 NOT_RUN/UNVERIFIED，B14 deferred/NOT_RUN 无 seams，C5 blocked，19 未测；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 READY_BOUND/all-93/runtime/full/H0/product/release/认证/API37/设备 PASS，cfc 不继承，无 push。Status: qa/m7_v21/item265_status.json；报告 docs/qa/m7-v21/runtime-qa-item265-output-path-fix.md。

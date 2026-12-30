@@ -826,6 +826,7 @@ def preflight_manifest(
     addendum_path: str | Path | None = None,
     delivery_root: str | Path | None = None,
     output_path: str | Path | None = None,
+    output_root: str | Path | None = None,
     reviewer: dict[str, Any] | None = None,
     adapter_spec: str | None = None,
 ) -> dict[str, Any]:
@@ -833,7 +834,7 @@ def preflight_manifest(
     from . import item249_gate
     return item249_gate.preflight_v2(
         manifest_path, repo_root, addendum_path=addendum_path, delivery_root=delivery_root,
-        output_path=output_path, reviewer=reviewer, adapter_spec=adapter_spec,
+        output_path=output_path, output_root=output_root, reviewer=reviewer, adapter_spec=adapter_spec,
     )
 
 
