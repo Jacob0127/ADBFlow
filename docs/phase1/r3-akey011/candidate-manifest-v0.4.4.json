@@ -1,0 +1,1423 @@
+{
+  "architecture_review_input": {
+    "bytes": 17917,
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-r3-akey011-contract-candidate-v0.4.3-architecture-review.md",
+    "sha256": "0206b9bf95a3e067c991f7c8e4fc44ee01bc24e8de6ee90d2bf70b5175b04a33",
+    "verdict": "ARCHITECTURE_REVIEW_HOLD_H01_HIGH_M01_MEDIUM"
+  },
+  "artifact_accounting": {
+    "evidence_files": [
+      "tools/r3_akey011/build_evidence_enclosure_v044.py",
+      "docs/phase1/r3-akey011/candidate-review-report-v0.4.4.md"
+    ],
+    "evidence_files_pinned_from": "final evidence tip blob / external envelope manifest pin",
+    "manifest_self_hash": "external review-envelope.json only",
+    "subject_artifacts_pinned_from": "git cat-file blob 40e42ab9be8900425e44ce0e76029fbfa8d4b496:<path>",
+    "subject_files_changed_from_superseded_candidate": 20
+  },
+  "authority": {
+    "architecture_review": "PENDING_RE_REVIEW_AFTER_V044",
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "base": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "immutable": true,
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.4",
+  "continuation_base": {
+    "commit": "a8012c4a076c0591a8b2870cc831898c2927c855",
+    "status": "PRIOR_V043_CANDIDATE_SUPERSEDED_AUDIT_ONLY"
+  },
+  "diff_statistics": {
+    "deletions": 24,
+    "files_changed": 20,
+    "insertions": 37401,
+    "numstat": [
+      {
+        "added": 228,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md"
+      },
+      {
+        "added": 5549,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/crosswalk-v0.4.4.json"
+      },
+      {
+        "added": 5951,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json"
+      },
+      {
+        "added": 15,
+        "deleted": 8,
+        "path": "src/adbflow/r3_akey011/oracle.py"
+      },
+      {
+        "added": 1,
+        "deleted": 1,
+        "path": "src/adbflow/r3_akey011/schema.py"
+      },
+      {
+        "added": 12,
+        "deleted": 6,
+        "path": "src/adbflow/r3_akey011/validator.py"
+      },
+      {
+        "added": 65,
+        "deleted": 0,
+        "path": "tests/r3_akey011/test_v044.py"
+      },
+      {
+        "added": 18124,
+        "deleted": 0,
+        "path": "tests/r3_akey011/vector-run-results-v0.4.4.json"
+      },
+      {
+        "added": 6020,
+        "deleted": 0,
+        "path": "tests/r3_akey011/vectors-v0.4.4.json"
+      },
+      {
+        "added": 102,
+        "deleted": 0,
+        "path": "tools/r3_akey011/build_review_envelope_v044.py"
+      },
+      {
+        "added": 84,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_clean_checkout_v044.py"
+      },
+      {
+        "added": 164,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_coverage_v044.py"
+      },
+      {
+        "added": 118,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_manifest_accounting_v044.py"
+      },
+      {
+        "added": 62,
+        "deleted": 0,
+        "path": "tools/r3_akey011/check_noncanonical_audit_cli_v044.py"
+      },
+      {
+        "added": 108,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_crosswalk_v044.py"
+      },
+      {
+        "added": 17,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_schema_v044.py"
+      },
+      {
+        "added": 374,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_vectors_v044.py"
+      },
+      {
+        "added": 67,
+        "deleted": 0,
+        "path": "tools/r3_akey011/resolve_crosswalk_v044.py"
+      },
+      {
+        "added": 12,
+        "deleted": 9,
+        "path": "tools/r3_akey011/validate_candidate.py"
+      },
+      {
+        "added": 328,
+        "deleted": 0,
+        "path": "tools/r3_akey011/vector_runner_v044.py"
+      }
+    ]
+  },
+  "evidence_files": [
+    {
+      "bytes": 17105,
+      "path": "tools/r3_akey011/build_evidence_enclosure_v044.py",
+      "sha256": "2fce5721a2a2ae56b79c5471afdd5c654c95891cd10c57ae69cebe083763eac2"
+    },
+    {
+      "bytes": 5108,
+      "path": "docs/phase1/r3-akey011/candidate-review-report-v0.4.4.md",
+      "sha256": "a7830aae4c3f5a43e4ade6e67767f1e8a413a4a145530710e4494086f545c479"
+    }
+  ],
+  "machine_crosswalk": {
+    "exact_residual_ids": 0,
+    "gap09_machine_obligations": 5,
+    "ids": 45,
+    "path": "docs/phase1/r3-akey011/crosswalk-v0.4.4.json",
+    "v03_gap_groups": 8
+  },
+  "machine_subject": {
+    "commit": "40e42ab9be8900425e44ce0e76029fbfa8d4b496",
+    "parent": "a8012c4a076c0591a8b2870cc831898c2927c855",
+    "subject_lineage": [
+      "40e42ab9be8900425e44ce0e76029fbfa8d4b496"
+    ],
+    "tree": "501d6716889cdecefbe0588a79eca90d84e30199"
+  },
+  "manifest_evidence_record": {
+    "path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.4.json",
+    "pin_location": "external_review_envelope.tracked_review_inputs.manifest",
+    "role": "evidence_manifest_self",
+    "self_hash_embedded": false
+  },
+  "manifest_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.4-REVIEW-ENCLOSURE",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync",
+    "physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime",
+    "A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37"
+  ],
+  "status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+  "subject_artifacts": [
+    {
+      "bytes": 20540,
+      "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.4.md",
+      "sha256": "dc035e24fa86a3a6c69ecdc7d25bb3f465457bab597f3f296888ea59eb37c183"
+    },
+    {
+      "bytes": 181841,
+      "path": "docs/phase1/r3-akey011/crosswalk-v0.4.4.json",
+      "sha256": "f901c3a45473c2943dd3cc6f4cab9e1225ecfee5227f7480abb1a685140f9d24"
+    },
+    {
+      "bytes": 158213,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.4.schema.json",
+      "sha256": "c5210f8ff6ccafdc3c23b0bdf13951d8ee2d185183f425049de376f3aa0789c3"
+    },
+    {
+      "bytes": 101244,
+      "path": "src/adbflow/r3_akey011/oracle.py",
+      "sha256": "bc2de489bbc8c7aee1dd16e5557f908a38ef59fbae245b7060b7868e83703802"
+    },
+    {
+      "bytes": 6387,
+      "path": "src/adbflow/r3_akey011/schema.py",
+      "sha256": "dd885f4c19c9d43700e68bbe5b1be7dadf3b072f58be3f1dcbee9112eb48b85d"
+    },
+    {
+      "bytes": 149371,
+      "path": "src/adbflow/r3_akey011/validator.py",
+      "sha256": "c3830652788b716f28895452943bed8ae4b8b3cadeb05b25e3f58b827a9ea157"
+    },
+    {
+      "bytes": 3228,
+      "path": "tests/r3_akey011/test_v044.py",
+      "sha256": "8417e44ef5e197d7dd15fce9c26a1708ae39fb9e46bbd8b54a60323e082e54f2"
+    },
+    {
+      "bytes": 534136,
+      "path": "tests/r3_akey011/vector-run-results-v0.4.4.json",
+      "sha256": "c1792b86003bb87291de7a2dac6a1ac3e9d8a0cba67eb33a4cd45ae7445844ef"
+    },
+    {
+      "bytes": 186075,
+      "path": "tests/r3_akey011/vectors-v0.4.4.json",
+      "sha256": "a769fb3f626d7ffcdc4244151e0b7f89d0a300a9f25bbad78e03ac7141501e90"
+    },
+    {
+      "bytes": 6082,
+      "path": "tools/r3_akey011/build_review_envelope_v044.py",
+      "sha256": "8d7b6f093ac22c9c5d9af791a957437ffd0c390faf29c6408bd96860577c756b"
+    },
+    {
+      "bytes": 4567,
+      "path": "tools/r3_akey011/check_clean_checkout_v044.py",
+      "sha256": "014516d68732b0b7151270f20233d3b3a29ea0eb10c230aa8434069147dc4acb"
+    },
+    {
+      "bytes": 10513,
+      "path": "tools/r3_akey011/check_coverage_v044.py",
+      "sha256": "db265a95c811a20da9e7d43980671bd88ee92a4adb8ba6de8a0ba6ff7b095da9"
+    },
+    {
+      "bytes": 5879,
+      "path": "tools/r3_akey011/check_manifest_accounting_v044.py",
+      "sha256": "8ab839284031a23a6e6664ed0ea0da5c003cb4836db11cfa7058351e3b716a86"
+    },
+    {
+      "bytes": 3090,
+      "path": "tools/r3_akey011/check_noncanonical_audit_cli_v044.py",
+      "sha256": "fe76a41ecf9f80a4b9b7c541dc4380d8461e41f9179d2ef0954142b6374ef418"
+    },
+    {
+      "bytes": 6538,
+      "path": "tools/r3_akey011/generate_crosswalk_v044.py",
+      "sha256": "69d1f69ce4c88201ed1141527baa093ce69577decc4e5be5697f3d1df5039f5c"
+    },
+    {
+      "bytes": 806,
+      "path": "tools/r3_akey011/generate_schema_v044.py",
+      "sha256": "2e49c32ed00b1201478c4b036158949c0b9f867efca60efc3847f65d058c2028"
+    },
+    {
+      "bytes": 28011,
+      "path": "tools/r3_akey011/generate_vectors_v044.py",
+      "sha256": "5a088731db9ff4af87068347ec31b5491869f489b6b9072fafc505353b3377a8"
+    },
+    {
+      "bytes": 3269,
+      "path": "tools/r3_akey011/resolve_crosswalk_v044.py",
+      "sha256": "10759bd8c68fde766e03de097c4cf06c56b1cc1bd89e7128df44e6036b800344"
+    },
+    {
+      "bytes": 10096,
+      "path": "tools/r3_akey011/validate_candidate.py",
+      "sha256": "e8fda758dac0cb7476f938ac9e5e84bf92700945fc992f3821faaf893cd50d4c"
+    },
+    {
+      "bytes": 19754,
+      "path": "tools/r3_akey011/vector_runner_v044.py",
+      "sha256": "a57543888a39dc625de48702274cf3d2f7511a0d300b1567ef0407cfc0f38e61"
+    }
+  ],
+  "validation": {
+    "all_unittests": {
+      "command": "PYTHONPATH=src; py -m unittest discover -s tests -p test_*.py -q",
+      "methods": 119,
+      "rc": 0
+    },
+    "audit_raw_canonicality": {
+      "all_consumers_have_indented_reject_and_both_helpers": true,
+      "consumer_count": 9,
+      "consumers": {
+        "artifact_pins": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "PINS",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-PINS-008"
+          ]
+        },
+        "migration_backup_evidence": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "MIGRATION",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-MIGRATION-007"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECOVERY",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-RECOVERY-018"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECEIPT",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-RECEIPT-008"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "MANIFEST",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-MANIFEST-007"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RECOVERY",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-RECOVERY-017"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "RETIREMENT",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-RETIREMENT-008"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "PROOF",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-PROOF-008"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "exact_canonical_helper_called_by_both": true,
+          "family": "JOURNAL",
+          "oracle_rule_symbol": "oracle.parse_canonical_audit_raw",
+          "validator_rule_symbol": "validator.parse_canonical_audit_raw",
+          "vector_ids": [
+            "V044-JOURNAL-023"
+          ]
+        }
+      },
+      "direct_parse_json_audit_raw_count": 0
+    },
+    "clean_checkout_bytes": {
+      "command": "py tools/r3_akey011/check_clean_checkout_v044.py --commit 40e42ab9be8900425e44ce0e76029fbfa8d4b496",
+      "core_autocrlf": "true",
+      "mismatches": 0,
+      "original_inputs_checked": 9,
+      "rc": 0,
+      "status_clean": true,
+      "tracked_paths_checked": 87
+    },
+    "crosswalk_resolver": {
+      "command": "py tools/r3_akey011/resolve_crosswalk_v044.py",
+      "dangling": 0,
+      "gaps": 8,
+      "rc": 0,
+      "resolutions": 45,
+      "rule_symbol_calls_checked": 2900,
+      "vector_refs_resolved": 1749
+    },
+    "executable_vectors": {
+      "accept": 50,
+      "assertions": 633,
+      "command": "py tools/r3_akey011/vector_runner_v044.py --report tests/r3_akey011/vector-run-results-v0.4.4.json",
+      "family_counts": {
+        "AUDIT": 6,
+        "BUILD": 4,
+        "COMPILED": 4,
+        "CUSTODY": 3,
+        "DECISION": 4,
+        "DURABILITY": 3,
+        "JOURNAL": 23,
+        "LINEAGE": 7,
+        "LOCAL_AUTH": 3,
+        "LOGICAL": 5,
+        "MANIFEST": 7,
+        "MIGRATION": 7,
+        "NONCE": 6,
+        "PINS": 8,
+        "PRIMITIVE": 10,
+        "PROOF": 8,
+        "RECEIPT": 8,
+        "RECOVERY": 18,
+        "REGISTRY": 4,
+        "RESULT": 4,
+        "RETIREMENT": 8,
+        "STATE_USE": 8,
+        "TRUST_CONSUMPTION": 15,
+        "WRAPPED": 4
+      },
+      "passed": 177,
+      "rc": 0,
+      "reject": 127,
+      "rule_symbols_invoked": 128,
+      "self_test": {
+        "checks": {
+          "assertion_tamper_detected": true,
+          "expected_tamper_detected": true,
+          "input_mutation_tamper_detected": true
+        },
+        "ok": true,
+        "passed": 3,
+        "total": 3
+      },
+      "total": 177
+    },
+    "full_suite": {
+      "checks": [
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe -m unittest discover -s tests -p test_*.py -q",
+          "output_summary": "----------------------------------------------------------------------\nRan 119 tests in 20.922s\n\nOK",
+          "rc": 0
+        },
+        {
+          "accept": 50,
+          "assertions": 633,
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/vector_runner_v044.py --report tests/r3_akey011/vector-run-results-v0.4.4.json",
+          "passed": 177,
+          "rc": 0,
+          "reject": 127,
+          "total": 177
+        },
+        {
+          "all_mandatory_families_accept_and_reject": true,
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/check_coverage_v044.py",
+          "matrix_complete": 25,
+          "rc": 0,
+          "scope": "TEST_ONLY_RECORD_TYPE_FAMILY_AND_RULE_CALL_COVERAGE",
+          "supported_record_types": 25
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/resolve_crosswalk_v044.py",
+          "dangling": 0,
+          "gaps": 8,
+          "rc": 0,
+          "resolutions": 45,
+          "rule_symbol_calls_checked": 2900,
+          "scope": "V044_CROSSWALK_REAL_VECTOR_AND_RULE_CALL_RESOLVER",
+          "vector_refs_resolved": 1749
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/test_legacy_6dea.py",
+          "counts": {
+            "evidence_fields": 32,
+            "phases": 13,
+            "raw_roles": 24,
+            "rollback_steps": 11,
+            "six_roles": 6
+          },
+          "rc": 0,
+          "scope": "READONLY_FROZEN_6DEA"
+        },
+        {
+          "command": "C:\\Users\\admin38\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tools/r3_akey011/validate_candidate.py --matrix-check",
+          "passed": 25,
+          "rc": 0,
+          "record_types": 25,
+          "scope": "TEST_ONLY_CLI_VALIDATOR_ORACLE_MATRIX"
+        },
+        {
+          "command": "py tools/r3_akey011/check_manifest_accounting_v044.py",
+          "rc": 0,
+          "verification": "executed on the final committed evidence tip"
+        },
+        {
+          "command": "py tools/r3_akey011/check_noncanonical_audit_cli_v044.py",
+          "consumer_types": 9,
+          "passed": 9,
+          "rc": 0,
+          "verification": "all nine noncanonical custody-audit raw paths rejected by CLI"
+        }
+      ],
+      "command": "py tools/r3_akey011/validate_candidate.py --full-suite",
+      "rc": 0
+    },
+    "legacy_regression": {
+      "command": "py tools/r3_akey011/test_legacy_6dea.py",
+      "counts": {
+        "evidence_fields": 32,
+        "phases": 13,
+        "raw_roles": 24,
+        "rollback_steps": 11,
+        "six_roles": 6
+      },
+      "rc": 0
+    },
+    "mandatory_families": {
+      "DECISION": {
+        "accept": 1,
+        "reject": 3,
+        "total": 4
+      },
+      "JOURNAL": {
+        "accept": 12,
+        "reject": 11,
+        "total": 23
+      },
+      "LINEAGE": {
+        "accept": 2,
+        "reject": 5,
+        "total": 7
+      },
+      "MANIFEST": {
+        "accept": 1,
+        "reject": 6,
+        "total": 7
+      },
+      "MIGRATION": {
+        "accept": 1,
+        "reject": 6,
+        "total": 7
+      },
+      "PROOF": {
+        "accept": 1,
+        "reject": 7,
+        "total": 8
+      },
+      "RECEIPT": {
+        "accept": 1,
+        "reject": 7,
+        "total": 8
+      },
+      "RECOVERY": {
+        "accept": 4,
+        "reject": 14,
+        "total": 18
+      },
+      "RETIREMENT": {
+        "accept": 2,
+        "reject": 6,
+        "total": 8
+      },
+      "STATE_USE": {
+        "accept": 2,
+        "reject": 6,
+        "total": 8
+      },
+      "TRUST_CONSUMPTION": {
+        "accept": 2,
+        "reject": 13,
+        "total": 15
+      }
+    },
+    "record_type_matrix": {
+      "complete": 25,
+      "matrix": {
+        "artifact_copy_pin": {
+          "accept_vector_ids": [
+            "V044-PINS-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_copy_pin_v043",
+          "oracle_branch_vector_ids": [
+            "V044-PINS-001",
+            "V044-PINS-003",
+            "V044-PINS-004"
+          ],
+          "reject_vector_ids": [
+            "V044-PINS-003",
+            "V044-PINS-004"
+          ],
+          "validator_branch": "validator.validate_artifact_copy_pin_v043",
+          "validator_branch_vector_ids": [
+            "V044-PINS-001",
+            "V044-PINS-003"
+          ]
+        },
+        "artifact_pins": {
+          "accept_vector_ids": [
+            "V044-PINS-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_artifact_pins_v043",
+          "oracle_branch_vector_ids": [
+            "V044-PINS-002",
+            "V044-PINS-005",
+            "V044-PINS-006",
+            "V044-PINS-007",
+            "V044-PINS-008"
+          ],
+          "reject_vector_ids": [
+            "V044-PINS-005",
+            "V044-PINS-006",
+            "V044-PINS-007",
+            "V044-PINS-008"
+          ],
+          "validator_branch": "validator.validate_artifact_pins",
+          "validator_branch_vector_ids": [
+            "V044-PINS-002",
+            "V044-PINS-005",
+            "V044-PINS-006",
+            "V044-PINS-007",
+            "V044-PINS-008"
+          ]
+        },
+        "authorization_decision_use_record": {
+          "accept_vector_ids": [
+            "V044-STATE_USE-001",
+            "V044-STATE_USE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_state_use_v043",
+          "oracle_branch_vector_ids": [
+            "V044-STATE_USE-001",
+            "V044-STATE_USE-002",
+            "V044-STATE_USE-003",
+            "V044-STATE_USE-004",
+            "V044-STATE_USE-005",
+            "V044-STATE_USE-006",
+            "V044-STATE_USE-007",
+            "V044-STATE_USE-008"
+          ],
+          "reject_vector_ids": [
+            "V044-STATE_USE-003",
+            "V044-STATE_USE-004",
+            "V044-STATE_USE-005",
+            "V044-STATE_USE-006",
+            "V044-STATE_USE-007",
+            "V044-STATE_USE-008"
+          ],
+          "validator_branch": "validator.validate_state_use_v043",
+          "validator_branch_vector_ids": [
+            "V044-STATE_USE-001",
+            "V044-STATE_USE-002",
+            "V044-STATE_USE-003",
+            "V044-STATE_USE-004",
+            "V044-STATE_USE-005",
+            "V044-STATE_USE-006",
+            "V044-STATE_USE-007",
+            "V044-STATE_USE-008"
+          ]
+        },
+        "durability_observation": {
+          "accept_vector_ids": [
+            "V044-DURABILITY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_durability_v043",
+          "oracle_branch_vector_ids": [
+            "V044-DURABILITY-001",
+            "V044-DURABILITY-002",
+            "V044-DURABILITY-003"
+          ],
+          "reject_vector_ids": [
+            "V044-DURABILITY-002",
+            "V044-DURABILITY-003"
+          ],
+          "validator_branch": "validator.validate_durability_observation_v043",
+          "validator_branch_vector_ids": [
+            "V044-DURABILITY-001"
+          ]
+        },
+        "local_operator_authorization_evidence": {
+          "accept_vector_ids": [
+            "V044-LOCAL_AUTH-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_local_auth_v043",
+          "oracle_branch_vector_ids": [
+            "V044-LOCAL_AUTH-001",
+            "V044-LOCAL_AUTH-002",
+            "V044-LOCAL_AUTH-003"
+          ],
+          "reject_vector_ids": [
+            "V044-LOCAL_AUTH-002",
+            "V044-LOCAL_AUTH-003"
+          ],
+          "validator_branch": "validator.validate_local_auth_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V044-LOCAL_AUTH-001",
+            "V044-LOCAL_AUTH-002",
+            "V044-LOCAL_AUTH-003"
+          ]
+        },
+        "migration_backup_evidence": {
+          "accept_vector_ids": [
+            "V044-MIGRATION-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_migration_v043",
+          "oracle_branch_vector_ids": [
+            "V044-MIGRATION-001",
+            "V044-MIGRATION-002",
+            "V044-MIGRATION-003",
+            "V044-MIGRATION-004",
+            "V044-MIGRATION-005",
+            "V044-MIGRATION-006",
+            "V044-MIGRATION-007"
+          ],
+          "reject_vector_ids": [
+            "V044-MIGRATION-002",
+            "V044-MIGRATION-003",
+            "V044-MIGRATION-004",
+            "V044-MIGRATION-005",
+            "V044-MIGRATION-006",
+            "V044-MIGRATION-007"
+          ],
+          "validator_branch": "validator.validate_migration_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V044-MIGRATION-001",
+            "V044-MIGRATION-002",
+            "V044-MIGRATION-003",
+            "V044-MIGRATION-004",
+            "V044-MIGRATION-005",
+            "V044-MIGRATION-006",
+            "V044-MIGRATION-007"
+          ]
+        },
+        "owner_authorization_nonce_ledger_entry": {
+          "accept_vector_ids": [
+            "V044-NONCE-001",
+            "V044-NONCE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_nonce_v043",
+          "oracle_branch_vector_ids": [
+            "V044-NONCE-001",
+            "V044-NONCE-002",
+            "V044-NONCE-003",
+            "V044-NONCE-004",
+            "V044-NONCE-005",
+            "V044-NONCE-006"
+          ],
+          "reject_vector_ids": [
+            "V044-NONCE-003",
+            "V044-NONCE-004",
+            "V044-NONCE-005",
+            "V044-NONCE-006"
+          ],
+          "validator_branch": "validator.validate_nonce_ledger_v043",
+          "validator_branch_vector_ids": [
+            "V044-NONCE-001",
+            "V044-NONCE-002",
+            "V044-NONCE-003",
+            "V044-NONCE-004",
+            "V044-NONCE-005",
+            "V044-NONCE-006"
+          ]
+        },
+        "owner_backup_build_input_manifest": {
+          "accept_vector_ids": [
+            "V044-BUILD-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_build_input_v043",
+          "oracle_branch_vector_ids": [
+            "V044-BUILD-001",
+            "V044-BUILD-002",
+            "V044-BUILD-003",
+            "V044-BUILD-004"
+          ],
+          "reject_vector_ids": [
+            "V044-BUILD-002",
+            "V044-BUILD-003",
+            "V044-BUILD-004"
+          ],
+          "validator_branch": "validator.validate_build_input_manifest_v043",
+          "validator_branch_vector_ids": [
+            "V044-BUILD-001",
+            "V044-BUILD-002",
+            "V044-BUILD-003"
+          ]
+        },
+        "owner_backup_key_custody_evidence": {
+          "accept_vector_ids": [
+            "V044-CUSTODY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_custody_v043",
+          "oracle_branch_vector_ids": [
+            "V044-CUSTODY-001",
+            "V044-CUSTODY-002",
+            "V044-CUSTODY-003"
+          ],
+          "reject_vector_ids": [
+            "V044-CUSTODY-002",
+            "V044-CUSTODY-003"
+          ],
+          "validator_branch": "validator.validate_custody_evidence_v043",
+          "validator_branch_vector_ids": [
+            "V044-CUSTODY-001",
+            "V044-CUSTODY-002",
+            "V044-CUSTODY-003"
+          ]
+        },
+        "owner_backup_lineage_entry": {
+          "accept_vector_ids": [
+            "V044-LINEAGE-001",
+            "V044-LINEAGE-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_lineage_v043",
+          "oracle_branch_vector_ids": [
+            "V044-LINEAGE-001",
+            "V044-LINEAGE-002",
+            "V044-LINEAGE-003",
+            "V044-LINEAGE-004",
+            "V044-LINEAGE-005",
+            "V044-LINEAGE-006",
+            "V044-LINEAGE-007"
+          ],
+          "reject_vector_ids": [
+            "V044-LINEAGE-003",
+            "V044-LINEAGE-004",
+            "V044-LINEAGE-005",
+            "V044-LINEAGE-006",
+            "V044-LINEAGE-007"
+          ],
+          "validator_branch": "validator.validate_lineage_entry_v043",
+          "validator_branch_vector_ids": [
+            "V044-LINEAGE-001",
+            "V044-LINEAGE-002",
+            "V044-LINEAGE-003",
+            "V044-LINEAGE-004",
+            "V044-LINEAGE-005",
+            "V044-LINEAGE-006",
+            "V044-LINEAGE-007"
+          ]
+        },
+        "owner_backup_recovery_nonce_ledger_entry": {
+          "accept_vector_ids": [
+            "V044-RECOVERY-001",
+            "V044-RECOVERY-002",
+            "V044-RECOVERY-003"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_recovery_claim_v043",
+          "oracle_branch_vector_ids": [
+            "V044-RECOVERY-001",
+            "V044-RECOVERY-002",
+            "V044-RECOVERY-003",
+            "V044-RECOVERY-005",
+            "V044-RECOVERY-006",
+            "V044-RECOVERY-007",
+            "V044-RECOVERY-008",
+            "V044-RECOVERY-009",
+            "V044-RECOVERY-010",
+            "V044-RECOVERY-011",
+            "V044-RECOVERY-012",
+            "V044-RECOVERY-018"
+          ],
+          "reject_vector_ids": [
+            "V044-RECOVERY-005",
+            "V044-RECOVERY-006",
+            "V044-RECOVERY-007",
+            "V044-RECOVERY-008",
+            "V044-RECOVERY-009",
+            "V044-RECOVERY-010",
+            "V044-RECOVERY-011",
+            "V044-RECOVERY-012",
+            "V044-RECOVERY-018"
+          ],
+          "validator_branch": "validator.validate_recovery_claim_v043",
+          "validator_branch_vector_ids": [
+            "V044-RECOVERY-001",
+            "V044-RECOVERY-002",
+            "V044-RECOVERY-003",
+            "V044-RECOVERY-005",
+            "V044-RECOVERY-006",
+            "V044-RECOVERY-007",
+            "V044-RECOVERY-008",
+            "V044-RECOVERY-009",
+            "V044-RECOVERY-010",
+            "V044-RECOVERY-011",
+            "V044-RECOVERY-012",
+            "V044-RECOVERY-018"
+          ]
+        },
+        "owner_pre_r1_authorization_decision": {
+          "accept_vector_ids": [
+            "V044-DECISION-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_decision_v043",
+          "oracle_branch_vector_ids": [
+            "V044-DECISION-001",
+            "V044-DECISION-002",
+            "V044-DECISION-003",
+            "V044-DECISION-004"
+          ],
+          "reject_vector_ids": [
+            "V044-DECISION-002",
+            "V044-DECISION-003",
+            "V044-DECISION-004"
+          ],
+          "validator_branch": "validator.validate_authorization_v043",
+          "validator_branch_vector_ids": [
+            "V044-DECISION-001",
+            "V044-DECISION-002",
+            "V044-DECISION-003",
+            "V044-DECISION-004"
+          ]
+        },
+        "owner_trusted_backup_compiled_pin": {
+          "accept_vector_ids": [
+            "V044-COMPILED-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_compiled_pin_v043",
+          "oracle_branch_vector_ids": [
+            "V044-COMPILED-001",
+            "V044-COMPILED-002",
+            "V044-COMPILED-003",
+            "V044-COMPILED-004"
+          ],
+          "reject_vector_ids": [
+            "V044-COMPILED-002",
+            "V044-COMPILED-003",
+            "V044-COMPILED-004"
+          ],
+          "validator_branch": "validator.validate_compiled_pin_v043",
+          "validator_branch_vector_ids": [
+            "V044-COMPILED-001",
+            "V044-COMPILED-002",
+            "V044-COMPILED-003",
+            "V044-COMPILED-004"
+          ]
+        },
+        "owner_trusted_backup_creation_receipt": {
+          "accept_vector_ids": [
+            "V044-RECEIPT-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_receipt_v043",
+          "oracle_branch_vector_ids": [
+            "V044-RECEIPT-001",
+            "V044-RECEIPT-002",
+            "V044-RECEIPT-003",
+            "V044-RECEIPT-004",
+            "V044-RECEIPT-005",
+            "V044-RECEIPT-006",
+            "V044-RECEIPT-007",
+            "V044-RECEIPT-008"
+          ],
+          "reject_vector_ids": [
+            "V044-RECEIPT-002",
+            "V044-RECEIPT-003",
+            "V044-RECEIPT-004",
+            "V044-RECEIPT-005",
+            "V044-RECEIPT-006",
+            "V044-RECEIPT-007",
+            "V044-RECEIPT-008"
+          ],
+          "validator_branch": "validator.validate_creation_receipt_v043",
+          "validator_branch_vector_ids": [
+            "V044-RECEIPT-001",
+            "V044-RECEIPT-002",
+            "V044-RECEIPT-003",
+            "V044-RECEIPT-004",
+            "V044-RECEIPT-005",
+            "V044-RECEIPT-006",
+            "V044-RECEIPT-007",
+            "V044-RECEIPT-008"
+          ]
+        },
+        "owner_trusted_backup_custody_audit_entry": {
+          "accept_vector_ids": [
+            "V044-AUDIT-001",
+            "V044-AUDIT-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_audit_v043",
+          "oracle_branch_vector_ids": [
+            "V044-AUDIT-001",
+            "V044-AUDIT-002",
+            "V044-AUDIT-003",
+            "V044-AUDIT-004",
+            "V044-AUDIT-005",
+            "V044-AUDIT-006"
+          ],
+          "reject_vector_ids": [
+            "V044-AUDIT-003",
+            "V044-AUDIT-004",
+            "V044-AUDIT-005",
+            "V044-AUDIT-006"
+          ],
+          "validator_branch": "validator.validate_audit",
+          "validator_branch_vector_ids": [
+            "V044-AUDIT-001",
+            "V044-AUDIT-002",
+            "V044-AUDIT-003",
+            "V044-AUDIT-004",
+            "V044-AUDIT-005",
+            "V044-AUDIT-006"
+          ]
+        },
+        "owner_trusted_backup_logical_payload": {
+          "accept_vector_ids": [
+            "V044-LOGICAL-001",
+            "V044-LOGICAL-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_logical_v043",
+          "oracle_branch_vector_ids": [
+            "V044-LOGICAL-001",
+            "V044-LOGICAL-002",
+            "V044-LOGICAL-003",
+            "V044-LOGICAL-004",
+            "V044-LOGICAL-005"
+          ],
+          "reject_vector_ids": [
+            "V044-LOGICAL-003",
+            "V044-LOGICAL-004",
+            "V044-LOGICAL-005"
+          ],
+          "validator_branch": "validator.validate_logical_payload",
+          "validator_branch_vector_ids": [
+            "V044-LOGICAL-001",
+            "V044-LOGICAL-002",
+            "V044-LOGICAL-003",
+            "V044-LOGICAL-004"
+          ]
+        },
+        "owner_trusted_backup_manifest": {
+          "accept_vector_ids": [
+            "V044-MANIFEST-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_manifest_v043",
+          "oracle_branch_vector_ids": [
+            "V044-MANIFEST-001",
+            "V044-MANIFEST-002",
+            "V044-MANIFEST-003",
+            "V044-MANIFEST-004",
+            "V044-MANIFEST-005",
+            "V044-MANIFEST-006",
+            "V044-MANIFEST-007"
+          ],
+          "reject_vector_ids": [
+            "V044-MANIFEST-002",
+            "V044-MANIFEST-003",
+            "V044-MANIFEST-004",
+            "V044-MANIFEST-005",
+            "V044-MANIFEST-006",
+            "V044-MANIFEST-007"
+          ],
+          "validator_branch": "validator.validate_manifest_v043",
+          "validator_branch_vector_ids": [
+            "V044-MANIFEST-001",
+            "V044-MANIFEST-002",
+            "V044-MANIFEST-003",
+            "V044-MANIFEST-004",
+            "V044-MANIFEST-005",
+            "V044-MANIFEST-006",
+            "V044-MANIFEST-007"
+          ]
+        },
+        "owner_trusted_backup_recovery_record": {
+          "accept_vector_ids": [
+            "V044-RECOVERY-004"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_recovery_record_v043",
+          "oracle_branch_vector_ids": [
+            "V044-RECOVERY-004",
+            "V044-RECOVERY-013",
+            "V044-RECOVERY-014",
+            "V044-RECOVERY-015",
+            "V044-RECOVERY-016",
+            "V044-RECOVERY-017"
+          ],
+          "reject_vector_ids": [
+            "V044-RECOVERY-013",
+            "V044-RECOVERY-014",
+            "V044-RECOVERY-015",
+            "V044-RECOVERY-016",
+            "V044-RECOVERY-017"
+          ],
+          "validator_branch": "validator.validate_recovery_record_v043",
+          "validator_branch_vector_ids": [
+            "V044-RECOVERY-004",
+            "V044-RECOVERY-013",
+            "V044-RECOVERY-014",
+            "V044-RECOVERY-015",
+            "V044-RECOVERY-016",
+            "V044-RECOVERY-017"
+          ]
+        },
+        "owner_trusted_backup_registry": {
+          "accept_vector_ids": [
+            "V044-REGISTRY-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_registry_v043",
+          "oracle_branch_vector_ids": [
+            "V044-REGISTRY-001",
+            "V044-REGISTRY-002",
+            "V044-REGISTRY-003",
+            "V044-REGISTRY-004"
+          ],
+          "reject_vector_ids": [
+            "V044-REGISTRY-002",
+            "V044-REGISTRY-003",
+            "V044-REGISTRY-004"
+          ],
+          "validator_branch": "validator.validate_registry",
+          "validator_branch_vector_ids": [
+            "V044-REGISTRY-001",
+            "V044-REGISTRY-002",
+            "V044-REGISTRY-003",
+            "V044-REGISTRY-004"
+          ]
+        },
+        "owner_trusted_backup_retirement_record": {
+          "accept_vector_ids": [
+            "V044-RETIREMENT-001",
+            "V044-RETIREMENT-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_retirement_v043",
+          "oracle_branch_vector_ids": [
+            "V044-RETIREMENT-001",
+            "V044-RETIREMENT-002",
+            "V044-RETIREMENT-003",
+            "V044-RETIREMENT-004",
+            "V044-RETIREMENT-005",
+            "V044-RETIREMENT-006",
+            "V044-RETIREMENT-007",
+            "V044-RETIREMENT-008"
+          ],
+          "reject_vector_ids": [
+            "V044-RETIREMENT-003",
+            "V044-RETIREMENT-004",
+            "V044-RETIREMENT-005",
+            "V044-RETIREMENT-006",
+            "V044-RETIREMENT-007",
+            "V044-RETIREMENT-008"
+          ],
+          "validator_branch": "validator.validate_retirement_v043",
+          "validator_branch_vector_ids": [
+            "V044-RETIREMENT-001",
+            "V044-RETIREMENT-002",
+            "V044-RETIREMENT-003",
+            "V044-RETIREMENT-004",
+            "V044-RETIREMENT-005",
+            "V044-RETIREMENT-006",
+            "V044-RETIREMENT-007",
+            "V044-RETIREMENT-008"
+          ]
+        },
+        "owner_trusted_backup_wrapped_payload": {
+          "accept_vector_ids": [
+            "V044-WRAPPED-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_wrapped_v043",
+          "oracle_branch_vector_ids": [
+            "V044-WRAPPED-001",
+            "V044-WRAPPED-002",
+            "V044-WRAPPED-003",
+            "V044-WRAPPED-004"
+          ],
+          "reject_vector_ids": [
+            "V044-WRAPPED-002",
+            "V044-WRAPPED-003",
+            "V044-WRAPPED-004"
+          ],
+          "validator_branch": "validator.validate_wrapped_payload",
+          "validator_branch_vector_ids": [
+            "V044-WRAPPED-001",
+            "V044-WRAPPED-002",
+            "V044-WRAPPED-004"
+          ]
+        },
+        "pre_r1_key_upgrade_proof": {
+          "accept_vector_ids": [
+            "V044-PROOF-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_proof_v043",
+          "oracle_branch_vector_ids": [
+            "V044-PROOF-001",
+            "V044-PROOF-002",
+            "V044-PROOF-003",
+            "V044-PROOF-004",
+            "V044-PROOF-005",
+            "V044-PROOF-006",
+            "V044-PROOF-007",
+            "V044-PROOF-008"
+          ],
+          "reject_vector_ids": [
+            "V044-PROOF-002",
+            "V044-PROOF-003",
+            "V044-PROOF-004",
+            "V044-PROOF-005",
+            "V044-PROOF-006",
+            "V044-PROOF-007",
+            "V044-PROOF-008"
+          ],
+          "validator_branch": "validator.validate_proof_v043",
+          "validator_branch_vector_ids": [
+            "V044-PROOF-001",
+            "V044-PROOF-002",
+            "V044-PROOF-003",
+            "V044-PROOF-004",
+            "V044-PROOF-005",
+            "V044-PROOF-006",
+            "V044-PROOF-007",
+            "V044-PROOF-008"
+          ]
+        },
+        "protected_pre_r1_key_upgrade_journal": {
+          "accept_vector_ids": [
+            "V044-JOURNAL-001",
+            "V044-JOURNAL-002",
+            "V044-JOURNAL-003",
+            "V044-JOURNAL-004",
+            "V044-JOURNAL-005",
+            "V044-JOURNAL-006",
+            "V044-JOURNAL-007",
+            "V044-JOURNAL-008",
+            "V044-JOURNAL-009",
+            "V044-JOURNAL-010",
+            "V044-JOURNAL-011",
+            "V044-JOURNAL-012"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_journal_v043",
+          "oracle_branch_vector_ids": [
+            "V044-JOURNAL-001",
+            "V044-JOURNAL-002",
+            "V044-JOURNAL-003",
+            "V044-JOURNAL-004",
+            "V044-JOURNAL-005",
+            "V044-JOURNAL-006",
+            "V044-JOURNAL-007",
+            "V044-JOURNAL-008",
+            "V044-JOURNAL-009",
+            "V044-JOURNAL-010",
+            "V044-JOURNAL-011",
+            "V044-JOURNAL-012",
+            "V044-JOURNAL-013",
+            "V044-JOURNAL-014",
+            "V044-JOURNAL-015",
+            "V044-JOURNAL-016",
+            "V044-JOURNAL-017",
+            "V044-JOURNAL-018",
+            "V044-JOURNAL-019",
+            "V044-JOURNAL-020",
+            "V044-JOURNAL-021",
+            "V044-JOURNAL-022",
+            "V044-JOURNAL-023"
+          ],
+          "reject_vector_ids": [
+            "V044-JOURNAL-013",
+            "V044-JOURNAL-014",
+            "V044-JOURNAL-015",
+            "V044-JOURNAL-016",
+            "V044-JOURNAL-017",
+            "V044-JOURNAL-018",
+            "V044-JOURNAL-019",
+            "V044-JOURNAL-020",
+            "V044-JOURNAL-021",
+            "V044-JOURNAL-022",
+            "V044-JOURNAL-023"
+          ],
+          "validator_branch": "validator.validate_journal_v043",
+          "validator_branch_vector_ids": [
+            "V044-JOURNAL-001",
+            "V044-JOURNAL-002",
+            "V044-JOURNAL-003",
+            "V044-JOURNAL-004",
+            "V044-JOURNAL-005",
+            "V044-JOURNAL-006",
+            "V044-JOURNAL-007",
+            "V044-JOURNAL-008",
+            "V044-JOURNAL-009",
+            "V044-JOURNAL-010",
+            "V044-JOURNAL-011",
+            "V044-JOURNAL-012",
+            "V044-JOURNAL-013",
+            "V044-JOURNAL-014",
+            "V044-JOURNAL-015",
+            "V044-JOURNAL-016",
+            "V044-JOURNAL-017",
+            "V044-JOURNAL-018",
+            "V044-JOURNAL-019",
+            "V044-JOURNAL-020",
+            "V044-JOURNAL-021",
+            "V044-JOURNAL-022",
+            "V044-JOURNAL-023"
+          ]
+        },
+        "protected_result": {
+          "accept_vector_ids": [
+            "V044-RESULT-001"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_protected_result_v043",
+          "oracle_branch_vector_ids": [
+            "V044-RESULT-001",
+            "V044-RESULT-002",
+            "V044-RESULT-003",
+            "V044-RESULT-004"
+          ],
+          "reject_vector_ids": [
+            "V044-RESULT-002",
+            "V044-RESULT-003",
+            "V044-RESULT-004"
+          ],
+          "validator_branch": "validator.validate_protected_result",
+          "validator_branch_vector_ids": [
+            "V044-RESULT-001",
+            "V044-RESULT-002",
+            "V044-RESULT-003"
+          ]
+        },
+        "trust_consumption_record": {
+          "accept_vector_ids": [
+            "V044-TRUST_CONSUMPTION-001",
+            "V044-TRUST_CONSUMPTION-002"
+          ],
+          "complete": true,
+          "oracle_branch": "oracle.oracle_trust_consumption_v043",
+          "oracle_branch_vector_ids": [
+            "V044-TRUST_CONSUMPTION-001",
+            "V044-TRUST_CONSUMPTION-002",
+            "V044-TRUST_CONSUMPTION-003",
+            "V044-TRUST_CONSUMPTION-004",
+            "V044-TRUST_CONSUMPTION-005",
+            "V044-TRUST_CONSUMPTION-006",
+            "V044-TRUST_CONSUMPTION-007",
+            "V044-TRUST_CONSUMPTION-008",
+            "V044-TRUST_CONSUMPTION-009",
+            "V044-TRUST_CONSUMPTION-010",
+            "V044-TRUST_CONSUMPTION-011",
+            "V044-TRUST_CONSUMPTION-012",
+            "V044-TRUST_CONSUMPTION-013",
+            "V044-TRUST_CONSUMPTION-014",
+            "V044-TRUST_CONSUMPTION-015"
+          ],
+          "reject_vector_ids": [
+            "V044-TRUST_CONSUMPTION-003",
+            "V044-TRUST_CONSUMPTION-004",
+            "V044-TRUST_CONSUMPTION-005",
+            "V044-TRUST_CONSUMPTION-006",
+            "V044-TRUST_CONSUMPTION-007",
+            "V044-TRUST_CONSUMPTION-008",
+            "V044-TRUST_CONSUMPTION-009",
+            "V044-TRUST_CONSUMPTION-010",
+            "V044-TRUST_CONSUMPTION-011",
+            "V044-TRUST_CONSUMPTION-012",
+            "V044-TRUST_CONSUMPTION-013",
+            "V044-TRUST_CONSUMPTION-014",
+            "V044-TRUST_CONSUMPTION-015"
+          ],
+          "validator_branch": "validator.validate_trust_consumption_v043",
+          "validator_branch_vector_ids": [
+            "V044-TRUST_CONSUMPTION-001",
+            "V044-TRUST_CONSUMPTION-002",
+            "V044-TRUST_CONSUMPTION-003",
+            "V044-TRUST_CONSUMPTION-004",
+            "V044-TRUST_CONSUMPTION-005",
+            "V044-TRUST_CONSUMPTION-006",
+            "V044-TRUST_CONSUMPTION-007",
+            "V044-TRUST_CONSUMPTION-008",
+            "V044-TRUST_CONSUMPTION-009",
+            "V044-TRUST_CONSUMPTION-010",
+            "V044-TRUST_CONSUMPTION-011",
+            "V044-TRUST_CONSUMPTION-012",
+            "V044-TRUST_CONSUMPTION-013",
+            "V044-TRUST_CONSUMPTION-014",
+            "V044-TRUST_CONSUMPTION-015"
+          ]
+        }
+      },
+      "rc": 0,
+      "supported_record_types": 25
+    },
+    "schema_self_check": {
+      "command": "py tools/r3_akey011/validate_candidate.py --schema-check",
+      "definitions": 57,
+      "errors": [],
+      "rc": 0,
+      "record_types": 25
+    }
+  }
+}
