@@ -1,0 +1,1794 @@
+{
+  "adapter_written": false,
+  "archives": {
+    "git_zip": {
+      "bad_or_noncanonical": [],
+      "crc_testzip": null,
+      "encrypted": false,
+      "matches_manifest": true,
+      "official_bytes": 948498,
+      "official_sha256": "6e722d151486a612d8dfc5ff40c9f071e555c2db4f29f365ba55c0960777ddec",
+      "rebuilt_bytes": 948498,
+      "rebuilt_sha256": "6e722d151486a612d8dfc5ff40c9f071e555c2db4f29f365ba55c0960777ddec",
+      "regular_files": 113
+    },
+    "prefixed_tar": {
+      "all_members": 125,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4556800,
+      "official_sha256": "bb01d4aacde06af5b018a0afea68f9092839b2fbbeb33e29c447a94741cb7d4d",
+      "pax_global_headers": [
+        "comment"
+      ],
+      "pax_member_headers": [
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/.gitignore",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/README.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0/evidence",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0/evidence/adbtool-boundary-inventory.txt",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0/evidence/local-readonly-inventory.txt",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0/evidence/official-sources.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase0/main-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/contract-v1.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/contract-v2-candidate-review.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/contract-v2.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/adb-host-readonly.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g1-reason-scope-results.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g1-remediation-results.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g1-results.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-auth-list.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-clue-probe.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-host-recheck.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-intent-list.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-inventory.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-check.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-dryrun.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-google-guide.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-google-verify.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-recover.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-wifi-manual.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-product-wifi-status.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-raw-readonly-probe.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-reopen-auth-list.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-reopen-intent-list.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/g2-reopen-inventory.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/evidence/production-inventory.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/g1-matrix.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/g2-readonly-reopened-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/g2-readonly-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/g2-reason-scope-remediation.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/human-in-loop.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/main-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-6dea-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5f-actor-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5h-observation-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5j-observation-contract-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/docs/phase1/runtime-candidate-stage5k-observation-closure-report.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/pyproject.toml",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-delivery",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-delivery/DEPLOYMENT_ABI.md",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-delivery/build_delivery_draft.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-delivery/prepare_trust_deployment.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/actor_fixture.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/lock_child.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/recovery_child.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_actor_enrollment.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_composition.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_r2_runtime.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_stage5g_boundaries.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_stage5h_readonly_observation.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_stage5j_observation_contract.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/runtime-tests/test_stage5k_observation_hardening.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/__init__.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/__main__.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/auth.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/certified.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/certified_combos.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/cli.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/clock.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/contract_v1.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/contract_v2.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/contract_v2.schema.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/contracts.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/intents.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/locking.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_actor.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_bootstrap.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_consumption_r2.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_deployment.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_fact_index.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_legacy.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_migration.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_migration_errors.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_migration_r2.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_native.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_observation.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_observation.schema.json",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_provision.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_readonly_observation.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_revisions.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/m7_trust.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/parsers.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/redaction.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/runtime_contract.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/runtime_schema.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/state.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/transport.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/src/adbflow/workflow.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/__init__.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/fake_adb.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/helpers.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_cli_parse.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_contract_cli.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_intents_auth.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_locks.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_mutations.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_state_machines.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_state_security.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_subprocess_secret.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/test_workflow.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tests/validators.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tools",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tools/mutation_checks.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tools/render_contract_doc.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tools/render_contract_v2_doc.py",
+        "adbflow-r2-runtime-369634a83081755de8dfb0dc54f77ce79495a587/tools/validate_contract_v2.py"
+      ],
+      "rebuilt_bytes": 4556800,
+      "rebuilt_sha256": "bb01d4aacde06af5b018a0afea68f9092839b2fbbeb33e29c447a94741cb7d4d",
+      "regular_files": 113
+    },
+    "raw_tar": {
+      "all_members": 124,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4556800,
+      "official_sha256": "259a35551238bfd5aee4f9e3afbd1820ede8f818bd8deb5b5b8411b99fc0f97e",
+      "pax_global_headers": [
+        "comment"
+      ],
+      "pax_member_headers": [
+        ".gitignore",
+        "README.md",
+        "docs",
+        "docs/phase0",
+        "docs/phase0/evidence",
+        "docs/phase0/evidence/adbtool-boundary-inventory.txt",
+        "docs/phase0/evidence/local-readonly-inventory.txt",
+        "docs/phase0/evidence/official-sources.md",
+        "docs/phase0/main-report.md",
+        "docs/phase1",
+        "docs/phase1/contract-v1.md",
+        "docs/phase1/contract-v2-candidate-review.md",
+        "docs/phase1/contract-v2-m7-device-ref-r1-memo.md",
+        "docs/phase1/contract-v2.md",
+        "docs/phase1/evidence",
+        "docs/phase1/evidence/adb-host-readonly.md",
+        "docs/phase1/evidence/g1-reason-scope-results.md",
+        "docs/phase1/evidence/g1-remediation-results.md",
+        "docs/phase1/evidence/g1-results.md",
+        "docs/phase1/evidence/g2-auth-list.json",
+        "docs/phase1/evidence/g2-clue-probe.json",
+        "docs/phase1/evidence/g2-host-recheck.json",
+        "docs/phase1/evidence/g2-intent-list.json",
+        "docs/phase1/evidence/g2-inventory.json",
+        "docs/phase1/evidence/g2-product-check.json",
+        "docs/phase1/evidence/g2-product-dryrun.json",
+        "docs/phase1/evidence/g2-product-google-guide.json",
+        "docs/phase1/evidence/g2-product-google-verify.json",
+        "docs/phase1/evidence/g2-product-recover.json",
+        "docs/phase1/evidence/g2-product-wifi-manual.json",
+        "docs/phase1/evidence/g2-product-wifi-status.json",
+        "docs/phase1/evidence/g2-raw-readonly-probe.json",
+        "docs/phase1/evidence/g2-reopen-auth-list.json",
+        "docs/phase1/evidence/g2-reopen-intent-list.json",
+        "docs/phase1/evidence/g2-reopen-inventory.json",
+        "docs/phase1/evidence/production-inventory.json",
+        "docs/phase1/g1-matrix.md",
+        "docs/phase1/g2-readonly-reopened-report.md",
+        "docs/phase1/g2-readonly-report.md",
+        "docs/phase1/g2-reason-scope-remediation.md",
+        "docs/phase1/human-in-loop.md",
+        "docs/phase1/main-report.md",
+        "docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+        "docs/phase1/runtime-candidate-6dea-report.md",
+        "docs/phase1/runtime-candidate-stage5f-actor-report.md",
+        "docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+        "docs/phase1/runtime-candidate-stage5h-observation-report.md",
+        "docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+        "docs/phase1/runtime-candidate-stage5j-observation-contract-report.md",
+        "docs/phase1/runtime-candidate-stage5k-observation-closure-report.md",
+        "pyproject.toml",
+        "runtime-delivery",
+        "runtime-delivery/DEPLOYMENT_ABI.md",
+        "runtime-delivery/build_delivery_draft.py",
+        "runtime-delivery/prepare_trust_deployment.py",
+        "runtime-tests",
+        "runtime-tests/actor_fixture.py",
+        "runtime-tests/lock_child.py",
+        "runtime-tests/recovery_child.py",
+        "runtime-tests/test_actor_enrollment.py",
+        "runtime-tests/test_composition.py",
+        "runtime-tests/test_r2_runtime.py",
+        "runtime-tests/test_stage5g_boundaries.py",
+        "runtime-tests/test_stage5h_readonly_observation.py",
+        "runtime-tests/test_stage5j_observation_contract.py",
+        "runtime-tests/test_stage5k_observation_hardening.py",
+        "src",
+        "src/adbflow",
+        "src/adbflow/__init__.py",
+        "src/adbflow/__main__.py",
+        "src/adbflow/auth.py",
+        "src/adbflow/certified.py",
+        "src/adbflow/certified_combos.json",
+        "src/adbflow/cli.py",
+        "src/adbflow/clock.py",
+        "src/adbflow/contract_v1.json",
+        "src/adbflow/contract_v2.json",
+        "src/adbflow/contract_v2.schema.json",
+        "src/adbflow/contracts.py",
+        "src/adbflow/intents.py",
+        "src/adbflow/locking.py",
+        "src/adbflow/m7.py",
+        "src/adbflow/m7_actor.py",
+        "src/adbflow/m7_bootstrap.py",
+        "src/adbflow/m7_consumption_r2.py",
+        "src/adbflow/m7_deployment.py",
+        "src/adbflow/m7_fact_index.py",
+        "src/adbflow/m7_legacy.py",
+        "src/adbflow/m7_migration.py",
+        "src/adbflow/m7_migration_errors.py",
+        "src/adbflow/m7_migration_r2.py",
+        "src/adbflow/m7_native.py",
+        "src/adbflow/m7_observation.py",
+        "src/adbflow/m7_observation.schema.json",
+        "src/adbflow/m7_provision.py",
+        "src/adbflow/m7_readonly_observation.py",
+        "src/adbflow/m7_revisions.py",
+        "src/adbflow/m7_trust.py",
+        "src/adbflow/parsers.py",
+        "src/adbflow/redaction.py",
+        "src/adbflow/runtime_contract.py",
+        "src/adbflow/runtime_schema.py",
+        "src/adbflow/state.py",
+        "src/adbflow/transport.py",
+        "src/adbflow/workflow.py",
+        "tests",
+        "tests/__init__.py",
+        "tests/fake_adb.py",
+        "tests/helpers.py",
+        "tests/test_cli_parse.py",
+        "tests/test_contract_cli.py",
+        "tests/test_intents_auth.py",
+        "tests/test_locks.py",
+        "tests/test_mutations.py",
+        "tests/test_state_machines.py",
+        "tests/test_state_security.py",
+        "tests/test_subprocess_secret.py",
+        "tests/test_workflow.py",
+        "tests/validators.py",
+        "tools",
+        "tools/mutation_checks.py",
+        "tools/render_contract_doc.py",
+        "tools/render_contract_v2_doc.py",
+        "tools/validate_contract_v2.py"
+      ],
+      "rebuilt_bytes": 4556800,
+      "rebuilt_sha256": "259a35551238bfd5aee4f9e3afbd1820ede8f818bd8deb5b5b8411b99fc0f97e",
+      "regular_files": 113
+    }
+  },
+  "blocker_status": {
+    "OBS-01_readonly_structure": "CLOSED_STATIC_RUNTIME_NOT_RUN",
+    "OBS-02_contract_machine_fields": "OPEN",
+    "actor_fixture_and_caller_override": "CLOSED",
+    "deployment_loader_and_monkeypatch": "CLOSED",
+    "helper_wheel_diff_check": "CLOSED",
+    "internal_only_and_protected_surface": "CLOSED",
+    "transport_and_service_injection": "CLOSED"
+  },
+  "candidate": {
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "commit": "369634a83081755de8dfb0dc54f77ce79495a587",
+    "parent": "f120463eb955a410d807091b4ed12dbb16dff891",
+    "tree": "2c77bd887935ff42e159eb3cfed3f2c8d878b25c"
+  },
+  "candidate_modified": false,
+  "closure_table": {
+    "bytes": 5588,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\STAGE5K-OBS02-CLOSURE-TABLE.md",
+    "sha256": "76b3449b69a3a351ec1c20fe5d3a83df3524fe19185d00e8632756596eb7992d"
+  },
+  "counts": {
+    "A74_BLOCKED": 0,
+    "A74_FAIL": 0,
+    "A74_NOT_RUN": 74,
+    "A74_PASS": 0,
+    "B14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "C5": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "executed": 0,
+    "formal_signoff": "PENDING_NOT_SIGNED",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "git": {
+    "delta_file_paths_vs_freeze": [
+      "docs/phase1/runtime-candidate-6dea-official-v1-compatibility.md",
+      "docs/phase1/runtime-candidate-6dea-report.md",
+      "docs/phase1/runtime-candidate-stage5f-actor-report.md",
+      "docs/phase1/runtime-candidate-stage5g-boundaries-report.md",
+      "docs/phase1/runtime-candidate-stage5h-observation-report.md",
+      "docs/phase1/runtime-candidate-stage5i-observation-contract-report.md",
+      "docs/phase1/runtime-candidate-stage5j-observation-contract-report.md",
+      "docs/phase1/runtime-candidate-stage5k-observation-closure-report.md",
+      "runtime-delivery/DEPLOYMENT_ABI.md",
+      "runtime-delivery/build_delivery_draft.py",
+      "runtime-delivery/prepare_trust_deployment.py",
+      "runtime-tests/actor_fixture.py",
+      "runtime-tests/lock_child.py",
+      "runtime-tests/recovery_child.py",
+      "runtime-tests/test_actor_enrollment.py",
+      "runtime-tests/test_composition.py",
+      "runtime-tests/test_r2_runtime.py",
+      "runtime-tests/test_stage5g_boundaries.py",
+      "runtime-tests/test_stage5h_readonly_observation.py",
+      "runtime-tests/test_stage5j_observation_contract.py",
+      "runtime-tests/test_stage5k_observation_hardening.py",
+      "src/adbflow/auth.py",
+      "src/adbflow/cli.py",
+      "src/adbflow/contracts.py",
+      "src/adbflow/intents.py",
+      "src/adbflow/locking.py",
+      "src/adbflow/m7.py",
+      "src/adbflow/m7_actor.py",
+      "src/adbflow/m7_bootstrap.py",
+      "src/adbflow/m7_consumption_r2.py",
+      "src/adbflow/m7_deployment.py",
+      "src/adbflow/m7_fact_index.py",
+      "src/adbflow/m7_legacy.py",
+      "src/adbflow/m7_migration.py",
+      "src/adbflow/m7_migration_errors.py",
+      "src/adbflow/m7_migration_r2.py",
+      "src/adbflow/m7_native.py",
+      "src/adbflow/m7_observation.py",
+      "src/adbflow/m7_observation.schema.json",
+      "src/adbflow/m7_provision.py",
+      "src/adbflow/m7_readonly_observation.py",
+      "src/adbflow/m7_revisions.py",
+      "src/adbflow/m7_trust.py",
+      "src/adbflow/parsers.py",
+      "src/adbflow/redaction.py",
+      "src/adbflow/runtime_contract.py",
+      "src/adbflow/runtime_schema.py",
+      "src/adbflow/state.py",
+      "src/adbflow/transport.py",
+      "src/adbflow/workflow.py"
+    ],
+    "delta_files_vs_freeze": 50,
+    "diff_check_freeze_rc": 0,
+    "diff_check_parent_rc": 0,
+    "diff_stat_freeze": "50 files changed, 24058 insertions(+), 485 deletions(-)",
+    "diff_stat_parent": "16 files changed, 5223 insertions(+), 967 deletions(-)",
+    "direct_parent_is_ancestor": true,
+    "freeze_is_ancestor": true,
+    "observed_branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "observed_commit": "369634a83081755de8dfb0dc54f77ce79495a587",
+    "observed_parents": [
+      "f120463eb955a410d807091b4ed12dbb16dff891"
+    ],
+    "observed_tree": "2c77bd887935ff42e159eb3cfed3f2c8d878b25c",
+    "rejected_cfc_is_ancestor": false,
+    "rejected_parent_is_audit_only_ancestor": true,
+    "worktree_clean": true
+  },
+  "handoff": {
+    "bytes": 5202,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\STAGE5K-HANDOFF.md",
+    "sha256": "ce0e58d0469c31a2c46d5347103405e49414ee0e2a01c589a8b04f0d1284df64"
+  },
+  "import_closure": {
+    "all_equal": true,
+    "module_rows": [
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__init__.py",
+        "module": "adbflow",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__main__.py",
+        "module": "adbflow.__main__",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/auth.py",
+        "module": "adbflow.auth",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/certified.py",
+        "module": "adbflow.certified",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/cli.py",
+        "module": "adbflow.cli",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/clock.py",
+        "module": "adbflow.clock",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/contracts.py",
+        "module": "adbflow.contracts",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/intents.py",
+        "module": "adbflow.intents",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/locking.py",
+        "module": "adbflow.locking",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7.py",
+        "module": "adbflow.m7",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_actor.py",
+        "module": "adbflow.m7_actor",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_bootstrap.py",
+        "module": "adbflow.m7_bootstrap",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_consumption_r2.py",
+        "module": "adbflow.m7_consumption_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_deployment.py",
+        "module": "adbflow.m7_deployment",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_fact_index.py",
+        "module": "adbflow.m7_fact_index",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_legacy.py",
+        "module": "adbflow.m7_legacy",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration.py",
+        "module": "adbflow.m7_migration",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration_errors.py",
+        "module": "adbflow.m7_migration_errors",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration_r2.py",
+        "module": "adbflow.m7_migration_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_native.py",
+        "module": "adbflow.m7_native",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_observation.py",
+        "module": "adbflow.m7_observation",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_provision.py",
+        "module": "adbflow.m7_provision",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_readonly_observation.py",
+        "module": "adbflow.m7_readonly_observation",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_revisions.py",
+        "module": "adbflow.m7_revisions",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_trust.py",
+        "module": "adbflow.m7_trust",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/parsers.py",
+        "module": "adbflow.parsers",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/redaction.py",
+        "module": "adbflow.redaction",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_contract.py",
+        "module": "adbflow.runtime_contract",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_schema.py",
+        "module": "adbflow.runtime_schema",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/state.py",
+        "module": "adbflow.state",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/transport.py",
+        "module": "adbflow.transport",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/workflow.py",
+        "module": "adbflow.workflow",
+        "wheel_matches_manifest": true
+      }
+    ],
+    "row_count": 32
+  },
+  "kind": "QA_M7_V21_ITEM277_STAGE5K_PRELIMINARY_AUDIT",
+  "manifest": {
+    "bytes": 121109,
+    "candidate_commit": "369634a83081755de8dfb0dc54f77ce79495a587",
+    "delivery_id": "adbflow-r2-stage1-369634a",
+    "delivery_stage": "STAGE1_TENTATIVE_EXACT_MANIFEST",
+    "delivery_status": "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+    "manifest_schema_version": "1.0",
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\stage1-production-abi\\stage1-tentative-manifest.json",
+    "sha256": "ea074f7afe8fa176212c6d5691787de461cfe4650e0053a474e236570bf4b0a6",
+    "validate_manifest_errors": []
+  },
+  "member_hashes": {
+    "archive_member_sets_equal": true,
+    "bad_rows": [],
+    "bytes": 32046,
+    "rows": 113,
+    "sha256": "37e7d7c396dbfcb61f33ad5de05e9461d3dd42adc09458a5863964cdb9d00c67",
+    "unique": true
+  },
+  "obs01_assessment": {
+    "evidence": {
+      "bootstrap_inspect_forbidden_calls": [],
+      "migration_class_exposes_inspect_state": true,
+      "migration_inspect_calls": [
+        "_closed_rejection_record",
+        "exc.rejection_record",
+        "inspect_migration_read_only",
+        "self._observation_deployment_binding_digest",
+        "validate_migration_observation",
+        "validate_observation_rejection_record"
+      ],
+      "migration_inspect_forbidden_calls": [],
+      "observer_inspect_calls": [
+        "_closed_rejection_record",
+        "exc.rejection_record",
+        "inspect_migration_read_only",
+        "self._observation_deployment_binding_digest",
+        "validate_migration_observation",
+        "validate_observation_rejection_record"
+      ],
+      "readonly_fdopen_calls": [
+        "os.fdopen(descriptor, 'rb', closefd=True)"
+      ],
+      "readonly_imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "m7",
+        "os",
+        "pathlib",
+        "posixpath",
+        "re",
+        "runtime_schema",
+        "stat",
+        "state",
+        "typing"
+      ],
+      "readonly_mutating_or_authority_calls": [],
+      "readonly_os_open_calls": [
+        "os.open(root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | nofollow)",
+        "os.open(path, os.O_RDONLY | nofollow)"
+      ]
+    },
+    "runtime_os_no_write": "NOT_RUN_UNVERIFIED",
+    "status": "CLOSED_STATIC_STRUCTURAL"
+  },
+  "obs02_assessment": {
+    "clarification1": {
+      "bytes": 7500,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification.md",
+      "sha256": "dfa295f851cfb7664c7985772928d132437d91f23f907f4658cf5102dab172ec"
+    },
+    "clarification2": {
+      "bytes": 5530,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification-2.md",
+      "sha256": "f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270"
+    },
+    "contract_sha256": "261e72061c6a4a39e2da049f961204b2ca2f073cc5f9e9f6566686310c0b2388",
+    "ruling": {
+      "bytes": 8104,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-ruling.md",
+      "sha256": "3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767"
+    },
+    "runtime_os_observations": "NOT_RUN_UNVERIFIED",
+    "sections": {
+      "A_ADS": {
+        "confirmed": {
+          "actual_outcome_static": "ReadOnlyObservationError.rejection_record + observer return validate_observation_rejection_record",
+          "contract_policy": {
+            "ads_check_required": true,
+            "ads_rejection_code": "OBS_REJECT_ADS",
+            "alternate_data_stream_policy": "REJECT_ANY_ALTERNATE_DATA_STREAM",
+            "follow_links": false
+          },
+          "rejection_schema": "OBS_REJECT_ADS/PATH_VALIDATION, count>=1, DETECTED",
+          "success_schema_branches": "CLEAR/0 and NOT_APPLICABLE/null only; DETECTED has only rejection branch"
+        },
+        "mismatches": [],
+        "status": "CLOSED"
+      },
+      "B_root_binding": {
+        "confirmed": {
+          "candidate_domain": "adbflow.observation.root_binding.v1",
+          "candidate_formula_sha256_example": "afb99d698a38f84e30ba4c9276536798e05afb92f0192347bb0c652ef25d79d8",
+          "clarification2_formula_sha256_example": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5",
+          "compiled_deployment_fields": [
+            "registry",
+            "registry_raw",
+            "registry_id",
+            "registry_sha256",
+            "registry_byte_length",
+            "config_root",
+            "relative_path",
+            "deployment_binding_digest",
+            "source_binding_digest"
+          ],
+          "read_only_handle_open": true
+        },
+        "mismatches": [
+          {
+            "actual": "adbflow.observation.root_binding.v1",
+            "expected": "adbflow.m7.observation.root_binding.v1",
+            "finding": "exact domain string mismatch",
+            "pointer": "src/adbflow/m7_readonly_observation.py:_ROOT_BINDING_DOMAIN"
+          },
+          {
+            "actual": [
+              "adbflow.m7.observation.root_binding.v1",
+              "compiled_fixed_root_id",
+              "state_root_binding_digest",
+              "root_open_mode",
+              "root_volume_or_device_id",
+              "root_file_id_or_inode",
+              "root_file_type",
+              "root_reparse_or_alias_state"
+            ],
+            "expected": [
+              "adbflow.m7.observation.root_binding.v1",
+              "compiled_fixed_root_id",
+              "deployment_binding_digest",
+              "state_root_binding_digest",
+              "root_open_mode",
+              "root_volume_or_device_id",
+              "root_file_id_or_inode",
+              "root_file_type",
+              "root_reparse_or_alias_state"
+            ],
+            "finding": "formula omits required domain prefix/flat fields; uses nested root_handle_identity/domain JSON fields",
+            "pointer": "src/adbflow/m7_readonly_observation.py:_root_binding_digest_for"
+          },
+          {
+            "actual": [
+              "registry",
+              "registry_raw",
+              "registry_id",
+              "registry_sha256",
+              "registry_byte_length",
+              "config_root",
+              "relative_path",
+              "deployment_binding_digest",
+              "source_binding_digest"
+            ],
+            "expected": "compiled_fixed_root_id and expected root_binding_digest pinned in compiled deployment",
+            "finding": "no compiled expected root binding exists to compare against",
+            "pointer": "src/adbflow/m7_deployment.py:CompiledDeployment"
+          },
+          {
+            "actual": "def _root_binding_digest_for(\n    root_handle_identity: dict[str, Any], deployment_binding_digest: str,\n) -> str:\n    if type(deployment_binding_digest) is not str or _HEX64.fullmatch(deployment_binding_digest) is None:\n        raise ReadOnlyObservationError(\"observation deployment binding digest\")\n    material = canonical_v1_bytes({\n        \"domain\": _ROOT_BINDING_DOMAIN,\n        \"root_handle_identity\": root_handle_identity,\n        \"deployment_binding_digest\": deployment_binding_digest,\n    })\n    return hashlib.sha256(material).hexdigest()",
+            "expected": "recompute and compare to compiled expected root binding",
+            "finding": "implementation recomputes a self-consistent hash only; no expected compiled pin comparison",
+            "pointer": "src/adbflow/m7_readonly_observation.py:bind_root/verify_root_binding"
+          },
+          {
+            "actual": {
+              "candidate_formula": "afb99d698a38f84e30ba4c9276536798e05afb92f0192347bb0c652ef25d79d8",
+              "expected": "8b21e16291911f945c3132d3350cade3db513305fa6fe82b0692f579318454e5"
+            },
+            "expected": "sha256(ASCII(domain)+0x00+canonical_v1_bytes(exact flat 9-field object))",
+            "finding": "synthetic formula outputs differ; exact field set/domain separation fail",
+            "pointer": "independent formula vector"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "C_read_lifecycle": {
+        "confirmed": {
+          "events": [
+            "OBS_QUERY_STARTED",
+            "OBS_BEFORE_LSTAT",
+            "OBS_OPEN_READ_ONLY",
+            "OBS_HANDLE_IDENTITY_VERIFIED",
+            "OBS_READ",
+            "OBS_AFTER_LSTAT",
+            "OBS_IDENTITY_COMPARED",
+            "OBS_CLOSE_HANDLE",
+            "OBS_CLOSE_VERIFIED",
+            "OBS_QUERY_COMPLETED"
+          ],
+          "flags": {
+            "after_lstat_after_read": true,
+            "after_lstat_required": true,
+            "before_after_lstat_identity_equal": true,
+            "before_lstat_before_open": true,
+            "before_lstat_required": true,
+            "close_after_read_and_after_lstat": true,
+            "close_handle_identity_verified": true,
+            "close_verification_required": true,
+            "handle_identity_before_read": true,
+            "handle_identity_check_required": true,
+            "handle_identity_equals_lstat_identity": true,
+            "no_read_after_close": true,
+            "open_mode": "READ_ONLY_NO_FOLLOW"
+          },
+          "identity": [
+            "root_binding_digest",
+            "volume_or_device_id",
+            "file_id_or_inode",
+            "file_type",
+            "size_bytes",
+            "link_count",
+            "reparse_or_alias_state"
+          ],
+          "static_stream_hold": true
+        },
+        "mismatches": [],
+        "status": "CLOSED"
+      },
+      "D_rejection": {
+        "confirmed": {
+          "actual_outcome_static": "structured closed record returned by inspect_state catch path",
+          "code_stage_map": {
+            "OBS_REJECT_ACL_NOT_OWNER_ONLY": "BEFORE_OPEN",
+            "OBS_REJECT_ADS": "PATH_VALIDATION",
+            "OBS_REJECT_AFTER_KILL_ORDERING": "AFTER_KILL_ORDER",
+            "OBS_REJECT_BEFORE_AFTER_MISMATCH": "IDENTITY_COMPARE",
+            "OBS_REJECT_CLOSE_UNVERIFIED": "CLOSE",
+            "OBS_REJECT_CORRUPT": "READ",
+            "OBS_REJECT_HANDLE_IDENTITY_MISMATCH": "HANDLE_IDENTITY",
+            "OBS_REJECT_IDENTITY_MISMATCH": "AFTER_LSTAT",
+            "OBS_REJECT_MISSING": "BEFORE_OPEN",
+            "OBS_REJECT_OPEN_FAILED": "OPEN",
+            "OBS_REJECT_PARTIAL": "READ",
+            "OBS_REJECT_READ_FAILED": "READ",
+            "OBS_REJECT_REPARSE_OR_LINK": "PATH_VALIDATION",
+            "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE": "PATH_VALIDATION",
+            "OBS_REJECT_UNSUPPORTED_PLATFORM": "PATH_VALIDATION",
+            "OBS_REJECT_WAIT_REAP_NOT_COMPLETED": "WAIT_REAP"
+          },
+          "manual_validator_nonads_ads_field_bug": true,
+          "rejection_schema_branches": 16
+        },
+        "mismatches": [
+          {
+            "actual": {
+              "manual_validator_static_accepts_ads_keys_for_any_code": true,
+              "schema_non_ads_additionalProperties": false,
+              "schema_non_ads_ads_keys": [],
+              "synthetic_record": {
+                "ads_check_status": "CLEAR",
+                "alternate_stream_count": -1,
+                "public_message_redacted": true,
+                "record_type": "read_only_observation_rejection",
+                "rejection_code": "OBS_REJECT_CORRUPT",
+                "rejection_detail": "OBS_DETAIL_CORRUPT_EVIDENCE",
+                "rejection_stage": "READ",
+                "schema_version": "1.2",
+                "side_effects_applied": false
+              }
+            },
+            "expected": "reject ADS result keys unless rejection_code=OBS_REJECT_ADS",
+            "finding": "handwritten validator and JSON Schema disagree; schema inner non-ADS branches have additionalProperties=false and cannot accept ADS result keys",
+            "pointer": "src/adbflow/m7_observation.py:validate_observation_rejection_record"
+          }
+        ],
+        "status": "OPEN"
+      },
+      "E_wait_reap": {
+        "confirmed": {
+          "active_forbidden_field_hits": {},
+          "historical_tests_negative_hits": "runtime-tests/test_stage5h/5j/5k only; not contract/schema/validator/current report",
+          "ordered_events": [
+            "OBS_BEFORE_EXTERNAL_KILL",
+            "OBS_EXTERNAL_KILL_SENT",
+            "OBS_WAIT_REAP_COMPLETED",
+            "OBS_POST_KILL_TERMINATION_VERIFIED",
+            "OBS_POST_KILL_BEFORE_QUERY",
+            "OBS_QUERY_STARTED",
+            "OBS_BEFORE_LSTAT",
+            "OBS_OPEN_READ_ONLY",
+            "OBS_HANDLE_IDENTITY_VERIFIED",
+            "OBS_READ",
+            "OBS_AFTER_LSTAT",
+            "OBS_IDENTITY_COMPARED",
+            "OBS_CLOSE_HANDLE",
+            "OBS_CLOSE_VERIFIED",
+            "OBS_QUERY_COMPLETED",
+            "OBS_AFTER_QUERY_IDENTITY_COMPARED"
+          ],
+          "required_values": {
+            "candidate_runs_kill": false,
+            "external_kill_actor": "INDEPENDENT_QA_OS_PROCESS",
+            "post_kill_termination_observed": true,
+            "wait_reap_completed": true,
+            "wait_reap_event": "OBS_WAIT_REAP_COMPLETED",
+            "wait_reap_required": true,
+            "wait_reap_result": [
+              "REAPED_TERMINATED",
+              "REAPED_ALREADY_TERMINATED"
+            ]
+          }
+        },
+        "mismatches": [],
+        "status": "CLOSED"
+      },
+      "F_whole_schema": {
+        "confirmed": {
+          "contract_matches_own_schema": true,
+          "contract_version": "1.2",
+          "top_oneOf": [
+            "#/$defs/bootstrap_disposition_observation",
+            "#/$defs/legacy_migration_observation",
+            "#/$defs/read_only_rejection_record"
+          ],
+          "typed_object_violations": []
+        },
+        "mismatches": [
+          {
+            "actual": false,
+            "expected": "handwritten validator and JSON Schema agree",
+            "finding": "non-ADS rejection with ADS fields accepted only by handwritten validator",
+            "pointer": "validator/schema parity"
+          },
+          {
+            "actual": [
+              "B_root_binding",
+              "D_rejection"
+            ],
+            "expected": "exact Contract 1.2 complete implementation",
+            "finding": "overall OBS-02 cannot close while any exact residual remains",
+            "pointer": "/x-adbflow-observation-contract"
+          }
+        ],
+        "status": "OPEN"
+      }
+    },
+    "source_evidence": {
+      "m7_bootstrap.py": {
+        "def inspect_state": [
+          644
+        ],
+        "validate_observation_rejection_record": [
+          24,
+          659
+        ]
+      },
+      "m7_deployment.py": {
+        "class CompiledDeployment": [
+          44
+        ],
+        "compiled_config_root": [
+          38,
+          117
+        ],
+        "deployment_binding_digest": [
+          16,
+          54,
+          147,
+          161
+        ]
+      },
+      "m7_migration_r2.py": {
+        "def inspect_state": [
+          956
+        ],
+        "validate_observation_rejection_record": [
+          31,
+          971
+        ]
+      },
+      "m7_observation.py": {
+        "_REJECTION_STAGE_BY_CODE =": [
+          195
+        ],
+        "def _closed_rejection_record": [
+          490
+        ],
+        "def inspect_state": [
+          804
+        ],
+        "def validate_after_kill_observation": [
+          508
+        ],
+        "def validate_after_kill_ordering": [
+          321
+        ],
+        "def validate_observation_rejection_record": [
+          449
+        ]
+      },
+      "m7_readonly_observation.py": {
+        "def _read_root_handle_identity": [
+          272
+        ],
+        "def _root_binding_digest_for": [
+          326
+        ],
+        "def bind_root": [
+          376,
+          538
+        ],
+        "def verify_root_binding": [
+          391
+        ],
+        "if not stream.closed:": [
+          516,
+          524
+        ],
+        "observation file alternate stream": [
+          214
+        ],
+        "validate_observation_rejection_record": []
+      }
+    },
+    "status": "OPEN"
+  },
+  "protected": {
+    "all_equal": true,
+    "count": 55,
+    "mismatches": []
+  },
+  "protected_abi": {
+    "count": 3,
+    "entries": [
+      {
+        "entry_id": "VIRGIN_KEY_PROVISIONING_V1",
+        "module": "adbflow.m7_provision",
+        "symbol_or_command": "ProtectedVirginKeyProvisioning.provision/recover"
+      },
+      {
+        "entry_id": "KEY_FREE_LEGACY_BOOTSTRAP",
+        "module": "adbflow.m7_bootstrap",
+        "symbol_or_command": "KeyFreeBootstrapDisposition.dispose/resume/rollback/inspect_state"
+      },
+      {
+        "entry_id": "LEGACY_MIGRATION_READ_ONLY_OBSERVATION",
+        "module": "adbflow.m7_observation",
+        "symbol_or_command": "LegacyMigrationReadOnlyObserver.inspect_state"
+      }
+    ],
+    "internal_only_ids_absent": true
+  },
+  "qa_gate": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding": "NOT_BOUND",
+    "atomic_publish_call": true,
+    "checks": [
+      {
+        "id": "FREEZE_OBJECT_AND_TAG_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+        "status": "PASS"
+      },
+      {
+        "id": "ANCESTRY_AND_NO_CFC_ABSORPTION",
+        "status": "PASS"
+      },
+      {
+        "id": "FROZEN_BLOB_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "DELTA_FILE_LIST_AND_DIFF",
+        "status": "PASS"
+      },
+      {
+        "id": "ARCHIVE_REPRODUCTION_TAR_ZIP",
+        "status": "PASS"
+      },
+      {
+        "id": "MEMBER_HASHES_AND_SAFE_UNPACK",
+        "status": "PASS"
+      },
+      {
+        "id": "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "QA_ADAPTER_BINDING",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "A74_NOT_RUN_AT_PREFLIGHT",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
+        "status": "NOT_RUN"
+      }
+    ],
+    "contained": true,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "disjoint": true,
+    "execution_ready": false,
+    "no_staging_residue": true,
+    "old_reversed_replace_absent": true,
+    "protected_roots": [
+      "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\qa\\m7_v21\\.runtime-tmp\\item277-isolated\\repo",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\stage1-production-abi",
+      "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence"
+    ],
+    "qa_head": "118447d0843ece554da220a730dc84abeb82e23b",
+    "readiness_status": "NOT_READY",
+    "record_bytes": 8349,
+    "record_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item277-stage5k-369634a8-preflight.json",
+    "record_schema_errors": [],
+    "record_sha256": "89e1fe045b0c40fb9b8661ad85ea10f67760a8e81c86ff7ec54d2ab7c8198804",
+    "resolved_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item277-stage5k-369634a8-preflight.json",
+    "runtime_execution_performed": false,
+    "staging_residue": [],
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "recorded_date": "2026-12-31",
+  "residual_findings": [
+    {
+      "action": "Replace root binding with the exact clarification2 formula and compiled expected pin check; make handwritten rejection validation exactly match the closed schema for every non-ADS branch; then submit a new exact Stage1 candidate for QA re-review.",
+      "evidence": "docs/qa/m7-v21/evidence/item277-stage5k-independent-audit.json obs02_assessment.sections",
+      "finding": "Stage5k closes A/C/E at schema/static surface, but B still computes a non-exact root_binding_digest (wrong domain/nested fields, missing compiled_fixed_root_id/state_root_binding_digest and no expected compiled pin comparison), and handwritten validate_observation_rejection_record accepts ADS result keys on non-ADS rejection records while JSON Schema rejects them.",
+      "id": "ITEM277-OBS-02_REMAINS_OPEN",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 plus exact clarification1/2 verbatim and submit new exact Stage1 candidate.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; clarification2 SHA f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270",
+      "finding": "Exact field/formula/validator mismatches are enumerated at pointer-level in obs02_assessment.sections.B_root_binding.mismatches.",
+      "id": "ITEM277-OBS-02-B_ROOT_BINDING",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 plus exact clarification1/2 verbatim and submit new exact Stage1 candidate.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; clarification2 SHA f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270",
+      "finding": "Exact field/formula/validator mismatches are enumerated at pointer-level in obs02_assessment.sections.D_rejection.mismatches.",
+      "id": "ITEM277-OBS-02-D_REJECTION",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    },
+    {
+      "action": "Align to Architecture Contract 1.2 plus exact clarification1/2 verbatim and submit new exact Stage1 candidate.",
+      "evidence": "src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; clarification2 SHA f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270",
+      "finding": "Exact field/formula/validator mismatches are enumerated at pointer-level in obs02_assessment.sections.F_whole_schema.mismatches.",
+      "id": "ITEM277-OBS-02-F_WHOLE_SCHEMA",
+      "severity": "P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT"
+    }
+  ],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "scope": "QA_READ_ONLY_STATIC_AND_GATE_NO_RUNTIME",
+  "stage1_report": {
+    "bytes": 12856,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\stage1-production-abi\\STAGE1_PRELIMINARY_ABI_REPORT.md",
+    "sha256": "4393a4becde085b211a8f403e5e331f20d7d0b24a085d0b6de312055d850a3a6"
+  },
+  "static_ast": {
+    "actor_fixture_only_hits": [],
+    "actor_has_ActorMaterial": false,
+    "actor_init": "self, state: SecureStateRoot",
+    "bootstrap_inspect_calls": [
+      "_closed_rejection_record",
+      "exc.rejection_record",
+      "inspect_bootstrap_read_only",
+      "self._observation_deployment_binding_digest",
+      "validate_bootstrap_observation",
+      "validate_observation_rejection_record"
+    ],
+    "bootstrap_inspect_forbidden_calls": [],
+    "compiled_dataclass_decorators": [
+      "dataclass(frozen=True, slots=True)"
+    ],
+    "deployment_functions": [
+      "compiled_config_root",
+      "_read_fixed_registry_raw",
+      "load_compiled_deployment"
+    ],
+    "loader_signature": "",
+    "migration_class_exposes_inspect_state": true,
+    "migration_inspect_calls": [
+      "_closed_rejection_record",
+      "exc.rejection_record",
+      "inspect_migration_read_only",
+      "self._observation_deployment_binding_digest",
+      "validate_migration_observation",
+      "validate_observation_rejection_record"
+    ],
+    "migration_inspect_forbidden_calls": [],
+    "mutable_CONFIG_ROOT_assignment": false,
+    "observation_contract": {
+      "ads_rejection": {
+        "ads_check_required": true,
+        "ads_rejection_code": "OBS_REJECT_ADS",
+        "alternate_data_stream_policy": "REJECT_ANY_ALTERNATE_DATA_STREAM",
+        "follow_links": false
+      },
+      "after_kill_ordering": {
+        "candidate_runs_kill": false,
+        "external_kill_actor": "INDEPENDENT_QA_OS_PROCESS",
+        "identity_compare_fields": [
+          "root_binding_digest",
+          "volume_or_device_id",
+          "file_id_or_inode",
+          "file_type",
+          "size_bytes",
+          "link_count",
+          "reparse_or_alias_state"
+        ],
+        "ordered_events": [
+          "OBS_BEFORE_EXTERNAL_KILL",
+          "OBS_EXTERNAL_KILL_SENT",
+          "OBS_WAIT_REAP_COMPLETED",
+          "OBS_POST_KILL_TERMINATION_VERIFIED",
+          "OBS_POST_KILL_BEFORE_QUERY",
+          "OBS_QUERY_STARTED",
+          "OBS_BEFORE_LSTAT",
+          "OBS_OPEN_READ_ONLY",
+          "OBS_HANDLE_IDENTITY_VERIFIED",
+          "OBS_READ",
+          "OBS_AFTER_LSTAT",
+          "OBS_IDENTITY_COMPARED",
+          "OBS_CLOSE_HANDLE",
+          "OBS_CLOSE_VERIFIED",
+          "OBS_QUERY_COMPLETED",
+          "OBS_AFTER_QUERY_IDENTITY_COMPARED"
+        ],
+        "post_kill_termination_observed": true,
+        "query_is_recovery": false,
+        "query_may_repair": false,
+        "required_relation": "OBS_BEFORE_EXTERNAL_KILL -> OBS_EXTERNAL_KILL_SENT -> OBS_WAIT_REAP_COMPLETED -> OBS_POST_KILL_TERMINATION_VERIFIED -> OBS_POST_KILL_BEFORE_QUERY -> OBS_QUERY_STARTED -> OBS_BEFORE_LSTAT -> OBS_OPEN_READ_ONLY -> OBS_HANDLE_IDENTITY_VERIFIED -> OBS_READ -> OBS_AFTER_LSTAT -> OBS_IDENTITY_COMPARED -> OBS_CLOSE_HANDLE -> OBS_CLOSE_VERIFIED -> OBS_QUERY_COMPLETED -> OBS_AFTER_QUERY_IDENTITY_COMPARED",
+        "strict_precedence": true,
+        "wait_reap_completed": true,
+        "wait_reap_event": "OBS_WAIT_REAP_COMPLETED",
+        "wait_reap_required": true,
+        "wait_reap_result": [
+          "REAPED_TERMINATED",
+          "REAPED_ALREADY_TERMINATED"
+        ]
+      },
+      "closed_rejection_codes": {
+        "code_stage_map": {
+          "OBS_REJECT_ACL_NOT_OWNER_ONLY": "BEFORE_OPEN",
+          "OBS_REJECT_ADS": "PATH_VALIDATION",
+          "OBS_REJECT_AFTER_KILL_ORDERING": "AFTER_KILL_ORDER",
+          "OBS_REJECT_BEFORE_AFTER_MISMATCH": "IDENTITY_COMPARE",
+          "OBS_REJECT_CLOSE_UNVERIFIED": "CLOSE",
+          "OBS_REJECT_CORRUPT": "READ",
+          "OBS_REJECT_HANDLE_IDENTITY_MISMATCH": "HANDLE_IDENTITY",
+          "OBS_REJECT_IDENTITY_MISMATCH": "AFTER_LSTAT",
+          "OBS_REJECT_MISSING": "BEFORE_OPEN",
+          "OBS_REJECT_OPEN_FAILED": "OPEN",
+          "OBS_REJECT_PARTIAL": "READ",
+          "OBS_REJECT_READ_FAILED": "READ",
+          "OBS_REJECT_REPARSE_OR_LINK": "PATH_VALIDATION",
+          "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE": "PATH_VALIDATION",
+          "OBS_REJECT_UNSUPPORTED_PLATFORM": "PATH_VALIDATION",
+          "OBS_REJECT_WAIT_REAP_NOT_COMPLETED": "WAIT_REAP"
+        },
+        "codes": [
+          "OBS_REJECT_MISSING",
+          "OBS_REJECT_PARTIAL",
+          "OBS_REJECT_CORRUPT",
+          "OBS_REJECT_OPEN_FAILED",
+          "OBS_REJECT_READ_FAILED",
+          "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+          "OBS_REJECT_REPARSE_OR_LINK",
+          "OBS_REJECT_ADS",
+          "OBS_REJECT_ACL_NOT_OWNER_ONLY",
+          "OBS_REJECT_IDENTITY_MISMATCH",
+          "OBS_REJECT_HANDLE_IDENTITY_MISMATCH",
+          "OBS_REJECT_BEFORE_AFTER_MISMATCH",
+          "OBS_REJECT_CLOSE_UNVERIFIED",
+          "OBS_REJECT_AFTER_KILL_ORDERING",
+          "OBS_REJECT_WAIT_REAP_NOT_COMPLETED",
+          "OBS_REJECT_UNSUPPORTED_PLATFORM"
+        ],
+        "contract_version": "1.2",
+        "failure_behavior": "FAIL_CLOSED_NO_CREATE_NO_WRITE_NO_REPAIR",
+        "record_type": "closed_read_only_rejection_code_enum",
+        "rejection_record_schema_ref": "#/$defs/read_only_rejection_record",
+        "stages": [
+          "PATH_VALIDATION",
+          "BEFORE_OPEN",
+          "OPEN",
+          "HANDLE_IDENTITY",
+          "READ",
+          "AFTER_LSTAT",
+          "IDENTITY_COMPARE",
+          "CLOSE",
+          "WAIT_REAP",
+          "AFTER_KILL_ORDER"
+        ],
+        "unknown_code_allowed": false
+      },
+      "contract_version": "1.2",
+      "dto_contract": {
+        "bootstrap_fields": [
+          "active_legacy_present",
+          "actor_kind",
+          "ads_check_status",
+          "alternate_stream_count",
+          "artifacts",
+          "intent_id",
+          "journal_id",
+          "observation_kind",
+          "phase",
+          "planned_new_outputs",
+          "planned_old_outputs",
+          "previous_journal_pin_sha256",
+          "qa_harness_ref",
+          "registry_id",
+          "registry_sha256",
+          "revision",
+          "rollback_step",
+          "schema_version",
+          "terminal"
+        ],
+        "migration_fields": [
+          "actor_kind",
+          "ads_check_status",
+          "alternate_stream_count",
+          "artifacts",
+          "consumption_binding_state",
+          "consumption_byte_length",
+          "consumption_present",
+          "consumption_sha256",
+          "intent_id",
+          "journal_id",
+          "legacy_active_present",
+          "migration_fact_id",
+          "observation_kind",
+          "phase",
+          "planned_new_outputs",
+          "planned_old_outputs",
+          "previous_journal_pin_sha256",
+          "qa_harness_ref",
+          "registry_id",
+          "registry_sha256",
+          "revision",
+          "rollback_step",
+          "schema_version",
+          "terminal"
+        ],
+        "versions": {
+          "bootstrap": "1.2",
+          "migration": "1.2"
+        }
+      },
+      "external_read_only_path": {
+        "allowed_inputs": [
+          "intent_id",
+          "now"
+        ],
+        "corrupt_state": "FAIL_CLOSED_WITHOUT_CREATE_OR_REPAIR",
+        "forbidden_inputs": [
+          "path",
+          "state_root",
+          "actor",
+          "task",
+          "anchor",
+          "registry",
+          "authorization",
+          "lock",
+          "callback"
+        ],
+        "forbidden_side_effects": [
+          "lock_acquire",
+          "file_create",
+          "file_write",
+          "file_rename",
+          "file_delete",
+          "journal_append",
+          "repair",
+          "auto_recovery",
+          "subprocess"
+        ],
+        "guarantees": {
+          "auto_recovery": false,
+          "file_create": false,
+          "file_delete": false,
+          "file_rename": false,
+          "file_write": false,
+          "journal_append": false,
+          "lock_acquire": false,
+          "qa_snapshot_identity_unchanged": true,
+          "repair": false,
+          "subprocess": false
+        },
+        "missing_state": "FAIL_CLOSED_WITHOUT_CREATE_OR_REPAIR",
+        "redaction": [
+          "no raw K",
+          "no private output_ref path",
+          "no device_ref"
+        ],
+        "result_validation": "validate against one closed oneOf branch; extra keys are forbidden"
+      },
+      "read_lifecycle": {
+        "after_lstat_after_read": true,
+        "after_lstat_required": true,
+        "before_after_lstat_identity_equal": true,
+        "before_lstat_before_open": true,
+        "before_lstat_required": true,
+        "close_after_read_and_after_lstat": true,
+        "close_handle_identity_verified": true,
+        "close_verification_required": true,
+        "handle_identity_before_read": true,
+        "handle_identity_check_required": true,
+        "handle_identity_equals_lstat_identity": true,
+        "lstat_identity_fields": [
+          "root_binding_digest",
+          "volume_or_device_id",
+          "file_id_or_inode",
+          "file_type",
+          "size_bytes",
+          "link_count",
+          "reparse_or_alias_state"
+        ],
+        "no_read_after_close": true,
+        "open_mode": "READ_ONLY_NO_FOLLOW",
+        "ordered_events": [
+          "OBS_QUERY_STARTED",
+          "OBS_BEFORE_LSTAT",
+          "OBS_OPEN_READ_ONLY",
+          "OBS_HANDLE_IDENTITY_VERIFIED",
+          "OBS_READ",
+          "OBS_AFTER_LSTAT",
+          "OBS_IDENTITY_COMPARED",
+          "OBS_CLOSE_HANDLE",
+          "OBS_CLOSE_VERIFIED",
+          "OBS_QUERY_COMPLETED"
+        ],
+        "required_relation": "OBS_QUERY_STARTED -> OBS_BEFORE_LSTAT -> OBS_OPEN_READ_ONLY -> OBS_HANDLE_IDENTITY_VERIFIED -> OBS_READ -> OBS_AFTER_LSTAT -> OBS_IDENTITY_COMPARED -> OBS_CLOSE_HANDLE -> OBS_CLOSE_VERIFIED -> OBS_QUERY_COMPLETED"
+      },
+      "read_open_flags": {
+        "posix": {
+          "api": "os.open",
+          "creation_symbol": "EXISTING_ONLY",
+          "follow_links": false,
+          "no_follow_mechanism": "O_NOFOLLOW_SYMLINK_REJECTION",
+          "open_flag_symbols": [
+            "O_RDONLY",
+            "O_NOFOLLOW"
+          ],
+          "open_flags_expression": "os.O_RDONLY | os.O_NOFOLLOW",
+          "platform": "POSIX_O_NOFOLLOW",
+          "python_o_nofollow_required": true,
+          "python_o_nofollow_used": true,
+          "readonly_symbol": "O_RDONLY",
+          "readonly_value": 0,
+          "share_symbols": []
+        },
+        "runtime_selector": "WINDOWS_CREATE_FILE_W_IF_OS_NAME_NT_ELSE_POSIX_O_NOFOLLOW",
+        "windows": {
+          "access_symbol": "GENERIC_READ",
+          "access_value": 2147483648,
+          "api": "CreateFileW",
+          "creation_symbol": "OPEN_EXISTING",
+          "creation_value": 3,
+          "follow_links": false,
+          "no_follow_mechanism": "OPEN_REPARSE_POINT_HANDLE_ATTRIBUTE_REJECTION",
+          "open_flag_symbols": [
+            "FILE_FLAG_OPEN_REPARSE_POINT"
+          ],
+          "open_flag_value": 2097152,
+          "open_flags_expression": "CreateFileW(GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT)",
+          "platform": "WINDOWS_CREATE_FILE_W",
+          "python_o_nofollow_required": false,
+          "python_o_nofollow_used": false,
+          "readonly_symbol": "O_RDONLY",
+          "readonly_value": 0,
+          "share_symbols": [
+            "FILE_SHARE_READ"
+          ],
+          "share_value": 1
+        }
+      },
+      "roles": {
+        "EXTERNAL_OS_OBSERVER": "May observe OS process/ACL/handle facts outside the candidate but must not alter protected state to make observation succeed.",
+        "QA_STAGE3_READ_ONLY_OBSERVER": "May snapshot the disposable root before and after the query, compare path/type/mode/size/SHA-256 trees and validate the returned DTO; it is never a write/repair/recovery capability.",
+        "QUERY_CALLER": "May call only inspect_state(intent_id, *, now) on a QA-owned disposable state root through the declared Python ABI; no path, authority, lock or callback input."
+      },
+      "root_confinement": {
+        "path_policy": {
+          "allow_absolute": false,
+          "allow_ads_component": false,
+          "allow_dotdot": false,
+          "allow_drive_relative": false,
+          "allow_empty_segment": false,
+          "allow_reparse_ancestor": false,
+          "allow_symlink": false,
+          "allow_trailing_separator": false,
+          "allow_unc": false,
+          "max_segments": 8,
+          "normalize_before_check": true,
+          "path_kind": "RELATIVE_CANONICAL",
+          "segment_separator": "POSIX_SLASH_ONLY"
+        },
+        "rejection_code": "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+        "rejection_stage": "PATH_VALIDATION",
+        "root_binding_digest": "T_HEX64_RECOMPUTED_FROM_PROTECTED_ROOT_AND_COMPILED_DEPLOYMENT_NOT_CALLER",
+        "root_confinement_mode": "STRICT_FIXED_ROOT_NO_ESCAPE",
+        "root_confinement_required": true
+      }
+    },
+    "observer_inspect_calls": [
+      "_closed_rejection_record",
+      "exc.rejection_record",
+      "inspect_migration_read_only",
+      "self._observation_deployment_binding_digest",
+      "validate_migration_observation",
+      "validate_observation_rejection_record"
+    ],
+    "observer_methods": [
+      "__init__",
+      "_observation_deployment_binding_digest",
+      "_resolve_observation_contexts",
+      "inspect_state"
+    ],
+    "readonly_calls": [
+      "(json.dumps(record, ensure_ascii=True, sort_keys=True, separators=(',', ':')) + '\\n').encode",
+      "Path",
+      "ReadOnlyObservationError",
+      "ReadOnlyRevision",
+      "ReadOnlyStateFs",
+      "StateSecurityError",
+      "UUID4.fullmatch",
+      "_HEX64.fullmatch",
+      "_NAME.fullmatch",
+      "_WINDOWS_KERNEL32.CloseHandle",
+      "_WINDOWS_KERNEL32.CreateFileW",
+      "_artifact_status",
+      "_assert_directory",
+      "_assert_file",
+      "_backup_manifest_bytes",
+      "_check_authorization",
+      "_check_context",
+      "_check_invariants",
+      "_classify_observation_error",
+      "_expected_migration_evidence",
+      "_find_active_90c",
+      "_find_journal",
+      "_identity_from_lstat_signature",
+      "_identity_from_stat",
+      "_json_object",
+      "_latest_revision",
+      "_load_chain",
+      "_observation_pins",
+      "_open_readonly_stream",
+      "_read_pin",
+      "_read_root_handle_identity",
+      "_revision_ref",
+      "_root_binding_digest_for",
+      "_stable_uuid",
+      "_stamp",
+      "_validate_90c",
+      "_validate_present_json",
+      "_verify_key",
+      "_windows_alternate_stream_count",
+      "_windows_dacl_is_strict",
+      "_windows_handle_information",
+      "_windows_sid",
+      "ads_observation_result",
+      "any",
+      "b'\\x00'.join",
+      "bytearray",
+      "canonical_v1_bytes",
+      "commitment.get",
+      "dataclass",
+      "definition_valid",
+      "domain.encode",
+      "f'adbflow.journal.revision.v1\\x00{journal_kind}\\x00{journal_id}\\x00{revision}\\x00{previous_raw_sha}'.encode",
+      "first.get",
+      "first['prepared_device_ref_pointer_ref'].endswith",
+      "fs.bind_root",
+      "fs.is_directory",
+      "fs.list_names",
+      "fs.read",
+      "fs.verify_root_binding",
+      "getattr",
+      "hashlib.sha256",
+      "hashlib.sha256(auth_raw).hexdigest",
+      "hashlib.sha256(backup_manifest_raw).hexdigest",
+      "hashlib.sha256(canonical_v1_bytes(previous_pin)).hexdigest",
+      "hashlib.sha256(consumption_observed).hexdigest",
+      "hashlib.sha256(consumption_raw).hexdigest",
+      "hashlib.sha256(domain.encode('ascii') + b'\\x00' + b'\\x00'.join((part.encode('ascii') for part in parts))).digest",
+      "hashlib.sha256(evidence_raw).hexdigest",
+      "hashlib.sha256(f'adbflow.journal.revision.v1\\x00{journal_kind}\\x00{journal_id}\\x00{revision}\\x00{previous_raw_sha}'.encode('ascii')).hexdigest",
+      "hashlib.sha256(material).hexdigest",
+      "hashlib.sha256(previous.pin_raw).hexdigest",
+      "hashlib.sha256(previous.raw).hexdigest",
+      "hashlib.sha256(raw).hexdigest",
+      "hashlib.sha256(raw_original).hexdigest",
+      "hashlib.sha256(source_raw).hexdigest",
+      "hmac.compare_digest",
+      "installation_binding_digest",
+      "int",
+      "isinstance",
+      "json.dumps",
+      "json.loads",
+      "key_commitment",
+      "latest_pin.get",
+      "len",
+      "list",
+      "match.group",
+      "matches.append",
+      "max",
+      "msvcrt.open_osfhandle",
+      "name.endswith",
+      "name.startswith",
+      "os.close",
+      "os.fdopen",
+      "os.fstat",
+      "os.lstat",
+      "os.open",
+      "os.scandir",
+      "parse_rfc3339",
+      "part.encode",
+      "pin.get",
+      "posixpath.normpath",
+      "range",
+      "raw.decode",
+      "raw.hex",
+      "re.compile",
+      "re.fullmatch",
+      "record.get",
+      "relative.split",
+      "relative.startswith",
+      "resolve_context",
+      "resolve_contexts",
+      "revisions.append",
+      "row.record.get",
+      "rows.append",
+      "rows[-1].record.get",
+      "self._directory_path",
+      "self._fs.bind_root",
+      "self._fs.read",
+      "self._parts",
+      "self._require_root_binding",
+      "sorted",
+      "stat.S_ISDIR",
+      "stat.S_ISLNK",
+      "stat.S_ISREG",
+      "state_root_binding_digest",
+      "str",
+      "stream.close",
+      "stream.fileno",
+      "stream.read",
+      "super",
+      "super().__init__",
+      "timedelta",
+      "tuple",
+      "type",
+      "utc_now",
+      "utc_now(value).isoformat",
+      "utc_now(value).isoformat(timespec='microseconds').replace",
+      "validate_key_material",
+      "value.get"
+    ],
+    "readonly_fdopen_calls": [
+      "os.fdopen(descriptor, 'rb', closefd=True)"
+    ],
+    "readonly_imports": [
+      "__future__",
+      "dataclasses",
+      "datetime",
+      "hashlib",
+      "hmac",
+      "json",
+      "m7",
+      "os",
+      "pathlib",
+      "posixpath",
+      "re",
+      "runtime_schema",
+      "stat",
+      "state",
+      "typing"
+    ],
+    "readonly_mutating_or_authority_calls": [],
+    "readonly_os_open_calls": [
+      "os.open(root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | nofollow)",
+      "os.open(path, os.O_RDONLY | nofollow)"
+    ],
+    "schema_contract_flags": {
+      "OR_RDONLY": true,
+      "ads_or_alternate_stream": true,
+      "after_kill_ordering_present": true,
+      "contract_closed_keys": false,
+      "forbidden_side_effects_and_redaction": true,
+      "no_follow": true,
+      "open_read_close_invariants": false,
+      "path_escape_rejection": true,
+      "rejection_codes": true,
+      "reparse_rejection": true,
+      "root_confined": false,
+      "version_1_2": false,
+      "wait_or_reap_explicit": true
+    },
+    "service_init": "self, *, clock: Clock, state_root: SecureStateRoot, certified: CertifiedMatrix, cancel: CancelToken",
+    "service_init_calls": [
+      "AuthorizationStore",
+      "CanonicalLockManager",
+      "InstallationIdentity",
+      "IntentStore",
+      "fixed_diagnostics",
+      "production_transport"
+    ],
+    "transport_attribute_writes_to_pin_fields": [],
+    "transport_immutable_setattr": true,
+    "transport_init": "self, *, clock: Clock | None=None",
+    "transport_properties": [
+      "_clock",
+      "_program",
+      "_leading_args",
+      "_required_hash"
+    ],
+    "transport_slots": [
+      "__clock"
+    ]
+  },
+  "wheel": {
+    "bytes": 358963,
+    "crc_testzip": null,
+    "encrypted": false,
+    "extra_py": [],
+    "helper_members": [],
+    "manifest_match": true,
+    "member_count": 40,
+    "observation_schema_present": true,
+    "production_files_missing": [],
+    "pycache_members": [],
+    "sha256": "b1b0376691653f63b1740ad863c142ca95ac633f54cb6baf70fb85855c80d6bd",
+    "test_or_helper_members": [],
+    "unsafe_members": []
+  }
+}

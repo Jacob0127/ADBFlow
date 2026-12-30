@@ -103,6 +103,13 @@ def main() -> int:
             if isinstance(matrix.get("item276_r3_akey011_v044_candidate_review"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item277 | Stage5k 369634a8={code(matrix['item277_stage5k_369634a8_preliminary']['status'])}; gate={code(matrix['item277_stage5k_369634a8_preliminary']['gate_status'])}; OBS-01={code(matrix['item277_stage5k_369634a8_preliminary']['OBS-01'])}; OBS-02={code(matrix['item277_stage5k_369634a8_preliminary']['OBS-02'])}; A/C/E CLOSED, B/D/F OPEN; A74=0/0/74/0 |",
+            ]
+            if isinstance(matrix.get("item277_stage5k_369634a8_preliminary"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",

@@ -1,0 +1,382 @@
+{
+  "adapter_written": false,
+  "candidate": {
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "commit": "369634a83081755de8dfb0dc54f77ce79495a587",
+    "delta_vs_freeze": "50 files changed, 24058 insertions(+), 485 deletions(-)",
+    "delta_vs_freeze_files": 50,
+    "delta_vs_parent": "16 files changed, 5223 insertions(+), 967 deletions(-)",
+    "diff_check_freeze_rc": 0,
+    "diff_check_parent_rc": 0,
+    "direct_parent_is_ancestor": true,
+    "freeze": "6dea75f225b86252130b02be914828727a85187a",
+    "freeze_is_ancestor": true,
+    "freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "old_cfc_is_ancestor": false,
+    "parent": "f120463eb955a410d807091b4ed12dbb16dff891",
+    "tree": "2c77bd887935ff42e159eb3cfed3f2c8d878b25c",
+    "worktree_clean": true
+  },
+  "candidate_or_freeze_or_architecture_modified": false,
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "validation_status": "NOT_RUN_UNVERIFIED"
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "candidate_local_82_tests_not_run_by_qa": true,
+    "cfc_not_inherited": true,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "no_ready_bound_runtime_product_or_93_pass": true,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence": {
+    "audit_script": "qa/m7_v21/item277_stage5k_audit.py",
+    "audit_script_bytes": 87659,
+    "audit_script_sha256": "600d55c914d0c0dc1e089c4d667aad4316ef67fed1582f5a4e1db134b950ae92",
+    "gate_record": "docs/qa/m7-v21/evidence/item277-stage5k-369634a8-preflight.json",
+    "independent_audit": "docs/qa/m7-v21/evidence/item277-stage5k-independent-audit.json",
+    "independent_audit_bytes": 73575,
+    "independent_audit_sha256": "11e1a12a3e43447b3fadf747da27160a58414a9b5cbd1e3e5d07d2da5b423b2b",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-369634a8-report.md",
+    "report_bytes": 16277,
+    "report_sha256": "e199801f496dba1d39d542f90c1c9be0095709f1b0a834d4a2a85714587aef27"
+  },
+  "kind": "QA_M7_V21_ITEM277_STAGE5K_PRELIMINARY_STATUS",
+  "normative_inputs": {
+    "clarification1": {
+      "bytes": 7500,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification.md",
+      "sha256": "dfa295f851cfb7664c7985772928d132437d91f23f907f4658cf5102dab172ec"
+    },
+    "clarification2": {
+      "bytes": 5530,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-clarification-2.md",
+      "sha256": "f58115c451fc26ef238ba704c1d519365c651bc28731ec1aa80d8823e77c5270"
+    },
+    "ruling": {
+      "bytes": 8104,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\bot-2\\reports\\adbflow-m7-observation-contract-1.2-ruling.md",
+      "sha256": "3ceee037be91acc840559c85a44428b4c5fe0b2961990fc4dcebbe960d5be767"
+    }
+  },
+  "not_run_unverified": [
+    "QA runtime OS no-byte-change proof",
+    "real read-only ACL/no-follow/path-confined handles",
+    "real Windows named ADS/default DATA/reparse/junction/symlink observations",
+    "real verified root handle plus compiled expected root binding",
+    "after-kill/wait-reap observed by QA",
+    "candidate 82 local tests",
+    "adapter/A74/B14/C5",
+    "real key/CNG/registry resources"
+  ],
+  "obs_assessment": {
+    "ITEM268-OBS-01": {
+      "evidence": {
+        "bootstrap_inspect_forbidden_calls": [],
+        "migration_class_exposes_inspect_state": true,
+        "migration_inspect_calls": [
+          "_closed_rejection_record",
+          "exc.rejection_record",
+          "inspect_migration_read_only",
+          "self._observation_deployment_binding_digest",
+          "validate_migration_observation",
+          "validate_observation_rejection_record"
+        ],
+        "migration_inspect_forbidden_calls": [],
+        "observer_inspect_calls": [
+          "_closed_rejection_record",
+          "exc.rejection_record",
+          "inspect_migration_read_only",
+          "self._observation_deployment_binding_digest",
+          "validate_migration_observation",
+          "validate_observation_rejection_record"
+        ],
+        "readonly_fdopen_calls": [
+          "os.fdopen(descriptor, 'rb', closefd=True)"
+        ],
+        "readonly_imports": [
+          "__future__",
+          "dataclasses",
+          "datetime",
+          "hashlib",
+          "hmac",
+          "json",
+          "m7",
+          "os",
+          "pathlib",
+          "posixpath",
+          "re",
+          "runtime_schema",
+          "stat",
+          "state",
+          "typing"
+        ],
+        "readonly_mutating_or_authority_calls": [],
+        "readonly_os_open_calls": [
+          "os.open(root, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | nofollow)",
+          "os.open(path, os.O_RDONLY | nofollow)"
+        ]
+      },
+      "runtime_os_no_write": "NOT_RUN_UNVERIFIED",
+      "status": "CLOSED_STATIC_STRUCTURAL"
+    },
+    "ITEM268-OBS-02": {
+      "all_typed_objects_closed": true,
+      "candidate_declared_version": "1.2",
+      "candidate_schema_bytes": 172388,
+      "candidate_schema_sha256": "261e72061c6a4a39e2da049f961204b2ca2f073cc5f9e9f6566686310c0b2388",
+      "residual_ids": [
+        "ITEM277-OBS-02_REMAINS_OPEN",
+        "ITEM277-OBS-02-B_ROOT_BINDING",
+        "ITEM277-OBS-02-D_REJECTION",
+        "ITEM277-OBS-02-F_WHOLE_SCHEMA"
+      ],
+      "runtime_os_observations": "NOT_RUN_UNVERIFIED",
+      "section_statuses": {
+        "A_ADS": "CLOSED",
+        "B_root_binding": "OPEN",
+        "C_read_lifecycle": "CLOSED",
+        "D_rejection": "OPEN",
+        "E_wait_reap": "CLOSED",
+        "F_whole_schema": "OPEN"
+      },
+      "status": "OPEN_HOLD_B_ROOT_BINDING_AND_D_VALIDATOR_PARITY",
+      "typed_object_nodes": 86
+    }
+  },
+  "official_inputs": {
+    "archives": {
+      "git_zip": {
+        "all_members": null,
+        "bad_or_noncanonical": [],
+        "bytes": 948498,
+        "crc_testzip": null,
+        "encrypted": false,
+        "pax_member_header_count": 0,
+        "rebuilt_matches": true,
+        "regular_files": 113,
+        "sha256": "6e722d151486a612d8dfc5ff40c9f071e555c2db4f29f365ba55c0960777ddec"
+      },
+      "prefixed_tar": {
+        "all_members": 125,
+        "bad_or_noncanonical": [],
+        "bytes": 4556800,
+        "crc_testzip": null,
+        "encrypted": false,
+        "pax_member_header_count": 125,
+        "rebuilt_matches": true,
+        "regular_files": 113,
+        "sha256": "bb01d4aacde06af5b018a0afea68f9092839b2fbbeb33e29c447a94741cb7d4d"
+      },
+      "raw_tar": {
+        "all_members": 124,
+        "bad_or_noncanonical": [],
+        "bytes": 4556800,
+        "crc_testzip": null,
+        "encrypted": false,
+        "pax_member_header_count": 124,
+        "rebuilt_matches": true,
+        "regular_files": 113,
+        "sha256": "259a35551238bfd5aee4f9e3afbd1820ede8f818bd8deb5b5b8411b99fc0f97e"
+      }
+    },
+    "closure_table": {
+      "bytes": 5588,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\STAGE5K-OBS02-CLOSURE-TABLE.md",
+      "sha256": "76b3449b69a3a351ec1c20fe5d3a83df3524fe19185d00e8632756596eb7992d"
+    },
+    "handoff": {
+      "bytes": 5202,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\STAGE5K-HANDOFF.md",
+      "sha256": "ce0e58d0469c31a2c46d5347103405e49414ee0e2a01c589a8b04f0d1284df64"
+    },
+    "import_closure": {
+      "all_equal": true,
+      "modules": 32
+    },
+    "manifest": {
+      "bytes": 121109,
+      "delivery_stage": "STAGE1_TENTATIVE_EXACT_MANIFEST",
+      "delivery_status": "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+      "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\stage1-production-abi\\stage1-tentative-manifest.json",
+      "qa_validate_manifest_errors": 0,
+      "sha256": "ea074f7afe8fa176212c6d5691787de461cfe4650e0053a474e236570bf4b0a6"
+    },
+    "member_hashes_tsv": {
+      "bad_rows": 0,
+      "bytes": 32046,
+      "rows": 113,
+      "sha256": "37e7d7c396dbfcb61f33ad5de05e9461d3dd42adc09458a5863964cdb9d00c67",
+      "unique": true
+    },
+    "stage1_report": {
+      "bytes": 12856,
+      "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5k-evidence\\stage1-production-abi\\STAGE1_PRELIMINARY_ABI_REPORT.md",
+      "sha256": "4393a4becde085b211a8f403e5e331f20d7d0b24a085d0b6de312055d850a3a6"
+    },
+    "wheel": {
+      "bytes": 358963,
+      "crc_testzip": null,
+      "encrypted": false,
+      "helper_members": 0,
+      "members": 40,
+      "observation_schema_present": true,
+      "production_files_missing": 0,
+      "sha256": "b1b0376691653f63b1740ad863c142ca95ac633f54cb6baf70fb85855c80d6bd",
+      "test_or_helper_members": 0,
+      "unsafe_members": 0
+    }
+  },
+  "other_blocker_regressions": {
+    "actor_fixture_caller_override": "CLOSED",
+    "deployment_loader_CONFIG_ROOT_monkeypatch": "CLOSED",
+    "helper_wheel_diff": "CLOSED",
+    "internal_only_protected_surface": "CLOSED",
+    "transport_service_injection": "CLOSED"
+  },
+  "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+  "protected": {
+    "all_equal": true,
+    "count": 55,
+    "internal_only_ids_absent": true,
+    "mismatches": 0,
+    "stable_protected_entry_ids": [
+      "VIRGIN_KEY_PROVISIONING_V1",
+      "KEY_FREE_LEGACY_BOOTSTRAP",
+      "LEGACY_MIGRATION_READ_ONLY_OBSERVATION"
+    ]
+  },
+  "push": false,
+  "qa_gate_contains_item265_output_path_fix": true,
+  "qa_gate_head_at_review": "118447d0843ece554da220a730dc84abeb82e23b",
+  "qa_gate_result": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding_status": "NOT_BOUND",
+    "atomic_publish_call": true,
+    "contained": true,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "execution_ready": false,
+    "no_staging_residue": true,
+    "old_reversed_replace_absent": true,
+    "output_bytes": 8349,
+    "output_path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/evidence/item277-stage5k-369634a8-preflight.json",
+    "output_root": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/evidence",
+    "output_sha256": "89e1fe045b0c40fb9b8661ad85ea10f67760a8e81c86ff7ec54d2ab7c8198804",
+    "protected_root_disjoint": true,
+    "readiness_status": "NOT_READY",
+    "record_schema_errors": 0,
+    "runtime_execution_performed": false,
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "qa_item": 277,
+  "r3_v04_boundary": {
+    "frozen": false,
+    "gap09_machine_delivery_open": true,
+    "normative": false,
+    "reviewed_as_draft": true,
+    "runtime_implementation_authorized": false
+  },
+  "recorded_date": "2026-12-31",
+  "residual_ids": [
+    "ITEM277-OBS-02_REMAINS_OPEN",
+    "ITEM277-OBS-02-B_ROOT_BINDING",
+    "ITEM277-OBS-02-D_REJECTION",
+    "ITEM277-OBS-02-F_WHOLE_SCHEMA"
+  ],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "selftests": {
+    "harness_selftest": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 0,
+      "PASS": 23,
+      "rc": 0
+    },
+    "item253_selftest": {
+      "FAIL": 0,
+      "PASS": 15,
+      "rc": 0,
+      "total": 15
+    },
+    "item277_stage5k_audit": {
+      "import_closure_equal": "32/32",
+      "manifest_errors": 0,
+      "obs02_closed_sections": [
+        "A_ADS",
+        "C_read_lifecycle",
+        "E_wait_reap"
+      ],
+      "obs02_open_sections": [
+        "B_root_binding",
+        "D_rejection",
+        "F_whole_schema"
+      ],
+      "protected_equal": "55/55",
+      "rc": 0
+    },
+    "owner_final_status_selftest": {
+      "FAIL": 0,
+      "PASS": 28,
+      "rc": 0,
+      "total": 28
+    },
+    "qa_output_paths_selftest": {
+      "FAIL": 0,
+      "PASS": 11,
+      "assertions": 49,
+      "rc": 0,
+      "total": 11
+    },
+    "qa_selftest": {
+      "FAIL": 0,
+      "PASS": 23,
+      "rc": 0,
+      "total": 23
+    },
+    "r3_akey011_v04_selftest": {
+      "FAIL": 0,
+      "PASS": 18,
+      "assertions": 211,
+      "groups": 10,
+      "rc": 0,
+      "total": 18
+    },
+    "resource_selftest": {
+      "FAIL": 0,
+      "PASS": 21,
+      "rc": 0,
+      "total": 21
+    },
+    "runtime_delivery_selftest": {
+      "FAIL": 0,
+      "PASS": 59,
+      "rc": 0,
+      "total": 59
+    },
+    "scope": "QA_TOOLING_SCHEMA_PATH_CONTAINMENT_AND_RULE_PARITY_ONLY_NOT_RUNTIME_OR_A74_PASS"
+  }
+}

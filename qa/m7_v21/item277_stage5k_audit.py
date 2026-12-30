@@ -1,0 +1,753 @@
+from __future__ import annotations
+import argparse, ast, hashlib, json, re, subprocess, tarfile, tempfile, unicodedata, zipfile
+from pathlib import Path
+from typing import Any
+from qa.m7_v21 import runtime_candidate_delivery as RD
+from qa.m7_v21 import qa_output_paths as QOP
+
+ROOT=Path(__file__).resolve().parents[2]
+COMMIT="369634a83081755de8dfb0dc54f77ce79495a587"
+TREE="2c77bd887935ff42e159eb3cfed3f2c8d878b25c"
+PARENT="f120463eb955a410d807091b4ed12dbb16dff891"
+FREEZE="6dea75f225b86252130b02be914828727a85187a"
+FROZEN_TREE="51632f327fa57d524b8c77ea8644e310954906c1"
+BRANCH="Xiaowei/adbflow-v22-r2-runtime-6dea"
+MANIFEST=Path("C:/Users/admin38/.orca/bots/workflow-automation-lead/reports/item177-runtime-6dea-stage5k-evidence/stage1-production-abi/stage1-tentative-manifest.json")
+STAGE1_REPORT=MANIFEST.parent/"STAGE1_PRELIMINARY_ABI_REPORT.md"
+HANDOFF=MANIFEST.parent.parent/"STAGE5K-HANDOFF.md"
+CLOSURE_TABLE=MANIFEST.parent.parent/"STAGE5K-OBS02-CLOSURE-TABLE.md"
+GATE=ROOT/"docs/qa/m7-v21/evidence/item277-stage5k-369634a8-preflight.json"
+RULING=Path("C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-m7-observation-contract-1.2-ruling.md")
+CLARIFICATION=Path("C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-m7-observation-contract-1.2-clarification.md")
+CLARIFICATION2=Path("C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-m7-observation-contract-1.2-clarification-2.md")
+
+RULING_ADS_FIELDS={
+    "follow_links":False,
+    "alternate_data_stream_policy":"REJECT_ANY_ALTERNATE_DATA_STREAM",
+    "ads_check_required":True,
+    "ads_rejection_code":"OBS_REJECT_ADS",
+    "result_fields":["alternate_stream_count:int|null","ads_check_status:CLEAR|DETECTED|NOT_APPLICABLE"],
+}
+RULING_ROOT_FIELDS={
+    "root_confinement_required":True,
+    "root_confinement_mode":"STRICT_FIXED_ROOT_NO_ESCAPE",
+    "root_binding_digest":"T_HEX64_RECOMPUTED_FROM_PROTECTED_ROOT_AND_COMPILED_DEPLOYMENT_NOT_CALLER",
+    "path_policy":{
+        "path_kind":"RELATIVE_CANONICAL","segment_separator":"POSIX_SLASH_ONLY",
+        "allow_absolute":False,"allow_drive_relative":False,"allow_unc":False,
+        "allow_dotdot":False,"allow_empty_segment":False,"allow_trailing_separator":False,
+        "allow_reparse_ancestor":False,"allow_symlink":False,"allow_ads_component":False,
+        "max_segments":8,"normalize_before_check":True,
+    },
+    "rejection_code":"OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",
+    "rejection_stage":"PATH_VALIDATION",
+}
+RULING_READ_EVENTS=[
+    "OBS_QUERY_STARTED","OBS_BEFORE_LSTAT","OBS_OPEN_READ_ONLY",
+    "OBS_HANDLE_IDENTITY_VERIFIED","OBS_READ","OBS_AFTER_LSTAT",
+    "OBS_IDENTITY_COMPARED","OBS_CLOSE_HANDLE","OBS_CLOSE_VERIFIED",
+    "OBS_QUERY_COMPLETED",
+]
+RULING_READ_FLAGS={
+    "open_mode":"READ_ONLY_NO_FOLLOW",
+    "before_lstat_required":True,"after_lstat_required":True,
+    "handle_identity_check_required":True,"close_verification_required":True,
+    "before_lstat_before_open":True,"handle_identity_before_read":True,
+    "after_lstat_after_read":True,"close_after_read_and_after_lstat":True,
+    "no_read_after_close":True,"before_after_lstat_identity_equal":True,
+    "handle_identity_equals_lstat_identity":True,"close_handle_identity_verified":True,
+}
+RULING_IDENTITY_FIELDS=[
+    "root_binding_digest","volume_or_device_id","file_id_or_inode","file_type",
+    "size_bytes","link_count","reparse_or_alias_state",
+]
+RULING_REJECTION_CODES=[
+    "OBS_REJECT_MISSING","OBS_REJECT_PARTIAL","OBS_REJECT_CORRUPT","OBS_REJECT_OPEN_FAILED",
+    "OBS_REJECT_READ_FAILED","OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE","OBS_REJECT_REPARSE_OR_LINK",
+    "OBS_REJECT_ADS","OBS_REJECT_ACL_NOT_OWNER_ONLY","OBS_REJECT_IDENTITY_MISMATCH",
+    "OBS_REJECT_HANDLE_IDENTITY_MISMATCH","OBS_REJECT_BEFORE_AFTER_MISMATCH",
+    "OBS_REJECT_CLOSE_UNVERIFIED","OBS_REJECT_AFTER_KILL_ORDERING",
+    "OBS_REJECT_WAIT_REAP_NOT_COMPLETED","OBS_REJECT_UNSUPPORTED_PLATFORM",
+]
+RULING_REJECTION_STAGES=[
+    "PATH_VALIDATION","BEFORE_OPEN","OPEN","HANDLE_IDENTITY","READ","AFTER_LSTAT",
+    "IDENTITY_COMPARE","CLOSE","WAIT_REAP","AFTER_KILL_ORDER",
+]
+RULING_WAIT_FIELDS={
+    "external_kill_actor":"INDEPENDENT_QA_OS_PROCESS","candidate_runs_kill":False,
+    "wait_reap_required":True,"wait_reap_completed":True,
+    "wait_reap_result":["REAPED_TERMINATED","REAPED_ALREADY_TERMINATED"],
+    "post_kill_termination_observed":True,"wait_reap_event":"OBS_WAIT_REAP_COMPLETED",
+}
+RULING_AFTER_KILL_EVENTS=[
+    "OBS_BEFORE_EXTERNAL_KILL","OBS_EXTERNAL_KILL_SENT","OBS_WAIT_REAP_COMPLETED",
+    "OBS_POST_KILL_TERMINATION_VERIFIED","OBS_POST_KILL_BEFORE_QUERY",*RULING_READ_EVENTS,
+    "OBS_AFTER_QUERY_IDENTITY_COMPARED",
+]
+CLARIFICATION_CODE_STAGE_MAP={
+    "OBS_REJECT_MISSING":"BEFORE_OPEN",
+    "OBS_REJECT_PARTIAL":"READ",
+    "OBS_REJECT_CORRUPT":"READ",
+    "OBS_REJECT_OPEN_FAILED":"OPEN",
+    "OBS_REJECT_READ_FAILED":"READ",
+    "OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE":"PATH_VALIDATION",
+    "OBS_REJECT_REPARSE_OR_LINK":"PATH_VALIDATION",
+    "OBS_REJECT_ADS":"PATH_VALIDATION",
+    "OBS_REJECT_ACL_NOT_OWNER_ONLY":"BEFORE_OPEN",
+    "OBS_REJECT_IDENTITY_MISMATCH":"AFTER_LSTAT",
+    "OBS_REJECT_HANDLE_IDENTITY_MISMATCH":"HANDLE_IDENTITY",
+    "OBS_REJECT_BEFORE_AFTER_MISMATCH":"IDENTITY_COMPARE",
+    "OBS_REJECT_CLOSE_UNVERIFIED":"CLOSE",
+    "OBS_REJECT_AFTER_KILL_ORDERING":"AFTER_KILL_ORDER",
+    "OBS_REJECT_WAIT_REAP_NOT_COMPLETED":"WAIT_REAP",
+    "OBS_REJECT_UNSUPPORTED_PLATFORM":"PATH_VALIDATION",
+}
+
+def sha(b: bytes)->str: return hashlib.sha256(b).hexdigest()
+def git(repo: Path,*args: str, binary: bool=False):
+    p=subprocess.run(["git","-C",str(repo),*args],stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+    if p.returncode: raise RuntimeError("git " + " ".join(args) + ": " + p.stderr.decode("utf-8",errors="replace"))
+    return p.stdout if binary else p.stdout.decode("utf-8").strip()
+def safe_member(name: str)->bool:
+    return bool(name) and not name.startswith("/") and "\\" not in name and unicodedata.normalize("NFC",name)==name and all(x not in {"",".",".."} for x in name.split("/"))
+def ast_info(repo: Path):
+    out={}
+    def parse(name): return ast.parse((repo/"src/adbflow"/name).read_text(encoding="utf-8"))
+    def klass(t,n): return next(x for x in t.body if isinstance(x,ast.ClassDef) and x.name==n)
+    def sig(n): return ast.unparse(n.args)
+    def calls(n): return sorted({ast.unparse(x.func) for x in ast.walk(n) if isinstance(x,ast.Call)})
+    t=parse("m7_actor.py"); c=klass(t,"ProtectedActorResolver"); out["actor_init"]=sig(next(x for x in c.body if isinstance(x,ast.FunctionDef) and x.name=="__init__"))
+    out["actor_has_ActorMaterial"]="ActorMaterial" in (repo/"src/adbflow/m7_actor.py").read_text(encoding="utf-8")
+    out["actor_fixture_only_hits"]=[x for x in ("fixture_only","fixture_qa_material") if x in (repo/"src/adbflow/m7_actor.py").read_text(encoding="utf-8")]
+    t=parse("m7_deployment.py"); out["loader_signature"]=sig(next(x for x in t.body if isinstance(x,ast.FunctionDef) and x.name=="load_compiled_deployment")); out["deployment_functions"]=[x.name for x in t.body if isinstance(x,ast.FunctionDef)]; out["mutable_CONFIG_ROOT_assignment"]=any(isinstance(x,ast.Assign) and any(isinstance(y,ast.Name) and y.id in {"CONFIG_ROOT","_CONFIG_ROOT","CONFIG_ROOT_OVERRIDE"} for y in x.targets) for x in t.body); out["compiled_dataclass_decorators"]=[ast.unparse(d) for d in next(x for x in t.body if isinstance(x,ast.ClassDef) and x.name=="CompiledDeployment").decorator_list]
+    t=parse("transport.py"); c=klass(t,"SubprocessAdbTransport"); out["transport_init"]=sig(next(x for x in c.body if isinstance(x,ast.FunctionDef) and x.name=="__init__")); out["transport_slots"]=ast.literal_eval(next(x.value for x in c.body if isinstance(x,ast.Assign) and isinstance(x.targets[0],ast.Name) and x.targets[0].id=="__slots__")); out["transport_properties"]=[x.name for x in c.body if isinstance(x,ast.FunctionDef) and any(isinstance(d,ast.Name) and d.id=="property" for d in x.decorator_list)]; out["transport_immutable_setattr"]=any(isinstance(x,ast.FunctionDef) and x.name=="__setattr__" and any(isinstance(y,ast.Raise) for y in ast.walk(x)) for x in c.body); out["transport_attribute_writes_to_pin_fields"]=[ast.unparse(y) for x in c.body for y in ast.walk(x) if isinstance(y,(ast.Assign,ast.AnnAssign)) and any(isinstance(z,ast.Attribute) and z.attr in {"_program","_leading_args","_required_hash"} for z in (y.targets if isinstance(y,ast.Assign) else [y.target]))]
+    t=parse("workflow.py"); c=klass(t,"AdbFlowService"); init=next(x for x in c.body if isinstance(x,ast.FunctionDef) and x.name=="__init__"); out["service_init"]=sig(init); out["service_init_calls"]=calls(init)
+    t=parse("m7_observation.py"); oc=klass(t,"LegacyMigrationReadOnlyObserver"); inspect=next(x for x in oc.body if isinstance(x,ast.FunctionDef) and x.name=="inspect_state"); out["observer_methods"]=[x.name for x in oc.body if isinstance(x,ast.FunctionDef)]; out["observer_inspect_calls"]=calls(inspect)
+    t=parse("m7_migration_r2.py"); c=klass(t,"AuthorizedLegacyMigrationR2"); mi=next((x for x in c.body if isinstance(x,ast.FunctionDef) and x.name=="inspect_state"),None); out["migration_class_exposes_inspect_state"]=mi is not None; out["migration_inspect_calls"]=calls(mi) if mi else []; out["migration_inspect_forbidden_calls"]=[x for x in out["migration_inspect_calls"] if any(y in x for y in ("_reconstruct","prepare_migration","atomic_bytes_new","CanonicalLockManager","write_"))]
+    t=parse("m7_bootstrap.py"); c=klass(t,"KeyFreeBootstrapDisposition"); m=next(x for x in c.body if isinstance(x,ast.FunctionDef) and x.name=="inspect_state"); out["bootstrap_inspect_calls"]=calls(m); out["bootstrap_inspect_forbidden_calls"]=[x for x in calls(m) if any(y in x for y in ("_recover","prepare_migration","atomic_bytes_new","CanonicalLockManager","write_"))]
+    t=parse("m7_readonly_observation.py"); imports=[]
+    for x in t.body:
+        if isinstance(x,ast.ImportFrom): imports.append(x.module or "")
+        elif isinstance(x,ast.Import): imports.extend(a.name for a in x.names)
+    out["readonly_imports"]=sorted(set(imports)); all_calls=sorted({ast.unparse(x.func) for x in ast.walk(t) if isinstance(x,ast.Call)}); out["readonly_calls"]=all_calls
+    names={"_reconstruct","prepare_migration","atomic_bytes_new","CanonicalLockManager","write_text","write_bytes","mkdir","unlink","remove_file","replace","rename","acquire"}
+    out["readonly_mutating_or_authority_calls"]=[c for c in all_calls if c.split(".")[-1] in names and not (c.endswith(".replace") and "utc_now" in c)]
+    out["readonly_fdopen_calls"]=[ast.unparse(x) for x in ast.walk(t) if isinstance(x,ast.Call) and ast.unparse(x.func)=="os.fdopen"]
+    out["readonly_os_open_calls"]=[ast.unparse(x) for x in ast.walk(t) if isinstance(x,ast.Call) and ast.unparse(x.func)=="os.open"]
+    schema=json.loads((repo/"src/adbflow/m7_observation.schema.json").read_text(encoding="utf-8")); contract=schema.get("x-adbflow-observation-contract"); out["observation_contract"]=contract; contract_text=json.dumps(contract,ensure_ascii=False).lower()
+    keys=set(contract) if isinstance(contract,dict) else set(); out["schema_contract_flags"]={"version_1_2":isinstance(contract,dict) and contract.get("schema_version")=="1.2","contract_closed_keys":keys=={"schema_version","roles","external_read_only_path","read_open_flags","root_confinement","ads_rejection","read_lifecycle","closed_rejection_codes","after_kill_ordering","dto_contract"},"OR_RDONLY":("o_rdonly" in contract_text and "generic_read" in contract_text),"no_follow":("no_follow" in contract_text and ("file_flag_open_reparse_point" in contract_text or "o_nofollow" in contract_text)),"reparse_rejection":("reparse" in contract_text),"ads_or_alternate_stream":("ads" in contract_text or "alternate_stream" in contract_text),"root_confined":("root_confined" in contract_text or "root-confined" in contract_text or "root confined" in contract_text),"path_escape_rejection":("path_escape" in contract_text or "path escape" in contract_text or "root_confinement" in contract_text),"open_read_close_invariants":("open_read_close" in contract_text or "open<read<close" in contract_text or "open_before_read" in contract_text),"rejection_codes":("rejection_code" in contract_text or "reject_codes" in contract_text or "error_codes" in contract_text),"after_kill_ordering_present":isinstance(contract,dict) and "after_kill_ordering" in contract,"wait_or_reap_explicit":("reap" in contract_text or "waitpid" in contract_text or "wait_for_exit" in contract_text),"forbidden_side_effects_and_redaction":("forbidden_side_effects" in contract_text and "redaction" in contract_text)}
+    return out
+
+MISSING="<MISSING_FIELD>"
+
+def mismatch(pointer: str, expected: Any, actual: Any, finding: str) -> dict[str, Any]:
+    return {"pointer":pointer,"expected":expected,"actual":actual,"finding":finding}
+
+def token_lines(path: Path, tokens: list[str]) -> dict[str,list[int]]:
+    lines=path.read_text(encoding="utf-8").splitlines()
+    return {t:[i+1 for i,line in enumerate(lines) if t in line] for t in tokens}
+
+def _schema_ref(root: dict[str,Any], ref: str) -> dict[str,Any]:
+    if not ref.startswith("#/"):
+        raise ValueError(ref)
+    node: Any=root
+    for part in ref[2:].split("/"):
+        node=node[part.replace("~1","/").replace("~0","~")]
+    if not isinstance(node,dict):
+        raise ValueError(ref)
+    return node
+
+def contract_matches_own_schema(value: Any, node: dict[str,Any], root: dict[str,Any]) -> bool:
+    if "$ref" in node:
+        node=_schema_ref(root,node["$ref"])
+    if "const" in node and value!=node["const"]:
+        return False
+    if isinstance(value,dict):
+        props=node.get("properties")
+        required=node.get("required")
+        if isinstance(required,list) and set(value)!=set(required):
+            return False
+        if isinstance(props,dict):
+            for k,v in value.items():
+                if k not in props or not contract_matches_own_schema(v,props[k],root):
+                    return False
+    return True
+
+def closed_object_violations(value: Any, pointer: str="") -> list[str]:
+    bad=[]
+    if isinstance(value,dict):
+        if value.get("type")=="object" or "properties" in value:
+            if value.get("additionalProperties") is not False:
+                bad.append(pointer or "/")
+        for k,v in value.items():
+            bad.extend(closed_object_violations(v,pointer+"/"+str(k)))
+    elif isinstance(value,list):
+        for i,v in enumerate(value):
+            bad.extend(closed_object_violations(v,pointer+"/"+str(i)))
+    return bad
+
+def audit_contract_1_2(repo: Path) -> dict[str,Any]:
+    schema_path=repo/"src/adbflow/m7_observation.schema.json"
+    raw=schema_path.read_bytes()
+    schema=json.loads(raw.decode("utf-8"))
+    contract=schema["x-adbflow-observation-contract"]
+    defs=schema["$defs"]
+    obs_defs=("bootstrap_disposition_observation","legacy_migration_observation")
+    ads=contract["ads_rejection"]
+    root_conf=contract["root_confinement"]
+    life=contract["read_lifecycle"]
+    rejected=contract["closed_rejection_codes"]
+    wait=contract["after_kill_ordering"]
+
+    # A. ADS: compare exact ruling field names, enums and result columns.
+    a=[]
+    for key,expected in (
+        ("alternate_data_stream_policy",RULING_ADS_FIELDS["alternate_data_stream_policy"]),
+        ("ads_check_required",RULING_ADS_FIELDS["ads_check_required"]),
+        ("ads_rejection_code",RULING_ADS_FIELDS["ads_rejection_code"]),
+    ):
+        actual=ads.get(key,contract.get(key,MISSING))
+        a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/"+key,expected,actual,"ruling field absent or differently named"))
+    a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/reject_code/const","OBS_REJECT_ADS",ads.get("reject_code"),"candidate invents OBS_REJECT_ADS_PRESENT alias; exact ruling rejects aliases"))
+    a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/allowed_stream_names/const","<ABSENT>",ads.get("allowed_stream_names"),"ruling specifies no allowed_stream_names policy. Nuance: ::$DATA is the NTFS unnamed default DATA stream, not a named alternate stream; excluding it in enumeration is not by itself an ADS-policy contradiction, but candidate adds an unrequired allow-list and lacks the required policy/result enum."))
+    for name in obs_defs:
+        for field in ("alternate_stream_count","ads_check_status"):
+            a.append(mismatch(f"/$defs/{name}/properties/{field}","required machine result field",MISSING if field not in defs[name].get("properties",{}) else "present","successful observation DTO lacks exact ADS result field"))
+    a.append(mismatch("/$defs/read_only_ads_rejection_contract/properties/reject_code/const","OBS_REJECT_ADS",defs["read_only_ads_rejection_contract"]["properties"]["reject_code"]["const"],"schema self-consistently locks the wrong alias"))
+    a.append(mismatch("/$defs/read_only_ads_rejection_contract/properties/alternate_data_stream_policy","required safety policy field",MISSING,"schema policy object cannot express required ADS policy"))
+    src=repo/"src/adbflow/state.py"
+    a.append(mismatch("src/adbflow/state.py::_windows_alternate_stream_count","non-Windows result NOT_APPLICABLE with alternate_stream_count=null", "returns integer 0 when os.name != 'nt'","source has no NOT_APPLICABLE/null representation; 0 on unsupported platform would impersonate a successful ADS check if used as result"))
+
+    # B. Root confinement and exact relative path policy.
+    b=[]
+    for key,expected in RULING_ROOT_FIELDS.items():
+        actual=root_conf.get(key,MISSING)
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/"+key,expected,actual,"required exact root-confinement field missing or incompatible"))
+    b.append(mismatch("/x-adbflow-observation-contract/root_confinement/reject_code/const","OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE",root_conf.get("reject_code"),"candidate alias OBS_REJECT_PATH_ESCAPE is not allowed"))
+    b.append(mismatch("/x-adbflow-observation-contract/root_confinement/segment_reject_code/const","<ABSENT>",root_conf.get("segment_reject_code"),"candidate adds OBS_REJECT_PATH_SEGMENT_INVALID alias"))
+    for key,expected in RULING_ROOT_FIELDS["path_policy"].items():
+        actual=root_conf.get(key,MISSING)
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/"+key,expected,actual,"ruling requires field inside closed path_policy, not candidate alias"))
+    b.append(mismatch("/$defs/read_only_root_confinement_contract/required","ruling exact root/path policy keys",defs["read_only_root_confinement_contract"].get("required"),"closed schema encodes a different contract"))
+    b.append(mismatch("/$defs/read_only_root_confinement_contract/properties/root_binding_digest","T_HEX64 recomputed from protected root and compiled deployment",MISSING,"no root binding digest exists in schema or contract"))
+    # C. Read-only lifecycle events, flags and identity.
+    c=[]
+    c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/ordered_events",RULING_READ_EVENTS,life.get("ordered_events"),"candidate has 7 legacy aliases and closes before after-lstat/identity comparison"))
+    c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/required_relation","exact ruling event sequence",life.get("required_relation"),"free-text relation locks wrong order"))
+    for field,expected in RULING_READ_FLAGS.items():
+        actual=life.get(field,MISSING)
+        if actual!=expected:
+            c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/"+field,expected,actual,"ruling invariant missing or incompatible"))
+    c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/lstat_identity_fields",RULING_IDENTITY_FIELDS,life.get("lstat_identity_fields"),"identity omits root binding, normalized file type, reparse/alias state; includes time-based mtime_ns"))
+    c.append(mismatch("/$defs/read_only_file_lifecycle_trace/properties/ordered_events/const",RULING_READ_EVENTS,defs["read_only_file_lifecycle_trace"]["properties"]["ordered_events"]["const"],"closed trace schema locks candidate's wrong event order"))
+    c.append(mismatch("/$defs/read_only_lstat_identity/properties",RULING_IDENTITY_FIELDS,list(defs["read_only_lstat_identity"].get("properties",{})),"wrong identity columns; time and OS stat mode are not the required normalized identity"))
+    c.append(mismatch("/$defs/read_only_lifecycle_handle_identity/properties",RULING_IDENTITY_FIELDS,list(defs["read_only_lifecycle_handle_identity"].get("properties",{})),"handle schema contains policy booleans instead of required identity fields"))
+
+    # D. Closed rejection codes and stages.
+    d=[]
+    actual_codes=rejected.get("codes",[])
+    missing_codes=[x for x in RULING_REJECTION_CODES if x not in actual_codes]
+    extra_codes=[x for x in actual_codes if x not in RULING_REJECTION_CODES]
+    d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/codes",RULING_REJECTION_CODES,actual_codes,"candidate declares 23 codes with invented aliases; exact ruling allows only 16"))
+    d.append({"pointer":"/x-adbflow-observation-contract/closed_rejection_codes/codes","missing_required":missing_codes,"extra_forbidden_aliases":extra_codes})
+    d.append(mismatch("/$defs/read_only_rejection_code/enum",RULING_REJECTION_CODES,defs["read_only_rejection_code"].get("enum"),"closed rejection code schema repeats wrong 23-code enum"))
+    d.append(mismatch("/$defs/read_only_rejection_record/properties/reject_stage/enum",RULING_REJECTION_STAGES,defs["read_only_rejection_record"]["properties"]["reject_stage"].get("enum"),"candidate has 12 stages, not exact ruling 10"))
+    d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/code_stage_map","code-to-exact-stage mapping using ruling stages",rejected.get("code_stage_map"),"candidate maps aliases to ROOT_CONFINEMENT/ADS_REJECTION etc, not PATH_VALIDATION/OPEN/etc"))
+    d.append(mismatch("/$defs/read_only_observation_outcome_contract/oneOf","success rejection_code=null and rejection_stage=null; failure code and required stage",defs["read_only_observation_outcome_contract"].get("oneOf"),"outcome object carries rejection_code but no rejection_stage nullability; separate failure record carries reject_stage"))
+    d.append(mismatch("/$defs/read_only_rejection_record/properties/rejection_detail","redacted fixed code/digest only",MISSING if "rejection_detail" not in defs["read_only_rejection_record"].get("properties",{}) else "present","schema has public_message_redacted/path_class but no exact rejection_detail field; cannot verify ruling detail shape"))
+    d.append(mismatch("/$defs/read_only_rejection_record/required","failure requires exact rejection_stage; success has stage null",defs["read_only_rejection_record"].get("required"),"separate rejection record has stage only on failure object; wrong field name reject_stage"))
+
+    # E. Explicit external wait/reap fact and full after-kill order.
+    e=[]
+    for key,expected in RULING_WAIT_FIELDS.items():
+        if key=="candidate_runs_kill" and wait.get(key) is False:
+            continue
+        actual=wait.get(key,MISSING)
+        if actual!=expected:
+            e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/"+key,expected,actual,"ruling wait/reap field missing, wrong-named, or wrong value"))
+    e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/ordered_events",RULING_AFTER_KILL_EVENTS,wait.get("ordered_events"),"candidate uses 7 QA_* aliases and omits all 10 read path events; lacks OBS_* ruling sequence"))
+    e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/wait_reap_completed_event/const","OBS_WAIT_REAP_COMPLETED",wait.get("wait_reap_completed_event"),"candidate uses forbidden QA_WAIT_REAP_COMPLETED alias"))
+    e.append(mismatch("/$defs/qa_external_kill_observation_contract/properties/wait_reap_completed/const","const true",defs["qa_external_kill_observation_contract"]["properties"]["wait_reap_completed"],"machine schema allows false via generic boolean; only hand validator rejects false"))
+    e.append(mismatch("/$defs/qa_external_kill_observation_contract/properties/ordered_events/const",RULING_AFTER_KILL_EVENTS,defs["qa_external_kill_observation_contract"]["properties"]["ordered_events"]["const"],"closed observation schema locks wrong alias sequence"))
+
+    # F. Whole closed schema/contract conformance.
+    closure_bad=closed_object_violations(schema)
+    self_consistent=contract_matches_own_schema(contract,{"$ref":"#/$defs/read_only_observation_contract"},schema)
+    f=[]
+    f.append(mismatch("/x-adbflow-observation-contract/contract_version","contract_version=1.2", "<MISSING>" if "contract_version" not in contract else contract.get("contract_version"),"candidate uses schema_version='1.2'; numeric 1.2 is present but required field name is absent"))
+    f.append(mismatch("/x-adbflow-observation-contract","exact ruling safety policy/invariants/identity/result/rejection/event machine fields",list(contract),"candidate self-consistent schema 1.2 encodes different names, enums and ordering"))
+    f.append(mismatch("/$defs/*/additionalProperties","all object schemas false",closure_bad,"objects are closed" if not closure_bad else "closed-object violations found"))
+    f.append(mismatch("/x-adbflow-observation-contract-schema","schema-valid closed observation contract",schema.get("x-adbflow-observation-contract-schema"),"x-extension points at read_only_observation_contract; candidate contract passes its own schema but fails ruling"))
+
+    sections={
+        "A_ADS":{"status":"OPEN" if a else "CLOSED","mismatches":a,"confirmed_subfields":{"follow_links_false_paths":["read_open_flags.windows.follow_links","read_open_flags.posix.follow_links"],"ntfs_underlying_enumeration":"FindFirstStreamW/FindNextStreamW is present; :::$DATA is the unnamed default stream in implementation state.py. The ruling still requires different exact policy/result fields and enums."}},
+        "B_root_confinement":{"status":"OPEN" if b else "CLOSED","mismatches":b},
+        "C_read_lifecycle":{"status":"OPEN" if c else "CLOSED","mismatches":c,"confirmed_subfields":{"windows_open_flags":defs["read_only_open_flags_contract"]["properties"]["windows"],"posix_open_flags":defs["read_only_open_flags_contract"]["properties"]["posix"]}},
+        "D_closed_rejection":{"status":"OPEN" if d else "CLOSED","mismatches":d},
+        "E_wait_reap":{"status":"OPEN" if e else "CLOSED","mismatches":e,"confirmed_subfields":{"candidate_runs_kill":wait.get("candidate_runs_kill"),"query_is_recovery":wait.get("query_is_recovery"),"query_may_repair":wait.get("query_may_repair")}},
+        "F_whole_schema":{"status":"OPEN" if f else "CLOSED","mismatches":f,"all_objects_additionalProperties_false":not closure_bad,"closed_object_violations":closure_bad,"contract_matches_own_schema":self_consistent},
+    }
+    source_evidence={
+        "m7_observation.py":token_lines(repo/"src/adbflow/m7_observation.py",["_ADS_REJECTION =","_READ_LIFECYCLE_EVENTS =","_AFTER_KILL_EVENTS =","_REJECTION_CODES =","OBS_REJECT_ADS_PRESENT","QA_WAIT_REAP_COMPLETED","HANDLE_IDENTITY_CHECK","schema_instance_valid(contract"]),
+        "state.py":token_lines(repo/"src/adbflow/state.py",['def _windows_alternate_stream_count','if os.name != "nt":','if name not in ("::$DATA",):']),
+        "schema_pointer_note":"All /$defs and /x-adbflow-observation-contract values are exact JSON pointers into src/adbflow/m7_observation.schema.json at isolated candidate "+COMMIT+".",
+    }
+    return {"status":"OPEN" if any(s["status"]=="OPEN" for s in sections.values()) else "CLOSED","ruling":{"path":str(RULING),"bytes":len(RULING.read_bytes()),"sha256":sha(RULING.read_bytes())},"schema":{"path":"src/adbflow/m7_observation.schema.json","bytes":len(raw),"sha256":sha(raw),"contract_version_declared":contract.get("schema_version")},"sections":sections,"source_evidence":source_evidence,"runtime_os_observations":"NOT_RUN_UNVERIFIED"}
+
+def audit_contract_1_2_stage5j(repo: Path) -> dict[str,Any]:
+    schema_path=repo/"src/adbflow/m7_observation.schema.json"
+    raw=schema_path.read_bytes(); schema=json.loads(raw.decode("utf-8"))
+    contract=schema["x-adbflow-observation-contract"]; defs=schema["$defs"]
+    obs_defs=("bootstrap_disposition_observation","legacy_migration_observation")
+    ads=contract["ads_rejection"]; root_conf=contract["root_confinement"]
+    life=contract["read_lifecycle"]; rejected=contract["closed_rejection_codes"]
+    wait=contract["after_kill_ordering"]
+    source_paths=[repo/"src/adbflow/m7_observation.py",repo/"src/adbflow/m7_readonly_observation.py",repo/"src/adbflow/m7.py",repo/"src/adbflow/state.py"]
+
+    # A. ADS: the four exact policy fields only; no extra reject_code alias.
+    a=[]
+    expected_ads={
+        "follow_links":False,
+        "alternate_data_stream_policy":"REJECT_ANY_ALTERNATE_DATA_STREAM",
+        "ads_check_required":True,
+        "ads_rejection_code":"OBS_REJECT_ADS",
+    }
+    for key,expected in expected_ads.items():
+        actual=ads.get(key,MISSING)
+        if actual!=expected:
+            a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/"+key,expected,actual,"ruling A exact field/value mismatch"))
+    for key in sorted(set(ads)-set(expected_ads)):
+        a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/"+key,"<ABSENT>",ads.get(key),"clarification A allows only the four exact safety policy fields; reject_code is forbidden"))
+    ads_schema=defs["read_only_ads_rejection_contract"]
+    if "reject_code" in ads_schema.get("required",[]) or "reject_code" in ads_schema.get("properties",{}):
+        a.append(mismatch("/$defs/read_only_ads_rejection_contract/required",sorted(expected_ads),ads_schema.get("required"),"closed schema requires forbidden reject_code"))
+    for name in obs_defs:
+        for field in ("alternate_stream_count","ads_check_status"):
+            if field not in defs[name].get("required",[]) or field not in defs[name].get("properties",{}):
+                a.append(mismatch("/$defs/"+name+"/required",field,MISSING,"successful DTO lacks exact ADS result field"))
+    prop_ads=defs["bootstrap_disposition_observation"].get("properties",{})
+    if "ads_check_status" in prop_ads and "DETECTED" in prop_ads["ads_check_status"].get("enum",[]):
+        if not any(k in defs["bootstrap_disposition_observation"] for k in ("allOf","if","oneOf","dependentRequired")):
+            a.append(mismatch("/$defs/bootstrap_disposition_observation/properties/ads_check_status","machine-enforced success constraint (DETECTED rejected; CLEAR only count=0; NOT_APPLICABLE only null)",prop_ads["ads_check_status"],"schema alone permits DETECTED or mismatched count/status in a success DTO; only hand validator rejects it"))
+    a.append(mismatch("/$defs/legacy_migration_observation/properties/ads_check_status","machine-enforced success constraint (DETECTED rejected; CLEAR only count=0; NOT_APPLICABLE only null)",defs["legacy_migration_observation"].get("properties",{}).get("ads_check_status"),"schema alone permits DETECTED or mismatched count/status in a success DTO; hand validator currently catches some of this"))
+    a.append(mismatch("src/adbflow/m7_readonly_observation.py::_assert_file","named ADS count>=1 -> DETECTED + OBS_REJECT_ADS rejection outcome",'ReadOnlyObservationError("observation file alternate stream") -> generic MigrationError',"static implementation has no DETECTED result or exact OBS_REJECT_ADS mapping on the actual protected inspect_state failure path"))
+    # The unnamed default ::$DATA stream remains excluded; non-Windows result is null/NOT_APPLICABLE.
+    state_text=(repo/"src/adbflow/state.py").read_text(encoding="utf-8")
+    if 'if name not in ("::$DATA",):' not in state_text:
+        a.append(mismatch("src/adbflow/state.py::_windows_alternate_stream_count","::$DATA excluded as unnamed default stream","different implementation","clarification A requires ::$DATA not to count as named ADS"))
+
+    # B. Root confinement policy exact; actual root digest must bind protected root handle and compiled/deployment.
+    b=[]
+    expected_root_keys={"root_confinement_required","root_confinement_mode","root_binding_digest","path_policy","rejection_code","rejection_stage"}
+    if set(root_conf)!=expected_root_keys:
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement",sorted(expected_root_keys),sorted(root_conf),"exact root confinement keys required"))
+    if root_conf.get("root_confinement_required") is not True:
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/root_confinement_required",True,root_conf.get("root_confinement_required"),"required true"))
+    if root_conf.get("root_confinement_mode")!="STRICT_FIXED_ROOT_NO_ESCAPE":
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/root_confinement_mode","STRICT_FIXED_ROOT_NO_ESCAPE",root_conf.get("root_confinement_mode"),"exact mode required"))
+    if root_conf.get("path_policy")!=RULING_ROOT_FIELDS["path_policy"]:
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/path_policy",RULING_ROOT_FIELDS["path_policy"],root_conf.get("path_policy"),"closed path_policy exact fields/values required"))
+    if root_conf.get("rejection_code")!="OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE" or root_conf.get("rejection_stage")!="PATH_VALIDATION":
+        b.append(mismatch("/x-adbflow-observation-contract/root_confinement/rejection","OBS_REJECT_ROOT_CONFINEMENT_PATH_ESCAPE/PATH_VALIDATION",{"code":root_conf.get("rejection_code"),"stage":root_conf.get("rejection_stage")},"exact escape code/stage required"))
+    identity_prop=defs["read_only_lstat_identity"].get("properties",{}).get("root_binding_digest")
+    if identity_prop!={"$ref":"#/$defs/hex64"}:
+        b.append(mismatch("/$defs/read_only_lstat_identity/properties/root_binding_digest","$ref #/$defs/hex64",identity_prop,"identity digest must be T_HEX64"))
+    b.append(mismatch("src/adbflow/m7_readonly_observation.py:_identity_from_stat/_identity_from_lstat_signature","T_HEX64 recomputed from protected root handle plus compiled/deployment binding","root_binding_digest=state_root_binding_digest(root) only","static implementation passes only root, no compiled/deployment binding"))
+    b.append(mismatch("src/adbflow/m7.py:state_root_binding_digest","hash includes protected root handle identity and compiled/deployment binding","sha256(domain + st_dev:st_ino from lstat(root)) only","actual helper hashes only root device/inode; no compiled or deployment binding and uses lstat rather than verified handle lineage"))
+
+    # C. READ lifecycle schema/order and static stream order.
+    c=[]
+    if life.get("ordered_events")!=RULING_READ_EVENTS:
+        c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/ordered_events",RULING_READ_EVENTS,life.get("ordered_events"),"exact 10-event order required"))
+    for field,expected in RULING_READ_FLAGS.items():
+        if life.get(field,MISSING)!=expected:
+            c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/"+field,expected,life.get(field,MISSING),"required READ invariant mismatch"))
+    if life.get("lstat_identity_fields")!=RULING_IDENTITY_FIELDS:
+        c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/lstat_identity_fields",RULING_IDENTITY_FIELDS,life.get("lstat_identity_fields"),"exact canonical identity tuple required; mtime forbidden"))
+    trace_const=defs["read_only_file_lifecycle_trace"].get("properties",{}).get("ordered_events",{}).get("const")
+    if trace_const!=RULING_READ_EVENTS:
+        c.append(mismatch("/$defs/read_only_file_lifecycle_trace/properties/ordered_events/const",RULING_READ_EVENTS,trace_const,"trace schema order must match ruling"))
+    if set(defs["read_only_lstat_identity"].get("properties",{}))!=set(RULING_IDENTITY_FIELDS):
+        c.append(mismatch("/$defs/read_only_lstat_identity/properties",RULING_IDENTITY_FIELDS,list(defs["read_only_lstat_identity"].get("properties",{})),"identity schema mismatch"))
+    if set(defs["read_only_lifecycle_handle_identity"].get("properties",{}))!=set(RULING_IDENTITY_FIELDS):
+        c.append(mismatch("/$defs/read_only_lifecycle_handle_identity/properties",RULING_IDENTITY_FIELDS,list(defs["read_only_lifecycle_handle_identity"].get("properties",{})),"handle identity schema mismatch"))
+    ro_text=(repo/"src/adbflow/m7_readonly_observation.py").read_text(encoding="utf-8")
+    for required_token in ("stream = _open_readonly_stream(path, max_bytes)","data = stream.read(max_bytes + 1)","after = _assert_file(path)","stream.close()","if not stream.closed:"):
+        if required_token not in ro_text:
+            c.append(mismatch("src/adbflow/m7_readonly_observation.py::ReadOnlyStateFs._read_bytes",required_token,MISSING,"static lifecycle token missing"))
+
+    # D. Exact code/stage enums and fixed mapping; no aliases.
+    d=[]
+    if rejected.get("codes")!=RULING_REJECTION_CODES:
+        d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/codes",RULING_REJECTION_CODES,rejected.get("codes"),"exact 16 codes required"))
+    if rejected.get("stages")!=RULING_REJECTION_STAGES:
+        d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/stages",RULING_REJECTION_STAGES,rejected.get("stages"),"exact 10 stages required"))
+    if defs["read_only_rejection_code"].get("enum")!=RULING_REJECTION_CODES:
+        d.append(mismatch("/$defs/read_only_rejection_code/enum",RULING_REJECTION_CODES,defs["read_only_rejection_code"].get("enum"),"closed code schema enum mismatch"))
+    if defs["read_only_rejection_stage"].get("enum")!=RULING_REJECTION_STAGES:
+        d.append(mismatch("/$defs/read_only_rejection_stage/enum",RULING_REJECTION_STAGES,defs["read_only_rejection_stage"].get("enum"),"closed stage schema enum mismatch"))
+    actual_map=rejected.get("code_stage_map",{}); schema_map_props=defs["closed_read_only_rejection_code_enum"].get("properties",{}).get("code_stage_map",{}).get("properties",{})
+    for code,expected_stage in CLARIFICATION_CODE_STAGE_MAP.items():
+        actual_stage=actual_map.get(code,MISSING); schema_stage=schema_map_props.get(code,{}).get("const",MISSING)
+        if actual_stage!=expected_stage or schema_stage!=expected_stage:
+            d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/code_stage_map/"+code,expected_stage,{"contract":actual_stage,"schema_const":schema_stage},"clarification fixes this code->stage mapping"))
+    outcome=defs.get("read_only_observation_outcome_contract",{}).get("oneOf",[])
+    if len(outcome)!=2 or not all(x.get("additionalProperties") is False for x in outcome):
+        d.append(mismatch("/$defs/read_only_observation_outcome_contract/oneOf","two closed object branches",outcome,"closed result/rejected oneOf required"))
+    d.append(mismatch("src/adbflow/m7_observation.py:LegacyMigrationReadOnlyObserver.inspect_state","failure emits closed rejection_code/rejection_stage/rejection_detail per fixed map","ReadOnlyObservationError -> MigrationError generic text", "actual protected query path raises a generic redacted exception instead of the contract's closed rejected outcome"))
+    d.append(mismatch("src/adbflow/m7_observation.py:_validate_rejection_fields","validator accepts only clarification code->stage map","validator enforces _REJECTION_STAGE_BY_CODE containing five wrong mappings","validator and schema lock the same wrong map rather than the clarification"))
+
+    # E. Wait/reap exact fields/events and forbidden precondition field/QA_* aliases.
+    e=[]
+    for key,expected in RULING_WAIT_FIELDS.items():
+        actual=wait.get(key,MISSING)
+        if actual!=expected:
+            e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/"+key,expected,actual,"required wait/reap contract field mismatch"))
+    e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/precondition_is_wait_reap_completed","<ABSENT>",wait.get("precondition_is_wait_reap_completed"),"clarification E explicitly forbids this field and requires rejection"))
+    after_schema=defs["read_only_after_kill_ordering_contract"]
+    if "precondition_is_wait_reap_completed" in after_schema.get("required",[]):
+        e.append(mismatch("/$defs/read_only_after_kill_ordering_contract/required","precondition_is_wait_reap_completed absent",after_schema.get("required"),"closed policy schema requires forbidden field"))
+    qa_kill=defs["qa_external_kill_observation_contract"]
+    if "precondition_is_wait_reap_completed" in qa_kill.get("required",[]):
+        e.append(mismatch("/$defs/qa_external_kill_observation_contract/required","precondition_is_wait_reap_completed absent",qa_kill.get("required"),"closed after-kill observation schema requires forbidden field"))
+    if wait.get("ordered_events")!=RULING_AFTER_KILL_EVENTS:
+        e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/ordered_events",RULING_AFTER_KILL_EVENTS,wait.get("ordered_events"),"exact 16-event order required"))
+    for term in ("QA_SNAPSHOT_BEFORE_KILL","QA_EXTERNAL_OS_KILL","QA_WAIT_REAP_COMPLETED","READ_ONLY_INSPECT_STATE"):
+        if term in raw.decode("utf-8"):
+            e.append(mismatch("src/adbflow/m7_observation.schema.json","forbidden QA_* alias absent",term,"clarification E removes all QA_* aliases"))
+    report_text=(repo/"docs/phase1/runtime-candidate-stage5j-observation-contract-report.md").read_text(encoding="utf-8")
+    if "precondition_is_wait_reap_completed=false" in report_text:
+        e.append(mismatch("docs/phase1/runtime-candidate-stage5j-observation-contract-report.md","forbidden precondition field absent","explicitly claims precondition_is_wait_reap_completed=false","candidate documentation carries the forbidden field"))
+
+    # F. Whole closed schema/version/outcome and integrated status.
+    closure_bad=closed_object_violations(schema)
+    self_consistent=contract_matches_own_schema(contract,{"$ref":"#/$defs/read_only_observation_contract"},schema)
+    f=[]
+    if contract.get("contract_version")!="1.2":
+        f.append(mismatch("/x-adbflow-observation-contract/contract_version","1.2",contract.get("contract_version"),"contract_version must be 1.2"))
+    if closure_bad:
+        f.append(mismatch("/$defs/*/additionalProperties",[],closure_bad,"all object schemas must be closed"))
+    if not self_consistent:
+        f.append(mismatch("/x-adbflow-observation-contract","matches own closed schema",False,"contract metadata differs from schema"))
+    if not outcome:
+        f.append(mismatch("/$defs/read_only_observation_outcome_contract/oneOf","closed result/rejected branches",MISSING,"outcome contract missing"))
+    if a or b or d or e:
+        f.append(mismatch("/x-adbflow-observation-contract","exact Contract 1.2 A-F machine fields/enums/order","A/B/D/E deviations remain","schema version label and object closure cannot override exact-contract mismatches"))
+
+    sections={
+        "A_ADS":{"status":"OPEN" if a else "CLOSED","mismatches":a,"confirmed_subfields":{"follow_links":ads.get("follow_links"),"alternate_data_stream_policy":ads.get("alternate_data_stream_policy"),"ads_check_required":ads.get("ads_check_required"),"ads_rejection_code":ads.get("ads_rejection_code"),"dto_result_fields_present":all(field in defs[d].get("required",[]) for d in obs_defs for field in ("alternate_stream_count","ads_check_status")),"non_windows_static":"ads_observation_result returns (None, NOT_APPLICABLE)","default_DATA_stream":"::$DATA excluded from named alternate stream count"}},
+        "B_root_confinement":{"status":"OPEN" if b else "CLOSED","mismatches":b,"confirmed_subfields":{"closed_path_policy":root_conf.get("path_policy")==RULING_ROOT_FIELDS["path_policy"],"contract_rejection":{"code":root_conf.get("rejection_code"),"stage":root_conf.get("rejection_stage")},"identity_property":identity_prop}},
+        "C_read_lifecycle":{"status":"OPEN" if c else "CLOSED","mismatches":c,"confirmed_subfields":{"events":life.get("ordered_events"),"invariants":{k:life.get(k) for k in RULING_READ_FLAGS if k!="open_mode"},"open_mode":life.get("open_mode"),"identity_fields":life.get("lstat_identity_fields"),"static_stream_hold":"open stream retained through read, after lstat, identity compare, then close and closed verification"},"note":"B root digest source defect affects identity value but is reported under B; C schema/order is otherwise exact."},
+        "D_closed_rejection":{"status":"OPEN" if d else "CLOSED","mismatches":d,"confirmed_subfields":{"codes_exact":rejected.get("codes")==RULING_REJECTION_CODES,"stages_exact":rejected.get("stages")==RULING_REJECTION_STAGES,"success_rejected_oneOf_closed":len(outcome)==2 and all(x.get("additionalProperties") is False for x in outcome),"rejection_record_fields":defs["read_only_rejection_record"].get("required")}},
+        "E_wait_reap":{"status":"OPEN" if e else "CLOSED","mismatches":e,"confirmed_subfields":{"required_values":{k:wait.get(k) for k in RULING_WAIT_FIELDS},"events":wait.get("ordered_events"),"qa_alias_hits":[t for t in ("QA_SNAPSHOT_BEFORE_KILL","QA_EXTERNAL_OS_KILL","QA_WAIT_REAP_COMPLETED","READ_ONLY_INSPECT_STATE") if t in raw.decode("utf-8")]}},
+        "F_whole_schema":{"status":"OPEN" if f else "CLOSED","mismatches":f,"confirmed_subfields":{"contract_version":contract.get("contract_version"),"all_objects_additionalProperties_false":not closure_bad,"closed_object_violations":closure_bad,"contract_matches_own_schema":self_consistent,"outcome_oneOf_count":len(outcome)}},
+    }
+    source_evidence={
+        "m7_observation.py":token_lines(repo/"src/adbflow/m7_observation.py",["_ADS_REJECTION =","_ROOT_CONFINEMENT =","_READ_LIFECYCLE_EVENTS =","_REJECTION_STAGE_BY_CODE =","precondition_is_wait_reap_completed","def validate_after_kill_ordering","def validate_after_kill_observation","def _validate_rejection_fields","def _validate_ads_result","def inspect_state","migration read-only observation failed"]),
+        "m7_readonly_observation.py":token_lines(repo/"src/adbflow/m7_readonly_observation.py",["def ads_observation_result","observation file alternate stream","def _identity_from_stat","state_root_binding_digest(root)","def _open_readonly_stream","stream = _open_readonly_stream(path, max_bytes)","stream.close()","if not stream.closed:"]),
+        "m7.py":token_lines(repo/"src/adbflow/m7.py",["def state_root_binding_digest","int(observed.st_dev)","adbflow.authorization.state_root_binding.v1"]),
+        "state.py":token_lines(repo/"src/adbflow/state.py",['def _windows_alternate_stream_count','if os.name != "nt":','if name not in ("::$DATA",):']),
+        "ruling":str(RULING),"clarification":str(CLARIFICATION),
+    }
+    return {"status":"OPEN" if any(s["status"]=="OPEN" for s in sections.values()) else "CLOSED","ruling":{"path":str(RULING),"bytes":len(RULING.read_bytes()),"sha256":sha(RULING.read_bytes())},"clarification":{"path":str(CLARIFICATION),"bytes":len(CLARIFICATION.read_bytes()),"sha256":sha(CLARIFICATION.read_bytes())},"schema":{"path":"src/adbflow/m7_observation.schema.json","bytes":len(raw),"sha256":sha(raw),"contract_version":contract.get("contract_version")},"sections":sections,"source_evidence":source_evidence,"runtime_os_observations":"NOT_RUN_UNVERIFIED"}
+
+def audit_contract_1_2_stage5k(repo: Path) -> dict[str,Any]:
+    schema_path=repo/"src/adbflow/m7_observation.schema.json"
+    raw=schema_path.read_bytes(); schema=json.loads(raw.decode("utf-8"))
+    contract=schema["x-adbflow-observation-contract"]; defs=schema["$defs"]
+    obs_src=(repo/"src/adbflow/m7_observation.py").read_text(encoding="utf-8")
+    ro_src=(repo/"src/adbflow/m7_readonly_observation.py").read_text(encoding="utf-8")
+    boot_src=(repo/"src/adbflow/m7_bootstrap.py").read_text(encoding="utf-8")
+    mig_src=(repo/"src/adbflow/m7_migration_r2.py").read_text(encoding="utf-8")
+    dep_src=(repo/"src/adbflow/m7_deployment.py").read_text(encoding="utf-8")
+    stage5k_report=(repo/"docs/phase1/runtime-candidate-stage5k-observation-closure-report.md").read_text(encoding="utf-8")
+    report_surfaces={
+        "m7_observation.py":obs_src,"m7_readonly_observation.py":ro_src,"m7_bootstrap.py":boot_src,
+        "m7_migration_r2.py":mig_src,"m7_deployment.py":dep_src,"m7_observation.schema.json":raw.decode("utf-8"),
+        "stage5k_report":stage5k_report,"DEPLOYMENT_ABI.md":(repo/"runtime-delivery/DEPLOYMENT_ABI.md").read_text(encoding="utf-8"),
+    }
+    def ast_func_source(text,name):
+        t=ast.parse(text)
+        for n in ast.walk(t):
+            if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name:
+                return ast.get_source_segment(text,n) or ""
+        return ""
+    # A. ADS: exact four-field policy, exact success/rejection schema branches, and real outcome path.
+    a=[]; expected_ads={"follow_links":False,"alternate_data_stream_policy":"REJECT_ANY_ALTERNATE_DATA_STREAM","ads_check_required":True,"ads_rejection_code":"OBS_REJECT_ADS"}
+    ads=contract.get("ads_rejection",{})
+    for k,v in expected_ads.items():
+        if ads.get(k,MISSING)!=v: a.append(mismatch("/x-adbflow-observation-contract/ads_rejection/"+k,v,ads.get(k,MISSING),"exact ADS policy value required"))
+    if set(ads)!=set(expected_ads): a.append(mismatch("/x-adbflow-observation-contract/ads_rejection",sorted(expected_ads),sorted(ads),"exactly four policy fields required; no reject_code alias"))
+    ads_schema=defs["read_only_ads_rejection_contract"]
+    if set(ads_schema.get("required",[]))!=set(expected_ads) or set(ads_schema.get("properties",{}))!=set(expected_ads) or ads_schema.get("additionalProperties") is not False:
+        a.append(mismatch("/$defs/read_only_ads_rejection_contract",sorted(expected_ads),{"required":ads_schema.get("required"),"properties":list(ads_schema.get("properties",{})),"additionalProperties":ads_schema.get("additionalProperties")},"ADS policy schema must be exact four-field closed object"))
+    # Success DTO oneOf branches must allow only CLEAR/0 and NOT_APPLICABLE/null.
+    for base in ("bootstrap_disposition_observation","legacy_migration_observation"):
+        d=defs[base]; refs=[x.get("$ref") for x in d.get("oneOf",[]) if isinstance(x,dict)]
+        expected_refs={"#/$defs/"+base+"_clear","#/$defs/"+base+"_not_applicable"}
+        if set(refs)!=expected_refs:
+            a.append(mismatch("/$defs/"+base+"/oneOf",sorted(expected_refs),refs,"success DTO must be closed oneOf CLEAR/NOT_APPLICABLE"))
+        status_enum=d.get("properties",{}).get("ads_check_status",{}).get("enum")
+        if status_enum!=["CLEAR","NOT_APPLICABLE"]:
+            a.append(mismatch("/$defs/"+base+"/properties/ads_check_status/enum",["CLEAR","NOT_APPLICABLE"],status_enum,"DETECTED is forbidden in success DTO"))
+        for suffix,count_val,status_val in (("clear",0,"CLEAR"),("not_applicable",None,"NOT_APPLICABLE")):
+            bd=defs[base+"_"+suffix]; props=bd.get("properties",{})
+            count_schema=props.get("alternate_stream_count",{})
+            count_ok=(count_schema.get("const")==0 if count_val==0 else count_schema.get("type")=="null")
+            if not count_ok or props.get("ads_check_status")!={"const":status_val} or bd.get("additionalProperties") is not False:
+                a.append(mismatch("/$defs/"+base+"_"+suffix+"/properties",{"alternate_stream_count":("const 0" if count_val==0 else "type null"),"ads_check_status":{"const":status_val}}, {"alternate_stream_count":count_schema,"ads_check_status":props.get("ads_check_status"),"additionalProperties":bd.get("additionalProperties")},"exact closed success branch required"))
+    ads_rej=defs.get("read_only_rejection_record_ads",{}); arp=ads_rej.get("properties",{})
+    if (arp.get("ads_check_status")!={"const":"DETECTED"} or arp.get("alternate_stream_count",{}).get("type")!="integer" or arp.get("alternate_stream_count",{}).get("minimum")!=1 or arp.get("rejection_code")!={"const":"OBS_REJECT_ADS"} or arp.get("rejection_stage")!={"const":"PATH_VALIDATION"} or ads_rej.get("additionalProperties") is not False):
+        a.append(mismatch("/$defs/read_only_rejection_record_ads","DETECTED/count>=1/OBS_REJECT_ADS/PATH_VALIDATION closed ADS rejection",ads_rej,"ADS rejection schema branch mismatch"))
+    if any(key in contract for key in ("reject_code",)) or any(k not in expected_ads for k in ads):
+        a.append(mismatch("/x-adbflow-observation-contract/ads_rejection","no reject_code/extra field",ads,"alias/extra field forbidden"))
+    a_truth=not a
+
+    # B. Exact clarification2 root binding formula and compiled pin comparison.
+    b=[]
+    root_func=ast_func_source(ro_src,"_root_binding_digest_for")
+    handle_func=ast_func_source(ro_src,"_read_root_handle_identity")
+    dep_class=next((n for n in ast.parse(dep_src).body if isinstance(n,ast.ClassDef) and n.name=="CompiledDeployment"),None)
+    dep_fields=[n.target.id for n in dep_class.body if isinstance(n,ast.AnnAssign) and isinstance(n.target,ast.Name)] if dep_class else []
+    expected_tokens=["adbflow.m7.observation.root_binding.v1","compiled_fixed_root_id","deployment_binding_digest","state_root_binding_digest","root_open_mode","root_volume_or_device_id","root_file_id_or_inode","root_file_type","root_reparse_or_alias_state"]
+    missing_formula=[t for t in expected_tokens if t not in root_func]
+    actual_handler=("CreateFileW" in handle_func and "FILE_FLAG_OPEN_REPARSE_POINT" in handle_func and "os.O_RDONLY" in handle_func and "O_NOFOLLOW" in handle_func)
+    expected_root_fields=["compiled_fixed_root_id","deployment_binding_digest","state_root_binding_digest","root_open_mode","root_volume_or_device_id","root_file_id_or_inode","root_file_type","root_reparse_or_alias_state"]
+    synthetic_handle={"root_volume_or_device_id":"1","root_file_id_or_inode":"2","root_file_type":"DIRECTORY","root_reparse_or_alias_state":"NONE"}
+    synthetic_compiled="c"*64; synthetic_deploy="d"*64; synthetic_state="e"*64
+    expected_obj={"schema_version":"adbflow.m7.observation.root_binding.v1","compiled_fixed_root_id":"qa-synthetic-compiled-root", "deployment_binding_digest":synthetic_deploy,"state_root_binding_digest":synthetic_state,"root_open_mode":"READ_ONLY_NO_FOLLOW",**synthetic_handle}
+    expected_digest=sha(b"adbflow.m7.observation.root_binding.v1\x00"+json.dumps(expected_obj,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8"))
+    candidate_payload={"domain":"adbflow.observation.root_binding.v1","root_handle_identity":{"volume_or_device_id":"1","file_id_or_inode":"2","file_type":"DIRECTORY","size_bytes":0,"link_count":1},"deployment_binding_digest":synthetic_deploy}
+    candidate_digest=sha(json.dumps(candidate_payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8"))
+    if "adbflow.observation.root_binding.v1" in ro_src and "adbflow.m7.observation.root_binding.v1" not in ro_src:
+        b.append(mismatch("src/adbflow/m7_readonly_observation.py:_ROOT_BINDING_DOMAIN","adbflow.m7.observation.root_binding.v1","adbflow.observation.root_binding.v1","exact domain string mismatch"))
+    if missing_formula:
+        b.append(mismatch("src/adbflow/m7_readonly_observation.py:_root_binding_digest_for",expected_tokens,missing_formula,"formula omits required domain prefix/flat fields; uses nested root_handle_identity/domain JSON fields"))
+    if not any("expected root binding" in dep_src.lower() or "root_binding_digest" in f for f in dep_fields):
+        b.append(mismatch("src/adbflow/m7_deployment.py:CompiledDeployment","compiled_fixed_root_id and expected root_binding_digest pinned in compiled deployment",dep_fields,"no compiled expected root binding exists to compare against"))
+    if not any("expected" in root_func.lower() or "compiled" in root_func.lower() for _ in [0]):
+        b.append(mismatch("src/adbflow/m7_readonly_observation.py:bind_root/verify_root_binding","recompute and compare to compiled expected root binding",root_func,"implementation recomputes a self-consistent hash only; no expected compiled pin comparison"))
+    b.append(mismatch("independent formula vector","sha256(ASCII(domain)+0x00+canonical_v1_bytes(exact flat 9-field object))",{"expected":expected_digest,"candidate_formula":candidate_digest},"synthetic formula outputs differ; exact field set/domain separation fail"))
+    b_truth=not b
+
+    # C. Exact READ lifecycle preserved.
+    c=[]; life=contract.get("read_lifecycle",{})
+    if life.get("ordered_events")!=RULING_READ_EVENTS: c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/ordered_events",RULING_READ_EVENTS,life.get("ordered_events"),"exact 10-event order required"))
+    for field,expected in RULING_READ_FLAGS.items():
+        if life.get(field,MISSING)!=expected: c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/"+field,expected,life.get(field,MISSING),"READ invariant mismatch"))
+    if life.get("lstat_identity_fields")!=RULING_IDENTITY_FIELDS: c.append(mismatch("/x-adbflow-observation-contract/read_lifecycle/lstat_identity_fields",RULING_IDENTITY_FIELDS,life.get("lstat_identity_fields"),"identity fields mismatch"))
+    if defs["read_only_file_lifecycle_trace"].get("properties",{}).get("ordered_events",{}).get("const")!=RULING_READ_EVENTS:
+        c.append(mismatch("/$defs/read_only_file_lifecycle_trace/properties/ordered_events/const",RULING_READ_EVENTS,None,"trace order mismatch"))
+    for token in ("stream = _open_readonly_stream(path, max_bytes)","data = stream.read(max_bytes + 1)","after = _assert_file(path)","stream.close()","if not stream.closed:"):
+        if token not in ro_src: c.append(mismatch("src/adbflow/m7_readonly_observation.py::_read_bytes",token,MISSING,"static lifecycle token missing"))
+    c_truth=not c
+
+    # D. Exact code-stage mapping, closed rejection schema branches, actual structured failures, and manual validator parity.
+    d=[]; actual_map=contract.get("closed_rejection_codes",{}).get("code_stage_map",{})
+    schema_map_props=defs["closed_read_only_rejection_code_enum"].get("properties",{}).get("code_stage_map",{}).get("properties",{})
+    for code,stage in CLARIFICATION_CODE_STAGE_MAP.items():
+        if actual_map.get(code,MISSING)!=stage or schema_map_props.get(code,{}).get("const",MISSING)!=stage:
+            d.append(mismatch("/x-adbflow-observation-contract/closed_rejection_codes/code_stage_map/"+code,stage,{"contract":actual_map.get(code,MISSING),"schema":schema_map_props.get(code,{}).get("const",MISSING)},"exact clarification map required"))
+    def branch_map(branches):
+        out={}
+        for br in branches:
+            if not isinstance(br,dict): continue
+            obj=defs.get(br["$ref"].rsplit("/",1)[-1],{}) if "$ref" in br else br
+            p=obj.get("properties",{})
+            c=p.get("rejection_code",{}).get("const"); s=p.get("rejection_stage",{}).get("const")
+            if c and s: out[c]=s
+        return out
+    rejection_map=branch_map(defs["read_only_rejection_record"].get("oneOf",[]))
+    outcome_branches=defs["read_only_observation_outcome_contract"].get("oneOf",[])
+    outcome_reject=(outcome_branches[1].get("oneOf",[]) if len(outcome_branches)>1 else [])
+    outcome_map=branch_map(outcome_reject)
+    if rejection_map!=CLARIFICATION_CODE_STAGE_MAP: d.append(mismatch("/$defs/read_only_rejection_record/oneOf",CLARIFICATION_CODE_STAGE_MAP,rejection_map,"closed rejection schema map mismatch"))
+    if outcome_map!=CLARIFICATION_CODE_STAGE_MAP: d.append(mismatch("/$defs/read_only_observation_outcome_contract/oneOf/1/oneOf",CLARIFICATION_CODE_STAGE_MAP,outcome_map,"closed outcome schema map mismatch"))
+    if '"reject_stage"' in raw.decode("utf-8") or '"reject_code"' in raw.decode("utf-8"):
+        d.append(mismatch("src/adbflow/m7_observation.schema.json","no reject_code/reject_stage aliases",{"reject_code":'"reject_code"' in raw.decode("utf-8"),"reject_stage":'"reject_stage"' in raw.decode("utf-8")},"old aliases forbidden"))
+    # Verify actual outcome path is structured rather than generic exceptions.
+    if "MigrationError" in obs_src or "migration read-only observation failed" in obs_src:
+        d.append(mismatch("src/adbflow/m7_observation.py:inspect_state","structured rejection_result, no generic MigrationError","generic error remains","actual protected query must return closed rejection record"))
+    if "ReadOnlyObservationError" not in obs_src or "validate_observation_rejection_record(exc.rejection_record())" not in obs_src:
+        d.append(mismatch("src/adbflow/m7_observation.py:LegacyMigrationReadOnlyObserver.inspect_state","ReadOnlyObservationError -> validate_observation_rejection_record(rejection_record())",MISSING,"structured actual outcome missing"))
+    if "validate_observation_rejection_record(exc.rejection_record())" not in boot_src or "validate_observation_rejection_record(exc.rejection_record())" not in mig_src:
+        d.append(mismatch("m7_bootstrap.py/m7_migration_r2.py:inspect_state","structured rejection record returned",MISSING,"bootstrap/migration compatibility query not structured"))
+    manual=ast_func_source(obs_src,"validate_observation_rejection_record")
+    manual_accepts_nonads_with_ads_fields=('elif set(value) != _REJECTION_RECORD_KEYS | ads_keys' in manual and 'if value["rejection_code"] == "OBS_REJECT_ADS":' in manual)
+    if manual_accepts_nonads_with_ads_fields:
+        corrupt_branch=next((b for b in defs["read_only_rejection_record"]["oneOf"] if isinstance(b,dict) and b.get("properties",{}).get("rejection_code",{}).get("const")=="OBS_REJECT_CORRUPT"),{})
+        synthetic_invalid={"record_type":"read_only_observation_rejection","schema_version":"1.2","rejection_code":"OBS_REJECT_CORRUPT","rejection_stage":"READ","rejection_detail":"OBS_DETAIL_CORRUPT_EVIDENCE","side_effects_applied":False,"public_message_redacted":True,"alternate_stream_count":-1,"ads_check_status":"CLEAR"}
+        d.append(mismatch("src/adbflow/m7_observation.py:validate_observation_rejection_record","reject ADS result keys unless rejection_code=OBS_REJECT_ADS",{"synthetic_record":synthetic_invalid,"manual_validator_static_accepts_ads_keys_for_any_code":manual_accepts_nonads_with_ads_fields,"schema_non_ads_additionalProperties":corrupt_branch.get("additionalProperties"),"schema_non_ads_ads_keys":sorted(set(corrupt_branch.get("properties",{}))&{"alternate_stream_count","ads_check_status"})},"handwritten validator and JSON Schema disagree; schema inner non-ADS branches have additionalProperties=false and cannot accept ADS result keys"))
+    d_truth=not d
+
+    # E. Forbidden precondition removed and exact wait/reap contract/events.
+    e=[]; wait=contract.get("after_kill_ordering",{})
+    for key,expected in RULING_WAIT_FIELDS.items():
+        if wait.get(key,MISSING)!=expected: e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/"+key,expected,wait.get(key,MISSING),"required wait/reap value mismatch"))
+    if wait.get("ordered_events")!=RULING_AFTER_KILL_EVENTS: e.append(mismatch("/x-adbflow-observation-contract/after_kill_ordering/ordered_events",RULING_AFTER_KILL_EVENTS,wait.get("ordered_events"),"exact 16-event order required"))
+    forbidden="precondition_is_wait_reap_completed"
+    active_hits={name:src.count(forbidden) for name,src in report_surfaces.items() if forbidden in src}
+    if active_hits: e.append(mismatch("active contract/source/schema/current report", "no precondition_is_wait_reap_completed",active_hits,"forbidden field/alias must be removed from active surfaces"))
+    for alias in ("QA_SNAPSHOT_BEFORE_KILL","QA_EXTERNAL_OS_KILL","QA_WAIT_REAP_COMPLETED","READ_ONLY_INSPECT_STATE"):
+        hits={name:src.count(alias) for name,src in report_surfaces.items() if alias in src}
+        if hits: e.append(mismatch("active surfaces",alias+" absent",hits,"forbidden after-kill alias remains"))
+    if forbidden in defs["read_only_after_kill_ordering_contract"].get("properties",{}) or forbidden in defs["qa_external_kill_observation_contract"].get("properties",{}):
+        e.append(mismatch("/$defs after-kill properties",forbidden+" absent",forbidden,"forbidden field remains in schema"))
+    e_truth=not e
+
+    # F. Whole schema closure/version/oneOf and validator parity.
+    f=[]
+    def typed_object_violations(node,path="$"):
+        bad=[]
+        if isinstance(node,dict):
+            if node.get("type")=="object" and node.get("additionalProperties") is not False: bad.append(path)
+            for k,v in node.items():
+                if k in ("properties","$defs") and isinstance(v,dict):
+                    for pn,pv in v.items(): bad.extend(typed_object_violations(pv,path+"/"+k+"/"+pn))
+                elif k in ("items","not","if","then","else") or (k=="additionalProperties" and isinstance(v,dict)):
+                    bad.extend(typed_object_violations(v,path+"/"+k))
+                elif k in ("allOf","anyOf","oneOf") and isinstance(v,list):
+                    for i,sub in enumerate(v): bad.extend(typed_object_violations(sub,path+"/"+k+"/"+str(i)))
+        return bad
+    closed_bad=typed_object_violations(schema)
+    self_consistent=contract_matches_own_schema(contract,{"$ref":"#/$defs/read_only_observation_contract"},schema)
+    if contract.get("contract_version")!="1.2": f.append(mismatch("/x-adbflow-observation-contract/contract_version","1.2",contract.get("contract_version"),"version mismatch"))
+    if closed_bad: f.append(mismatch("/$defs/*/additionalProperties",[],closed_bad,"all typed object schemas must be closed"))
+    if not self_consistent: f.append(mismatch("/x-adbflow-observation-contract","matches closed schema",False,"contract/schema mismatch"))
+    top_refs=[x.get("$ref") for x in schema.get("oneOf",[]) if isinstance(x,dict)]
+    if set(top_refs)!={"#/$defs/bootstrap_disposition_observation","#/$defs/legacy_migration_observation","#/$defs/read_only_rejection_record"}:
+        f.append(mismatch("/oneOf","closed result and rejected branches",top_refs,"top-level oneOf mismatch"))
+    if manual_accepts_nonads_with_ads_fields:
+        f.append(mismatch("validator/schema parity","handwritten validator and JSON Schema agree",False,"non-ADS rejection with ADS fields accepted only by handwritten validator"))
+    open_prior=[name for name,ms in (("B_root_binding",b),("D_rejection",d),("E_wait_reap",e)) if ms]
+    if open_prior:
+        f.append(mismatch("/x-adbflow-observation-contract","exact Contract 1.2 complete implementation",open_prior,"overall OBS-02 cannot close while any exact residual remains"))
+    f_truth=not f
+
+    sections={
+        "A_ADS":{"status":"CLOSED" if a_truth else "OPEN","mismatches":a,"confirmed":{"contract_policy":ads,"success_schema_branches":"CLEAR/0 and NOT_APPLICABLE/null only; DETECTED has only rejection branch","rejection_schema":"OBS_REJECT_ADS/PATH_VALIDATION, count>=1, DETECTED","actual_outcome_static":"ReadOnlyObservationError.rejection_record + observer return validate_observation_rejection_record"}},
+        "B_root_binding":{"status":"CLOSED" if b_truth else "OPEN","mismatches":b,"confirmed":{"read_only_handle_open":actual_handler,"candidate_domain":"adbflow.observation.root_binding.v1","candidate_formula_sha256_example":candidate_digest,"clarification2_formula_sha256_example":expected_digest,"compiled_deployment_fields":dep_fields}},
+        "C_read_lifecycle":{"status":"CLOSED" if c_truth else "OPEN","mismatches":c,"confirmed":{"events":life.get("ordered_events"),"flags":{k:life.get(k) for k in RULING_READ_FLAGS},"identity":life.get("lstat_identity_fields"),"static_stream_hold":True}},
+        "D_rejection":{"status":"CLOSED" if d_truth else "OPEN","mismatches":d,"confirmed":{"code_stage_map":actual_map,"rejection_schema_branches":len(defs["read_only_rejection_record"].get("oneOf",[])),"actual_outcome_static":"structured closed record returned by inspect_state catch path","manual_validator_nonads_ads_field_bug":manual_accepts_nonads_with_ads_fields}},
+        "E_wait_reap":{"status":"CLOSED" if e_truth else "OPEN","mismatches":e,"confirmed":{"required_values":{k:wait.get(k) for k in RULING_WAIT_FIELDS},"ordered_events":wait.get("ordered_events"),"active_forbidden_field_hits":active_hits,"historical_tests_negative_hits":"runtime-tests/test_stage5h/5j/5k only; not contract/schema/validator/current report"}},
+        "F_whole_schema":{"status":"CLOSED" if f_truth else "OPEN","mismatches":f,"confirmed":{"contract_version":contract.get("contract_version"),"typed_object_violations":closed_bad,"contract_matches_own_schema":self_consistent,"top_oneOf":top_refs}},
+    }
+    source_evidence={
+        "m7_observation.py":token_lines(repo/"src/adbflow/m7_observation.py",["def validate_observation_rejection_record","def inspect_state","def _closed_rejection_record","def validate_after_kill_ordering","def validate_after_kill_observation","_REJECTION_STAGE_BY_CODE ="]),
+        "m7_readonly_observation.py":token_lines(repo/"src/adbflow/m7_readonly_observation.py",["def _root_binding_digest_for","def _read_root_handle_identity","def bind_root","def verify_root_binding","observation file alternate stream","validate_observation_rejection_record","if not stream.closed:"]),
+        "m7_deployment.py":token_lines(repo/"src/adbflow/m7_deployment.py",["class CompiledDeployment","deployment_binding_digest","compiled_config_root"]),
+        "m7_bootstrap.py":token_lines(repo/"src/adbflow/m7_bootstrap.py",["def inspect_state","validate_observation_rejection_record"]),
+        "m7_migration_r2.py":token_lines(repo/"src/adbflow/m7_migration_r2.py",["def inspect_state","validate_observation_rejection_record"]),
+    }
+    return {"status":"CLOSED" if all(s["status"]=="CLOSED" for s in sections.values()) else "OPEN",
+            "ruling":{"path":str(RULING),"bytes":len(RULING.read_bytes()),"sha256":sha(RULING.read_bytes())},
+            "clarification1":{"path":str(CLARIFICATION),"bytes":len(CLARIFICATION.read_bytes()),"sha256":sha(CLARIFICATION.read_bytes())},
+            "clarification2":{"path":str(CLARIFICATION2),"bytes":len(CLARIFICATION2.read_bytes()),"sha256":sha(CLARIFICATION2.read_bytes())},
+            "schema":{"path":"src/adbflow/m7_observation.schema.json","bytes":len(raw),"sha256":sha(raw),"contract_version":contract.get("contract_version")},
+            "sections":sections,"source_evidence":source_evidence,"runtime_os_observations":"NOT_RUN_UNVERIFIED"}
+
+def audit(repo: Path, rebuilt: Path|None=None):
+    out={"kind":"QA_M7_V21_ITEM277_STAGE5K_PRELIMINARY_AUDIT","schema_version":"1.0","recorded_date":"2026-12-31","scope":"QA_READ_ONLY_STATIC_AND_GATE_NO_RUNTIME","candidate":{"commit":COMMIT,"tree":TREE,"parent":PARENT,"branch":BRANCH}}
+    ident=git(repo,"show","-s","--format=%H%n%T%n%P",COMMIT).splitlines(); status=git(repo,"status","--porcelain"); branch=git(repo,"branch","--show-current")
+    delta_files=git(repo,"diff","--name-only",FREEZE,COMMIT).splitlines()
+    out["git"]={"observed_commit":ident[0],"observed_tree":ident[1],"observed_parents":ident[2].split(),"observed_branch":branch,"worktree_clean":status=="","freeze_is_ancestor":subprocess.run(["git","-C",str(repo),"merge-base","--is-ancestor",FREEZE,COMMIT]).returncode==0,"direct_parent_is_ancestor":subprocess.run(["git","-C",str(repo),"merge-base","--is-ancestor",PARENT,COMMIT]).returncode==0,"rejected_parent_is_audit_only_ancestor":subprocess.run(["git","-C",str(repo),"merge-base","--is-ancestor",RD.REJECTED_PARENT,COMMIT]).returncode==0,"rejected_cfc_is_ancestor":subprocess.run(["git","-C",str(repo),"merge-base","--is-ancestor",RD.OLD_CFC_COMMIT,COMMIT]).returncode==0,"diff_check_freeze_rc":subprocess.run(["git","-C",str(repo),"diff","--check",FREEZE,COMMIT],stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode,"diff_check_parent_rc":subprocess.run(["git","-C",str(repo),"diff","--check",PARENT,COMMIT],stdout=subprocess.PIPE,stderr=subprocess.PIPE).returncode,"diff_stat_parent":git(repo,"diff","--shortstat",PARENT,COMMIT),"diff_stat_freeze":git(repo,"diff","--shortstat",FREEZE,COMMIT),"delta_files_vs_freeze":len(delta_files),"delta_file_paths_vs_freeze":delta_files}
+    manifest_raw=MANIFEST.read_bytes(); manifest=json.loads(manifest_raw.decode("utf-8")); out["manifest"]={"path":str(MANIFEST),"bytes":len(manifest_raw),"sha256":sha(manifest_raw),"validate_manifest_errors":RD.validate_manifest(manifest),"delivery_stage":manifest.get("delivery_stage"),"delivery_status":manifest.get("delivery_status"),"manifest_schema_version":manifest.get("manifest_schema_version"),"delivery_id":manifest.get("delivery_id"),"candidate_commit":manifest.get("candidate",{}).get("commit")}
+    protected_abi=manifest.get("runtime_abi",{}).get("protected_entries",[])
+    out["protected_abi"]={"count":len(protected_abi),"entries":[{"entry_id":e.get("entry_id"),"module":e.get("module"),"symbol_or_command":e.get("symbol_or_command")} for e in protected_abi],"internal_only_ids_absent":all(e.get("entry_id") not in {"DEPLOYMENT_LOADER","AUTHORIZED_LEGACY_MIGRATION","TRUST_CONSUMPTION_R2","NATIVE_PAIR_STORE","REVISION_STORE","FACT_INDEX"} for e in protected_abi)}
+    out["stage1_report"]={"path":str(STAGE1_REPORT),"bytes":STAGE1_REPORT.stat().st_size,"sha256":sha(STAGE1_REPORT.read_bytes())}
+    out["handoff"]={"path":str(HANDOFF),"bytes":HANDOFF.stat().st_size,"sha256":sha(HANDOFF.read_bytes())}
+    out["closure_table"]={"path":str(CLOSURE_TABLE),"bytes":CLOSURE_TABLE.stat().st_size,"sha256":sha(CLOSURE_TABLE.read_bytes())}
+    protected=json.loads((ROOT/"qa/m7_v21/freeze_6dea75f2_protected_blobs.json").read_text(encoding="utf-8")); mismatches=[]; tree_rows={}
+    raw_tree=git(repo,"ls-tree","-r","-z",COMMIT,binary=True);
+    for rec in raw_tree.decode("utf-8").split("\0"):
+        if not rec: continue
+        meta,path=rec.split("\t",1); mode,typ,blob=meta.split(" "); tree_rows[path]=(mode,blob)
+    for row in protected["bindings"]:
+        if tree_rows.get(row["path"])!=(row["mode"],row["blob_sha1"]): mismatches.append(row["path"])
+    out["protected"]={"count":len(protected["bindings"]),"mismatches":mismatches,"all_equal":len(mismatches)==0 and len(protected["bindings"])==55}
+    repo_delivery=MANIFEST.parent; archives={}; member_rows={}
+    with tempfile.TemporaryDirectory(prefix="m7qa-item277-rebuild-") as td:
+        rebuild=Path(td)
+        specs={"raw_tar":("raw.tar",["--format=tar"]),"prefixed_tar":("prefixed.tar",["--format=tar","--prefix=adbflow-r2-runtime-"+COMMIT+"/"]),"git_zip":("git.zip",["--format=zip","--prefix=adbflow-r2-runtime-"+COMMIT+"/"])}
+        for key,(filename,opts) in specs.items():
+            dest=rebuild/filename; subprocess.run(["git","-C",str(repo),"-c","core.autocrlf=false","archive",*opts,"--output="+str(dest),COMMIT],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE); spec=manifest["archives"][key]; art=(repo_delivery/spec["path"]).read_bytes(); rb=dest.read_bytes(); archives[key]={"rebuilt_bytes":len(rb),"rebuilt_sha256":sha(rb),"official_bytes":len(art),"official_sha256":sha(art),"matches_manifest":len(rb)==spec["bytes"] and sha(rb)==spec["sha256"]==sha(art)}
+        # tar safe member/content checks and Git blob comparison
+        for key in ("raw_tar","prefixed_tar"):
+            spec=manifest["archives"][key]; prefix=spec["prefix"] or ""; path=rebuild/("raw.tar" if key=="raw_tar" else "prefixed.tar"); seen=set(); rows={}; bad=[]
+            pax_members=[]
+            with tarfile.open(path,"r:") as tf:
+                pax_global=sorted(tf.pax_headers)
+                for m in tf.getmembers():
+                    name=m.name; raw=tf.extractfile(m).read() if m.isfile() else b""
+                    if m.pax_headers:
+                        pax_members.append(name)
+                    if m.issym() or m.islnk() or not (m.isfile() or m.isdir()) or not safe_member(name) or name in seen: bad.append(name)
+                    seen.add(name)
+                    if m.isdir():
+                        continue
+                    rel=name[len(prefix):] if prefix and name.startswith(prefix) else name
+                    if rel not in tree_rows: bad.append(rel); continue
+                    git_raw=git(repo,"show",COMMIT+":"+rel,binary=True); blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                    rows[rel]={"raw_sha256":sha(raw),"git_blob_sha1":blob,"mode":tree_rows[rel][0],"bytes":len(raw)}
+                    if raw!=git_raw or raw.startswith(b"\xef\xbb\xbf") or b"\r" in raw: bad.append(rel)
+            archives[key]["regular_files"]=len(rows); archives[key]["all_members"]=len(seen); archives[key]["pax_global_headers"]=pax_global; archives[key]["pax_member_headers"]=pax_members; archives[key]["bad_or_noncanonical"]=sorted(set(bad)); member_rows[key]=rows
+        zpath=rebuild/"git.zip"; seen=set(); zrows={}; bad=[]
+        with zipfile.ZipFile(zpath) as zf:
+            zcrc=zf.testzip(); encrypted=any(i.flag_bits&1 for i in zf.infolist()); prefix=manifest["archives"]["git_zip"]["prefix"]
+            for info in zf.infolist():
+                name=info.filename
+                if name.endswith("/"): continue
+                if not safe_member(name) or name in seen: bad.append(name)
+                seen.add(name); rel=name[len(prefix):] if name.startswith(prefix) else name; raw=zf.read(info)
+                if rel not in tree_rows: bad.append(rel); continue
+                git_raw=git(repo,"show",COMMIT+":"+rel,binary=True); zrows[rel]={"zip_sha256":sha(raw),"crc":info.CRC};
+                if raw!=git_raw or b"\r" in raw: bad.append(rel)
+        archives["git_zip"].update({"crc_testzip":zcrc,"encrypted":encrypted,"regular_files":len(zrows),"bad_or_noncanonical":sorted(set(bad))})
+        # independent member TSV
+        tsv=(repo_delivery/manifest["member_hashes"]["path"]).read_text(encoding="utf-8"); lines=tsv.splitlines(); expected=[]; bad_tsv=[]
+        header=lines[0].split("\t") if lines else []
+        for line in lines[1:]:
+            cols=line.split("\t"); rec=dict(zip(header,cols)); rel=rec.get("path",""); raw=git(repo,"show",COMMIT+":"+rel,binary=True); mode,gitblob=tree_rows.get(rel,("",""));
+            exp={"path":rel,"bytes":str(len(raw)),"git_blob_sha1":gitblob,"mode":mode,"raw_tar_sha256":member_rows["raw_tar"].get(rel,{}).get("raw_sha256",""),"prefixed_tar_sha256":member_rows["prefixed_tar"].get(rel,{}).get("raw_sha256",""),"zip_sha256":zrows.get(rel,{}).get("zip_sha256","")}
+            if rec!=exp: bad_tsv.append(rel)
+            expected.append(rel)
+        member_meta=(repo_delivery/manifest["member_hashes"]["path"]).read_bytes(); out["member_hashes"]={"bytes":len(member_meta),"sha256":sha(member_meta),"rows":len(expected),"unique":len(expected)==len(set(expected)),"bad_rows":bad_tsv,"archive_member_sets_equal":set(member_rows["raw_tar"])==set(member_rows["prefixed_tar"])==set(zrows)}
+    out["archives"]=archives
+    wheel_rel=manifest["runtime_abi"]["wheel_or_package_inventory"][0]; wheel_path=repo_delivery/wheel_rel["path"]; wheel_raw=wheel_path.read_bytes(); module_rows=[]; wheel_info={}
+    with zipfile.ZipFile(wheel_path) as zf:
+        infos=zf.infolist(); names=[i.filename for i in infos]; payload={i.filename:zf.read(i) for i in infos}; wheel_info={"bytes":len(wheel_raw),"sha256":sha(wheel_raw),"manifest_match":len(wheel_raw)==wheel_rel["bytes"] and sha(wheel_raw)==wheel_rel["sha256"],"member_count":len(infos),"crc_testzip":zf.testzip(),"encrypted":any(i.flag_bits&1 for i in infos),"unsafe_members":[n for n in names if not safe_member(n) and not n.endswith("/")],"test_or_helper_members":[n for n in names if any(t in n.lower() for t in ("runtime-tests","recovery_child","lock_child","actor_fixture","test_r2_runtime","test_stage5g","test_stage5h","test_stage5i"))],"helper_members":[n for n in names if n.startswith("tests/") or "/tests/" in n],"pycache_members":[n for n in names if "__pycache__" in n or n.endswith(".pyc")],"observation_schema_present":"adbflow/m7_observation.schema.json" in payload}
+        for row in manifest["runtime_abi"]["import_closure"]:
+            member="adbflow/__init__.py" if row["module"]=="adbflow" else row["module"].replace(".","/")+".py"; raw=payload.get(member); src=git(repo,"show",COMMIT+":"+row["source_path"],binary=True); module_rows.append({"module":row["module"],"member":member,"wheel_matches_manifest":raw is not None and sha(raw)==row["sha256"],"git_matches_manifest":sha(src)==row["sha256"],"git_matches_wheel":raw==src})
+        wheel_info["production_files_missing"]=sorted(str(p.relative_to(repo/"src")).replace("\\","/") for p in (repo/"src/adbflow").glob("*") if p.is_file() and str(p.relative_to(repo/"src")).replace("\\","/") not in names); wheel_info["extra_py"]=sorted(n for n in names if n.endswith(".py") and n not in {r["member"] for r in module_rows})
+    out["wheel"]=wheel_info; out["import_closure"]={"row_count":len(module_rows),"all_equal":all(r["wheel_matches_manifest"] and r["git_matches_manifest"] and r["git_matches_wheel"] for r in module_rows),"module_rows":module_rows}
+    out["static_ast"]=ast_info(repo)
+    gate=json.loads(GATE.read_text(encoding="utf-8")); gate_bytes=GATE.read_bytes(); gate_sha=sha(gate_bytes); gate_root=GATE.parent
+    resolved_gate=QOP.resolve_contained_output_path(GATE,gate_root)
+    QOP.ensure_disjoint_from_protected_roots(gate_root,(repo,MANIFEST.parent,MANIFEST.parent.parent))
+    gate_sources=[ROOT/"qa/m7_v21/item249_gate.py",ROOT/"qa/m7_v21/runtime_candidate_delivery.py"]
+    gate_source_text={p.relative_to(ROOT).as_posix():p.read_text(encoding="utf-8") for p in gate_sources}
+    old_reverse_replace_present=any("replace(temp_target)" in t or "target.replace(" in t and "temp_target" in t for t in gate_source_text.values())
+    staging_residue=sorted(p.name for p in gate_root.iterdir() if p.name.startswith("."+GATE.name) and p.suffix==".tmp")
+    out["qa_gate"]={"qa_head":git(ROOT,"rev-parse","HEAD"),"record_path":str(GATE),"record_bytes":len(gate_bytes),"record_sha256":gate_sha,"resolved_path":str(resolved_gate),"contained":True,"disjoint":True,"protected_roots":[str(repo.resolve()),str(MANIFEST.parent.resolve()),str(MANIFEST.parent.parent.resolve())],"no_staging_residue":not staging_residue,"staging_residue":staging_residue,"old_reversed_replace_absent":not old_reverse_replace_present,"atomic_publish_call":"QOP.atomic_write_json" in gate_source_text["qa/m7_v21/item249_gate.py"],"record_schema_errors":RD._schema_errors(gate,RD.PREFLIGHT_SCHEMA_PATH),"status":gate["status"],"readiness_status":gate["readiness_status"],"execution_ready":gate["execution_ready"],"a74_execution_allowed":gate["a74_execution_allowed"],"adapter_binding":gate["qa_only_adapter_binding"]["status"],"actor_enrollment_status":gate["actor_enrollment_status"],"current_a74":{**gate["current_a74"],"executed":0},"runtime_execution_performed":gate["runtime_execution_performed"],"checks":[{ "id":c["id"],"status":c["status"]} for c in gate["checks"]]}
+    ast_result=out["static_ast"]; contract_audit=audit_contract_1_2_stage5k(repo); obs02_open=contract_audit["status"]=="OPEN"
+    out["blocker_status"]={
+      "actor_fixture_and_caller_override":"CLOSED","deployment_loader_and_monkeypatch":"CLOSED","transport_and_service_injection":"CLOSED","internal_only_and_protected_surface":"CLOSED","OBS-01_readonly_structure":"CLOSED_STATIC_RUNTIME_NOT_RUN","OBS-02_contract_machine_fields":"OPEN" if obs02_open else "CLOSED","helper_wheel_diff_check":"CLOSED"}
+    out["obs01_assessment"]={"status":"CLOSED_STATIC_STRUCTURAL","runtime_os_no_write":"NOT_RUN_UNVERIFIED","evidence":{"observer_inspect_calls":ast_result["observer_inspect_calls"],"migration_class_exposes_inspect_state":ast_result["migration_class_exposes_inspect_state"],"migration_inspect_calls":ast_result["migration_inspect_calls"],"migration_inspect_forbidden_calls":ast_result["migration_inspect_forbidden_calls"],"readonly_imports":ast_result["readonly_imports"],"readonly_mutating_or_authority_calls":ast_result["readonly_mutating_or_authority_calls"],"readonly_fdopen_calls":ast_result["readonly_fdopen_calls"],"readonly_os_open_calls":ast_result["readonly_os_open_calls"],"bootstrap_inspect_forbidden_calls":ast_result["bootstrap_inspect_forbidden_calls"]}}
+    out["obs02_assessment"]={"status":contract_audit["status"],"contract_sha256":contract_audit["schema"]["sha256"],"ruling":contract_audit["ruling"],"clarification1":contract_audit["clarification1"],"clarification2":contract_audit["clarification2"],"sections":contract_audit["sections"],"source_evidence":contract_audit["source_evidence"],"runtime_os_observations":"NOT_RUN_UNVERIFIED"}
+    residual=[]
+    if obs02_open:
+        residual.append({"id":"ITEM277-OBS-02_REMAINS_OPEN","severity":"P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT","finding":"Stage5k closes A/C/E at schema/static surface, but B still computes a non-exact root_binding_digest (wrong domain/nested fields, missing compiled_fixed_root_id/state_root_binding_digest and no expected compiled pin comparison), and handwritten validate_observation_rejection_record accepts ADS result keys on non-ADS rejection records while JSON Schema rejects them.","evidence":"docs/qa/m7-v21/evidence/item277-stage5k-independent-audit.json obs02_assessment.sections","action":"Replace root binding with the exact clarification2 formula and compiled expected pin check; make handwritten rejection validation exactly match the closed schema for every non-ADS branch; then submit a new exact Stage1 candidate for QA re-review."})
+        for key,label in (("A_ADS","A_ADS"),("B_root_binding","B_ROOT_BINDING"),("C_read_lifecycle","C_READ_LIFECYCLE"),("D_rejection","D_REJECTION"),("E_wait_reap","E_WAIT_REAP"),("F_whole_schema","F_WHOLE_SCHEMA")):
+            if contract_audit["sections"][key]["status"]=="OPEN":
+                residual.append({"id":"ITEM277-OBS-02-"+label,"severity":"P0_STAGE1_ABI_CONTRACT_1_2_NOT_CONFORMANT","finding":"Exact field/formula/validator mismatches are enumerated at pointer-level in obs02_assessment.sections."+key+".mismatches.","evidence":"src/adbflow/m7_observation.schema.json#/x-adbflow-observation-contract and /$defs; clarification2 SHA "+contract_audit["clarification2"]["sha256"],"action":"Align to Architecture Contract 1.2 plus exact clarification1/2 verbatim and submit new exact Stage1 candidate."})
+    out["residual_findings"]=residual
+
+    out["runtime_executed"]=False; out["adapter_written"]=False; out["candidate_modified"]=False
+    out["counts"]={"A74_PASS":0,"A74_FAIL":0,"A74_NOT_RUN":74,"A74_BLOCKED":0,"executed":0,"B14":"DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS","C5":"UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED","untested_non_a":19,"total_93":{"PASS":0,"NOT_RUN":88,"BLOCKED":5},"formal_signoff":"PENDING_NOT_SIGNED"}
+    return out
+
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument("--repo",required=True); ap.add_argument("--output"); a=ap.parse_args(); report=audit(Path(a.repo)); text=json.dumps(report,ensure_ascii=False,indent=2,sort_keys=True)+"\n";
+    if a.output: Path(a.output).write_text(text,encoding="utf-8",newline="\n")
+    print(json.dumps({"blockers":report["blocker_status"],"manifest_errors":len(report["manifest"]["validate_manifest_errors"]),"protected_all_equal":report["protected"]["all_equal"],"import_all_equal":report["import_closure"]["all_equal"],"import_closure_rows":report["import_closure"]["row_count"],"gate":report["qa_gate"]["status"],"obs02_sections":{k:v["status"] for k,v in report["obs02_assessment"]["sections"].items()},"residuals":len(report["residual_findings"])},ensure_ascii=False,sort_keys=True))
+if __name__=="__main__": main()

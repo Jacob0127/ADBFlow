@@ -4913,5 +4913,44 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item277_stage5k_369634a8_preliminary": {
+    "qa_item": 277,
+    "status": "PRELIMINARY_ABI_ONLY_NOT_READY_OBS02_B_BINDING_AND_D_VALIDATOR_PARITY_OPEN",
+    "candidate_commit": "369634a83081755de8dfb0dc54f77ce79495a587",
+    "candidate_tree": "2c77bd887935ff42e159eb3cfed3f2c8d878b25c",
+    "parent": "f120463eb955a410d807091b4ed12dbb16dff891",
+    "manifest_sha256": "ea074f7afe8fa176212c6d5691787de461cfe4650e0053a474e236570bf4b0a6",
+    "gate_qa_head": "118447d0843ece554da220a730dc84abeb82e23b",
+    "gate_record": "docs/qa/m7-v21/evidence/item277-stage5k-369634a8-preflight.json",
+    "gate_record_sha256": "89e1fe045b0c40fb9b8661ad85ea10f67760a8e81c86ff7ec54d2ab7c8198804",
+    "gate_status": "PRELIMINARY_ABI_ONLY",
+    "readiness": "NOT_READY",
+    "adapter": "NOT_BOUND",
+    "actor": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "OBS-01": "CLOSED_STATIC_STRUCTURAL_OS_NOT_RUN",
+    "OBS-02": "OPEN_HOLD_B_ROOT_BINDING_AND_D_VALIDATOR_PARITY",
+    "OBS-02_sections": {
+      "A_ADS": "CLOSED",
+      "B_root_binding": "OPEN",
+      "C_read_lifecycle": "CLOSED",
+      "D_rejection": "OPEN",
+      "E_wait_reap": "CLOSED",
+      "F_whole_schema": "OPEN"
+    },
+    "residual_ids": [
+      "ITEM277-OBS-02_REMAINS_OPEN",
+      "ITEM277-OBS-02-B_ROOT_BINDING",
+      "ITEM277-OBS-02-D_REJECTION",
+      "ITEM277-OBS-02-F_WHOLE_SCHEMA"
+    ],
+    "evidence": "docs/qa/m7-v21/evidence/item277-stage5k-independent-audit.json",
+    "evidence_sha256": "11e1a12a3e43447b3fadf747da27160a58414a9b5cbd1e3e5d07d2da5b423b2b",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-369634a8-report.md",
+    "status_file": "qa/m7_v21/item277_stage5k_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }
