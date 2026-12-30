@@ -1,0 +1,542 @@
+{
+  "resolution_id": "ADBFLOW-V22-R3-AKEY011-AMBIGUITY-RESOLUTION-0.4",
+  "draft_id": "ADBFLOW-V22-R3-AKEY011-OWNER-TRUSTED-BACKUP-DRAFT-0.4",
+  "date": "2026-12-30",
+  "status": "DRAFT_V0_4_TEXT_ADDRESSES_V03_GAPS_PENDING_QA_AND_MACHINE_CANDIDATE",
+  "draft_path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4.md",
+  "draft_bytes": 34612,
+  "draft_sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5",
+  "baseline": {
+    "v03_draft_bytes": 39921,
+    "v03_draft_sha256": "1a6222354dcf499ac53e14d707afee16321687659e67f991759a0edb3548f88f",
+    "qa_v03_report_bytes": 11999,
+    "qa_v03_report_sha256": "ee91f0766f6ac0773362cd716697a4740a47e91bf8ff1cb39545493e0c14e49d",
+    "qa_v03_feedback_bytes": 75893,
+    "qa_v03_feedback_sha256": "7ed41cb5bdb91497867e790b9585155287a8be1fd8dc61cac67f005f00d92ce3",
+    "qa_v03_vectors_bytes": 22259,
+    "qa_v03_vectors_sha256": "2b7c9d27b80f95528555aac184ecf9ff0e66526802f9c2c59b72dbfb88266e23",
+    "qa_v03_oracle_sha256": "eca6972a2f1eb56bc40846904a528272d0287c17c9d9f227379b5e7b1e9b6fc5"
+  },
+  "summary": {
+    "ambiguities_total": 45,
+    "qa_v03_confirmed_rule_text": 26,
+    "qa_v03_residual_ids": 14,
+    "v04_residual_ids_addressed_in_text": 14,
+    "qa_v04_confirmed": 0,
+    "qa_v04_review": "PENDING",
+    "machine_delivery_obligation_ids": 5,
+    "machine_delivery_obligation_open": true,
+    "owner_open": 0,
+    "known_v03_text_gaps_remaining_after_this_draft": 0,
+    "draft_is_normative": false,
+    "runtime_implementation_authorized": false
+  },
+  "owner_policy_input": {
+    "authority": "Owner Item263 e2690",
+    "selection": "C-01..C-05 all A",
+    "incorporated_as_draft_rules": true,
+    "real_resources_or_qa_pass_claimed": false
+  },
+  "gap_closures": [
+    {
+      "id": "V03-GAP-01",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "1",
+      "closure": "allowed_purposes exact UTF-8 ascending [LEGACY_90C_MIGRATION, PRE_R1_KEY_UPGRADE]"
+    },
+    {
+      "id": "V03-GAP-02",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "2",
+      "closure": "audit_entry_id, closed audit actions/signature/chain, r3audit fixed audit-ledger path and copy path/pins"
+    },
+    {
+      "id": "V03-GAP-03",
+      "severity": "MEDIUM",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "3",
+      "closure": "T_B64URL_BYTES canonical round-trip and ciphertext decoded length equals logical_payload_byte_length"
+    },
+    {
+      "id": "V03-GAP-04",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "4",
+      "closure": "per-role closed registry table, exact key ids/SPKI/key_usage/profiles, custody-evidence fixed locator and loader"
+    },
+    {
+      "id": "V03-GAP-05",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "5",
+      "closure": "artifact_copy_pin and artifact_pins closed shapes; unique authorization_evidence_record_byte_length with crosswalk"
+    },
+    {
+      "id": "V03-GAP-06",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "6",
+      "closure": "closed Owner nonce ledger and state use record with storage/reopen; unified T_SIG_DER_B64URL"
+    },
+    {
+      "id": "V03-GAP-07",
+      "severity": "MEDIUM",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "7",
+      "closure": "exact reserved-name regex; C-05 booleans forbidden as JSON keys and sole policy field placement frozen"
+    },
+    {
+      "id": "V03-GAP-08",
+      "severity": "HIGH",
+      "v04_status": "CLOSED_IN_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "section": "8",
+      "closure": "authoritative lineage entries/max, retirement action-confirmation-domain, recovery nonce ledger/replay and signature domains"
+    }
+  ],
+  "machine_delivery_obligation_ids": [
+    "Q-R3-TB-011-01",
+    "Q-R3-TB-011-02",
+    "Q-R3-TB-011-03",
+    "Q-R3-TB-014-03",
+    "Q-R3-TB-016-01"
+  ],
+  "resolutions": [
+    {
+      "id": "Q-R3-TB-001-01",
+      "clause_id": "R3-TB-001",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-001-02",
+      "clause_id": "R3-TB-001",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-002-01",
+      "clause_id": "R3-TB-002",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-002-02",
+      "clause_id": "R3-TB-002",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-003-01",
+      "clause_id": "R3-TB-003",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-003-02",
+      "clause_id": "R3-TB-003",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-003-03",
+      "clause_id": "R3-TB-003",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-01"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "1",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-003-04",
+      "clause_id": "R3-TB-003",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "2",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-004-01",
+      "clause_id": "R3-TB-004",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-03"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "3",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-004-02",
+      "clause_id": "R3-TB-004",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "2",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-004-03",
+      "clause_id": "R3-TB-004",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-005-01",
+      "clause_id": "R3-TB-005",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-04"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "4",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-005-02",
+      "clause_id": "R3-TB-005",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-04"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "4",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-005-03",
+      "clause_id": "R3-TB-005",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-006-01",
+      "clause_id": "R3-TB-006",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-006-02",
+      "clause_id": "R3-TB-006",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-006-03",
+      "clause_id": "R3-TB-006",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-01"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "1",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-007-01",
+      "clause_id": "R3-TB-007",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-007-02",
+      "clause_id": "R3-TB-007",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-007-03",
+      "clause_id": "R3-TB-007",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-02"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "2",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-008-01",
+      "clause_id": "R3-TB-008",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-008-02",
+      "clause_id": "R3-TB-008",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-008-03",
+      "clause_id": "R3-TB-008",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-009-01",
+      "clause_id": "R3-TB-009",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-009-02",
+      "clause_id": "R3-TB-009",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-05"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "5",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-009-03",
+      "clause_id": "R3-TB-009",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-05"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "5",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-010-01",
+      "clause_id": "R3-TB-010",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-010-02",
+      "clause_id": "R3-TB-010",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-06"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "6",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-010-03",
+      "clause_id": "R3-TB-010",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-011-01",
+      "clause_id": "R3-TB-011",
+      "qa_v03_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_OBLIGATION_OPEN",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-011-02",
+      "clause_id": "R3-TB-011",
+      "qa_v03_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_OBLIGATION_OPEN",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-011-03",
+      "clause_id": "R3-TB-011",
+      "qa_v03_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_OBLIGATION_OPEN",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-012-01",
+      "clause_id": "R3-TB-012",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-012-02",
+      "clause_id": "R3-TB-012",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-012-03",
+      "clause_id": "R3-TB-012",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-013-01",
+      "clause_id": "R3-TB-013",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-07"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "7",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-013-02",
+      "clause_id": "R3-TB-013",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-013-03",
+      "clause_id": "R3-TB-013",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-08"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "8",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-013-04",
+      "clause_id": "R3-TB-013",
+      "qa_v03_disposition": "RESIDUAL_EXACT_TEXT_OR_SCHEMA_GAP",
+      "qa_v03_residual_gap_ids": [
+        "V03-GAP-04",
+        "V03-GAP-06",
+        "V03-GAP-08"
+      ],
+      "v04_status": "ADDRESSED_BY_V0_4_DRAFT_TEXT_PENDING_QA_REVIEW",
+      "v04_section": "4,6,8",
+      "qa_v04_review": "PENDING"
+    },
+    {
+      "id": "Q-R3-TB-014-01",
+      "clause_id": "R3-TB-014",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-014-02",
+      "clause_id": "R3-TB-014",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-014-03",
+      "clause_id": "R3-TB-014",
+      "qa_v03_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_OBLIGATION_OPEN",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-015-01",
+      "clause_id": "R3-TB-015",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-015-02",
+      "clause_id": "R3-TB-015",
+      "qa_v03_disposition": "CONFIRMED_IN_V0_3_RULE_TEXT",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "CARRIED_FROM_V0_3_TEXT_PENDING_V0_4_QA_REVIEW",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    },
+    {
+      "id": "Q-R3-TB-016-01",
+      "clause_id": "R3-TB-016",
+      "qa_v03_disposition": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_REMAINS_OPEN",
+      "qa_v03_residual_gap_ids": [],
+      "v04_status": "RULE_TEXT_CONFIRMED_MACHINE_DELIVERY_OBLIGATION_OPEN",
+      "v04_section": "",
+      "qa_v04_review": "NOT_APPLICABLE_TO_MACHINE_DELIVERY"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "manifest_id": "ADBFLOW-V22-R3-AKEY011-TRUSTED-BACKUP-DRAFT-0.4-MANIFEST",
+  "bundle_id": "adbflow-v22-r3-akey011-trusted-backup-draft-v0.4",
+  "manifest_revision": 2,
+  "date": "2026-12-30",
+  "status": "DRAFT_V0_4_FINAL_TECHNICAL_TEXT_PENDING_QA_REVIEW_NOT_FROZEN_NOT_IMPLEMENTED_NOT_AUTHORITY",
+  "draft_is_normative": false,
+  "runtime_implementation_authorized": false,
+  "metadata_correction": {
+    "reason": "initial cover contained stale inline matrix SHA 37b1f8e8...; final matrix is 19684B/21c36ec6...",
+    "correction_note": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-metadata-correction.md",
+      "bytes": 2635,
+      "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+    },
+    "superseded_cover": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-qa-review-cover.superseded-302fe0.md",
+      "bytes": 4910,
+      "sha256": "302fe0aadde49f9ab2cdcfa5f5b62b14c8c81be7c5687b064550efc9763e44e9",
+      "status": "HISTORICAL_ONLY_NOT_QA_INPUT"
+    },
+    "superseded_manifest": {
+      "bytes": 4562,
+      "sha256": "80204a63c65b5e6752a2682d625843fc2ae25797ce9d6ae3c80f617378ac4e6e",
+      "status": "SUPERSEDED_BY_THIS_MANIFEST"
+    },
+    "active_input_rule": "QA must use corrected cover + this manifest; actual matrix is 19684B/21c36ec6..."
+  },
+  "authority_inputs": {
+    "frozen_6dea_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "frozen_6dea_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "corrected_tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "corrected_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "v03_draft": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.3.md",
+      "bytes": 39921,
+      "sha256": "1a6222354dcf499ac53e14d707afee16321687659e67f991759a0edb3548f88f"
+    },
+    "qa_v03_report": {
+      "path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/runtime-qa-item267-r3-akey011-v03-review.md",
+      "bytes": 11999,
+      "sha256": "ee91f0766f6ac0773362cd716697a4740a47e91bf8ff1cb39545493e0c14e49d"
+    },
+    "qa_v03_feedback": {
+      "path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/qa/m7_v21/item267_v03_feedback.json",
+      "bytes": 75893,
+      "sha256": "7ed41cb5bdb91497867e790b9585155287a8be1fd8dc61cac67f005f00d92ce3"
+    },
+    "qa_v03_vectors": {
+      "path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/evidence/item267-r3-akey011-v03-vectors.json",
+      "bytes": 22259,
+      "sha256": "2b7c9d27b80f95528555aac184ecf9ff0e66526802f9c2c59b72dbfb88266e23"
+    },
+    "qa_v03_oracle": {
+      "path": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/qa/m7_v21/r3_akey011_v03_oracle.py",
+      "sha256": "eca6972a2f1eb56bc40846904a528272d0287c17c9d9f227379b5e7b1e9b6fc5"
+    },
+    "owner_item263_decision": {
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-owner-decisions-item263.json",
+      "bytes": 2059,
+      "sha256": "9ecc38c721f4b971560e70a77170bd98f991a4b2b56ce1b8f7ac8570b813d6d9"
+    }
+  },
+  "artifacts": [
+    {
+      "role": "main_draft",
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-trusted-backup-draft-v0.4.md",
+      "bytes": 34612,
+      "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"
+    },
+    {
+      "role": "ambiguity_resolution_matrix",
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-akey011-ambiguity-resolution-v0.4.json",
+      "bytes": 19684,
+      "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+    },
+    {
+      "role": "qa_review_cover_corrected",
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-qa-review-cover.md",
+      "bytes": 5542,
+      "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+    },
+    {
+      "role": "metadata_correction",
+      "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-v22-r3-v0.4-metadata-correction.md",
+      "bytes": 2635,
+      "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+    }
+  ],
+  "closure_summary": {
+    "v03_gap_sets_addressed": [
+      "V03-GAP-01",
+      "V03-GAP-02",
+      "V03-GAP-03",
+      "V03-GAP-04",
+      "V03-GAP-05",
+      "V03-GAP-06",
+      "V03-GAP-07",
+      "V03-GAP-08"
+    ],
+    "residual_ids_addressed_in_v04_text": 14,
+    "carried_rule_confirmed_ids": 26,
+    "machine_delivery_obligation_ids": [
+      "Q-R3-TB-011-01",
+      "Q-R3-TB-011-02",
+      "Q-R3-TB-011-03",
+      "Q-R3-TB-014-03",
+      "Q-R3-TB-016-01"
+    ],
+    "machine_delivery_obligations_open": true,
+    "owner_open": 0,
+    "qa_v04_review": "PENDING"
+  },
+  "item256_scope": {
+    "owner_final_status": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "a74": "0_EXECUTED_0_PASS_74_NOT_RUN_UNVERIFIED",
+    "b14": "DEFERRED_NO_SEAMS_NOT_RUN",
+    "c5": "UNTESTED_UNCLOSED_RESOURCE_UNAVAILABLE_BLOCKED",
+    "total_untested": 19,
+    "matrix_total": 93,
+    "matrix_pass": 0,
+    "matrix_not_run": 88,
+    "matrix_blocked": 5,
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED"
+  },
+  "required_next_steps": [
+    "QA independently reviews exact corrected v0.4 tuple and the 14 residual IDs",
+    "If residual text gaps remain, return exact IDs for a further draft; no freeze before convergence",
+    "Contract author opens controlled branch/commit for machine schemas, diff/crosswalk, validator/oracle and legacy regressions",
+    "QA and Architecture review/freeze exact contract candidate before runtime implementation"
+  ]
+}

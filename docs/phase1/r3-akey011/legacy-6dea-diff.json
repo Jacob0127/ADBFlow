@@ -1,0 +1,349 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0",
+  "frozen_baseline": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_bytes": 862490,
+    "contract_path": "src/adbflow/contract_v2.json",
+    "contract_sha256": "ae073fed16f7c9f7d1d259c452490113472317ada5fc5a72860aec2149b9b3bf",
+    "immutable": true,
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "migration_backup_evidence": {
+    "crosswalk": {
+      "historical_rule": "frozen 6dea records remain byte-for-byte historical; no in-place migration of old records",
+      "r3_new_auth_fields": [
+        "authorization_evidence_record_byte_length",
+        "authorization_evidence_record_sha256",
+        "authorization_decision_token_sha256"
+      ]
+    },
+    "exact_fields": [
+      {
+        "frozen_6dea_field": "record_type",
+        "position": 1,
+        "r3_mapping": "same literal migration_backup_evidence",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "schema_version",
+        "position": 2,
+        "r3_mapping": "updated to candidate 2.3",
+        "status": "UPDATED_VALUE"
+      },
+      {
+        "frozen_6dea_field": "contract_id",
+        "position": 3,
+        "r3_mapping": "updated to adbflow-phase1-v2-hardened-r3",
+        "status": "UPDATED_VALUE"
+      },
+      {
+        "frozen_6dea_field": "evidence_id",
+        "position": 4,
+        "r3_mapping": "same role",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "issuer_kind",
+        "position": 5,
+        "r3_mapping": "issuer_kind",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "issuer_binding_digest",
+        "position": 6,
+        "r3_mapping": "issuer_binding_digest",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "actor_binding_digest",
+        "position": 7,
+        "r3_mapping": "actor_binding_digest",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "state_root_binding_digest",
+        "position": 8,
+        "r3_mapping": "state_root_binding_digest",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "authorization_source",
+        "position": 9,
+        "r3_mapping": "authorization_source",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "qa_harness_ref",
+        "position": 10,
+        "r3_mapping": "qa_harness_ref",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "authorization_evidence_sha256",
+        "position": 11,
+        "r3_mapping": "split: authorization_evidence_record_sha256 + authorization_evidence_record_byte_length; decision token is a distinct field",
+        "status": "RENAMED_SPLIT"
+      },
+      {
+        "frozen_6dea_field": "backup_fact_id",
+        "position": 12,
+        "r3_mapping": "backup_fact_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "backup_source_kind",
+        "position": 13,
+        "r3_mapping": "backup_source_kind",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "backup_source_binding_digest",
+        "position": 14,
+        "r3_mapping": "backup_source_binding_digest",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "backup_manifest_sha256",
+        "position": 15,
+        "r3_mapping": "backup_manifest_sha256",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "backup_manifest_byte_length",
+        "position": 16,
+        "r3_mapping": "backup_manifest_byte_length",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "subject_intent_id",
+        "position": 17,
+        "r3_mapping": "subject_intent_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "subject_contract_id",
+        "position": 18,
+        "r3_mapping": "subject_contract_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "subject_schema_version",
+        "position": 19,
+        "r3_mapping": "subject_schema_version",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "subject_original_bytes_sha256",
+        "position": 20,
+        "r3_mapping": "subject_original_bytes_sha256",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "subject_original_byte_length",
+        "position": 21,
+        "r3_mapping": "subject_original_byte_length",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "verification_result",
+        "position": 22,
+        "r3_mapping": "verification_result",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "verification_tool_id",
+        "position": 23,
+        "r3_mapping": "verification_tool_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "verification_tool_version",
+        "position": 24,
+        "r3_mapping": "verification_tool_version",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "verified_at",
+        "position": 25,
+        "r3_mapping": "verified_at",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "not_after",
+        "position": 26,
+        "r3_mapping": "not_after",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "single_use",
+        "position": 27,
+        "r3_mapping": "single_use",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "never_public",
+        "position": 28,
+        "r3_mapping": "never_public",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "backup_source_anchor_id",
+        "position": 29,
+        "r3_mapping": "backup_source_anchor_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "trust_anchor_registry_id",
+        "position": 30,
+        "r3_mapping": "trust_anchor_registry_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "trust_anchor_registry_sha256",
+        "position": 31,
+        "r3_mapping": "trust_anchor_registry_sha256",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      },
+      {
+        "frozen_6dea_field": "issuer_anchor_id",
+        "position": 32,
+        "r3_mapping": "issuer_anchor_id",
+        "status": "PRESERVED_SAME_NAME_ROLE"
+      }
+    ],
+    "frozen_required_count": 32,
+    "old_alias_forbidden_in_r3": [
+      "authorization_evidence_sha256"
+    ],
+    "r3_added_required_fields": [
+      "authorization_decision_token_sha256",
+      "authorization_evidence_ref_token",
+      "backup_manifest_format",
+      "subject_kind",
+      "operation_kind",
+      "backup_purpose",
+      "trust_anchor_registry_byte_length",
+      "creation_receipt_ref_token",
+      "creation_receipt_byte_length",
+      "creation_receipt_sha256",
+      "logical_payload_byte_length",
+      "logical_payload_sha256",
+      "stored_payload_byte_length",
+      "stored_payload_sha256",
+      "storage_protection_profile",
+      "wrapping_profile_id",
+      "wrapping_profile_version",
+      "wrapping_algorithm",
+      "owner_wrap_key_id",
+      "owner_source_key_id",
+      "owner_source_signature_verified",
+      "compiled_pin_sha256",
+      "deployment_binding_digest",
+      "source_cutoff_at",
+      "source_snapshot_at",
+      "ceremony_id",
+      "ceremony_nonce",
+      "ceremony_sequence",
+      "audit_entry_ref_token",
+      "audit_entry_byte_length",
+      "audit_entry_sha256",
+      "artifact_pins",
+      "owner_recovery_policy",
+      "backup_lineage_id",
+      "backup_rotation_generation",
+      "previous_backup_fact_id",
+      "previous_backup_manifest_sha256"
+    ]
+  },
+  "migration_journal": {
+    "normal_forward_phase_count": 11,
+    "phase_count": 13,
+    "phases_in_order": [
+      "PREPARED_ACL_ENFORCED",
+      "QUARANTINE_RAW_WRITE_PENDING",
+      "QUARANTINE_RAW_WRITTEN",
+      "QUARANTINE_MANIFEST_WRITE_PENDING",
+      "QUARANTINE_MANIFEST_WRITTEN",
+      "MIGRATION_PENDING_WRITE_PENDING",
+      "MIGRATION_PENDING_WRITTEN",
+      "LOCATOR_WRITE_PENDING",
+      "LOCATOR_WRITTEN",
+      "ACTIVE_SWITCH_WRITE_PENDING",
+      "ACTIVE_SWITCHED",
+      "ROLLBACK_REQUIRED",
+      "ROLLED_BACK"
+    ],
+    "raw_output_role_count": 24,
+    "raw_output_roles_in_order": [
+      "QUARANTINE_RAW",
+      "QUARANTINE_MANIFEST",
+      "MIGRATED_PENDING",
+      "R1_LOCATOR",
+      "ACTIVE_PENDING",
+      "ACTIVE_LOCATOR",
+      "HISTORY_AUDIT",
+      "HISTORY_RECEIPT",
+      "TOMBSTONE",
+      "TRUST_CONSUMPTION_RECORD",
+      "JOURNAL_REVISION",
+      "PAIR_COMMIT_POINTER",
+      "PAIR_GENERATION_MANIFEST",
+      "AUTH_KEY",
+      "KEY_COMMITMENT",
+      "LEGACY_BOOTSTRAP_RAW",
+      "LEGACY_BOOTSTRAP_MANIFEST",
+      "LEGACY_BOOTSTRAP_LOCATOR",
+      "LEGACY_BOOTSTRAP_RECEIPT",
+      "LEGACY_ACTIVE_SLOT",
+      "KEY_TEMP_STAGING",
+      "COMMITMENT_TEMP_STAGING",
+      "FACT_INDEX_ENTRY",
+      "DEVICE_REF_CURRENT_POINTER"
+    ],
+    "rollback_step_count": 11,
+    "rollback_steps_in_order": [
+      "NONE",
+      "ROLLBACK_PLAN_PERSISTED",
+      "ROLLBACK_NEW_PENDING_CLEAR_PENDING",
+      "ROLLBACK_NEW_PENDING_CLEARED",
+      "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING",
+      "ROLLBACK_NEW_LOCATOR_CLEARED",
+      "ROLLBACK_OLD_ACTIVE_RESTORE_PENDING",
+      "ROLLBACK_OLD_ACTIVE_RESTORED",
+      "ROLLBACK_LEGACY_ACTIVE_RESTORE_PENDING",
+      "ROLLBACK_LEGACY_ACTIVE_RESTORED",
+      "ROLLBACK_FACTS_VERIFIED"
+    ],
+    "semantics": {
+      "active_switch_terminal": "ACTIVE_SWITCHED forbids rollback and reopen",
+      "armed_dispatched": "armed write_dispatched=false; dispatched preserves write_dispatched=true, updated_at=source created_at, observed_transition=false, verified=null, verified_scope=NONE and never reverts to armed",
+      "consumption_operation": "LEGACY_2_0_MIGRATION",
+      "consumption_subject": "MIGRATION_BACKUP_EVIDENCE",
+      "raw_role_diff": "unchanged from frozen 6dea; r3 does not rename or collapse any of the 24 raw roles",
+      "rollback_never_releases_consumption": true,
+      "rollback_requires_authored_consumption": true
+    },
+    "six_closed_roles": [
+      "LEGACY_ACTIVE_SLOT",
+      "MIGRATED_PENDING",
+      "R1_LOCATOR",
+      "PAIR_GENERATION_MANIFEST",
+      "PAIR_COMMIT_POINTER",
+      "DEVICE_REF_CURRENT_POINTER"
+    ],
+    "terminal_and_rollback_phases": [
+      "ROLLBACK_REQUIRED",
+      "ROLLED_BACK"
+    ]
+  },
+  "new_record_distinct_names": {
+    "audit_entry_ref_token": "copy_audit_entry_ref_token + custody_audit_entry_ref_token",
+    "authorization_evidence_byte_length": "authorization_evidence_record_byte_length",
+    "durable_copies": "artifact_copy_pins",
+    "policy_booleans": "automatic_recovery/old_proof_reconstruction/consumption_release_on_recovery forbidden as JSON keys; only owner_recovery_policy const is serialized"
+  },
+  "record_type": "adbflow_r3_akey011_legacy_6dea_diff",
+  "regression_command": "py -m unittest tests.r3_akey011.test_contract_candidate -v"
+}

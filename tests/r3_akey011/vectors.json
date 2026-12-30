@@ -1,0 +1,692 @@
+{
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0",
+  "counts": {
+    "accept": 40,
+    "reject": 56,
+    "total": 96
+  },
+  "kind": "TEST_ONLY_SYNTHETIC_CONTRACT_CANDIDATE_VECTORS",
+  "not_run": [
+    "real ECDSA/CNG",
+    "TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL",
+    "fsync/durability",
+    "reparse/ADS/volume",
+    "runtime/A74"
+  ],
+  "vectors": [
+    {
+      "category": "primitive_and_policy",
+      "expected": "ACCEPT",
+      "id": "VEC-P-001",
+      "scenario": "canonical UTF-8 sorted object",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-002",
+      "scenario": "duplicate JSON key",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-003",
+      "scenario": "NaN JSON constant",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "ACCEPT",
+      "id": "VEC-P-004",
+      "scenario": "allowed_purposes exact ascending",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-005",
+      "scenario": "allowed_purposes reversed",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-006",
+      "scenario": "allowed_purposes subset",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-007",
+      "scenario": "allowed_purposes duplicate",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-008",
+      "scenario": "allowed_purposes extra value",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "ACCEPT",
+      "id": "VEC-P-009",
+      "scenario": "relroot legal nested",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-010",
+      "scenario": "relroot reserved name CON",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-011",
+      "scenario": "relroot traversal segment",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "primitive_and_policy",
+      "expected": "REJECT",
+      "id": "VEC-P-012",
+      "scenario": "relroot trailing dot/Unicode",
+      "test_method": "test_02_canonical_json/test_03_allowed_purposes/test_10_relroot_and_c05"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "ACCEPT",
+      "id": "VEC-W-001",
+      "scenario": "canonical ciphertext exact plaintext length",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-002",
+      "scenario": "ciphertext padding",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-003",
+      "scenario": "ciphertext length plus one",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-004",
+      "scenario": "ciphertext truncated",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-005",
+      "scenario": "ciphertext illegal character",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-006",
+      "scenario": "ciphertext non-zero unused bits",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-007",
+      "scenario": "tag illegal base64url",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "ACCEPT",
+      "id": "VEC-W-008",
+      "scenario": "tag exactly 16 raw bytes",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "ACCEPT",
+      "id": "VEC-W-009",
+      "scenario": "nonce exactly 12 raw bytes",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "ACCEPT",
+      "id": "VEC-W-010",
+      "scenario": "wrapped DEK exactly 384 raw bytes",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "REJECT",
+      "id": "VEC-W-011",
+      "scenario": "wrapped DEK padded",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "wrapped_ciphertext",
+      "expected": "ACCEPT",
+      "id": "VEC-W-012",
+      "scenario": "tag not counted in ciphertext length",
+      "test_method": "test_04_wrapped_ciphertext"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "ACCEPT",
+      "id": "VEC-R-001",
+      "scenario": "four roles closed and one ACTIVE each",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "ACCEPT",
+      "id": "VEC-R-002",
+      "scenario": "P-256 admin and source distinct",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "ACCEPT",
+      "id": "VEC-R-003",
+      "scenario": "RSA-3072 wrap point/key size",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "ACCEPT",
+      "id": "VEC-R-004",
+      "scenario": "ISSUER key/custody fields null",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-005",
+      "scenario": "owner-readable private key flag",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-006",
+      "scenario": "exportable private key flag",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-007",
+      "scenario": "reuse admin/source key id",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-008",
+      "scenario": "additional ISSUER custody field",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-009",
+      "scenario": "duplicate active BACKUP_SOURCE",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-010",
+      "scenario": "invalid active window",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-011",
+      "scenario": "top admin SPKI differs from entry",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "registry_custody",
+      "expected": "REJECT",
+      "id": "VEC-R-012",
+      "scenario": "custody issued_at equals valid_until",
+      "test_method": "test_05_registry_roles_and_mutations/test_06_custody_evidence"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "ACCEPT",
+      "id": "VEC-A-001",
+      "scenario": "two sorted copy pins exact digest",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-002",
+      "scenario": "old durable_copies alias",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-003",
+      "scenario": "old audit_entry_ref_token alias",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-004",
+      "scenario": "missing custody audit token",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-005",
+      "scenario": "copies reversed",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-006",
+      "scenario": "two PRIMARY roles",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-007",
+      "scenario": "auth legacy length alias on pins",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "ACCEPT",
+      "id": "VEC-A-008",
+      "scenario": "audit genesis sequence 1 previous null",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "ACCEPT",
+      "id": "VEC-A-009",
+      "scenario": "audit sequence 2 previous raw pin exact",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "artifact_pins_audit",
+      "expected": "REJECT",
+      "id": "VEC-A-010",
+      "scenario": "audit sequence gap 3 after 1",
+      "test_method": "test_07_artifact_pins_closed_alias/test_08_audit_branches_and_chain"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "ACCEPT",
+      "id": "VEC-N-001",
+      "scenario": "nonce fingerprint formula",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "ACCEPT",
+      "id": "VEC-N-002",
+      "scenario": "nonce ledger genesis",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "ACCEPT",
+      "id": "VEC-N-003",
+      "scenario": "nonce ledger sequence 2 previous path/SHA",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "REJECT",
+      "id": "VEC-N-004",
+      "scenario": "nonce fingerprint tampered",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "REJECT",
+      "id": "VEC-N-005",
+      "scenario": "nonce previous SHA tampered",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "ACCEPT",
+      "id": "VEC-N-006",
+      "scenario": "same raw/record replay",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "REJECT",
+      "id": "VEC-N-007",
+      "scenario": "different record same path conflict",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "REJECT",
+      "id": "VEC-N-008",
+      "scenario": "cross-ledger fingerprint duplicate",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "ACCEPT",
+      "id": "VEC-N-009",
+      "scenario": "PINNED epoch nonnegative integer",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "nonce_state_replay",
+      "expected": "REJECT",
+      "id": "VEC-N-010",
+      "scenario": "UNINITIALIZED epoch non-null pin",
+      "test_method": "test_11_nonce_state_use_replay"
+    },
+    {
+      "category": "der_signature",
+      "expected": "ACCEPT",
+      "id": "VEC-D-001",
+      "scenario": "canonical DER r/s positive",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-002",
+      "scenario": "empty signature",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-003",
+      "scenario": "base64url padding",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-004",
+      "scenario": "raw IEEE P1363 or short TLV",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-005",
+      "scenario": "truncated DER",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "ACCEPT",
+      "id": "VEC-D-006",
+      "scenario": "synthetic exact domain verified",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-007",
+      "scenario": "synthetic changed bytes rejected",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "der_signature",
+      "expected": "REJECT",
+      "id": "VEC-D-008",
+      "scenario": "synthetic wrong domain rejected",
+      "test_method": "test_09_der_and_synthetic_domain"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "ACCEPT",
+      "id": "VEC-LI-001",
+      "scenario": "generation 1 previous null",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "ACCEPT",
+      "id": "VEC-LI-002",
+      "scenario": "generation 2 previous fact/manifest exact",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "ACCEPT",
+      "id": "VEC-LI-003",
+      "scenario": "continuous chain max=2 next=3",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "REJECT",
+      "id": "VEC-LI-004",
+      "scenario": "previous fact points orphan",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "REJECT",
+      "id": "VEC-LI-005",
+      "scenario": "generation gap or duplicate",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "lineage_authority",
+      "expected": "ACCEPT",
+      "id": "VEC-LI-006",
+      "scenario": "empty lineage authoritative next=1",
+      "test_method": "test_12_lineage_authoritative_max"
+    },
+    {
+      "category": "retirement",
+      "expected": "ACCEPT",
+      "id": "VEC-T-001",
+      "scenario": "RETIRE_FACT exact confirmation null copy",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "retirement",
+      "expected": "ACCEPT",
+      "id": "VEC-T-002",
+      "scenario": "DESTROY_COPY exact confirmation/copy",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "retirement",
+      "expected": "REJECT",
+      "id": "VEC-T-003",
+      "scenario": "wrong confirmation for action",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "retirement",
+      "expected": "REJECT",
+      "id": "VEC-T-004",
+      "scenario": "before retention",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "retirement",
+      "expected": "REJECT",
+      "id": "VEC-T-005",
+      "scenario": "destroy without prior retire",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "retirement",
+      "expected": "REJECT",
+      "id": "VEC-T-006",
+      "scenario": "destroy copy not in fact pins",
+      "test_method": "test_13_retirement_mapping_retention"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "ACCEPT",
+      "id": "VEC-RC-001",
+      "scenario": "signed claim and recovery exact fields",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "ACCEPT",
+      "id": "VEC-RC-002",
+      "scenario": "nonce SHA and shared fingerprint formulas",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "REJECT",
+      "id": "VEC-RC-003",
+      "scenario": "tampered new fact",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "REJECT",
+      "id": "VEC-RC-004",
+      "scenario": "tampered fingerprint",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "REJECT",
+      "id": "VEC-RC-005",
+      "scenario": "different claim raw replay",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "recovery_nonce",
+      "expected": "REJECT",
+      "id": "VEC-RC-006",
+      "scenario": "recovery nonce SHA mismatch",
+      "test_method": "test_14_recovery_nonce_and_domains"
+    },
+    {
+      "category": "protected_result",
+      "expected": "ACCEPT",
+      "id": "VEC-X-001",
+      "scenario": "INVALID_REQUEST 40 NOT_RUN",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "protected_result",
+      "expected": "REJECT",
+      "id": "VEC-X-002",
+      "scenario": "INVALID_REQUEST with exit 30",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "protected_result",
+      "expected": "ACCEPT",
+      "id": "VEC-X-003",
+      "scenario": "BACKUP_VERIFICATION_FAILED 30 FAIL",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "protected_result",
+      "expected": "REJECT",
+      "id": "VEC-X-004",
+      "scenario": "forbidden recovery boolean key",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "protected_result",
+      "expected": "REJECT",
+      "id": "VEC-X-005",
+      "scenario": "self SHA field",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "protected_result",
+      "expected": "REJECT",
+      "id": "VEC-X-006",
+      "scenario": "uppercase hash and non-six-microsecond time",
+      "test_method": "test_15_protected_result_and_names/test_16_self_hash_and_time"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-001",
+      "scenario": "frozen evidence 32 required fields",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-002",
+      "scenario": "frozen phases 13",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-003",
+      "scenario": "frozen rollback steps 11",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-004",
+      "scenario": "frozen raw roles 24",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-005",
+      "scenario": "six authoritative closed roles",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-006",
+      "scenario": "old auth name unchanged in frozen bytes",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-007",
+      "scenario": "r3 auth name split/rename and old alias absent",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    },
+    {
+      "category": "legacy_migration_and_manifest",
+      "expected": "ACCEPT",
+      "id": "VEC-L-008",
+      "scenario": "45 IDs + 8 gaps + 5 obligations exact input pins",
+      "test_method": "test_17_legacy_6dea_machine_regression/test_18_crosswalk_and_input_binding"
+    }
+  ]
+}
