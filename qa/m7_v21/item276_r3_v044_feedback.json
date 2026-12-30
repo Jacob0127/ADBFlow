@@ -1,0 +1,1065 @@
+{
+  "adapter_written": false,
+  "authority": {
+    "candidate_status": "DRAFT_FOR_INDEPENDENT_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING_NOT_SIGNED",
+    "runtime_authorized": false
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.4",
+  "candidate_modified": false,
+  "current_counts": {
+    "A74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "B14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "C5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "gap09_obligation_delivered_claim": false,
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "r3_v04_frozen": false,
+    "r3_v04_normative": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "exact_tip": "528b2665b9ec49881ccd105838a4e1c96b696a14",
+  "exact_tree": "e3565be8764aad314ee6d6e8058e1e5d35e5af77",
+  "findings": [
+    {
+      "finding": "Independent oracle accepts schema-invalid records when forbidden/unknown top-level fields are appended; validator rejects all of them.",
+      "id": "QA-V044-HOLD-01_ORACLE_EXTRA_FIELD_FAIL_OPEN",
+      "severity": "HIGH"
+    },
+    {
+      "finding": "All 45 resolution rows and all 8 v0.3 gap rows lack a schema path or JSON pointer; the only machine input is v04-matrix.json and traces cover validator/oracle/canonical symbols.",
+      "id": "QA-V044-HOLD-02_CROSSWALK_SCHEMA_PATHS_MISSING",
+      "severity": "MEDIUM"
+    },
+    {
+      "finding": "git diff --check 6dea..tip returned rc=2 with trailing-whitespace findings, including the current contract Markdown file.",
+      "id": "QA-V044-HOLD-03_DIFF_CHECK_WHITESPACE",
+      "severity": "MEDIUM"
+    },
+    {
+      "finding": "The retained legacy-6dea-diff-v0.4.1.json identifies itself as v0.4.1 and is not a v0.4.4 manifest subject artifact, although its frozen field lists independently match 6dea/current schema.",
+      "id": "QA-V044-NOTE-04_LEGACY_DIFF_LABEL",
+      "severity": "NOTE"
+    }
+  ],
+  "gap09_obligation_status": [
+    {
+      "candidate_implementation_paths": [
+        "docs/phase1/r3-akey011/crosswalk-v0.4.4.json",
+        "tools/r3_akey011/generate_crosswalk_v044.py"
+      ],
+      "id": "Q-R3-TB-011-01",
+      "qa_status": "HOLD_CROSSWALK_SCHEMA_PATH_MISSING"
+    },
+    {
+      "candidate_implementation_paths": [
+        "tests/r3_akey011/vectors-v0.4.4.json",
+        "tests/r3_akey011/vector-run-results-v0.4.4.json"
+      ],
+      "id": "Q-R3-TB-011-02",
+      "qa_status": "HOLD_ORACLE_EXTRA_FIELD_NEGATIVE_COVERAGE_GAP"
+    },
+    {
+      "candidate_implementation_paths": [
+        "src/adbflow/r3_akey011/validator.py",
+        "src/adbflow/r3_akey011/oracle.py",
+        "tools/r3_akey011/check_coverage_v044.py"
+      ],
+      "id": "Q-R3-TB-011-03",
+      "qa_status": "HOLD_ORACLE_CLOSED_SCHEMA_NOT_ENFORCED_AND_DIFF_CHECK_RC2"
+    },
+    {
+      "candidate_implementation_paths": [
+        "src/adbflow/r3_akey011/corpus.py",
+        "tests/r3_akey011/vectors-v0.4.4.json"
+      ],
+      "id": "Q-R3-TB-014-03",
+      "qa_status": "SYNTHETIC_CHAINS_EXECUTED_177_PASS_PENDING_ORACLE_REMEDIATION"
+    },
+    {
+      "candidate_implementation_paths": [
+        "docs/phase1/r3-akey011/candidate-manifest-v0.4.4.json",
+        "docs/phase1/r3-akey011/candidate-review-report-v0.4.4.md",
+        "tools/r3_akey011/check_clean_checkout_v044.py",
+        "tools/r3_akey011/build_evidence_enclosure_v044.py",
+        "tools/r3_akey011/check_manifest_accounting_v044.py",
+        "tools/r3_akey011/check_noncanonical_audit_cli_v044.py",
+        "tools/r3_akey011/build_review_envelope_v044.py"
+      ],
+      "id": "Q-R3-TB-016-01",
+      "qa_status": "EVIDENCE_ACCOUNTING_PASS_DIFF_CHECK_RC2_LEGACY_LABEL_NOTE"
+    }
+  ],
+  "kind": "QA_M7_V21_ITEM276_R3_AKEY011_V044_MACHINE_FEEDBACK",
+  "machine_subject": "40e42ab9be8900425e44ce0e76029fbfa8d4b496",
+  "machine_subject_tree": "501d6716889cdecefbe0588a79eca90d84e30199",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync and physical volume independence",
+    "Owner offline ceremonies or production enroll",
+    "runtime/A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37",
+    "formal QA signoff"
+  ],
+  "positive_evidence": {
+    "assertions_by_kind": {
+      "oracle_outcome": 167,
+      "primitive_check": 10,
+      "validator_failure_code": 122,
+      "validator_oracle_agreement": 167,
+      "validator_outcome": 167
+    },
+    "crosswalk_dangling_refs": 0,
+    "crosswalk_missing_symbol_calls": 0,
+    "crosswalk_refs": 1749,
+    "crosswalk_symbols": 2900,
+    "frozen_6dea_unchanged": true,
+    "legacy_counts": {
+      "evidence_fields": 32,
+      "phases": 13,
+      "raw_roles": 24,
+      "rollback_steps": 11,
+      "six_roles": 6
+    },
+    "noncanonical_audit_raw_negative_9_of_9": true,
+    "schema": {
+      "all_typed_objects_closed": true,
+      "definitions": 57,
+      "dialect": "https://json-schema.org/draft/2020-12/schema",
+      "record_types": 25,
+      "three_way_type_sets_equal": true
+    },
+    "vector_rerun_matches_committed": true,
+    "vectors": {
+      "accept": 50,
+      "assertions": 633,
+      "passed": 177,
+      "rc": 0,
+      "reject": 127,
+      "total": 177
+    }
+  },
+  "qa_item": 276,
+  "recorded_date": "2026-12-31",
+  "required_remediation": [
+    "Make independent oracle reject additionalProperties and C05-forbidden/legacy alias keys on every r3 record (or explicitly narrow its claimed contract and provide a separate full oracle), add generic extra-field/C05/old-alias ACCEPT+REJECT vectors and rerun.",
+    "Add per-row schema JSON pointer/path mappings for all 45 resolution IDs and 8 v0.3 gap rows, with current schema path as machine technical input; update or retire the v0.4.1-labeled legacy diff artifact in the current manifest.",
+    "Resolve git diff --check rc=2 (normalize current CRLF/whitespace or explicitly documented governance exception); preserve exact hashes in a new exact candidate/review envelope."
+  ],
+  "resolutions": [
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§1,§10-11",
+      "clause_id": "R3-TB-001",
+      "id": "Q-R3-TB-001-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "LOCAL_AUTH",
+        "STATE_USE",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 30
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§1,§10-11",
+      "clause_id": "R3-TB-001",
+      "id": "Q-R3-TB-001-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "LOCAL_AUTH",
+        "STATE_USE",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 30
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-002",
+      "id": "Q-R3-TB-002-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "MANIFEST",
+        "RECEIPT",
+        "PROOF",
+        "JOURNAL",
+        "MIGRATION"
+      ],
+      "vector_refs_count": 53
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§3",
+      "clause_id": "R3-TB-002",
+      "id": "Q-R3-TB-002-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "MANIFEST",
+        "RECEIPT",
+        "PROOF",
+        "JOURNAL",
+        "MIGRATION"
+      ],
+      "vector_refs_count": 53
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 56,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "MANIFEST",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 29
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 56,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "MANIFEST",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 29
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 56,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "MANIFEST",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 29
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9",
+      "clause_id": "R3-TB-003",
+      "id": "Q-R3-TB-003-04",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 56,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "MANIFEST",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 29
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 49,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "WRAPPED",
+        "LOGICAL",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 17
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 49,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "WRAPPED",
+        "LOGICAL",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 17
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§5-6",
+      "clause_id": "R3-TB-004",
+      "id": "Q-R3-TB-004-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 49,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "WRAPPED",
+        "LOGICAL",
+        "RECEIPT"
+      ],
+      "vector_refs_count": 17
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 33,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "COMPILED"
+      ],
+      "vector_refs_count": 11
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 33,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "COMPILED"
+      ],
+      "vector_refs_count": 11
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7",
+      "clause_id": "R3-TB-005",
+      "id": "Q-R3-TB-005-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 33,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "COMPILED"
+      ],
+      "vector_refs_count": 11
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§8-9",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PINS",
+        "PROOF",
+        "MANIFEST"
+      ],
+      "vector_refs_count": 27
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§8-9",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PINS",
+        "PROOF",
+        "MANIFEST"
+      ],
+      "vector_refs_count": 27
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§8-9",
+      "clause_id": "R3-TB-006",
+      "id": "Q-R3-TB-006-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PINS",
+        "PROOF",
+        "MANIFEST"
+      ],
+      "vector_refs_count": 27
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10,§13",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 54,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "NONCE",
+        "STATE_USE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 44
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10,§13",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 54,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "NONCE",
+        "STATE_USE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 44
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10,§13",
+      "clause_id": "R3-TB-007",
+      "id": "Q-R3-TB-007-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 54,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "NONCE",
+        "STATE_USE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 44
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 10,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT"
+      ],
+      "vector_refs_count": 4
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 10,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT"
+      ],
+      "vector_refs_count": 4
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§14",
+      "clause_id": "R3-TB-008",
+      "id": "Q-R3-TB-008-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 10,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT"
+      ],
+      "vector_refs_count": 4
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9-10",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 58,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "DECISION",
+        "NONCE",
+        "STATE_USE"
+      ],
+      "vector_refs_count": 32
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9-10",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 58,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "DECISION",
+        "NONCE",
+        "STATE_USE"
+      ],
+      "vector_refs_count": 32
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9-10",
+      "clause_id": "R3-TB-009",
+      "id": "Q-R3-TB-009-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 58,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS",
+        "DECISION",
+        "NONCE",
+        "STATE_USE"
+      ],
+      "vector_refs_count": 32
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "LOCAL_AUTH",
+        "STATE_USE",
+        "NONCE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 55
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "LOCAL_AUTH",
+        "STATE_USE",
+        "NONCE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 55
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10-11",
+      "clause_id": "R3-TB-010",
+      "id": "Q-R3-TB-010-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "LOCAL_AUTH",
+        "STATE_USE",
+        "NONCE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 55
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 66,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "MIGRATION",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 22
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 66,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "MIGRATION",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 22
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§12",
+      "clause_id": "R3-TB-011",
+      "id": "Q-R3-TB-011-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 66,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "MIGRATION",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 22
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11,§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT",
+        "STATE_USE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 50
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11,§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT",
+        "STATE_USE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 50
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11,§14",
+      "clause_id": "R3-TB-012",
+      "id": "Q-R3-TB-012-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 72,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "RESULT",
+        "STATE_USE",
+        "TRUST_CONSUMPTION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 50
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7,§12-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 59,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "PINS",
+        "LINEAGE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 48
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7,§12-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 59,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "PINS",
+        "LINEAGE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 48
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7,§12-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 59,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "PINS",
+        "LINEAGE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 48
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7,§12-13",
+      "clause_id": "R3-TB-013",
+      "id": "Q-R3-TB-013-04",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 59,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY",
+        "PINS",
+        "LINEAGE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 48
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "JOURNAL",
+        "MIGRATION",
+        "LINEAGE",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 52
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "JOURNAL",
+        "MIGRATION",
+        "LINEAGE",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 52
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§11-13",
+      "clause_id": "R3-TB-014",
+      "id": "Q-R3-TB-014-03",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 69,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "JOURNAL",
+        "MIGRATION",
+        "LINEAGE",
+        "TRUST_CONSUMPTION"
+      ],
+      "vector_refs_count": 52
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§3,§8,§11-13",
+      "clause_id": "R3-TB-015",
+      "id": "Q-R3-TB-015-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 70,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PROOF",
+        "MIGRATION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 42
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§3,§8,§11-13",
+      "clause_id": "R3-TB-015",
+      "id": "Q-R3-TB-015-02",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 70,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PROOF",
+        "MIGRATION",
+        "JOURNAL"
+      ],
+      "vector_refs_count": 42
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§14-16",
+      "clause_id": "R3-TB-016",
+      "id": "Q-R3-TB-016-01",
+      "qa_status": "VECTORS_AND_RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 81,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "PRIMITIVE",
+        "TRUST_CONSUMPTION",
+        "PROOF",
+        "MANIFEST",
+        "RECEIPT",
+        "JOURNAL",
+        "LINEAGE",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 96
+    }
+  ],
+  "resolutions_count": 45,
+  "resolutions_unique": 45,
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "v03_gaps": [
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§8.2",
+      "id": "V03-GAP-01",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 31,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PRIMITIVE"
+      ],
+      "vector_refs_count": 14
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9.3",
+      "id": "V03-GAP-02",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 36,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "AUDIT",
+        "PINS"
+      ],
+      "vector_refs_count": 14
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§6.2",
+      "id": "V03-GAP-03",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 11,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "WRAPPED"
+      ],
+      "vector_refs_count": 4
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§7",
+      "id": "V03-GAP-04",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 23,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "REGISTRY",
+        "CUSTODY"
+      ],
+      "vector_refs_count": 7
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§9-11",
+      "id": "V03-GAP-05",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 67,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "PINS",
+        "MANIFEST",
+        "RECEIPT",
+        "PROOF"
+      ],
+      "vector_refs_count": 31
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§10,§13",
+      "id": "V03-GAP-06",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 52,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "DECISION",
+        "NONCE",
+        "STATE_USE",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 36
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§3.4",
+      "id": "V03-GAP-07",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 31,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "COMPILED",
+        "PRIMITIVE"
+      ],
+      "vector_refs_count": 14
+    },
+    {
+      "all_refs_executed_and_passed": true,
+      "all_rule_symbols_observed_in_traces": true,
+      "candidate_document_clauses": "C/§12-13",
+      "id": "V03-GAP-08",
+      "qa_status": "RULE_TRACES_RESOLVED_SCHEMA_PATH_MISSING",
+      "rule_symbols_count": 36,
+      "schema_path_or_pointer": null,
+      "vector_families": [
+        "LINEAGE",
+        "RETIREMENT",
+        "RECOVERY"
+      ],
+      "vector_refs_count": 33
+    }
+  ],
+  "v03_gaps_count": 8,
+  "verdict": "HOLD"
+}

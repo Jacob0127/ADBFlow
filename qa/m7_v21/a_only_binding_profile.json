@@ -3019,6 +3019,19 @@
     "evidence": "docs/qa/m7-v21/evidence/item273-stage5j-independent-audit.json", "report": "docs/qa/m7-v21/runtime-preliminary-abi-f120463e-report.md", "status_file": "qa/m7_v21/item273_stage5j_status.json",
     "runtime_executed": false, "adapter_written": false
   },
+  "current_item276_r3_v044_candidate_review": {
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.4",
+    "exact_tip": "528b2665b9ec49881ccd105838a4e1c96b696a14", "exact_tree": "e3565be8764aad314ee6d6e8058e1e5d35e5af77",
+    "machine_subject": "40e42ab9be8900425e44ce0e76029fbfa8d4b496", "machine_subject_tree": "501d6716889cdecefbe0588a79eca90d84e30199",
+    "verdict": "HOLD", "status": "QA_HOLD_R3_AKEY011_V044_CONTRACT_CANDIDATE",
+    "findings": ["QA-V044-HOLD-01_ORACLE_EXTRA_FIELD_FAIL_OPEN", "QA-V044-HOLD-02_CROSSWALK_SCHEMA_PATHS_MISSING", "QA-V044-HOLD-03_DIFF_CHECK_WHITESPACE", "QA-V044-NOTE-04_LEGACY_DIFF_LABEL"],
+    "schema": {"dialect": "2020-12", "definitions": 57, "record_types": 25, "all_typed_objects_closed": true},
+    "vectors": {"PASS": 177, "total": 177, "accept": 50, "reject": 127, "assertions": 633},
+    "evidence": "docs/qa/m7-v21/evidence/item276-r3-akey011-v044-independent-audit.json", "report": "docs/qa/m7-v21/runtime-qa-item276-r3-akey011-v044-contract-candidate-review.md",
+    "feedback": "qa/m7_v21/item276_r3_v044_feedback.json", "status_file": "qa/m7_v21/item276_status.json",
+    "qa_signoff": "PENDING_NOT_SIGNED", "frozen": false, "new_tag_created": false, "runtime_authorized": false,
+    "runtime_executed": false, "adapter_written": false
+  },
   "recorded_date": "2026-12-30",
   "ruling": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
   "schema_version": "1.0",

@@ -4880,5 +4880,38 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item276_r3_akey011_v044_candidate_review": {
+    "qa_item": 276,
+    "status": "QA_HOLD_R3_AKEY011_V044_CONTRACT_CANDIDATE",
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.4",
+    "exact_tip": "528b2665b9ec49881ccd105838a4e1c96b696a14",
+    "exact_tree": "e3565be8764aad314ee6d6e8058e1e5d35e5af77",
+    "machine_subject": "40e42ab9be8900425e44ce0e76029fbfa8d4b496",
+    "machine_subject_tree": "501d6716889cdecefbe0588a79eca90d84e30199",
+    "base": "6dea75f225b86252130b02be914828727a85187a",
+    "verdict": "HOLD",
+    "findings": [
+      "QA-V044-HOLD-01_ORACLE_EXTRA_FIELD_FAIL_OPEN",
+      "QA-V044-HOLD-02_CROSSWALK_SCHEMA_PATHS_MISSING",
+      "QA-V044-HOLD-03_DIFF_CHECK_WHITESPACE",
+      "QA-V044-NOTE-04_LEGACY_DIFF_LABEL"
+    ],
+    "schema": {"dialect": "2020-12", "definitions": 57, "record_types": 25, "all_typed_objects_closed": true},
+    "vectors": {"PASS": 177, "FAIL": 0, "total": 177, "accept": 50, "reject": 127, "assertions": 633, "rc": 0},
+    "unittest": {"methods": 119, "rc": 0},
+    "noncanonical_audit_raw_negatives": {"passed": 9, "total": 9, "rc": 0},
+    "crosswalk": {"resolutions": 45, "gaps": 8, "obligations": 5, "vector_refs": 1749, "rule_symbol_calls": 2900, "schema_pointer_rows": 0},
+    "evidence": "docs/qa/m7-v21/evidence/item276-r3-akey011-v044-independent-audit.json",
+    "evidence_sha256": "c737f37499c5df36ca3eb23b5fe22e245bbc72f73fe20834f9f590be3505e0b2",
+    "feedback": "qa/m7_v21/item276_r3_v044_feedback.json",
+    "feedback_sha256": "d60c8b9ce612b80a3f9bfcf99a7639fd1f2e1dbb5ad1352b9f58e77f406b7380",
+    "report": "docs/qa/m7-v21/runtime-qa-item276-r3-akey011-v044-contract-candidate-review.md",
+    "status_file": "qa/m7_v21/item276_status.json",
+    "authority": {"qa_signoff": "PENDING_NOT_SIGNED", "frozen": false, "new_tag_created": false, "runtime_authorized": false},
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }
