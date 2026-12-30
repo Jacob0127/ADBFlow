@@ -1,0 +1,11 @@
+{
+  "review_id": "QA-ADBFLOW-014A8345",
+  "decision": "UNSIGNED_TECHNICAL_CONTENT_ACCEPTABLE_FOR_ARCHITECT_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS",
+  "candidate": {"commit": "014a8345a8fc67d5907b2267e940031b0ab56a8f", "tree": "089f0086335c6bd287fee6046fd139797c42b549", "parent": "9d6c0f3fa1efccbda4a6e53270e06fddb8864a0c", "signature": "N", "unsigned": true},
+  "qa_base_head": "9de0c0f9266b3a0bf68dde94d399e96299c6d571",
+  "archives": {"prefixed_tar": [3307520, "ea395d3773be90c9cf396c95e964e7bdb8f25bdc5d34a231946fcfcc6949e49a"], "raw_tar": [3307520, "6db9ec1dc36f96e48f0cbf3466201a765b47a918174a9a5b423b3ac95eaf73c1"], "git_zip": [671288, "a884263ac3cc553f53efb1d2524571b8ae8575030d83b73594fc842a1f47af9d"], "prefix": "adbflow-v2.2-r2-014a8345a8fc/"},
+  "runs": {"renderer": "rc0", "validator": "rc0/projection4ec58125650f82e40aef2e1045456c115cb45cc0d2ff6c97817420f91863d5aa/14-46-230-142/v1 LF/markdown", "selftest": "rc0/1297 PASS", "offline85": "NOT_RUN", "timing": "NOT_INSTRUMENTED"},
+  "stdout": {"rows": 1297, "unique": 1297, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "REJECTED_BAD_ACCEPT": 0, "individually_prefixed": 365, "run_level": 932, "digest": "36435900049b67d6fcff0a812033dd3e0205e85569fea05a9e5dae8b08aab7ac", "sets": {"b966": [957, 14, 340], "f0f": [881, 80, 416], "5b65": [845, 15, 452], "99d": [1074, 19, 223], "0150": [1242, 0, 55]}},
+  "findings": {"R-1": "PASS closed observed/old key sets, seven extra residual negatives", "R-2": "PASS separate immutable old_observed required at all cuts", "F1-low": "PASS safe bounded diagnostics/exact exception types, 10 new helper regressions", "H-1/H-2/M-1/F1-R": "regressions retained", "coverage": "41 COVERED_STATIC/4 GAP/7 RUNTIME", "gaps": ["H-MIG-006", "H-CONS-001", "E-LOCK-008", "F-DUR-013"]},
+  "boundary": "Unsigned content acceptable for architect sign/freeze; not authority/product/runtime/Windows/OS PASS. QA frozen-object review and new runtime SHA real fake-root93/resources/e2e G1/G2 remain pending."
+}
