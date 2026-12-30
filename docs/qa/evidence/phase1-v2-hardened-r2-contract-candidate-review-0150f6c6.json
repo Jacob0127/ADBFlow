@@ -1,0 +1,12 @@
+{
+  "review_id": "QA-ADBFLOW-0150F6C6",
+  "decision": "UNSIGNED_TECHNICAL_CONTENT_ACCEPTABLE_FOR_ARCHITECT_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS",
+  "candidate": {"commit": "0150f6c68bdf192357c8c71ef7b5759069b9d051", "tree": "9b1ac883ef6ea3d63f406f0e0e49eb5a5949a667", "parent": "f87a2f5eb56988cfcc62b3e4d6c7c8a8bc34b2d0", "signature": "N", "unsigned": true},
+  "qa_base_head": "4344e87bf0ba6e801769b85991bd3e3cb4d24679",
+  "actual_archive": {"tar": {"bytes": 3235840, "sha256": "42c4c4cf1c38468d58999a9452f438b6875a221d32e9293ff3c362426f88e731"}, "zip": {"bytes": 657170, "sha256": "310e9c3fb0e6f2d0414a23ef3d44903b9c2dcec72c897f7aefc54f7520ccca46"}, "v1_raw": "46858/3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"},
+  "actual_runs": {"renderer": "rc0/both docs match", "validator": "rc0/projection6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66/14-46-230-142/v1 LF/markdown", "selftest": "rc0/1242 PASS", "timing": "NOT_INSTRUMENTED", "unittest85": "NOT_RUN"},
+  "stdout_audit": {"rows": 1242, "unique": 1242, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "individually_prefixed": 310, "run_level_only": 932, "sorted_newline_digest": "f7052e6b2e60b32444e1ac3f45b8e4fbb385a15c55ae4a881b9de6b672da3fc2", "sets": {"99d": [1074, 19, 168], "b966": [957, 14, 285], "f0f": [881, 80, 361], "5b65": [845, 15, 397]}},
+  "findings": {"P0-1": "PASS honesty: forgeable dataclasses/seals absent; runtime protected component obligation", "P0-2": "PASS static global same-root fact slot/domain roles/raw binding", "P0-3": "PASS static device_ref current pointer schema/path/cross closure", "P0-4": "PASS static ABORT outputs/key absent", "P1-5/6": "PASS static immutable history/tombstone, six-role 10-step rollback", "P1-7": "PASS static weak-key rules, structural strong fixture only", "P1-8/9": "PASS static neutral iteration and closed protected request/result", "P1-10": "PASS derived39 COVERED_STATIC/6 CONTRACT_GAP/7 RUNTIME_ONLY_PENDING"},
+  "gaps": ["H-MIG-006", "H-CONS-001", "E-LOCK-008", "A-KEY-010", "A-KEY-011", "F-DUR-013"],
+  "assessment": "Six explicit runtime protected-component obligations are honest and acceptable for unsigned contract review; not static closed, no runtime PASS. New signed/frozen object QA and new runtime SHA real fake-root93 remain; cfc41/45/7 and Windows/OS not inherited."
+}
