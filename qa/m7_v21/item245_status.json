@@ -209,6 +209,8 @@
       "received": false
     }
   },
+  "historical_snapshot_commit": "7804f33f14b93d61615968d0f54a20ef293295b2",
+  "historical_snapshot_note": "This Item245 status and its file hashes record the QA-only interface at commit 7804f33. Item249 final ruling supersedes READY_FOR_A_ONLY with the three-stage PRELIMINARY_ABI_ONLY/FINAL_READY_BOUND gate, Stage2 actor enrollment addendum, external process-death boundary and unfrozen extensions. Old selftest evidence bytes are preserved.",
   "item": "Item245",
   "kind": "QA_M7_V21_ITEM245_STATUS",
   "not_performed": [
@@ -252,5 +254,7 @@
   },
   "recorded_date": "2026-12-30",
   "schema_version": "1.0",
-  "status": "A_ONLY_BINDING_AND_ACCEPTANCE_INTERFACE_READY_WAITING_EXACT_RUNTIME_CANDIDATE"
+  "status": "SUPERSEDED_BY_ITEM249_ITEM250_HISTORICAL_SNAPSHOT",
+  "superseded_by": "qa/m7_v21/item250_status.json",
+  "superseding_ruling": "qa/m7_v21/item249_architecture_ruling.json"
 }

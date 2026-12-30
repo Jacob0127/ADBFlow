@@ -88,6 +88,19 @@ def _forbidden_old_refs(report: object) -> list[str]:
     return sorted(set(errors))
 
 
+
+EXTERNAL_KILL_TAG = "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY"
+EXTERNAL_KILL_ALLOWED_A_IDS = frozenset({"E-LOCK-010", "D-FS-011"})
+EXTERNAL_KILL_FORBIDDEN_TRUE_KEYS = {
+    "b14_simulation_executed", "b14_or_c5_coverage_claimed", "b14_coverage_claimed",
+    "c5_coverage_claimed", "real_power_loss_claimed", "real_windows_enospc_claimed",
+    "physical_durability_claimed", "real_physical_durability_claimed", "storage_reorder_claimed",
+    "hard_power_cut_claimed", "internal_microcutpoint_claimed", "internal_microcutpoint_hit_claimed",
+    "fault_injection_seam_used", "candidate_cutpoint_used", "kill_after_n_hook_used",
+}
+EXTERNAL_KILL_FORBIDDEN_TEXT_RE = re.compile(r"(?i)\b(?:REAL_POWER_LOSS|REAL_WINDOWS_ENOSPC|REAL_PHYSICAL_DURABILITY|HARD_POWER_CUT|STORAGE_REORDER|SIMULATED_FAULT_INJECTION|B14_SIMULATION|C5_RESOURCE|PHYSICAL_DURABILITY)\b")
+NEGATIVE_CLAIM_TEXT_RE = re.compile(r"(?i)\b(?:not|no|never|none|without|forbidden|pending|unclaimed|cannot|must not)\b")
+
 def validate_preflight_binding(report: dict[str, Any], preflight_record: dict[str, Any] | None = None) -> list[str]:
     errors: list[str] = []
     delivery = report.get("runtime_candidate_delivery") if type(report.get("runtime_candidate_delivery")) is dict else {}
@@ -100,7 +113,7 @@ def validate_preflight_binding(report: dict[str, Any], preflight_record: dict[st
     if authority.get("status") != "APPROVED_FROZEN_AUTHORITATIVE" or authority.get("final_authority") is not True or authority.get("authoritative_runtime_contract") is not True:
         errors.append("REAL_A_FREEZE_AUTHORITY_FLAGS_INVALID")
     if authority.get("annotated_tag_ref") != FREEZE_TAG_REF or authority.get("annotated_tag_object") != FREEZE_TAG_OBJECT:
-        errors.append("REAL_A_FREEZE_TAG_IDENTITY_INVALID")
+        errors.append("REAL_A_FREEZE_TAG_OBJECT_INVALID")
     if authority.get("cryptographic_signature") is not False or authority.get("independent_qa_signoff") != "PENDING_NOT_SIGNED":
         errors.append("REAL_A_FREEZE_SIGNATURE_AND_QA_PENDING_BOUNDARY_INVALID")
     if (authority.get("raw_live_projection_sha256") != "76531e1d473551d18e2f6d83224d4fd9fdac5ee830f120be4cdda26f9e9c2b2d"
@@ -110,18 +123,28 @@ def validate_preflight_binding(report: dict[str, Any], preflight_record: dict[st
     if delivery:
         for key in (
             "manifest_path", "manifest_bytes", "manifest_sha256", "preflight_record_path",
-            "preflight_record_sha256", "preflight_id", "preflight_status",
-            "adapter_binding_status", "adapter_spec", "candidate_branch",
+            "preflight_record_sha256", "preflight_id", "preflight_status", "readiness_status",
+            "execution_ready", "adapter_binding_status", "adapter_spec", "candidate_branch",
             "candidate_commit", "candidate_tree", "archive_sha256", "archive_bytes",
+            "actor_enrollment_addendum_sha256", "actor_binding_digest", "task_anchor",
+            "compiled_pin_sha256", "actor_enrollment_status", "actor_kind", "owner_only_pin_used",
         ):
             if key not in delivery:
                 errors.append("REAL_A_DELIVERY_BINDING_MISSING:" + key)
-        if delivery.get("preflight_status") != "READY_FOR_A_ONLY" or delivery.get("adapter_binding_status") != "BOUND":
-            errors.append("REAL_A_REQUIRES_READY_PREFLIGHT_AND_BOUND_QA_ADAPTER")
+        if delivery.get("preflight_status") != "FINAL_READY_BOUND" or delivery.get("readiness_status") != "FINAL_READY_BOUND":
+            errors.append("REAL_A_REQUIRES_FINAL_READY_BOUND_PREFLIGHT_NOT_PRELIMINARY")
+        if delivery.get("execution_ready") is not True:
+            errors.append("REAL_A_REQUIRES_EXECUTION_READY_TRUE")
+        if delivery.get("adapter_binding_status") != "BOUND":
+            errors.append("REAL_A_REQUIRES_QA_ADAPTER_BOUND")
+        if delivery.get("actor_enrollment_status") != "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD":
+            errors.append("REAL_A_REQUIRES_VERIFIED_STAGE2_ACTOR_ENROLLMENT")
+        if delivery.get("actor_kind") != "AUTHORIZED_QA_HARNESS_OPERATOR" or delivery.get("owner_only_pin_used") is not False:
+            errors.append("REAL_A_REQUIRES_TASK_BOUND_QA_ACTOR_NOT_OWNER_ONLY_PIN")
         if candidate.get("sha") != delivery.get("candidate_commit") or candidate.get("tree") != delivery.get("candidate_tree"):
             errors.append("REAL_A_CANDIDATE_DISAGREES_WITH_DELIVERY_MANIFEST")
         if candidate.get("archive_sha256") != delivery.get("archive_sha256") or candidate.get("archive_bytes") != delivery.get("archive_bytes"):
-            errors.append("REAL_A_ARCHIVE_IDENTITY_DISAGREES_WITH_DELIVERY")
+            errors.append("REAL_A_ARCHIVE_DISAGREES_WITH_DELIVERY")
         adapter = candidate.get("adapter") if type(candidate.get("adapter")) is dict else {}
         if not adapter or adapter.get("candidate_sha") != candidate.get("sha") or adapter.get("candidate_tree") != candidate.get("tree"):
             errors.append("REAL_A_CANDIDATE_ADAPTER_BINDING_INCOMPLETE")
@@ -131,15 +154,67 @@ def validate_preflight_binding(report: dict[str, Any], preflight_record: dict[st
         errors.append("REAL_A_RUNTIME_CANDIDATE_DELIVERY_BINDING_MISSING")
     if preflight_record is not None:
         if type(preflight_record) is not dict:
-            errors.append("REAL_A_PREFLIGHT_RECORD_NOT_OBJECT")
+            errors.append("REAL_A_PREFLIGHT_RECORD_NOT_DICT")
         else:
             errors.extend("PREFLIGHT:" + item for item in validate_preflight_record(preflight_record))
+            if preflight_record.get("status") != "FINAL_READY_BOUND" or preflight_record.get("readiness_status") != "FINAL_READY_BOUND":
+                errors.append("REAL_A_PREFLIGHT_RECORD_MUST_BE_FINAL_READY_BOUND_NOT_PRELIMINARY")
+            if preflight_record.get("execution_ready") is not True or preflight_record.get("a74_execution_allowed") is not True:
+                errors.append("REAL_A_PREFLIGHT_RECORD_NOT_EXECUTION_READY")
             if preflight_record.get("manifest", {}).get("sha256") != delivery.get("manifest_sha256"):
                 errors.append("REAL_A_PREFLIGHT_MANIFEST_SHA_MISMATCH")
             if preflight_record.get("candidate", {}).get("commit") != candidate.get("sha") or preflight_record.get("candidate", {}).get("tree") != candidate.get("tree"):
                 errors.append("REAL_A_PREFLIGHT_CANDIDATE_MISMATCH")
             if preflight_record.get("qa_only_adapter_binding", {}).get("adapter_spec") != delivery.get("adapter_spec"):
                 errors.append("REAL_A_PREFLIGHT_ADAPTER_SPEC_MISMATCH")
+            s2 = preflight_record.get("stage2_actor_enrollment") if isinstance(preflight_record.get("stage2_actor_enrollment"), dict) else {}
+            if s2.get("addendum_sha256") != delivery.get("actor_enrollment_addendum_sha256") or s2.get("actor_binding_digest") != delivery.get("actor_binding_digest") or s2.get("task_anchor") != delivery.get("task_anchor") or s2.get("compiled_pin_sha256") != delivery.get("compiled_pin_sha256"):
+                errors.append("REAL_A_PREFLIGHT_STAGE2_BINDING_MISMATCH")
+    return sorted(set(errors))
+
+
+def validate_external_process_death_evidence(actual: dict[str, Any], evidence: dict[str, Any], test_id: str, tags: object) -> list[str]:
+    errors: list[str] = []
+    tag_list = tags if type(tags) is list else []
+    if tag_list and test_id not in EXTERNAL_KILL_ALLOWED_A_IDS:
+        errors.append("EXTERNAL_PROCESS_DEATH_TAG_FORBIDDEN_FOR_THIS_A_CASE:" + test_id)
+    obj = actual.get("qa_external_os_process_death_recovery") if type(actual.get("qa_external_os_process_death_recovery")) is dict else evidence.get("qa_external_os_process_death_recovery")
+    if tag_list:
+        required = {
+            "performed_by": "QA_ONLY_ADAPTER_STAGE3",
+            "candidate_process_started": True,
+            "external_os_termination_performed": True,
+            "recovery_abi_called": True,
+            "candidate_test_hook_or_seam_used": False,
+            "b14_simulation_or_c5_resource_evidence": False,
+            "proves_only_process_death_recovery_state_machine": True,
+            "real_power_loss_enospc_physical_durability_reorder_claimed": False,
+            "internal_microcutpoint_hit_claimed": False,
+        }
+        if type(obj) is not dict:
+            errors.append("EXTERNAL_PROCESS_DEATH_EVIDENCE_STRUCTURE_MISSING")
+        else:
+            for key, value in required.items():
+                if obj.get(key) != value:
+                    errors.append("EXTERNAL_PROCESS_DEATH_EVIDENCE_STRUCTURE_INVALID:" + key)
+            if not isinstance(obj.get("candidate_pid"), int) or isinstance(obj.get("candidate_pid"), bool):
+                errors.append("EXTERNAL_PROCESS_DEATH_EVIDENCE_PID_MISSING")
+            if "candidate_exit_status" not in obj:
+                errors.append("EXTERNAL_PROCESS_DEATH_EVIDENCE_EXIT_STATUS_MISSING")
+    elif type(obj) is dict and obj.get("external_os_termination_performed") is True:
+        errors.append("EXTERNAL_PROCESS_DEATH_ACTION_REQUIRES_QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY_TAG")
+    for container_name, container in (("actual", actual), ("evidence", evidence)):
+        for path, value in _walk(container, "$." + container_name):
+            if type(value) is dict:
+                for key, child in value.items():
+                    if child is True and str(key) in EXTERNAL_KILL_FORBIDDEN_TRUE_KEYS:
+                        errors.append("EXTERNAL_KILL_OR_C5_B14_COVERAGE_CLAIM_FORBIDDEN:" + path + "." + str(key))
+            elif type(value) is str and EXTERNAL_KILL_FORBIDDEN_TEXT_RE.search(value) and not NEGATIVE_CLAIM_TEXT_RE.search(value):
+                errors.append("EXTERNAL_KILL_CANNOT_COVER_PHYSICAL_POWER_ENOSPC_REORDER_OR_B14_C5")
+            if type(value) is dict and not tag_list:
+                for key, child in value.items():
+                    if child is True and str(key) in {"external_os_termination_performed", "external_kill_performed", "qa_external_os_process_death_recovery_performed"}:
+                        errors.append("EXTERNAL_PROCESS_DEATH_ACTION_REQUIRES_QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY_TAG")
     return sorted(set(errors))
 
 
@@ -171,9 +246,9 @@ def validate_report(report: object, preflight_record: dict[str, Any] | None = No
         elif test_id in C5_IDS:
             errors.append("C5_RESULT_FORBIDDEN_IN_REAL_A_REPORT:" + str(test_id))
         elif test_id not in A74_IDS:
-            errors.append("UNKNOWN_TEST_ID_IN_REAL_A_REPORT:" + str(test_id))
+            errors.append("REAL_A_UNKNOWN_TEST_ID:" + str(test_id))
         if test_id in seen:
-            errors.append("DUPLICATE_TEST_RESULT:" + str(test_id))
+            errors.append("REAL_A_DUPLICATE_TEST_RESULT:" + str(test_id))
         seen.add(str(test_id))
         status = item.get("status")
         if status in tally:
@@ -188,26 +263,31 @@ def validate_report(report: object, preflight_record: dict[str, Any] | None = No
             errors.append("REAL_A_RESULT_MANIFEST_HASH_MISMATCH:" + str(test_id))
         if item.get("preflight_record_sha256") != delivery.get("preflight_record_sha256"):
             errors.append("REAL_A_RESULT_PREFLIGHT_HASH_MISMATCH:" + str(test_id))
+        if item.get("actor_enrollment_addendum_sha256") != delivery.get("actor_enrollment_addendum_sha256"):
+            errors.append("REAL_A_RESULT_STAGE2_ADDENDUM_HASH_MISMATCH:" + str(test_id))
+        if item.get("compiled_pin_sha256") != delivery.get("compiled_pin_sha256"):
+            errors.append("REAL_A_RESULT_COMPILED_PIN_HASH_MISMATCH:" + str(test_id))
         actual = item.get("actual") if type(item.get("actual")) is dict else {}
         evidence = item.get("evidence") if type(item.get("evidence")) is dict else {}
+        errors.extend(validate_external_process_death_evidence(actual, evidence, str(test_id), item.get("qa_os_action_tags")))
         invoked = actual.get("runtime_process_invoked") is True or evidence.get("runtime_process_invoked") is True
         if status == "PASS":
             if not invoked:
                 errors.append("PASS_WITHOUT_RUNTIME_PROCESS_INVOCATION:" + str(test_id))
             if type(item.get("rc")) is not int:
-                errors.append("PASS_WITHOUT_INTEGER_CANDIDATE_RC:" + str(test_id))
+                errors.append("PASS_WITHOUT_INTEGER_RUNTIME_RC:" + str(test_id))
             if actual.get("not_run") is True or actual.get("unexecuted") is True or evidence.get("not_run") is True:
-                errors.append("NOT_RUN_OR_UNEXECUTED_ITEM_COUNTED_AS_PASS:" + str(test_id))
+                errors.append("NOT_RUN_OR_UNEXECUTED_ITEM_CANNOT_BE_PASS:" + str(test_id))
         if actual.get("not_run") is True and status == "PASS":
             errors.append("NOT_RUN_ITEM_CANNOT_BE_PASS:" + str(test_id))
-    counts = report.get("counts") if type(report.get("counts")) is dict else {}
+    counts = report.get("counts") if isinstance(report.get("counts"), dict) else {}
     for name in REQUIRED_COUNTS:
         if counts.get(name) != tally[name]:
             errors.append("COUNTS_DO_NOT_EQUAL_STATUS_TALLY:" + name)
     if report.get("a_only_scope_pass") is True or report.get("all_74_a_pass_claimed") is True:
         if tally["PASS"] != 74 or tally["FAIL"] or tally["BLOCKED"] or tally["NOT_RUN"] or len(seen) != 74 or seen != A74_IDS:
-            errors.append("A_ONLY_FULL_SCOPE_PASS_CLAIM_REQUIRES_EXACT_74_EXECUTED_A_PASS")
-    if report.get("a_only_scope_pass") is False:
-        pass
+            errors.append("A_ONLY_FULL_SCOPE_PASS_CLAIM_REQUIRES_74_OK")
     errors.extend(_forbidden_old_refs(report))
+    from .item249_gate import validate_unfrozen_extension_claims as gate_ext
+    errors.extend(gate_ext(report))
     return sorted(set(errors))

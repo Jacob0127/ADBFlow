@@ -1,5 +1,35 @@
 {
   "$defs": {
+    "abi_stability": {
+      "additionalProperties": false,
+      "properties": {
+        "abi_version": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "breaking_abi_change_requires_new_stage1_manifest": {
+          "const": true
+        },
+        "candidate_supplies_qa_adapter_source_or_hash": {
+          "const": false
+        },
+        "qa_adapter_authoring_stage": {
+          "const": "STAGE3_QA_ONLY_AFTER_FINAL_BUILD"
+        },
+        "stable_abi_for_qa_adapter_stage3": {
+          "const": true
+        }
+      },
+      "required": [
+        "abi_version",
+        "stable_abi_for_qa_adapter_stage3",
+        "candidate_supplies_qa_adapter_source_or_hash",
+        "qa_adapter_authoring_stage",
+        "breaking_abi_change_requires_new_stage1_manifest"
+      ],
+      "type": "object"
+    },
     "ancestry": {
       "additionalProperties": false,
       "properties": {
@@ -686,8 +716,35 @@
         "c_group_runtime_entry_exposed": {
           "const": false
         },
+        "candidate_local_selftest_or_restart_is_local_evidence_only": {
+          "const": true
+        },
+        "external_kill_counts_as_b14_or_c5": {
+          "const": false
+        },
+        "external_kill_does_not_prove_power_loss_enospc_physical_durability_or_reorder": {
+          "const": true
+        },
+        "external_kill_evidence_tag": {
+          "const": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY"
+        },
+        "external_kill_proves_only_process_death_recovery": {
+          "const": true
+        },
         "f_dur_012_is_invalid_artifact_rejection_only": {
           "const": true
+        },
+        "kill_after_n_or_test_injection_entry_exposed": {
+          "const": false
+        },
+        "local_evidence_only_paths": {
+          "items": {
+            "$ref": "#/$defs/relative_path"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
         },
         "process_kill_is_qa_external_action_only": {
           "const": true
@@ -699,6 +756,15 @@
           "const": false
         },
         "production_test_hook_or_seam": {
+          "const": false
+        },
+        "qa_entry_exposes_recovery_child_or_test_only_config_root": {
+          "const": false
+        },
+        "qa_owns_external_os_process_death_only": {
+          "const": true
+        },
+        "recovery_child_in_production_wheel_or_import_closure": {
           "const": false
         },
         "review_scope": {
@@ -715,6 +781,9 @@
           "maxItems": 128,
           "minItems": 1,
           "type": "array"
+        },
+        "test_only_config_root_in_production_or_qa_entry": {
+          "const": false
         }
       },
       "required": [
@@ -727,7 +796,18 @@
         "f_dur_012_is_invalid_artifact_rejection_only",
         "process_kill_is_qa_external_action_only",
         "review_scope",
-        "static_review_evidence"
+        "static_review_evidence",
+        "candidate_local_selftest_or_restart_is_local_evidence_only",
+        "recovery_child_in_production_wheel_or_import_closure",
+        "test_only_config_root_in_production_or_qa_entry",
+        "qa_entry_exposes_recovery_child_or_test_only_config_root",
+        "kill_after_n_or_test_injection_entry_exposed",
+        "qa_owns_external_os_process_death_only",
+        "external_kill_evidence_tag",
+        "external_kill_counts_as_b14_or_c5",
+        "external_kill_proves_only_process_death_recovery",
+        "external_kill_does_not_prove_power_loss_enospc_physical_durability_or_reorder",
+        "local_evidence_only_paths"
       ],
       "type": "object"
     },
@@ -861,7 +941,7 @@
           "const": true
         },
         "future_execution_scope": {
-          "const": "A74_ONLY_AFTER_QA_PREFLIGHT_AND_EXACT_BINDING"
+          "const": "A74_ONLY_AFTER_STAGE1_STABLE_ABI_STAGE2_ACTOR_ENROLLMENT_FINAL_BUILD_AND_STAGE3_FINAL_READY_BOUND"
         },
         "no_runtime_execution_performed_by_candidate": {
           "const": true
@@ -877,11 +957,10 @@
         },
         "required_qa_sequence": {
           "const": [
-            "IDENTITY_ANCESTRY",
-            "FROZEN_BLOBS_AND_DIFF",
-            "ARCHIVE_AND_MEMBERS",
-            "ABI_SIGNATURE_AND_BOUNDARY_REVIEW",
-            "QA_ONLY_ADAPTER_BINDING",
+            "STAGE1_PRELIMINARY_ABI",
+            "STAGE2_ACTOR_ENROLLMENT_ADDENDUM_AND_FINAL_COMPILED_PIN_BUILD",
+            "NEW_FINAL_EXACT_CANDIDATE_MANIFEST_IF_ANY_IDENTITY_CHANGED",
+            "STAGE3_QA_ONLY_ADAPTER_AND_FINAL_READY_BOUND",
             "A74_EXECUTION"
           ]
         }
@@ -896,6 +975,12 @@
         "required_qa_sequence"
       ],
       "type": "object"
+    },
+    "relative_path": {
+      "maxLength": 512,
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\\\\\)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._+@=-]+(?:/[A-Za-z0-9._+@=-]+)*$",
+      "type": "string"
     },
     "runtime_abi": {
       "additionalProperties": false,
@@ -1213,7 +1298,13 @@
     "self_report": {
       "additionalProperties": false,
       "properties": {
+        "actor_enrollment_self_claimed": {
+          "const": false
+        },
         "all_93_or_full_runtime_claimed": {
+          "const": false
+        },
+        "candidate_supplies_qa_adapter_source_or_hash": {
           "const": false
         },
         "environment_ready_claimed": {
@@ -1231,6 +1322,9 @@
           "maxItems": 256,
           "minItems": 0,
           "type": "array"
+        },
+        "local_evidence_only_claimed_as_runtime_or_product_evidence": {
+          "const": false
         },
         "product_release_h0_certification_api37_device_claimed": {
           "const": false
@@ -1254,7 +1348,85 @@
         "product_release_h0_certification_api37_device_claimed",
         "independent_qa_signoff_claimed",
         "all_93_or_full_runtime_claimed",
-        "known_limitations"
+        "known_limitations",
+        "candidate_supplies_qa_adapter_source_or_hash",
+        "actor_enrollment_self_claimed",
+        "local_evidence_only_claimed_as_runtime_or_product_evidence"
+      ],
+      "type": "object"
+    },
+    "stage2_actor_enrollment_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "addendum_id": {
+          "pattern": "^enroll-[a-z0-9-]{8,64}$",
+          "type": "string"
+        },
+        "addendum_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "compiled_pin_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "owner_only_pin_used": {
+          "const": false
+        },
+        "qa_actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
+        "task_anchor": {
+          "pattern": "^task_[0-9a-f]{16,64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "addendum_id",
+        "addendum_sha256",
+        "actor_binding_digest",
+        "task_anchor",
+        "qa_actor_kind",
+        "compiled_pin_sha256",
+        "owner_only_pin_used"
+      ],
+      "type": "object"
+    },
+    "unfrozen_extensions": {
+      "additionalProperties": false,
+      "properties": {
+        "extension_claim_under_6dea": {
+          "const": false
+        },
+        "satisfied_by_6dea": {
+          "const": false
+        },
+        "status": {
+          "const": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE"
+        },
+        "tracked_extension_ids": {
+          "const": [
+            "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+            "ROLLBACK_WORDING",
+            "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+            "MACHINE_WIDE_SINGLE_PENDING",
+            "QA_ACTOR_ENROLLMENT_RULES"
+          ]
+        },
+        "waiver_or_violation_cleared": {
+          "const": false
+        }
+      },
+      "required": [
+        "status",
+        "tracked_extension_ids",
+        "satisfied_by_6dea",
+        "extension_claim_under_6dea",
+        "waiver_or_violation_cleared"
       ],
       "type": "object"
     }
@@ -1263,6 +1435,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "abi_stability": {
+      "$ref": "#/$defs/abi_stability"
+    },
     "ancestry": {
       "$ref": "#/$defs/ancestry"
     },
@@ -1297,8 +1472,17 @@
       "pattern": "^[a-z0-9][a-z0-9-]{7,63}$",
       "type": "string"
     },
+    "delivery_stage": {
+      "enum": [
+        "STAGE1_TENTATIVE_EXACT_MANIFEST",
+        "FINAL_POST_STAGE2_EXACT_BUILD_MANIFEST"
+      ]
+    },
     "delivery_status": {
-      "const": "DELIVERED_FOR_QA_PREFLIGHT"
+      "enum": [
+        "DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT",
+        "DELIVERED_FOR_QA_FINAL_PREFLIGHT"
+      ]
     },
     "delta_from_freeze": {
       "$ref": "#/$defs/delta"
@@ -1329,6 +1513,19 @@
     },
     "runtime_abi": {
       "$ref": "#/$defs/runtime_abi"
+    },
+    "stage2_actor_enrollment_ref": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/stage2_actor_enrollment_ref"
+        }
+      ]
+    },
+    "unfrozen_extensions": {
+      "$ref": "#/$defs/unfrozen_extensions"
     }
   },
   "required": [
@@ -1350,7 +1547,11 @@
     "injection_boundary",
     "delivery_files",
     "candidate_self_report",
-    "qa_preflight_request"
+    "qa_preflight_request",
+    "delivery_stage",
+    "abi_stability",
+    "stage2_actor_enrollment_ref",
+    "unfrozen_extensions"
   ],
   "title": "AdbFlow M7 v2.1 QA-only future runtime candidate delivery manifest",
   "type": "object"

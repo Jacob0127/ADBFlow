@@ -1,12 +1,156 @@
 {
+  "$defs": {
+    "build_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "archive_set_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "candidate_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "candidate_tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "git_zip_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "prefixed_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "raw_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "wheel_or_package_inventory_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_commit",
+        "candidate_tree",
+        "wheel_or_package_inventory_sha256",
+        "archive_set_digest",
+        "raw_tar_sha256",
+        "prefixed_tar_sha256",
+        "git_zip_sha256"
+      ],
+      "type": "object"
+    },
+    "stage2_summary": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "actor_binding_digest_proof_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "addendum_id": {
+          "pattern": "^enroll-[a-z0-9-]{8,64}$",
+          "type": "string"
+        },
+        "addendum_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "compiled_pin_injection_point_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "compiled_pin_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "final_build_identity": {
+          "$ref": "#/$defs/build_identity"
+        },
+        "final_manifest_core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "identity_matches_final_candidate": {
+          "const": true
+        },
+        "late_enrollment_on_existing_pin_forbidden": {
+          "const": true
+        },
+        "owner_only_pin_can_satisfy_stage2": {
+          "const": false
+        },
+        "owner_only_pin_used": {
+          "const": false
+        },
+        "qa_actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
+        "qa_registry_entry_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "ratifying_parties": {
+          "const": [
+            "QA",
+            "ARCHITECTURE"
+          ]
+        },
+        "revocation_rotation_policy_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "task_anchor": {
+          "pattern": "^task_[0-9a-f]{16,64}$",
+          "type": "string"
+        },
+        "trust_boundary": {
+          "const": "INDEPENDENT_PROTECTED_TRUST_BOUNDARY"
+        }
+      },
+      "required": [
+        "addendum_id",
+        "addendum_sha256",
+        "actor_binding_digest",
+        "actor_binding_digest_proof_sha256",
+        "task_anchor",
+        "qa_registry_entry_sha256",
+        "qa_actor_kind",
+        "compiled_pin_sha256",
+        "compiled_pin_injection_point_sha256",
+        "revocation_rotation_policy_sha256",
+        "trust_boundary",
+        "ratifying_parties",
+        "owner_only_pin_used",
+        "owner_only_pin_can_satisfy_stage2",
+        "final_build_identity",
+        "identity_matches_final_candidate",
+        "late_enrollment_on_existing_pin_forbidden",
+        "final_manifest_core_sha256"
+      ],
+      "type": "object"
+    }
+  },
   "$id": "https://adbflow.invalid/qa/m7-v21/runtime-candidate-preflight.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "a74_execution_allowed": {
+      "type": "boolean"
+    },
     "abi_review": {
       "additionalProperties": false,
       "properties": {
         "a74_entry_operation_observation_mapping_complete": {
+          "type": "boolean"
+        },
+        "candidate_local_evidence_excluded_from_production_and_qa_entry": {
           "type": "boolean"
         },
         "no_b_or_c_runtime_entry_verified": {
@@ -21,6 +165,9 @@
           "type": "string"
         },
         "production_import_closure_and_wheel_inventory_reviewed": {
+          "type": "boolean"
+        },
+        "production_import_closure_excludes_recovery_child_and_test_only_config_root": {
           "type": "boolean"
         },
         "reviewed_entry_count": {
@@ -47,9 +194,18 @@
         "no_b_or_c_runtime_entry_verified",
         "no_fault_adapter_cutpoint_schedule_injection_verified",
         "production_import_closure_and_wheel_inventory_reviewed",
+        "production_import_closure_excludes_recovery_child_and_test_only_config_root",
+        "candidate_local_evidence_excluded_from_production_and_qa_entry",
         "notes"
       ],
       "type": "object"
+    },
+    "actor_enrollment_status": {
+      "enum": [
+        "NOT_ENROLLED_STAGE1_PRELIMINARY",
+        "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD",
+        "NOT_ENROLLED_OR_INVALID"
+      ]
     },
     "archive_verification": {
       "additionalProperties": false,
@@ -266,6 +422,10 @@
     "candidate": {
       "additionalProperties": false,
       "properties": {
+        "archive_set_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
         "branch": {
           "minLength": 1,
           "type": "string"
@@ -297,6 +457,10 @@
         "tree": {
           "pattern": "^[0-9a-f]{40}$",
           "type": "string"
+        },
+        "wheel_or_package_inventory_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         }
       },
       "required": [
@@ -304,6 +468,8 @@
         "tree",
         "branch",
         "parent_commits",
+        "wheel_or_package_inventory_sha256",
+        "archive_set_digest",
         "raw_tar_sha256",
         "prefixed_tar_sha256",
         "git_zip_sha256"
@@ -330,6 +496,7 @@
               "MEMBER_HASHES_AND_SAFE_UNPACK",
               "ABI_SIGNATURE_AND_ENTRY_SURFACE",
               "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+              "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
               "QA_ADAPTER_BINDING",
               "A74_NOT_RUN_AT_PREFLIGHT"
             ]
@@ -351,7 +518,7 @@
         "type": "object"
       },
       "maxItems": 20,
-      "minItems": 11,
+      "minItems": 12,
       "type": "array"
     },
     "claims": {
@@ -418,6 +585,9 @@
       ],
       "type": "object"
     },
+    "execution_ready": {
+      "type": "boolean"
+    },
     "finished_at": {
       "format": "date-time",
       "type": "string"
@@ -465,12 +635,57 @@
     "kind": {
       "const": "QA_M7_V21_RUNTIME_CANDIDATE_PREFLIGHT"
     },
+    "local_evidence_exclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_local_evidence_only_paths": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "type": "array"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "declared_paths_disjoint_from_production_and_qa_entry": {
+          "type": "boolean"
+        },
+        "detail": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "scan_result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        }
+      },
+      "required": [
+        "candidate_local_evidence_only_paths",
+        "declared_paths_disjoint_from_production_and_qa_entry",
+        "scan_result",
+        "checked",
+        "detail"
+      ],
+      "type": "object"
+    },
     "manifest": {
       "additionalProperties": false,
       "properties": {
         "bytes": {
           "minimum": 1,
           "type": "integer"
+        },
+        "delivery_stage": {
+          "enum": [
+            "STAGE1_TENTATIVE_EXACT_MANIFEST",
+            "FINAL_POST_STAGE2_EXACT_BUILD_MANIFEST"
+          ]
         },
         "path": {
           "minLength": 1,
@@ -484,13 +699,20 @@
       "required": [
         "path",
         "bytes",
-        "sha256"
+        "sha256",
+        "delivery_stage"
       ],
       "type": "object"
     },
     "preflight_id": {
       "pattern": "^preflight-[a-z0-9-]{6,64}$",
       "type": "string"
+    },
+    "preflight_phase": {
+      "enum": [
+        "STAGE1_PRELIMINARY_ABI_PREFLIGHT",
+        "STAGE3_FINAL_READY_BOUND_PREFLIGHT"
+      ]
     },
     "qa_only_adapter_binding": {
       "additionalProperties": false,
@@ -538,6 +760,12 @@
       ],
       "type": "object"
     },
+    "readiness_status": {
+      "enum": [
+        "NOT_READY",
+        "FINAL_READY_BOUND"
+      ]
+    },
     "result_scope": {
       "const": "PREFLIGHT_ONLY_NO_RUNTIME_TESTS_NO_A74_RESULTS"
     },
@@ -547,17 +775,57 @@
     "schema_version": {
       "const": "1.0"
     },
+    "stage2_actor_enrollment": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/stage2_summary"
+        }
+      ]
+    },
     "started_at": {
       "format": "date-time",
       "type": "string"
     },
     "status": {
       "enum": [
-        "PREFLIGHT_AUTOMATED_PASS_STATIC_ABI_AND_ADAPTER_PENDING",
-        "READY_FOR_A_ONLY",
+        "PRELIMINARY_ABI_ONLY",
+        "FINAL_READY_BOUND",
         "PREFLIGHT_FAIL",
         "PREFLIGHT_BLOCKED"
       ]
+    },
+    "unfrozen_extensions": {
+      "additionalProperties": false,
+      "properties": {
+        "satisfied_by_6dea": {
+          "const": false
+        },
+        "status": {
+          "const": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE"
+        },
+        "tracked_extension_ids": {
+          "const": [
+            "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+            "ROLLBACK_WORDING",
+            "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+            "MACHINE_WIDE_SINGLE_PENDING",
+            "QA_ACTOR_ENROLLMENT_RULES"
+          ]
+        },
+        "waiver_or_violation_cleared": {
+          "const": false
+        }
+      },
+      "required": [
+        "status",
+        "tracked_extension_ids",
+        "satisfied_by_6dea",
+        "waiver_or_violation_cleared"
+      ],
+      "type": "object"
     }
   },
   "required": [
@@ -566,7 +834,12 @@
     "preflight_id",
     "started_at",
     "finished_at",
+    "preflight_phase",
     "status",
+    "readiness_status",
+    "execution_ready",
+    "a74_execution_allowed",
+    "actor_enrollment_status",
     "result_scope",
     "runtime_execution_performed",
     "manifest",
@@ -575,10 +848,13 @@
     "checks",
     "archive_verification",
     "abi_review",
+    "local_evidence_exclusion",
+    "stage2_actor_enrollment",
     "qa_only_adapter_binding",
     "current_a74",
+    "unfrozen_extensions",
     "claims"
   ],
-  "title": "AdbFlow M7 v2.1 QA-only exact runtime candidate preflight record",
+  "title": "AdbFlow M7 v2.1 QA-only three-stage runtime candidate preflight record",
   "type": "object"
 }

@@ -1,10 +1,22 @@
 {
   "_template_notes": [
-    "TEMPLATE ONLY. Copy to a new delivery manifest, replace every angle-bracket placeholder and sample row, then validate with qa.m7_v21.runtime_candidate_delivery.",
-    "This file is intentionally NOT a valid delivery manifest: manifest_kind is TEMPLATE_ONLY_REPLACE_ALL_PLACEHOLDERS and placeholders fail the closed schema.",
-    "Generate frozen_blob_bindings from 6dea75f via qa/m7_v21/freeze_6dea75f2_protected_blobs.json; generate member-hashes.tsv with the seven declared columns.",
-    "The candidate reports only identity, ABI, known limitations, and delivery inventory. QA alone runs preflight, binds an adapter, and records A74 results."
+    "TEMPLATE ONLY. Copy and replace every placeholder; this file is intentionally rejected as a delivery manifest.",
+    "STAGE1: deliver stable ABI + tentative exact manifest. Candidate does not supply QA adapter source or hash. QA preliminary preflight can only return PRELIMINARY_ABI_ONLY / NOT_READY / adapter NOT_BOUND / execution_ready=false; A74 stays forbidden.",
+    "STAGE2: QA/ARCHITECTURE at independent protected trust boundary must issue actor enrollment addendum per runtime_actor_enrollment.schema.json: actor_binding_digest generation/proof, task_<hex>/anchor/lifecycle, revocation/rotation, QA registry entry/AUTHORIZED_QA_HARNESS_OPERATOR and compiled pin injection into the final production build. Owner-only compiled pin is insufficient.",
+    "If STAGE2 or any source/wheel/archive/manifest/blob identity changes after addendum, produce a new exact final candidate/new hash/new manifest/new addendum. Build final manifest with stage2_actor_enrollment_ref and unfrozen_extensions; do not dynamically enroll into an existing compiled pin.",
+    "STAGE3: QA writes the QA-only real-subprocess adapter only after stable ABI; FINAL_READY_BOUND preflight requires valid Stage2 addendum, final build/manifest identity, all 12 checks PASS, local evidence/recovery_child/test-only CONFIG_ROOT exclusion review PASS and adapter binding BOUND. Preliminary results can never be written READY/BOUND or allow A74.",
+    "Candidate/local selftest/restart evidence is LOCAL_EVIDENCE_ONLY. recovery_child, test-only CONFIG_ROOT, kill-after-N, fault/cutpoint/schedule/seam or any test injection entry must not enter production wheel/import closure or QA entry.",
+    "QA external OS termination of a disposable QA-owned Stage3 child process, if mapped to allowed A74 cases (E-LOCK-010/D-FS-011), is tagged QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY and proves process-death recovery state machine only; it never proves hard power loss, physical durability, ENOSPC/quota, storage reorder, internal microcutpoint, B14 simulation or C5 coverage.",
+    "New unfrozen extensions (backup manifest/durable verifier format, rollback wording, complete 21-field protected public result, machine-wide single pending, QA actor enrollment rules) require a new contract or joint addendum: NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE. Never claim 6dea alone satisfies or waives them.",
+    "Candidate self-report is limited to candidate identity, runtime ABI, known limitations and delivery inventory; it must not claim QA PASS, environment ready, actor enrollment, all-93/full runtime/product/H0/release/API37/device or independent QA signoff."
   ],
+  "abi_stability": {
+    "abi_version": "<EXACT_STABLE_ABI_VERSION_TAG>",
+    "breaking_abi_change_requires_new_stage1_manifest": true,
+    "candidate_supplies_qa_adapter_source_or_hash": false,
+    "qa_adapter_authoring_stage": "STAGE3_QA_ONLY_AFTER_FINAL_BUILD",
+    "stable_abi_for_qa_adapter_stage3": true
+  },
   "ancestry": {
     "candidate_commit": "<CANDIDATE_COMMIT_FULL40>",
     "commits": [
@@ -66,12 +78,15 @@
     "tree_file_count": "<INTEGER_REGULAR_FILE_COUNT_FROM_GIT_LS_TREE>"
   },
   "candidate_self_report": {
+    "actor_enrollment_self_claimed": false,
     "all_93_or_full_runtime_claimed": false,
+    "candidate_supplies_qa_adapter_source_or_hash": false,
     "environment_ready_claimed": false,
     "independent_qa_signoff_claimed": false,
     "known_limitations": [
       "<KNOWN_LIMITATION_OR_EMPTY_LIST>"
     ],
+    "local_evidence_only_claimed_as_runtime_or_product_evidence": false,
     "product_release_h0_certification_api37_device_claimed": false,
     "qa_pass_claimed": false,
     "self_report_scope": [
@@ -122,7 +137,8 @@
     }
   ],
   "delivery_id": "<lowercase-delivery-id-8plus-chars>",
-  "delivery_status": "DELIVERED_FOR_QA_PREFLIGHT",
+  "delivery_stage": "<STAGE1_TENTATIVE_EXACT_MANIFEST_OR_FINAL_POST_STAGE2_EXACT_BUILD_MANIFEST>",
+  "delivery_status": "<DELIVERED_FOR_QA_PRELIMINARY_PREFLIGHT_OR_DELIVERED_FOR_QA_FINAL_PREFLIGHT>",
   "delta_from_freeze": {
     "base_commit": "6dea75f225b86252130b02be914828727a85187a",
     "base_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
@@ -186,15 +202,28 @@
     "b_c_runtime_entry": "NONE",
     "b_group_runtime_entry_exposed": false,
     "c_group_runtime_entry_exposed": false,
+    "candidate_local_selftest_or_restart_is_local_evidence_only": true,
+    "external_kill_counts_as_b14_or_c5": false,
+    "external_kill_does_not_prove_power_loss_enospc_physical_durability_or_reorder": true,
+    "external_kill_evidence_tag": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY",
+    "external_kill_proves_only_process_death_recovery": true,
     "f_dur_012_is_invalid_artifact_rejection_only": true,
+    "kill_after_n_or_test_injection_entry_exposed": false,
+    "local_evidence_only_paths": [
+      "tests/<LOCAL_EVIDENCE_ONLY_PATHS_NOT_IN_PRODUCTION_OR_QA_ENTRY>"
+    ],
     "process_kill_is_qa_external_action_only": true,
     "production_env_cli_config_injection": false,
     "production_fault_adapter_cutpoint_schedule_caller_entry": false,
     "production_test_hook_or_seam": false,
+    "qa_entry_exposes_recovery_child_or_test_only_config_root": false,
+    "qa_owns_external_os_process_death_only": true,
+    "recovery_child_in_production_wheel_or_import_closure": false,
     "review_scope": "<EXACT_PRODUCTION_IMPORT_CLOSURE_AND_ENTRIES_REVIEWED>",
     "static_review_evidence": [
       "<RELATIVE_SOURCE_OR_ABI_REVIEW_MATERIAL>"
-    ]
+    ],
+    "test_only_config_root_in_production_or_qa_entry": false
   },
   "manifest_kind": "TEMPLATE_ONLY_REPLACE_ALL_PLACEHOLDERS",
   "manifest_schema_version": "1.0",
@@ -232,17 +261,16 @@
   },
   "qa_preflight_request": {
     "candidate_must_not_self_approve": true,
-    "future_execution_scope": "A74_ONLY_AFTER_QA_PREFLIGHT_AND_EXACT_BINDING",
+    "future_execution_scope": "A74_ONLY_AFTER_STAGE1_STABLE_ABI_STAGE2_ACTOR_ENROLLMENT_FINAL_BUILD_AND_STAGE3_FINAL_READY_BOUND",
     "no_runtime_execution_performed_by_candidate": true,
     "qa_independent_reconstruction_required": true,
     "qa_only_adapter_binding_required": true,
     "qa_preflight_required": true,
     "required_qa_sequence": [
-      "IDENTITY_ANCESTRY",
-      "FROZEN_BLOBS_AND_DIFF",
-      "ARCHIVE_AND_MEMBERS",
-      "ABI_SIGNATURE_AND_BOUNDARY_REVIEW",
-      "QA_ONLY_ADAPTER_BINDING",
+      "STAGE1_PRELIMINARY_ABI",
+      "STAGE2_ACTOR_ENROLLMENT_ADDENDUM_AND_FINAL_COMPILED_PIN_BUILD",
+      "NEW_FINAL_EXACT_CANDIDATE_MANIFEST_IF_FINAL_BUILD_CHANGES",
+      "STAGE3_QA_ONLY_ADAPTER_AND_FINAL_READY_BOUND",
       "A74_EXECUTION"
     ]
   },
@@ -370,5 +398,19 @@
     ],
     "python_version": "<EXACT_PYTHON_VERSION>",
     "wheel_or_package_inventory": []
+  },
+  "stage2_actor_enrollment_ref": null,
+  "unfrozen_extensions": {
+    "extension_claim_under_6dea": false,
+    "satisfied_by_6dea": false,
+    "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+    "tracked_extension_ids": [
+      "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+      "ROLLBACK_WORDING",
+      "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+      "MACHINE_WIDE_SINGLE_PENDING",
+      "QA_ACTOR_ENROLLMENT_RULES"
+    ],
+    "waiver_or_violation_cleared": false
   }
 }

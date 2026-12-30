@@ -11,7 +11,7 @@
 | 矩阵 | 93 项：A 12、B 10、C 9、D 11、E 10、F 14、G 12、H 15；P0 85、P1 8 |
 | 当前执行 | `HARNESS_SELF_TEST` 与 Windows 能力预演单独计；runtime 0 PASS、0 FAIL、90 NOT_RUN、3 BLOCKED |
 
-> **Item245 当前基线提示（2026-12-30）**：以下第 1–10 节是 r1/历史 A-only 授权的原始计划记录，保留不改写其历史含义。当前 A-only 执行与证据基线已切换到已正式确认的 corrected freeze **6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1**（contract adbflow-phase1-v2-hardened-r2 / schema 2.2；corrected non-GPG tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda）；机器 profile 见 `qa/m7_v21/confirmed_freeze_6dea75f2.json`，当前 Item245 状态见第 11 节与 `qa/m7_v21/item245_status.json`。目前无 exact 新 runtime candidate：A74 仍全部 **NOT_RUN**（0 PASS/0 FAIL/0 BLOCKED），B14 DEFERRED/NOT_RUN、C5 BLOCKED、未测 19，总体仍 DEGRADED_OWNER_APPROVED_A_ONLY，无 full runtime/93/product/H0/release/认证/API37/设备 PASS，formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。未来 A-only 证据必须同时绑定 confirmed freeze identity、exact runtime delivery manifest SHA-256 与 QA preflight record SHA-256，详见第 11 节。
+> **Item249/250 当前基线提示（2026-12-30）**：以下第 1–10 节是 r1/历史 A-only 计划；第 11 节是 Item245 早期接口快照，已被 Item249 三阶段裁定取代。当前权威仍是已确认 corrected freeze **6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1**（r2 / schema 2.2；non-GPG tag object 35c0b5b3387232746beeb76cb205cac3ca1d7cda）。Stage1 尚无 stable ABI/tentative exact manifest；Stage2 尚无 QA/架构 protected-trust-boundary actor enrollment addendum；Stage3 尚无 FINAL_READY_BOUND 与 QA-only adapter。A74 仍全部 **NOT_RUN / 0 PASS**，B14 DEFERRED_BY_OWNER/NOT_RUN、模拟批准撤回且无 seams，C5 资源不可用 BLOCKED，未测 19；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED。当前 Item250 状态与三阶段完整口径见第 12 节、`docs/qa/m7-v21/runtime-qa-item250-status.md` 与 `qa/m7_v21/item250_status.json`。
 
 ## 1. 权威边界与禁止继承
 
@@ -126,17 +126,51 @@ Owner 最新明确指示覆盖此前 e2432 的 74+14+5 Option A：当前不批�
 
 未来 A-only 证据必须标 REAL_UNPRIVILEGED_WINDOWS，绑定最终 freeze contract/schema/commit/tree、exact runtime SHA/tree/archive、run id、candidate/harness/adapter hash、命令/seed/exit/status、sanitized stdout JSON、真实合成根 file len/SHA/lock/process/ACL/link 观察、无秘密/路径泄漏；A 中任一 FAIL 阻断该降级覆盖结论，未执行仍 NOT_RUN。B/C 不因 A 执行而改变。证据 schema/validator 拒绝 B14/C5 PASS、B 模拟已批准/已执行或 seam 授权、C 资源 available，以及 93 PASS/full runtime/product PASS。
 
-## 11. Item245：confirmed corrected freeze 6dea75f2 A-only 执行计划与候选交付契约（2026-12-30）
+## 11. Item245（历史接口快照，已被 Item249 三阶段裁定取代）：confirmed corrected freeze 6dea75f2 A-only 计划（2026-12-30）
 
-本节是第 1–10 节之后最新的 A-only 计划更新；旧评估、旧 A-only 落账、cfc 历史证据与旧计划原文保留。详细人类清单、可直接发送给 lead/runtime worker 的交付请求、manifest 模板和 A74 按域 entry/operation/observation 表见 `docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md`；机器契约与状态见下列 QA-only 文件：
+本节是 Item245 历史上的 A-only 接口快照；旧评估、旧 A-only 落账、cfc 历史证据与该历史原文保留。当前三阶段门禁、Stage2 actor 入网、external-kill 边界与新外延以第 12 节与 Item250 报告为准。详细人类清单、可直接发送给 lead/runtime worker 的交付请求、manifest 模板和 A74 按域 entry/operation/observation 表见 `docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md`；机器契约与状态见下列 QA-only 文件：
 
 - `qa/m7_v21/confirmed_freeze_6dea75f2.json`：confirmed corrected freeze 完整身份、双投影公开规则与值、QA/架构门禁记录、Owner A-only 范围、future 同时绑定要求；当前 runtime candidate 未收到、A74 全 NOT_RUN。
 - `qa/m7_v21/freeze_6dea75f2_protected_blobs.json`：6dea75f2 tree 下 55 个 protected frozen paths（合同/schema/generated docs/historical docs/tools/官方 tests）的 Git mode/blob SHA-1 与集合 digest f51b25f2870d74296a26b70271749d40d17c45784e3f94cf0b6e0b6c88957a6e。
 - `qa/m7_v21/runtime_candidate_delivery.schema.json` + `runtime_candidate_delivery.template.json` + `runtime_candidate_delivery.py`：future exact runtime candidate QA-facing delivery manifest 契约、模板、QA-only 验证器与独立 preflight（Git identity/ancestry、冻结 blob、全部 diff 文件/diff bytes、三归档独立重建与安全解包、member-hashes TSV、ABI 声明/无注入边界；从不 import/运行 candidate；无候选时仅自测临时只读/preflight fixture）。
-- `qa/m7_v21/runtime_candidate_preflight.schema.json`：QA 独立 preflight 记录 schema（READY_FOR_A_ONLY 需 exact manifest hash、candidate commit/tree、ABI 静态审查 PASS 与 QA-only adapter binding BOUND；记录 runtime_execution_performed=false、A74 0/0/74/0）。
+- `qa/m7_v21/runtime_candidate_preflight.schema.json`：当前已按 Item249 更新为三阶段门：Stage1 只允许 PRELIMINARY_ABI_ONLY / NOT_READY / adapter NOT_BOUND / execution_ready=false；Stage3 只有在 Stage2 protected-trust-boundary actor 入网、新 final build/manifest 绑定、QA 静态审查与 QA-only adapter BOUND 全通过后才允许 FINAL_READY_BOUND；内部旧 READY_FOR_A_ONLY 枚举已废止，preflight 永不运行 runtime，A74 永远 0/0/74/0。
 - `qa/m7_v21/a_only_binding_profile.json`：A74 逐项（74）symbolic capability -> candidate entry/operation/observation 绑定要求，23 个 family 的现有 harness 支持/剩余 QA 工作；明确 F-DUR-012 的 FAULT_INJECT 只为畸形持久化 artifact 拒绝输入，E-LOCK-010/D-FS-011 的 PROCESS_KILL 只为 QA 外部终止一次性子进程，均不是生产 fault/cutpoint/schedule/seam。
 - `qa/m7_v21/evidence.schema.json`（更新）：REAL_UNPRIVILEGED_WINDOWS scope 强制 r2/2.2 + confirmed corrected freeze commit/tree/tag/双投影 identity、runtime_candidate_delivery manifest hash/preflight hash/READY/BOUND、candidate 非空且 exact 40hex、per-result freeze/candidate/manifest/preflight 引用、PASS 需 runtime_process_invoked+整数 rc；既有历史非 REAL scope 保持原兼容。
 - `qa/m7_v21/a_only_evidence.py` + `owner_final_status.py`（更新）：语义校验 report/result identity 一致、counts 必须等于结果状态 tally、拒绝 B14/C5 result/PASS、NOT_RUN/未执行计 PASS、重复结果、旧 9b702/旧 tag/tree/旧 cfc commit/tree/archive 引用、全部 full/93/product/H0/release/certification/API37/device/environment-ready 声明、以及 a_only_scope_pass=true 但未恰好 74 唯一 A PASS 的声明。正式 independent_qa_signoff 仍 PENDING_NOT_SIGNED。
-- `qa/m7_v21/runtime_delivery_selftest.py`：QA-only 自测（含临时 OS 临时目录合成 Git fixture；不运行候选 runtime），实际 42/42 PASS、rc=0；证据 `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json`。
+- `qa/m7_v21/runtime_delivery_selftest.py`：Item245 历史自测 42/42 PASS 的证据 `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json` 原字节保留；模块已扩展为 Item249/250 三阶段自测，当前结果见第 12 节与 `docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json`。
 
 当前精确状态：confirmed corrected freeze 已获架构发布确认且 QA exact review 完成（仅 freeze 对象范围，不是 runtime/product signoff）；当前 exact 新 runtime candidate 尚未交付，A74 全部 NOT_RUN（74），执行 0/PASS 0/FAIL 0/BLOCKED 0；B14 DEFERRED_BY_OWNER/NOT_RUN（模拟批准撤回、fault/cutpoint/seams 未实现未运行），C5 资源不可用 BLOCKED，未测 19，总 93 中 PASS 0/NOT_RUN 88/BLOCKED 5。未来只有在收到 lead/runtime worker 的 exact manifest、QA 完成独立 preflight 并绑定新 ABI 的 QA-only adapter 后，才可逐项执行 A74 真实非特权 Windows 检查；任何 A FAIL 阻断，未测保持 NOT_RUN/BLOCKED；仍不构成完整 runtime/93/H0/产品/release/认证/API37/设备 PASS。Item245 状态机器文件 `qa/m7_v21/item245_status.json`，人类状态 `docs/qa/m7-v21/runtime-qa-item245-status.md`。
+
+## 12. Item249 架构最终裁定落账：三阶段 actor 入网、external kill 边界与新外延（Item250，2026-12-30）
+
+架构 Item249 最终裁定经协调员 handoff 明确要求本 QA 分支更新；Item249 的外部全文未在 QA worktree 或只读 Orca 索引中提供，故以本任务所载裁定要点精确落账，不修改任何他人 Item。机器裁定 profile：`qa/m7_v21/item249_architecture_ruling.json`；独立新外延跟踪：`qa/m7_v21/item249_new_contract_extensions.json`；Stage2 addendum schema：`qa/m7_v21/runtime_actor_enrollment.schema.json`；三阶段 validator/state 实现：`qa/m7_v21/item249_gate.py`。
+
+### 12.1 封闭三阶段状态
+
+- **Stage1（stable ABI + tentative exact manifest）**：候选交付稳定 runtime ABI 与 tentative exact manifest；候选无需提前带 QA adapter 源码或 hash（schema 要求 candidate_supplies_qa_adapter_source_or_hash=false、qa_adapter_authoring_stage=STAGE3_QA_ONLY_AFTER_FINAL_BUILD）。QA 可做 preliminary ABI preflight，但只能写 `status=PRELIMINARY_ABI_ONLY`、`readiness_status=NOT_READY`、`adapter_binding_status=NOT_BOUND`、`execution_ready=false`、`a74_execution_allowed=false`、`actor_enrollment_status=NOT_ENROLLED_STAGE1_PRELIMINARY`、`stage2_actor_enrollment=null`、A74 结果全 0/0/74/0。初检不得写旧 READY/BOUND、不得允许 A74；任何把 preliminary 改写为 FINAL_READY_BOUND/BOUND 的记录均被 validator/schema 拒绝。
+- **Stage2（QA/架构在独立 protected trust boundary 的 actor enrollment addendum）**：必须由 QA 与 ARCHITECTURE 双方在 `INDEPENDENT_PROTECTED_TRUST_BOUNDARY`明确记录 addendum，至少包含：actor_binding_digest 生成规则与已验证证明（proof verification_result=VERIFIED）；task_<hex> 与 anchor assignment、anchor binding digest、allowed_actor_kind=AUTHORIZED_QA_HARNESS_OPERATOR、active_from/active_until/ACTIVE 生命周期；撤销与轮换方法及旧 pin 失效/新 final build 要求；QA registry entry（ENROLLED、task_anchor 一致、never_public）；compiled pin 注入点（最终 production build 的 build step/module/symbol、injected_pin 与 registry_entry digest=VERIFIED）；final_build_identity（source commit/tree、wheel/package inventory digest、三归档 raw/prefixed/zip hash 与 archive set digest）；final_manifest_binding（以 addendum_sha 置 null 的 canonical core SHA-256 锁定最终 manifest 内容）。owner_only_pin_status 仅可 CURRENT_OWNER_READINESS_ONLY / NOT_QA_TASK_BOUND_ACTOR，owner_only_pin_used=false、owner_only_pin_can_satisfy_stage2=false；owner-only compiled pin 只证明 CURRENT_OWNER readiness，不是 task-bound QA actor，不能替代 Stage2。Stage2 后源码、wheel/package、三归档、manifest 或 blob identity 任一变化都会使 core/build identity 与 addendum 不匹配，旧 preflight/addendum 失效，必须产生新 exact final candidate/new hash/new manifest/new addendum；禁止在既有 compiled pin 上动态晚入网并保留旧 hash。
+- **Stage3（QA-only adapter + FINAL_READY_BOUND）**：QA 依 Stage1 稳定 ABI 才写 QA-only 真实子进程 adapter；最终 exact candidate 的 Stage2 addendum 必须与 final manifest/build/三归档核心身份一致，QA 静态 ABI 签名、无注入与 local evidence/recovery_child/CONFIG_ROOT 排除审查 PASS，全部 12 项 preflight checks PASS，adapter_binding=BOUND，方可写 `status/readiness=FINAL_READY_BOUND`、`execution_ready=true`、`a74_execution_allowed=true`、`actor_enrollment_status=VERIFIED_STAGE2_ENROLLED_FINAL_BUILD`。无 addendum、无 QA 静态审查、无 adapter BOUND 时只能 PREFLIGHT_BLOCKED / NOT_READY / execution_ready=false / A74 forbidden。preflight 本身仍写 runtime_execution_performed=false、current_a74 0/0/74/0，不运行 runtime/不写 adapter。
+
+### 12.2 external-kill 边界与 A74 合法映射
+
+QA 外部 OS 终止不是候选 fault/seam；证据 tag 固定为 `QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY`。仅 Stage3 QA-only adapter 可对 QA 自有一次性候选子进程：启动并记录 PID/退出状态、外部观察 journal/pin/pointer、执行独立 OS 终止、再启动 fresh 进程并调用声明的公开/受保护 recovery ABI。该 tag 只证明 process-death recovery 状态机；不证明 hard power loss、磁盘 cache/flush 物理耐久、ENOSPC/配额、storage reorder，也不标 B14/C5 覆盖或内部 microcutpoint。若确定性内部微切点命中被要求，该项仍 NOT_RUN/BLOCKED，需新的 Owner 授权、隔离基础设施与新契约/联合 addendum，不属于当前 B14 deferred；禁止新增 fault/cutpoint/kill-after-N/env/CLI/config/测试注入入口。
+
+A74 绑定 profile 逐项明确：`E-LOCK-010` 与 `D-FS-011` 是唯一允许 Stage3 QA 外部进程死亡动作的 A case（前者证锁/恢复状态机，后者只在真实 temp/O_EXCL/fsync/rename 观察并存时证 process-death 观察，不证内部微切点/物理耐久）；其余所有 A74 case external kill allowed=false，绝不把 external kill 计 B14 或 C5。recovery_child 与 test-only CONFIG_ROOT 不得进入 production wheel/import closure 或 QA 入口；候选本地进程重启/self-test 仅是 LOCAL_EVIDENCE_ONLY，preflight 第 12 项检查与静态材料必须显式核对/拒绝。
+
+### 12.3 新外延：必须新契约或联合 addendum
+
+以下五项标记 `NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE` 并单独跟踪于 `qa/m7_v21/item249_new_contract_extensions.json`；未形成新契约/addendum 前不得据此声称 runtime 满足，也不得用冻结 6dea75f2 给既有 runtime 违约背书或 waiver：
+
+1. `BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT`；
+2. `ROLLBACK_WORDING`；
+3. `COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT`；
+4. `MACHINE_WIDE_SINGLE_PENDING`；
+5. `QA_ACTOR_ENROLLMENT_RULES`（external protected-trust-boundary addendum 本身为 Stage2 门，但任何超冻结规则仍须 joint addendum/新契约）。
+
+三阶段 schema/validator 与 evidence validator 扫描 manifest/preflight/evidence 中任何 extension satisfied/waiver/cleared claim；任何 `satisfied_by_6dea=true`、`waiver_or_violation_cleared=true` 或肯定式 `SATISFIED_BY_6DEA/WAIVED_BY_6DEA` 文本均拒绝。
+
+### 12.4 当前状态与验证
+
+当前 Stage5/5c 无 QA-ready 候选；Stage1 stable ABI/tentative manifest 未到；Stage2 addendum/final compiled pin 未形成；Stage3 QA-only adapter 未写、未绑定、FINAL_READY_BOUND 未取得。A74 全部 NOT_RUN（PASS 0/FAIL 0/NOT_RUN 74/BLOCKED 0）；B14 deferred/NOT_RUN、模拟批准撤回、无 seams；C5 resource unavailable/BLOCKED；未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED；corrected freeze 6dea75f2/tag35c0b5b3 不变；无 all-93/full runtime/H0/产品/release/认证/API37/凭据/设备 PASS；cfc 不继承。
+
+实际 QA-only selftest：`py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json`，58/58 PASS、rc=0（HARNESS_SELF_TEST；仅临时 OS Git fixture，不写 adapter、不执行 runtime/A74）。覆盖 Stage1 不能 READY/BOUND、Stage2 缺入网/digest/task-anchor/revocation-rotation/pin-injection/final-build/core-manifest-bind 任一阻断、owner-only pin 冒充拒绝、Stage2 后 manifest/build/wheel/archive/blob 变化失效、Stage3 未最终 BOUND 禁止 A74、external-kill 标签只允许 E-LOCK-010/D-FS-011 且禁 B14/C5/power-loss/ENOSPC/durability/reorder、recovery_child/CONFIG_ROOT 进入 production/QA entry 被拒、新外延 waiver 被拒及旧证据/B-C/未测计 PASS 等负例。Item250 当前状态与完整文件哈希见 `docs/qa/m7-v21/runtime-qa-item250-status.md`、`qa/m7_v21/item250_status.json` 与 evidence JSON。旧 Item245 selftest evidence 与历史 cfc 证据原字节保留。

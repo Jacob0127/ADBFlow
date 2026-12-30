@@ -81,22 +81,35 @@ Owner 最新指示覆盖此前 e2432 的 74+14+5 Option A：此前 B14 软件模
 B14 状态 DEFERRED_BY_OWNER / NOT_RUN，模拟批准 WITHDRAWN、simulation_approved=false、simulation_executed=false；C5 状态 UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE / BLOCKED，resource_available=false。当前总体状态 DEGRADED_OWNER_APPROVED_A_ONLY，owner_untested_non_a_count=19（B14+C5），full_runtime_gate_satisfied=false，no_93_pass_claim=true。机器状态见 ../../docs/qa/m7-v21/evidence/runtime-qa-owner-final-status.json；计划与可粘贴同步句见 ../../docs/qa/m7-v21/runtime-qa-owner-final-a-only-decision.md。
 
 
-## Item245：confirmed corrected freeze 6dea75f2 A-only 候选交付/preflight 门（2026-12-30）
+## Item245（历史接口快照；当前三阶段门见 Item249/250 节）：confirmed corrected freeze 6dea75f2 A-only 候选交付/preflight 门（2026-12-30）
 
 当前 A-only 基线是已确认的 corrected freeze `6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1`（r2 / schema 2.2；non-GPG corrected tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda`；formal independent_qa_signoff 仍 PENDING_NOT_SIGNED）。当前没有 exact 新 runtime candidate，A74 全部 NOT_RUN，B14 deferred/NOT_RUN、C5 blocked，未测 19，仍无 all-93/full runtime/产品 PASS。
 
 - `confirmed_freeze_6dea75f2.json`：confirmed freeze 身份、双投影公开规则、QA/架构门禁、Owner scope、future 同时绑定要求。
 - `runtime_candidate_delivery.schema.json` / `runtime_candidate_delivery.template.json` / `runtime_candidate_delivery.py` / `freeze_6dea75f2_protected_blobs.json`：给新 runtime worker/lead 的交付 manifest 契约、模板、QA-only 形态/语义校验+独立 preflight（Git identity/ancestry、55 frozen blobs、diff、三归档重建/安全解包、member TSV、ABI 声明/无注入边界；不 import/运行 candidate）。
-- `runtime_candidate_preflight.schema.json`：QA preflight 记录 schema（READY_FOR_A_ONLY 要求 manifest/candidate/ABI 静态审查 PASS + QA-only adapter BOUND；preflight 永远不运行 A74，A74 0/0/74/0）。
+- `runtime_candidate_preflight.schema.json`：当前已按 Item249 更新为三阶段：Stage1 只允许 PRELIMINARY_ABI_ONLY / NOT_READY / adapter NOT_BOUND / execution_ready=false；Stage3 只有 Stage2 actor enrollment addendum + final build/manifest 绑定 + QA 静态审查 + adapter BOUND 全通过才 FINAL_READY_BOUND；旧 READY_FOR_A_ONLY 不再合法，preflight 永远不运行 A74，A74 0/0/74/0。
 - `a_only_binding_profile.json`：74 个 A case 的 entry/operation/observation 绑定 profile；仅 F-DUR-012 的 symbolic FAULT_INJECT（畸形持久化 artifact 拒绝，不是 fault seam）与 E-LOCK-010/D-FS-011 的 QA 外部 PROCESS_KILL 例外说明。
 - `a_only_evidence.py` + `owner_final_status.py` + `evidence.schema.json`：future REAL_UNPRIVILEGED_WINDOWS 证据必须引用 confirmed freeze + delivery manifest hash + QA preflight hash；拒绝旧 9b702/旧 cfc、B/C PASS、未测计 PASS、full/93/product 声明；旧非 REAL 历史 scope 兼容保留。
-- `runtime_delivery_selftest.py`：QA-only 自测（合成 OS 临时 Git fixture，不运行 runtime），证据 `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json`。
-- 人类可发送交付请求/manifest checklist：`docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md`；当前 Item245 状态：`docs/qa/m7-v21/runtime-qa-item245-status.md`、`item245_status.json`。
+- `runtime_delivery_selftest.py`：Item245 历史 42/42 自测证据 `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json` 原字节保留；模块已扩展为 Item249/250 三阶段自测，当前 58/58 PASS 证据 `docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json`。
+- 人类可发送交付请求/manifest checklist：`docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md`；Item245 状态为历史快照，当前状态见 Item250：`docs/qa/m7-v21/runtime-qa-item250-status.md`、`item250_status.json`。
 
 QA-only 自测命令：
 
 ```powershell
-py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json
+py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json
 ```
 
 当前本轮未实现/运行任何 runtime/fault/cutpoint/seam 或 A74 测试，未修改冻结对象/生产 candidate/旧报告，未 push。
+
+
+## Item249/250：三阶段 actor 入网、external kill 与新外延（2026-12-30）
+
+架构 Item249 最终裁定已落 QA-only 计划/schema/validator/selftest；旧 Item245 证据保留。机器裁定 `item249_architecture_ruling.json`；新外延 `item249_new_contract_extensions.json`；Stage2 addendum schema `runtime_actor_enrollment.schema.json`；三阶段 validator/preflight `item249_gate.py`；当前状态 `item250_status.json` 与 `docs/qa/m7-v21/runtime-qa-item250-status.md`。
+
+- **Stage1**：候选交 stable ABI + tentative exact manifest（不需 QA adapter 源码/hash）；QA preliminary 只能 `PRELIMINARY_ABI_ONLY / NOT_READY / adapter NOT_BOUND / execution_ready=false`，A74 禁止。
+- **Stage2**：必须 QA+ARCHITECTURE 在 `INDEPENDENT_PROTECTED_TRUST_BOUNDARY`签 actor enrollment addendum：actor_binding_digest 生成/证明、task_<hex>/anchor/lifecycle、撤销/轮换、QA registry entry `AUTHORIZED_QA_HARNESS_OPERATOR`、compiled pin 注入最终 production build、final_build_identity 与 final_manifest_binding core SHA-256。owner-only pin 只证 CURRENT_OWNER readiness，不能替代 Stage2；Stage2 后 source/wheel/archive/manifest/blob 任一变化必须新 exact final candidate/hash/manifest/addendum。
+- **Stage3**：QA 才写 QA-only real-subprocess adapter；最终 exact candidate 的 addendum/build/manifest/三归档绑定、QA 静态 ABI/no-injection/local-evidence exclusion 审查、12 项 checks 与 adapter BOUND 全通过才 `FINAL_READY_BOUND`；否则 PREFLIGHT_BLOCKED/execution_ready=false/A74 forbidden。preflight 永不执行 runtime，A74 始终 0/0/74/0。
+- **External kill**：证据 tag `QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY`，仅 Stage3 QA-only adapter 对 QA 自有一次性进程执行；只证 process-death recovery 状态机。A74 仅 E-LOCK-010 与 D-FS-011 允许该 QA 外部动作（D-FS-011 不据此证内部微切点/耐久），其余 A case 不允许；不得计 B14/C5、REAL_POWER_LOSS、REAL_WINDOWS_ENOSPC、物理耐久或 storage reorder。candidate 不得含 fault/cutpoint/kill-after-N/env/CLI/config seam；recovery_child/test-only CONFIG_ROOT 不得进 production wheel/import closure 或 QA entry，candidate 本地重启/self-test 只算 local evidence。
+- **新外延**：backup manifest/durable verifier format、rollback wording、complete 21-field protected public result、machine-wide single pending、QA actor enrollment rules 均 `NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE`；未新契约/addendum 前不得声称 runtime 满足或 waiver 既有违约，validator 拒绝任何 satisfied/waived by 6dea 声明。
+
+当前 Stage5/5c 无 QA-ready 候选：Stage1 stable ABI/tentative manifest 未到，Stage2 addendum 未形成，Stage3 adapter 未写；A74 全部 NOT_RUN（0 PASS/0 FAIL/74 NOT_RUN/0 BLOCKED），B14 deferred/NOT_RUN（模拟批准撤回、无 seams），C5 BLOCKED，未测 19；总 93 PASS 0/NOT_RUN 88/BLOCKED 5；formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/产品/release/认证/API37/设备 PASS。本轮未写 adapter、未执行 runtime/A74/B/C/fault/cutpoint/seam、未改冻结对象、未 push。

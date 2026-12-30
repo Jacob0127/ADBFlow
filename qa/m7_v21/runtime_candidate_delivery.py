@@ -49,8 +49,8 @@ REQUIRED_DELIVERY_ROLES = {
     "ABI_DOCUMENT_OR_SIGNATURES", "IMPORT_CLOSURE_WHEEL_INVENTORY",
 }
 MEMBER_TSV_COLUMNS = ["path", "bytes", "git_blob_sha1", "mode", "raw_tar_sha256", "prefixed_tar_sha256", "zip_sha256"]
-FORBIDDEN_ENTRY_NAME_RE = re.compile(r"(?i)(?:^|[_.:/-])(?:fault(?:ed)?|cutpoint|schedule|seam|test_hook|b_group|c_group)(?:$|[_.:/-])")
-FORBIDDEN_PARAM_RE = re.compile(r"(?i)\b[a-z0-9_]*(?:fault|cutpoint|schedule|seam|inject|test_hook)[a-z0-9_]*\b")
+FORBIDDEN_ENTRY_NAME_RE = re.compile(r"(?i)(?:^|[_.:/-])(?:fault(?:ed|_inject)?|cutpoint|schedule(?:_inject)?|seam|test_hook|test_seam|b_group|c_group|recovery_child|config_root|test_only_config(?:_root)?|kill_after(?:_n)?|kill_at|kill_delay|inject)(?:$|[_.:/-])")
+FORBIDDEN_PARAM_RE = re.compile(r"(?i)[a-z0-9_]*(?:fault|cutpoint|schedule|seam|inject|test_hook|recovery_child|config_root|test_only_config|kill_after|kill_at|kill_delay)[a-z0-9_]*")
 FORBIDDEN_AFFIRMATIVE_RE = re.compile(r"(?i)\b(?:all[_ -]?93[_ -]?pass|93[_ /-]?93[_ -]?pass|full[_ -]?runtime[_ -]?pass|m7[_ -]?runtime[_ -]?pass|all[_ -]?74[_ -]?a[_ -]?pass|product[_ -]?pass|h0[_ -]?pass|release[_ -]?pass|certification[_ -]?pass|api37[_ -]?pass|environment[_ -]?ready|independent[_ -]?qa[_ -]?signed)\b")
 CLAIM_KEY_RE = re.compile(r"(?i)(?:pass_claimed|pass|full_runtime|all_93|environment_ready|product_release.*claimed|independent_qa.*claimed|runtime_pass)")
 REQUIRED_PREFLIGHT_CHECKS = {
@@ -357,6 +357,8 @@ def validate_manifest(manifest: object) -> list[str]:
     if type(manifest) is dict:
         try:
             _validate_archive_and_abi(manifest, errors)
+            from . import item249_gate
+            errors.extend(item249_gate.validate_manifest_extensions(manifest))
         except (KeyError, TypeError, ValueError):
             errors.append("MANIFEST_STRUCTURE_UNEXPECTED")
     return sorted(set(errors))
@@ -780,9 +782,9 @@ def _verify_manifest_against_git(manifest: dict[str, Any], repo: Path, delivery_
     if not all(isinstance(manifest_bytes, int) and isinstance(manifest_sha, str) for _ in [0]):
         raise DeliveryRejected("PREFLIGHT_INTERNAL_MANIFEST_IDENTITY_MISSING")
     if abi_complete and adapter_bound:
-        status_value = "READY_FOR_A_ONLY"
+        status_value = "INTERNAL_BASE_REVIEW_COMPLETE_REQUIRES_ITEM249_STAGE_TRANSFORM"
     else:
-        status_value = "PREFLIGHT_AUTOMATED_PASS_STATIC_ABI_AND_ADAPTER_PENDING"
+        status_value = "INTERNAL_BASE_REVIEW_PENDING_REQUIRES_ITEM249_STAGE_TRANSFORM"
     finished = utc_now()
     preflight_id = "preflight-" + candidate["commit"][:12] + "-" + manifest_sha[:12]
     record = {
@@ -813,9 +815,7 @@ def _verify_manifest_against_git(manifest: dict[str, Any], repo: Path, delivery_
         "current_a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0},
         "claims": {"all_93_pass_claimed": False, "full_runtime_gate_satisfied": False, "product_pass": False, "h0_pass": False, "release_pass": False, "certification_pass": False, "api37_pass": False, "independent_qa_signed": False},
     }
-    record_errors = _schema_errors(record, PREFLIGHT_SCHEMA_PATH)
-    if record_errors:
-        raise DeliveryRejected("PREFLIGHT_RECORD_SCHEMA_INVALID:" + ",".join(record_errors[:8]))
+    # Item249 v2 transforms this base identity/archive record and validates the current preflight schema.
     return record
 
 
@@ -823,58 +823,22 @@ def preflight_manifest(
     manifest_path: str | Path,
     repo_root: str | Path,
     *,
+    addendum_path: str | Path | None = None,
     delivery_root: str | Path | None = None,
     output_path: str | Path | None = None,
     reviewer: dict[str, Any] | None = None,
     adapter_spec: str | None = None,
 ) -> dict[str, Any]:
-    """Validate and independently preflight an exact runtime delivery. Never runs runtime."""
-    manifest_file = Path(manifest_path).resolve()
-    repo = Path(repo_root).resolve()
-    delivery = Path(delivery_root).resolve() if delivery_root is not None else repo
-    started = utc_now()
-    manifest, manifest_bytes, manifest_sha = load_manifest(manifest_file)
-    manifest["_manifest_bytes_for_preflight"] = manifest_bytes
-    manifest["_manifest_sha256_for_preflight"] = manifest_sha
-    manifest["_started_at"] = started
-    try:
-        manifest["_manifest_relpath_for_preflight"] = manifest_file.relative_to(delivery).as_posix()
-    except ValueError:
-        manifest["_manifest_relpath_for_preflight"] = manifest_file.name
-    record = _verify_manifest_against_git(manifest, repo, delivery, reviewer, adapter_spec)
-    # Remove internal temporary markers (they were never returned in record).
-    if output_path is not None:
-        target = Path(output_path).resolve()
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temp_target = target.with_name("." + target.name + ".tmp")
-        temp_target.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-        temp_target.replace(target)
-    return record
+    """Delegate to Item249 closed three-stage preflight (never runs runtime)."""
+    from . import item249_gate
+    return item249_gate.preflight_v2(
+        manifest_path, repo_root, addendum_path=addendum_path, delivery_root=delivery_root,
+        output_path=output_path, reviewer=reviewer, adapter_spec=adapter_spec,
+    )
 
 
-def validate_preflight_record(record: object, manifest: dict[str, Any] | None = None) -> list[str]:
+def validate_preflight_record(record: object, manifest: dict[str, Any] | None = None, addendum: dict[str, Any] | None = None, addendum_sha256: str | None = None) -> list[str]:
     errors = _schema_errors(record, PREFLIGHT_SCHEMA_PATH)
-    if type(record) is not dict:
-        return errors
-    checks = record.get("checks") if type(record.get("checks")) is list else []
-    ids = [c.get("id") for c in checks if type(c) is dict]
-    if len(ids) != len(set(ids)) or set(ids) != REQUIRED_PREFLIGHT_CHECKS:
-        errors.append("PREFLIGHT_CHECK_SET_NOT_EXACT")
-    if any(type(c) is dict and c.get("status") == "FAIL" for c in checks):
-        errors.append("PREFLIGHT_CONTAINS_FAIL")
-    status = record.get("status")
-    if status == "READY_FOR_A_ONLY":
-        if any(type(c) is not dict or c.get("status") != "PASS" for c in checks):
-            errors.append("READY_PREFLIGHT_REQUIRES_ALL_CHECKS_PASS")
-        abi = record.get("abi_review") if type(record.get("abi_review")) is dict else {}
-        binding = record.get("qa_only_adapter_binding") if type(record.get("qa_only_adapter_binding")) is dict else {}
-        if abi.get("status") != "PASS" or binding.get("status") != "BOUND" or not binding.get("adapter_spec"):
-            errors.append("READY_PREFLIGHT_REQUIRES_ABI_REVIEW_PASS_AND_ADAPTER_BOUND")
-        if binding.get("candidate_commit") != record["candidate"]["commit"] or binding.get("manifest_sha256") != record["manifest"]["sha256"]:
-            errors.append("PREFLIGHT_ADAPTER_BINDING_IDENTITY_MISMATCH")
-    if manifest is not None:
-        if record["candidate"]["commit"] != manifest.get("candidate", {}).get("commit") or record["candidate"]["tree"] != manifest.get("candidate", {}).get("tree"):
-            errors.append("PREFLIGHT_CANDIDATE_DISAGREES_WITH_MANIFEST")
-    if record.get("runtime_execution_performed") is not False or record.get("current_a74") != {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0}:
-        errors.append("PREFLIGHT_MUST_NOT_RUN_OR_COUNT_A74")
+    from . import item249_gate
+    errors.extend(item249_gate.validate_preflight_semantics(record, manifest, addendum, addendum_sha256))
     return sorted(set(errors))

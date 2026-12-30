@@ -1,39 +1,22 @@
-# Item245：A-only runtime 候选交付契约与证据门状态
+# Item245：A-only runtime 候选交付契约与证据门——历史快照（已由 Item249/250 三阶段裁定取代）
 
-| 项 | 值 |
+> **历史状态说明（2026-12-30）**：本文件与 `qa/m7_v21/item245_status.json` 记录 commit `7804f33f14b93d61615968d0f54a20ef293295b2` 的 Item245 接口快照，保留用于历史追溯；旧 selftest evidence `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json` 原字节未改。当前权威状态与三阶段口径见 `docs/qa/m7-v21/runtime-qa-item250-status.md`、`qa/m7_v21/item250_status.json`、`docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md` 与 `qa/m7_v21/item249_architecture_ruling.json`。旧 READY_FOR_A_ONLY 已被 Item249 废止。
+
+| 项 | 历史快照值 |
 |---|---|
-| 状态 | **A_ONLY_BINDING_AND_ACCEPTANCE_INTERFACE_READY_WAITING_EXACT_RUNTIME_CANDIDATE** |
-| QA 分支 / 起点 clean HEAD | `qa/adbflow-v21-m7-runtime-qa-178` / `bf8e2e70976aa9492d0539319a5075d947675e4c` |
-| corrected freeze | `6dea75f225b86252130b02be914828727a85187a` / tree `51632f327fa57d524b8c77ea8644e310954906c1`；adbflow-phase1-v2-hardened-r2 / 2.2；APPROVED_FROZEN_AUTHORITATIVE |
-| corrected annotated tag | `refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected` -> tag object `35c0b5b3387232746beeb76cb205cac3ca1d7cda`；ANNOTATED_NON_GPG_TAG；cryptographically_signed=false；commit %G?=N；治理批准非密码学签名 |
-| QA exact review | HEAD `32d3df6e101e9ec5466901ef5437465b6bb66e77`；COMPLETED_ACCEPTABLE_FOR_ARCHITECT_FINAL_CONFIRMATION；reviewed_at 2026-12-30T15:59:26+08:00；仅 freeze 对象范围 |
-| Architect final confirmation | PUBLISHED_CONFIRMED_CORRECTED_FREEZE；confirmed_date 2026-12-30（仅日期，不虚构时刻） |
-| formal independent QA signoff | **PENDING_NOT_SIGNED** |
-| runtime candidate | received=false；exact commit/tree=null；delivery manifest SHA-256=null；preflight SHA-256=null；QA-only adapter=未绑定 |
-| A74 当前 | **PASS 0 / FAIL 0 / NOT_RUN 74 / BLOCKED 0**；runtime tests executed=0 |
-| B14 / C5 | B14=DEFERRED_BY_OWNER/NOT_RUN（模拟批准撤回、无 fault/cutpoint/seam）；C5=UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED |
-| 当前总计数 | 93：PASS 0 / NOT_RUN 88 / BLOCKED 5；untested_non_a=19；总体 DEGRADED_OWNER_APPROVED_A_ONLY |
-| 声明边界 | 无 all-93、full runtime、H0、产品、release、认证、API37、真机/设备 PASS；不继承 cfc |
-| QA-only selftest | rc=0；42/42 PASS；scope HARNESS_SELF_TEST；runtime_tests_executed=0 |
+| 历史状态 | SUPERSEDED_BY_ITEM249_ITEM250_HISTORICAL_SNAPSHOT |
+| 历史快照 commit | 7804f33f14b93d61615968d0f54a20ef293295b2 |
+| 起点 clean HEAD | bf8e2e70976aa9492d0539319a5075d947675e4c |
+| 分支 | `qa/adbflow-v21-m7-runtime-qa-178`（历史） |
+| 权威 corrected freeze | 6dea75f225b86252130b02be914828727a85187a / tree 51632f327fa57d524b8c77ea8644e310954906c1（未变） |
+| 历史 selftest | Item245 42/42 PASS，rc=0（证据保留；不是当前三阶段 Item249 selftest） |
+| 历史 A74 状态 | 0 PASS / 0 FAIL / 74 NOT_RUN / 0 BLOCKED（Item249 当前仍相同） |
+| B14 / C5 / 合计 | B14 deferred/NOT_RUN；C5 blocked；未测 19；总 93 PASS 0 / NOT_RUN 88 / BLOCKED 5 |
+| 声明边界 | formal independent_qa_signoff PENDING_NOT_SIGNED；无 all-93/full runtime/H0/产品/release/认证/API37/设备 PASS |
 
-机器状态：[`qa/m7_v21/item245_status.json`](../../../qa/m7_v21/item245_status.json)。交付契约与可直接发送的请求/模板说明：[`runtime-a-only-candidate-delivery-contract.md`](runtime-a-only-candidate-delivery-contract.md)。
+Item249/250 新增并取代的接口：Stage1 PRELIMINARY_ABI_ONLY/NOT_READY/adaptor NOT_BOUND；Stage2 protected-trust-boundary actor enrollment addendum 与 final compiled pin build；Stage3 QA-only adapter + FINAL_READY_BOUND；external kill 仅 `QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY` 且只证 process-death recovery 状态机；recovery_child/test-only CONFIG_ROOT 不得进 production/QA entry；新外延须 `NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE`。
 
-## 当前关键结论
-
-- 架构发布确认与 QA exact corrected-freeze 复核已完成；这只是 freeze 对象门禁，不是 runtime/product signoff，也不改变 A74 当前 NOT_RUN。
-- 当前没有 exact 新 runtime candidate。未运行任何 runtime/fault/cutpoint/seams/A74 测试；未修改生产 runtime/candidate、冻结对象或旧报告/旧证据原始字节；未 push。
-- 未来运行必须同时绑定 confirmed freeze identity、exact runtime candidate commit/tree/branch/archives、delivery manifest 文件 SHA-256、QA preflight record SHA-256（READY_FOR_A_ONLY）与 QA-only adapter binding。
-- 冻结 contract 唯一明确命名的 protected API 是 `adbflow.protected.virgin_key_provisioning.v1`（另有明确 CLI bindings 与 closed request/result schemas）；其余 protected symbols/signatures 未冻结，必须由 runtime worker/lead 交付、QA 静态核对。
-- 现有 harness 的通用 adapter 协议/临时根生命周期/脱敏/计数/退出码/schema 写入、oracle.py、windows_fs.py 与 matrix observation 字段可复用；`adapters/cfc731c9.py` 与 `candidate_worker.py` 绑定旧 cfc ABI/旧符号，不能用于新 runtime。候选到达后需新写 A-only runner、QA-only real-subprocess adapter 与 r2 fixture/OS observer。
-- A74 中 F-DUR-012 的 symbolic `FAULT_INJECT` 仅表示 QA 构造畸形持久化 artifacts 后调用真实 recovery/validation 拒绝（无生产 fault seam）；E-LOCK-010/D-FS-011 的 `PROCESS_KILL` 仅表示 QA 外部终止一次性候选子进程（无候选 hook）。
-
-## 当前待办（均需 exact 候选到达后）
-
-1. runtime worker/lead 交付符合 `runtime_candidate_delivery.schema.json` 的 exact manifest、三归档、member-hashes.tsv、ABI/import closure/wheel/package 与边界材料。
-2. QA 独立 preflight：Git identity/ancestry、55 个 protected frozen blob、全部 delta/diff、三归档重建与安全解包/member hashes、ABI 签名/无注入静态审查。
-3. QA 在 QA-only 分支实现新 ABI 的 adapter/fixture/observer，绑定 exact candidate/manifest/preflight 后，逐项执行 A74 真实非特权 Windows 检查；任何 FAIL 阻断，未测保持 NOT_RUN/BLOCKED。
-
-## 本轮 QA-only 文件与 SHA-256（排除 status 自身）
+## 历史快照文件哈希（按 commit 7804f33f14b9 的字节计算）
 
 | 文件 | bytes | SHA-256 |
 |---|---:|---|
@@ -53,5 +36,3 @@
 | `docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md` | 30821 | `b0fc778a3e77a9fcd0b0e74286080f9634c05358423a31728ea25b25b9430f2d` |
 | `docs/qa/m7-v21/runtime-qa-plan.md` | 24467 | `e6308a914eef53447287fa711034c087d5fa5f544abc76c14a4f02d97e8465a2` |
 | `docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json` | 6719 | `2ae130bc6fbd364dc1aef279a9a0b5852178aa0a6ca1ffd58f0114211cfe58f1` |
-
-旧评估、旧 A-only 落账（`runtime-qa-owner-final-a-only-decision.md`、`runtime-qa-owner-final-status.json` 等）、旧 cfc runtime/证据与旧 self-test evidence 原字节保留。

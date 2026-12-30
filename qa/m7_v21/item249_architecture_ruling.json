@@ -1,0 +1,241 @@
+{
+  "authoritative_freeze_unchanged": {
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "schema_version": "2.2",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "untouched": true
+  },
+  "closed_transitions": [
+    {
+      "conditions": [
+        "exact manifest/Git/archive identity validates",
+        "no adapter required from candidate"
+      ],
+      "from": "STAGE1_STABLE_ABI_TENTATIVE_MANIFEST",
+      "result": {
+        "a74_allowed": false,
+        "adapter_binding_status": "NOT_BOUND",
+        "execution_ready": false,
+        "readiness_status": "NOT_READY"
+      },
+      "to": "PRELIMINARY_ABI_ONLY"
+    },
+    {
+      "allowed_only": "same result remains PRELIMINARY_ABI_ONLY; cannot transition directly to FINAL_READY_BOUND without Stage2 addendum + new final build/manifest + QA static review + STAGE3 adapter",
+      "from": "PRELIMINARY_ABI_ONLY",
+      "to": [
+        "PRELIMINARY_ABI_ONLY",
+        "FINAL_READY_BOUND",
+        "PREFLIGHT_BLOCKED",
+        "PREFLIGHT_FAIL"
+      ]
+    },
+    {
+      "forbidden": [
+        "FINAL_READY_BOUND",
+        "A74_EXECUTION"
+      ],
+      "from": "STAGE2_ADDENDUM_MISSING_ANY_REQUIRED_FACT",
+      "to": "PREFLIGHT_BLOCKED"
+    },
+    {
+      "forbidden": [
+        "FINAL_READY_BOUND",
+        "A74_EXECUTION"
+      ],
+      "from": "STAGE2_ACTOR_ENROLLMENT_WITH_OWNER_ONLY_PIN_OR_NON_TASK_ACTOR",
+      "to": "REJECTED_NOT_READY"
+    },
+    {
+      "from": "STAGE2_POST_ADDENDUM_BUILD_SOURCE_WHEEL_ARCHIVE_OR_MANIFEST_CHANGE",
+      "old_preflight": "INVALIDATED",
+      "to": "NEW_EXACT_CANDIDATE_NEW_HASH_NEW_MANIFEST_NEW_ADDENDUM_REQUIRED"
+    },
+    {
+      "from": "STAGE3_FINAL_MANIFEST_WITH_VALID_STAGE2_BUT_NO_QA_STATIC_REVIEW_OR_NO_ADAPTER_BINDING",
+      "result": {
+        "a74_allowed": false,
+        "execution_ready": false,
+        "readiness_status": "NOT_READY"
+      },
+      "to": "PREFLIGHT_BLOCKED"
+    },
+    {
+      "from": "STAGE3_FINAL_MANIFEST_WITH_VALID_STAGE2_AND_QA_STATIC_REVIEW_AND_ADAPTER_BOUND",
+      "preflight_itself_runs_runtime": false,
+      "result": {
+        "a74_allowed": true,
+        "execution_ready": true,
+        "readiness_status": "FINAL_READY_BOUND"
+      },
+      "to": "FINAL_READY_BOUND"
+    }
+  ],
+  "current_state": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "b14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "claims": {
+      "API37": false,
+      "all_93_pass": false,
+      "certification": false,
+      "device": false,
+      "full_runtime": false,
+      "h0": false,
+      "product": false,
+      "release": false
+    },
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "qa_candidate_ready": false,
+    "runtime_executed": 0,
+    "total": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0,
+      "total": 93,
+      "untested_non_a": 19
+    }
+  },
+  "external_kill_boundary": {
+    "allowed_a_cases": [
+      "E-LOCK-010",
+      "D-FS-011"
+    ],
+    "allowed_qa_actions": [
+      "QA-only adapter starts QA-owned disposable candidate process in Stage3",
+      "record PID and exit status",
+      "externally observe journal/pin/pointer persisted state",
+      "QA performs independent OS termination",
+      "start fresh process and call declared public/protected recovery ABI"
+    ],
+    "candidate_local_subprocess_restart_or_selftest_evidence": "LOCAL_EVIDENCE_ONLY_NOT_PRODUCTION_WHEEL_IMPORT_CLOSURE_OR_QA_ENTRY",
+    "candidate_must_not_contain": [
+      "fault injection",
+      "cutpoint controller",
+      "kill-after-N hook",
+      "env/CLI/config test seam",
+      "test-only injection entry",
+      "recovery_child or test-only CONFIG_ROOT in production wheel/import closure or QA entry"
+    ],
+    "does_not_prove_or_count_as": [
+      "hard power loss",
+      "disk cache/flush physical durability",
+      "REAL_WINDOWS_ENOSPC or quota",
+      "storage reorder",
+      "internal microcutpoint coverage",
+      "B14 simulation",
+      "C5 coverage"
+    ],
+    "evidence_tag": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY",
+    "internal_microcutpoint_if_required": "NOT_RUN_OR_BLOCKED; requires new Owner authorization, isolated infrastructure and new contract; not current B14 deferred scope; no kill-after-N/fault/cutpoint added",
+    "performed_only_by": "QA_ONLY_ADAPTER_IN_STAGE3",
+    "proves_only": "process-death recovery state machine"
+  },
+  "kind": "QA_M7_V21_ITEM249_ARCHITECTURE_RULING_PROFILE",
+  "new_contract_extension_status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+  "new_contract_extensions_file": "qa/m7_v21/item249_new_contract_extensions.json",
+  "recorded_date": "2026-12-30",
+  "ruling_id": "ARCH-ITEM249-FINAL-A-ONLY-THREE-STAGE-ACTOR-ENROLLMENT-EXTERNAL-KILL-AND-UNFROZEN-EXTENSIONS",
+  "schema_version": "1.0",
+  "source": "Architecture Item249 final ruling relayed in QA task_e4cff70e28c2 dispatch ctx_f1b37ac8b206 on 2026-12-30; full external item text was not available in the QA worktree or Orca readable index.",
+  "stages": [
+    {
+      "allowed_preflight_status": [
+        "PRELIMINARY_ABI_ONLY"
+      ],
+      "candidate_must_supply_adapter_source_or_hash": false,
+      "forbidden_results": [
+        "READY_FOR_A_ONLY",
+        "FINAL_READY_BOUND",
+        "BOUND",
+        "A74_EXECUTION"
+      ],
+      "inputs": [
+        "stable runtime ABI declaration",
+        "tentative exact manifest (exact commit/tree/archives of Stage1 build)"
+      ],
+      "name": "STABLE_ABI_AND_TENTATIVE_EXACT_MANIFEST",
+      "qa_may_run": "PRELIMINARY_ABI_PREFLIGHT_ONLY",
+      "required_result_fields": {
+        "a74_executed": 0,
+        "a74_execution_allowed": false,
+        "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+        "adapter_binding_status": "NOT_BOUND",
+        "execution_ready": false,
+        "readiness_status": "NOT_READY",
+        "stage2_actor_enrollment": null
+      },
+      "stage": "STAGE1"
+    },
+    {
+      "final_build_requirement": "Add QA registry entry + AUTHORIZED_QA_HARNESS_OPERATOR + compiled pin into final production build. Any change to source/wheel/archive/manifest/blob identity after Stage2 invalidates prior addendum/preflight and requires a new exact final candidate/hash/manifest and new addendum; late dynamic enrollment into existing compiled pin is forbidden.",
+      "must_be_issued_by": [
+        "QA",
+        "ARCHITECTURE"
+      ],
+      "name": "ACTOR_ENROLLMENT_ADDENDUM_AT_PROTECTED_TRUST_BOUNDARY_AND_FINAL_COMPILED_PIN_BUILD",
+      "outputs": [
+        "ratified actor enrollment addendum record",
+        "new final exact candidate build including compiled pin",
+        "new final exact manifest if any identity changed"
+      ],
+      "owner_only_pin_rule": "Owner-only compiled pin proves CURRENT_OWNER readiness only; it is NOT a task-bound QA actor and cannot substitute Stage2.",
+      "required_fields_explicit": [
+        "addendum_id",
+        "status RATIFIED_AT_PROTECTED_TRUST_BOUNDARY",
+        "ratifying_parties QA+ARCHITECTURE",
+        "trust_boundary INDEPENDENT_PROTECTED_TRUST_BOUNDARY",
+        "qa_actor_kind AUTHORIZED_QA_HARNESS_OPERATOR",
+        "actor_binding_digest + generation procedure + verified proof",
+        "task_<hex> and anchor assignment + active lifecycle window",
+        "revocation and rotation policy requiring a new final build and invalidating old pin",
+        "QA registry entry enrolled at protected trust boundary",
+        "compiled pin injection point into final production build before archive",
+        "owner-only compiled pin explicitly NOT sufficient for QA task-bound actor",
+        "final_build_identity (candidate commit/tree, wheel/package inventory digest, archive set digest, all three archive hashes)",
+        "final_manifest_binding core SHA-256 to lock the final manifest content"
+      ],
+      "stage": "STAGE2",
+      "trust_boundary": "INDEPENDENT_PROTECTED_TRUST_BOUNDARY"
+    },
+    {
+      "allowed_preflight_status": [
+        "FINAL_READY_BOUND"
+      ],
+      "execution_scope": "A74 only after FINAL_READY_BOUND; B14 deferred/no seams; C5 unavailable; no all-93/full runtime/product claim",
+      "name": "QA_ONLY_ADAPTER_AND_FINAL_READY_BOUND_PREFLIGHT",
+      "required_before_execution": [
+        "QA writes QA-only real-subprocess adapter per stable ABI",
+        "final exact candidate identity matches Stage2 addendum/build/manifest core",
+        "QA static ABI signature/no-injection review PASS",
+        "local evidence/ recovery_child/ test-only CONFIG_ROOT exclusion review PASS",
+        "all 12 preflight checks PASS",
+        "QA-only adapter binding BOUND"
+      ],
+      "required_result_fields": {
+        "a74_execution_allowed": true,
+        "actor_enrollment_status": "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD",
+        "adapter_binding_status": "BOUND",
+        "execution_ready": true,
+        "preflight_executes_runtime": false,
+        "readiness_status": "FINAL_READY_BOUND"
+      },
+      "stage": "STAGE3"
+    }
+  ],
+  "status": "RECORDED_AND_IMPLEMENTED_IN_QA_ONLY_PLAN_SCHEMAS_VALIDATORS_SELFTEST"
+}

@@ -1,0 +1,306 @@
+{
+  "a74": {
+    "BLOCKED": 0,
+    "FAIL": 0,
+    "NOT_RUN": 74,
+    "PASS": 0,
+    "authorized_future_scope": "REAL_UNPRIVILEGED_WINDOWS",
+    "runtime_tests_executed": 0
+  },
+  "authoritative_freeze": {
+    "annotated_tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "annotated_tag_ref": "refs/tags/adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "contract_id": "adbflow-phase1-v2-hardened-r2",
+    "cryptographic_signature": false,
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "schema_version": "2.2",
+    "status": "APPROVED_FROZEN_AUTHORITATIVE",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1",
+    "untouched": true
+  },
+  "b14": {
+    "count": 14,
+    "fault_cutpoint_seam_authorized": false,
+    "fault_cutpoint_seam_implemented": false,
+    "simulation_approved": false,
+    "simulation_executed": false,
+    "status": "DEFERRED_BY_OWNER/NOT_RUN"
+  },
+  "blocked_on": [
+    "STAGE1_STABLE_ABI_AND_TENTATIVE_EXACT_MANIFEST"
+  ],
+  "c5": {
+    "count": 5,
+    "resource_available": false,
+    "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+  },
+  "claims": {
+    "adapter_written": false,
+    "all_93_pass_claimed": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "full_runtime_gate_satisfied": false,
+    "h0_pass": false,
+    "independent_qa_signed": false,
+    "product_pass": false,
+    "real_device_pass": false,
+    "release_pass": false,
+    "runtime_candidate_received": false,
+    "runtime_executed": false
+  },
+  "current_counts": {
+    "BLOCKED": 5,
+    "FAIL": 0,
+    "NOT_RUN": 88,
+    "PASS": 0,
+    "overall_status": "DEGRADED_OWNER_APPROVED_A_ONLY",
+    "total": 93,
+    "untested_non_a": 19
+  },
+  "current_stage": "STAGE0_NO_QA_READY_CANDIDATE",
+  "deliverables": [
+    {
+      "bytes": 7329,
+      "path": "qa/m7_v21/confirmed_freeze_6dea75f2.json",
+      "sha256": "93ef7b5a3be8e849a4ebd5fdde860324ec4e6ed8c4e5120fd2ac4f02ab355684"
+    },
+    {
+      "bytes": 10377,
+      "path": "qa/m7_v21/freeze_6dea75f2_protected_blobs.json",
+      "sha256": "6731688f486c3a98ebb28fd4abff90146d4b1d6bd727b0c5131139b700654bbe"
+    },
+    {
+      "bytes": 9468,
+      "path": "qa/m7_v21/item249_architecture_ruling.json",
+      "sha256": "e7746640ab2369af03284016f52810a9baca7b64737c3fbbf33b7320b6627a2a"
+    },
+    {
+      "bytes": 2986,
+      "path": "qa/m7_v21/item249_new_contract_extensions.json",
+      "sha256": "0ffb8b54cff921ff0474dd20881ffd31c1615c48eb87ab420fff8ed553ef203d"
+    },
+    {
+      "bytes": 9355,
+      "path": "qa/m7_v21/runtime_actor_enrollment.schema.json",
+      "sha256": "da6244d0de5244865d54fdcf537ce33d6a8e21f4029b3c5cc8f4398e08f8be3b"
+    },
+    {
+      "bytes": 41279,
+      "path": "qa/m7_v21/runtime_candidate_delivery.schema.json",
+      "sha256": "a31526f89c96ebfc2599979af8dfd9b914f88303c05db9762481381e0b868e84"
+    },
+    {
+      "bytes": 18257,
+      "path": "qa/m7_v21/runtime_candidate_delivery.template.json",
+      "sha256": "716bd11fad8dc97be0377cedf9b39f3fc3e29cc70000c9380136f68947ff8fcb"
+    },
+    {
+      "bytes": 22412,
+      "path": "qa/m7_v21/runtime_candidate_preflight.schema.json",
+      "sha256": "b034f633f77b137b732aab586f0c40a93c736bf91d9473aafa7a7ecab3ddd98c"
+    },
+    {
+      "bytes": 48517,
+      "path": "qa/m7_v21/runtime_candidate_delivery.py",
+      "sha256": "e46d25b4eae78e279d953fed444c55cf3a42f66563ed5ea1a8b12846bc43ccee"
+    },
+    {
+      "bytes": 40828,
+      "path": "qa/m7_v21/item249_gate.py",
+      "sha256": "3b5704618734974b54e1f8f8658d06571f83f8571aadd3cc5ec8335ba76af2b5"
+    },
+    {
+      "bytes": 19979,
+      "path": "qa/m7_v21/a_only_evidence.py",
+      "sha256": "64c2011c1a0967f962c423f82e02379e4d42d86525d774369307dfaebb730759"
+    },
+    {
+      "bytes": 135016,
+      "path": "qa/m7_v21/a_only_binding_profile.json",
+      "sha256": "45eaff67001f995848a650ef2357a4f05988a01fc73655f7985089f1b88b8432"
+    },
+    {
+      "bytes": 19782,
+      "path": "qa/m7_v21/evidence.schema.json",
+      "sha256": "b0aa8190baa07ff729286d610ee35bd67e0d6e72906069c55824190d0df3836e"
+    },
+    {
+      "bytes": 10301,
+      "path": "qa/m7_v21/owner_final_status.py",
+      "sha256": "4f69d59b891805cde659323ecfcc0ac8562a119194dc54f34542c325dcbb4a72"
+    },
+    {
+      "bytes": 12529,
+      "path": "qa/m7_v21/owner_final_status_selftest.py",
+      "sha256": "ff5ea663cd0387ef86e7ae98211f3b485d0a05dcd7062e972c12be55c6334777"
+    },
+    {
+      "bytes": 64651,
+      "path": "qa/m7_v21/runtime_delivery_selftest.py",
+      "sha256": "18aa5ff56b0b0bca761400d0533e9be469b838d3a6f745362f9e2b11e9d69dfe"
+    },
+    {
+      "bytes": 13866,
+      "path": "qa/m7_v21/README.md",
+      "sha256": "87c78db26c9e64e6861fb82bc662763a07241eb5a58154c7b0845596e55e8af2"
+    },
+    {
+      "bytes": 10404,
+      "path": "qa/m7_v21/item245_status.json",
+      "sha256": "0d9eb600ae674e73df8f6e105271e55721b1ff0b4eb1d045c501fa4891d262e9"
+    },
+    {
+      "bytes": 39584,
+      "path": "docs/qa/m7-v21/runtime-a-only-candidate-delivery-contract.md",
+      "sha256": "0d54b7a816475bd2bbaf26b4ab45aed84c465307474f5ddbcd8478a362f86e9b"
+    },
+    {
+      "bytes": 32648,
+      "path": "docs/qa/m7-v21/runtime-qa-plan.md",
+      "sha256": "755a2dad4ef3f9601700f40ed9fbfbbe48ceb7cbdc23fe13f6a8e647cd9ce2ba"
+    },
+    {
+      "bytes": 4196,
+      "path": "docs/qa/m7-v21/runtime-qa-item245-status.md",
+      "sha256": "0156f24129f2e89e23ee4a8a1ad269bd6677614a9690b0f38925154ed82fa27d"
+    },
+    {
+      "bytes": 9730,
+      "path": "docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
+      "sha256": "b54e8a87265358ba8f1b59209f5da44fc8caa44f187611209837ce294a7b6ac1"
+    },
+    {
+      "bytes": 6719,
+      "path": "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json",
+      "sha256": "2ae130bc6fbd364dc1aef279a9a0b5852178aa0a6ca1ffd58f0114211cfe58f1"
+    }
+  ],
+  "existing_selftests_recheck": {
+    "harness_selftest_rc": 0,
+    "old_cfc_evidence_schema_errors": 0,
+    "old_cfc_evidence_validator_errors": 0,
+    "owner_final_status_selftest_rc": 0,
+    "resource_selftest_rc": 0,
+    "selftest_rc": 0
+  },
+  "external_process_death_recovery": {
+    "allowed_a_cases": [
+      "E-LOCK-010",
+      "D-FS-011"
+    ],
+    "candidate_hook_or_seam_forbidden": true,
+    "deterministic_internal_microcutpoint": "NOT_RUN_OR_BLOCKED_WITHOUT_NEW_OWNER_AUTH_ISOLATED_INFRASTRUCTURE_AND_CONTRACT",
+    "does_not_count_as": [
+      "B14 simulation",
+      "B14 coverage",
+      "C5 coverage",
+      "hard power loss",
+      "disk cache/flush physical durability",
+      "ENOSPC or quota",
+      "storage reorder",
+      "internal microcutpoint"
+    ],
+    "evidence_tag": "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY",
+    "performed_by": "QA_ONLY_ADAPTER_STAGE3",
+    "proves_only": "process-death recovery state machine"
+  },
+  "item": "Item250",
+  "item249_ruling_profile": "qa/m7_v21/item249_architecture_ruling.json",
+  "kind": "QA_M7_V21_ITEM250_STATUS",
+  "not_performed": [
+    "QA adapter implementation",
+    "runtime/A74 execution",
+    "B/C/fault/cutpoint/seams execution",
+    "production runtime/candidate/freeze object modification",
+    "new contract/addendum fabrication outside QA gate",
+    "independent_qa self-sign",
+    "git push"
+  ],
+  "owner": "workflow-qa-eng",
+  "pending": [
+    "Stage1 stable ABI + tentative exact manifest from lead/runtime worker",
+    "QA preliminary ABI-only preflight (PRELIMINARY_ABI_ONLY/NOT_READY, adapter NOT_BOUND, A74 forbidden)",
+    "Stage2 QA/ARCHITECTURE protected-trust-boundary actor enrollment addendum and compiled pin final build",
+    "new exact final candidate/manifest if any identity changes",
+    "QA-only adapter/fixture implementation only in Stage3 after stable ABI",
+    "FINAL_READY_BOUND preflight and then A74 execution",
+    "new contract or joint addendum for five unfrozen extensions",
+    "independent QA formal signoff remains PENDING_NOT_SIGNED"
+  ],
+  "preserved_history": [
+    "docs/qa/m7-v21/evidence/runtime-qa-item245-delivery-selftest.json",
+    "docs/qa/m7-v21/evidence/runtime-candidate-cfc731c9.json",
+    "docs/qa/m7-v21/runtime-candidate-cfc731c9-report.md",
+    "docs/qa/m7-v21/runtime-qa-owner-final-a-only-decision.md",
+    "docs/qa/m7-v21/evidence/runtime-qa-owner-final-status.json",
+    "all old assessment and old QA evidence bytes"
+  ],
+  "qa_base_clean_head": "7804f33f14b93d61615968d0f54a20ef293295b2",
+  "qa_branch": "qa/adbflow-v21-m7-runtime-qa-178",
+  "qa_only_selftest": {
+    "adapter_written": false,
+    "command": "py -3.14 -B -m qa.m7_v21.runtime_delivery_selftest --output docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
+    "counts": {
+      "FAIL": 0,
+      "PASS": 58,
+      "total": 58
+    },
+    "evidence": "docs/qa/m7-v21/evidence/runtime-qa-item250-three-stage-selftest.json",
+    "rc": 0,
+    "runtime_tests_executed": 0,
+    "scope": "HARNESS_SELF_TEST"
+  },
+  "recorded_date": "2026-12-30",
+  "ruling_item": "Item249",
+  "ruling_source": "Architecture Item249 final ruling relayed in QA task_e4cff70e28c2 dispatch ctx_f1b37ac8b206 on 2026-12-30; external Item249 full text was not available in QA worktree or Orca readable index, so the handoff points are recorded exactly.",
+  "runtime_candidate": {
+    "addendum_sha256": null,
+    "delivery_manifest_sha256": null,
+    "exact_commit": null,
+    "exact_tree": null,
+    "preflight_record_sha256": null,
+    "qa_ready": false
+  },
+  "schema_version": "1.0",
+  "stage1": {
+    "a74_executed": 0,
+    "a74_execution_allowed": false,
+    "adapter_binding_status": "NOT_BOUND",
+    "allowed_preliminary_status": "PRELIMINARY_ABI_ONLY",
+    "execution_ready": false,
+    "preliminary_abi_preflight_status": "NOT_STARTED",
+    "readiness_status": "NOT_READY",
+    "stable_abi_received": false,
+    "tentative_exact_manifest_received": false
+  },
+  "stage2": {
+    "actor_enrollment_addendum_formed": false,
+    "compiled_pin_in_final_build": false,
+    "final_build_identity": null,
+    "owner_only_pin_can_satisfy_stage2": false,
+    "protected_trust_boundary_ratified": false,
+    "qa_actor_enrollment_status": "NOT_ENROLLED_NO_ADDENDUM"
+  },
+  "stage3": {
+    "execution_ready": false,
+    "final_preflight_record_sha256": null,
+    "final_ready_bound_preflight_status": "NOT_STARTED",
+    "qa_only_adapter_bound": false,
+    "qa_only_adapter_written": false
+  },
+  "status": "A_ONLY_THREE_STAGE_GATE_IMPLEMENTED_WAITING_STAGE1_STABLE_ABI_TENTATIVE_MANIFEST",
+  "unfrozen_extensions": {
+    "item_ids": [
+      "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+      "ROLLBACK_WORDING",
+      "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+      "MACHINE_WIDE_SINGLE_PENDING",
+      "QA_ACTOR_ENROLLMENT_RULES"
+    ],
+    "satisfied_by_6dea": false,
+    "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+    "tracking_file": "qa/m7_v21/item249_new_contract_extensions.json",
+    "waiver_or_violation_cleared": false
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "$defs": {
+    "final_build_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "archive_set_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "candidate_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "candidate_tree": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "git_zip_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "prefixed_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "raw_tar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "wheel_or_package_inventory_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_commit",
+        "candidate_tree",
+        "wheel_or_package_inventory_sha256",
+        "archive_set_digest",
+        "raw_tar_sha256",
+        "prefixed_tar_sha256",
+        "git_zip_sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://adbflow.invalid/qa/m7-v21/runtime-actor-enrollment.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor_binding_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "actor_binding_digest_generation": {
+      "maxLength": 3000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "actor_binding_digest_proof": {
+      "additionalProperties": false,
+      "properties": {
+        "proof_kind": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "proof_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "verification_result": {
+          "const": "VERIFIED"
+        },
+        "verifier_ref": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "proof_kind",
+        "verifier_ref",
+        "proof_sha256",
+        "verification_result"
+      ],
+      "type": "object"
+    },
+    "addendum_id": {
+      "pattern": "^enroll-[a-z0-9-]{8,64}$",
+      "type": "string"
+    },
+    "anchor_assignment": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
+        "anchor_binding_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "anchor_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "lifecycle": {
+          "additionalProperties": false,
+          "properties": {
+            "active_from": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "active_until": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "status": {
+              "const": "ACTIVE"
+            }
+          },
+          "required": [
+            "active_from",
+            "active_until",
+            "status"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "anchor_binding_digest",
+        "allowed_actor_kind",
+        "lifecycle"
+      ],
+      "type": "object"
+    },
+    "compiled_pin_injection_point": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_or_module": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "build_step": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "injected_into_final_production_build": {
+          "const": true
+        },
+        "injected_pin_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "injection_verification_result": {
+          "const": "VERIFIED"
+        },
+        "qa_registry_entry_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "symbol_or_constant": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "build_step",
+        "artifact_or_module",
+        "symbol_or_constant",
+        "injected_pin_sha256",
+        "qa_registry_entry_sha256",
+        "injection_verification_result",
+        "injected_into_final_production_build"
+      ],
+      "type": "object"
+    },
+    "compiled_pin_must_be_part_of_final_build_before_archive": {
+      "const": true
+    },
+    "compiled_pin_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "final_build_identity": {
+      "$ref": "#/$defs/final_build_identity"
+    },
+    "final_manifest_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "binding_rule": {
+          "const": "SHA-256 of canonical compact UTF-8 JSON of final manifest with stage2_actor_enrollment_ref.addendum_sha256 replaced by null, sort_keys=true, ensure_ascii=false, separators=(comma,colon)"
+        },
+        "manifest_core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding_rule",
+        "manifest_core_sha256"
+      ],
+      "type": "object"
+    },
+    "identity_change_requires_new_addendum_and_final_build": {
+      "const": true
+    },
+    "kind": {
+      "const": "QA_M7_V21_ACTOR_ENROLLMENT_ADDENDUM"
+    },
+    "late_enrollment_on_existing_compiled_pin_allowed": {
+      "const": false
+    },
+    "owner_only_pin_can_satisfy_stage2": {
+      "const": false
+    },
+    "owner_only_pin_status": {
+      "enum": [
+        "CURRENT_OWNER_READINESS_ONLY",
+        "NOT_QA_TASK_BOUND_ACTOR"
+      ]
+    },
+    "owner_only_pin_used": {
+      "const": false
+    },
+    "qa_actor_kind": {
+      "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+    },
+    "qa_registry_entry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
+        "allowed_authorization_source": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "entry_status": {
+          "const": "ENROLLED"
+        },
+        "never_public": {
+          "const": true
+        },
+        "registry_entry_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "task_anchor": {
+          "pattern": "^task_[0-9a-f]{16,64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_status",
+        "registry_entry_sha256",
+        "actor_kind",
+        "task_anchor",
+        "allowed_authorization_source",
+        "never_public"
+      ],
+      "type": "object"
+    },
+    "ratifying_parties": {
+      "const": [
+        "QA",
+        "ARCHITECTURE"
+      ]
+    },
+    "recorded_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "revocation_rotation_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "old_pin_invalidated_on_revocation_or_rotation": {
+          "const": true
+        },
+        "policy_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "revocation_method": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "revocation_requires_new_final_build": {
+          "const": true
+        },
+        "rotation_method": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "rotation_requires_new_final_build": {
+          "const": true
+        }
+      },
+      "required": [
+        "revocation_method",
+        "rotation_method",
+        "revocation_requires_new_final_build",
+        "rotation_requires_new_final_build",
+        "old_pin_invalidated_on_revocation_or_rotation",
+        "policy_sha256"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "const": "RATIFIED_AT_PROTECTED_TRUST_BOUNDARY"
+    },
+    "task_anchor": {
+      "pattern": "^task_[0-9a-f]{16,64}$",
+      "type": "string"
+    },
+    "trust_boundary": {
+      "const": "INDEPENDENT_PROTECTED_TRUST_BOUNDARY"
+    }
+  },
+  "required": [
+    "kind",
+    "schema_version",
+    "addendum_id",
+    "recorded_at",
+    "status",
+    "ratifying_parties",
+    "trust_boundary",
+    "qa_actor_kind",
+    "actor_binding_digest",
+    "actor_binding_digest_generation",
+    "actor_binding_digest_proof",
+    "task_anchor",
+    "anchor_assignment",
+    "qa_registry_entry",
+    "revocation_rotation_policy",
+    "compiled_pin_sha256",
+    "compiled_pin_injection_point",
+    "owner_only_pin_status",
+    "owner_only_pin_used",
+    "owner_only_pin_can_satisfy_stage2",
+    "late_enrollment_on_existing_compiled_pin_allowed",
+    "compiled_pin_must_be_part_of_final_build_before_archive",
+    "identity_change_requires_new_addendum_and_final_build",
+    "final_build_identity",
+    "final_manifest_binding"
+  ],
+  "title": "AdbFlow M7 v2.1 QA-only Stage2 actor enrollment protected-trust-boundary addendum",
+  "type": "object"
+}

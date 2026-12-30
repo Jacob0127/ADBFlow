@@ -1,0 +1,51 @@
+{
+  "authoritative_freeze_6dea75f2_is_sufficient_for_these_extensions": false,
+  "claim_policy": "No runtime satisfaction claim, waiver, or clearance of an existing violation may be based on 6dea75f2 alone. Any such true claim is rejected by QA-only validators; until new contract/addendum exists these items remain unclaimed.",
+  "items": [
+    {
+      "extension_id": "BACKUP_MANIFEST_AND_DURABLE_VERIFIER_FORMAT",
+      "notes": "Backup manifest and durable verifier format must be defined by a new contract or joint QA/architecture addendum, not inferred from frozen 6dea75f2.",
+      "required_new_artifact": "NEW_CONTRACT_OR_JOINT_ADDENDUM",
+      "satisfied_by_6dea75f2": false,
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+      "waiver_or_violation_cleared": false
+    },
+    {
+      "extension_id": "ROLLBACK_WORDING",
+      "notes": "Rollback wording must be made precise by a new contract or joint addendum; frozen 6dea75f2 wording cannot silently authorize a broader behavior.",
+      "required_new_artifact": "NEW_CONTRACT_OR_JOINT_ADDENDUM",
+      "satisfied_by_6dea75f2": false,
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+      "waiver_or_violation_cleared": false
+    },
+    {
+      "extension_id": "COMPLETE_21_FIELD_PROTECTED_PUBLIC_RESULT",
+      "notes": "The complete 21-field protected public result schema must be supplied by a new contract or joint addendum before any runtime conformance claim.",
+      "required_new_artifact": "NEW_CONTRACT_OR_JOINT_ADDENDUM",
+      "satisfied_by_6dea75f2": false,
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+      "waiver_or_violation_cleared": false
+    },
+    {
+      "extension_id": "MACHINE_WIDE_SINGLE_PENDING",
+      "notes": "Machine-wide single-pending semantics are not established by frozen 6dea75f2 alone and require a new contract or joint addendum.",
+      "required_new_artifact": "NEW_CONTRACT_OR_JOINT_ADDENDUM",
+      "satisfied_by_6dea75f2": false,
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+      "waiver_or_violation_cleared": false
+    },
+    {
+      "extension_id": "QA_ACTOR_ENROLLMENT_RULES",
+      "notes": "QA actor enrollment rules, including digest proof, task/anchor lifecycle, revocation/rotation and compiled pin injection, require joint addendum and protected trust boundary; owner-only pin is insufficient.",
+      "required_new_artifact": "NEW_CONTRACT_OR_JOINT_ADDENDUM",
+      "satisfied_by_6dea75f2": false,
+      "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE",
+      "waiver_or_violation_cleared": false
+    }
+  ],
+  "kind": "QA_M7_V21_ITEM249_NEW_CONTRACT_EXTENSIONS",
+  "may_be_used_to_waive_existing_runtime_violation": false,
+  "recorded_date": "2026-12-30",
+  "schema_version": "1.0",
+  "status": "NEW_CONTRACT_OR_JOINT_ADDENDUM_REQUIRED/NOT_AUTHORIZED_BY_6DEA_ALONE"
+}

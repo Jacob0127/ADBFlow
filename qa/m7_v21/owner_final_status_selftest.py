@@ -31,6 +31,7 @@ def _sample_report() -> dict:
         "authoritative_freeze_tree": "51632f327fa57d524b8c77ea8644e310954906c1",
         "runtime_candidate_commit": candidate_sha, "runtime_candidate_tree": candidate_tree,
         "delivery_manifest_sha256": manifest_sha, "preflight_record_sha256": preflight_sha,
+        "actor_enrollment_addendum_sha256": "1" * 64, "compiled_pin_sha256": "5" * 64,
     }
     authority = {
         "contract_id": "adbflow-phase1-v2-hardened-r2", "schema_version": "2.2",
@@ -49,9 +50,14 @@ def _sample_report() -> dict:
     delivery = {
         "manifest_path": "artifacts/runtime-candidate-selftest/delivery-manifest.json", "manifest_bytes": 100, "manifest_sha256": manifest_sha,
         "preflight_record_path": "docs/qa/m7-v21/evidence/preflight-selftest.json", "preflight_record_sha256": preflight_sha,
-        "preflight_id": "preflight-selftest-candidate", "preflight_status": "READY_FOR_A_ONLY",
+        "preflight_id": "preflight-selftest-candidate", "preflight_status": "FINAL_READY_BOUND",
+        "readiness_status": "FINAL_READY_BOUND", "execution_ready": True,
         "adapter_binding_status": "BOUND", "adapter_spec": adapter_spec, "candidate_branch": "runtime/adbflow-v2-m7-selftest",
         "candidate_commit": candidate_sha, "candidate_tree": candidate_tree, "archive_sha256": "f" * 64, "archive_bytes": 1,
+        "actor_enrollment_addendum_sha256": "1" * 64, "actor_binding_digest": "3" * 64,
+        "task_anchor": "task_0123456789abcdef", "compiled_pin_sha256": "5" * 64,
+        "actor_enrollment_status": "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD",
+        "actor_kind": "AUTHORIZED_QA_HARNESS_OPERATOR", "owner_only_pin_used": False,
     }
     return {
         "schema_version": "1.0", "kind": "m7_v21_harness_report", "scope": "REAL_UNPRIVILEGED_WINDOWS",

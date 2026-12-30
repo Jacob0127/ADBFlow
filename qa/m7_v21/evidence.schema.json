@@ -271,12 +271,17 @@
               "runtime_candidate_commit",
               "runtime_candidate_tree",
               "delivery_manifest_sha256",
-              "preflight_record_sha256"
+              "preflight_record_sha256",
+              "actor_enrollment_addendum_sha256",
+              "compiled_pin_sha256"
             ]
           }
         }
       ],
       "properties": {
+        "actor_enrollment_addendum_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
         "actual": {
           "type": "object"
         },
@@ -300,6 +305,9 @@
           "maxItems": 64,
           "minItems": 1,
           "type": "array"
+        },
+        "compiled_pin_sha256": {
+          "$ref": "#/$defs/hex64"
         },
         "delivery_manifest_sha256": {
           "$ref": "#/$defs/hex64"
@@ -348,6 +356,17 @@
             "P0",
             "P1"
           ]
+        },
+        "qa_os_action_tags": {
+          "items": {
+            "enum": [
+              "QA_EXTERNAL_OS_PROCESS_DEATH_RECOVERY"
+            ]
+          },
+          "maxItems": 1,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
         },
         "rc": {
           "type": [
@@ -644,6 +663,18 @@
     "runtime_candidate_delivery": {
       "additionalProperties": false,
       "properties": {
+        "actor_binding_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "actor_enrollment_addendum_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "actor_enrollment_status": {
+          "const": "VERIFIED_STAGE2_ENROLLED_FINAL_BUILD"
+        },
+        "actor_kind": {
+          "const": "AUTHORIZED_QA_HARNESS_OPERATOR"
+        },
         "adapter_binding_status": {
           "const": "BOUND"
         },
@@ -669,6 +700,12 @@
         "candidate_tree": {
           "$ref": "#/$defs/sha40"
         },
+        "compiled_pin_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "execution_ready": {
+          "const": true
+        },
         "manifest_bytes": {
           "minimum": 1,
           "type": "integer"
@@ -680,6 +717,9 @@
         },
         "manifest_sha256": {
           "$ref": "#/$defs/hex64"
+        },
+        "owner_only_pin_used": {
+          "const": false
         },
         "preflight_id": {
           "pattern": "^preflight-[a-z0-9-]{6,64}$",
@@ -694,7 +734,14 @@
           "$ref": "#/$defs/hex64"
         },
         "preflight_status": {
-          "const": "READY_FOR_A_ONLY"
+          "const": "FINAL_READY_BOUND"
+        },
+        "readiness_status": {
+          "const": "FINAL_READY_BOUND"
+        },
+        "task_anchor": {
+          "pattern": "^task_[0-9a-f]{16,64}$",
+          "type": "string"
         }
       },
       "required": [
@@ -711,7 +758,16 @@
         "candidate_commit",
         "candidate_tree",
         "archive_sha256",
-        "archive_bytes"
+        "archive_bytes",
+        "readiness_status",
+        "execution_ready",
+        "actor_enrollment_addendum_sha256",
+        "actor_binding_digest",
+        "task_anchor",
+        "compiled_pin_sha256",
+        "actor_enrollment_status",
+        "actor_kind",
+        "owner_only_pin_used"
       ],
       "type": "object"
     },
