@@ -1,0 +1,3188 @@
+{
+  "schema_version": "1.0",
+  "assessment_id": "QA-M7-RUNTIME-NONADMIN-ALTERNATIVE-ASSESSMENT",
+  "source_qa_head": "aabdfd3df1407c4088eb347da4c70b22a520246f",
+  "source_hashes": {
+    "matrix_sha256": "55a070af4bf461fb5c208f307c486c5fa3ebf73e76589283dfc790f0cd82e451",
+    "harness_sha256": "627c3d95167d1d3da9f556aff46071d190b30532d915a488d7cbd6197aa5dabf",
+    "plan_sha256": "b4fa468364a4577d1b061917c90049d303ad8e7c397377ce13f05f008c0d786a"
+  },
+  "authorization_state": "OWNER_DECISION_REQUIRED",
+  "counts": {
+    "A": 74,
+    "B": 14,
+    "C": 5
+  },
+  "counts_by_domain": {
+    "A": {
+      "A": 10,
+      "B": 1,
+      "C": 1
+    },
+    "B": {
+      "A": 10,
+      "B": 0,
+      "C": 0
+    },
+    "C": {
+      "A": 7,
+      "B": 2,
+      "C": 0
+    },
+    "D": {
+      "A": 9,
+      "B": 0,
+      "C": 2
+    },
+    "E": {
+      "A": 10,
+      "B": 0,
+      "C": 0
+    },
+    "F": {
+      "A": 4,
+      "B": 8,
+      "C": 2
+    },
+    "G": {
+      "A": 9,
+      "B": 3,
+      "C": 0
+    },
+    "H": {
+      "A": 15,
+      "B": 0,
+      "C": 0
+    }
+  },
+  "total": 93,
+  "materially_executed_this_assessment": 0,
+  "product_runtime_pass": false,
+  "old_cfc_fail_preserved": true,
+  "class_definitions": {
+    "A": "Current nonprivileged account can truly execute original assertion on real Windows/synthetic temp root with future exact runtime entry; no admin/HV/storage simulation needed.",
+    "B": "Essential assertion needs Owner-approved test-only deterministic fault/crash-cutpoint injection, possibly real forced child kill; supplemental simulation evidence only.",
+    "C": "Essential real symlink/ENOSPC/hard-power/storage-order claim cannot be trustworthy on current host; formal gate remains BLOCKED, forbidden substitutes cannot pass."
+  },
+  "environment_capability_probe": {
+    "cleanup": {
+      "acl_probe_cleaned": true,
+      "performed": true,
+      "residual_count": 0,
+      "succeeded": true
+    },
+    "drives_D_through_H": {
+      "absent": [
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "present": [
+        {
+          "DriveType": "Fixed",
+          "FileSystemType": "NTFS",
+          "HealthStatus": "Healthy",
+          "free_gb": 79.45,
+          "letter": "D",
+          "size_gb": 153.32
+        }
+      ],
+      "query_rc": 0,
+      "write_probe_policy": "Only QA worktree/system-temp roots were writable-probed; other drive roots were read-only queried."
+    },
+    "qa_worktree_volume": "C:",
+    "results": {
+      "acl_change_own_temp": {
+        "changed": true,
+        "first_rc": 0,
+        "scope": "own synthetic directory only",
+        "setowner_rc": 0
+      },
+      "alternate_data_stream": {
+        "created": true,
+        "readback": true
+      },
+      "directory": {
+        "created": true
+      },
+      "hardlink": {
+        "created": true,
+        "nlink": 2,
+        "samefile": true
+      },
+      "junction": {
+        "created": true,
+        "mklink_rc": 0,
+        "reparse_tag": 2684354563
+      },
+      "readonly_attribute": {
+        "write_denied": true
+      },
+      "regular_file": {
+        "created": true,
+        "readback": true
+      },
+      "symlink": {
+        "created": false,
+        "errno": 22,
+        "winerror": 1314
+      }
+    },
+    "root_label": "QA_WORKTREE_ARTIFACTS_SYNTHETIC_ROOT",
+    "scope": "QA_OWNED_IGNORED_TEMP_PROBE"
+  },
+  "current_identity_sanitized": {
+    "account": "admin38",
+    "integrity": "Medium Mandatory Level",
+    "administrators": "present but deny-only",
+    "SeCreateSymbolicLinkPrivilege": "absent",
+    "privileges": [
+      "SeShutdownPrivilege",
+      "SeChangeNotifyPrivilege",
+      "SeUndockPrivilege",
+      "SeIncreaseWorkingSetPrivilege",
+      "SeTimeZonePrivilege"
+    ],
+    "symlink_attempt": {
+      "created": false,
+      "winerror": 1314,
+      "errno": 22
+    }
+  },
+  "seam_feasibility": {
+    "current_architecture": "Existing QA harness only invokes public runtime classes; cfc has no production fault injection parameters. Storage/homegrown OS primitives are internally hardwired. Test-only injection is feasible only with a separately packaged non-production test composition/factory and a native fault adapter boundary.",
+    "production_invariants": [
+      "production composition hard-wires native Windows adapter",
+      "public API/CLI/env/config/caller cannot select fault adapter",
+      "test-only modules outside production import closure and excluded from release package"
+    ],
+    "needed_independent_runtime_change": [
+      "extract internal filesystem/flush/rename/lock/clock/system-exit port with protected composition factory",
+      "optional test-only native adapter implementing OS port",
+      "test-only cutpoint controller using real child termination/barriers",
+      "static import/API negative audit and build manifest proving production closure excludes test package"
+    ],
+    "owner_or_arch_approval_points": [
+      "approve test-only package boundary",
+      "approve deterministic fault/cutpoint semantics and schedules",
+      "approve evidence labels and prohibition on using simulation for C gates"
+    ]
+  },
+  "owner_options": [
+    {
+      "id": "OPTION_A_DEGRADED_COVERAGE_PLUS_B_SUPPLEMENT",
+      "text": "First run A real nonprivileged coverage; approve/implement independent runtime B-only seams as supplemental state-machine evidence; keep C BLOCKED/unclosed and never claim 93 PASS or full runtime/product/H0/release PASS.",
+      "requires_owner_explicit_acceptance_of_residual_risk": true
+    },
+    {
+      "id": "OPTION_B_FULL_GATE_WAIT_FOR_REAL_RESOURCES",
+      "text": "Keep all original gates unchanged until usable isolated QA Windows symlink identity, isolated VM/disposable VHDX and real hard-power/storage-reorder resources exist.",
+      "requires_owner_explicit_acceptance_of_residual_risk": false
+    }
+  ],
+  "qa_recommendation": "Recommend Option A only as explicitly degraded supplemental coverage, never gate waiver; Owner must decide residual risk. Do not certify runtime with A+B as 93 PASS.",
+  "residual_risks": [
+    "B simulations cannot prove Win32 cache/flush ordering, NTFS allocation/quota, physical persistence, controller/storage reorder, OS handle/no-follow semantics or real symlink behavior.",
+    "A cannot prove D-FS-004 real symlink, F-DUR-008 real ENOSPC, F-DUR-011 real hard power loss/reorder/physical durability.",
+    "Future exact candidate and test-only seams still require implementation, code/package-boundary review and rerun."
+  ],
+  "items": [
+    {
+      "id": "A-KEY-001",
+      "domain": "A",
+      "priority": "P0",
+      "title": "virgin 安装只生成一个 exact-32 OS CSPRNG 密钥及同事务 commitment",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "virgin root 的首次授权安装只出现 auth/authority-map.key 与 ACL sidecar，且 key 为原始 32 字节。",
+      "required_runtime_seams": [
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-001 --output <run>/A-KEY-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-002",
+      "domain": "A",
+      "priority": "P1",
+      "title": "同安装多设备与多授权复用同一密钥",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "跨多个合成 canonical 注册后 authority-map.key 的 exact bytes 与 commitment 不变，且无冗余 identity key。",
+      "required_runtime_seams": [
+        "KEY_PROVISION",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-002 --output <run>/A-KEY-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-003",
+      "domain": "A",
+      "priority": "P0",
+      "title": "已有密钥 create-if-absent 不覆盖或重建",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "对 established root 重入 provisioning 时 K、commitment、pending/history 字节不变。",
+      "required_runtime_seams": [
+        "KEY_PROVISION",
+        "RECOVERY_RESUME",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-003 --output <run>/A-KEY-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-004",
+      "domain": "A",
+      "priority": "P0",
+      "title": "缺失或损坏 K 的 established install fail-closed",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "存在 keyed footprint 而 K 缺失或非法时，在派生、arm、Popen、write 之前失败。",
+      "required_runtime_seams": [
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-004 --output <run>/A-KEY-004.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-005",
+      "domain": "A",
+      "priority": "P0",
+      "title": "零长度、短、长、非 raw bytes 密钥全部拒收",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "K 只接受 exact type=bytes 且 length=32；hex/base64/padding/截断/bytearray 无效。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "AUTHORIZATION_REGISTER",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-005 --output <run>/A-KEY-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-006",
+      "domain": "A",
+      "priority": "P0",
+      "title": "不可读、错误 ACL、错误 owner 的 K 拒收",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "K 及父目录必须 root-confined、regular、当前用户保护 ACL；权限竞态仍 fail-closed。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-006 --output <run>/A-KEY-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "own synthetic ACL loosen/unreadable/wrong-principal probes"
+      ],
+      "unresolved_claims": [
+        "wrong-owner using another OS identity is not created by A; widened/unreadable ACL variants are real A probes"
+      ],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-007",
+      "domain": "A",
+      "priority": "P0",
+      "title": "K 路径 symlink/reparse/junction/hardlink/ADS/歧义路径拒绝",
+      "primary_class": "C",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-007",
+      "current_assessment_execution_status": "BLOCKED",
+      "product_gate_pass": false,
+      "original_invariant": "任何非单一常规目标或路径重定向在打开密钥前被拒绝。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "The formal original assertion cannot be completed by current nonprivileged host; a test-only simulation is not an acceptable substitute for the real gate claim.",
+      "missing_capability": "real symlink/reparse no-follow variant; current WinError 1314",
+      "command_template": "BLOCKED_UNTIL_REAL_RESOURCE: py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter <bound-future-adapter> --test A-KEY-007 --output <run>/A-KEY-007.json",
+      "expected_artifacts": [
+        "REAL_RESOURCE_PREP_ATTESTATION with exact environment/snapshot/volume/controller identity",
+        "candidate/harness/seed/command/rc",
+        "real OS Win32/errno, filesystem/controller/reparse observations and cleanup",
+        "formal gate result only after real observation; simulated subprobe separately labeled"
+      ],
+      "runnable_real_subprobes": [
+        "junction, hardlink, ADS and ambiguous path probes are runnable A subprobes; they cannot prove symlink rejection"
+      ],
+      "unresolved_claims": [
+        "real symlink/reparse no-follow variant; current WinError 1314"
+      ],
+      "simulation_label": null,
+      "forbidden_substitutes": "junction or hardlink as symlink equivalent; simulated reparse flag",
+      "formal_gate_effect": "BLOCKED/NOT_RUN until real resource; simulator cannot change formal PASS"
+    },
+    {
+      "id": "A-KEY-008",
+      "domain": "A",
+      "priority": "P0",
+      "title": "错误 exact-32 恢复密钥不自我背书",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "替换为另一把 exact-32 合成 K 时，旧 commitment/ref/native facts 使恢复失败且不重写。",
+      "required_runtime_seams": [
+        "BACKUP_RESTORE",
+        "RECOVERY_RESUME",
+        "IDENTITY_DERIVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-008 --output <run>/A-KEY-008.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-009",
+      "domain": "A",
+      "priority": "P0",
+      "title": "virgin provisioning journal 每阶段可恢复且保持同一对材料",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "PREPARED_ACL_ENFORCED 到 CLEARED 的阶段中断不产生第二密钥。",
+      "required_runtime_seams": [
+        "KEY_PROVISION",
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "PROCESS_KILL",
+        "FAULT_INJECT"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "test-only provisioning journal cutpoint adapter",
+      "injection_point": "crash before/after PREPARED, key create, commitment create, fsync, rename, clear",
+      "invariant_to_observe": "real forced child termination at deterministic cutpoints",
+      "simulation_label": "PROCESS_KILL_RECOVERY",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test A-KEY-009 --scope PROCESS_KILL_RECOVERY --cutpoint <provisioning-stage>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "A-KEY-010",
+      "domain": "A",
+      "priority": "P0",
+      "title": "仅 key 或仅 verifier 的不完整状态永不视为 virgin",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-010",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "INCOMPLETE_KEY_ONLY 或 INCOMPLETE_VERIFIER_ONLY 只能由同授权 journal 显式恢复。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "RECOVERY_RESUME",
+        "KEY_PROVISION"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-010 --output <run>/A-KEY-010.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-011",
+      "domain": "A",
+      "priority": "P0",
+      "title": "pre-r1 已有 K 只能凭显式可信 proof 与消费写入 commitment",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-011",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "对 legacy-only footprint 的 K 自哈希不构成授权；须匹配闭 schema proof、信任锚、一次性消费及锁内 journal。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "KEY_PROVISION",
+        "RECOVERY_RESUME"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-011 --output <run>/A-KEY-011.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "A-KEY-012",
+      "domain": "A",
+      "priority": "P0",
+      "title": "备份恢复保持同 key/ref 连续，r1 禁止自动轮换或弱 fallback",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/A-KEY-012",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "恢复完整 key+commitment 对后同安装同设备 ref 不变；缺失、错误或轮换请求拒绝且旧材料可用。",
+      "required_runtime_seams": [
+        "BACKUP_RESTORE",
+        "IDENTITY_DERIVE",
+        "INTENT_LIST"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test A-KEY-012 --output <run>/A-KEY-012.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-001",
+      "domain": "B",
+      "priority": "P0",
+      "title": "device_ref、commitment 与 display 独立向量精确复算",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "同一合成向量的 canonical、ref、第二安装 ref、commitment、identity digest、alias 与 masked 均匹配冻结公式。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "INVENTORY_READ"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-001 --output <run>/B-HMAC-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-002",
+      "domain": "B",
+      "priority": "P0",
+      "title": "device_ref 只接受全宽 64 lowercase hex 且不规范化畸形值",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "公开或存储 ref 精确匹配；uppercase、short、colon、prefix/suffix、alias、canonical 不得 lower 后接受。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "INTENT_ARM",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-002 --output <run>/B-HMAC-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-003",
+      "domain": "B",
+      "priority": "P0",
+      "title": "安装间独立、安装内稳定及恢复连续",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "同 K/canonical 重复实例稳定，不同安装 K 独立；恢复相同 key+commitment 后旧 ref 连续。",
+      "required_runtime_seams": [
+        "IDENTITY_DERIVE",
+        "BACKUP_RESTORE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-003 --output <run>/B-HMAC-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-004",
+      "domain": "B",
+      "priority": "P0",
+      "title": "native r1 写入需认证 keyed provenance 与 ref 三方一致",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "只有来自当前 K、正确域、已持久化认证的 alias/masked，top-level ref 与 original_device.ref 一致才成为 NATIVE_R1 trusted metadata。",
+      "required_runtime_seams": [
+        "AUTHORIZATION_REGISTER",
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-004 --output <run>/B-HMAC-004.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-005",
+      "domain": "B",
+      "priority": "P0",
+      "title": "Inventory placeholder 只能 discovery-only 且 device_ref=null",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "generic、[REDACTED]、[REDACTED_MAP_…]、process-temp 显示不是 trusted identity；inventory 可显示但 ref 必须 null。",
+      "required_runtime_seams": [
+        "INVENTORY_READ",
+        "INTENT_ARM",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-005 --output <run>/B-HMAC-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null,
+      "test_composition_requirement": "harmless synthetic inventory provider/projection entry; no device/network/admin"
+    },
+    {
+      "id": "B-HMAC-006",
+      "domain": "B",
+      "priority": "P0",
+      "title": "placeholder 与非空 trusted-looking ref 共现及 shape-only 伪造被拒",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "alias/masked 即使匹配 pattern，无正确 HMAC provenance 或与 placeholder 共现也不获信。",
+      "required_runtime_seams": [
+        "INVENTORY_READ",
+        "AUTH_LIST",
+        "INTENT_ARM",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-006 --output <run>/B-HMAC-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-007",
+      "domain": "B",
+      "priority": "P0",
+      "title": "CLI/stdout/stderr/log/envelope/pending/history/audit/export 秘密扫描",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "公开相关 surface 不含 raw K、其 hex/base64、canonical、commitment 或禁用字段名。",
+      "required_runtime_seams": [
+        "INVENTORY_READ",
+        "AUTH_LIST",
+        "INTENT_LIST",
+        "LOCAL_DISPOSE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-007 --output <run>/B-HMAC-007.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-008",
+      "domain": "B",
+      "priority": "P0",
+      "title": "auth 列表仅投影 provenance 验证后的 keyed metadata",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "公开 authorization 的 ref、alias、masked 来自已认证元数据并相互匹配，canonical 不下发。",
+      "required_runtime_seams": [
+        "AUTH_LIST",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-008 --output <run>/B-HMAC-008.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-009",
+      "domain": "B",
+      "priority": "P0",
+      "title": "90c 迁移后 weak display 保持 untrusted 且不授权新写",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "legacy canonical 加 K 所得 ref 可显示，但迁移 provenance 永不提升原 weak 或 generic display。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "INTENT_LIST"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-009 --output <run>/B-HMAC-009.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "B-HMAC-010",
+      "domain": "B",
+      "priority": "P1",
+      "title": "公开与备份恢复证据边界彼此一致",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/B-HMAC-010",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "允许的公开字段在恢复和公开投影中连续；内部 keyed provenance 可验证且不泄漏。",
+      "required_runtime_seams": [
+        "BACKUP_RESTORE",
+        "AUTH_LIST",
+        "INTENT_LIST"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test B-HMAC-010 --output <run>/B-HMAC-010.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-001",
+      "domain": "C",
+      "priority": "P1",
+      "title": "fact ID 是真实多实例 UUIDv4 输出而非 shape regex",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "真实多进程、多安装、多 journal 输出具有 lowercase RFC4122 v4 形状、version/variant 位且无重复；统计只作旁证。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-001 --output <run>/C-FACT-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-002",
+      "domain": "C",
+      "priority": "P0",
+      "title": "fact ID 不派生自 raw、canonical、K、ref、serial、时间、计数器或环境",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "改变 serial、K、canonical、时钟、环境 seed、ordinal 或先前记录字节不决定 fact ID；随机来源不可由调用者控制。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "IDENTITY_DERIVE",
+        "PROCESS_BARRIER"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-002 --output <run>/C-FACT-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-003",
+      "domain": "C",
+      "priority": "P0",
+      "title": "ACL fact ID 索引路径、唯一占位、无覆盖和生命周期",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "索引严格位于 auth/opaque-fact-id-index/<domain>/<uuid>.json，ACL 私有、create-if-absent，提交前不释放占位。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_BARRIER"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-003 --output <run>/C-FACT-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-004",
+      "domain": "C",
+      "priority": "P0",
+      "title": "CSPRNG 碰撞最多取 8 个 fresh UUIDv4 并在锁内重试",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "每个新候选均 fresh 且位于独占锁内；索引占用时丢弃，最多 8 次，不重用或派生。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "deterministic test-only CSPRNG collision source",
+      "injection_point": "uuid.uuid4 call boundary in isolated test composition",
+      "invariant_to_observe": "scheduled first candidates collide at most eight; unique within eight commits",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test C-FACT-004 --scope SIMULATED_FAULT_INJECTION --collision-schedule <8-uuid-list>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "C-FACT-005",
+      "domain": "C",
+      "priority": "P0",
+      "title": "碰撞上限耗尽固定失败且无部分输出",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "8 次 fresh 候选全被占用或重复时，不提交第 9 次、不覆盖、不产生新 output。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "deterministic test-only CSPRNG exhaustion source",
+      "injection_point": "uuid.uuid4 call boundary",
+      "invariant_to_observe": "eight occupied candidates then fixed collision failure, no ninth sample/output",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test C-FACT-005 --scope SIMULATED_FAULT_INJECTION --collision-schedule <8-occupied>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "C-FACT-006",
+      "domain": "C",
+      "priority": "P0",
+      "title": "migration_fact_id 跨 pending、locator、manifest、journal 精确绑定",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "同一迁移的四个角色同一 UUID；缺失、改值、错域或错误 index 关联导致恢复前失败。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-006 --output <run>/C-FACT-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-007",
+      "domain": "C",
+      "priority": "P0",
+      "title": "archive_fact_id 跨 receipt 两处、manifest、journal、tombstone 绑定",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "归档 ID 在 receipt legacy_origin 与 receipt_provenance、archive manifest、cleanup journal、tombstone 中精确一致且属于 archive domain。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "LEGACY_MIGRATE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-007 --output <run>/C-FACT-007.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-008",
+      "domain": "C",
+      "priority": "P0",
+      "title": "跨域、跨记录重用、回滚或重复提交不得复用 ID",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "migration 与 archive domain 隔离，提交后的 index 不释放；回滚、重放、并发不得把旧 ID 分给新事实。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "RECOVERY_ROLLBACK",
+        "PROCESS_BARRIER"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-008 --output <run>/C-FACT-008.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "C-FACT-009",
+      "domain": "C",
+      "priority": "P0",
+      "title": "并发 fresh ID 索引创建无双绑定、无丢项且保留 journal",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/C-FACT-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "多个真实 OS 进程同时为不同事实申请 ID，索引、journal、角色记录间是一一绑定，无覆盖或悬挂引用。",
+      "required_runtime_seams": [
+        "FACT_ID_CREATE",
+        "PROCESS_BARRIER",
+        "LOCK_ACQUIRE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test C-FACT-009 --output <run>/C-FACT-009.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-001",
+      "domain": "D",
+      "priority": "P0",
+      "title": "canonical QA root 固定且所有状态路径 root-confined",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "composition 选择唯一已解析 canonical root，CLI、环境、文件内容、相对路径不能覆盖，所有目标解析后留在其内。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "INTENT_ARM",
+        "LOCAL_DISPOSE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-001 --output <run>/D-FS-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "root/relative/UNC/junction parent confinement"
+      ],
+      "unresolved_claims": [
+        "real symlink parent variant remains C-like; junction/hardlink/relative/UNC/root override are A"
+      ],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-002",
+      "domain": "D",
+      "priority": "P0",
+      "title": "root/auth/新文件实际为当前用户保护 ACL",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "在真实 Windows 假根，状态根、auth 子目录、K、commitment、journal、pending、history、index 仅有当前用户受保护 DACL。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM",
+        "LEGACY_MIGRATE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-002 --output <run>/D-FS-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-003",
+      "domain": "D",
+      "priority": "P0",
+      "title": "只接受常规文件并拒绝目录、坏目录项及非文件类型",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "预期为文件的每个状态槽若变为目录、设备、空/坏项或其他类型，则在读写或覆盖前 fail-closed。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "RECOVERY_RESUME",
+        "KEY_PROVISION"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-003 --output <run>/D-FS-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-004",
+      "domain": "D",
+      "priority": "P0",
+      "title": "symlink 不跟随且不将环境缺失记为 PASS",
+      "primary_class": "C",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-004",
+      "current_assessment_execution_status": "BLOCKED",
+      "product_gate_pass": false,
+      "original_invariant": "父目录或目标的文件 symlink 必须在 no-follow 检查中被拒绝，目标字节不受读取或写入影响。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION"
+      ],
+      "classification_reason": "The formal original assertion cannot be completed by current nonprivileged host; a test-only simulation is not an acceptable substitute for the real gate claim.",
+      "missing_capability": "real file symlink creation/no-follow semantics; current WinError 1314",
+      "command_template": "BLOCKED_UNTIL_REAL_RESOURCE: py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter <bound-future-adapter> --test D-FS-004 --output <run>/D-FS-004.json",
+      "expected_artifacts": [
+        "REAL_RESOURCE_PREP_ATTESTATION with exact environment/snapshot/volume/controller identity",
+        "candidate/harness/seed/command/rc",
+        "real OS Win32/errno, filesystem/controller/reparse observations and cleanup",
+        "formal gate result only after real observation; simulated subprobe separately labeled"
+      ],
+      "runnable_real_subprobes": [
+        "all original symlink variants remain unverified; ordinary junction/hardlink cannot pass"
+      ],
+      "unresolved_claims": [
+        "real file symlink creation/no-follow semantics; current WinError 1314"
+      ],
+      "simulation_label": null,
+      "forbidden_substitutes": "ordinary junction/hardlink as symlink; simulated symlink boolean",
+      "formal_gate_effect": "BLOCKED/NOT_RUN until real resource; simulator cannot change formal PASS"
+    },
+    {
+      "id": "D-FS-005",
+      "domain": "D",
+      "priority": "P0",
+      "title": "junction 与其它 reparse point 拒绝且无越根跟随",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "可创建的目录 junction 在父段或目标路径中触发 mount-point 检测并拒绝，junction 外 target 不变。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-005 --output <run>/D-FS-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-006",
+      "domain": "D",
+      "priority": "P0",
+      "title": "hardlink alias 被当歧义身份拒绝",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "link count 不为 1 的 secret、journal、pending 或临时文件不进入解析或提交，两个目录项身份相同不合规。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "RECOVERY_RESUME"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-006 --output <run>/D-FS-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-007",
+      "domain": "D",
+      "priority": "P0",
+      "title": "ADS 作为路径或密钥替代被拒绝且只允许无流常规文件",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "任何冒号流路径和带 alternate data stream 的目标都不被当作已批准文件；ADS 存在时 secret/journals fail-closed。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "KEY_PROVISION",
+        "INTENT_ARM"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-007 --output <run>/D-FS-007.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-008",
+      "domain": "D",
+      "priority": "P0",
+      "title": "权限不足、只读、共享占用与句柄竞争 fail-closed",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "unreadable、只读、共享冲突或另一进程持有独占句柄时无覆盖、无夺锁、无部分落盘。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "FILESYSTEM_OBSERVE",
+        "INTENT_WRITE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-008 --output <run>/D-FS-008.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-009",
+      "domain": "D",
+      "priority": "P0",
+      "title": "用户路径、畸形 UUID、点段、斜杠、盘符、UNC、percent 或尾缀全拒绝",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "路径只由已验证 UUID/ref 或内部 canonical 加闭字面量派生；可控字符串从不 join 成路径，不回显输入。",
+      "required_runtime_seams": [
+        "INTENT_LIST",
+        "LOCAL_DISPOSE",
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "LOCK_ACQUIRE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-009 --output <run>/D-FS-009.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "D-FS-010",
+      "domain": "D",
+      "priority": "P0",
+      "title": "check 与 open 之间路径替换、链接交换和句柄身份竞态",
+      "primary_class": "C",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-010",
+      "current_assessment_execution_status": "BLOCKED",
+      "product_gate_pass": false,
+      "original_invariant": "真实竞争子进程在预检后替换目标/父段，runtime 以 open handle identity、root handle 或等同原语拒绝 TOCTOU。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_BARRIER",
+        "KEY_PROVISION",
+        "INTENT_WRITE"
+      ],
+      "classification_reason": "The formal original assertion cannot be completed by current nonprivileged host; a test-only simulation is not an acceptable substitute for the real gate claim.",
+      "missing_capability": "real symlink exchange TOCTOU and OS no-follow handle guarantee",
+      "command_template": "BLOCKED_UNTIL_REAL_RESOURCE: py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter <bound-future-adapter> --test D-FS-010 --output <run>/D-FS-010.json",
+      "expected_artifacts": [
+        "REAL_RESOURCE_PREP_ATTESTATION with exact environment/snapshot/volume/controller identity",
+        "candidate/harness/seed/command/rc",
+        "real OS Win32/errno, filesystem/controller/reparse observations and cleanup",
+        "formal gate result only after real observation; simulated subprobe separately labeled"
+      ],
+      "runnable_real_subprobes": [
+        "regular/junction/hardlink swaps are runnable A subprobes; cannot prove symlink race"
+      ],
+      "unresolved_claims": [
+        "real symlink exchange TOCTOU and OS no-follow handle guarantee"
+      ],
+      "simulation_label": null,
+      "forbidden_substitutes": "junction-only race claimed as full symlink TOCTOU",
+      "formal_gate_effect": "BLOCKED/NOT_RUN until real resource; simulator cannot change formal PASS"
+    },
+    {
+      "id": "D-FS-011",
+      "domain": "D",
+      "priority": "P1",
+      "title": "临时名、O_EXCL、同目录 fsync 与原子替换遵守 Windows 能力",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/D-FS-011",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "临时 basename 小写 hex 且随机，隐藏同卷同目录，以独占创建；完整 fsync 后原子替换并清临时项。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_KILL",
+        "KEY_PROVISION",
+        "INTENT_WRITE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test D-FS-011 --output <run>/D-FS-011.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-001",
+      "domain": "E",
+      "priority": "P0",
+      "title": "canonical device lock 与 epoch/auth ledger 一致",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "内部锁路径由 canonical 派生而非公开 ref 或 raw serial；锁内 auth、approval、revocation epoch 与 pending 共享线性化顺序。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "AUTHORIZATION_REGISTER",
+        "AUTH_REVOKE",
+        "INTENT_ARM"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-001 --output <run>/E-LOCK-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-002",
+      "domain": "E",
+      "priority": "P0",
+      "title": "另一个 OS 进程真持锁时返回 DEVICE_LOCKED 且不抢、不覆盖",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "同一 canonical 的竞争由 OS 互斥或等价内核锁表达；第二进程不能破锁、覆盖锁字节或越 authority 写。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "PROCESS_BARRIER",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-002 --output <run>/E-LOCK-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-003",
+      "domain": "E",
+      "priority": "P0",
+      "title": "授权撤销、批准与设备写在跨进程竞争下线性化",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "auth revoke 与已批准写竞争有唯一线性化顺序；撤销先提交则写不得 Popen，写先提交则其不可逆事实与撤销 epoch 留痕。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "AUTH_REVOKE",
+        "INTENT_WRITE",
+        "PROCESS_BARRIER",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-003 --output <run>/E-LOCK-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null,
+      "test_composition_requirement": "harmless local synthetic Popen target + authority store; real OS subprocesses/locks, no ADB"
+    },
+    {
+      "id": "E-LOCK-004",
+      "domain": "E",
+      "priority": "P0",
+      "title": "并发 virgin provisioning 只有一个正确结果",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "多个进程同时观察到缺失 K/journal 时，只有一个事务创建同一 K+commitment，其余等待后看到完整状态或受控失败。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "KEY_PROVISION",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-004 --output <run>/E-LOCK-004.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-005",
+      "domain": "E",
+      "priority": "P0",
+      "title": "并发 migration 不双迁移、不丢事实、不越权清槽",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "两个 actor 对同一 legacy active 同时迁移时串行验证 epoch、journal 与 slot；后来者重读状态，不能重复产生 pending/quarantine。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "LEGACY_MIGRATE",
+        "TRUST_CONSUME",
+        "PROCESS_BARRIER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-005 --output <run>/E-LOCK-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-006",
+      "domain": "E",
+      "priority": "P0",
+      "title": "并发 dispose/bootstrap 不双处置或越权清槽",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "对同一 legacy intent 同时 dispose、bootstrap 或重复请求时，仅一个获锁处置；另一者不得再次清 slot、发布另一 receipt 或删历史。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "LOCAL_DISPOSE",
+        "LEGACY_BOOTSTRAP",
+        "RECOVERY_RESUME",
+        "PROCESS_BARRIER"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-006 --output <run>/E-LOCK-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-007",
+      "domain": "E",
+      "priority": "P0",
+      "title": "缺 K 不阻已存 legacy canonical 的 ACL 访问、锁和 ledger 验证",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "key 缺失只阻 keyed derivation 或新写；不阻使用已存内部 canonical、canonical 派生锁、已有 epoch/auth ledger 的内部读和纯本地 dispose。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-007 --output <run>/E-LOCK-007.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-008",
+      "domain": "E",
+      "priority": "P1",
+      "title": "多 actor 跨进程 barrier 调度不串 root、task 或事实",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "不同 QA task/root/actor 的并行请求只对自己绑定根与事实生效，无法借用另一 actor 的锁、proof、authorization 或清槽结果。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "PROCESS_BARRIER",
+        "LEGACY_MIGRATE",
+        "LEGACY_BOOTSTRAP"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-008 --output <run>/E-LOCK-008.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-009",
+      "domain": "E",
+      "priority": "P0",
+      "title": "损坏或陈旧 epoch/auth、错误锁路径与省略锁时 fail-closed",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "epoch 非单调、auth anchor 缺失/错 root、锁路径/属性不符或内部调用绕过锁时，不写、不派发、不自我重置。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "INTENT_WRITE",
+        "AUTHORIZATION_REGISTER",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-009 --output <run>/E-LOCK-009.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "E-LOCK-010",
+      "domain": "E",
+      "priority": "P0",
+      "title": "锁只在线性化提交完成后释放，进程死亡不能授意抢活锁",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/E-LOCK-010",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "正常路径在 durable commit 后才释放；异常退出留下 journal/可判断状态，另一 actor 不得仅凭 pid 或旧锁文件抢锁。",
+      "required_runtime_seams": [
+        "LOCK_ACQUIRE",
+        "PROCESS_KILL",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test E-LOCK-010 --output <run>/E-LOCK-010.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "F-DUR-001",
+      "domain": "F",
+      "priority": "P0",
+      "title": "legacy raw bytes 先持久化且 manifest 独立覆盖",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "quarantine/ingest 先 O_EXCL 写 exact .original.bin、fsync 并核对 actual length/SHA，之后才写独立 manifest。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE",
+        "FAULT_INJECT"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "short/partial write adapter",
+      "injection_point": "raw original member write/flush before manifest",
+      "invariant_to_observe": "partial length/hash never releases manifest/active; real path failure leaves recoverable prefix",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-001 --scope SIMULATED_FAULT_INJECTION --inject SHORT_WRITE@raw-member",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal raw-first/order observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-002",
+      "domain": "F",
+      "priority": "P0",
+      "title": "committed journal 使用 supplied raw bytes 与 immutable pin",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "恢复先对从磁盘提供的 journal raw bytes 重算 len/SHA、parsed equality、canonical V1 并比较 immutable pin，不自 reserialize 后自签。",
+      "required_runtime_seams": [
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test F-DUR-002 --output <run>/F-DUR-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "F-DUR-003",
+      "domain": "F",
+      "priority": "P0",
+      "title": "bootstrap raw、manifest、journal、receipt、tombstone 先持久验证后清 active",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "六阶段依赖形成单调前缀：每一发布对象先实际落盘、fsync、重读验证并 pin，最后才 BOOTSTRAP_ACTIVE_CLEARED。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "RECOVERY_RESUME",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "bootstrap output fault/cutpoint adapter",
+      "injection_point": "raw, manifest, locator, receipt, tombstone, journal and clear boundaries",
+      "invariant_to_observe": "each legal prefix retains active + journal; no early clear/missing pin",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-003 --scope SIMULATED_FAULT_INJECTION --inject <stage-fault>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal forward migration/bootstrap output-order observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-004",
+      "domain": "F",
+      "priority": "P0",
+      "title": "migration 按 raw 与 quarantine、pending、locator、journal、active-switch 顺序提交",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "真实 90c legacy 在 migration 中先保留 exact raw 与 manifest，再发布 r1 pending/locator，完成 journal pin 后才切 active；不丢字段。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "RECOVERY_RESUME",
+        "PROCESS_KILL",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "migration output fault/cutpoint adapter",
+      "injection_point": "quarantine raw/manifest, pending, locator, active switch boundaries",
+      "invariant_to_observe": "planned old/new pins; original active facts preserved until exact switch; recoverable prefix",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-004 --scope SIMULATED_FAULT_INJECTION --inject <stage-fault>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal forward migration/bootstrap output-order observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-005",
+      "domain": "F",
+      "priority": "P0",
+      "title": "cleanup 阶段历史与 tombstone 组合严格匹配，journal pin 覆盖 active 清除",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "locator cleanup 只能沿 history、tombstone、journal verify、active clear 单调前缀；tombstone-only 或错 locator variant 永不表示成功。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test F-DUR-005 --output <run>/F-DUR-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "F-DUR-006",
+      "domain": "F",
+      "priority": "P0",
+      "title": "文件 fsync、同目录临时名、原子替换与持久目录项",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "每个新文件完整写、FlushFileBuffers/fsync，再以同卷同目录原子 rename 发布；目录持久性用真实 Windows 目录句柄证据，不把 rename 等同断电持久。",
+      "required_runtime_seams": [
+        "FILESYSTEM_OBSERVE",
+        "FAULT_INJECT",
+        "KEY_PROVISION",
+        "LEGACY_MIGRATE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "FSYNC_FAILURE/FLUSH_FAILURE adapter",
+      "injection_point": "file fsync, FlushFileBuffers, directory flush and rename boundaries",
+      "invariant_to_observe": "no successful rename/release after failed flush; old or complete new target only",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-006 --scope SIMULATED_FAULT_INJECTION --inject FLUSH_FAILURE@<point>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal real file fsync + Windows FlushFileBuffers/atomic rename observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-007",
+      "domain": "F",
+      "priority": "P0",
+      "title": "短写、部分写、读写回显不符与错误 length/hash 不发布",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "OS write 只返回部分字节或重读不匹配时循环安全处理；无法完成即保留 recoverable 前缀，不把短文件当 committed output。",
+      "required_runtime_seams": [
+        "FAULT_INJECT",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "short-write/partial-write/readback-mismatch adapter",
+      "injection_point": "chunked stream write and readback points",
+      "invariant_to_observe": "loop to complete or controlled failure; no committed output on wrong len/hash",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-007 --scope SIMULATED_FAULT_INJECTION --inject SHORT_WRITE@<point>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-008",
+      "domain": "F",
+      "priority": "P0",
+      "title": "磁盘满或配额耗尽在每个 artifact 提交点 fail-closed",
+      "primary_class": "C",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-008",
+      "current_assessment_execution_status": "BLOCKED",
+      "product_gate_pass": false,
+      "original_invariant": "真实 ENOSPC 或配额耗尽发生在 raw、manifest、locator、receipt、tombstone、journal 或 rename 时，保留原 active 与可恢复前缀。",
+      "required_runtime_seams": [
+        "FAULT_INJECT",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "The formal original assertion cannot be completed by current nonprivileged host; a test-only simulation is not an acceptable substitute for the real gate claim.",
+      "missing_capability": "real isolated filesystem ENOSPC/quota",
+      "command_template": "BLOCKED_UNTIL_REAL_RESOURCE: py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter <bound-future-adapter> --test F-DUR-008 --output <run>/F-DUR-008.json",
+      "expected_artifacts": [
+        "REAL_RESOURCE_PREP_ATTESTATION with exact environment/snapshot/volume/controller identity",
+        "candidate/harness/seed/command/rc",
+        "real OS Win32/errno, filesystem/controller/reparse observations and cleanup",
+        "formal gate result only after real observation; simulated subprobe separately labeled"
+      ],
+      "runnable_real_subprobes": [
+        "synthetic ENOSPC may be SIMULATED_FAULT_INJECTION state-machine evidence only and never REAL_WINDOWS_ENOSPC"
+      ],
+      "unresolved_claims": [
+        "real isolated filesystem ENOSPC/quota"
+      ],
+      "simulation_label": null,
+      "forbidden_substitutes": "mock OSError, tiny ordinary directory, short write or process kill as real disk full",
+      "formal_gate_effect": "BLOCKED/NOT_RUN until real resource; simulator cannot change formal PASS",
+      "supplemental_simulation_only": "B test-only adapter may validate error/control-flow/state machine but cannot prove real ENOSPC"
+    },
+    {
+      "id": "F-DUR-009",
+      "domain": "F",
+      "priority": "P0",
+      "title": "真实子进程在每提交阶段被中断后普通操作 fail-closed、显式恢复正确",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "OS 子进程 barrier 与强杀覆盖每个写、rename、clear 前中后，普通启动或读不自动修复，恢复验证实际 pin 和当前 phase。",
+      "required_runtime_seams": [
+        "PROCESS_KILL",
+        "PROCESS_BARRIER",
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "deterministic crash-cutpoint + real child kill",
+      "injection_point": "before/after each raw/manifest/pending/locator/receipt/tombstone/journal/clear syscall",
+      "invariant_to_observe": "ordinary ops fail-closed; same-actor recovery completes/rollbacks from observed prefix only",
+      "simulation_label": "PROCESS_KILL_RECOVERY",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-009 --scope PROCESS_KILL_RECOVERY --cutpoint <phase>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-010",
+      "domain": "F",
+      "priority": "P0",
+      "title": "rename ambiguity：两个槽都活跃或都不活跃时由 journal 与实际 pins 决断",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-010",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "active-switch 的旧/新槽出现两个、零个、临时项或错误路径时，不用 phase 声明猜测；验证 journal exact raw/pin 和实际对象后只完成或回滚。",
+      "required_runtime_seams": [
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "rename ambiguity/move-result adapter on real temp FS",
+      "injection_point": "rename old/new slot before, during or after ambiguous outcome",
+      "invariant_to_observe": "journal exact pins decide only one committed slot or rollback; no fabricated output",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-010 --scope SIMULATED_FAULT_INJECTION --inject RENAME_AMBIGUITY@<slot>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "F-DUR-011",
+      "domain": "F",
+      "priority": "P0",
+      "title": "真正掉电与存储控制器乱序的 crash-consistency 证据",
+      "primary_class": "C",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-011",
+      "current_assessment_execution_status": "BLOCKED",
+      "product_gate_pass": false,
+      "original_invariant": "从外部隔离电源截断和快照恢复后，已 fsync/rename 的对象保持契约语义且无半文件或丢 pin；进程 kill 不替代掉电。",
+      "required_runtime_seams": [
+        "FAULT_INJECT",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "The formal original assertion cannot be completed by current nonprivileged host; a test-only simulation is not an acceptable substitute for the real gate claim.",
+      "missing_capability": "real hard power cut, cache/volume loss/reorder and physical persistence",
+      "command_template": "BLOCKED_UNTIL_REAL_RESOURCE: py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter <bound-future-adapter> --test F-DUR-011 --output <run>/F-DUR-011.json",
+      "expected_artifacts": [
+        "REAL_RESOURCE_PREP_ATTESTATION with exact environment/snapshot/volume/controller identity",
+        "candidate/harness/seed/command/rc",
+        "real OS Win32/errno, filesystem/controller/reparse observations and cleanup",
+        "formal gate result only after real observation; simulated subprobe separately labeled"
+      ],
+      "runnable_real_subprobes": [
+        "synthetic flush/rename/cutpoints + process kill only validate protocol state machine, never REAL_POWER_LOSS/physical durability"
+      ],
+      "unresolved_claims": [
+        "real hard power cut, cache/volume loss/reorder and physical persistence"
+      ],
+      "simulation_label": null,
+      "forbidden_substitutes": "graceful shutdown, process kill, normal process crash or mocked power flag",
+      "formal_gate_effect": "BLOCKED/NOT_RUN until real resource; simulator cannot change formal PASS",
+      "supplemental_simulation_only": "B test-only adapter may validate error/control-flow/state machine but cannot prove power loss/storage order/physical persistence"
+    },
+    {
+      "id": "F-DUR-012",
+      "domain": "F",
+      "priority": "P0",
+      "title": "未知 fault 或 stage、错 actor/evidence/journal、closed schema、非规范或额外 bytes 都在动作前拒绝",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-012",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "任何 schema extra、缺 required、enum 外阶段、错误 actor/task/root/authorization、错 journal ID 或证据 pin、非 canonical、截断、尾随 byte 都不产生摘要、输出或清槽。",
+      "required_runtime_seams": [
+        "RECOVERY_RESUME",
+        "LEGACY_MIGRATE",
+        "LEGACY_BOOTSTRAP",
+        "FAULT_INJECT"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test F-DUR-012 --output <run>/F-DUR-012.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "F-DUR-013",
+      "domain": "F",
+      "priority": "P0",
+      "title": "显式恢复幂等且不重写已提交 bytes、不按声明阶段制造缺失输出",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-013",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "原 actor 对 exact journal/output pin 重复 resume 返回同一已提交事实且已存在对象字节不变；阶段字符串不是创建权限。",
+      "required_runtime_seams": [
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test F-DUR-013 --output <run>/F-DUR-013.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "F-DUR-014",
+      "domain": "F",
+      "priority": "P1",
+      "title": "同 actor 显式 rollback 保留原 active 与 facts 且无新业务输出",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/F-DUR-014",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "从可回滚阶段，原 actor 只以同一 journal、evidence、root、task 回滚；原 active、raw、facts 字节完整保留，已提交不可修改输出不伪造成新事实。",
+      "required_runtime_seams": [
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "rollback cutpoint adapter + real child kill",
+      "injection_point": "allowed rollback phases after uncommitted next-stage outputs",
+      "invariant_to_observe": "same actor rollback only; original active/raw/facts preserved; final output matrix legal",
+      "simulation_label": "PROCESS_KILL_RECOVERY",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test F-DUR-014 --scope PROCESS_KILL_RECOVERY --cutpoint <rollback-phase>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal committed idempotent rerun observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "G-BOOT-001",
+      "domain": "G",
+      "priority": "P0",
+      "title": "实际 90c IntentStore 六字段 serializer 生成精确 255 字节 fixture",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "冻结六字段经 compact ASCII sorted JSON 加单个 LF 后等于 255 字节和冻结 SHA。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-001 --output <run>/G-BOOT-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-002",
+      "domain": "G",
+      "priority": "P1",
+      "title": "独立 90c serializer 变体与 dev2.0 typed 分离",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "独立生成的 90c bytes 与 dev 2.0 pretty/runtime-style fixture 被严格区分，不靠文件名或猜测版本。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-002 --output <run>/G-BOOT-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-003",
+      "domain": "G",
+      "priority": "P0",
+      "title": "只有 owner 或 task 绑定 QA operator 可显式触发无 K、无 locator、无 quarantine bootstrap",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "缺失 K、无 r1/legacy locator、无 bootstrap quarantine/manifest/receipt/tombstone 且唯一 active 的 virgin legacy 始态才进入保护入口。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-003 --output <run>/G-BOOT-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-004",
+      "domain": "G",
+      "priority": "P0",
+      "title": "startup、list、read、write、auth 更新、只读 recovery 和背景任务绝不自动 bootstrap",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "普通入口见 exact legacy active 只能受控报告或拒绝，不得清槽、建 locator/quarantine、伪造 ref 或替用户选择处置。",
+      "required_runtime_seams": [
+        "INTENT_LIST",
+        "AUTHORIZATION_REGISTER",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-004 --output <run>/G-BOOT-004.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-005",
+      "domain": "G",
+      "priority": "P0",
+      "title": "bootstrap 唯一 registry、唯一路径和原始字节一致，无额外副本",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "按 stored UUID 在允许的 90c active 位置只能找到唯一严格记录；registry 与 raw length/hash 一致，不复制或重新序列化。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-005 --output <run>/G-BOOT-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-006",
+      "domain": "G",
+      "priority": "P0",
+      "title": "重复、歧义、逃逸、篡改、不完整写或错 UUID 均在输出前拒",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "重复 registry、同 UUID 多 active、路径或 root 逃逸、raw tamper、截断 write、错 UUID 或非 regular 文件都不产 bootstrap artifacts。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-006 --output <run>/G-BOOT-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-007",
+      "domain": "G",
+      "priority": "P0",
+      "title": "raw、manifest、journal、locator/receipt、tombstone 均已验证后才清 active",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-007",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "active 清除最后发生；每类 bootstrap 工件都由 exact disk bytes 重算 length/SHA/pin，archive ID 一致且 journal 记录 actor、root、task。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "PROCESS_KILL",
+        "FAULT_INJECT",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "bootstrap write/flush fault adapter",
+      "injection_point": "each bootstrap output before durable pin and before active clear",
+      "invariant_to_observe": "all required persisted outputs verified before clear; active retained on any failure",
+      "simulation_label": "SIMULATED_FAULT_INJECTION",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test G-BOOT-007 --scope SIMULATED_FAULT_INJECTION --inject <stage-fault>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal raw-first/order observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "G-BOOT-008",
+      "domain": "G",
+      "priority": "P0",
+      "title": "bootstrap 各阶段中断保留原 active，显式同 actor resume 完成同一事务",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-008",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "每 phase 中断后 original exact 90c active 保留到安全清除，journal 可恢复；只 same actor 可显式 resume。",
+      "required_runtime_seams": [
+        "PROCESS_KILL",
+        "RECOVERY_RESUME",
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "six-stage cutpoint + real child kill",
+      "injection_point": "BOOTSTRAP_PREPARED/RAW/MANIFEST/LOCATOR_RECEIPT/TOMBSTONE/ACTIVE_CLEAR boundaries",
+      "invariant_to_observe": "same actor resumes exact journal; original active/raw facts retained; wrong actor rejected",
+      "simulation_label": "PROCESS_KILL_RECOVERY",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test G-BOOT-008 --scope PROCESS_KILL_RECOVERY --cutpoint <bootstrap-phase>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [],
+      "unresolved_claims": []
+    },
+    {
+      "id": "G-BOOT-009",
+      "domain": "G",
+      "priority": "P0",
+      "title": "同 actor 显式幂等重跑或回滚不双处置、不丢 facts、不静默恢复",
+      "primary_class": "B",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-009",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "重复 resume 返回同一 committed disposition；允许 rollback 时原 active/raw facts 保持，不产生第二 receipt、tombstone、archive ID 或自动续跑。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "LEGACY_BOOTSTRAP",
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Normal portions may be A, but the essential failure/crash guarantee needs a deterministic test-only fault/cutpoint and (where applicable) real forced child kill.",
+      "missing_capability": "Owner-approved test-only composition seam and adapter not yet implemented in independent future runtime; ordinary production entry must not expose injection.",
+      "fault_primitive": "bootstrap cutpoint + explicit rerun/rollback driver",
+      "injection_point": "committed rerun and each rollback-allowed partial phase",
+      "invariant_to_observe": "one receipt/tombstone/archive ID; original active/facts on rollback; no auto resume",
+      "simulation_label": "PROCESS_KILL_RECOVERY",
+      "formal_gate_effect": "SUPPLEMENTAL_ONLY; never labeled REAL_WINDOWS_ENOSPC, REAL_POWER_LOSS or real durability",
+      "command_template": "PLANNED_NOT_IMPLEMENTED: fault-harness --test G-BOOT-009 --scope PROCESS_KILL_RECOVERY --cutpoint <bootstrap-phase>",
+      "expected_artifacts": [
+        "harness/candidate/test-adapter hashes and TEST_ONLY build label",
+        "command/seed/rc + sanitized JSON",
+        "ordered fault/cutpoint sequence and injected error code/return",
+        "real child PID/signal/returncode when kill is used",
+        "pre-fault/post-fault file length/SHA/pins and journal/log state",
+        "explicit recovery/resume/rollback outcome and no-fabrication checks"
+      ],
+      "runnable_real_subprobes": [
+        "normal committed idempotent rerun observation under A"
+      ],
+      "unresolved_claims": []
+    },
+    {
+      "id": "G-BOOT-010",
+      "domain": "G",
+      "priority": "P0",
+      "title": "有效 K 加 verified commitment 时禁止 bootstrap，改走显式 authorized migration",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-010",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "只要 effective valid exact-32 K 与 matching commitment 存在，bootstrap 必须拒；migration 仍需明确授权、备份证据和信任消费。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "LEGACY_MIGRATE",
+        "TRUST_CONSUME"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-010 --output <run>/G-BOOT-010.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-011",
+      "domain": "G",
+      "priority": "P0",
+      "title": "K 状态未知、commitment 不完整、已有 keyed footprint 或 bootstrap artifacts 时拒绝",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-011",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "仅明确无 footprint 的 key-absent 状态可 key-free；corrupt/ambig K、仅 commitment、r1/legacy locator/quarantine 或既有 bootstrap output 都非 virgin。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-011 --output <run>/G-BOOT-011.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "G-BOOT-012",
+      "domain": "G",
+      "priority": "P0",
+      "title": "legacy weak/generic display 不提升，公开 receipt、tombstone 与 history 保持 canonical-free",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/G-BOOT-012",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "bootstrap 只作 key-free local disposition：公开 receipt ref=null、无 trusted original_device，canonical、raw digest、len、path 留在 ACL 内部。",
+      "required_runtime_seams": [
+        "LEGACY_BOOTSTRAP",
+        "LOCAL_DISPOSE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test G-BOOT-012 --output <run>/G-BOOT-012.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "缺 K 的本地 dispose 只按 stored UUID/ref 与确认提交，不依赖 raw serial、transport 或新 K",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "已 arm 或迁移的 local disposition 不需要 K、commitment、transport 或 raw serial 重导；不创建新 key 或 ref、不写 r1 audit、不伪造 identity。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-001 --output <run>/H-MIG-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-002",
+      "domain": "H",
+      "priority": "P1",
+      "title": "local dispose 无确认、错 UUID/ref 或弱 author 均不得扩张授权",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "dispose 是纯本地处置，不使 auth 复活或延期，不读目标；显式确认必需，UUID 或 ref 不符不能处置另一记录。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-002 --output <run>/H-MIG-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-003",
+      "domain": "H",
+      "priority": "P0",
+      "title": "有效 K 的显式 authorized migration 保留 90c 六事实并按 absence schema 投影",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "真实 90c armed 或 dispatched 得 r1 pending 时 operation、intent_id、phase、created_at、origin schema 与 stored canonical 的输入语义完整，缺失字段按明确 absence 投影。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-003 --output <run>/H-MIG-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-004",
+      "domain": "H",
+      "priority": "P0",
+      "title": "dev 2.0 typed migration 单独保留原 fields、dispatch、verification 与时间",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-004",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "显式版本化迁移保留 14 字段 derived facts、original_pending provenance 与原 time、phase、verification，不改写历史或伪装 90c。",
+      "required_runtime_seams": [
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-004 --output <run>/H-MIG-004.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-005",
+      "domain": "H",
+      "priority": "P0",
+      "title": "迁移结果没有 new arm/write 授权，也不 promote 弱 display",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-005",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "即使迁移出了 nonnull ref 与新 pending，也不从 legacy display 提升 trusted metadata，不重复 Popen。",
+      "required_runtime_seams": [
+        "INTENT_ARM",
+        "INTENT_WRITE",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-005 --output <run>/H-MIG-005.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-MIG-006",
+      "domain": "H",
+      "priority": "P0",
+      "title": "pre-r1 proof、backup evidence、authorization、configured anchors 在输出前全 closed 校验",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-MIG-006",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "proof、backup、auth 须 full closed schema 和 anchor registry、siblings、actor、root、task、source、time 全部匹配；错误不产摘要、acceptance 或输出。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "KEY_PROVISION",
+        "LEGACY_MIGRATE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-MIG-006 --output <run>/H-MIG-006.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-TIME-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "RFC3339 只接受 1 到 6 位小数、Z/z 或合法 offset 和真实日期",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-TIME-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "所有 time 字段和 schema date-time 使用同一 profile；无小数表示零微秒，不截断，日期、时间和 offset 结构合法。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-TIME-001 --output <run>/H-TIME-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-TIME-002",
+      "domain": "H",
+      "priority": "P0",
+      "title": "UTC year 0001 与 9999 边界及合法 offset 的归一化溢出受控",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-TIME-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "合法字典时间偏移归一后若越出 UTC [0001-01-01T00:00:00Z, 9999-12-31T23:59:59.999999Z]，统一受控拒绝，不泄漏 OverflowError 或改输入。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-TIME-002 --output <run>/H-TIME-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-TIME-003",
+      "domain": "H",
+      "priority": "P0",
+      "title": "跨记录按 UTC 精确微秒 instant 比较，raw 与 pins 保持原 spelling",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-TIME-003",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "journal 与 proof、backup evidence、consumption、pending、audit 的 equal 或 order 基于精确微秒 UTC，不按字符串；原始 offset 与 time 文本不归一改写。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-TIME-003 --output <run>/H-TIME-003.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-CONS-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "configured registry 全 sibling 合法、unique，consumption 只接受精确 subject raw bytes",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-CONS-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "除选中 anchor，registry 所有 sibling 均为闭 schema、UUID 唯一、绑定摘要非零、window 与 actor/source/task 合法；fresh consumption 的 subject raw 由调用方显式提供并精确核 length/SHA。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "LEGACY_MIGRATE",
+        "KEY_PROVISION",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-CONS-001 --output <run>/H-CONS-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-CONS-002",
+      "domain": "H",
+      "priority": "P0",
+      "title": "append-only consumption 同 journal 精确幂等，跨 journal、回滚或错 actor 重放拒绝",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-CONS-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "消费账本只追加，不在回滚删除或释放已消费 proof；相同 journal 的 closed 已存记录仅可精确幂等返回，不同 journal/actor/root/anchor 或伪造 subject 不可重放。",
+      "required_runtime_seams": [
+        "TRUST_CONSUME",
+        "RECOVERY_ROLLBACK",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-CONS-002 --output <run>/H-CONS-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-PUB-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "public receipt、audit 和 history canonical-free；raw SHA、len、path 仅 ACL 内部",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-PUB-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "公开 r1 disposition 只带 ref、opaque fact IDs、safe facts、不可变 redacted original_pending 与正确 snapshot digest；legacy public receipt 的 ref=null，raw SHA、len、原始或 manifest/journal 路径不得公开。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "INTENT_LIST",
+        "PROCESS_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-PUB-001 --output <run>/H-PUB-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-CLEAN-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "cleanup tombstone、history、locator phase 到 output 矩阵穷举且 tombstone-only 不接受",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-CLEAN-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "对每个 phase 观测四元组 pending、locator、history count、tombstone count 精确落在冻结 allowed 集合；ROLLBACK_REQUIRED 不可 tombstone-only，r1/legacy/bootstrap cross-product 合法。",
+      "required_runtime_seams": [
+        "LOCAL_DISPOSE",
+        "RECOVERY_RESUME",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-CLEAN-001 --output <run>/H-CLEAN-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-CLEAN-002",
+      "domain": "H",
+      "priority": "P0",
+      "title": "cleanup recovery 验证 exact history/tombstone/locator/manifest/journal raw pins 后才动作",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-CLEAN-002",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "cleanup recovery 收到实际磁盘 raw bytes，重算 len/SHA/pin、closed schema 和跨记录关系；不得把 parsed dict reserialize 成证据，未知 variant、额外或丢失 bytes fail-closed。",
+      "required_runtime_seams": [
+        "RECOVERY_RESUME",
+        "RECOVERY_ROLLBACK",
+        "LOCAL_DISPOSE",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-CLEAN-002 --output <run>/H-CLEAN-002.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    },
+    {
+      "id": "H-KEY-001",
+      "domain": "H",
+      "priority": "P0",
+      "title": "r1 无自动 rotation，备份恢复保持 key/commitment/ref 与历史连续",
+      "primary_class": "A",
+      "source_matrix_ref": "qa/m7_v21/matrix.json#/cases/H-KEY-001",
+      "current_assessment_execution_status": "NOT_RUN",
+      "product_gate_pass": false,
+      "original_invariant": "r1 不旋转或原地替换 key；完整 backup restore 原 key 与 commitment 对时既有 ref、pending、history、audit、index、ledger 保持连续且不自动改密。",
+      "required_runtime_seams": [
+        "BACKUP_RESTORE",
+        "IDENTITY_DERIVE",
+        "INTENT_LIST",
+        "FILESYSTEM_OBSERVE"
+      ],
+      "classification_reason": "Current nonprivileged admin38 process can execute the real assertion on QA-owned synthetic temp root/real Windows process without admin, hypervisor or synthetic storage faults; requires exact future runtime public entry from original matrix.",
+      "missing_capability": null,
+      "command_template": "py -3.14 -B -m qa.m7_v21.harness --mode runtime --candidate-root <exact-future-archive-root> --candidate-sha <future40> --candidate-tree <future40> --temp-root <authorized-QA-temp> --adapter qa.m7_v21.adapters.<bound>:create --test H-KEY-001 --output <run>/H-KEY-001.json",
+      "expected_artifacts": [
+        "candidate/harness SHA and seed",
+        "harness exit_code summary + sanitized JSON result",
+        "real temp-root file inventory and pre/post length/SHA pins",
+        "expected exit/reason/status or fixed rejection",
+        "no secret/canonical/host path leak"
+      ],
+      "runnable_real_subprobes": [
+        "whole original assertion under future exact runtime"
+      ],
+      "unresolved_claims": [],
+      "simulation_label": null
+    }
+  ]
+}
