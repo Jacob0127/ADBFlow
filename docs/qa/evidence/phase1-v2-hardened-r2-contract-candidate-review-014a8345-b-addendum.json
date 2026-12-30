@@ -1,0 +1,15 @@
+{
+  "review_id": "QA-ADBFLOW-014A8345-B-ADDENDUM",
+  "decision": "HOLD_CORRECTIONS_REQUIRED",
+  "supersedes_prior_final_acceptance": true,
+  "candidate": "014a8345a8fc67d5907b2267e940031b0ab56a8f",
+  "qa_base_head": "99700a6426c1d6c34a71058876774b7527b02ed8",
+  "confirmed": {
+    "B-1": "source only checks old_observed is None; architect direct first two rollback cuts accept old_observed=observed same object while contract says separate immutable original",
+    "B-2": "acceptance_result catches Exception only and UTF-8 encode is outside try; hostile KeyboardInterrupt repr and isolated-surrogate encode exception escape",
+    "B-3": "negative_exception_observation matches type(exc).__name__; forged class named TypeError accepted as exact builtin; ContractError subclass can spoof name"
+  },
+  "positive_retained": ["R-1 closed key sets", "H-1/H-2/M-1/F1-R core", "archives", "projection4ec581", "strict1297", "85", "ten-version histories"],
+  "coverage": "41/4/7 requires rederive after B fixes. Four runtime gaps/seven BLOCKED not closed; cfc41P/45F/7B no runtime inheritance.",
+  "remaining": "Enforce object identity separation or narrow contract honestly; make acceptance repr/encode BaseException-safe and exact builtin/ContractError type identity; rerun helpers/new candidate then real runtime93."
+}
