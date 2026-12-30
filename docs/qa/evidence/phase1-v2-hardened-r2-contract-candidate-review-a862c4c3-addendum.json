@@ -1,0 +1,12 @@
+{
+  "review_id": "QA-ADBFLOW-A862C4C3-ADDENDUM",
+  "decision": "ACCEPT_UNSIGNED_STATIC_CONTENT_AND_CORRECTED_ARCHIVE_EVIDENCE_FOR_ARCHITECT_SIGN_FREEZE",
+  "supersedes_hold": "Prior ZIP provenance HOLD withdrawn.",
+  "candidate": {"commit": "a862c4c3638819d151955b5602e58e1e7e220066", "tree": "7e05fc4627e9fd5c01871b14600159db3b91e46c", "parent": "0150f6c68bdf192357c8c71ef7b5759069b9d051", "signature": "N", "contract_object_changed": false},
+  "qa_parent_head": "bb365c21f2176bd02905dd7ea57db9af8d03eedb",
+  "archives": {"zip": {"bytes": 664383, "sha256": "e31dd7d318f3435b80dff3d6af68521afa1f92b7692dd2aedc39ed95f3f14c06", "delivery_matches_qa_two_runs": true}, "prefixed_tar": "256604f1b725f509b3a5c7b0ad8f86673cf7799d5b2b951c73ab9493b6b4df3b", "raw_tar": "c02a4b421350aa2d0d3d6a7d3abafd842bf12262a75edb6417361024be559939"},
+  "zip_audit": {"entries": 83, "regular_files": 73, "dirs": 10, "crc_failures": 0, "duplicates": 0, "encrypted": 0, "prefix_ok": true, "delivery_supplement": "unsafe/symlink0 and payload diff0 vs prefixed tar/Git blobs"},
+  "reruns": {"projection": "102/589943/5459f4ed03ee8c526b61ee0dcf132631f866a3a1003ecb473f5e04c2e379a16b", "renderer": "rc0", "validator": "rc0/14-46-230-142/v1 LF/markdown", "strict_selftest": "rc0/1269 unique PASS on exact same-content QA ZIP/TAR extraction", "name_digest": "b67badf9bf4b52f5fe3102cc86384fdc739f33faa43d9ba924f3e01a438d3702", "prefix_count": 337, "run_level": 932, "this_turn_zip_extract_1269_rerun": "NOT_REPEATED_same_ZIP_hash_points_to_prior_QA_run"},
+  "corrected_evidence": ["delivery ZIP replaced with Git built-in archive output", "delivery-evidence/report/archive-verification/member manifest/correction report updated", "old custom Python ZIP hash755... no longer delivered", "correction report records prior error and no contract commit change"],
+  "boundary": "Unsigned technical content acceptable for architect sign/freeze; 4 CONTRACT_GAP and7 runtime-only unchanged; no authority/product/runtime/Windows/OS PASS; QA new freeze review and new runtime SHA real fake-root93 plus resources still required."
+}
