@@ -4717,5 +4717,37 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_architecture_modified": false,
     "push": false
+  },
+  "item268_stage5g_58b9b2bc_preliminary": {
+    "qa_item": 268,
+    "status": "PRELIMINARY_ABI_ONLY_NOT_READY_OBSERVATION_RESIDUAL_OPEN",
+    "candidate_commit": "58b9b2bc0d73a04f4c5aedae24003790894b2496",
+    "candidate_tree": "cb31d391a67dee4a8c2d3fc32626496281b65708",
+    "parent": "adefb768af030fe419af85f9df587c78cdd3b5c7",
+    "manifest_sha256": "3ef249536d7939d8391143b48d19d7f514433dfea97a657092bbbee9df371b1d",
+    "gate_qa_head": "d39931f5ce373c284e68a084d794b9bd18156f29",
+    "gate_record": "docs/qa/m7-v21/evidence/item268-stage5g-58b9b2b-preflight.json",
+    "gate_record_sha256": "dceaf37337ac2225e99fac352bc81404569b710a8267013c08c48ef5b25281ff",
+    "gate_status": "PRELIMINARY_ABI_ONLY",
+    "readiness": "NOT_READY",
+    "adapter": "NOT_BOUND",
+    "actor": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "blocker_status": {
+      "actor_fixture_and_caller_override": "CLOSED",
+      "deployment_loader_and_monkeypatch": "CLOSED",
+      "transport_and_service_injection": "CLOSED",
+      "internal_only_and_protected_surface": "CLOSED",
+      "observation_readonly_and_closed_contract": "OPEN",
+      "helper_wheel_diff_check": "CLOSED"
+    },
+    "residual_ids": ["ITEM268-OBS-01", "ITEM268-OBS-02"],
+    "evidence": "docs/qa/m7-v21/evidence/item268-stage5g-independent-audit.json",
+    "evidence_sha256": "605d3b4859559f3a37d720a23593829b700aa5952d34caa030b9c61ae68039cc",
+    "report": "docs/qa/m7-v21/runtime-preliminary-abi-58b9b2bc-report.md",
+    "status_file": "qa/m7_v21/item268_stage5g_status.json",
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "runtime_executed": false,
+    "candidate_or_freeze_or_arch_modified": false,
+    "push": false
   }
 }

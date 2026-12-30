@@ -1,0 +1,568 @@
+{
+  "adapter_written": false,
+  "archives": {
+    "git_zip": {
+      "bad_or_noncanonical": [],
+      "crc_testzip": null,
+      "encrypted": false,
+      "matches_manifest": true,
+      "official_bytes": 888043,
+      "official_sha256": "025be8c1043e49b6356f3c0987298c8725fa76763ce06924cb513bf4e31b3df5",
+      "rebuilt_bytes": 888043,
+      "rebuilt_sha256": "025be8c1043e49b6356f3c0987298c8725fa76763ce06924cb513bf4e31b3df5",
+      "regular_files": 104
+    },
+    "prefixed_tar": {
+      "all_members": 116,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4208640,
+      "official_sha256": "989f0e9ef17c32b2233ceccb2400e7afccf8d93ddc30ea18dbe5a2d6a0e43adc",
+      "rebuilt_bytes": 4208640,
+      "rebuilt_sha256": "989f0e9ef17c32b2233ceccb2400e7afccf8d93ddc30ea18dbe5a2d6a0e43adc",
+      "regular_files": 104
+    },
+    "raw_tar": {
+      "all_members": 115,
+      "bad_or_noncanonical": [],
+      "matches_manifest": true,
+      "official_bytes": 4208640,
+      "official_sha256": "bb16a1798acb4488806b72cd82f44308d6ac1119a72d96c148e3d712220fe66e",
+      "rebuilt_bytes": 4208640,
+      "rebuilt_sha256": "bb16a1798acb4488806b72cd82f44308d6ac1119a72d96c148e3d712220fe66e",
+      "regular_files": 104
+    }
+  },
+  "blocker_status": {
+    "actor_fixture_and_caller_override": "CLOSED",
+    "deployment_loader_and_monkeypatch": "CLOSED",
+    "helper_wheel_diff_check": "CLOSED",
+    "internal_only_and_protected_surface": "CLOSED",
+    "observation_readonly_and_closed_contract": "OPEN",
+    "transport_and_service_injection": "CLOSED"
+  },
+  "candidate": {
+    "branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "commit": "58b9b2bc0d73a04f4c5aedae24003790894b2496",
+    "parent": "adefb768af030fe419af85f9df587c78cdd3b5c7",
+    "tree": "cb31d391a67dee4a8c2d3fc32626496281b65708"
+  },
+  "candidate_modified": false,
+  "counts": {
+    "A74_BLOCKED": 0,
+    "A74_FAIL": 0,
+    "A74_NOT_RUN": 74,
+    "A74_PASS": 0,
+    "B14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "C5": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "executed": 0,
+    "formal_signoff": "PENDING_NOT_SIGNED",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "git": {
+    "adef_is_ancestor": true,
+    "diff_check_adef_rc": 0,
+    "diff_check_freeze_rc": 0,
+    "diff_stat_adef": "23 files changed, 2031 insertions(+), 621 deletions(-)",
+    "diff_stat_freeze": "41 files changed, 15248 insertions(+), 485 deletions(-)",
+    "freeze_is_ancestor": true,
+    "observed_branch": "Xiaowei/adbflow-v22-r2-runtime-6dea",
+    "observed_commit": "58b9b2bc0d73a04f4c5aedae24003790894b2496",
+    "observed_parents": [
+      "adefb768af030fe419af85f9df587c78cdd3b5c7"
+    ],
+    "observed_tree": "cb31d391a67dee4a8c2d3fc32626496281b65708",
+    "rejected_cfc_is_ancestor": false,
+    "rejected_parent_is_audit_only_ancestor": true,
+    "worktree_clean": true
+  },
+  "handoff": {
+    "bytes": 2425,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5g-evidence\\STAGE5G-HANDOFF.md",
+    "sha256": "0c73a88eb460a9dfd94d3773d09111199f3a011c31ae39b19621d518adf2034b"
+  },
+  "import_closure": {
+    "all_equal": true,
+    "rows": [
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__init__.py",
+        "module": "adbflow",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/__main__.py",
+        "module": "adbflow.__main__",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/auth.py",
+        "module": "adbflow.auth",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/certified.py",
+        "module": "adbflow.certified",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/cli.py",
+        "module": "adbflow.cli",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/clock.py",
+        "module": "adbflow.clock",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/contracts.py",
+        "module": "adbflow.contracts",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/intents.py",
+        "module": "adbflow.intents",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/locking.py",
+        "module": "adbflow.locking",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7.py",
+        "module": "adbflow.m7",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_actor.py",
+        "module": "adbflow.m7_actor",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_bootstrap.py",
+        "module": "adbflow.m7_bootstrap",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_consumption_r2.py",
+        "module": "adbflow.m7_consumption_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_deployment.py",
+        "module": "adbflow.m7_deployment",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_fact_index.py",
+        "module": "adbflow.m7_fact_index",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_legacy.py",
+        "module": "adbflow.m7_legacy",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration.py",
+        "module": "adbflow.m7_migration",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_migration_r2.py",
+        "module": "adbflow.m7_migration_r2",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_native.py",
+        "module": "adbflow.m7_native",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_observation.py",
+        "module": "adbflow.m7_observation",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_provision.py",
+        "module": "adbflow.m7_provision",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_revisions.py",
+        "module": "adbflow.m7_revisions",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/m7_trust.py",
+        "module": "adbflow.m7_trust",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/parsers.py",
+        "module": "adbflow.parsers",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/redaction.py",
+        "module": "adbflow.redaction",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_contract.py",
+        "module": "adbflow.runtime_contract",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/runtime_schema.py",
+        "module": "adbflow.runtime_schema",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/state.py",
+        "module": "adbflow.state",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/transport.py",
+        "module": "adbflow.transport",
+        "wheel_matches_manifest": true
+      },
+      {
+        "git_matches_manifest": true,
+        "git_matches_wheel": true,
+        "member": "adbflow/workflow.py",
+        "module": "adbflow.workflow",
+        "wheel_matches_manifest": true
+      }
+    ]
+  },
+  "kind": "QA_M7_V21_ITEM268_STAGE5G_PRELIMINARY_AUDIT",
+  "manifest": {
+    "bytes": 114087,
+    "path": "C:\\Users\\admin38\\.orca\\bots\\workflow-automation-lead\\reports\\item177-runtime-6dea-stage5g-evidence\\stage1-production-abi\\stage1-tentative-manifest.json",
+    "sha256": "3ef249536d7939d8391143b48d19d7f514433dfea97a657092bbbee9df371b1d",
+    "validate_manifest_errors": []
+  },
+  "member_hashes": {
+    "archive_member_sets_equal": true,
+    "bad_rows": [],
+    "bytes": 29315,
+    "rows": 104,
+    "sha256": "878d865d02f20657b32f11612b4898854256199cb4010136f67fd6a41469b75a",
+    "unique": true
+  },
+  "protected": {
+    "all_equal": true,
+    "count": 55,
+    "mismatches": []
+  },
+  "qa_gate": {
+    "a74_execution_allowed": false,
+    "actor_enrollment_status": "NOT_ENROLLED_STAGE1_PRELIMINARY",
+    "adapter_binding": "NOT_BOUND",
+    "checks": [
+      {
+        "id": "FREEZE_OBJECT_AND_TAG_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "CANDIDATE_IDENTITY_BRANCH_CLEAN",
+        "status": "PASS"
+      },
+      {
+        "id": "ANCESTRY_AND_NO_CFC_ABSORPTION",
+        "status": "PASS"
+      },
+      {
+        "id": "FROZEN_BLOB_IDENTITY",
+        "status": "PASS"
+      },
+      {
+        "id": "DELTA_FILE_LIST_AND_DIFF",
+        "status": "PASS"
+      },
+      {
+        "id": "ARCHIVE_REPRODUCTION_TAR_ZIP",
+        "status": "PASS"
+      },
+      {
+        "id": "MEMBER_HASHES_AND_SAFE_UNPACK",
+        "status": "PASS"
+      },
+      {
+        "id": "ABI_SIGNATURE_AND_ENTRY_SURFACE",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "PRODUCTION_INJECTION_BOUNDARY_AND_NO_B_C_ENTRY",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "QA_ADAPTER_BINDING",
+        "status": "BLOCKED"
+      },
+      {
+        "id": "A74_NOT_RUN_AT_PREFLIGHT",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL_EVIDENCE_AND_TEST_ONLY_IMPORT_EXCLUSION",
+        "status": "NOT_RUN"
+      }
+    ],
+    "contained": true,
+    "current_a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0
+    },
+    "disjoint": true,
+    "execution_ready": false,
+    "qa_head": "d39931f5ce373c284e68a084d794b9bd18156f29",
+    "readiness_status": "NOT_READY",
+    "record_bytes": 8167,
+    "record_path": "C:\\Users\\admin38\\orca\\workspaces\\AdbFlow\\adbflow-v21-runtime-qa-178\\docs\\qa\\m7-v21\\evidence\\item268-stage5g-58b9b2b-preflight.json",
+    "record_sha256": "dceaf37337ac2225e99fac352bc81404569b710a8267013c08c48ef5b25281ff",
+    "runtime_execution_performed": false,
+    "status": "PRELIMINARY_ABI_ONLY"
+  },
+  "recorded_date": "2026-12-30",
+  "residual_findings": [
+    {
+      "action": "Extract a genuinely read-only reconstruction/read path that cannot reach prepare/write branches, or remove the query entry from protected ABI until isolated.",
+      "evidence": "src/adbflow/m7_migration_r2.py:936-...; AST direct forbidden call self._reconstruct",
+      "finding": "AuthorizedLegacyMigrationR2.inspect_state directly calls self._reconstruct(read_only=True); the task prohibits inspect_state from calling _reconstruct even with a read-only branch.",
+      "id": "ITEM268-OBS-01",
+      "severity": "P0_STAGE1_ABI_RESIDUAL"
+    },
+    {
+      "action": "Add exact closed observation-contract/schema fields for OS open flags, no-follow, post-kill ordering and missing/partial behavior.",
+      "evidence": "m7_observation.schema.json x-adbflow-observation-contract; token scan O_RDONLY/no-follow/after-kill ordering absent",
+      "finding": "m7_observation.schema.json declares read-only roles/forbidden side effects/redaction but lacks explicit O_RDONLY/no-follow open flags and after-kill ordering fields required by the Stage5g checklist.",
+      "id": "ITEM268-OBS-02",
+      "severity": "P0_STAGE1_ABI_RESIDUAL"
+    }
+  ],
+  "runtime_executed": false,
+  "schema_version": "1.0",
+  "scope": "QA_READ_ONLY_STATIC_AND_GATE_NO_RUNTIME",
+  "static_ast": {
+    "actor_fixture_only_hits": [],
+    "actor_has_ActorMaterial": false,
+    "actor_init": "self, state: SecureStateRoot",
+    "bootstrap_inspect_calls": [
+      "BootstrapError",
+      "artifacts['source_ref'].rsplit",
+      "canonical_v1_bytes",
+      "hashlib.sha256",
+      "hashlib.sha256(canonical_v1_bytes(previous_pin)).hexdigest",
+      "hashlib.sha256(observed_raw).hexdigest",
+      "len",
+      "range",
+      "ref.rsplit",
+      "self._artifacts",
+      "self._bootstrap_journal",
+      "self._context",
+      "self._evidence",
+      "self._locate_raw",
+      "self._observation_pins",
+      "self._revisions.latest_revision",
+      "self._revisions.load",
+      "self._state.read_bytes",
+      "validate_bootstrap_observation"
+    ],
+    "bootstrap_inspect_forbidden_calls": [],
+    "compiled_dataclass_decorators": [
+      "dataclass(frozen=True, slots=True)"
+    ],
+    "deployment_functions": [
+      "compiled_config_root",
+      "_read_fixed_registry_raw",
+      "load_compiled_deployment"
+    ],
+    "loader_signature": "",
+    "migration_inspect_calls": [
+      "InstallationIdentity",
+      "MigrationError",
+      "canonical_v1_bytes",
+      "hashlib.sha256",
+      "hashlib.sha256(canonical_v1_bytes(previous_pin)).hexdigest",
+      "hashlib.sha256(consumption_raw_observed).hexdigest",
+      "hashlib.sha256(observed_raw).hexdigest",
+      "identity.require_verified_key",
+      "len",
+      "ref.rsplit",
+      "refs.items",
+      "self._consumption.read_consumption",
+      "self._contexts",
+      "self._migration_journal",
+      "self._observation_pins",
+      "self._raw_for_role",
+      "self._reconstruct",
+      "self._refs",
+      "self._revisions.load",
+      "self._state.read_bytes",
+      "self._verify_journal_chain",
+      "validate_migration_observation"
+    ],
+    "migration_inspect_forbidden_calls": [
+      "self._reconstruct"
+    ],
+    "mutable_CONFIG_ROOT_assignment": false,
+    "observation_contract": {
+      "external_read_only_path": {
+        "allowed_inputs": [
+          "intent_id",
+          "now"
+        ],
+        "forbidden_inputs": [
+          "path",
+          "state_root",
+          "actor",
+          "task",
+          "anchor",
+          "registry",
+          "authorization",
+          "lock",
+          "callback"
+        ],
+        "forbidden_side_effects": [
+          "lock_acquire",
+          "file_create",
+          "file_write",
+          "file_rename",
+          "file_delete",
+          "journal_append",
+          "repair",
+          "auto_recovery",
+          "subprocess"
+        ],
+        "missing_state": "FAIL_CLOSED_WITHOUT_CREATE_OR_REPAIR",
+        "redaction": [
+          "no raw K",
+          "no private output_ref path",
+          "no device_ref"
+        ],
+        "result_validation": "validate against one closed oneOf branch; extra keys are forbidden"
+      },
+      "roles": {
+        "EXTERNAL_OS_OBSERVER": "May observe OS process/ACL/handle facts outside the candidate but must not alter protected state to make observation succeed.",
+        "QA_STAGE3_READ_ONLY_OBSERVER": "May snapshot the disposable root before and after the query, compare path/type/mode/size/SHA-256 trees and validate the returned DTO; it is never a write/repair/recovery capability.",
+        "QUERY_CALLER": "May call only inspect_state(intent_id, *, now) on a QA-owned disposable state root through the declared Python ABI; no path, authority, lock or callback input."
+      },
+      "schema_version": "1.0"
+    },
+    "observer_methods": [
+      "__init__",
+      "_migration_entry",
+      "inspect_state"
+    ],
+    "schema_contract_flags": {
+      "O_RDONLY": false,
+      "after-kill": false,
+      "after_kill": false,
+      "no-follow": false,
+      "ordering": false
+    },
+    "service_init": "self, *, clock: Clock, state_root: SecureStateRoot, certified: CertifiedMatrix, cancel: CancelToken",
+    "service_init_calls": [
+      "AuthorizationStore",
+      "CanonicalLockManager",
+      "InstallationIdentity",
+      "IntentStore",
+      "fixed_diagnostics",
+      "production_transport"
+    ],
+    "transport_attribute_writes_to_pin_fields": [],
+    "transport_immutable_setattr": true,
+    "transport_init": "self, *, clock: Clock | None=None",
+    "transport_properties": [
+      "_clock",
+      "_program",
+      "_leading_args",
+      "_required_hash"
+    ],
+    "transport_slots": [
+      "__clock"
+    ]
+  },
+  "wheel": {
+    "bytes": 331613,
+    "crc_testzip": null,
+    "encrypted": false,
+    "extra_py": [],
+    "manifest_match": true,
+    "member_count": 38,
+    "observation_schema_present": true,
+    "production_files_missing": [],
+    "sha256": "6c4e69914aae61a21e0c38a0a861bf45acf1be6a960d27a8f81e4cbe95d061af",
+    "test_or_helper_members": [],
+    "unsafe_members": []
+  }
+}

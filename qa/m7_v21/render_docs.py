@@ -61,6 +61,13 @@ def main() -> int:
             if isinstance(matrix.get("item267_r3_akey011_v03_review"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item268 | Stage5g 58b9b2bc={code(matrix['item268_stage5g_58b9b2bc_preliminary']['status'])}; gate={code(matrix['item268_stage5g_58b9b2bc_preliminary']['gate_status'])}; adapter={code(matrix['item268_stage5g_58b9b2bc_preliminary']['adapter'])}; A74=0/0/74/0; open observation residuals={len(matrix['item268_stage5g_58b9b2bc_preliminary']['residual_ids'])} |",
+            ]
+            if isinstance(matrix.get("item268_stage5g_58b9b2bc_preliminary"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",
