@@ -1,0 +1,11 @@
+{
+  "review_id": "QA-ADBFLOW-9D6C0F3",
+  "decision": "UNSIGNED_TECHNICAL_CONTENT_ACCEPTABLE_FOR_ARCHITECT_SIGN_FREEZE_WITH_RUNTIME_OBLIGATIONS",
+  "candidate": {"commit": "9d6c0f3fa1efccbda4a6e53270e06fddb8864a0c", "tree": "e30b74fce4fdc619346852ed10bc50a7e75584f1", "parent": "a862c4c3638819d151955b5602e58e1e7e220066", "signature": "N", "unsigned": true},
+  "qa_base_head": "418e9d270efc50ff23a8be986332ff04b7366627",
+  "archives": {"prefixed_tar": [3297280, "5a2acd81655acd22579a26828ccc10949451f21d16bae15cc7d1333100015960"], "raw_tar": [3297280, "7f2401f30da04f5bf8e1dc1ddef9cda4fd37cf7c2a07fa5e994528a911ee72ae"], "git_zip": [668915, "5e2272527cba8b095826ea169d751cb9bdef3b7394eff17a87664b9a06ddc007"], "prefix": "adbflow-v2.2-r2-9d6c0f3fa1ef/", "v1": "46858/3b1577f5a18af7b5f3547b8340ff1aa047a0224f8a79bbe515c0713775a3e47e"},
+  "runs": {"renderer": "rc0", "validator": "rc0/projection925cc1174814e249678035f76c6ea82a31fed241f2c0194679a85f1f67052f48/14-46-230-142/v1 LF/markdown", "selftest": "rc0/1287 PASS", "offline85": "NOT_RUN", "timing": "NOT_INSTRUMENTED"},
+  "stdout": {"rows": 1287, "unique": 1287, "empty_expected": 0, "expected_missing": 0, "NO_EXCEPTION": 0, "UNEXPECTED": 0, "REJECTED_BAD_ACCEPT": 0, "individually_prefixed": 355, "run_level": 932, "digest": "3877505e509bbbf80fd42cb3b48a27bab844bf2f343f61809bcae71cac6effe5", "sets": {"b966": [957, 14, 330], "f0f": [881, 80, 406], "5b65": [845, 15, 442], "99d": [1074, 19, 213], "0150": [1242, 0, 45]}, "a862": "worker1268+19/absent1 not independently completed"},
+  "findings": {"H-1": "PASS static 18-field immediate previous plan binding", "H-2": "PASS static unconditional CREATE rollback cuts", "M-1": "PASS static phase-exact output role map", "F1-R": "PASS exact PASS sink/helper regressions; parent0150 strict1240/1242", "coverage": "41 COVERED_STATIC/4 GAP/7 RUNTIME with A-KEY-010 restored after H-1 direct negatives", "gaps": ["H-MIG-006", "H-CONS-001", "E-LOCK-008", "F-DUR-013"]},
+  "boundary": "Accept unsigned technical content for architect sign/freeze; not authority/product/runtime/Windows/OS PASS. QA must review new frozen object; new runtime SHA real fake-root93/resources/e2e G1/G2/product/device/API37 remain frozen pending."
+}
