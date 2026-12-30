@@ -13688,10 +13688,12 @@
     "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
     "candidate_iteration": "r2-contract-candidate-unsigned",
     "metadata_only_freeze_commit": false,
-    "semantic_projection_sha256": "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60",
+    "semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
     "production_implementation_start_status": "BLOCKED_PENDING_R2_ARCHITECT_SIGN_FREEZE_AND_QA",
     "real_device_write_login_positive_validation": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "certification": "FROZEN_NOT_AUTHORIZED_NO_GO",
-    "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO"
+    "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
+    "legacy_semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
+    "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor."
   }
 }

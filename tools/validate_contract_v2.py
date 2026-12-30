@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
+_NATIVE_ACCEPTANCE_SHA256: Callable[[bytes], Any] = hashlib.sha256
+_NATIVE_ACCEPTANCE_FALLBACK_DIGEST = hashlib.sha256(b"<repr-error>").hexdigest()
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -28,16 +31,26 @@ def require(condition: object, message: str) -> None:
         raise ContractError(message)
 
 
-def acceptance_result(value: object) -> tuple[str, str]:
-    if value is None or value is True:
-        return "ACCEPT_OK", "ACCEPT_OK"
-    try:
-        rendered = repr(value)
-        encoded = rendered.encode("utf-8", errors="backslashreplace")
-    except BaseException:
-        encoded = b"<repr-error>"
-    digest = hashlib.sha256(encoded).hexdigest()
-    return "ACCEPT_OK", f"REJECTED_BAD_VALUE:NON_BOOLEAN:{digest}"
+def _build_acceptance_result(native_sha256: Callable[[bytes], Any], fallback_digest: str) -> Callable[[object], tuple[str, str]]:
+    def acceptance_result(value: object) -> tuple[str, str]:
+        if value is None or value is True:
+            return "ACCEPT_OK", "ACCEPT_OK"
+        try:
+            rendered = repr(value)
+            encoded = rendered.encode("utf-8", errors="backslashreplace")
+            digest = native_sha256(encoded).hexdigest()
+            if type(digest) is not str or len(digest) != 64:
+                raise ValueError("non-boolean rejection digest shape invalid")
+            for ch in digest:
+                if not (("0" <= ch <= "9") or ("a" <= ch <= "f")):
+                    raise ValueError("non-boolean rejection digest must be lowercase hex")
+        except BaseException:
+            digest = fallback_digest
+        return "ACCEPT_OK", f"REJECTED_BAD_VALUE:NON_BOOLEAN:{digest}"
+    return acceptance_result
+
+
+acceptance_result = _build_acceptance_result(_NATIVE_ACCEPTANCE_SHA256, _NATIVE_ACCEPTANCE_FALLBACK_DIGEST)
 
 
 def self_test_row_passed(expected: str, observed: str) -> bool:
@@ -50,7 +63,15 @@ def negative_exception_observation(expected: str, exc: BaseException) -> str:
     exact_builtins = {"TypeError": TypeError, "ValueError": ValueError, "KeyError": KeyError}
     if expected in exact_builtins:
         return expected if type(exc) is exact_builtins[expected] else f"UNEXPECTED_{tag}"
-    return str(exc) if type(exc) is ContractError else f"UNEXPECTED_{tag}"
+    if type(exc) is ContractError:
+        try:
+            rendered = str(exc)
+            if type(rendered) is str:
+                return rendered
+        except BaseException:
+            pass
+        return "UNEXPECTED_ContractError_STR_SAFETY"
+    return f"UNEXPECTED_{tag}"
 
 
 def no_duplicate_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -231,87 +252,94 @@ FROZEN_STATUS = "APPROVED_FROZEN_AUTHORITATIVE"
 CANDIDATE_STATUS = "CANDIDATE_PENDING_ARCHITECT_SIGNOFF"
 BASELINE_COMMIT = "5b650c9122ea00ec695f8596ef7fb967d375467a"
 BASELINE_TREE = "0258de812450f0782a76f10add8bbe48f1eb0f79"
-R2_SEMANTIC_PROJECTION_SHA256 = "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60"
+R2_SEMANTIC_PROJECTION_SHA256 = "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f"
 R2_PROJECTION_KEY_COUNT = 102
-R2_PROJECTION_UTF8_BYTES = 596410
-SELF_TEST_EXPECTED_TOTAL = 1301
-SELF_TEST_EXPECTED_NAME_SET_SHA256 = "94f0908406895bf618e5813e250135b2f092dfab286853a01043527c12d052fa"
+R2_PROJECTION_UTF8_BYTES = 597392
+SELF_TEST_EXPECTED_TOTAL = 1303
+SELF_TEST_EXPECTED_NAME_SET_SHA256 = "315407fc76a41d71f3df0eea3e003e2175db6e2232675aa31a923bbd4731d53b"
 PARENT_SELF_TEST_LABEL_ACCOUNTING = {
+    "9f93c5f8": {
+        "parent_total": 1301,
+        "retained": 1301,
+        "absent_or_replaced": 0,
+        "new_only": 2,
+        "parent_name_set_sha256": "94f0908406895bf618e5813e250135b2f092dfab286853a01043527c12d052fa"
+    },
     "014a8345": {
         "parent_total": 1297,
         "retained": 1297,
         "absent_or_replaced": 0,
-        "new_only": 4,
+        "new_only": 6,
         "parent_name_set_sha256": "36435900049b67d6fcff0a812033dd3e0205e85569fea05a9e5dae8b08aab7ac"
     },
     "9d6c0f3f": {
         "parent_total": 1287,
         "retained": 1287,
         "absent_or_replaced": 0,
-        "new_only": 14,
+        "new_only": 16,
         "parent_name_set_sha256": "3877505e509bbbf80fd42cb3b48a27bab844bf2f343f61809bcae71cac6effe5"
     },
     "a862c4c3": {
         "parent_total": 1269,
         "retained": 1268,
         "absent_or_replaced": 1,
-        "new_only": 33,
+        "new_only": 35,
         "parent_name_set_sha256": "b67badf9bf4b52f5fe3102cc86384fdc739f33faa43d9ba924f3e01a438d3702"
     },
     "0150f6c6": {
         "parent_total": 1242,
         "retained": 1242,
         "absent_or_replaced": 0,
-        "new_only": 59,
+        "new_only": 61,
         "parent_name_set_sha256": "f7052e6b2e60b32444e1ac3f45b8e4fbb385a15c55ae4a881b9de6b672da3fc2"
     },
     "f87a2f5e": {
         "parent_total": 1167,
         "retained": 1137,
         "absent_or_replaced": 30,
-        "new_only": 164,
+        "new_only": 166,
         "parent_name_set_sha256": "d44d745155f5f033621a5bdf265732b3ad5ef78227b12ef9de270fe0b77a98b5"
     },
     "589c90e8": {
         "parent_total": 1106,
         "retained": 1096,
         "absent_or_replaced": 10,
-        "new_only": 205,
+        "new_only": 207,
         "parent_name_set_sha256": "aaa69d15f50ee00d626918fc25b021252fcd8968a8ad430926af28b4f70b53bc"
     },
     "99d9b0f2": {
         "parent_total": 1093,
         "retained": 1074,
         "absent_or_replaced": 19,
-        "new_only": 227,
+        "new_only": 229,
         "parent_name_set_sha256": "b1109a4989e0b83ae0e7c5e1361578c9e3a43cdd6e038b858e17355876cd84f7"
     },
     "01203b15": {
         "parent_total": 1052,
         "retained": 1036,
         "absent_or_replaced": 16,
-        "new_only": 265,
+        "new_only": 267,
         "parent_name_set_sha256": "cd98377c08e012e834a1c146cc6a7c0053cd1946e1addcf7e5904869a8c7bf78"
     },
     "b96653c0": {
         "parent_total": 971,
         "retained": 957,
         "absent_or_replaced": 14,
-        "new_only": 344,
+        "new_only": 346,
         "parent_name_set_sha256": "285d9829369ef216939360f3d35f902ef2ce8cbc2bed883fa946c8c56ebd2865"
     },
     "f0f219ed": {
         "parent_total": 961,
         "retained": 881,
         "absent_or_replaced": 80,
-        "new_only": 420,
+        "new_only": 422,
         "parent_name_set_sha256": "dbba2812a68b281ffe45c4fd17da08ffc7e5604746c42bd17ac6cad275e25a6d"
     },
     "5b650c91": {
         "parent_total": 860,
         "retained": 845,
         "absent_or_replaced": 15,
-        "new_only": 456,
+        "new_only": 458,
         "parent_name_set_sha256": "d774f1a3aca8b24b993691703f6e792034aae25ea4c6896958aa57a042af548c"
     }
 }
@@ -4320,6 +4348,10 @@ def validate_r2_policy(contract: dict[str, Any], schema: dict[str, Any]) -> None
     require("closed projection over the journal planned old/new output refs" in np.get("planned_transition_observed_ref_closure", "") and "extra rogue" in np.get("planned_transition_observed_ref_closure", "") and "explicit None or legally omitted" in np.get("planned_transition_observed_ref_closure", "") and "separate mandatory old_observed" in np.get("planned_transition_observed_ref_closure", "") and "content-equivalent Python copy cannot be distinguished" in np.get("planned_transition_observed_ref_closure", "") and ref_closure.get("unknown_ref_rule") == "FAIL_CLOSED_UNKNOWN_RESIDUAL_OUTPUT_REF" and ref_closure.get("absent_representation") == ["explicit null for planned ref", "omit planned absent ref"] and ref_closure.get("create_rollback_old_observed") == "EXPLICIT_MANDATORY_DISTINCT_OLD_OBSERVED_OBJECT_CONTENT_PINNED_TO_TRUSTED_RUNTIME_CREATE_ARM_SNAPSHOT" and "cannot prove source provenance for a same-content copy" in ref_closure.get("create_rollback_provenance_boundary", ""), "R-1/R-2 planned observed ref closure, distinct-object rollback old_observed and honest runtime provenance boundary")
     require("matched by exact equality" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", "") and "string ACCEPT_OK" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", "") and "without the marker" in contract["testability_and_fault_injection_policy"].get("strict_self_test_acceptance_sink", ""), "F1-R exact positive sink policy beyond boolean coercion")
     require("fixed NON_BOOLEAN encoding" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "BaseException catch" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "backslashreplace encoding" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "exact ContractError" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", "") and "exact class identity rather than __name__" in contract["testability_and_fault_injection_policy"].get("strict_self_test_negative_guard", ""), "F1-low/B-2/B-3 BaseException-safe rejection, backslashreplace encoding and exact exception identity")
+    digest_policy = contract["testability_and_fault_injection_policy"].get("strict_self_test_digest_boundary", "")
+    require("captured into the acceptance_result closure" in digest_policy and "under BaseException protection" in digest_policy and "fixed <repr-error> SHA-256 fallback" in digest_policy and "never emits an attacker return" in digest_policy and "cannot defend arbitrary concurrent tampering" in digest_policy and "not a full in-process sandbox" in digest_policy, "B2-MED captured native digest, protected repr/encode/digest/hex-shape path and honest in-process sandbox boundary")
+    legacy_note = contract["production_implementation_start"].get("legacy_semantic_projection_note", "")
+    require("preserved legacy compatibility anchor" in legacy_note and "not the current r2 projection" in legacy_note and contract["production_implementation_start"].get("semantic_projection_sha256") == "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66" and contract["candidate_review"].get("legacy_semantic_projection_note") == legacy_note and schema["x-candidate-authority"].get("legacy_semantic_projection_sha256") == "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66" and schema["x-candidate-authority"].get("legacy_semantic_projection_note") == legacy_note, "D-1 legacy projection compatibility anchor explicitly documented and preserved unchanged")
     require(contract["protected_file_read_policy"]["key_rule"].startswith("Before/after every protected K read") and "alternate data stream" in " ".join(contract["key_material_provenance_and_rejection_policy"]["protected_path_rules"]).lower(), "live ACL/post-read/ADS key boundary")
     require(contract["ordinary_r1_cleanup_actor_schema"]["properties"]["recovery_authorization_evidence_required"] == {"const": False} and contract["authorization_role_separation_policy"]["ordinary_r1_cleanup"]["requires_local_operator_authorization_evidence"] is False, "ordinary cleanup actor schema independent from recovery")
     require(contract["read_key_independence_and_health_policy"]["key_required_for_list"] is False and any("current verified active epoch" in x for x in contract["internal_intent_locator_policy"]["load_checks"]) and any("no direct .locators" in x for x in contract["internal_intent_locator_policy"]["load_checks"]), "keyless read and stale locator health")
@@ -6476,12 +6508,47 @@ def self_test_r2_contract_gates(contract: dict[str, Any], schema: dict[str, Any]
             return "\ud800"
     hostile_repr_results = [acceptance_result(v) for v in (HostileKeyboardInterruptRepr(), HostileSystemExitRepr(), SurrogateRepr())]
     ok("B-2 acceptance_result catches BaseException repr and safely encodes surrogate output", lambda: None if all(e == "ACCEPT_OK" and re.fullmatch(r"REJECTED_BAD_VALUE:NON_BOOLEAN:[0-9a-f]{64}", o) is not None and "ACCEPT_OK" not in o and not self_test_row_passed(e, o) for e, o in hostile_repr_results) else False)
+    validator_module = sys.modules[__name__]; original_hashlib_module = validator_module.hashlib
+    class RaisingDigestFactory:
+        def sha256(self, data: bytes) -> object:
+            raise KeyboardInterrupt("reentrant hashlib replacement")
+    class MarkerDigest:
+        def hexdigest(self) -> str:
+            return "ACCEPT_OK"
+    class MarkerDigestFactory:
+        def sha256(self, data: bytes) -> object:
+            return MarkerDigest()
+    class MutatingReprRaise:
+        def __repr__(self) -> str:
+            validator_module.hashlib = RaisingDigestFactory(); return "benign"
+    class MutatingReprFakeHasher:
+        def __repr__(self) -> str:
+            validator_module.hashlib = MarkerDigestFactory(); return "benign"
+    def b2_reentrant_digest_attack() -> bool:
+        try:
+            results = [acceptance_result(MutatingReprRaise()), acceptance_result(MutatingReprFakeHasher())]
+        except BaseException:
+            return False
+        finally:
+            validator_module.hashlib = original_hashlib_module
+        return all(e == "ACCEPT_OK" and re.fullmatch(r"REJECTED_BAD_VALUE:NON_BOOLEAN:[0-9a-f]{64}", o) is not None and "ACCEPT_OK" not in o and not self_test_row_passed(e, o) for e, o in results)
+    ok("B2-MED hostile repr mutating global hashlib cannot change native digest or leak ACCEPT_OK", lambda: None if b2_reentrant_digest_attack() else False)
     FakeTypeError = type("TypeError", (Exception,), {})
     class DerivedContractError(ContractError):
         pass
     fake_builtin = FakeTypeError("forged"); forged_contract = DerivedContractError("expected negative diagnostic")
     fake_observation = negative_exception_observation("TypeError", fake_builtin); forged_contract_observation = negative_exception_observation("expected negative diagnostic", forged_contract)
     ok("B-3 negative exception classification requires exact builtin class identity and exact ContractError", lambda: None if negative_exception_observation("TypeError", TypeError("real")) == "TypeError" and self_test_row_passed("TypeError", "TypeError") and fake_observation == "UNEXPECTED_TypeError" and not self_test_row_passed("TypeError", fake_observation) and forged_contract_observation == "UNEXPECTED_DerivedContractError" and not self_test_row_passed("expected negative diagnostic", forged_contract_observation) and self_test_row_passed("expected negative diagnostic", negative_exception_observation("expected negative diagnostic", ContractError("expected negative diagnostic"))) else False)
+    class HostileContractErrorArg:
+        def __str__(self) -> str:
+            raise KeyboardInterrupt("hostile exact ContractError str")
+    def b3_exact_contract_str_attack() -> bool:
+        try:
+            observation = negative_exception_observation("expected diagnostic", ContractError(HostileContractErrorArg()))
+        except BaseException:
+            return False
+        return observation == "UNEXPECTED_ContractError_STR_SAFETY" and not self_test_row_passed("expected diagnostic", observation)
+    ok("B-3-low exact ContractError hostile argument str cannot escape negative observation", lambda: None if b3_exact_contract_str_attack() else False)
 
     key1: bytes = ctx["key1"]; key2: bytes = ctx["key2"]
     registry: dict[str, Any] = ctx["registry"]; registry_bytes: bytes = ctx["registry_bytes"]

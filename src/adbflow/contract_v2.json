@@ -11268,7 +11268,7 @@
       "honest_derived_static_coverage_classification"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60",
+    "r2_semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -11285,8 +11285,9 @@
       ]
     },
     "r2_semantic_projection_key_count": 102,
-    "r2_semantic_projection_utf8_bytes": 596410,
-    "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a"
+    "r2_semantic_projection_utf8_bytes": 597392,
+    "supersedes_historical_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
+    "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor."
   },
   "installation_key_commitment_schema": {
     "title": "ACL-protected internal installation identity key commitment sidecar; never public",
@@ -17269,7 +17270,8 @@
     "api37_production": "FROZEN_NOT_AUTHORIZED_NO_GO",
     "independent_qa_signoff": "PENDING_NOT_SUBMITTED",
     "final_integrated_g1_g2": "NOT_CLAIMED",
-    "r2_semantic_projection_sha256": "3bb6c009786f97f498cb55d12a0b2a2b6cd91346a9928f96fbf4e72a17497a60"
+    "r2_semantic_projection_sha256": "d5d3b8036c6f2a14dfe6172f82374a8272227c4c2ae274040a91e93e5335370f",
+    "legacy_semantic_projection_note": "semantic_projection_sha256 is a preserved legacy compatibility anchor from the 0150 candidate, not the current r2 projection. Current r2 gates and candidate review use r2_semantic_projection_sha256; the legacy value is retained unchanged to avoid silently reinterpreting a historical anchor."
   },
   "r2_baseline_and_authority_transition": {
     "baseline_commit": "5b650c9122ea00ec695f8596ef7fb967d375467a",
@@ -21754,7 +21756,8 @@
       "public_envelope_H_MIG_002": "Missing-confirmation behavior is directly tested at oracle_ordinary_locator_cleanup and its closed actor/journal schema. Full public v2 CLI/API envelope execution for H-MIG-002 is NOT_RUN in this static validator and remains runtime/authorized-entry evidence."
     },
     "strict_self_test_acceptance_sink": "The positive ACCEPT_OK marker is matched by exact equality in both classic record/expect_ok and r2 rec/ok sinks. Only callback None or boolean True is accepted; False, zero, the string ACCEPT_OK and arbitrary objects encode to a rejection without the marker and fail. Negative guards may continue to use expected substring diagnostics.",
-    "strict_self_test_negative_guard": "Positive ACCEPT_OK and builtin exception labels match by exact equality. Rejected values always use fixed NON_BOOLEAN encoding; repr and UTF-8 backslashreplace encoding execute inside a BaseException catch, so KeyboardInterrupt, SystemExit, hostile __repr__ and isolated surrogate output return a fixed rejection without marker or escape. Negative diagnostic substrings are accepted only from exact ContractError, subclasses excluded; builtin TypeError/ValueError/KeyError expectations compare exact class identity rather than __name__, so same-name fake classes and synthetic diagnostic messages cannot pass."
+    "strict_self_test_negative_guard": "Positive ACCEPT_OK and builtin exception labels match by exact equality. Rejected values always use fixed NON_BOOLEAN encoding; repr and UTF-8 backslashreplace encoding execute inside a BaseException catch, so KeyboardInterrupt, SystemExit, hostile __repr__ and isolated surrogate output return a fixed rejection without marker or escape. Negative diagnostic substrings are accepted only from exact ContractError, subclasses excluded; builtin TypeError/ValueError/KeyError expectations compare exact class identity rather than __name__, so same-name fake classes and synthetic diagnostic messages cannot pass.",
+    "strict_self_test_digest_boundary": "At module load, the native hashlib.sha256 callable and the fixed <repr-error> SHA-256 fallback are captured into the acceptance_result closure before untrusted object code runs. repr, UTF-8 backslashreplace encoding, native digest generation and lowercase 64-hex validation all execute under BaseException protection; any failure or invalid digest uses only the precomputed fallback and never emits an attacker return. A hostile __repr__ may reenter and replace validator.hashlib, but acceptance_result still uses its captured native callable. Pure Python same-process tooling cannot defend arbitrary concurrent tampering of the validator module or function objects; this closes repr callback and malicious return reentrancy only, not a full in-process sandbox."
   },
   "qa_runtime_cfc731_failure_absorption": {
     "source_report": "C:/Users/admin38/orca/workspaces/AdbFlow/adbflow-v21-runtime-qa-178/docs/qa/m7-v21/runtime-candidate-cfc731c9-report.md",
@@ -21956,7 +21959,7 @@
         "CONTRACT_GAP": 4,
         "RUNTIME_ONLY_PENDING": 7
       },
-      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and direct positive and negative regressions; policy prose alone counts as zero coverage. Positive ACCEPT_OK and builtin exception labels are exact; negative guards reject fake same-name classes and synthetic diagnostics. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008 and authority-dependent recovery execution for F-DUR-013 remain CONTRACT_GAP. Trusted immutable CREATE_ARM snapshot provenance, append-only revision storage and real protected crash recovery remain runtime obligations; the static content/pin model is direct-tested.",
+      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and direct positive and negative regressions; policy prose alone counts as zero coverage. Positive ACCEPT_OK and builtin exception labels are exact; negative guards reject fake same-name classes and synthetic diagnostics. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008 and authority-dependent recovery execution for F-DUR-013 remain CONTRACT_GAP. Trusted immutable CREATE_ARM snapshot provenance, append-only revision storage and real protected crash recovery remain runtime obligations; the static content/pin model is direct-tested. Hostile repr reentrant replacement of validator.hashlib is directly tested; arbitrary concurrent tampering of Python module/function objects remains outside the in-process guarantee.",
       "per_fail_id_static_mapping": {
         "A-KEY-001": "virgin_key_provisioning_policy closed per-phase output role matrix + _test_only_oracle_virgin_key_provisioning_state unknown/wrong-phase/leak role rejection across every phase",
         "A-KEY-003": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
