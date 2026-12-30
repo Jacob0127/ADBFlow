@@ -5819,18 +5819,6 @@
           1,
           0,
           0
-        ],
-        [
-          1,
-          1,
-          1,
-          0
-        ],
-        [
-          1,
-          1,
-          1,
-          1
         ]
       ],
       "ROLLED_BACK": [
@@ -5884,7 +5872,8 @@
         ]
       ]
     },
-    "cleanup_pending_raw_role_rule": "HISTORY_WRITE_PENDING, TOMBSTONE_WRITE_PENDING and CLEAR_WRITE_PENDING each accept exact old image or exact planned new image, verified against raw role pins. CLEARED requires supplied cleared generation manifest/current pointer raw bytes and pointer-to-manifest-to-tombstone closure."
+    "cleanup_pending_raw_role_rule": "HISTORY_WRITE_PENDING, TOMBSTONE_WRITE_PENDING and CLEAR_WRITE_PENDING each accept exact old image or exact planned new image, verified against raw role pins. CLEARED requires supplied cleared generation manifest/current pointer raw bytes and pointer-to-manifest-to-tombstone closure.",
+    "cleanup_rollback_fact_preservation_rule": "Rollback is permitted only before the first immutable history/audit output is committed: ROLLBACK_REQUIRED and ROLLED_BACK require complete original active pair with zero history and zero tombstone. After HISTORY_WRITTEN or any visible committed history/tombstone, rollback is forbidden and recovery must complete forward to CLEARED. Deleting, hiding or reclassifying committed history/audit/tombstone is rejected."
   },
   "local_disposition_audit_schema": {
     "title": "AdbFlow v2.1 immutable redacted local-disposition history and audit record with device_ref",
@@ -6269,7 +6258,8 @@
       "locator_tombstone": "intents/pair-generations/<validated-intent-uuid>/<generation>/tombstone.json",
       "legacy_90c_input_only": "intents/<canonical-device-key-internal>.json because the actual frozen 90c serializer emits that direct slot; never written by r2 and never used by r2 list/cleanup as an active pair",
       "migration_switch": "write hidden exact r2 generation/manifest, atomically publish current pointer to the device_ref-bound active pair, raw-verify it, then clear the immutable archived legacy direct canonical input under the same journal; old canonical bytes are never overwritten",
-      "direct_device_ref_slot_forbidden": "intents/<device_ref>.json is never an active physical r2 file; device_ref is bound inside the generation pending/provenance/manifest/pointer and logical lookup always resolves the current pointer"
+      "direct_device_ref_slot_forbidden": "intents/<device_ref>.json is never an active physical r2 file; device_ref is bound inside the generation pending/manifest/current pointer and the protected ACL device_ref_current_pointer index under intents/.pairs/<device_ref>.device-ref-current.json; logical lookup always resolves device_ref index -> intent current pointer -> generation manifest -> pending/locator.",
+      "device_ref_current_pointer": "intents/.pairs/<validated-device-ref>.device-ref-current.json"
     },
     "reject": [
       "absolute path",
@@ -9109,7 +9099,7 @@
       "INDEPENDENT_QA_REVIEW_OF_EXACT_R2_OBJECT"
     ],
     "unsigned": true,
-    "candidate_iteration": "item186-r2-f2b-hold-corrections",
+    "candidate_iteration": "r2-contract-candidate-unsigned",
     "supersedes_candidate_commit": "01203b159dbc0732eadf07df1cdfd386f04b9791",
     "supersedes_candidate_role": "PREVIOUS_UNSIGNED_LABEL_FIX_INHERITS_F2B_BC_H_CONS_HOLD",
     "metadata_only_freeze_commit": false,
@@ -11270,10 +11260,14 @@
       "locator_cleanup_planned_history_tombstone_clear",
       "key_independent_list_and_live_epoch_health",
       "independent_acl_trust_composition_and_protected_read_revalidation",
-      "ordinary_cleanup_actor_contract"
+      "ordinary_cleanup_actor_contract",
+      "static_trust_boundary_no_public_authority_capability",
+      "device_ref_current_pointer_protected_index",
+      "protected_key_provisioning_closed_envelope",
+      "honest_derived_static_coverage_classification"
     ],
     "r2_oracle_status": "STATIC_IN_MEMORY_CASES_ONLY_NOT_RUNTIME_PROOF",
-    "r2_semantic_projection_sha256": "ce1bf45e71c0c48c0d1f268ebbd32b465a749d567c3f21234fea8fe291fbdcac",
+    "r2_semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
     "architect_hold_evidence": {
       "semantic_report": "reports/adbflow-v22-f0f-semantic-evidence.md",
       "semantic_report_sha256": "9270ac0450765d17a8ac078f5c012320eae332c136bf8da7ecb5c6784b8d6bad",
@@ -12443,7 +12437,10 @@
       "planned_consumption_ref",
       "planned_consumption_byte_length",
       "planned_consumption_sha256",
-      "planned_consumption_digest_input"
+      "planned_consumption_digest_input",
+      "prepared_device_ref_pointer_ref",
+      "prepared_device_ref_pointer_byte_length",
+      "prepared_device_ref_pointer_sha256"
     ],
     "properties": {
       "record_type": {
@@ -12946,6 +12943,18 @@
       },
       "planned_consumption_digest_input": {
         "const": "EXACT_COMMITTED_CONSUMPTION_JSON_V1_BYTES_SHA256"
+      },
+      "prepared_device_ref_pointer_ref": {
+        "type": "string",
+        "pattern": "^intents/\\.pairs/[0-9a-f]{64}\\.device-ref-current\\.json$"
+      },
+      "prepared_device_ref_pointer_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "prepared_device_ref_pointer_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
     "allOf": [
@@ -13829,20 +13838,20 @@
     "domains": {
       "migration_fact_id": {
         "roles": [
-          "r1 pending provenance",
-          "r1 locator provenance",
-          "quarantine manifest",
-          "migration journal"
+          "MIGRATED_PENDING_PROVENANCE",
+          "R1_LOCATOR_PROVENANCE",
+          "QUARANTINE_MANIFEST",
+          "MIGRATION_JOURNAL"
         ],
         "must_all_equal": true
       },
       "archive_fact_id": {
         "roles": [
-          "legacy receipt legacy_origin",
-          "legacy receipt receipt_provenance",
-          "legacy archive manifest",
-          "locator cleanup journal",
-          "locator tombstone"
+          "RECEIPT_LEGACY_ORIGIN",
+          "RECEIPT_RECEIPT_PROVENANCE",
+          "ARCHIVE_MANIFEST",
+          "LOCATOR_CLEANUP_JOURNAL",
+          "LOCATOR_TOMBSTONE"
         ],
         "must_all_equal": true
       }
@@ -13851,7 +13860,7 @@
     "index": {
       "schema_ref": "#/opaque_fact_id_index_entry_schema",
       "root": "auth/opaque-fact-id-index",
-      "path": "auth/opaque-fact-id-index/<migration_fact_id|archive_fact_id>/<validated-fact-uuid>.json",
+      "path": "auth/opaque-fact-id-index/<validated-fact-uuid>.json",
       "acl": "current-user ACL-protected internal regular file only",
       "create_if_absent": true,
       "collision_policy": "Reject deterministic/duplicate IDs. A CSPRNG collision discards the candidate, retries at most 8 fresh OS CSPRNG UUIDv4 values under the lock, then returns INTERNAL_ERROR with zero new output and unchanged existing state.",
@@ -13872,7 +13881,9 @@
       "missing_or_unverified_index": "INTERNAL_ERROR before any fact-bearing output; in-memory reserved set alone is not compliance.",
       "reservation_journal_schema_ref": "#/fact_index_reservation_journal_schema",
       "uniqueness_scope": "SAME_PROTECTED_STATE_ROOT_ONLY",
-      "cross_root_claim": "NO_SHARED_INDEX_OR_COORDINATION; independent roots rely on 256-bit OS CSPRNG UUIDv4 collision resistance"
+      "cross_root_claim": "NO_SHARED_INDEX_OR_COORDINATION; independent roots rely on 256-bit OS CSPRNG UUIDv4 collision resistance",
+      "slot_namespace": "SAME_ROOT_GLOBAL_FACT_ID_NAMESPACE",
+      "role_binding_rule": "Migration entries bind four roles exactly: MIGRATED_PENDING_PROVENANCE, R1_LOCATOR_PROVENANCE, QUARANTINE_MANIFEST, MIGRATION_JOURNAL. Archive entries bind five roles exactly: RECEIPT_LEGACY_ORIGIN, RECEIPT_RECEIPT_PROVENANCE, ARCHIVE_MANIFEST, LOCATOR_CLEANUP_JOURNAL, LOCATOR_TOMBSTONE. roles/object_refs/object_sha256 are positional, and every referenced raw object must decode to the role-specific record type and carry the same fact_id (and intent/journal relationships)."
     },
     "validation": [
       "UUIDv4 exact lowercase shape",
@@ -13940,36 +13951,28 @@
       },
       "roles": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
+        "minItems": 4,
+        "maxItems": 5,
         "uniqueItems": true,
-        "prefixItems": [
-          {
-            "type": "string",
-            "enum": [
-              "MIGRATED_PENDING",
-              "R1_LOCATOR",
-              "HISTORY_AUDIT",
-              "TOMBSTONE"
-            ]
-          },
-          {
-            "type": "string",
-            "enum": [
-              "MIGRATED_PENDING",
-              "R1_LOCATOR",
-              "HISTORY_AUDIT",
-              "TOMBSTONE"
-            ]
-          }
-        ],
-        "items": false
+        "items": {
+          "type": "string",
+          "enum": [
+            "MIGRATED_PENDING_PROVENANCE",
+            "R1_LOCATOR_PROVENANCE",
+            "QUARANTINE_MANIFEST",
+            "MIGRATION_JOURNAL",
+            "RECEIPT_LEGACY_ORIGIN",
+            "RECEIPT_RECEIPT_PROVENANCE",
+            "ARCHIVE_MANIFEST",
+            "LOCATOR_CLEANUP_JOURNAL",
+            "LOCATOR_TOMBSTONE"
+          ]
+        }
       },
       "object_refs": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "uniqueItems": true,
+        "minItems": 4,
+        "maxItems": 5,
         "items": {
           "type": "string",
           "minLength": 20,
@@ -13978,8 +13981,8 @@
       },
       "object_sha256": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
+        "minItems": 4,
+        "maxItems": 5,
         "items": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -14023,20 +14026,22 @@
           "properties": {
             "roles": {
               "const": [
-                "MIGRATED_PENDING",
-                "R1_LOCATOR"
+                "MIGRATED_PENDING_PROVENANCE",
+                "R1_LOCATOR_PROVENANCE",
+                "QUARANTINE_MANIFEST",
+                "MIGRATION_JOURNAL"
               ]
             },
             "object_refs": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
+              "minItems": 4,
+              "maxItems": 4,
               "uniqueItems": true
             },
             "object_sha256": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2
+              "minItems": 4,
+              "maxItems": 4
             }
           }
         }
@@ -14056,26 +14061,30 @@
           "properties": {
             "roles": {
               "const": [
-                "HISTORY_AUDIT",
-                "TOMBSTONE"
+                "RECEIPT_LEGACY_ORIGIN",
+                "RECEIPT_RECEIPT_PROVENANCE",
+                "ARCHIVE_MANIFEST",
+                "LOCATOR_CLEANUP_JOURNAL",
+                "LOCATOR_TOMBSTONE"
               ]
             },
             "object_refs": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true
+              "minItems": 5,
+              "maxItems": 5,
+              "uniqueItems": false
             },
             "object_sha256": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2
+              "minItems": 5,
+              "maxItems": 5
             }
           }
         }
       }
     ],
-    "x-role-closure": "Domain fixes roles and cardinality exactly: migration_fact_id=[MIGRATED_PENDING,R1_LOCATOR]; archive_fact_id=[HISTORY_AUDIT,TOMBSTONE]. Entry also binds state root and actor. Roles/refs/hashes are positional; oracle decodes every bound raw object and verifies identity."
+    "x-role-closure": "Domain fixes roles and cardinality exactly: migration_fact_id=[MIGRATED_PENDING_PROVENANCE,R1_LOCATOR_PROVENANCE,QUARANTINE_MANIFEST,MIGRATION_JOURNAL] (4 roles); archive_fact_id=[RECEIPT_LEGACY_ORIGIN,RECEIPT_RECEIPT_PROVENANCE,ARCHIVE_MANIFEST,LOCATOR_CLEANUP_JOURNAL,LOCATOR_TOMBSTONE] (5 roles). The two receipt roles may bind the same immutable receipt file while each role verifies its own fact_id subfield. Entry binds state root, actor, all role references and exact raw object SHA-256 values.",
+    "x-global-slot": "auth/opaque-fact-id-index/<fact_id>.json: one same-root global slot keyed only by fact_id; domain is body-bound and cannot bypass an existing slot."
   },
   "pre_r1_key_upgrade_proof_schema": {
     "title": "ACL-protected closed pre-r1 installation key upgrade proof",
@@ -15353,6 +15362,39 @@
             "const": "REQUIRED_BEFORE_CURRENT_POINTER_VISIBLE"
           }
         ]
+      },
+      "planned_device_ref_pointer_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^intents/\\.pairs/[0-9a-f]{64}\\.device-ref-current\\.json$"
+          }
+        ]
+      },
+      "planned_device_ref_pointer_byte_length": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer",
+            "minimum": 1
+          }
+        ]
+      },
+      "planned_device_ref_pointer_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
       }
     },
     "allOf": [
@@ -16074,6 +16116,43 @@
             "planned_directory_flush_state"
           ]
         }
+      },
+      {
+        "if": {
+          "properties": {
+            "operation_kind": {
+              "const": "LOCATOR_CLEANUP"
+            },
+            "locator_variant": {
+              "const": "R1_KEYED_LOCATOR"
+            }
+          },
+          "required": [
+            "operation_kind",
+            "locator_variant"
+          ]
+        },
+        "then": {
+          "required": [
+            "planned_device_ref_pointer_ref",
+            "planned_device_ref_pointer_byte_length",
+            "planned_device_ref_pointer_sha256"
+          ],
+          "properties": {
+            "planned_device_ref_pointer_ref": {
+              "type": "string",
+              "pattern": "^intents/\\.pairs/[0-9a-f]{64}\\.device-ref-current\\.json$"
+            },
+            "planned_device_ref_pointer_byte_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "planned_device_ref_pointer_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
       }
     ]
   },
@@ -16525,28 +16604,29 @@
     },
     "runtime_boundary": "Registry configuration/OS ACL enforcement is future authorized runtime/QA evidence; this candidate closes schema and executable oracle comparison only.",
     "oracle_api_contract": {
-      "standalone_and_integrated_parameter_mode": "ALL_REQUIRED_NO_DEFAULTS_NO_WEAK_STANDALONE_MODE",
-      "required_trust_inputs": [
-        "registry",
-        "registry_bytes",
-        "expected_registry_id",
-        "expected_registry_sha256"
-      ],
-      "required_actor_inputs": [
-        "expected_actor_kind",
-        "expected_actor_binding",
-        "expected_root_binding",
-        "expected_qa_harness_ref",
-        "expected_authorization_token"
-      ],
-      "consumption_dispatch_rule": "Public oracle_trust_consumption accepts only keyword-only sealed trust_composition, sealed authorization_context, full_schema, subject_raw and subject-kind-closed subject_context; it builds its exact closed protected_context internally from the sealed composition/context. It has no validation callback, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at or subject_not_after parameter. It derives schema, subject ID and exact raw length/SHA internally from the canonical raw proof/evidence and fixed-dispatches oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence.",
-      "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with caller-supplied expected inputs; omitting any required expected input raises before acceptance.",
-      "closed_schema_gate": "Every standalone and integrated authorization, proof, backup, consumption and provisioning/bootstrap main entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
+      "standalone_and_integrated_parameter_mode": "STATIC_MODEL_ONLY_NO_PUBLIC_CALLER_AUTHORITY_PARAMETERS",
+      "consumption_dispatch_rule": "No public oracle_trust_consumption or other public capability-taking authority entry is exported by this static validator. The internal static model helper _model_only_protected_trust_consumption validates a modeled registry observation against the compiled pin, derives a local per-call context and immediately dispatches by candidate subject_kind to _test_only_oracle_pre_r1_upgrade_proof or _test_only_oracle_migration_backup_evidence, returning only a decision string. It has no subject_validator, subject_schema_def, expected_subject_id, expected raw digest/length, registry, caller authority context or callback parameter exposed on any public oracle. It derives schema, subject ID and exact raw length/SHA internally from canonical raw proof/evidence. The runtime protected entry must accept only business inputs and perform these steps internally; static in-process modeling does not close caller self-authorization.",
+      "mutation_or_tamper_rule": "Changing a proof/evidence/authorization actor, root, upstream authorization hash, configured anchor or registry while retaining valid shapes must fail when compared with internally derived protected bindings; omitting any required internal validation raises before acceptance. Caller-supplied expected identity/digest/authority or a replacement validator cannot override the model or runtime.",
+      "closed_schema_gate": "Every static-model authorization, proof, backup, consumption and provisioning/bootstrap internal validation entry validates the complete closed JSON Schema for every supplied record before returning a success summary or performing a semantic/state transition.",
       "schema_failure_rule": "Additional property, missing required field, invalid type/pattern/enum/const/conditional, malformed RFC3339 timestamp, fractional seconds beyond 6 digits, out-of-range UTC normalization, invalid epoch pair or time order fails closed with zero transition/zero success summary.",
       "schema_array_items_rule": "The shared closed-schema checker recursively validates every array item against its items schema, including nested arrays and objects, and enforces every supported type/required/additionalProperties/pattern/enum/const/numeric/conditional constraint on every item.",
-      "registry_sibling_validation": "oracle_anchor_lookup validates the complete configured registry closed schema and every sibling entry, not only the selected anchor. Any missing or extra field, invalid UUID/kind, zero binding digest, invalid active window or duplicate anchor_id blocks authorization, proof/evidence, consumption, provisioning, migration, cleanup and bootstrap before any transition.",
+      "registry_sibling_validation": "_test_only_oracle_anchor_lookup (static model only) validates the complete configured registry closed schema and every sibling entry, not only the selected anchor. Any missing or extra field, invalid UUID/kind, zero binding digest, invalid active window or duplicate anchor_id blocks authorization, proof/evidence, consumption, provisioning, migration, cleanup and bootstrap before any transition.",
       "schema_numeric_instance_scope": "Numeric keywords minimum/maximum/exclusiveMinimum/exclusiveMaximum/multipleOf apply only to numeric JSON instances and never to boolean or null. Null is governed by the field's nullable type and conditional schema: UNINITIALIZED_VERIFIED with epoch_pin=null is valid, while PINNED with null is rejected.",
-      "cross_record_timestamp_rule": "All timestamp identity/binding/order checks across journals, consumption records, backup evidence, migrated pending facts and cleanup history compare normalized UTC microsecond instants. Literal string inequality is never used for timestamp equality; raw pins still cover exact original bytes."
+      "cross_record_timestamp_rule": "All timestamp identity/binding/order checks across journals, consumption records, backup evidence, migrated pending facts and cleanup history compare normalized UTC microsecond instants. Literal string inequality is never used for timestamp equality; raw pins still cover exact original bytes.",
+      "model_fixture_only_inputs": [
+        "modeled_registry_observation",
+        "modeled_handle_axes",
+        "compiled_pin_fixture"
+      ],
+      "public_runtime_business_inputs_only": [
+        "subject_raw",
+        "subject_kind",
+        "operation_kind",
+        "journal_raw",
+        "record_raw",
+        "explicit_recovery_request"
+      ],
+      "public_authority_api": "ABSENT_BY_DESIGN_STATIC_PYTHON_ORACLE_NOT_A_PRODUCTION_TRUST_BOUNDARY"
     }
   },
   "trust_consumption_record_schema": {
@@ -16764,7 +16844,7 @@
       "both operation journals pin authorization evidence exact bytes length+SHA256 and configured trust-anchor registry ID/exact digest"
     ],
     "fresh_decision_subject_raw": "A fresh consumption decision requires actual subject_raw bytes. The oracle selects the closed proof/evidence schema and compiled validator solely from candidate subject_kind, recomputes raw length/SHA, parses exact canonical JSON V1 bytes, derives subject_id from the verified raw record, validates the proof/evidence against configured trust and protected binding context, and only then may return NEW_SUBJECT_CONSUMED. No caller-supplied validation callback, schema name, subject ID, raw length/SHA or subject timestamp can override internal dispatch. Arbitrary nonempty bytes or a caller-self-consistent digest/identity is insufficient. An idempotent same-journal replay may omit raw bytes only after exact candidate equality with the existing immutable consumption record is established.",
-    "subject_validation_rule": "Public oracle_trust_consumption has only keyword-only sealed trust_composition, sealed authorization_context, full_schema, subject_raw and closed subject_context parameters; it internally constructs the exact closed protected_context from the sealed composition/context. subject_context supplies protected verification artifacts only and is closed per subject kind. Any extra key, including subject_validator or a replacement validator, is rejected. Fresh decisions dispatch internally by subject_kind to oracle_pre_r1_upgrade_proof or oracle_migration_backup_evidence; both verify raw length/SHA, identity, issuer/source anchors, root, authorization hash, key/backup/legacy bindings and time before create-if-absent.",
+    "subject_validation_rule": "The static validator exports no public oracle_trust_consumption entry and accepts no sealed trust_composition, sealed authorization_context, registry, expected identity/digest, callback or authority object. Internal static model helper _model_only_protected_trust_consumption derives a per-call local context from modeled observation/axes and immediately validates closed subject_raw and closed per-kind subject_context. Any extra key, including subject_validator or a replacement validator, is rejected. Fresh decisions dispatch internally by subject_kind to _test_only_oracle_pre_r1_upgrade_proof or _test_only_oracle_migration_backup_evidence; both verify raw length/SHA, identity, issuer/source anchors, root, authorization hash, key/backup/legacy bindings and time before create-if-absent. Runtime protected entries must accept only business inputs; caller self-authorization is not claimed closed by the static Python oracle.",
     "protected_context_fields": [
       "now",
       "full_schema",
@@ -16797,10 +16877,11 @@
       ]
     },
     "trusted_dispatch": {
-      "PRE_R1_KEY_UPGRADE_PROOF": "oracle_pre_r1_upgrade_proof",
-      "MIGRATION_BACKUP_EVIDENCE": "oracle_migration_backup_evidence"
+      "PRE_R1_KEY_UPGRADE_PROOF": "_test_only_oracle_pre_r1_upgrade_proof",
+      "MIGRATION_BACKUP_EVIDENCE": "_test_only_oracle_migration_backup_evidence"
     },
-    "callback_or_expectation_injection": "FAIL_CLOSED: subject_validator, subject_schema_def, expected_subject_id, expected_subject_raw_sha256, expected_subject_raw_byte_length, subject_verified_at and subject_not_after are not public oracle parameters; public callers cannot supply protected_context or any validation callback, and adding extra keys to subject_context is rejected by the closed exact-field gate."
+    "callback_or_expectation_injection": "FAIL_CLOSED: no public oracle accepts subject_validator, subject_schema_def, expected_subject_id, expected raw SHA/length, registry, trust_composition, authorization_context, protected_context, policy override or handle axes; the public authority wrappers are absent. Adding any such extra key or field to a test-only model helper input is rejected by the exact-field gate.",
+    "protected_context_scope": "MODEL_ONLY_PER_CALL_LOCAL_DICT_NEVER_A_PUBLIC_CAPABILITY_OR_RETURNED_AUTHORITY"
   },
   "trust_time_policy": {
     "policy_id": "F1_STRICT_RFC3339_AND_BOUNDARIES",
@@ -17174,7 +17255,7 @@
     ],
     "reviewed_candidate_commit": null,
     "reviewed_candidate_tree": null,
-    "semantic_projection_sha256": "ce1bf45e71c0c48c0d1f268ebbd32b465a749d567c3f21234fea8fe291fbdcac",
+    "semantic_projection_sha256": "6a7b12894b595fcaf5ad8bc556d4e8a834dd27826a7b8a8cdfc6a458bdc8ab66",
     "blocked_until": "ARCHITECT_SIGNS_AND_FREEZES_EXACT_R2_OBJECT_AND_INDEPENDENT_QA_REVIEWS_THAT_OBJECT",
     "scope": "No runtime migration, runtime authority, release, certification, API37, real-device validation or product PASS is authorized by this unsigned candidate.",
     "release_status": "NOT_RELEASED_NOT_AUTHORIZED",
@@ -17278,7 +17359,8 @@
           "LEGACY_ACTIVE_SLOT",
           "KEY_TEMP_STAGING",
           "COMMITMENT_TEMP_STAGING",
-          "FACT_INDEX_ENTRY"
+          "FACT_INDEX_ENTRY",
+          "DEVICE_REF_CURRENT_POINTER"
         ]
       },
       "output_ref": {
@@ -18823,7 +18905,14 @@
       "allowed_initial_actor": "current authenticated STATE_ROOT_OWNER or task-bound QA operator on fake root",
       "recovery_actor": "same authoring actor computed from protected runtime context",
       "ordinary_runtime_reachability": "Authorized runtime must expose this protected entry before configuration/registration can create first K; absence of runtime binding blocks installation setup with INTERNAL_ERROR, not a self-signed workaround.",
-      "blocked_until_runtime": "The contract defines a reachable protected path; runtime implementation and Windows/fake-root evidence remain pending and cannot inherit static PASS."
+      "blocked_until_runtime": "The contract defines a reachable protected path; runtime implementation and Windows/fake-root evidence remain pending and cannot inherit static PASS.",
+      "closed_request_schema_ref": "#/protected_key_provisioning_request_schema",
+      "closed_result_schema_ref": "#/protected_key_provisioning_result_schema",
+      "closed_request_schema_def": "#/$defs/protected_key_provisioning_request",
+      "closed_result_schema_def": "#/$defs/protected_key_provisioning_result",
+      "request_business_inputs_only": "Closed request accepts only entry_api, request_id, action, confirmation, journal_id/supplied_pin_ref for recovery and never_public. It rejects raw K, user/state-root paths, registry bytes/digests, expected IDs, policy authority and callbacks; actor/root/epoch/authorization bindings are derived inside the protected runtime from actual OS handles.",
+      "result_status_and_exit": "Closed result uses state PASS/FAIL with exit_code 0/30/40, fixed reason_code enum, safe journal_id/phase/actor/root/epoch bindings, verified=null, device_ref=null and no raw key or journal bytes.",
+      "ordinary_14_operation_isolation": "The protected entry is outside the 14 ordinary operations. It cannot be dispatched by the ordinary parser/CLI operation registry, never emits a public CLI envelope, and never enters a device write path: result fixed-points ordinary_cli_envelope=false, device_write_path=false and outside_14_ordinary_operations=true."
     },
     "allowed_phase_edges": {
       "VIRGIN_PREPARED": [
@@ -19038,7 +19127,13 @@
       "planned_pair_pointer_byte_length",
       "planned_pair_pointer_sha256",
       "planned_directory_flush_state",
-      "planned_pointer_state"
+      "planned_pointer_state",
+      "old_device_ref_pointer_ref",
+      "old_device_ref_pointer_byte_length",
+      "old_device_ref_pointer_sha256",
+      "planned_device_ref_pointer_ref",
+      "planned_device_ref_pointer_byte_length",
+      "planned_device_ref_pointer_sha256"
     ],
     "properties": {
       "record_type": {
@@ -19465,6 +19560,51 @@
           "ROLLBACK_OLD_PAIR",
           "ROLLBACK_ABSENT"
         ]
+      },
+      "old_device_ref_pointer_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^intents/\\.pairs/[0-9a-f]{64}\\.device-ref-current\\.json$"
+          }
+        ]
+      },
+      "old_device_ref_pointer_byte_length": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer",
+            "minimum": 1
+          }
+        ]
+      },
+      "old_device_ref_pointer_sha256": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        ]
+      },
+      "planned_device_ref_pointer_ref": {
+        "type": "string",
+        "pattern": "^intents/\\.pairs/[0-9a-f]{64}\\.device-ref-current\\.json$"
+      },
+      "planned_device_ref_pointer_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "planned_device_ref_pointer_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
     "allOf": [
@@ -20105,32 +20245,34 @@
         "LEGACY_ACTIVE_SLOT",
         "MIGRATED_PENDING",
         "R1_LOCATOR",
-        "PAIR_COMMIT_POINTER"
+        "PAIR_GENERATION_MANIFEST",
+        "PAIR_COMMIT_POINTER",
+        "DEVICE_REF_CURRENT_POINTER"
       ],
       "step_role_matrix": [
         {
           "step": "ROLLBACK_PLAN_PERSISTED",
-          "old": "exact current 00/10/01/11 pending/locator subset; original active exact; pointer absent",
+          "old": "exact current partial state across all six roles (pending/locator 00/10/01/11 with manifest+intent pointer+device_ref pointer either all absent or complete together); original active exact",
           "new": "identical exact raw pins; no mutation"
         },
         {
           "step": "ROLLBACK_NEW_PENDING_CLEAR_PENDING",
-          "old": "pending PRESENT or ABSENT; locator preserved exact",
-          "new": "pending ABSENT; locator/original active pins preserved exact"
+          "old": "pending PRESENT or ABSENT; intent pointer and device_ref pointer PRESENT or ABSENT; locator and generation manifest preserved exact",
+          "new": "pending, intent pointer and device_ref pointer ABSENT; locator/generation manifest/original active preserved exact"
         },
         {
           "step": "ROLLBACK_NEW_PENDING_CLEARED",
-          "old": "pending ABSENT exact; locator preserved",
+          "old": "pending/intent pointer/device_ref pointer ABSENT; locator and generation manifest preserved exact",
           "new": "identical exact raw pins"
         },
         {
           "step": "ROLLBACK_NEW_LOCATOR_CLEAR_PENDING",
-          "old": "pending ABSENT; locator PRESENT or ABSENT",
-          "new": "pending and locator ABSENT; original active exact"
+          "old": "pending/pointers ABSENT; locator and generation manifest PRESENT or ABSENT",
+          "new": "pending, locator, generation manifest, intent pointer and device_ref pointer ABSENT; original active exact"
         },
         {
           "step": "ROLLBACK_NEW_LOCATOR_CLEARED",
-          "old": "pending/locator ABSENT exact",
+          "old": "all five new-pair roles ABSENT exact",
           "new": "identical exact raw pins"
         },
         {
@@ -20159,7 +20301,7 @@
           "new": "identical exact raw pins"
         }
       ],
-      "step_execution_rule": "Every step pins all four closed roles and exact raw old/new bytes or absence. Write-pending plan steps accept exact old or exact new observed state only; result and final steps require exact new observed state only. Original legacy active raw is retained/preserved exact and new pair pointer remains absent at every rollback step. Same-step label re-use with different raw pins or any partial mismatch fails closed."
+      "step_execution_rule": "Every step pins all six closed roles and exact raw old/new bytes or absence. Write-pending plan steps accept exact old or exact new observed state only; result and final steps require exact new observed state only. Whenever the pair current pointer is PRESENT, the step must also present exact canonical generation manifest, intent current pointer and device_ref current pointer raw bytes; oracle_device_ref_pointer_closure verifies device_ref index -> intent pointer -> manifest -> pending/locator closure. Pointer advances to ABSENT before its generation artifacts are cleared; original legacy active raw is retained exact through ROLLED_BACK and all new-pair roles finish ABSENT. Same-step label reuse with different pins, half-published pointers, wrong device_ref/intent/generation/state/hash/digest or any partial mismatch fails closed."
     },
     "migrated_pending_write_slot": "The migrated r2 pending is written only inside a hidden immutable generation at intents/pair-generations/<intent-id>/<generation>/pending.json, together with locator and manifest. The sole current pointer intents/.pairs/<intent-id>.current.json publishes the device_ref-bound pair. Direct intents/<device_ref>.json and direct canonical r2 slots are forbidden; legacy frozen 90c intents/<canonical>.json is an input cleared last and never overwritten.",
     "backup_consumption_before_journal_forbidden": true,
@@ -20330,6 +20472,7 @@
           "R1_LOCATOR PRESENT",
           "PAIR_GENERATION_MANIFEST PRESENT",
           "PAIR_COMMIT_POINTER PRESENT",
+          "DEVICE_REF_CURRENT_POINTER PRESENT",
           "QUARANTINE_RAW PRESENT",
           "QUARANTINE_MANIFEST PRESENT"
         ],
@@ -20385,7 +20528,7 @@
     "revision_pin_schema_ref": "#/journal_revision_pin_schema",
     "cleanup_journal_schema_ref": "#/locator_cleanup_journal_schema",
     "pair_publication": {
-      "model": "IMMUTABLE_PAIR_GENERATION_PLUS_SINGLE_ATOMIC_CURRENT_POINTER",
+      "model": "IMMUTABLE_PAIR_GENERATION_PLUS_INTENT_AND_DEVICE_REF_CURRENT_POINTERS",
       "generation_root": "intents/pair-generations/<intent-uuid>/<generation>",
       "members": [
         "pending.json exact planned r2 pending",
@@ -20393,9 +20536,10 @@
         "manifest.json closed raw pins of pending/locator presence and current pointer state"
       ],
       "current_pointer": "intents/.pairs/<intent-uuid>.current.json",
-      "visibility_invariant": "Only intents/.pairs/<intent-uuid>.current.json is authoritative. Committed visibility is the complete old generation or complete new generation selected by that pointer; two hidden files, pending without locator, new pending+old locator, or one half visible are never committed/healthy.",
-      "atomic_commit": "Write/fsync hidden generation, verify raw pins, atomically replace only ACL/no-follow current pointer, fsync directory.",
-      "retention": "Retain old generations until new pointer/result durable; never delete bytes pinned by incomplete journal."
+      "visibility_invariant": "Only the paired intent current pointer intents/.pairs/<intent-uuid>.current.json and device_ref-keyed protected index intents/.pairs/<device-ref>.device-ref-current.json resolve the active generation. Committed visibility is the complete old generation or complete new generation selected by those exact pointers; two hidden files, pending without locator, new pending+old locator, mismatched device_ref index, or one half visible are never committed/healthy.",
+      "atomic_commit": "Write/fsync hidden generation (pending, locator, manifest with device_ref), verify raw pins, atomically publish/update only ACL/no-follow intent current pointer and device_ref current pointer together under the same planned revision, verify exact closure, and flush parent directory metadata.",
+      "retention": "Retain old generations until new pointer/result durable; never delete bytes pinned by incomplete journal.",
+      "device_ref_current_pointer": "intents/.pairs/<validated-device-ref>.device-ref-current.json"
     },
     "plan_before_every_mutation": "CREATE_ARM and every update of phase/write_dispatched/observed_transition/verified/verified_scope/updated_at/epoch first appends/fsyncs a closed native revision pinning old pending+locator pair and exact new pair lengths/SHA.",
     "journal_forbidden_fields": [
@@ -20431,17 +20575,18 @@
       ],
       "history": "HISTORY_WRITE_PENDING pins exact immutable history/audit/receipt; write once/verify/append HISTORY_WRITTEN; never duplicate.",
       "tombstone": "TOMBSTONE_WRITE_PENDING pins exact canonical-free tombstone while full active pair current; write exact once hidden; verify/append LOCATOR_TOMBSTONE_COMMITTED.",
-      "clear": "CLEAR_WRITE_PENDING pins old active generation pending+locator+manifest+pointer and exact new cleared generation manifest+pointer plus immutable history/audit/tombstone. New generation has pending/locator ABSENT and tombstone PRESENT. Atomically publish pointer, flush parent metadata, verify no active residue and exact history/tombstone once, then append terminal CLEARED.",
+      "clear": "CLEAR_WRITE_PENDING pins old active generation pending+locator+manifest+intent pointer+device_ref pointer and exact new cleared generation manifest+intent pointer+device_ref pointer plus immutable history/audit/tombstone. New generation has pending/locator ABSENT, tombstone PRESENT and state CLEARED_TOMBSTONE_ONLY. Atomically publish both index pointers, flush parent metadata, verify no active residue and exact history/tombstone once, then append terminal CLEARED.",
       "crash_recovery": "Each history→tombstone→clear step accepts complete old/new set only plus rollback matrix; same-actor explicit recovery completes plan/rollback, ordinary reads never repair.",
       "terminal": "CLEARED is terminal/idempotent. Success requires exact history/audit/tombstone once, cleared generation manifest and current pointer raw pins, pending/locator absent, and no missing/duplicate audit or active residue.",
-      "rollback": "Before CLEARED preserve/restore complete old pair, remove only uncommitted new history/tombstone/pair without fact loss, append ROLLED_BACK; after CLEARED forbidden.",
+      "rollback": "Rollback is permitted only before any immutable history/audit commit and while history/tombstone counts are zero: clear only uncommitted planned pair outputs while preserving the complete original active pair and its pointers, then append ROLLED_BACK. Once HISTORY_WRITTEN or any visible history/tombstone exists, rollback is forbidden and only forward completion to CLEARED is allowed.",
       "role_matrix": {
         "CLEAR_WRITE_PENDING/CLEARED": {
           "old_required": [
             "ACTIVE_PENDING PRESENT",
             "ACTIVE_LOCATOR PRESENT",
             "PAIR_GENERATION_MANIFEST PRESENT",
-            "PAIR_COMMIT_POINTER PRESENT"
+            "PAIR_COMMIT_POINTER PRESENT",
+            "DEVICE_REF_CURRENT_POINTER PRESENT"
           ],
           "new_required": [
             "ACTIVE_PENDING ABSENT",
@@ -20449,7 +20594,8 @@
             "HISTORY_AUDIT PRESENT",
             "TOMBSTONE PRESENT",
             "PAIR_GENERATION_MANIFEST PRESENT",
-            "PAIR_COMMIT_POINTER PRESENT"
+            "PAIR_COMMIT_POINTER PRESENT",
+            "DEVICE_REF_CURRENT_POINTER PRESENT"
           ],
           "history_only_terminal_success": false
         }
@@ -20745,7 +20891,7 @@
       "pending_effect": "EXISTING_UNCHANGED",
       "zero_success_or_state_change": true
     },
-    "harness_scope": "Fake-root harness injection is test-scoped only; never production composition/runtime proof.",
+    "harness_scope": "Fake-root/observation-hash fixtures are test-scoped static models only; never production composition, actual OS provenance proof, caller authority or runtime proof.",
     "independent_of_state_root": true,
     "not_present_in_virgin_state_root": true,
     "virgin_footprint_requires_no_registry_copy": true,
@@ -20770,28 +20916,10 @@
       "pre_post_identity_match",
       "raw_bytes"
     ],
-    "executable_loader": "oracle_load_production_trust_composition(observation, compiled_pin, full_schema): validate independent ACL config root path/no-link/no-ADS, parse exact bounded canonical registry bytes, validate complete closed registry schema/all siblings, and compare registry ID/raw SHA to the independently compiled deployment pin before constructing a sealed ProductionTrustComposition.",
-    "sealed_object_boundary": "Production authorization, proof, backup-evidence, consumption, migration/cleanup/bootstrap/virgin integrated entries accept only a module-sealed ProductionTrustComposition plus module-sealed ProtectedAuthorizationContext. Raw registry dictionaries/bytes, expected digest arguments and caller-forged composition seals are rejected.",
-    "public_entries": [
-      "oracle_authorization_with_anchor",
-      "oracle_authorization_for_scope",
-      "oracle_pre_r1_upgrade_proof",
-      "oracle_migration_backup_evidence",
-      "oracle_trust_consumption",
-      "oracle_key_provisioning_journal_integrated",
-      "oracle_migration_journal_pins",
-      "oracle_recovery_integrated",
-      "oracle_cleanup_recovery_integrated",
-      "oracle_bootstrap_run",
-      "oracle_bootstrap_resume",
-      "oracle_virgin_key_provisioning_state",
-      "oracle_planned_transition"
-    ],
-    "test_only_low_level_rule": "Only functions explicitly prefixed _test_only_ accept raw registry/expected-ID/SHA inputs for direct low-level regression. They are never production entry points or coverage for caller authority.",
     "oracle_cases": {
       "positive": [
-        "sealed_composition_from_valid_independent_root",
-        "public_authorization_proof_consumption_migration_with_sealed_context"
+        "internal_single_call_model_from_valid_modeled_acl_observation",
+        "internal_exact_authorization_proof_consumption_backup_recovery_positive"
       ],
       "negative": [
         "weak_acl_root",
@@ -20804,9 +20932,41 @@
         "wrong_compiled_registry_digest",
         "self_consistent_replacement_registry",
         "raw_caller_registry_injection",
-        "forged_or_copied_unsealed_composition"
+        "private_seal_import_unavailable",
+        "frozen_dataclass_construction_unavailable",
+        "object_new_forgery_unavailable",
+        "object_setattr_seal_tamper_unavailable",
+        "public_authority_wrapper_absent",
+        "caller_registry_digest_expected_id_callback_rejected"
       ]
-    }
+    },
+    "static_model_observation_validator": "_model_only_validate_production_trust_observation(observation, compiled_pin, full_schema) static test-model only: validate modeled independent ACL config-root observation, bounded canonical registry bytes, complete closed schema/all siblings and exact compiled ID/raw SHA; return a per-call local view consumed immediately by _model_only_protected_* and never exported as production authority.",
+    "public_authority_boundary": "No public oracle entry accepts or returns a ProductionTrustComposition, ProtectedAuthorizationContext, seal sentinel, handle-axis object, caller registry/digest/expected-ID, policy authority or validation callback. Those forgeable wrappers and the old public authority-dependent wrappers are removed from the validator module.",
+    "removed_forgeable_symbols": [
+      "_PRODUCTION_TRUST_COMPOSITION_SEAL",
+      "_PROTECTED_AUTHORIZATION_CONTEXT_SEAL",
+      "ProductionTrustComposition",
+      "ProtectedAuthorizationContext",
+      "oracle_load_production_trust_composition",
+      "oracle_resolve_protected_authorization_context",
+      "oracle_anchor_lookup",
+      "oracle_authorization_with_anchor",
+      "oracle_authorization_for_scope",
+      "oracle_pre_r1_upgrade_proof",
+      "oracle_migration_backup_evidence",
+      "oracle_trust_consumption",
+      "oracle_planned_transition",
+      "oracle_migration_journal_pins",
+      "oracle_key_provisioning_journal_integrated",
+      "oracle_recovery_integrated",
+      "oracle_cleanup_recovery_integrated",
+      "oracle_bootstrap_run",
+      "oracle_bootstrap_resume",
+      "oracle_virgin_key_provisioning_state"
+    ],
+    "static_model_limit": "This validator uses composition/context only as a test-only trusted-harness model. Pure Python in-process validation cannot make a sentinel, frozen dataclass, module global or plain dict unforgeable to a same-process caller. This static validator therefore does not claim caller self-authorization, cryptographic capability isolation or actual OS ACL provenance is closed. Modeled observation, handle axes and compiled pins are test-only fixtures that must never be exposed as production authority; closure requires the authorized runtime protected component. Production independence is a RUNTIME_ONLY/contract requirement, not executable static closure.",
+    "runtime_protected_composition_requirement": "In the runtime protected component, the compiled pin, independent ACL config-root handle read, actual Windows ACL/owner/link/ADS/reparse/pre-post identity checks, actual state-root/installation/key handle binding, current epoch/revocation/QA-task state and registry bytes must be obtained inside the protected process, never passed by the caller. Public callers supply only business inputs (subject raw/kind, operation, journal/records); registry bytes, compiled digest, expected identity, authority context, policy override and callbacks are rejected by the public interface.",
+    "single_call_internal_model_rule": "_model_only_protected_* helpers validate modeled observation, derive a local per-call plain context dict, immediately validate the exact business record and return only a decision string. No capability object is returned, stored, or accepted by another public oracle. _test_only_* helpers are low-level static model fixtures only and never production entry points or coverage for caller authority. These are test-only trusted-harness model helpers, not production entries."
   },
   "protected_file_read_policy": {
     "policy_id": "R2_PROTECTED_KEY_AND_STATE_READ_REVALIDATION",
@@ -20885,9 +21045,9 @@
       "read-after identity/link check; any swap or newly added link/ACL change fails closed before bytes are used"
     ],
     "no_key_action_policy": "When K is absent/corrupt, no arm or creation of trusted r2 pending is allowed and no device_ref is fabricated. Only explicit key-free legacy bootstrap/local disposition paths remain reachable.",
-    "minimum_distinct_byte_values": 8,
-    "minimum_shannon_entropy_bits_per_byte": 3.0,
-    "maximum_single_byte_occurrences": 27,
+    "minimum_distinct_byte_values": 12,
+    "minimum_shannon_entropy_bits_per_byte": 4.5,
+    "maximum_single_byte_occurrences": 4,
     "forbidden_exact_periods_dividing_32": [
       1,
       2,
@@ -20897,13 +21057,17 @@
     ],
     "reject_byte_postures": [
       "single-byte repetition for any nonzero or zero byte",
-      "any exact period 1/2/4/8/16",
-      "zero padding or dominant fill where one byte occurs at least 28 times",
-      "all bytes printable ASCII or all bytes C0 controls 0x00-0x1f",
-      "fewer than 8 distinct byte values or entropy below 3.0 bits per byte"
+      "any exact short period 1..16 including 1/2/4/8/16",
+      "zero padding or prefix/suffix/truncated zero bytes where zero occurs at least 4 times",
+      "dominant fill where any byte occurs more than 4 times",
+      "monotonic ascending or descending test-fill",
+      "ASCII/C0-only or low-entropy fills",
+      "fewer than 12 distinct byte values or Shannon entropy below 4.5 bits per byte"
     ],
-    "known_denylist_note": "The closed structural weak-key rule rejects all-zero, repeated nonzero single byte (for example 01x32 or a5x32), ASCII A x32, 31 zero bytes plus 01, and all periodic/common test fills without relying on a shape boolean. Fresh OS CSPRNG provenance is still required; recovery and pre-r1 upgrade/restore validate the same weak-key denial and may not launder low entropy bytes as proven K.",
-    "provenance_rule": "Only fresh OS CSPRNG under protected virgin provisioning or independently proven authorized pre-r1 upgrade/restore provenance can establish K. All accepted/recovered keys pass the same closed weak-key denial."
+    "known_denylist_note": "The closed structural weak-key rule rejects all-zero, repeated nonzero single bytes (for example 01x32 or a5x32), ASCII A x32, 31 zero bytes plus 01, 16zero+16distinct, 8zero+24distinct, zero prefix/suffix padding, truncated half repetition and common test fills without relying on a shape boolean. Fresh OS CSPRNG provenance is still required; recovery and pre-r1 upgrade/restore validate the same weak-key denial and may not launder low-entropy bytes as proven K.",
+    "provenance_rule": "Only fresh OS CSPRNG under protected virgin provisioning or independently proven authorized pre-r1 upgrade/restore provenance can establish K. All accepted/recovered keys pass the same closed weak-key denial.",
+    "maximum_zero_byte_occurrences": 3,
+    "threshold_basis": "Structural statistical floor only, not an entropy proof: 32 random-like bytes normally show ~30 distinct values and Shannon entropy near 4.9 bits/byte. The floor rejects zero-padding and dominant-fill fixtures while OS CSPRNG provenance remains runtime-only."
   },
   "keyed_identity_arm_gate_policy": {
     "policy_id": "QA_CFC_DQ_002_003_RUNTIME_KEYED_PROVENANCE_ARM_GATE",
@@ -21034,10 +21198,10 @@
     ],
     "installation_binding_formula": "lowercase_hex(SHA-256(ASCII(\"adbflow.authorization.installation_binding.v1\") || 0x00 || exact32 valid K)) stored only ACL internally",
     "cross_root_or_installation_reuse": "REJECT fail-closed: the same authorization/consumption context or subject cannot authorize or consume under another root, installation, task, epoch or operation.",
-    "fresh_consumption": "Requires explicit exact subject_raw; the oracle derives closed proof/evidence schema, subject ID, raw length and raw SHA-256 internally, then compiled fixed dispatch validates configured registry/anchor and protected actor/root/epoch/key/backup bindings before create-if-absent consumption. Arbitrary nonempty bytes, caller-supplied expected digest or any injected validation callback are insufficient and the latter is not accepted by the public signature or closed context.",
+    "fresh_consumption": "Requires explicit exact subject_raw; the internal static model derives closed proof/evidence schema, subject ID, raw length and raw SHA-256 internally, then compiled fixed dispatch validates configured registry/anchor and modeled protected actor/root/epoch/key/backup bindings before create-if-absent consumption. Arbitrary nonempty bytes, caller-supplied expected digest or any injected validation callback are insufficient and no public oracle accepts them; only closed test-only internal model helpers exercise the static decision.",
     "idempotent_replay": "Only the same journal, same registers all binding fields and exact existing immutable record may replay without raw bytes; cross-journal/rollback/root/task/epoch/operation replay is rejected and never releases consumption.",
-    "independent_production_registry": "Candidate subject bytes cannot supply or override their own expected identity, schema, digest or validator. protected_context is assembled by trusted production composition from the configured registry, validated operation journal, current verified epoch and protected installation key; subject_context contains only protected key/backup/legacy artifacts selected by fixed subject-kind dispatch.",
-    "protected_authorization_context_oracle": "oracle_resolve_protected_authorization_context(handle_axes, trust_composition, expected_operation_scope): derive and seal operation scope, actor kind/binding, state-root binding, installation binding, QA task, current epoch/pin, non-revocation and exact authorization evidence hashes from protected runtime handles/axes, never from the candidate proof/evidence/journal.",
+    "independent_production_registry": "Candidate subject bytes cannot supply or override their own expected identity, schema, digest or validator. In the authorized runtime protected component, protected context is assembled internally from the configured registry, validated operation journal, current verified epoch and protected installation binding; in this static validator, modeled bindings are internal _model_only_/_test_only_ inputs and are never production authority or a claim of caller self-authorization closure.",
+    "protected_authorization_context_oracle": "_model_only_resolve_protected_authorization internal static model derives a per-call local plain context dict from modeled handle axes and immediately consumes it inside _model_only_protected_*; it never returns a public capability. Runtime must derive operation scope, actor kind/binding, state-root binding, installation binding, QA task, current epoch/pin, non-revocation and exact authorization evidence hashes from actual protected OS handles, never from the candidate proof/evidence/journal.",
     "protected_handle_axis_fields": [
       "handle_kind",
       "handle_identity_verified",
@@ -21057,11 +21221,11 @@
       "upstream_authorization_token",
       "observed_at"
     ],
-    "public_context_rule": "Public authorizations/proofs/evidence/consumption/recovery/transition entries require the sealed ProtectedAuthorizationContext. Candidate or journal strings are compared against it and never establish it. A revoked epoch is rejected during context resolution; a stale epoch or a second actual state root is rejected before consumption or state change.",
+    "public_context_rule": "No public static oracle accepts a caller-supplied ProtectedAuthorizationContext, handle-axis object, sealed capability, registry/digest/expected identity or callback. Modeled root/actor/installation/task/epoch/revocation bindings are derived and consumed inside the same _model_only_protected_* call and return only a decision string; _test_only_* helpers are non-production fixtures. A revoked epoch is rejected during internal model resolution; a stale epoch or a second actual state root is rejected in the model before consumption or state change. Pure Python static validation cannot prove actual OS handle origin and does not claim caller self-authorization closed; the runtime protected component must re-prove this boundary with real handles/OS ACL independent of caller.",
     "oracle_cases": {
       "positive": [
-        "protected_handle_axes_resolve_exact_context",
-        "same_journal_same_root_active_epoch_consumption"
+        "internal_single_call_model_handle_axes_bind_root_epoch_revocation",
+        "internal_single_call_model_same_journal_same_root_active_epoch_consumption"
       ],
       "negative": [
         "same_proof_or_journal_across_two_actual_roots",
@@ -21069,15 +21233,19 @@
         "revoked_epoch",
         "wrong_installation_binding",
         "wrong_qa_task",
-        "caller_raw_context_injection"
+        "private_seal_import_unavailable",
+        "frozen_dataclass_or_object_new_or_setattr_forgery_unavailable",
+        "public_authority_context_object_injection_rejected_or_inaccessible",
+        "caller_registry_digest_expected_id_callback_rejected_or_inaccessible"
       ]
-    }
+    },
+    "static_model_limit": "This validator uses protected authorization context only as a test-only trusted-harness model. Pure Python in-process validation cannot make a sentinel, frozen dataclass, module global or plain dict unforgeable to a same-process caller. This validator therefore never exports a sealed capability/context API and does not claim caller self-authorization or OS provenance is closed. Modeled observation, handle axes and compiled pins are test-only fixtures with zero production authority. Production independence is a RUNTIME_ONLY/contract requirement."
   },
   "fact_id_index_persistence_policy": {
     "policy_id": "QA_CFC_DQ_009_DURABLE_FACT_ID_INDEX",
     "schema_ref": "#/opaque_fact_id_index_entry_schema",
     "root": "auth/opaque-fact-id-index",
-    "path_pattern": "auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json",
+    "path_pattern": "auth/opaque-fact-id-index/<fact_id>.json",
     "must_exist_and_be_durable": true,
     "create_if_absent": true,
     "overwrite_or_delete": false,
@@ -21090,7 +21258,7 @@
       "create-if-absent immutable ACL/no-follow entry, fsync file, real parent directory metadata flush, raw/hash verify",
       "append/fsync ENTRY_COMMITTED then COMPLETED; only then bind same fact ID into pending/manifest/receipt/journal/tombstone"
     ],
-    "replay": "A committed local index entry is permanent and blocks same-root reuse across domains/actors/tasks and rollback never removes it. Independent-root collision probability is bounded by 256-bit UUIDv4 entropy, not by a shared index.",
+    "replay": "A committed local index entry is permanent and blocks same-root reuse across domains, actors, tasks and rollback. Because all domains share one auth/opaque-fact-id-index/<fact_id>.json slot, an existing UUID reserved in one domain also blocks a different domain from reusing it; rollback never removes a committed entry.",
     "failure": "No index/no file fsync/no directory flush => INTERNAL_ERROR zero fact output.",
     "journal_schema_ref": "#/fact_index_reservation_journal_schema",
     "crash_states": [
@@ -21099,8 +21267,8 @@
       "partial/mismatched entry or unknown directory flush -> fail closed, no fact output",
       "asymmetric object_refs/object_sha256 or roles -> reject before journal"
     ],
-    "uniqueness_scope": "A local index blocks reuse across domains, actors and task bindings within the same protected state root and is retained forever. It does not coordinate or promise blocking across independent roots/installations; cross-root uniqueness relies on fresh 256-bit OS-CSPRNG UUIDv4 collision resistance and each root independently enforces its local index.",
-    "slot_binding_rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal.",
+    "uniqueness_scope": "One global slot per fact_id blocks reuse across domains, actors and task bindings within the same protected state root, and is retained forever across restart and rollback. It does not coordinate across independent roots/installations; cross-root uniqueness relies on fresh 256-bit OS-CSPRNG UUIDv4 collision resistance.",
+    "slot_binding_rule": "Actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_id>.json exactly. Entry body fact_domain/fact_id cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal.",
     "phase_entry_matrix": {
       "PREPARED_ACL_ENFORCED": [
         "ABSENT"
@@ -21134,7 +21302,10 @@
         "reservation_write_pending_absent_or_exact_planned",
         "entry_create_pending_absent_or_exact_planned",
         "entry_committed_completed_exact",
-        "rollback_before_output_absent_terminal"
+        "rollback_before_output_absent_terminal",
+        "migration_four_roles_bound_to_actual_immutable_objects",
+        "archive_five_roles_bound_to_actual_immutable_objects",
+        "global_slot_survives_restart_and_rollback_retention"
       ],
       "negative": [
         "prepared_entry_present",
@@ -21142,9 +21313,17 @@
         "entry_committed_or_completed_absent",
         "rollback_after_entry_visible",
         "wrong_domain_fact_slot",
-        "unbound_object_bytes"
+        "unbound_object_bytes",
+        "cross_domain_same_fact_id_reuses_occupied_global_slot",
+        "migration_missing_or_extra_role",
+        "archive_missing_or_extra_role",
+        "receipt_origin_or_provenance_fact_id_mismatch",
+        "archive_manifest_fact_id_mismatch",
+        "rollback_cannot_release_global_slot"
       ]
-    }
+    },
+    "global_slot_rule": "Single same-root namespace keyed only by fact_id: create-if-absent fails if any domain already occupies the UUID slot. Reserved sets are only in-memory tests of durable slot existence; restart reconstruction reads the same slot and retains collisions.",
+    "role_binding_rule": "Migration entries bind four roles exactly: MIGRATED_PENDING_PROVENANCE, R1_LOCATOR_PROVENANCE, QUARANTINE_MANIFEST, MIGRATION_JOURNAL. Archive entries bind five roles exactly: RECEIPT_LEGACY_ORIGIN, RECEIPT_RECEIPT_PROVENANCE, ARCHIVE_MANIFEST, LOCATOR_CLEANUP_JOURNAL, LOCATOR_TOMBSTONE. roles/object_refs/object_sha256 are positional, and every referenced raw object must decode to the role-specific record type and carry the same fact_id (and intent/journal relationships)."
   },
   "durability_and_windows_flush_policy": {
     "policy_id": "QA_CFC_DQ_007_REAL_WINDOWS_DURABILITY",
@@ -21374,29 +21553,29 @@
     ],
     "required_recheck": "After architect freeze and authorized runtime implementation, run the same 93-ID matrix against the new exact runtime SHA and report fresh PASS/FAIL/BLOCKED/NOT_RUN without inheriting cfc results.",
     "rework_disposition": {
-      "current_contract_mapping": "All 45 cfc FAIL IDs have directly executable contract/schema/pin/validator-oracle mappings and direct static regressions; zero remain contract gaps. The seven cfc BLOCKED IDs remain RUNTIME_ONLY_PENDING and are not PASS.",
-      "runtime_status": "cfc remains 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN and was not rerun by this contract-only revision. No cfc runtime PASS is inherited; all static results are IN_MEMORY_CONTRACT_ORACLE_ONLY.",
+      "current_contract_mapping": "39 of 45 cfc FAIL IDs have directly executable closed contract/schema/pin/validator-oracle mappings and direct static regressions (COVERED_STATIC). Six IDs (H-MIG-006, H-CONS-001, E-LOCK-008, A-KEY-010, A-KEY-011, F-DUR-013) retain CONTRACT_GAP because their production trust independence/authority context cannot be forged-proof in a pure Python same-process static validator and is a runtime protected-component requirement. The seven cfc BLOCKED IDs remain RUNTIME_ONLY_PENDING and are not PASS.",
+      "runtime_status": "cfc remains 41 PASS / 45 FAIL / 7 BLOCKED / 0 NOT_RUN and was not rerun by this contract-only revision. No cfc runtime PASS is inherited; all static results are IN_MEMORY_CONTRACT_ORACLE_ONLY; 7 BLOCKED IDs are not PASS.",
       "prior_589c_unaligned_counts": {
         "COVERED_STATIC": 41,
         "CONTRACT_GAP": 4,
         "RUNTIME_ONLY_PENDING": 7
       },
       "current_static_absorption_matrix": {
-        "COVERED_STATIC": 45,
-        "CONTRACT_GAP": 0,
+        "COVERED_STATIC": 39,
+        "CONTRACT_GAP": 6,
         "RUNTIME_ONLY_PENDING": 7
       },
-      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and a direct positive and/or negative regression. Policy prose alone counts as zero coverage. Static coverage never counts as runtime or OS PASS.",
+      "coverage_rule": "COVERED_STATIC requires directly executable closed contract/schema/pin/validator-oracle behavior and a direct positive and/or negative regression; policy prose alone counts as zero coverage. Static coverage is IN_MEMORY_CONTRACT_ORACLE_ONLY and never counts as runtime or OS PASS. Production independence/authority for H-MIG-006, H-CONS-001, E-LOCK-008, A-KEY-010, A-KEY-011 and authority-dependent recovery (F-DUR-013) remains CONTRACT_GAP for the authorized runtime protected component.",
       "per_fail_id_static_mapping": {
-        "A-KEY-001": "virgin_key_provisioning_policy + oracle_virgin_key_provisioning_state protected entry/phase walk",
-        "A-KEY-003": "virgin/oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
+        "A-KEY-001": "virgin_key_provisioning_policy + _test_only_oracle_virgin_key_provisioning_state protected model phase walk",
+        "A-KEY-003": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_key_provisioning_journal_integrated create-if-absent raw receipts and consumption",
         "A-KEY-004": "oracle_install_key/oracle_protected_key_read key-absent arm denial",
         "A-KEY-005": "oracle_install_key + key_material_provenance_and_rejection_policy weak-key structural denial",
         "A-KEY-006": "oracle_protected_key_read ACL revalidation and oracle_protected_key_read/consumer tests",
         "A-KEY-007": "oracle_protected_key_read ADS rejection",
-        "A-KEY-009": "virgin_key_provisioning_journal_schema + oracle_virgin_key_provisioning_state revisions 1..7",
+        "A-KEY-009": "virgin_key_provisioning_journal_schema + _test_only_oracle_virgin_key_provisioning_state revisions 1..7",
         "A-KEY-010": "virgin recovery scope/phases/previous raw pin tests",
-        "A-KEY-011": "oracle_key_provisioning_journal_integrated + oracle_pre_r1_upgrade_proof + public sealed-context positive",
+        "A-KEY-011": "_test_only_oracle_key_provisioning_journal_integrated + _test_only_oracle_pre_r1_upgrade_proof + single-call protected consumption positive",
         "B-HMAC-004": "oracle_keyed_identity_proof recomputed MAC/wrong-key rejection",
         "B-HMAC-006": "runtime_trusted_display_gate_policy + oracle_inventory_or_auth_trust + oracle_keyed_identity_proof",
         "C-FACT-003": "fact_index_reservation_journal_schema + oracle_fact_index_reserve",
@@ -21407,33 +21586,81 @@
         "D-FS-002": "oracle_protected_key_read current-user-only ACL model + production composition ACL root loader",
         "D-FS-007": "oracle_protected_key_read ADS rejection + production composition ADS rejection",
         "D-FS-010": "oracle_protected_key_read handle identity/link/reparse model + production composition handle loader",
-        "D-FS-011": "durability_and_windows_flush_policy + oracle_planned_transition directory flush pins (static model only)",
+        "D-FS-011": "durability_and_windows_flush_policy + _test_only_oracle_planned_transition directory flush pins (static model only)",
         "E-LOCK-003": "oracle_locator_ok + oracle_intent_list_profile_entry stale/revoked epoch health denial",
         "E-LOCK-004": "virgin provisioning exclusive locks/phase chain and concurrent provision phase tests",
         "E-LOCK-007": "oracle_intent_list_profile_entry missing-K stored-ref read-only behavior",
-        "E-LOCK-008": "oracle_resolve_protected_authorization_context + sealed public recovery/consumption cross-root/stale-epoch rejection",
+        "E-LOCK-008": "_model_only_resolve_protected_authorization and _model_only_protected_* single-call cross-root/stale-epoch/revocation/installation rejection; public authority wrappers absent",
         "F-DUR-002": "journal_commit_pin_schema + oracle_journal_commit_pin exact raw bytes/pin",
         "F-DUR-004": "identifier_and_path_policy generated pair slot + oracle_migrate_legacy_pending/device_ref slot tests",
         "F-DUR-005": "locator_cleanup_journal_schema + native cleanup planned phases/evidence",
         "F-DUR-006": "durability_and_windows_flush_policy real Windows flush remains runtime evidence (static contract coverage only)",
-        "F-DUR-009": "oracle_virgin_key_provisioning_state + oracle_planned_transition migration/native/cleanup recovery walks",
-        "F-DUR-010": "migration planned consumption-before-journal ordering + oracle_migration_journal_pins",
+        "F-DUR-009": "_test_only_oracle_virgin_key_provisioning_state + _test_only_oracle_planned_transition migration/native/cleanup recovery models",
+        "F-DUR-010": "migration planned consumption-before-journal ordering + _test_only_oracle_migration_journal_pins",
         "F-DUR-013": "virgin/migration/native/cleanup recovery oracle matrices",
         "F-DUR-014": "oracle_migration_rollback_matrix + explicit protected rollback step raw-pin walk",
         "G-BOOT-002": "oracle_frozen_90c_pending vs oracle_dev_v2_contract_pending + bootstrap direct dev2 rejection",
-        "G-BOOT-007": "oracle_bootstrap_run/resume immutable revision pins + oracle_bootstrap_expected_artifacts raw verification",
-        "G-BOOT-008": "oracle_bootstrap_run/resume interrupted pairing/active clear recovery",
-        "G-BOOT-009": "oracle_bootstrap_resume rollback paired-output restoration",
-        "G-BOOT-011": "oracle_bootstrap_run footprint/prefix rejection",
+        "G-BOOT-007": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume immutable revision pins + oracle_bootstrap_expected_artifacts raw verification",
+        "G-BOOT-008": "_test_only_oracle_bootstrap_run and _test_only_oracle_bootstrap_resume interrupted pairing/active clear recovery",
+        "G-BOOT-009": "_test_only_oracle_bootstrap_resume rollback paired-output restoration",
+        "G-BOOT-011": "_test_only_oracle_bootstrap_run footprint/prefix rejection",
         "H-MIG-002": "local_disposition_policy explicit confirmation + oracle_ordinary_locator_cleanup confirmation gate",
         "H-MIG-003": "oracle_migrated_pending_slot + oracle_migrate_legacy_pending pair generation/current pointer relation",
         "H-MIG-004": "oracle_dev_v2_contract_pending + oracle_migrate_legacy_pending explicit dev2 branch",
-        "H-MIG-006": "oracle_load_production_trust_composition + sealed public authorizations/proof/evidence/consumption/recovery",
-        "H-CONS-001": "oracle_trust_consumption internal fixed dispatch + sealed composition/context/raw-derived identity",
+        "H-MIG-006": "_model_only_validate_production_trust_observation + _model_only_protected_* single-call positives + removed forgeable public capability API",
+        "H-CONS-001": "_model_only_protected_trust_consumption + _test_only_oracle_trust_consumption fixed dispatch and raw-derived identity; no public authority/context injection",
         "H-PUB-001": "record_provenance_schema + oracle_r1_audit_ok 90c legacy token/schema rule",
         "H-CLEAN-001": "oracle_ordinary_locator_cleanup + native cleanup planned raw pin oracle",
         "H-CLEAN-002": "native cleanup/phase/planned raw pins + protected recovery role closure"
-      }
+      },
+      "static_classification_by_id": {
+        "A-KEY-001": "COVERED_STATIC",
+        "A-KEY-003": "COVERED_STATIC",
+        "A-KEY-004": "COVERED_STATIC",
+        "A-KEY-005": "COVERED_STATIC",
+        "A-KEY-006": "COVERED_STATIC",
+        "A-KEY-007": "COVERED_STATIC",
+        "A-KEY-009": "COVERED_STATIC",
+        "A-KEY-010": "CONTRACT_GAP",
+        "A-KEY-011": "CONTRACT_GAP",
+        "B-HMAC-004": "COVERED_STATIC",
+        "B-HMAC-006": "COVERED_STATIC",
+        "C-FACT-003": "COVERED_STATIC",
+        "C-FACT-006": "COVERED_STATIC",
+        "C-FACT-007": "COVERED_STATIC",
+        "C-FACT-008": "COVERED_STATIC",
+        "C-FACT-009": "COVERED_STATIC",
+        "D-FS-002": "COVERED_STATIC",
+        "D-FS-007": "COVERED_STATIC",
+        "D-FS-010": "COVERED_STATIC",
+        "D-FS-011": "COVERED_STATIC",
+        "E-LOCK-003": "COVERED_STATIC",
+        "E-LOCK-004": "COVERED_STATIC",
+        "E-LOCK-007": "COVERED_STATIC",
+        "E-LOCK-008": "CONTRACT_GAP",
+        "F-DUR-002": "COVERED_STATIC",
+        "F-DUR-004": "COVERED_STATIC",
+        "F-DUR-005": "COVERED_STATIC",
+        "F-DUR-006": "COVERED_STATIC",
+        "F-DUR-009": "COVERED_STATIC",
+        "F-DUR-010": "COVERED_STATIC",
+        "F-DUR-013": "CONTRACT_GAP",
+        "F-DUR-014": "COVERED_STATIC",
+        "G-BOOT-002": "COVERED_STATIC",
+        "G-BOOT-007": "COVERED_STATIC",
+        "G-BOOT-008": "COVERED_STATIC",
+        "G-BOOT-009": "COVERED_STATIC",
+        "G-BOOT-011": "COVERED_STATIC",
+        "H-MIG-002": "COVERED_STATIC",
+        "H-MIG-003": "COVERED_STATIC",
+        "H-MIG-004": "COVERED_STATIC",
+        "H-MIG-006": "CONTRACT_GAP",
+        "H-CONS-001": "CONTRACT_GAP",
+        "H-PUB-001": "COVERED_STATIC",
+        "H-CLEAN-001": "COVERED_STATIC",
+        "H-CLEAN-002": "COVERED_STATIC"
+      },
+      "matrix_derivation_rule": "The validator derives current_static_absorption_matrix by counting static_classification_by_id values over the 45 cfc FAIL IDs and adding RUNTIME_ONLY_PENDING from the 7 independently observed blocked_preserved IDs; no fixed 45/0 literal is asserted."
     }
   },
   "r2_oracle_case_matrix": {
@@ -21643,36 +21870,28 @@
       },
       "roles": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
+        "minItems": 4,
+        "maxItems": 5,
         "uniqueItems": true,
-        "prefixItems": [
-          {
-            "type": "string",
-            "enum": [
-              "MIGRATED_PENDING",
-              "R1_LOCATOR",
-              "HISTORY_AUDIT",
-              "TOMBSTONE"
-            ]
-          },
-          {
-            "type": "string",
-            "enum": [
-              "MIGRATED_PENDING",
-              "R1_LOCATOR",
-              "HISTORY_AUDIT",
-              "TOMBSTONE"
-            ]
-          }
-        ],
-        "items": false
+        "items": {
+          "type": "string",
+          "enum": [
+            "MIGRATED_PENDING_PROVENANCE",
+            "R1_LOCATOR_PROVENANCE",
+            "QUARANTINE_MANIFEST",
+            "MIGRATION_JOURNAL",
+            "RECEIPT_LEGACY_ORIGIN",
+            "RECEIPT_RECEIPT_PROVENANCE",
+            "ARCHIVE_MANIFEST",
+            "LOCATOR_CLEANUP_JOURNAL",
+            "LOCATOR_TOMBSTONE"
+          ]
+        }
       },
       "object_refs": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "uniqueItems": true,
+        "minItems": 4,
+        "maxItems": 5,
         "items": {
           "type": "string",
           "minLength": 20,
@@ -21681,8 +21900,8 @@
       },
       "object_sha256": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
+        "minItems": 4,
+        "maxItems": 5,
         "items": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -21690,7 +21909,7 @@
       },
       "entry_ref": {
         "type": "string",
-        "pattern": "^auth/opaque-fact-id-index/(migration_fact_id|archive_fact_id)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
+        "pattern": "^auth/opaque-fact-id-index/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$"
       },
       "entry_byte_length": {
         "type": "integer",
@@ -21779,20 +21998,22 @@
           "properties": {
             "roles": {
               "const": [
-                "MIGRATED_PENDING",
-                "R1_LOCATOR"
+                "MIGRATED_PENDING_PROVENANCE",
+                "R1_LOCATOR_PROVENANCE",
+                "QUARANTINE_MANIFEST",
+                "MIGRATION_JOURNAL"
               ]
             },
             "object_refs": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
+              "minItems": 4,
+              "maxItems": 4,
               "uniqueItems": true
             },
             "object_sha256": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2
+              "minItems": 4,
+              "maxItems": 4
             }
           }
         }
@@ -21812,54 +22033,31 @@
           "properties": {
             "roles": {
               "const": [
-                "HISTORY_AUDIT",
-                "TOMBSTONE"
+                "RECEIPT_LEGACY_ORIGIN",
+                "RECEIPT_RECEIPT_PROVENANCE",
+                "ARCHIVE_MANIFEST",
+                "LOCATOR_CLEANUP_JOURNAL",
+                "LOCATOR_TOMBSTONE"
               ]
             },
             "object_refs": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
-              "uniqueItems": true
+              "minItems": 5,
+              "maxItems": 5,
+              "uniqueItems": false
             },
             "object_sha256": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2
-            }
-          }
-        }
-      },
-      {
-        "if": {
-          "properties": {
-            "revision": {
-              "const": 1
-            }
-          },
-          "required": [
-            "revision"
-          ]
-        },
-        "then": {
-          "properties": {
-            "previous_journal_pin": {
-              "type": "null"
-            }
-          }
-        },
-        "else": {
-          "properties": {
-            "previous_journal_pin": {
-              "$ref": "#/$defs/journal_revision_pin"
+              "minItems": 5,
+              "maxItems": 5
             }
           }
         }
       }
     ],
     "x-access-boundary": "ACL internal only. No public output and no raw serial/key/target/credential. Local index uniqueness is same-root only.",
-    "x-role-closure": "Reservation roles are domain-fixed exactly like the opaque entry. Planned entry raw must parse closed and match every journal domain/ID/role/ref/hash/root/actor/journal_id field and actual bound objects.",
-    "x-entry-slot-rule": "The actual immutable entry slot and journal entry_ref must equal auth/opaque-fact-id-index/<fact_domain>/<fact_id>.json exactly; body domain/ID cannot authorize another slot, and a legal slot cannot be bypassed by a self-consistent journal."
+    "x-role-closure": "Journal roles/object_refs/object_sha256 mirror the single global fact-index entry: migration 4 roles, archive 5 roles. All roles are positional and bound to immutable actual object raw bytes; domain cannot be changed to fit a different slot.",
+    "x-entry-slot-rule": "entry_ref must equal auth/opaque-fact-id-index/<fact_id>.json exactly, independent of fact_domain."
   },
   "pair_generation_manifest_schema": {
     "title": "Closed immutable pair generation manifest",
@@ -21884,7 +22082,8 @@
       "tombstone_ref",
       "tombstone_byte_length",
       "tombstone_sha256",
-      "never_public"
+      "never_public",
+      "device_ref"
     ],
     "properties": {
       "record_type": {
@@ -22017,6 +22216,10 @@
       },
       "never_public": {
         "const": true
+      },
+      "device_ref": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
     "allOf": [
@@ -22150,7 +22353,8 @@
       "manifest_byte_length",
       "manifest_sha256",
       "state",
-      "never_public"
+      "never_public",
+      "device_ref"
     ],
     "properties": {
       "record_type": {
@@ -22190,6 +22394,10 @@
       },
       "never_public": {
         "const": true
+      },
+      "device_ref": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
       }
     },
     "x-access-boundary": "ACL internal atomic current pointer. list/cleanup resolve only through this record."
@@ -22428,7 +22636,7 @@
     "transition_rule": "Previous raw bytes must be strict JSON canonical V1 identical to the previous committed pin and decode as the same closed profile. Current and previous journal IDs/profiles must match. Forward edges are exactly the frozen table; no backwards, skip, terminal reopen or terminal rollback edge exists. ROLLBACK_REQUIRED may be entered only from a nonterminal state with rollback_step=ROLLBACK_PLAN_PERSISTED. Multi-step rollback advances exactly one listed rollback_step per immutable revision; ROLLED_BACK requires ROLLBACK_FACTS_VERIFIED and is idempotent terminal."
   },
   "recovery_integrated_matrix_policy": {
-    "oracle": "oracle_recovery_integrated",
+    "oracle": "_model_only_protected_recovery_integrated (single-call internal static model) and _test_only_oracle_recovery_integrated (low-level model)",
     "scope": "IN_MEMORY_CONTRACT_ORACLE_ONLY",
     "covered_pending_phases": [
       "QUARANTINE_RAW_WRITE_PENDING",
@@ -22450,5 +22658,475 @@
     "rename_rule": "ACTIVE_SWITCH_WRITE_PENDING accepts old-only, complete new pair with old retained, and complete new pair after old clear. Both old and new absent is ordinary/forward fail-closed rename ambiguity; only protected explicit rollback is allowed and there is no forward successor. Partial new pair is fail-closed.",
     "rollback_rule": "ROLLBACK_REQUIRED accepts original active plus any exact subset of new pending/locator (00/10/01/11) and one ordered rollback_step sequence; ROLLED_BACK requires original active, no new pending/locator and ROLLBACK_FACTS_VERIFIED.",
     "list_subcheck": "oracle_intent_list_read is an IN_MEMORY_SUBCHECK_ONLY over already observed row fields. oracle_intent_list_profile_entry performs closed pointer/manifest/locator/pending raw closure and missing-K read-only behavior."
+  },
+  "protected_key_provisioning_request_schema": {
+    "title": "Closed protected virgin key provisioning request",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "entry_api",
+      "request_id",
+      "action",
+      "confirmation",
+      "journal_id",
+      "supplied_pin_ref",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "protected_key_provisioning_request"
+      },
+      "schema_version": {
+        "const": "2.2"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r2"
+      },
+      "entry_api": {
+        "const": "adbflow.protected.virgin_key_provisioning.v1"
+      },
+      "request_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "action": {
+        "enum": [
+          "PROVISION_VIRGIN",
+          "RECOVER_VIRGIN"
+        ]
+      },
+      "confirmation": {
+        "enum": [
+          "CONFIRM_VIRGIN_PROVISIONING",
+          "CONFIRM_VIRGIN_RECOVERY"
+        ]
+      },
+      "journal_id": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        ]
+      },
+      "supplied_pin_ref": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^auth/virgin-key-provisioning/[0-9a-f-]{36}/[1-9][0-9]*-[0-9a-f]{64}\\.json$"
+          }
+        ]
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "action": {
+              "const": "PROVISION_VIRGIN"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "then": {
+          "properties": {
+            "confirmation": {
+              "const": "CONFIRM_VIRGIN_PROVISIONING"
+            },
+            "journal_id": {
+              "type": "null"
+            },
+            "supplied_pin_ref": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "action": {
+              "const": "RECOVER_VIRGIN"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        },
+        "then": {
+          "properties": {
+            "confirmation": {
+              "const": "CONFIRM_VIRGIN_RECOVERY"
+            },
+            "journal_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "supplied_pin_ref": {
+              "type": "string",
+              "pattern": "^auth/virgin-key-provisioning/[0-9a-f-]{36}/[1-9][0-9]*-[0-9a-f]{64}\\.json$"
+            }
+          }
+        }
+      }
+    ],
+    "x-access-boundary": "Business inputs only. No raw K, user path, state-root path, actor/root/epoch authorization bindings, registry bytes/digest, expected ID or validation callback; the protected runtime derives those from actual OS handles."
+  },
+  "protected_key_provisioning_result_schema": {
+    "title": "Closed protected virgin key provisioning result",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "entry_api",
+      "request_id",
+      "action",
+      "journal_id",
+      "phase",
+      "actor_kind",
+      "actor_binding_digest",
+      "state_root_binding_digest",
+      "epoch_state",
+      "epoch_pin",
+      "state",
+      "reason_code",
+      "exit_code",
+      "write_dispatched",
+      "observed_transition",
+      "verified",
+      "device_ref",
+      "ordinary_cli_envelope",
+      "device_write_path",
+      "raw_key_material_included",
+      "outside_14_ordinary_operations",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "protected_key_provisioning_result"
+      },
+      "schema_version": {
+        "const": "2.2"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r2"
+      },
+      "entry_api": {
+        "const": "adbflow.protected.virgin_key_provisioning.v1"
+      },
+      "request_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "action": {
+        "enum": [
+          "PROVISION_VIRGIN",
+          "RECOVER_VIRGIN"
+        ]
+      },
+      "journal_id": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        ]
+      },
+      "phase": {
+        "enum": [
+          "VIRGIN_PREPARED",
+          "KEY_WRITE_PENDING",
+          "KEY_COMMITTED",
+          "COMMITMENT_WRITE_PENDING",
+          "COMMITTED",
+          "VERIFIER_VERIFIED",
+          "COMPLETED",
+          "ABORTED_BEFORE_KEY",
+          null
+        ]
+      },
+      "actor_kind": {
+        "enum": [
+          "STATE_ROOT_OWNER",
+          "AUTHORIZED_QA_HARNESS_OPERATOR"
+        ]
+      },
+      "actor_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state_root_binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "epoch_state": {
+        "const": "UNINITIALIZED_VERIFIED"
+      },
+      "epoch_pin": {
+        "type": "null"
+      },
+      "state": {
+        "enum": [
+          "PASS",
+          "FAIL"
+        ]
+      },
+      "reason_code": {
+        "enum": [
+          "PROTECTED_KEY_PROVISIONED",
+          "PROTECTED_KEY_RECOVERED",
+          "INTERNAL_ERROR",
+          "INVALID_REQUEST"
+        ]
+      },
+      "exit_code": {
+        "enum": [
+          0,
+          30,
+          40
+        ]
+      },
+      "write_dispatched": {
+        "type": "boolean"
+      },
+      "observed_transition": {
+        "type": "boolean"
+      },
+      "verified": {
+        "enum": [
+          null
+        ]
+      },
+      "device_ref": {
+        "type": "null"
+      },
+      "ordinary_cli_envelope": {
+        "const": false
+      },
+      "device_write_path": {
+        "const": false
+      },
+      "raw_key_material_included": {
+        "const": false
+      },
+      "outside_14_ordinary_operations": {
+        "const": true
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "state": {
+              "const": "PASS"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "exit_code": {
+              "const": 0
+            },
+            "journal_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "phase": {
+              "enum": [
+                "VIRGIN_PREPARED",
+                "KEY_WRITE_PENDING",
+                "KEY_COMMITTED",
+                "COMMITMENT_WRITE_PENDING",
+                "COMMITTED",
+                "VERIFIER_VERIFIED",
+                "COMPLETED",
+                "ABORTED_BEFORE_KEY"
+              ]
+            },
+            "reason_code": {
+              "enum": [
+                "PROTECTED_KEY_PROVISIONED",
+                "PROTECTED_KEY_RECOVERED"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "state": {
+              "const": "FAIL"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "exit_code": {
+              "enum": [
+                30,
+                40
+              ]
+            },
+            "write_dispatched": {
+              "const": false
+            },
+            "observed_transition": {
+              "const": false
+            },
+            "reason_code": {
+              "enum": [
+                "INTERNAL_ERROR",
+                "INVALID_REQUEST"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "x-access-boundary": "Dedicated protected control result only. Never wrapped in the ordinary public CLI envelope or routed through a device write path; contains no raw K, raw journal bytes, user path or internal secret material."
+  },
+  "device_ref_current_pointer_schema": {
+    "title": "Closed device_ref-keyed unique pair current pointer index",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "device_ref",
+      "intent_id",
+      "generation_ref",
+      "manifest_ref",
+      "manifest_byte_length",
+      "manifest_sha256",
+      "state",
+      "binding_digest",
+      "digest_input",
+      "never_public"
+    ],
+    "properties": {
+      "record_type": {
+        "const": "device_ref_current_pointer"
+      },
+      "schema_version": {
+        "const": "2.2"
+      },
+      "contract_id": {
+        "const": "adbflow-phase1-v2-hardened-r2"
+      },
+      "device_ref": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "intent_id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "generation_ref": {
+        "type": "string",
+        "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*$"
+      },
+      "manifest_ref": {
+        "type": "string",
+        "pattern": "^intents/pair-generations/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[1-9][0-9]*/manifest\\.json$"
+      },
+      "manifest_byte_length": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "manifest_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "state": {
+        "enum": [
+          "ACTIVE_PAIR",
+          "CLEARED_TOMBSTONE_ONLY"
+        ]
+      },
+      "binding_digest": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "digest_input": {
+        "const": "EXACT_CANONICAL_DEVICE_REF_CURRENT_POINTER_V1_BYTES_SHA256"
+      },
+      "never_public": {
+        "const": true
+      }
+    },
+    "x-access-boundary": "ACL internal device_ref-keyed unique current pointer index. Resolves device_ref to intent_id/generation/manifest and then the intent current pointer; never a direct intents/<device_ref>.json slot. binding_digest=SHA-256(canonical V1 JSON of fields excluding binding_digest and digest_input)."
+  },
+  "device_ref_addressability_policy": {
+    "policy_id": "M7_DEVICE_REF_KEYED_PROTECTED_CURRENT_POINTER_INDEX",
+    "index_record_type": "device_ref_current_pointer",
+    "path_pattern": "intents/.pairs/<validated-device-ref>.device-ref-current.json",
+    "required_fields": [
+      "record_type",
+      "schema_version",
+      "contract_id",
+      "device_ref",
+      "intent_id",
+      "generation_ref",
+      "manifest_ref",
+      "manifest_byte_length",
+      "manifest_sha256",
+      "state",
+      "binding_digest",
+      "digest_input",
+      "never_public"
+    ],
+    "binding_digest_rule": "lowercase_hex(SHA-256(canonical V1 JSON of the closed index record excluding binding_digest and digest_input))",
+    "uniqueness_rule": "One immutable current device_ref pointer record per device_ref in the protected state root. A record for a different intent_id/generation/manifest cannot overwrite or coexist at the same device_ref path; duplicate or conflicting entries fail closed.",
+    "lookup_rule": "device_ref resolves only through the protected index path to intent_id/generation_ref/manifest_ref and then through the intent pair_current_pointer to pending/locator/tombstone. intents/<device_ref>.json is never used as an active slot.",
+    "transaction_rule": "Native CREATE/ARM, MUTATE updates, legacy migration switch and R1 cleanup journals include DEVICE_REF_CURRENT_POINTER in closed planned old/new raw output roles. The index is published/updated atomically with the intent current pointer after the generation manifest is durable, eliminated on migration rollback before activation, and mirrors CLEARED_TOMBSTONE_ONLY on cleanup. Missing, noncanonical, wrong device_ref/intent/generation/manifest/state/hash/digest, re-pinned mismatches and half-states fail closed.",
+    "restart_rule": "Lookup after restart re-reads the device_ref index raw bytes, intent current pointer raw bytes and generation manifest/pending/locator; no in-memory mapping may substitute for persisted closure.",
+    "oracle_cases": {
+      "positive": [
+        "device_ref_pointer_to_intent_pointer_manifest_pending_closure",
+        "native_create_mutate_and_cleanup_update_device_ref_index",
+        "migration_switch_publishes_device_ref_index",
+        "restart_reads_persisted_device_ref_index"
+      ],
+      "negative": [
+        "missing_device_ref_index",
+        "noncanonical_device_ref_index",
+        "wrong_device_ref_intent_generation_manifest_state",
+        "wrong_binding_digest",
+        "device_ref_index_for_another_intent",
+        "half_published_intent_or_device_ref_pointer",
+        "cleanup_cleared_mismatch",
+        "direct_intents_device_ref_slot"
+      ]
+    }
   }
 }
