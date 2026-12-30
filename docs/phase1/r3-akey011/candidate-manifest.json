@@ -1,0 +1,379 @@
+{
+  "artifact_accounting": {
+    "evidence_files": 3,
+    "manifest_self_hash": "external review-envelope.json only",
+    "subject_files": 27
+  },
+  "authority": {
+    "frozen": false,
+    "new_tag_created": false,
+    "normative": false,
+    "qa_signoff": "PENDING",
+    "runtime_authorized": false
+  },
+  "base": {
+    "commit": "6dea75f225b86252130b02be914828727a85187a",
+    "tag": "adbflow-v2.2-r2-authoritative-freeze-corrected",
+    "tag_object": "35c0b5b3387232746beeb76cb205cac3ca1d7cda",
+    "tree": "51632f327fa57d524b8c77ea8644e310954906c1"
+  },
+  "branch": "contract/adbflow-r3-akey011-trusted-backup-v04",
+  "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0",
+  "diff_statistics": {
+    "base_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "deletions": 0,
+    "files_changed": 27,
+    "insertions": 13216,
+    "numstat": [
+      {
+        "added": 193,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.0.md"
+      },
+      {
+        "added": 1026,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/crosswalk.json"
+      },
+      {
+        "added": 1186,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json"
+      },
+      {
+        "added": 466,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py"
+      },
+      {
+        "added": 62,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md"
+      },
+      {
+        "added": 447,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json"
+      },
+      {
+        "added": 35,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/v04-cover.md"
+      },
+      {
+        "added": 171,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md"
+      },
+      {
+        "added": 132,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json"
+      },
+      {
+        "added": 542,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json"
+      },
+      {
+        "added": 21,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md"
+      },
+      {
+        "added": 349,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/legacy-6dea-diff.json"
+      },
+      {
+        "added": 5841,
+        "deleted": 0,
+        "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.0.schema.json"
+      },
+      {
+        "added": 6,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/__init__.py"
+      },
+      {
+        "added": 304,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/canonical.py"
+      },
+      {
+        "added": 111,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/fixtures.py"
+      },
+      {
+        "added": 189,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/oracle.py"
+      },
+      {
+        "added": 125,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/schema.py"
+      },
+      {
+        "added": 31,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/synthetic.py"
+      },
+      {
+        "added": 248,
+        "deleted": 0,
+        "path": "src/adbflow/r3_akey011/validator.py"
+      },
+      {
+        "added": 1,
+        "deleted": 0,
+        "path": "tests/r3_akey011/__init__.py"
+      },
+      {
+        "added": 145,
+        "deleted": 0,
+        "path": "tests/r3_akey011/test_contract_candidate.py"
+      },
+      {
+        "added": 692,
+        "deleted": 0,
+        "path": "tests/r3_akey011/vectors.json"
+      },
+      {
+        "added": 126,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_evidence.py"
+      },
+      {
+        "added": 674,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_schemas.py"
+      },
+      {
+        "added": 64,
+        "deleted": 0,
+        "path": "tools/r3_akey011/generate_vectors.py"
+      },
+      {
+        "added": 29,
+        "deleted": 0,
+        "path": "tools/r3_akey011/validate_candidate.py"
+      }
+    ],
+    "subject_commit": "89a95e38e22b067f6618fef56a1e780dd6d571fd"
+  },
+  "evidence_files": [
+    {
+      "bytes": 6196,
+      "path": "tools/r3_akey011/build_evidence_enclosure.py",
+      "sha256": "eddfbae72c1247910a98ff32ce3347d4aa7f19115a25faea562d6d9765757e01"
+    },
+    {
+      "bytes": 2286,
+      "path": "docs/phase1/r3-akey011/candidate-review-report.md",
+      "sha256": "b4a901dbd8476c10f8ef1298b82cdf86f2f4a6cfbf29086e359f99a303f7a419"
+    }
+  ],
+  "item256_unchanged": {
+    "a74": "0 executed / 0 PASS / 74 NOT_RUN / UNVERIFIED",
+    "b14": "deferred / NOT_RUN / no seams",
+    "blocked": 5,
+    "c5_untested": 19,
+    "independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "matrix_total": 93,
+    "not_run": 88,
+    "pass": 0
+  },
+  "known_limits": [
+    "TEST_ONLY synthetic DER is not authenticity evidence.",
+    "journal_revision_ref current raw SHA uses an external revision pin.",
+    "A Git commit cannot contain its own hash; final pins are in the external review envelope.",
+    "QA v0.4 text acceptance is not machine-candidate acceptance."
+  ],
+  "machine_crosswalk": {
+    "exact_residual_ids": 0,
+    "gap09_obligations": 5,
+    "ids": 45,
+    "path": "docs/phase1/r3-akey011/crosswalk.json",
+    "v03_gap_groups": 8
+  },
+  "machine_subject": {
+    "commit": "89a95e38e22b067f6618fef56a1e780dd6d571fd",
+    "parent": "6dea75f225b86252130b02be914828727a85187a",
+    "tree": "bee2e505da8d314416a9d0f65d7b067610668efe"
+  },
+  "manifest_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.0-REVIEW-ENCLOSURE",
+  "not_run": [
+    "real ECDSA/CNG/TPM/RSA-OAEP/AES-GCM",
+    "provider custody",
+    "Windows ACL/no-follow/no-reparse/no-ADS",
+    "durability/fsync",
+    "physical volume independence",
+    "Owner offline ceremonies",
+    "production enroll/runtime",
+    "A74/B/C/fault/seam",
+    "device/product/release/H0/G1/G2/certification/API37"
+  ],
+  "status": "DRAFT_FOR_QA_REVIEW_NOT_FROZEN_NOT_NORM_NOT_RUNTIME_AUTHORIZED",
+  "subject_artifacts": [
+    {
+      "bytes": 15654,
+      "path": "docs/phase1/r3-akey011/contract-candidate-v0.4.0.md",
+      "sha256": "b83c160c12ae8046394d59dda329d791b443c65e4e5248c4d651a2b31ea2b755"
+    },
+    {
+      "bytes": 30361,
+      "path": "docs/phase1/r3-akey011/crosswalk.json",
+      "sha256": "6a8a66bbdd0223378aa39d00a2a50300b16e746c228d80bf037cf858ba02b069"
+    },
+    {
+      "bytes": 64130,
+      "path": "docs/phase1/r3-akey011/inputs/qa-v04-feedback.json",
+      "sha256": "a9384bbe82566b3c719ac41737f3c79def69317d44fc1b559aa5522a142d29df"
+    },
+    {
+      "bytes": 50215,
+      "path": "docs/phase1/r3-akey011/inputs/qa-v04-oracle.py",
+      "sha256": "9af0c6c520c166e577580d179f91fd2bf5a73ea15fb970de9ba1bf479594933e"
+    },
+    {
+      "bytes": 9035,
+      "path": "docs/phase1/r3-akey011/inputs/qa-v04-review.md",
+      "sha256": "11bfcd2f0d965fd3a2de0deb5175c30f666f1b7fbe19e799c1e05645183a4994"
+    },
+    {
+      "bytes": 14313,
+      "path": "docs/phase1/r3-akey011/inputs/qa-v04-vectors.json",
+      "sha256": "c7af1525596549ff2f3be05e202e1ce766dfa6be80c27c80bb0b7af619405508"
+    },
+    {
+      "bytes": 5542,
+      "path": "docs/phase1/r3-akey011/inputs/v04-cover.md",
+      "sha256": "6a6fab3c09aa9fb8161223a7a8ef00d4dd66a5528b32e179b2d5d01f6e82dde0"
+    },
+    {
+      "bytes": 34612,
+      "path": "docs/phase1/r3-akey011/inputs/v04-main-draft.md",
+      "sha256": "67d3bc036e97a86f7fd7172449a0fd7dd7874e618ddfff24266966ff266ab2d5"
+    },
+    {
+      "bytes": 5866,
+      "path": "docs/phase1/r3-akey011/inputs/v04-manifest.json",
+      "sha256": "29710ab8e27fcc86074c7dd9cebd0b992769338c29732ab3d3e1668316421418"
+    },
+    {
+      "bytes": 19684,
+      "path": "docs/phase1/r3-akey011/inputs/v04-matrix.json",
+      "sha256": "21c36ec68f670f9cd3244887a7a1e632e801ab9f6b29892aaa264a8ec3a6da17"
+    },
+    {
+      "bytes": 2635,
+      "path": "docs/phase1/r3-akey011/inputs/v04-metadata-correction.md",
+      "sha256": "81f523d4f8b8554c318d37405e551981196ab8dac5a8c1384b7df81ff060f82d"
+    },
+    {
+      "bytes": 11510,
+      "path": "docs/phase1/r3-akey011/legacy-6dea-diff.json",
+      "sha256": "b24f8b32114835524f6ded1d3fa08365ef12bab121c8b95b3075460defdbffd9"
+    },
+    {
+      "bytes": 155272,
+      "path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.0.schema.json",
+      "sha256": "af1607165711b8e268dc1166ef8f640452d13cc24062568be1b0e59bbedd9d1e"
+    },
+    {
+      "bytes": 250,
+      "path": "src/adbflow/r3_akey011/__init__.py",
+      "sha256": "dd30556e5e968524978ac6ce7f6a8ea5ec449de6de5afadf4fb29fec8335f40d"
+    },
+    {
+      "bytes": 11601,
+      "path": "src/adbflow/r3_akey011/canonical.py",
+      "sha256": "4379da735fdbbd3a36683d6a9dd2d5e2f354028879492f9a5e8362736cfea068"
+    },
+    {
+      "bytes": 17162,
+      "path": "src/adbflow/r3_akey011/fixtures.py",
+      "sha256": "db0c892286da7e0ecee8f15650863c603d927b6bfb06a4b931ddaf168c5e89a4"
+    },
+    {
+      "bytes": 9876,
+      "path": "src/adbflow/r3_akey011/oracle.py",
+      "sha256": "2b37205a23f12a620242d4851af214646b64b4fc16a5b065c17dd0a889747254"
+    },
+    {
+      "bytes": 6387,
+      "path": "src/adbflow/r3_akey011/schema.py",
+      "sha256": "0a373750d201e8ce8453e2164f4775c68cee6676801e28ec84a10064b8a49943"
+    },
+    {
+      "bytes": 1324,
+      "path": "src/adbflow/r3_akey011/synthetic.py",
+      "sha256": "2a1eba1f7ddf1e89fb942b23570fb107bd728dae5bf2a5f26d2e19fd7f6ec979"
+    },
+    {
+      "bytes": 16731,
+      "path": "src/adbflow/r3_akey011/validator.py",
+      "sha256": "1135929b6b21b4fcd3a8b89c18b8ac1a4ba042ba55a7a8988864ca7569e4390f"
+    },
+    {
+      "bytes": 47,
+      "path": "tests/r3_akey011/__init__.py",
+      "sha256": "12393d5edc3589aa057af1daea61260eee38483b3d26ca1f28eda350222c8b12"
+    },
+    {
+      "bytes": 16666,
+      "path": "tests/r3_akey011/test_contract_candidate.py",
+      "sha256": "5909a7e69e7a8b09616ef8c076be23e253ca2d772bc1401e3036a77ad95ccdc8"
+    },
+    {
+      "bytes": 22382,
+      "path": "tests/r3_akey011/vectors.json",
+      "sha256": "3e7216a455ae60d74f1989fcff51a75d8d9193a4407c03c3cbd19fbea9dec201"
+    },
+    {
+      "bytes": 12652,
+      "path": "tools/r3_akey011/generate_evidence.py",
+      "sha256": "e0538140462f75c5b4b1b59d0da8969c5d0dc73579ef591dfa6b8e28d85d1692"
+    },
+    {
+      "bytes": 56547,
+      "path": "tools/r3_akey011/generate_schemas.py",
+      "sha256": "85eee30c93c80045f4a59e9d273513fb60194f9e888f7c5f2ceff730babd42ea"
+    },
+    {
+      "bytes": 6448,
+      "path": "tools/r3_akey011/generate_vectors.py",
+      "sha256": "a2373c2c45c513dbcd80e38ced414398eec97fd1f2bd79b736b0611f3033dfa8"
+    },
+    {
+      "bytes": 1562,
+      "path": "tools/r3_akey011/validate_candidate.py",
+      "sha256": "49b5ee601e45c2560588e72fe877cbc013e447e3f87256dee22b46a686b9c7b9"
+    }
+  ],
+  "validation": [
+    {
+      "command": "py tools/r3_akey011/generate_schemas.py",
+      "rc": 0
+    },
+    {
+      "command": "py tools/r3_akey011/generate_evidence.py",
+      "rc": 0
+    },
+    {
+      "command": "py tools/r3_akey011/generate_vectors.py",
+      "rc": 0
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; py -m unittest tests.r3_akey011.test_contract_candidate -q",
+      "rc": 0,
+      "scope": "18 unittest methods TEST_ONLY"
+    },
+    {
+      "command": "py tools/r3_akey011/validate_candidate.py --schema-check",
+      "rc": 0
+    }
+  ]
+}
