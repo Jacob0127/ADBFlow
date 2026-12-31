@@ -1,0 +1,240 @@
+{
+  "abi_boundary": {
+    "compiled_pin_source": "adbflow/_compiled_owner_backup_pin.py",
+    "environment_or_cli_override_allowed": false,
+    "internal_primitives_exported": [],
+    "internal_primitives_not_exported": true,
+    "no_caller_override_or_monkeypatch": true,
+    "no_fake_provider_or_synthetic_signer_in_production": true,
+    "no_new_unfrozen_seams": true,
+    "production_fallback_to_synthetic": false,
+    "production_import_closure": [
+      {
+        "kind": "PRODUCTION",
+        "module": "adbflow.replace_with_production_module"
+      }
+    ],
+    "production_import_closure_excludes_test_helpers": true,
+    "protected_entries": [
+      {
+        "business_inputs_only": true,
+        "caller_inputs": [
+          "intent_id",
+          "now"
+        ],
+        "entry_id": "REPLACE_WITH_PROTECTED_BUSINESS_ENTRY",
+        "internal_primitives_exported": [],
+        "module": "adbflow.replace_with_entry_module"
+      }
+    ],
+    "protected_entries_business_inputs_only": true,
+    "synthetic_provider_in_production": false,
+    "test_only_modules": [
+      "tests.replace_with_test_only_module"
+    ],
+    "zero_arg_compiled_deployment_loader": true
+  },
+  "acceptance_phase": "STAGE1_EXACT_CANDIDATE_PRELIMINARY",
+  "claims": {
+    "all_93_pass_claim": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "device_pass": false,
+    "freeze_authority_extended": false,
+    "frozen_norm_modified": false,
+    "independent_qa_signoff_issued": false,
+    "product_pass": false,
+    "release_pass": false,
+    "runtime_pass": false,
+    "synthetic_counts_as_owner_ceremony_pass": false,
+    "synthetic_counts_as_real_crypto_pass": false
+  },
+  "current_boundaries": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "b14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "resource_available": false,
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "item256_resource_limitation": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence_self_hash_embedded": false,
+  "evidence_status": "LOCAL_SYNTHETIC_EVIDENCE_ONLY",
+  "frozen_norm": {
+    "annotated_non_gpg": true,
+    "authority_status": "FROZEN_CONTRACT_NORM_REMOTE_VERIFIED",
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "contract_bytes": 22082,
+    "contract_path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+    "contract_sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b",
+    "local_verification_state": "FREEZE_OBJECT_VERIFIED_LOCAL",
+    "manifest_bytes": 98347,
+    "manifest_path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+    "manifest_sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+    "norm_is_frozen_and_immutable": true,
+    "peeled_commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "peeled_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+    "remote_verification_state": "REMOTE_VERIFIED_BY_LEAD_PUSH_AND_LS_REMOTE",
+    "schema_bytes": 158213,
+    "schema_path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+    "schema_sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+    "tag_object": "100b73967ab5a314470a9ce12e88aebf1429a7fc",
+    "tag_ref": "refs/tags/adbflow-r3-akey011-trusted-backup-v0.4.5-freeze"
+  },
+  "not_for_runtime_authorization": true,
+  "real_resource_checks": {
+    "a74_b_c_seams": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "owner_offline_ceremony": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "production_enrollment": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "real_cng_tpm_provider_custody": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "real_durability_fsync_physical_volume": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "real_product_device_certification": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "real_rsa_oaep_aes_gcm": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "real_windows_acl_reparse_ads": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    },
+    "runtime_execution": {
+      "proof_claimed": false,
+      "status": "NOT_RUN_UNVERIFIED"
+    }
+  },
+  "record_type": "adbflow_r3_v045_runtime_acceptance_evidence",
+  "recorded_date": "2026-12-31",
+  "runtime_candidate": {
+    "archives": {
+      "git_zip": {
+        "bytes": 1,
+        "path": "REPLACE_WITH_GIT_ZIP",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "prefixed_tar": {
+        "bytes": 1,
+        "path": "REPLACE_WITH_PREFIXED_TAR",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "raw_tar": {
+        "bytes": 1,
+        "path": "REPLACE_WITH_RAW_TAR",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "base_commit": "6dea75f225b86252130b02be914828727a85187a",
+    "branch": "runtime/replace-with-exact-candidate-branch",
+    "candidate_id": "ADBFLOW-R3-AKEY011-RUNTIME-CANDIDATE-TEMPLATE-NOT-EVIDENCE",
+    "candidate_manifest": {
+      "bytes": 1,
+      "path": "REPLACE_WITH_RUNTIME_MANIFEST_PATH",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "commit": "0000000000000000000000000000000000000000",
+    "conformance_map": {
+      "bytes": 1,
+      "path": "REPLACE_WITH_CONFORMANCE_MAP",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "frozen_candidate_modified": false,
+    "import_closure_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "parents": [
+      "0000000000000000000000000000000000000000"
+    ],
+    "preflight": {
+      "bytes": 1,
+      "path": "REPLACE_WITH_PREFLIGHT_JSON",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "tree": "0000000000000000000000000000000000000000",
+    "wheel": {
+      "bytes": 1,
+      "path": "REPLACE_WITH_EXACT_WHEEL_PATH",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "wheel_inventory_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "worktree_clean": true
+  },
+  "runtime_implementation_directive": {
+    "allowed_scope": "PRODUCTION_CODE_IMPLEMENTATION_AND_LOCAL_SYNTHETIC_TESTS_ONLY",
+    "bytes": 10081,
+    "directive_id": "R3-A-KEY-011-V0.4.5-RUNTIME-IMPLEMENTATION-DIRECTIVE",
+    "owner_authorization": "Owner Item282 e2943",
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-r3-akey011-v0.4.5-runtime-implementation-directive.md",
+    "sha256": "ad01150c2831b56ae38adb3383c3e4d3089a8d7c605a8f9945cf0c634717657c"
+  },
+  "schema_version": "1.0",
+  "template_not_evidence": true,
+  "test_only_scope": {
+    "a74_executed": false,
+    "b_or_c_executed": false,
+    "evidence_label": "LOCAL_EVIDENCE_ONLY",
+    "network_or_remote_resource_used": false,
+    "production_enrollment_performed": false,
+    "real_crypto_used": false,
+    "real_key_material_used": false,
+    "runtime_execution_performed": false,
+    "scope": "TEST_ONLY_SYNTHETIC_LOCAL_EVIDENCE_ONLY",
+    "seams_executed": false,
+    "synthetic_fixtures_only": true,
+    "test_only_label_present": true
+  },
+  "validation_results": {
+    "assertions": 1,
+    "candidate_oracle_not_only_self_proof": true,
+    "commands": [
+      {
+        "command": "REPLACE_WITH_TEST_ONLY_COMMAND",
+        "rc": 0,
+        "scope": "TEST_ONLY_LOCAL_EVIDENCE_ONLY"
+      }
+    ],
+    "frozen_schema_sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+    "groups": 1,
+    "matrix_passed": 1,
+    "matrix_total": 1,
+    "negative_cases_executed": 1,
+    "oracle_independent_of_runtime": true,
+    "runner_rc": 0,
+    "scope": "TEST_ONLY_SYNTHETIC_LOCAL_ONLY",
+    "tamper_checks_passed": 1,
+    "vectors_failed": 0,
+    "vectors_passed": 1,
+    "vectors_total": 1
+  }
+}

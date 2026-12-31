@@ -1,0 +1,371 @@
+{
+  "boundary": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "b14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "runtime_acceptance_evidence_issued": false,
+    "runtime_execution_performed": false,
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "counts": {
+    "FAIL": 0,
+    "PASS": 19,
+    "assertions": 312,
+    "groups": 14,
+    "total": 19
+  },
+  "evidence_schema": {
+    "fixture_scope": "SYNTHETIC_SCHEMA_FIXTURE_ONLY_NOT_RUNTIME_EVIDENCE",
+    "schema_bytes": 27182,
+    "schema_path": "qa/m7_v21/r3_v045_runtime_acceptance.schema.json",
+    "schema_sha256": "62f483583134079cd60f2fb20f09eefa981c6c0e62d9868d4964b5b681f985a8",
+    "template_bytes": 8438,
+    "template_path": "qa/m7_v21/r3_v045_runtime_acceptance.template.json",
+    "template_sha256": "a8f3ee3b8d407fd25f36a719ae82b8ec4679f82c778ee655d01fb1701fb25efa"
+  },
+  "fixture_scope": "STDLIB_SYNTHETIC_RECORDS_DER_AND_ABI_MODELS_NO_REAL_KEYS_OR_RUNTIME_IMPORT",
+  "frozen_norm": {
+    "annotated_non_gpg": true,
+    "authority_status": "FROZEN_CONTRACT_NORM_REMOTE_VERIFIED",
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "contract_bytes": 22082,
+    "contract_path": "docs/phase1/r3-akey011/contract-candidate-v0.4.5.md",
+    "contract_sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b",
+    "local_verification_state": "FREEZE_OBJECT_VERIFIED_LOCAL",
+    "manifest_bytes": 98347,
+    "manifest_path": "docs/phase1/r3-akey011/candidate-manifest-v0.4.5.json",
+    "manifest_sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+    "norm_is_frozen_and_immutable": true,
+    "peeled_commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "peeled_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+    "remote_verification_state": "REMOTE_VERIFIED_BY_LEAD_PUSH_AND_LS_REMOTE",
+    "schema_bytes": 158213,
+    "schema_path": "docs/phase1/r3-akey011/schemas/r3-akey011-v0.4.5.schema.json",
+    "schema_sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+    "tag_object": "100b73967ab5a314470a9ce12e88aebf1429a7fc",
+    "tag_ref": "refs/tags/adbflow-r3-akey011-trusted-backup-v0.4.5-freeze"
+  },
+  "groups": {
+    "1": 2,
+    "10": 1,
+    "11": 1,
+    "12": 2,
+    "13": 1,
+    "14": 1,
+    "2": 1,
+    "3": 2,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "7": 1,
+    "8": 1,
+    "9": 2
+  },
+  "kind": "QA_M7_V21_ITEM283_R3_V045_RUNTIME_ACCEPTANCE_VECTORS",
+  "not_run": [
+    "real ECDSA/CNG/TPM/provider custody",
+    "real RSA-OAEP/AES-GCM",
+    "Windows ACL/reparse/ADS",
+    "durability/fsync/physical volume independence",
+    "Owner offline ceremonies or production enrollment",
+    "runtime execution/A74/B/C/seams",
+    "product/release/certification/API37/device PASS"
+  ],
+  "recorded_date": "2026-12-31",
+  "results": [
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 23,
+      "fn": "v001_frozen_norm",
+      "group": 1,
+      "id": "V045RT-QA-001",
+      "observations": [
+        "Frozen tag/commit/tree/manifest/schema/contract/directive pins independently read through exact Git/external bytes; no runtime imported."
+      ],
+      "scope": "EXACT_FROZEN_NORM_READ_ONLY",
+      "status": "PASS",
+      "title": "Frozen R3 v0.4.5 norm tag/object/tree/manifest/schema/contract/directive binding"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 3,
+      "fn": "v002_existing_rule_regression",
+      "group": 1,
+      "id": "V045RT-QA-002",
+      "observations": [
+        "Existing QA-only 18-vector/211-assertion rule parity remains green; this is a synthetic rule model, not real crypto."
+      ],
+      "scope": "QA_RULE_REGRESSION_TEST_ONLY",
+      "status": "PASS",
+      "title": "Existing QA v0.4 18-vector/211-assertion synthetic rule regression"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "fn": "v003_allowed_purposes",
+      "group": 2,
+      "id": "V045RT-QA-003",
+      "observations": [
+        "allowed_purposes exact UTF-8 ascending order; subsets/duplicates/reordering/aliases/extras fail closed."
+      ],
+      "scope": "RULE_SYNTHETIC",
+      "status": "PASS",
+      "title": "allowed_purposes exact UTF-8 ascending order and deprecated aliases"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 40,
+      "fn": "v004_p1_envelope_aad",
+      "group": 3,
+      "id": "V045RT-QA-004",
+      "observations": [
+        "P1 envelope/AAD/nonce/DEK/tag/ciphertext/logical lengths and public-only fields pass synthetic parity only; real RSA/AES/CNG NOT_RUN."
+      ],
+      "scope": "SYNTHETIC_SHAPE_NO_REAL_RSA_AES_CNG",
+      "status": "PASS",
+      "title": "P1 profile/envelope/AAD/nonce/DEK/tag/length/public-only and P0 downgrade rejection"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 12,
+      "fn": "v005_downgrade_and_public_only",
+      "group": 3,
+      "id": "V045RT-QA-005",
+      "observations": [
+        "P1 downgrade/P0/synthetic-provider and public-only secret leakage mutations fail closed at the rule layer."
+      ],
+      "scope": "RULE_SYNTHETIC",
+      "status": "PASS",
+      "title": "P1 downgrade switch and public-only secret leakage rejection"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 16,
+      "fn": "v006_registry_roles_custody",
+      "group": 4,
+      "id": "V045RT-QA-006",
+      "observations": [
+        "ISSUER/BACKUP_SOURCE/OWNER_ADMIN/WRAP_KEY roles, null/role fields and public-only custody locator pass; real provider/ACL NOT_RUN."
+      ],
+      "scope": "RULE_SYNTHETIC_NO_REAL_CUSTODY",
+      "status": "PASS",
+      "title": "Owner registry ISSUER/BACKUP_SOURCE/OWNER_ADMIN/WRAP_KEY fields and custody public locator"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 19,
+      "fn": "v007_compiled_pin_build",
+      "group": 5,
+      "id": "V045RT-QA-007",
+      "observations": [
+        "Compiled pin/build input closed schema, no self-hash, exact generated module and P1 constants verified; no build or real crypto executed."
+      ],
+      "scope": "RULE_SYNTHETIC_NO_REAL_BUILD",
+      "status": "PASS",
+      "title": "Compiled pin/build input/no self-hash/exact generated module/P1 constants"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 12,
+      "fn": "v008_artifact_pins_alias",
+      "group": 5,
+      "id": "V045RT-QA-008",
+      "observations": [
+        "artifact_pins closed pins and authorization_evidence_record length/hash survive; old authorization_evidence_byte_length/legacy SHA alias rejected."
+      ],
+      "scope": "RULE_SYNTHETIC",
+      "status": "PASS",
+      "title": "artifact_pins closed shape and old authorization evidence aliases forbidden"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 14,
+      "fn": "v009_nonce_state_replay_der",
+      "group": 6,
+      "id": "V045RT-QA-009",
+      "observations": [
+        "Owner nonce/state-use exclusive paths, sequence/previous/path/replay, epoch and DER domain outline pass synthetic tests; real ECDSA/TPM/CNG NOT_RUN."
+      ],
+      "scope": "RULE_SYNTHETIC_NO_REAL_ECDSA_TPM",
+      "status": "PASS",
+      "title": "Owner nonce/state-use ledgers, replay/epoch and synthetic DER domain"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 15,
+      "fn": "v010_protected_business_inputs",
+      "group": 7,
+      "id": "V045RT-QA-010",
+      "observations": [
+        "Protected-entry boundary rejects raw K/path/actor/anchor/registry/deployment/callback/override/synthetic inputs; this is future ABI policy, not runtime execution."
+      ],
+      "scope": "FUTURE_ABI_BOUNDARY_POLICY_SYNTHETIC",
+      "status": "PASS",
+      "title": "Protected request/result business inputs only; raw K/path/actor/callback/override rejected"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 17,
+      "fn": "v011_journal_rollback",
+      "group": 8,
+      "id": "V045RT-QA-011",
+      "observations": [
+        "Pre-r1 11 phases/4 rollback steps/4 raw roles, authored-consumption-before-verifier and terminal no-rollback invariants verified statically/synthetic."
+      ],
+      "scope": "RULE_SYNTHETIC_NO_STATE_WRITE",
+      "status": "PASS",
+      "title": "Pre-r1 journal 11 phases/4 rollback steps/4 raw roles/consumption-before-verifier/terminal rollback"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 16,
+      "fn": "v012_shared_migration",
+      "group": 9,
+      "id": "V045RT-QA-012",
+      "observations": [
+        "Frozen 6dea 32/13/11/6/24 baseline and current 70-field migration/C-05/auth split verified from exact Git objects."
+      ],
+      "scope": "READ_ONLY_FROZEN_GIT_COMPARISON",
+      "status": "PASS",
+      "title": "Shared migration frozen 32/13/11/6/24 and current 70-field/C-05/auth split"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 15,
+      "fn": "v013_lineage_retirement_recovery",
+      "group": 9,
+      "id": "V045RT-QA-013",
+      "observations": [
+        "Lineage continuous previous/generation, retirement action confirmation/domain, recovery nonce/claim/replay guards pass synthetic rules only."
+      ],
+      "scope": "RULE_SYNTHETIC_NO_OWNER_RESOURCES",
+      "status": "PASS",
+      "title": "Lineage rotation, retirement authority/domain, recovery nonce and replay guard"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 16,
+      "fn": "v014_generic_closed_negative",
+      "group": 10,
+      "id": "V045RT-QA-014",
+      "observations": [
+        "Generic closed-shell extra/unknown/nested/C-05/old authorization aliases fail closed independently of candidate runtime."
+      ],
+      "scope": "INDEPENDENT_QA_CLOSED_SHELL",
+      "status": "PASS",
+      "title": "Generic extra/unknown/nested/C-05/old aliases closed-shell negatives"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 19,
+      "fn": "v015_abi_boundary",
+      "group": 11,
+      "id": "V045RT-QA-015",
+      "observations": [
+        "Future ABI boundary model requires zero-arg loader, business-only protected entries, no internal primitive exports, no test/fake/synthetic provider in production closure or override/fallback. No runtime exists or was run."
+      ],
+      "scope": "FUTURE_ABI_POLICY_SYNTHETIC_ONLY",
+      "status": "PASS",
+      "title": "Future runtime ABI/boundary model: zero-arg loader, no injection/override/fallback/test helpers"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 28,
+      "fn": "v016_evidence_schema",
+      "group": 12,
+      "id": "V045RT-QA-016",
+      "observations": [
+        "Evidence schema/template positive fixture passes; template is not evidence; all real-resource/PASS/scope/signoff/ABI/norm mutations rejected."
+      ],
+      "scope": "QA_SCHEMA_SELFTEST_NOT_RUNTIME_EVIDENCE",
+      "status": "PASS",
+      "title": "Runtime acceptance evidence schema positive/template and real-resource/pass/signoff mutation negatives"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 9,
+      "fn": "v017_schema_structure",
+      "group": 12,
+      "id": "V045RT-QA-017",
+      "observations": [
+        "Evidence schema is 2020-12, recursively closed, negative-claim constants and no-self-hash/no-runtime-authorization constraints machine readable."
+      ],
+      "scope": "QA_SCHEMA_STATIC_AUDIT",
+      "status": "PASS",
+      "title": "Evidence schema recursive closure, negative claims, pending signoff and authorization boundary"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 10,
+      "fn": "v018_counts_no_runtime_import",
+      "group": 13,
+      "id": "V045RT-QA-018",
+      "observations": [
+        "A74/Item256/B14/C5/19/93 counts remain unchanged; new oracle/schema/vector modules do not import runtime."
+      ],
+      "scope": "BOUNDARY_AUDIT_NO_RUNTIME",
+      "status": "PASS",
+      "title": "Counts unchanged and new QA oracle/schema do not import runtime"
+    },
+    {
+      "actual": "QA_TEST_ONLY_SYNTHETIC_RULE_PARITY_NOT_RUNTIME_PASS",
+      "actual_rc": 0,
+      "assertions": 19,
+      "fn": "v019_plan_directive_coverage",
+      "group": 14,
+      "id": "V045RT-QA-019",
+      "observations": [
+        "Future runtime acceptance plan includes frozen norm/directive hashes, candidate artifacts, ABI/behavior gates, TEST_ONLY commands and honest NOT_RUN/PENDING boundaries."
+      ],
+      "scope": "PLAN_DOCUMENT_AUDIT",
+      "status": "PASS",
+      "title": "Future runtime acceptance plan contains directive/norm/ABI/commands/NOT_RUN coverage"
+    }
+  ],
+  "runtime_implementation_directive": {
+    "allowed_scope": "PRODUCTION_CODE_IMPLEMENTATION_AND_LOCAL_SYNTHETIC_TESTS_ONLY",
+    "bytes": 10081,
+    "directive_id": "R3-A-KEY-011-V0.4.5-RUNTIME-IMPLEMENTATION-DIRECTIVE",
+    "owner_authorization": "Owner Item282 e2943",
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-r3-akey011-v0.4.5-runtime-implementation-directive.md",
+    "sha256": "ad01150c2831b56ae38adb3383c3e4d3089a8d7c605a8f9945cf0c634717657c"
+  },
+  "schema_version": "1.0",
+  "scope": "QA_TEST_ONLY_SYNTHETIC_LOCAL_ACCEPTANCE_PREPARATION_NO_RUNTIME"
+}

@@ -5017,5 +5017,47 @@
     "runtime_executed": false,
     "candidate_or_freeze_or_arch_modified": false,
     "push": false
+  },
+  "item283_r3_v045_runtime_acceptance_preparation": {
+    "qa_item": 283,
+    "status": "QA_RUNTIME_ACCEPTANCE_PREPARATION_READY_FOR_FUTURE_EXACT_CANDIDATE",
+    "authority_status": "FROZEN_CONTRACT_NORM_REMOTE_VERIFIED",
+    "frozen_norm": {
+      "tag_ref": "refs/tags/adbflow-r3-akey011-trusted-backup-v0.4.5-freeze",
+      "tag_object": "100b73967ab5a314470a9ce12e88aebf1429a7fc",
+      "peeled_commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+      "peeled_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+      "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+      "manifest_sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+      "schema_sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+      "contract_sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b",
+      "remote_verification_state": "REMOTE_VERIFIED_BY_LEAD_PUSH_AND_LS_REMOTE",
+      "local_verification_state": "FREEZE_OBJECT_VERIFIED_LOCAL"
+    },
+    "runtime_implementation_directive": {
+      "owner_authorization": "Owner Item282 e2943",
+      "bytes": 10081,
+      "sha256": "ad01150c2831b56ae38adb3383c3e4d3089a8d7c605a8f9945cf0c634717657c",
+      "allowed_scope": "PRODUCTION_CODE_IMPLEMENTATION_AND_LOCAL_SYNTHETIC_TESTS_ONLY"
+    },
+    "new_runtime_candidate_present": false,
+    "runtime_executed": false,
+    "test_only_vectors": {"PASS": 19, "FAIL": 0, "total": 19, "assertions": 312, "groups": 14, "rc": 0},
+    "evidence_schema": {"path": "qa/m7_v21/r3_v045_runtime_acceptance.schema.json", "sha256": "62f483583134079cd60f2fb20f09eefa981c6c0e62d9868d4964b5b681f985a8"},
+    "evidence_template": {"path": "qa/m7_v21/r3_v045_runtime_acceptance.template.json", "sha256": "a8f3ee3b8d407fd25f36a719ae82b8ec4679f82c778ee655d01fb1701fb25efa"},
+    "oracle": {"path": "qa/m7_v21/r3_v045_runtime_acceptance_oracle.py", "sha256": "74e015883005663e6a056285ae490f8b876558090c52a247f161318afddb2e1a"},
+    "validator": {"path": "qa/m7_v21/r3_v045_runtime_acceptance_schema.py", "sha256": "0319528a551a77ff8976ef421c7c8a65e813492476be58fcf9e1f1aa58a1b56c"},
+    "selftest": {"path": "qa/m7_v21/r3_v045_runtime_acceptance_selftest.py", "sha256": "953e8e3d96c76fe2aec8ae558238f9352c06bc5bd148a8a22fe2f7f5cd0f3d02"},
+    "plan": {"path": "docs/qa/m7-v21/runtime-acceptance-plan-r3-v045.md", "sha256": "fd662c93367da526903f840a64d5f1edfbdd022d6a305ede24614c4c3d01e09b"},
+    "evidence": {"path": "docs/qa/m7-v21/evidence/item283-r3-v045-runtime-acceptance-selftest.json", "sha256": "a0e8c17e09a23fa8cdd71e12135c99cb264db3faf5f96c67a90b581e4dea6342"},
+    "a74": {"PASS": 0, "FAIL": 0, "NOT_RUN": 74, "BLOCKED": 0, "executed": 0},
+    "b14": "DEFERRED_BY_OWNER/NOT_RUN_NO_SEAMS",
+    "c5": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED",
+    "untested_non_a": 19,
+    "total_93": {"PASS": 0, "NOT_RUN": 88, "BLOCKED": 5},
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "owner_item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "candidate_or_old_evidence_modified": false,
+    "push": false
   }
 }

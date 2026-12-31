@@ -1,0 +1,211 @@
+{
+  "authority": {
+    "a74_authorized": false,
+    "adapter_written": false,
+    "api37_pass": false,
+    "certification_pass": false,
+    "device_pass": false,
+    "freeze_created": false,
+    "frozen_contract_norm": true,
+    "product_pass": false,
+    "release_pass": false,
+    "runtime_authorized": false,
+    "runtime_ready": false,
+    "tag_created": false
+  },
+  "authority_status": "FROZEN_CONTRACT_NORM_REMOTE_VERIFIED",
+  "candidate_or_old_evidence_modified": false,
+  "coverage": [
+    "EXACT_FROZEN_NORM_AND_DIRECTIVE_BINDING",
+    "ALLOWED_PURPOSES_EXACT_UTF8_AND_ALIAS_REJECT",
+    "P1_ENVELOPE_AAD_LENGTH_PUBLIC_ONLY_P0_DOWNGRADE_REJECT",
+    "OWNER_REGISTRY_ROLES_FIELDS_CUSTODY_PUBLIC_LOCATOR",
+    "COMPILED_PIN_BUILD_INPUT_NO_SELF_HASH",
+    "ARTIFACT_PINS_OLD_AUTH_ALIAS_FORBIDDEN",
+    "OWNER_NONCE_STATE_USE_REPLAY_DER_DOMAIN",
+    "PROTECTED_BUSINESS_INPUTS_ONLY",
+    "PRE_R1_JOURNAL_11_PHASES_4_ROLLBACK_4_RAW_ROLES_CONSUMPTION_TERMINAL",
+    "MIGRATION_32_13_11_6_24_CURRENT_70_C05_AUTH_SPLIT",
+    "LINEAGE_RETIREMENT_RECOVERY_NONCE_GUARD",
+    "GENERIC_CLOSED_EXTRA_UNKNOWN_C05_OLD_ALIAS",
+    "FUTURE_ABI_ZERO_ARG_LOADER_NO_INJECTION_NO_TEST_HELPER",
+    "EVIDENCE_SCHEMA_TEMPLATE_VALIDATOR_NEGATIVES",
+    "NO_RUNTIME_IMPORT_AND_CURRENT_COUNT_BOUNDARY"
+  ],
+  "current_counts": {
+    "a74": {
+      "BLOCKED": 0,
+      "FAIL": 0,
+      "NOT_RUN": 74,
+      "PASS": 0,
+      "executed": 0
+    },
+    "b14": {
+      "seams": false,
+      "status": "DEFERRED_BY_OWNER/NOT_RUN"
+    },
+    "c5": {
+      "status": "UNTESTED/UNCLOSED/RESOURCE_UNAVAILABLE/BLOCKED"
+    },
+    "formal_independent_qa_signoff": "PENDING_NOT_SIGNED",
+    "item256": "OWNER_RESOURCE_NOT_PROVIDED_ACCEPTED_LIMITATION",
+    "total_93": {
+      "BLOCKED": 5,
+      "NOT_RUN": 88,
+      "PASS": 0
+    },
+    "untested_non_a": 19
+  },
+  "evidence": {
+    "oracle": {
+      "bytes": 16997,
+      "path": "qa/m7_v21/r3_v045_runtime_acceptance_oracle.py",
+      "sha256": "74e015883005663e6a056285ae490f8b876558090c52a247f161318afddb2e1a"
+    },
+    "plan": {
+      "bytes": 12849,
+      "path": "docs/qa/m7-v21/runtime-acceptance-plan-r3-v045.md",
+      "sha256": "fd662c93367da526903f840a64d5f1edfbdd022d6a305ede24614c4c3d01e09b"
+    },
+    "schema": {
+      "bytes": 27182,
+      "path": "qa/m7_v21/r3_v045_runtime_acceptance.schema.json",
+      "sha256": "62f483583134079cd60f2fb20f09eefa981c6c0e62d9868d4964b5b681f985a8"
+    },
+    "schema_validator": {
+      "bytes": 10598,
+      "path": "qa/m7_v21/r3_v045_runtime_acceptance_schema.py",
+      "sha256": "0319528a551a77ff8976ef421c7c8a65e813492476be58fcf9e1f1aa58a1b56c"
+    },
+    "selftest": {
+      "bytes": 53278,
+      "path": "qa/m7_v21/r3_v045_runtime_acceptance_selftest.py",
+      "sha256": "953e8e3d96c76fe2aec8ae558238f9352c06bc5bd148a8a22fe2f7f5cd0f3d02"
+    },
+    "selftest_evidence": {
+      "bytes": 14545,
+      "path": "docs/qa/m7-v21/evidence/item283-r3-v045-runtime-acceptance-selftest.json",
+      "sha256": "a0e8c17e09a23fa8cdd71e12135c99cb264db3faf5f96c67a90b581e4dea6342"
+    },
+    "template": {
+      "bytes": 8438,
+      "path": "qa/m7_v21/r3_v045_runtime_acceptance.template.json",
+      "sha256": "a8f3ee3b8d407fd25f36a719ae82b8ec4679f82c778ee655d01fb1701fb25efa"
+    }
+  },
+  "evidence_schema_fixture_scope": "SYNTHETIC_SCHEMA_FIXTURE_ONLY_NOT_RUNTIME_EVIDENCE",
+  "frozen_norm": {
+    "annotated_non_gpg": true,
+    "candidate_id": "ADBFLOW-R3-AKEY011-CONTRACT-CANDIDATE-v0.4.5",
+    "contract_sha256": "dd7782452b615910ea986a1e1ae0a3d42531a0cbcdd2dce76a2d9f7edfedc31b",
+    "local_verification_state": "FREEZE_OBJECT_VERIFIED_LOCAL",
+    "manifest_sha256": "61323d31c5079740309fe888c0fac1827a44f15628579140003e0c8db48a7f34",
+    "norm_is_frozen_and_immutable": true,
+    "peeled_commit": "5e8e600751b9527c91468784413c7d381b7cc15c",
+    "peeled_tree": "f2d38598fa860d696a292bd76b82c4904e08a24e",
+    "remote_verification_state": "REMOTE_VERIFIED_BY_LEAD_PUSH_AND_LS_REMOTE",
+    "schema_sha256": "4baec5fecb6e12c278d871ed7ba2e75aa5845216472ffa002b589f44de2c7ff0",
+    "tag_object": "100b73967ab5a314470a9ce12e88aebf1429a7fc",
+    "tag_ref": "refs/tags/adbflow-r3-akey011-trusted-backup-v0.4.5-freeze"
+  },
+  "kind": "QA_M7_V21_ITEM283_R3_V045_RUNTIME_ACCEPTANCE_PREPARATION_STATUS",
+  "new_runtime_candidate_present": false,
+  "owner_authorization": "Owner Item282 e2943",
+  "push": false,
+  "qa_item": 283,
+  "qa_regressions": {
+    "harness_selftest": {
+      "FAIL": 0,
+      "PASS": 23,
+      "rc": 0,
+      "total": 23
+    },
+    "item253_selftest": {
+      "FAIL": 0,
+      "PASS": 15,
+      "rc": 0,
+      "total": 15
+    },
+    "item283_runtime_acceptance": {
+      "FAIL": 0,
+      "PASS": 19,
+      "assertions": 312,
+      "groups": 14,
+      "rc": 0,
+      "total": 19
+    },
+    "owner_final_status_selftest": {
+      "FAIL": 0,
+      "PASS": 28,
+      "rc": 0,
+      "total": 28
+    },
+    "qa_output_paths_selftest": {
+      "FAIL": 0,
+      "PASS": 11,
+      "assertions": 49,
+      "rc": 0,
+      "total": 11
+    },
+    "qa_selftest": {
+      "FAIL": 0,
+      "PASS": 23,
+      "rc": 0,
+      "total": 23
+    },
+    "r3_v04_selftest": {
+      "FAIL": 0,
+      "PASS": 18,
+      "assertions": 211,
+      "groups": 10,
+      "rc": 0,
+      "total": 18
+    },
+    "resource_selftest": {
+      "FAIL": 0,
+      "PASS": 21,
+      "rc": 0,
+      "total": 21
+    },
+    "runtime_delivery_selftest": {
+      "FAIL": 0,
+      "PASS": 59,
+      "rc": 0,
+      "total": 59
+    }
+  },
+  "recorded_date": "2026-12-31",
+  "remaining_or_unimplemented": [
+    "NO_NEW_EXACT_RUNTIME_CANDIDATE_YET",
+    "INDEPENDENT_QA_REVIEW_OF_RUNTIME_NOT_STARTED",
+    "REAL_CNG_TPM_PROVIDER_CUSTODY_NOT_RUN",
+    "REAL_RSA_OAEP_AES_GCM_NOT_RUN",
+    "REAL_WINDOWS_ACL_REPARSE_ADS_NOT_RUN",
+    "REAL_DURABILITY_FSYNC_PHYSICAL_VOLUME_NOT_RUN",
+    "OWNER_OFFLINE_CEREMONY_NOT_RUN",
+    "PRODUCTION_ENROLLMENT_NOT_RUN",
+    "RUNTIME_A74_B_C_SEAMS_NOT_RUN",
+    "PRODUCT_RELEASE_CERTIFICATION_API37_DEVICE_NOT_RUN"
+  ],
+  "runtime_candidate_reviewed": false,
+  "runtime_executed": false,
+  "runtime_implementation_directive": {
+    "allowed_scope": "PRODUCTION_CODE_IMPLEMENTATION_AND_LOCAL_SYNTHETIC_TESTS_ONLY",
+    "bytes": 10081,
+    "directive_id": "R3-A-KEY-011-V0.4.5-RUNTIME-IMPLEMENTATION-DIRECTIVE",
+    "owner_authorization": "Owner Item282 e2943",
+    "path": "C:/Users/admin38/.orca/bots/bot-2/reports/adbflow-r3-akey011-v0.4.5-runtime-implementation-directive.md",
+    "sha256": "ad01150c2831b56ae38adb3383c3e4d3089a8d7c605a8f9945cf0c634717657c"
+  },
+  "schema_version": "1.0",
+  "status": "QA_RUNTIME_ACCEPTANCE_PREPARATION_READY_FOR_FUTURE_EXACT_CANDIDATE",
+  "test_only_vectors": {
+    "FAIL": 0,
+    "PASS": 19,
+    "assertions": 312,
+    "exit_code": 0,
+    "groups": 14,
+    "scope": "QA_TEST_ONLY_SYNTHETIC_LOCAL_ACCEPTANCE_PREPARATION_NO_RUNTIME",
+    "total": 19
+  }
+}

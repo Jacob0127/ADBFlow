@@ -124,6 +124,13 @@ def main() -> int:
             if isinstance(matrix.get("item279_stage5l_1e9b781c_preliminary"), dict)
             else []
         ),
+        *(
+            [
+                f"| Item283 | frozen R3 v0.4.5 runtime acceptance prep={code(matrix['item283_r3_v045_runtime_acceptance_preparation']['status'])}; norm={code(matrix['item283_r3_v045_runtime_acceptance_preparation']['authority_status'])}; TEST_ONLY vectors={matrix['item283_r3_v045_runtime_acceptance_preparation']['test_only_vectors']['PASS']}/{matrix['item283_r3_v045_runtime_acceptance_preparation']['test_only_vectors']['total']}; new runtime candidate={matrix['item283_r3_v045_runtime_acceptance_preparation']['new_runtime_candidate_present']}; A74=0/0/74/0 |",
+            ]
+            if isinstance(matrix.get("item283_r3_v045_runtime_acceptance_preparation"), dict)
+            else []
+        ),
         "| rule | 任一 FAIL 阻断；BLOCKED、NOT_RUN 不计 PASS；PASS 只适用于 exact candidate authorized fake root |",
         "",
         "## 覆盖总览",
